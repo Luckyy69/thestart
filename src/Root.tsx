@@ -24,6 +24,7 @@ import { EarShort, EAR_FRAMES } from "./videos/ear/Ear";
 import { OnionShort, ONION_FRAMES } from "./videos/onion/Onion";
 import { AsleepShort, ASLEEP_FRAMES } from "./videos/asleep/Asleep";
 import { DoorShort, DOOR_FRAMES } from "./videos/door/Door";
+import { HeadrushShort, HEADRUSH_FRAMES } from "./videos/headrush/Headrush";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -99,6 +100,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="OnionShort" component={OnionShort} durationInFrames={ONION_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="AsleepShort" component={AsleepShort} durationInFrames={ASLEEP_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="DoorShort" component={DoorShort} durationInFrames={DOOR_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="HeadrushShort" component={HeadrushShort} durationInFrames={HEADRUSH_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };

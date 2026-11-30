@@ -1,0 +1,111 @@
+// "Blood Falls Down" per-look light rigs (OWNER: agent a, sets + looks). RULE 3: a low sun, long shadows, blue shade,
+// haze; the light CHANGES when the story turns. Sun azimuths are CAMERA-RELATIVE (bridge/lights.ts): 0 = ahead
+// (backlight), +90 = screen right, 180 = behind the camera; world.ts freezes the sun per shot from the shot's mean view
+// direction (SUN_FROM shares a sun between shots). Every sun is PINNED TO A WORLD BEARING (SUN_BEARING / SUN_EL) and its
+// camera-relative az is SOLVED from the owner shot's mean view, so the light stays locked whatever the cameras do. Skies:
+// 5 stops c[i] at elevation e[i] deg, ON-SCREEN colours (world.ts pre-inverts the tone map). lit / shade / lift are
+// linear multipliers for the world two-tone (bridge/shade.ts TONE); charTint / sideTint / charShade tint the character
+// cards (CHAR). lightfx reads sunTravel(key).
+//
+// FIRST PASS (lead, from door/asleep: tune them all). The colour arc: "room" the golden-hour living room (a honey
+// backlight through the blinds, long striped shadows toward us, blue room shade) -> "body" inside BEAN: the body city
+// under a warm rosy-amber key from high front-left (a "sun" lamp over the tower), plum-navy shade, a pink haze -> "dim"
+// ("grey and sparkly"): the warmth drains to a dim, grey, low-battery blue (must still READ) -> HARD CUT "room" -> "peak":
+// the pop-art MEME light (hot warm-white key, magenta-navy shade) -> "room" -> "body" again (the neck) -> "turbo"
+// ("SQUEEZE!"): a hot red-orange ALARM key, deep crimson shade (beacons spin: lightfx) -> "body" ("few seconds") -> THE
+// TURN "sky": high altitude, a low warm sun ahead-left over a cloud sea, COOL SKY-BLUE shade + haze (a different, colder,
+// bigger world at once) -> "dusk": the cool evening-blue living room (the lamp low, the TV glow).
+// SUN GROUPS (equal az/el inside each, so ramps + shared suns never move a shadow):
+//   room: room = peak = dusk (shots 1, 3, 6; SUN_FROM 3:1, 6:1). The blinds bearing (behind-left).
+//   body: body = dim = turbo (shots 2, 4; SUN_FROM 4:2). Front-left, high-ish.
+//   sky : sky (shot 5). Ahead-left of the POV (the jet flies -z), low: long rim light on the jet + the clouds.
+import { LIGHTS, LightPreset } from "../bridge/lights";
+import { Look, Place, SHOTS, V3, camAt } from "./story";
+type C3 = [number, number, number];
+export type LookDef = {
+  light: LightPreset; sky: { c: string[]; e: number[] }; fog: [string, number, number]; sat: number; bounce: C3;
+  sunAz: number; sunEl: number; sunDisc: boolean; near: number; shadowMin: number;
+  /** character-card gain (bridge/cardshade CARD_K.uGain; the card tint is luminance-normalised, so THIS is what darkens
+   *  the cast): 1.03 by default */
+  cardGain: number;
+};
+const gold = LIGHTS.golden;
+const mk = (base: LightPreset, o: Partial<LightPreset>): LightPreset => ({ ...base, ...o });
+
+// ---- skies (on-screen colours, elevation stops in degrees). The room sky only shows through the window (sets paints
+// the view); the body city has none (a dark plum void past the tower); the SKY place IS the sky.
+const roomSky = { c: ["#ffd49a", "#ffc28a", "#f2b6a0", "#9cb6e0", "#5e8ad0"], e: [0, 3, 9, 22, 50] };
+const peakSky = { c: ["#fff27a", "#ffc84a", "#ff7a8a", "#7a4ab8", "#3a1a6a"], e: [0, 3, 9, 22, 50] };
+const bodySky = { c: ["#6a3a5e", "#5a2e52", "#442444", "#2e1a34", "#1a0e22"], e: [0, 4, 12, 26, 55] };
+const dimSky = { c: ["#5a6478", "#4a5468", "#3a4458", "#2a3244", "#1a2030"], e: [0, 4, 12, 26, 55] };
+const turboSky = { c: ["#7a2a2a", "#6a2228", "#501a24", "#36121c", "#1e0a12"], e: [0, 4, 12, 26, 55] };
+const skySky = { c: ["#ffd6a0", "#f6c8a8", "#a8c8f0", "#5a94e0", "#2a5ab8"], e: [-8, 2, 8, 24, 60] };
+const duskSky = { c: ["#8a92d4", "#6a74c0", "#4a56a0", "#2e3878", "#161e4c"], e: [0, 3, 9, 22, 50] };
+
+// ---- the suns: pinned to WORLD bearings ----
+/** a sun group = a place (every look of a place shares its sun) */
+export type SunKey = Place;
+/** WORLD sun bearings per sun group (deg, atan2(z, x) of the horizontal vector TOWARD the sun) + elevations (deg) */
+export const SUN_BEARING: Record<SunKey, number> = { room: -104, body: 130, sky: -125 };
+export const SUN_EL: Record<SunKey, number> = { room: 24, body: 30, sky: 12 };
+/** unit WORLD direction the light TRAVELS in (from the sun into the scene) for a sun group */
+export const sunTravel = (key: SunKey): V3 => {
+  const b = (SUN_BEARING[key] * Math.PI) / 180, e = (SUN_EL[key] * Math.PI) / 180;
+  return [-Math.cos(b) * Math.cos(e), -Math.sin(e), -Math.sin(b) * Math.cos(e)];
+};
+/** the sun group of a shot (its place) */
+export const sunKeyOf = (id: number): SunKey => SHOTS[id - 1].place;
+/** the camera-relative az that puts shot id's frozen sun on a world bearing (same sampling as world.ts shotSun) */
+const azFor = (id: number, bearing: number) => {
+  const s = SHOTS[id - 1];
+  let fx = 0, fz = 0;
+  for (let f = s.a; f < s.b; f += 3) { const c = camAt(id, f), x = c.look[0] - c.pos[0], z = c.look[2] - c.pos[2], n = Math.hypot(x, z) || 1; fx += x / n; fz += z / n; }
+  let az = bearing - (Math.atan2(fz, fx) * 180) / Math.PI;
+  while (az > 180) az -= 360;
+  while (az <= -180) az += 360;
+  return Math.round(az * 10) / 10;
+};
+/** solved from the OWNER shot of each group (SUN_FROM: shots 3 + 6 use shot 1's sun, shot 4 uses shot 2's) */
+const sunOf = (id: number, key: SunKey) => ({ az: azFor(id, SUN_BEARING[key]), el: SUN_EL[key] });
+
+// ---- light presets ----
+const SUN_ROOM = sunOf(1, "room"), SUN_BODY = sunOf(2, "body"), SUN_SKY = sunOf(5, "sky");
+// the golden living room: honey key through the blinds, BLUE shade
+const room = mk(gold, { ...SUN_ROOM, lit: [1.95, 1.52, 1.02], shade: [0.25, 0.32, 0.66], lift: [0.03, 0.042, 0.095], term: 0.07, lambert: 0.28, sideK: 0.84,
+  charTint: [1.0, 0.94, 0.84], sideTint: [0.78, 0.88, 1.08], charShade: 0.84, charGrad: 0.07, sunCol: "#ffd49a", sunI: 5.2, sky: "#c8dcf6", ground: "#7a7088", hemiI: 0.46,
+  fog: "#9cacd4", actorShadow: true, bias: -0.0005, normalBias: 0.025 });
+// THE PEAK: a hard pop-art warm-white key, magenta-navy shade, saturation up
+const peak = mk(room, { lit: [2.45, 2.15, 1.25], shade: [0.32, 0.08, 0.44], lift: [0.03, 0.01, 0.065], term: 0.05,
+  charTint: [1.08, 1.02, 0.86], sideTint: [1.1, 0.58, 1.2], charShade: 0.64, sunCol: "#fff2b0", sunI: 7.0, sky: "#8a6ad8", ground: "#4a1a5a", hemiI: 0.3, fog: "#4a3a8a" });
+// inside BEAN: the body city under a warm rosy-amber key, plum-navy shade
+const body = mk(gold, { ...SUN_BODY, lit: [2.0, 1.42, 1.0], shade: [0.22, 0.14, 0.36], lift: [0.035, 0.024, 0.06], term: 0.07, lambert: 0.3, sideK: 0.84,
+  charTint: [1.04, 0.94, 0.86], sideTint: [0.82, 0.72, 1.06], charShade: 0.82, charGrad: 0.07, sunCol: "#ffc8a0", sunI: 5.0, sky: "#8a5a7a", ground: "#3a2440", hemiI: 0.42,
+  fog: "#3a2a4a", actorShadow: true, bias: -0.0005, normalBias: 0.025 });
+// "grey and sparkly": cool, dim, low-battery grey-blue (still READS)
+const dim = mk(body, { lit: [1.05, 1.1, 1.32], shade: [0.12, 0.14, 0.26], lift: [0.025, 0.028, 0.05], charTint: [0.9, 0.93, 1.02], sideTint: [0.7, 0.76, 1.04],
+  charShade: 0.76, sunCol: "#b8c4e0", sunI: 3.0, sky: "#5a6478", ground: "#2a3040", hemiI: 0.4, fog: "#2a3242" });
+// "SQUEEZE!": the hot red-orange ALARM key, deep crimson shade
+const turbo = mk(body, { lit: [2.5, 1.25, 0.8], shade: [0.3, 0.06, 0.16], lift: [0.05, 0.012, 0.03], charTint: [1.1, 0.9, 0.82], sideTint: [1.1, 0.5, 0.7],
+  charShade: 0.74, sunCol: "#ff9a6a", sunI: 6.0, sky: "#a04a4a", ground: "#3a1018", hemiI: 0.36, fog: "#4a1a24" });
+// THE TURN: high altitude: a low warm sun ahead-left, COOL sky-blue shade, haze over the cloud sea
+const sky = mk(gold, { ...SUN_SKY, lit: [1.9, 1.72, 1.5], shade: [0.3, 0.44, 0.84], lift: [0.04, 0.06, 0.12], term: 0.07, lambert: 0.3, sideK: 0.84,
+  charTint: [0.98, 0.97, 0.96], sideTint: [0.74, 0.88, 1.14], charShade: 0.84, charGrad: 0.07, sunCol: "#ffdcaa", sunI: 5.4, sky: "#a8ccf6", ground: "#6a7aa8", hemiI: 0.55,
+  fog: "#9cb8e8", actorShadow: true, bias: -0.0005, normalBias: 0.025 });
+// THE BUTTON: the living room at dusk: cool evening blue (a dim periwinkle through the blinds), the lamp + the TV's glow (lightfx)
+const dusk = mk(room, { lit: [0.98, 1.1, 1.62], shade: [0.12, 0.155, 0.38], lift: [0.022, 0.03, 0.075], term: 0.06, charTint: [0.86, 0.92, 1.06], sideTint: [0.62, 0.72, 1.12],
+  charShade: 0.76, sunCol: "#a8b8ff", sunI: 2.6, sky: "#5a6ab8", ground: "#2a2a44", hemiI: 0.42, fog: "#3a4478" });
+
+const L = (P: LightPreset, sky: LookDef["sky"], sat: number, near: number, far: number, bounce: C3, sunDisc = false, shadowMin = 8, cardGain = 1.03): LookDef =>
+  ({ light: P, sky, fog: [P.fog, near, far], sat, bounce, sunAz: P.az, sunEl: P.el, sunDisc, near: 0.03, shadowMin, cardGain });
+// fog = a BLUE / lavender / indigo distance haze (never beige) that only starts past each set's depth, so faces + text
+// stay clean; the visible haze is lightfx's soft cones + mist, guarded off faces + text. The sky keeps a long, cool fog
+// (the cloud sea fades to blue) and shows the sun disc.
+export const LOOKS: Record<Look, LookDef> = {
+  room: L(room, roomSky, 1.06, 9, 60, [0.035, 0.026, 0.014]),
+  peak: L(peak, peakSky, 1.18, 4.5, 40, [0.03, 0.02, 0.045]),
+  body: L(body, bodySky, 1.06, 12, 70, [0.035, 0.022, 0.02]),
+  dim: L(dim, dimSky, 0.9, 10, 55, [0.012, 0.014, 0.022]),
+  turbo: L(turbo, turboSky, 1.12, 10, 60, [0.04, 0.012, 0.012]),
+  sky: L(sky, skySky, 1.06, 60, 900, [0.02, 0.028, 0.04], true, 12),
+  dusk: L(dusk, duskSky, 1.02, 8, 55, [0.012, 0.016, 0.032]),
+};
