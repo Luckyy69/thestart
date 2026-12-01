@@ -28,6 +28,7 @@ import { HeadrushShort, HEADRUSH_FRAMES } from "./videos/headrush/Headrush";
 import { DizzyShort, DIZZY_FRAMES } from "./videos/dizzy/Dizzy";
 import { YawnShort, YAWN_FRAMES } from "./videos/yawn/Yawn";
 import { FloatersShort, FLOATERS_FRAMES } from "./videos/floaters/Floaters";
+import { BlushShort, BLUSH_FRAMES } from "./videos/blush/Blush";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -107,6 +108,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="DizzyShort" component={DizzyShort} durationInFrames={DIZZY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="YawnShort" component={YawnShort} durationInFrames={YAWN_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="FloatersShort" component={FloatersShort} durationInFrames={FLOATERS_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="BlushShort" component={BlushShort} durationInFrames={BLUSH_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };
