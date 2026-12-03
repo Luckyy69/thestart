@@ -32,6 +32,7 @@ import { BlushShort, BLUSH_FRAMES } from "./videos/blush/Blush";
 import { NoseShort, NOSE_FRAMES } from "./videos/nose/Nose";
 import { ChiliShort, CHILI_FRAMES } from "./videos/chili/Chili";
 import { HangryShort, HANGRY_FRAMES } from "./videos/hangry/Hangry";
+import { ShowerShort, SHOWER_FRAMES } from "./videos/shower/Shower";
 import { TallShort, TALL_FRAMES } from "./videos/tall/Tall";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
@@ -116,6 +117,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="NoseShort" component={NoseShort} durationInFrames={NOSE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ChiliShort" component={ChiliShort} durationInFrames={CHILI_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="HangryShort" component={HangryShort} durationInFrames={HANGRY_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="ShowerShort" component={ShowerShort} durationInFrames={SHOWER_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TallShort" component={TallShort} durationInFrames={TALL_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
