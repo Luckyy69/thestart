@@ -36,6 +36,7 @@ import { ShowerShort, SHOWER_FRAMES } from "./videos/shower/Shower";
 import { DejaShort, DEJA_FRAMES } from "./videos/deja/Deja";
 import { ButterflyShort, BUTTERFLY_FRAMES } from "./videos/butterfly/Butterfly";
 import { NostrilShort, NOSTRIL_FRAMES } from "./videos/nostril/Nostril";
+import { WeightShort, WEIGHT_FRAMES } from "./videos/weight/Weight";
 import { TallShort, TALL_FRAMES } from "./videos/tall/Tall";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
@@ -124,6 +125,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="DejaShort" component={DejaShort} durationInFrames={DEJA_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ButterflyShort" component={ButterflyShort} durationInFrames={BUTTERFLY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="NostrilShort" component={NostrilShort} durationInFrames={NOSTRIL_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="WeightShort" component={WeightShort} durationInFrames={WEIGHT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TallShort" component={TallShort} durationInFrames={TALL_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
