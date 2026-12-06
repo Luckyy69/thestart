@@ -28,7 +28,8 @@ export const chunkWords = (words: Word[], max = 1, hang = 0.5): Chunk[] => {
 // average advance of Inter Bold glyphs in em (lowercase ~0.58, caps/digits ~0.68), for the fit-to-width check
 const textEm = (s: string) => [...s].reduce((a, ch) => a + (/[A-Z0-9MW]/.test(ch) ? 0.68 : /[il.,'!:;|]/.test(ch) ? 0.3 : 0.58), 0);
 
-export const Captions: React.FC<{ words: Word[]; y?: number; size?: number }> = ({ words, y = 0.7, size = 72 }) => {
+/** strong: a soft dark halo behind the word (for busy backgrounds such as a striped shirt); off by default */
+export const Captions: React.FC<{ words: Word[]; y?: number; size?: number; strong?: boolean }> = ({ words, y = 0.7, size = 72, strong = false }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const t = frame / fps;
@@ -46,7 +47,7 @@ export const Captions: React.FC<{ words: Word[]; y?: number; size?: number }> = 
         lineHeight: 1.1, letterSpacing: 0, color: "#ffffff",
         // stroke is centred on the glyph edge; paint-order puts the fill on top, so ~0.065 em shows outside
         WebkitTextStroke: `${0.13 * px}px #0d0c10`, paintOrder: "stroke fill",
-        textShadow: `0 ${0.03 * px}px ${0.08 * px}px rgba(0,0,0,0.35)`,
+        textShadow: strong ? `0 0 ${0.1 * px}px rgba(12,10,18,0.85), 0 0 ${0.26 * px}px rgba(12,10,18,0.7), 0 ${0.03 * px}px ${0.08 * px}px rgba(0,0,0,0.35)` : `0 ${0.03 * px}px ${0.08 * px}px rgba(0,0,0,0.35)`,
       }}>
         {text}
       </div>
