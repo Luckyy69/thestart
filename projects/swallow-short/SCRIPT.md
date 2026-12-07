@@ -1,0 +1,9 @@
+# Trapdoor Throat — "You can't breathe and swallow at the same time."
+
+## Facts (sourced)
+- **Swallowing stops breathing:** during the pharyngeal phase of every swallow, respiration is briefly inhibited ("swallow apnea", ~0.5–1.5 s): the larynx rises, the vocal folds close and the epiglottis folds down over the laryngeal inlet so food passes into the oesophagus, not the trachea. (Martin-Harris B et al., "Breathing and swallowing dynamics across the adult lifespan", *Arch Otolaryngol Head Neck Surg* 2005; Matsuo K & Palmer JB, "Anatomy and physiology of feeding and swallowing", *Phys Med Rehabil Clin N Am* 2008.)
+- **The airway and food pathway cross in the pharynx:** air goes front (trachea), food goes back (oesophagus). (Gray's Anatomy, 42nd ed., pharynx/larynx.)
+- **Infants' high larynx:** in newborns the larynx sits high (around C1–C3), with the epiglottis close to or touching the soft palate, so liquid can be channelled around the larynx (lateral food channels / piriform sinuses), letting infants coordinate suckling and breathing with very short interruptions; the larynx descends during the first years. (Laitman JT & Reidenberg JS, "Specializations of the human upper respiratory and upper digestive systems as seen through comparative and developmental anatomy", *Dysphagia* 1993; Bosma JF, 1985.) Script phrases it as "can drink and breathe almost at once".
+
+## Voice (Liam, 1.1)
+You can't breathe and swallow at the same time. Try it. Swallow... and breathe in. At the same time. You can't. Your throat has one pipe for air and one for food... and they cross. So every time you swallow, a little trapdoor slams over your windpipe... and your breathing stops. Now the weird part. Babies almost can. Their voice box sits so high... milk flows around it, like a river around a rock. So a baby can drink and breathe almost at once. You could too... once. Follow for more weird body facts.
