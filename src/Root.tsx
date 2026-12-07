@@ -39,6 +39,7 @@ import { NostrilShort, NOSTRIL_FRAMES } from "./videos/nostril/Nostril";
 import { WeightShort, WEIGHT_FRAMES } from "./videos/weight/Weight";
 import { FingerShort, FINGER_FRAMES } from "./videos/finger/Finger";
 import { BlindShort, BLIND_FRAMES } from "./videos/blind/Blind";
+import { HumShort, HUM_FRAMES } from "./videos/hum/Hum";
 import { TallShort, TALL_FRAMES } from "./videos/tall/Tall";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
@@ -130,6 +131,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="WeightShort" component={WeightShort} durationInFrames={WEIGHT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="FingerShort" component={FingerShort} durationInFrames={FINGER_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BlindShort" component={BlindShort} durationInFrames={BLIND_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="HumShort" component={HumShort} durationInFrames={HUM_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TallShort" component={TallShort} durationInFrames={TALL_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
