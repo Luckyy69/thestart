@@ -43,6 +43,7 @@ import { HumShort, HUM_FRAMES } from "./videos/hum/Hum";
 import { SwallowShort, SWALLOW_FRAMES } from "./videos/swallow/Swallow";
 import { EigengrauShort, EIGENGRAU_FRAMES } from "./videos/eigengrau/Eigengrau";
 import { TallShort, TALL_FRAMES } from "./videos/tall/Tall";
+import { RulerShort, RULER_FRAMES } from "./videos/ruler/Ruler";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -137,6 +138,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="SwallowShort" component={SwallowShort} durationInFrames={SWALLOW_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="EigengrauShort" component={EigengrauShort} durationInFrames={EIGENGRAU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TallShort" component={TallShort} durationInFrames={TALL_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="RulerShort" component={RulerShort} durationInFrames={RULER_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };
