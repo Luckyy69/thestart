@@ -45,6 +45,7 @@ import { EigengrauShort, EIGENGRAU_FRAMES } from "./videos/eigengrau/Eigengrau";
 import { TallShort, TALL_FRAMES } from "./videos/tall/Tall";
 import { RulerShort, RULER_FRAMES } from "./videos/ruler/Ruler";
 import { TwoNoseShort, TWONOSE_FRAMES } from "./videos/twonose/TwoNose";
+import { GhostShort, GHOST_FRAMES } from "./videos/ghost/Ghost";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -141,6 +142,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="TallShort" component={TallShort} durationInFrames={TALL_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RulerShort" component={RulerShort} durationInFrames={RULER_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TwoNoseShort" component={TwoNoseShort} durationInFrames={TWONOSE_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="GhostShort" component={GhostShort} durationInFrames={GHOST_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };
