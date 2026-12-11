@@ -1,0 +1,19 @@
+DIRECTOR STANDARD (from user, 2026-12-06) — paste into architect, builders, cam pass and QA prompts
+- Hook in 0–2 s: visually surprising/funny on frame 0, no intro.
+- 2–8 s build-up, 8–20 s escalation (unexpected visual jokes), final-seconds payoff; aim for a seamless loop (last frame flows into frame 0).
+- Perfect character consistency: same proportions, colours, clothes and face in every shot.
+- Anticipation, impact and follow-through on every action; deliberate pauses for comic timing; no constant jitter.
+- Show, don't explain: background gags, strong contrasts, exaggerated but believable expressions.
+- Secondary animation everywhere (cloth, hair, ambient life).
+- Sound: SFX on every impact, ambience, music never over the voice.
+- No black frames, freezes or accidental hard cuts; all on-screen text spelled correctly and readable.
+- QA asks: would frame 1 stop a scroll? Are characters consistent? Any glitches? Is the ending memorable? Would it stand next to the top Shorts?
+- OVERRIDE (user): keep the BEAN STORIES watermark, the captions and the 'Follow for more weird body facts' ending; ignore the prompt's 'no watermarks' and 'no unnecessary text'.
+
+=== CHANNEL UPDATE (2026-12-11, user-approved standard) ===
+1. HOOK TEXT: every short opens with a BIG bold hook headline at the top of frame for frames 0-~75 (2.5 s):
+   2-3 lines, <=11 chars/line, white with dark outline, one key word yellow, same style as the thumbnail headline.
+   It sits below the watermark band, never over BEAN's face, pops in on frame 0 (already visible on frame 0, no fade-in),
+   and eases out by ~75. Captions start below it as usual.
+2. LENGTH: target 20-28 s total (max 28 s). Script ~55-70 words; one test, one explanation beat, one twist, follow line.
+3. TikTok cover = the thumbnail.
