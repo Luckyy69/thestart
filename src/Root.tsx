@@ -51,6 +51,7 @@ import { FloatShort, FLOAT_FRAMES } from "./videos/float/Float";
 import { MirrorShort, MIRROR_FRAMES } from "./videos/mirror/Mirror";
 import { SpareShort, SPARE_FRAMES } from "./videos/spare/Spare";
 import { SmellShort, SMELL_FRAMES } from "./videos/smell/Smell";
+import { SixShort, SIX_FRAMES } from "./videos/six/Six";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -153,6 +154,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="MirrorShort" component={MirrorShort} durationInFrames={MIRROR_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="SpareShort" component={SpareShort} durationInFrames={SPARE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="SmellShort" component={SmellShort} durationInFrames={SMELL_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="SixShort" component={SixShort} durationInFrames={SIX_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };

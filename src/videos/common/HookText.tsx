@@ -5,7 +5,7 @@
 // settle 1.08 -> 1 over the first frames gives motion from frame 1), sits BELOW the watermark band (common/Watermark.tsx: 7.8-11.1 % of
 // the frame height) and eases out (fade + lift + shrink) to be gone by `out`. Keep BEAN's face below its bottom edge (~26.5 % of the frame
 // height with the defaults) on every frame it shows; captions stay hidden or at the bottom while it is up.
-// Usage: <HookText lines={["YOUR HOUSE", "HAS A *SMELL*"]} out={75} pulseAt={[25]} />   ("*WORD*" marks the yellow key word)
+// Usage: <HookText lines={["YOUR HOUSE", "HAS A *SMELL*"]} out={75} pulseAt={[25]} wordGap={0.2} />   ("*WORD*" marks the yellow key word)
 // Every size is specified at 1080 x 1920 and scales with the composition width (stills at --scale 0.4 match the 1440 x 2560 final).
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
@@ -29,6 +29,8 @@ export type HookTextProps = {
   pulseAt?: number[];
   /** frames of the punch-in settle at the start (scale 1.08 -> 1, fully opaque throughout) */
   settle?: number;
+  /** extra space between words (em; default 0 = the thumbnail spacing). (smell QA A#18: at phone size the gaps vanished: 0.2 for new shorts) */
+  wordGap?: number;
 };
 
 const INK = "#1d1424";
@@ -41,7 +43,7 @@ const EM: Record<string, number> = {
 };
 const LS = -4 / 150;     // letter-spacing (em), as the thumbnail
 const STROKE = 24 / 150; // stroke width (em): half of it shows outside the glyph (paint-order: stroke under the fill)
-const lineEm = (s: string) => { const t = s.replace(/\*/g, "").toUpperCase(); return [...t].reduce((a, c) => a + (EM[c] ?? 0.7) + LS, 0) + STROKE; };
+const lineEm = (s: string, gap = 0) => { const t = s.replace(/\*/g, "").toUpperCase(); return [...t].reduce((a, c) => a + (EM[c] ?? 0.7) + LS + (c === " " ? gap : 0), 0) + STROKE; };
 const sm = (x: number) => { const u = Math.max(0, Math.min(1, x)); return u * u * (3 - 2 * u); };
 
 /** the hook headline's on-screen state at frame f (exported for tests / layout checks): opacity, scale, lift (px @1080), visible */
@@ -52,13 +54,13 @@ export const hookTextState = (f: number, out = 75, outDur = 13, settle = 7) => {
   return { visible: true, opacity: 1 - e, scale: s0 * (1 - 0.08 * e), lift: -46 * e };
 };
 
-export const HookText: React.FC<HookTextProps> = ({ lines, out = 75, outDur = 13, top = 0.125, size = 140, maxW = 0.92, accent = "#ffcf3a", pulseAt = [], settle = 7 }) => {
+export const HookText: React.FC<HookTextProps> = ({ lines, out = 75, outDur = 13, top = 0.125, size = 140, maxW = 0.92, accent = "#ffcf3a", pulseAt = [], settle = 7, wordGap = 0 }) => {
   const f = useCurrentFrame();
   const { width } = useVideoConfig();
   const S = hookTextState(f, out, outDur, settle);
   if (!S.visible) return null;
   const k = width / 1080;
-  const px = Math.min(size, (maxW * 1080) / Math.max(...lines.map(lineEm), 0.1)) * k;
+  const px = Math.min(size, (maxW * 1080) / Math.max(...lines.map((l) => lineEm(l, wordGap)), 0.1)) * k;
   // the key word's punch: a quick scale bump on each pulse frame (lasts 8 frames)
   const pulse = pulseAt.reduce((a, p) => { const d = f - p; return d >= 0 && d < 8 ? Math.max(a, Math.sin((d / 8) * Math.PI)) : a; }, 0);
   const shadow = `0 ${0.05 * px}px ${0.09 * px}px rgba(10,6,16,0.45)`;
@@ -68,7 +70,7 @@ export const HookText: React.FC<HookTextProps> = ({ lines, out = 75, outDur = 13
         position: "absolute", left: 0, right: 0, top: `${top * 100}%`, textAlign: "center", transformOrigin: "50% 0%",
         transform: `translateY(${S.lift * k}px) scale(${S.scale})`, opacity: S.opacity,
         fontFamily: "'Inter Display', 'Inter', 'Liberation Sans', Arial, sans-serif", fontWeight: 900, fontSize: px, lineHeight: 0.95,
-        letterSpacing: LS * px, color: "#ffffff", whiteSpace: "nowrap",
+        letterSpacing: LS * px, wordSpacing: wordGap * px, color: "#ffffff", whiteSpace: "nowrap",
       }}>
         {lines.map((ln, i) => (
           <div key={i}>
