@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","include":["src/videos/itch/**/*","src/sandboxes/it_*/**/*"]}

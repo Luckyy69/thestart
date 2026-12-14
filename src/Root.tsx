@@ -56,6 +56,8 @@ import { GlowShort, GLOW_FRAMES } from "./videos/glow/Glow";
 import { EarwormShort, EARWORM_FRAMES } from "./videos/earworm/Earworm";
 import { BuzzShort, BUZZ_FRAMES } from "./videos/buzz/Buzz";
 import { NameShort, NAME_FRAMES } from "./videos/name/Name";
+import { AlarmShort, ALARM_FRAMES } from "./videos/alarm/Alarm";
+import { ItchShort, ITCH_FRAMES } from "./videos/itch/Itch";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -163,6 +165,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="EarwormShort" component={EarwormShort} durationInFrames={EARWORM_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BuzzShort" component={BuzzShort} durationInFrames={BUZZ_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="NameShort" component={NameShort} durationInFrames={NAME_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="AlarmShort" component={AlarmShort} durationInFrames={ALARM_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="ItchShort" component={ItchShort} durationInFrames={ITCH_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };
