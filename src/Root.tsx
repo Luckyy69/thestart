@@ -55,6 +55,7 @@ import { SixShort, SIX_FRAMES } from "./videos/six/Six";
 import { GlowShort, GLOW_FRAMES } from "./videos/glow/Glow";
 import { EarwormShort, EARWORM_FRAMES } from "./videos/earworm/Earworm";
 import { BuzzShort, BUZZ_FRAMES } from "./videos/buzz/Buzz";
+import { NameShort, NAME_FRAMES } from "./videos/name/Name";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -161,6 +162,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="GlowShort" component={GlowShort} durationInFrames={GLOW_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="EarwormShort" component={EarwormShort} durationInFrames={EARWORM_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BuzzShort" component={BuzzShort} durationInFrames={BUZZ_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="NameShort" component={NameShort} durationInFrames={NAME_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };
