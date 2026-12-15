@@ -43,9 +43,10 @@ const huhArm = (J: Proj, S: P2, br = 0, h: HandP = hand("open", -1, true)): ArmX
 const shrugArm = (J: Proj, S: P2): ArmX => arm3(J, S, Wm(S, -0.16, -0.04, 0.12), [-1, 0.8, -0.2], hand("open", -1, true), { ha: -0.55 });
 /** the meme REST (his RIGHT): a relaxed curled hand hanging at his SIDE (outside his silhouette, fingers down: never in front of his
  *  belly / hips) */
-const restArm = (J: Proj, S: P2, br = 0): ArmX => arm3(J, S, Wm(S, -0.14, 0.17 + 0.002 * br, 0.04), [-1, 0.6, -0.4], hand("rest", -1, false), { ha: Math.PI - 0.25 });
+// (QA B10) the rest hand sits bent at CHEST level beside his chest (never a long sleeve loop down at the hip)
+const restArm = (J: Proj, S: P2, br = 0): ArmX => arm3(J, S, Wm(S, -0.19, 0.08 + 0.002 * br, 0.1), [-1, 0.8, -0.3], hand("fist", -1, false), { ha: -0.9 });
 /** the FOLLOW grip (his RIGHT fist at CHEST height out at his side; the pole straight up through the fist) */
-const followArm = (J: Proj, S: P2, br = 0): ArmX => arm3(J, S, Wm(S, -0.2, 0.07 + 0.002 * br, 0.1), [-1, 0.8, -0.3], hand("grip", -1, false), { ha: -0.04 });
+const followArm = (J: Proj, S: P2, br = 0, h: HandP = hand("grip", -1, false)): ArmX => arm3(J, S, Wm(S, -0.2, 0.07 + 0.002 * br, 0.1), [-1, 0.8, -0.3], h, { ha: -0.04 });
 
 const mixM = (h: NbHeadS, a: Mouth, b: Mouth, k: number) => { const u = cl01(k); if (u < 0.02 || a === b) { h.mouth = a; h.mouthB = undefined; } else if (u > 0.98) { h.mouth = b; h.mouthB = undefined; } else { h.mouth = a; h.mouthB = b; h.mouthK = u; } };
 
@@ -90,10 +91,13 @@ export const beanPlan = (id: number, t: number, C: V3, lt: number): BeanPlan => 
     if (shrug > 0.001) aR = mixUp(J, shR, aR, shrugArm(J, shR), shrug, 0.02);
   } else {
     const rs = restArm(J, shR, br), fo = followArm(J, shR, br);
-    const cupF = huhArm(J, shR, br, hand("grip", -1, true)), huh = huhArm(J, shR, br);
-    if (f < 684) aR = mixUp(J, shR, rs, fo, k1(f, [[626, 0], [632, 1]]), 0.03);
-    else if (f < 692) aR = mixUp(J, shR, fo, cupF, k1(f, [[684, 0], [692, 1]]), 0.03);
-    else aR = mixUp(J, shR, cupF, huh, k1(f, [[692, 0], [700, 1]]), 0.0);
+    // (QA A1) the poof empties the fist FIRST (the pole is gone from 683): the grip closes into a ROUND FIST (knuckles to the lens, same
+    // spot) 682-687, only THEN the twist to the palm-side fist at the HUH spot 689-696, then it opens into the HUH palm 696-703
+    const foF = followArm(J, shR, br, hand("fist", -1, false)), cupF = huhArm(J, shR, br, hand("fist", -1, true)), huh = huhArm(J, shR, br);
+    if (f < 682) aR = mixUp(J, shR, rs, fo, k1(f, [[626, 0], [632, 1]]), 0.03);
+    else if (f < 689) aR = mixUp(J, shR, fo, foF, k1(f, [[682, 0], [687, 1]]), 0.0);
+    else if (f < 696) aR = mixUp(J, shR, foF, cupF, k1(f, [[689, 0], [696, 1]]), 0.03);
+    else aR = mixUp(J, shR, cupF, huh, k1(f, [[696, 0], [703, 1]]), 0.0);
   }
   aR = safeT(aR, -1); aL = safeT(aL, 1);
   // cam pass (hand safety): the photo fist's ribbed cuff peeked out BELOW the fist as a narrow band (read as a little stick at belly height):
@@ -109,7 +113,8 @@ export const beanPlan = (id: number, t: number, C: V3, lt: number): BeanPlan => 
   if (!s1 && E.sign > 0.003) {
     const g = palmOf(aR), popIn = f < 680, k = popIn ? E.sign : 1, sc = popIn ? 1 : 1 - E.poof;
     // the board centred a touch screen-left of his head, its bottom above his hair: never over his face (rightear QA A2)
-    follow = { at: g, an: 0, k, sc, board: [hc[0] + 0.05 * UM - g[0], hc[1] - 0.34 * UM - FOLLOW_H / 2 - g[1]] };
+    // (QA B13) the board sits further screen-left (nearer the pole: the pole meets it well inside its bottom edge), clear of the sun disc
+    follow = { at: g, an: 0, k, sc, board: [hc[0] - 0.03 * UM - g[0], hc[1] - 0.34 * UM - FOLLOW_H / 2 - g[1]] };
   }
   // ---- the legs ----
   const legR = standLeg2(pelvis, -1, -0.1), legL = standLeg2(pelvis, 1, 0.1);
@@ -133,7 +138,7 @@ export const beanPlan = (id: number, t: number, C: V3, lt: number): BeanPlan => 
       // THE WHO-DIS: eyes round, open + level; one brow (screen-right) up + HELD; a flat mouth
       brow = [lerp(-4, -2, M.flat), lerp(-4, -2, M.flat)];
       browR = 30 * M.brow; blush = 0.15;
-      mA = "smile"; mB = "flat"; mk = M.flat;
+      mA = "flat"; mB = "flat"; mk = M.flat;   // (QA B10) deadpan from the cut 598 (no grin)
     }
     if (E.grin > 0.01) { mA = M.flat > 0.5 ? "flat" : "smile"; mB = "content"; mk = E.grin; brow = [lerp(brow[0], -12, E.grin), lerp(brow[1], -14, E.grin)]; browR = lerp(browR, 0, E.grin); blush = 0.25 + 0.15 * E.grin; }
     if (E.squint > 0.01) {

@@ -55,7 +55,8 @@ export const sleeveArm = (p: Pen, A: ArmS, L: Look, part: "all" | "arm" | "hand"
     const d: P2 = [W[0] - E[0], W[1] - E[1]], dl = Math.hypot(d[0], d[1]) || 1, ud: P2 = [d[0] / dl, d[1] / dl], n: P2 = [-ud[1], ud[0]];
     const c0 = mixP(E, W, Math.max(0.84, 1 - 15 / dl)), c1 = cuffE, hw = (cw * 0.55) * Math.max(0.7, k);
     const cf: P2[] = [[c0[0] + n[0] * hw, c0[1] + n[1] * hw], [c1[0] + n[0] * hw, c1[1] + n[1] * hw], [c1[0] - n[0] * hw, c1[1] - n[1] * hw], [c0[0] - n[0] * hw, c0[1] - n[1] * hw]];
-    if (dl > 10 && !(A as ArmS & { noCuff?: boolean }).noCuff) {
+    // (QA A1) a cuff seen end-on collapses into a thin dark SLIVER (it read as a stick across the forearm): only a real band is drawn
+    if (dl > 10 && Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) > 0.55 * hw && !(A as ArmS & { noCuff?: boolean }).noCuff) {
       p.poly(cf, L.cuff, 4);
       p.clip(cf, () => { const c = mixP(c0, c1, 0.5); p.stroke([[c[0] + n[0] * hw, c[1] + n[1] * hw], [c[0] - n[0] * hw, c[1] - n[1] * hw]], 2, rgba(INK, 0.16)); });
     }

@@ -32,9 +32,9 @@
 import * as THREE from "three";
 import {
   SHOTS, GARDEN, LANE, NURSERY, LIBRARY, V3, Place, BM_PAL, FPS, AGE_SIGNS, AGE_TEXT, AGE_BOARD_Y, AGE_PHOTO_Y,
-  MAT_C, MAT_R, BLOCKS_C, DUCK_C, CABINET_C, CAB_W, CAB_H, CAB_D, CAB_DRAWERS, MEM_BOARD_C, MEM_FLIGHTS, OVER_N,
+  MAT_C, MAT_R, BLOCKS_C, DUCK_C, CABINET_C, CAB_W, CAB_H, CAB_D, CAB_DRAWERS, MEM_BOARD_C, MEM_FLIGHTS, OVER_N, OVER_F0, OVER_DT,
   SHELF_X, SHELF_W, SHELF_Z, SHELF_ROWS, SHELF_SLOTS, SHELF_Y0, SHELF_ROW_H, LB_BACK_Z, WIPE_ROWS,
-  WORKLAMPS, WORKLAMP_Y, UC_C, NIGHTLIGHT_C, CELL_N,
+  WORKLAMPS, WORKLAMP_Y, WORKLAMP_AIM, UC_C, NIGHTLIGHT_C, CELL_N,
   ageSignAt, toyAt, memFlight, memAt, overflowAt, libAt, cellPop, slotItem, shelfAt, blankAt, centerAt, wipeAt, slotPt, k1, wob, clamp01, hash2,
 } from "./story";
 import { NOINK } from "../bridge/ink";
@@ -106,7 +106,7 @@ const crescent = (R: number, r: number, ox: number, oy: number) => {
 };
 const camQ = new THREE.Quaternion(), qTmp = new THREE.Quaternion(), qFlat = new THREE.Quaternion(), eTmp = new THREE.Euler();
 const Z_AX = new THREE.Vector3(0, 0, 1);
-const C_OFF = new THREE.Color("#3a3848"), C_ON = new THREE.Color(BM_PAL.workLampHi), B_OFF = new THREE.Color(BM_PAL.bulbOff), B_ON = new THREE.Color("#fff6c8");
+const C_OFF = new THREE.Color("#3a3848"), C_ON = new THREE.Color("#fffbe8"), B_OFF = new THREE.Color(BM_PAL.bulbOff), B_ON = new THREE.Color("#fff6c8");
 
 type Item = { u: number; r: number; s: number; kind: string; hue: number; pic: Pic; w: number; h: number; y: number; main: THREE.Mesh; twin: THREE.Mesh; tex: DynTex; seed: number };
 type Cell = { spr: THREE.Sprite; puff: THREE.Sprite };
@@ -239,7 +239,7 @@ export class Body {
     }
     // ---- THE OVERFLOW CASCADE ----
     const ovPics: Pic[] = ["baby", "duck", "blocks", "puppy", "rattle", "mat"];
-    for (let i = 0; i < OVER_N; i++) { const m = cardMesh(0.16, 0.192, polaroidTex(ovPics[i % ovPics.length]), 0.3); m.visible = false; n.add(m); this.over.push(m); }
+    for (let i = 0; i < OVER_N; i++) { const m = cardMesh(0.21, 0.252, polaroidTex(ovPics[i % ovPics.length]), 0.3); m.visible = false; n.add(m); this.over.push(m); }
   }
 
   // ======================= THE MEMORY LIBRARY =======================
@@ -262,7 +262,7 @@ export class Body {
       this.cells.push({ spr, puff });
     }
     // ---- THE WORK-LAMPS (tripod + mast + yoke + caged head) ----
-    const aim: V3 = [0, 1.5, SHELF_Z];
+    const aim: V3 = WORKLAMP_AIM;
     WORKLAMPS.forEach((p) => {
       const lg = new THREE.Group(); lg.position.set(p[0], 0, p[2]); b.add(lg);
       const TB = new Batch(0.25), hubY = 1.0, mastTop = WORKLAMP_Y - 0.26;
@@ -283,7 +283,7 @@ export class Body {
       for (const a of [0, Math.PI / 2]) HB.add(T(boxG(0.38, 0.018, 0.018), 0, 0, 0.115, 0, 0, a), BM_PAL.tripod, "paint");   // the cage cross
       HB.add(rb(0.1, 0.06, 0.06, 0.02, 0, 0.21, -0.04), "#3a3a48", "paint");                                             // a little top grip
       HB.build(head);
-      const lm = basic("#3a3848"); this.lens.push(lm);
+      const lm = basic("#3a3848"); lm.toneMapped = false; this.lens.push(lm);
       const lens = new THREE.Mesh(new THREE.CircleGeometry(0.175, 32), lm); lens.position.z = 0.1; head.add(lens);
     });
     // ---- THE "UNDER CONSTRUCTION" SIGN (a sawhorse: two A-frame legs) ----
@@ -374,12 +374,12 @@ export class Body {
     this.cabInner.scale.set(1 + 0.025 * sq, 1 - 0.05 * sq, 1 + 0.025 * sq);
     const a = 0.055 * M.wobble, px = a > 0 ? -CAB_W / 2 : CAB_W / 2;
     this.cabOuter.position.x = CABINET_C[0] + px; this.cabInner.position.x = -px; this.cabOuter.rotation.z = a;
-    const pop = (d: number) => k1(f, [[297 + d, 0], [300 + d, 1.1], [303 + d, 1]]);
+    const pop = (d: number) => k1(f, [[291 + d, 0], [293 + d, 1.15], [295 + d, 1]]);   // (QA B1) all open ON 297
     const ihH = ((CAB_H - 0.14) / CAB_DRAWERS - 0.1) / 2;
     this.drawers.forEach((dg, d) => {
-      const open = id !== 3 ? 0 : d === 0 ? (f >= 297 ? 1 : M.drawer) : f >= 297 ? pop(d) : 0;
-      dg.position.z = CAB_D / 2 + 0.34 * open;
-      const n = d === 0 ? (f < 297 ? Math.round(M.fill * 4) + (open > 0.4 ? 1 : 0) : 7) : f >= 297 ? Math.round(7 * clamp01((f - 298 - d) / 6)) : 0;
+      const open = id !== 3 ? 0 : d === 0 ? (f >= 291 ? 1 : M.drawer) : f >= 291 ? pop(d) : 0;
+      dg.position.z = CAB_D / 2 + 0.4 * open;
+      const n = d === 0 ? (f < 291 ? Math.round(M.fill * 4) + (open > 0.4 ? 1 : 0) : 7) : f >= 291 ? Math.round(7 * clamp01((f - 292 - d) / 3)) : 0;
       this.peeks[d].forEach((pm, k) => { pm.visible = open > 0.35 && k < n; pm.position.y = -ihH + 0.07 + 0.03 * Math.sin(f * 0.9 + k) * M.wobble; });
     });
     // the board: bounces only on the landings (gone by 271.5) + after the slam (273+): STILL on 272
@@ -409,7 +409,7 @@ export class Body {
       qTmp.setFromAxisAngle(Z_AX, O.rot); qTmp.premultiply(camQ);
       eTmp.set(-Math.PI / 2, hash2(i, 48) * 6.28, 0, "YXZ"); qFlat.setFromEuler(eTmp);
       m.quaternion.copy(qTmp).slerp(qFlat, O.flat);
-      m.scale.setScalar(Math.max(0.2, Math.min(1, (f - (297 + 0.6 * i)) / 2 + 0.2)));
+      m.scale.setScalar(Math.max(0.2, Math.min(1, (f - (OVER_F0 + OVER_DT * i)) / 2 + 0.2)));
     });
   }
   private updLibrary(id: number, t: number, f: number) {
@@ -458,11 +458,11 @@ export class Body {
       if (Math.abs(x) < 0.98) { const sx = x < 0 ? -1 : 1; x += sx * (0.98 + 0.25 * hash2(i, 64) - Math.abs(x)) * clear; }
       if (on) {
         c.spr.position.set(x, y + 0.02 * Math.sin(f * 0.07 + i), z);
-        c.spr.scale.setScalar(0.5 * C.s * (1 + 0.06 * C.twinkle));
+        c.spr.scale.setScalar((i < 6 ? 0.95 : 0.7) * C.s * (1 + 0.06 * C.twinkle));   // (QA B11) bigger cells
         (c.spr.material as THREE.SpriteMaterial).opacity = 0.9 + 0.1 * C.twinkle;
       }
       c.puff.visible = on && C.ring > 0.03;
-      if (c.puff.visible) { c.puff.position.set(x, y, z - 0.01); c.puff.scale.setScalar(0.3 + 0.6 * (1 - C.ring)); (c.puff.material as THREE.SpriteMaterial).opacity = 0.75 * C.ring; }
+      if (c.puff.visible) { c.puff.position.set(x, y, z - 0.01); c.puff.scale.setScalar((i < 6 ? 1.6 : 1.1) * (0.3 + 0.6 * (1 - C.ring))); (c.puff.material as THREE.SpriteMaterial).opacity = 0.75 * C.ring; }
     });
     // ---- the lamps ----
     const L = libAt(id, t);
@@ -478,7 +478,7 @@ export class Body {
     // ---- the MEMORY CENTER plate ----
     const Cc = centerAt(id, t), gq = Math.round(Cc.glow * 16) / 16;
     this.plateTex.draw(`g${gq}`, (g) => centerDraw(g, 1024, 512, 0.27, gq));
-    const pe = 0.2 + 0.12 * gq; this.plateMat.emissive.setRGB(pe, pe * 0.97, pe * 0.9);
+    const pe = 0.03 + 0.3 * gq; this.plateMat.emissive.setRGB(pe, pe * 0.97, pe * 0.9);   // (QA B12) unlit = dim until 539
     this.plateBulbs.forEach((m) => lerpC(B_OFF, B_ON, Cc.glow, m.color));
     const sk = id === 4 ? k1(f, [[540, 0], [545, 1], [552, 1], [562, 0]]) : 0;
     this.plateSparks.forEach((s, i) => { s.visible = sk > 0.02; s.scale.setScalar(0.22 * sk * (1 + 0.15 * Math.sin(f * 0.3 + i * 2))); (s.material as THREE.SpriteMaterial).rotation = 0.3 * Math.sin(f * 0.05 + i); });

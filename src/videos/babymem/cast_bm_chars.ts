@@ -185,7 +185,7 @@ const drawBaby = (p: Pen, s: BabyS) => {
     for (const sd of [-1, 1] as (-1 | 1)[]) {
       const ex = sd * 0.36 * a, ey = -0.02 * a;
       if (s.mood === "giggle" && s.mk > 0.5) arcEye(p, ex, ey, 0.16 * a, true, 0.06 * a);
-      else if (s.mood === "doze" && s.mk > 0.5) arcEye(p, ex, ey + 0.04 * a, 0.15 * a, false, 0.055 * a);
+      else if ((s.mood === "doze" || s.mood === "yawn") && s.mk > 0.5) arcEye(p, ex, ey + 0.04 * a, 0.15 * a, false, 0.055 * a);   // (QA B8) the yawn squeezes the eyes into soft closed arcs (no slanted lids: never a scowl)
       else local(p, ex, ey, 0, () => cuteEye(p, 0, 0, { lid: s.lid, look: s.look, sd, skin: L.skin, wide: s.mood === "wow" ? 0.3 * s.mk : 0, iris: "#3a2a20" }), es);
     }
     p.ell(0, 0.2 * a, 0.08 * a, 0.065 * a, "#ff5a4a", 3.4);
@@ -228,7 +228,7 @@ const babyPlan = (id: number, t: number, C: V3): BPlan => {
   if (Ba.yawn > 0.01) { mood = "yawn"; mk = Ba.yawn; }
   if (Ba.doze > 0.01 && Ba.yawn < 0.5) { mood = "doze"; mk = Ba.doze; }
   const tilt = 0.1 * doze + 0.03 * Math.sin(f * 0.12) * (1 - doze) + 0.04 * Ba.giggle * Math.sin(f * 0.8);
-  const lid = mood === "doze" ? Math.min(1, doze * 2) : Math.max(babyBlinkAt(t), mood === "yawn" ? 0.35 * Ba.yawn : 0);
+  const lid = mood === "doze" ? Math.min(1, doze * 2) : babyBlinkAt(t);
   const s: BabyS = { hop, tilt, aR, aL, look, fdx, mood, mk, lid, rattle };
   return { s, J, K };
 };
@@ -254,10 +254,11 @@ const drawPuppy = (p: Pen, s: PupS) => {
   // the head (looks: the features slide; the doze lowers + tilts it)
   const hc = mU(0.04 * s.look - 0.06 * dz, 0.82 + dy - 0.25 * dz), a = 0.26 * UM;
   local(p, hc[0], hc[1], 0.08 * s.look + 0.25 * dz, () => {
-    for (const sd of [-1, 1]) local(p, sd * 0.85 * a, -0.35 * a, sd * (0.25 + 0.15 * Math.sin(s.f * 0.3) * (1 - dz)), () => p.ell(0, 0.45 * a, 0.28 * a, 0.62 * a, BM_PAL.puppyEar, 4.4));
     const hd = blobPts(0, 0, { a: a, b: a * 0.9, nTop: 2.1, nBot: 2.2, egg: -0.08, asym: 0, rot: 0, noise: 0.004, seed: 82 }, 70);
     p.shadedFill(hd, col, dk, LT, a, 0.4); p.inkRing(hd, 5, 6.5, 0.4);
-    p.ell(0.05 * s.look * a, 0.35 * a, 0.42 * a, 0.3 * a, "#fff0d8", 3.4);
+    // (QA B7) LONG FLOPPY EARS hanging down OVER the sides of the head (never round teddy ears on top) + a bigger snout
+    for (const sd of [-1, 1]) local(p, sd * 0.8 * a, -0.5 * a, -sd * (0.2 + 0.08 * Math.sin(s.f * 0.3) * (1 - dz)), () => { p.ell(0, 0.55 * a, 0.25 * a, 0.62 * a, BM_PAL.puppyEar, 4.4); p.ell(-sd * 0.05 * a, 0.45 * a, 0.08 * a, 0.35 * a, rgba(WHITE, 0.12), 0); });
+    p.ell(0.05 * s.look * a, 0.36 * a, 0.46 * a, 0.33 * a, "#fff0d8", 3.4);
     const fx = 0.12 * s.look * a;
     for (const sd of [-1, 1]) {
       if (dz > 0.5) arcEye(p, fx + sd * 0.36 * a, -0.08 * a, 0.12 * a, false, 0.06 * a);
@@ -275,47 +276,49 @@ const pupPts = (): P2[] => [mU(-0.55, 1.25), mU(0.6, 1.25), mU(-0.55, -0.05), mU
 // ======================================================================================================================
 // THE NEURON WORKERS (a lilac bean body; local metres on a WORKER_SC card)
 // ======================================================================================================================
+// (QA A2) a WIDE ROUND little bean (wider than tall, a kidney bean / ball), WARM toasty-orange, a yellow HARD HAT + a lime HI-VIS VEST
 const W_LOOK: Look = { skin: BM_PAL.worker, cloth: BM_PAL.worker, clothDk: BM_PAL.workerDk, cuff: BM_PAL.workerDk, pants: BM_PAL.worker, pantsDk: BM_PAL.workerDk, shoe: "#7a4a2a", shoeDk: "#4a2a18", sole: "#3a2214" };
 const W_ARM: [number, number] = [0.2 * UM, 0.18 * UM];
-const W_BODY_Y = 0.98, W_RX = 0.3, W_RY = 0.66, W_FACE_Y = 1.28, W_SH_Y = 1.04, W_SH_X = 0.24;
+const W_BODY_Y = 0.72, W_RX = 0.5, W_RY = 0.42, W_FACE_Y = 0.84, W_SH_Y = 0.76, W_SH_X = 0.4, W_HAT_Y = W_BODY_Y + 0.8 * W_RY;
 type WorkerS = { hop: number; lean: number; tilt: number; aR: ArmX; aL: ArmX; fdx: number; fdy: number; eyes: Eye2; brow: [number, number]; m: CMouth; legs: [number, number]; star: number };
 const wBody = (s: { hop: number; lean: number }) => (q: P2): P2 => { const y = q[1] - s.hop * UM; const c = Math.cos(s.lean), sn = Math.sin(s.lean), dx = q[0] - 300, dyy = y - 975; return [300 + dx * c - dyy * sn, 975 + dx * sn + dyy * c]; };
 const workerFace = (s: { hop: number; lean: number; fdx: number; fdy: number }): P2 => wBody(s)(mU(s.fdx, W_FACE_Y + s.fdy));
 const drawWorker = (p: Pen, s: WorkerS, i: number) => {
   const olS = p.ol; p.ol = 5;
   const L = W_LOOK, T = wBody(s);
-  // the stubby legs + boots
+  // the short sturdy legs + WIDE boots
   for (const sd of [-1, 1] as (-1 | 1)[]) {
-    const lg = s.legs[sd < 0 ? 0 : 1], H = T(mU(sd * 0.12, 0.42)), A = mU(sd * 0.13 + lg, 0.1 + Math.max(0, lg) * 0.6);
-    p.stroke([H, A], 0.12 * UM + 10, INK); p.stroke([H, A], 0.12 * UM, L.pants);
-    p.ell(A[0] + sd * 0.025 * UM, A[1] + 0.035 * UM, 0.1 * UM, 0.058 * UM, L.shoe, 4.6);
-    p.stroke([[A[0] - 0.06 * UM + sd * 0.025 * UM, A[1] + 0.07 * UM], [A[0] + 0.1 * UM + sd * 0.025 * UM, A[1] + 0.07 * UM]], 5, L.sole);
+    const lg = s.legs[sd < 0 ? 0 : 1], H = T(mU(sd * 0.2, 0.4)), A = mU(sd * 0.22 + lg, 0.1 + Math.max(0, lg) * 0.6);
+    p.stroke([H, A], 0.15 * UM + 10, INK); p.stroke([H, A], 0.15 * UM, L.pants);
+    p.ell(A[0] + sd * 0.03 * UM, A[1] + 0.035 * UM, 0.13 * UM, 0.068 * UM, L.shoe, 4.6);
+    p.stroke([[A[0] - 0.09 * UM + sd * 0.03 * UM, A[1] + 0.08 * UM], [A[0] + 0.12 * UM + sd * 0.03 * UM, A[1] + 0.08 * UM]], 6, L.sole);
   }
-  // THE BEAN BODY + THE TOOL BAND ACROSS THE CHEST (brown, little pockets, a brass buckle: nothing sticking out)
+  // THE ROUND BEAN BODY + THE HI-VIS VEST (lime, an open V front, two reflective stripes, a pocket: nothing sticking out)
   const c = T(mU(0, W_BODY_Y));
-  const body = blobPts(c[0], c[1], { a: W_RX * UM, b: W_RY * UM, nTop: 2.1, nBot: 2.5, egg: 0.1, asym: 0, rot: s.lean, noise: 0.006, seed: 90 + i }, 90);
+  const body = blobPts(c[0], c[1], { a: W_RX * UM, b: W_RY * UM, nTop: 2.2, nBot: 2.4, egg: 0.06, asym: 0, rot: s.lean, noise: 0.006, seed: 90 + i }, 90);
   p.shadedFill(body, L.skin, L.pantsDk, LT, W_RX * UM, 0.4);
   p.clip(body, () => {
-    const by = T(mU(0, 0.96))[1];
-    p.poly([[c[0] - 2 * UM, by - 0.055 * UM], [c[0] + 2 * UM, by - 0.055 * UM], [c[0] + 2 * UM, by + 0.055 * UM], [c[0] - 2 * UM, by + 0.055 * UM]], BM_PAL.toolBand, 0);
-    p.stroke([[c[0] - 2 * UM, by - 0.055 * UM], [c[0] + 2 * UM, by - 0.055 * UM]], 3, INK); p.stroke([[c[0] - 2 * UM, by + 0.055 * UM], [c[0] + 2 * UM, by + 0.055 * UM]], 3, INK);
-    for (const x of [-0.17, 0.12]) p.poly(rrect(c[0] + x * UM - 0.045 * UM, by - 0.03 * UM, c[0] + x * UM + 0.045 * UM, by + 0.07 * UM, 5), mul(BM_PAL.toolBand, [1.2, 1.15, 1.1]), 3);
-    p.ell(c[0] - 0.02 * UM, by, 0.03 * UM, 0.03 * UM, "#d8a83a", 3);
-    p.stroke(thru([c[0] - 0.95 * W_RX * UM, c[1] - 0.1 * UM], [c[0] - 0.7 * W_RX * UM, c[1] - 0.6 * W_RY * UM], [c[0], c[1] - W_RY * UM], 10), 7, rgba("#f4ecff", 0.35));
+    const vt = T(mU(0, 0.66)), vb = T(mU(0, 0.2));
+    const vest: P2[] = [[c[0] - 2 * UM, vt[1]], [vt[0] - 0.16 * UM, vt[1]], [vt[0], vt[1] + 0.1 * UM], [vt[0] + 0.16 * UM, vt[1]], [c[0] + 2 * UM, vt[1]], [c[0] + 2 * UM, vb[1]], [c[0] - 2 * UM, vb[1]]];
+    p.poly(vest, BM_PAL.wVest, 4);
+    for (const y of [0.5, 0.4]) { const yy = T(mU(0, y))[1]; p.poly(rrect(c[0] - 2 * UM, yy - 0.022 * UM, c[0] + 2 * UM, yy + 0.022 * UM, 0), BM_PAL.wVestStripe, 0); p.stroke([[c[0] - 2 * UM, yy - 0.022 * UM], [c[0] + 2 * UM, yy - 0.022 * UM]], 2, rgba(INK, 0.45)); p.stroke([[c[0] - 2 * UM, yy + 0.022 * UM], [c[0] + 2 * UM, yy + 0.022 * UM]], 2, rgba(INK, 0.45)); }
+    p.stroke([[vt[0], vt[1] + 0.1 * UM], [vt[0], vb[1]]], 3, rgba(INK, 0.35));
+    p.poly(rrect(c[0] + 0.18 * UM, vt[1] + 0.02 * UM, c[0] + 0.3 * UM, vt[1] + 0.1 * UM, 4), mul(BM_PAL.wVest, [0.88, 0.9, 0.8]), 3);
+    p.stroke(thru([c[0] - 0.95 * W_RX * UM, c[1] - 0.02 * UM], [c[0] - 0.75 * W_RX * UM, c[1] - 0.6 * W_RY * UM], [c[0] - 0.1 * W_RX * UM, c[1] - 0.95 * W_RY * UM], 10), 7, rgba("#fff4e0", 0.35));
   });
   p.inkRing(body, 5.4, 7, 0.4);
-  // THE FACE
-  const fc = workerFace(s), a = 0.22 * UM;
+  // THE FACE (big)
+  const fc = workerFace(s), a = 0.27 * UM;
   local(p, fc[0], fc[1], s.tilt, () => {
-    for (const sd of [-1, 1]) p.ell(sd * 0.62 * a, 0.36 * a, 0.16 * a, 0.09 * a, rgba(BM_PAL.cheek, 0.45), 0);
+    for (const sd of [-1, 1]) p.ell(sd * 0.62 * a, 0.3 * a, 0.16 * a, 0.09 * a, rgba(BM_PAL.cheek, 0.5), 0);
     const es = (0.95 * a) / B_A;
-    for (const sd of [-1, 1] as (-1 | 1)[]) local(p, sd * 0.36 * a, -0.08 * a, 0, () => cuteEye(p, 0, 0, { ...(sd < 0 ? s.eyes.R : s.eyes.L), sd, skin: BM_PAL.worker, iris: "#4a2a5a" }), es);
-    for (const sd of [-1, 1]) { const by = sd < 0 ? s.brow[0] : s.brow[1]; p.stroke(thru([sd * 0.2 * a, -0.42 * a + by], [sd * 0.36 * a, -0.5 * a + by], [sd * 0.52 * a, -0.45 * a + by * 0.8], 6), 0.065 * a, BM_PAL.workerDk); }
-    local(p, 0, 0.3 * a, 0, () => crewMouth(p, s.m, 0, 0, a / 44, 1));
+    for (const sd of [-1, 1] as (-1 | 1)[]) local(p, sd * 0.36 * a, -0.1 * a, 0, () => cuteEye(p, 0, 0, { ...(sd < 0 ? s.eyes.R : s.eyes.L), sd, skin: BM_PAL.worker, iris: "#3a2418" }), es);
+    for (const sd of [-1, 1]) { const by = sd < 0 ? s.brow[0] : s.brow[1]; p.stroke(thru([sd * 0.2 * a, -0.44 * a + by], [sd * 0.36 * a, -0.52 * a + by], [sd * 0.52 * a, -0.47 * a + by * 0.8], 6), 0.065 * a, "#6a3418"); }
+    local(p, 0, 0.26 * a, 0, () => crewMouth(p, s.m, 0, 0, a / 44, 1));
   });
-  // THE HARD HAT + its GLOWING STAR
-  const top = T(mU(s.fdx * 0.4, W_BODY_Y + W_RY - 0.02));
-  local(p, top[0], top[1], s.tilt * 0.6, () => {
+  // THE HARD HAT (sits down over the top of the bean) + its GLOWING STAR
+  const top = T(mU(s.fdx * 0.4, W_HAT_Y));
+  local(p, top[0], top[1], s.tilt * 0.6, () => local(p, 0, 0, 0, () => {
     const dome = thru([-0.25 * UM, 0.02 * UM], [0, -0.21 * UM], [0.25 * UM, 0.02 * UM], 18);
     p.poly(dome, BM_PAL.hardHat, 4.6);
     p.clip(dome, () => { p.poly(rrect(-0.04 * UM, -0.3 * UM, 0.04 * UM, 0.05 * UM, 0.02 * UM), BM_PAL.hardHatDk, 0); p.stroke(thru([-0.18 * UM, -0.06 * UM], [-0.12 * UM, -0.15 * UM], [-0.03 * UM, -0.18 * UM], 6), 6, rgba(WHITE, 0.5)); });
@@ -327,7 +330,7 @@ const drawWorker = (p: Pen, s: WorkerS, i: number) => {
     g.fillStyle = gr; g.beginPath(); g.arc(0, sy, sc * 2.4, 0, Math.PI * 2); g.fill();
     const st: P2[] = []; for (let k = 0; k < 10; k++) { const an = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? sc * 0.45 : sc; st.push([Math.cos(an) * r, sy + Math.sin(an) * r]); }
     p.poly(st, "#fff8c8", 3.4);
-  });
+  }, 1.3));
   sleeveArm(p, s.aR, L, "arm", LT); sleeveArm(p, s.aL, L, "arm", LT);
   sleeveArm(p, s.aR, L, "hand", LT); sleeveArm(p, s.aL, L, "hand", LT);
   p.ol = olS;
@@ -339,12 +342,12 @@ const workerPlan = (id: number, t: number, C: V3, i: number): WPlan => {
   const walking = !Number.isNaN(W.walk), wph = walking ? ((W.walk + 3 * i) / 5) * Math.PI : 0;
   const zipB = W.zip > 0.01 ? Math.abs(Math.sin(((f + 2 * i) / 3) * Math.PI)) * W.zip : 0;
   // THE SHELF PUSH (the rewire 516-530): leaning into the slide, both palms out to one side at chest height
-  const push = k1(f, [[514, 0], [519, 1], [527, 1], [532, 0]]), pdir = i % 2 ? -1 : 1;
+  const push = k1(f, [[514, 0], [519, 1], [527, 1], [532, 0]]), pdir = i < 2 ? 1 : -1;
   const hop = (walking ? 0.03 * Math.abs(Math.sin(wph)) : 0) + 0.03 * zipB + 0.05 * W.pop * W.pop + 0.03 * W.cheer * Math.abs(Math.sin(f * 0.5)) + 0.004 * br;
   const lean = (walking ? 0.05 * Math.sin(wph) : 0) + 0.06 * W.zip * (i % 2 ? 1 : -1) + 0.12 * push * pdir;
   const Tb = wBody({ hop, lean });
   const shR = Tb(mU(-W_SH_X, W_SH_Y + 0.03 * W.pop)), shL = Tb(mU(W_SH_X, W_SH_Y + 0.03 * W.pop));
-  const rest = (S: P2, sd: -1 | 1, sw = 0) => arm3(J, S, Wm(S, -sd * 0.02, 0.16 + 0.004 * br + sw, 0.14), [sd, 1, 0.2], hp("rest", sd, false), { ha: -sd * 1.1 }, W_ARM);
+  const rest = (S: P2, sd: -1 | 1, sw = 0) => arm3(J, S, Wm(S, sd * 0.1, 0.1 + 0.004 * br + sw, 0.14), [sd, 1, 0.2], hp("rest", sd, false), { ha: sd * 2.4 }, W_ARM);
   const palmUp = (S: P2, sd: -1 | 1, dx: number, dy: number, ha: number) => arm3(J, S, Wm(S, sd * dx, dy, 0.12), [sd, 0.8, -0.2], hp("open", sd, true), { ha: sd * ha }, W_ARM);
   const pushA = (S: P2, sd: -1 | 1) => arm3(J, S, Wm(S, pdir * 0.2 + sd * 0.02, 0.06, 0.1), [sd, 0.9, -0.1], hp("open", sd, true), { ha: pdir * 1.35 }, W_ARM);
   // walking: the arms swing a little at chest height (never below it)
@@ -368,7 +371,7 @@ const workerPlan = (id: number, t: number, C: V3, i: number): WPlan => {
   const s: WorkerS = { hop, lean, tilt: walking ? 0.04 * Math.sin(wph) : 0.03 * zipB, aR, aL, fdx, fdy, eyes: eyes2(blinkF(f, 11 + 29 * i), look, { bot, wide }), brow, m, legs, star: Math.sin(f * 0.2 + i) };
   return { s, J, K };
 };
-const workerPts = (s: WorkerS): P2[] => { const T = wBody(s); return [T(mU(-0.5, 1.9)), T(mU(0.5, 1.9)), mU(-0.45, 0), mU(0.45, -0.02), ...armPts([s.aR, s.aL])]; };
+const workerPts = (s: WorkerS): P2[] => { const T = wBody(s); return [T(mU(-0.6, 1.6)), T(mU(0.6, 1.6)), mU(-0.6, 0), mU(0.6, -0.02), ...armPts([s.aR, s.aL])]; };
 
 // ======================================================================================================================
 // THE SQUEEGEE BOT (local metres on a BOT_SC card; the dome centre at local y BOT_Y = wipeAt.bot)

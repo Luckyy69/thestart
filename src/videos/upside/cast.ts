@@ -1,11 +1,8 @@
 // OWNER: agent c (cast + fx). Every CHARACTER card for "Upside Down" (Canvas2D window cards, ink outlines), pure functions of (id, t) keyed
 // off story.ts state (blinkAt, hookAt, puffAt, endAt, brainyAt, brainyBlinkAt, sciAt, sciBlinkAt, memeAt, adaptAt, beanSoles, brainySoles,
 // sciSoles) + body contracts (buttonBodyAt). Expressions land 0-3 frames before their word.
-// LEAD PLACEHOLDER: the stomach machinery (window cards, the 3D-solved arms, rlBean, safeTurn) drawing BEAN as a ROUGH STANDING card at
-// BEAN_L (rough arms; the FOLLOW pole hand) + LABELLED figures for Brainy + the scientist (cast_ud_chars.ts). READ the stomach FINAL cast
-// (src/videos/stomach/cast*.ts + cast_sm_*: the standing BEAN, his held burger, the FOLLOW sign + the poof + the loop, Tummy + the crew), the
-// rightear / blink FINAL casts, cast_tn_hand.ts + cast_tn_kit.ts BEFORE you build. Copy what you reuse under your own prefix (cast_ud*.ts /
-// fx_ud*.ts).
+// BUILT (agent c): BEAN = cast_ud_bean (drawing) + cast_ud_plan (plan); Brainy + the scientist = cast_ud_chars (on the shared figure kit
+// cast_ud_kit + the cute eyes cast_ud_eye), all copied from the stomach FINAL cast.
 // ===================== THE FLIP (this short's special mechanism: binding) ==========
 //   The world turns upside down by ROLLING THE CAMERA (story flipAt: shot 1 PI; shot 3 0 -> PI over 341-372; shot 4 0 -> PI over 648-676).
 //   Every character is UPRIGHT: compute EVERYTHING (pose, projector, windowed crop, contact points) with the UNFLIPPED card + the un-rolled
@@ -45,15 +42,17 @@
 //   (BEAN's hands never near his nose). Eyes stay cute cartoon eyes, never half-lidded (the scientist's eyes stay READABLE behind the goggle
 //   glass: clear glass + a glint, round open eyes).
 import { Pen } from "../bridge/toon";
-import { Stage, CamInfo, Place, prepStage } from "../bridge/cast";
-import { V3, FPS, BEAN_L, BEAN_YAW, hookAt, endAt, blinkAt, beanSoles, flipPt, flipRoll } from "./story";
-import { camB, Card, unitW, ndc, visH } from "./fx_cam";
-import { P2, cl01 } from "./cast_kit";
-import { headDefaultsNB, NbHeadS, NOSE_Y, Mouth } from "./cast_nb";
+import { Stage, CamInfo, Place, prepStage, blob } from "../bridge/cast";
+import { V3, BEAN_HEAD, endAt, beanSoles, flipPt, flipRoll, flipAt } from "./story";
+import { camB, ndc, visH } from "./fx_cam";
+import { P2 } from "./cast_kit";
+import { NOSE_Y } from "./cast_nb";
 import { B_A } from "./cast_bean";
-import { BEAN_SC as BEAN_SC_L, UM, LegS, handP, solveLeg, palmOf } from "./cast_rl_limb";
-import { RlBeanS, rlBean, bodyPts, PELVIS0, HEAD_K, rotP } from "./cast_rl_bean";
-import { F, fkey, at, camOf, lightOf, projector, Proj, arm3, ArmX, armKey, windowed, bbOf, BB } from "./cast_tn_kit";
+import { BEAN_SC as BEAN_SC_L, palmOf } from "./cast_rl_limb";
+import { HEAD_K, rotP } from "./cast_rl_bean";
+import { F, fkey, camOf, armKey, windowed, ArmX } from "./cast_tn_kit";
+import { udBean, followBoardK, followPop, FOLLOW_H } from "./cast_ud_bean";
+import { planAt, beanShot, MOUTH_V } from "./cast_ud_plan";
 import { udChars, udCharHead, udHandAt } from "./cast_ud_chars";
 
 // ---------------- CONTRACTS (world metres) ----------------
@@ -71,20 +70,6 @@ export const flipPlaces = (P: Place[], i0: number, id: number, t: number) => {
   for (let i = i0; i < P.length; i++) { const q = P[i], w = flipPt(id, t, [q.x, q.y, q.z]); q.x = w[0]; q.y = w[1]; q.z = w[2]; q.roll = (q.roll ?? 0) + r; }
 };
 
-const standLegs = (pelvis: P2, spread = 0.11): [LegS, LegS] => {
-  const mk = (sd: number): LegS => {
-    const H: P2 = [pelvis[0] + sd * 0.1 * UM, pelvis[1]], A: P2 = [300 + sd * spread * UM, 975 - 0.06 * UM];
-    const [K, A2] = solveLeg(H, A, [sd * 0.15, 0, 1]);
-    return { H, K, A: A2, foot: { kind: "shoe", sd } };
-  };
-  return [mk(-1), mk(1)];
-};
-/** (ROUGH) the resting arm: the hand up in front of the chest (card units: below the shoulder, toward the middle): the burger hand */
-const restArm = (J: Proj, S: P2, sd: -1 | 1): ArmX =>
-  arm3(J, S, [S[0] - sd * 0.06 * UM, S[1] + 0.16 * UM, 0.16 * UM], [sd, 0.6, -0.4], handP("grip", sd, false), { ex: -sd * 0.4 });
-/** (ROUGH) the raised hand beside the head (k 0..1): the WHOA palm / the FOLLOW pole (his RIGHT, screen-left) */
-const holdArm = (J: Proj, S: P2, sd: -1 | 1, k: number, open = false): ArmX =>
-  arm3(J, S, [S[0] + sd * 0.12 * UM, S[1] + (0.24 - 0.16 * k) * UM, 0.12 * UM], [sd, 0.4, -0.6], handP(open ? "open" : "grip", sd, false), { ex: sd * 0.3 });
 /** (CHANNEL SAFETY) a hand TWISTING palm <-> back passes EDGE-ON, where a flat upright hand collapses into ONE upright stick. Wherever a hand
  *  is near edge-on it is turned toward HORIZONTAL and its fingers CUP (graded curls: a fanned claw, never one stick). 0 effect at tw 0 / PI.
  *  keepIndex: a point keeps its index straight (the others still curl). */
@@ -96,68 +81,32 @@ export const safeTurn = (A: ArmX, dir: number, keepIndex = false): ArmX => {
 };
 /** head-local (head units, B_A = the radius) -> card units */
 const hpt = (hc: P2, tilt: number, v: P2): P2 => rotP([hc[0] + v[0] * HEAD_K, hc[1] + v[1] * HEAD_K], hc, tilt);
-/** a crossfade between two mouths (nbHead mouthB / mouthK) */
-const mouth2 = (h: NbHeadS, a: Mouth, b: Mouth, k: number) => { const u = cl01(k); if (u < 0.01) { h.mouth = a; h.mouthB = undefined; } else if (u > 0.99) { h.mouth = b; h.mouthB = undefined; } else { h.mouth = a; h.mouthB = b; h.mouthK = u; } };
+const onCard = (id: number, t: number, q: P2, z = 0): V3 => { const P = planAt(id, t); return P.J.world(P.J.un(q, z)); };
 
-type Plan = { K: Card; J: Proj; s: RlBeanS; bb: BB; hc: P2; tilt: number; key: unknown[] };
-const finish = (K: Card, J: Proj, st: RlBeanS, key: unknown[]): Plan => {
-  const Bp = bodyPts(st.pelvis, st.lean), hc: P2 = [Bp.head[0], Bp.head[1] + (st.headDy ?? 0)];
-  const pts: P2[] = [hc, [hc[0], hc[1] - 0.44 * UM], [hc[0] - 0.36 * UM, hc[1]], [hc[0] + 0.36 * UM, hc[1] + 0.2 * UM], st.legR.A, st.legL.A, [300, 990]];
-  for (const A of [st.armR, st.armL]) pts.push([A.E[0], A.E[1]], [A.W[0], A.W[1]], [A.W[0] + 0.18 * UM, A.W[1]], [A.W[0] - 0.18 * UM, A.W[1]]);
-  return { K, J, s: st, bb: bbOf(pts, 0.14 * UM), hc, tilt: st.headTilt, key };
-};
-const pose = (J: Proj, f: number, lt: number, palmR: number, holdR: number): RlBeanS => {
-  const pelvis = PELVIS0, B = bodyPts(pelvis, 0), legs = standLegs(pelvis);
-  const h = headDefaultsNB(lt, Math.floor(f / 2) % 2);
-  h.mouth = "smile"; h.look = [0, 0];
-  const armL = restArm(J, B.shL, 1);
-  const armR = holdR > 0.01 ? holdArm(J, B.shR, -1, holdR) : palmR > 0.01 ? holdArm(J, B.shR, -1, palmR, true) : restArm(J, B.shR, -1);
-  return { light: lt, ph: Math.floor(f / 2) % 2, pelvis, lean: 0, legR: legs[0], legL: legs[1], armR, armL, layerR: "front", layerL: "front", head: h, headYaw: 0, headTilt: 0, glow: 0, beat: 0, window: 0, winC: B.torso };
-};
-
-// ---------------- BEAN's PLAN per shot (ROUGH: the builder replaces it) ----------------
-/** (ROUGH) BEAN's card: the STANDING card at BEAN_L, turned BEAN_YAW (UNFLIPPED: castAt turns the pushed card with flipPlaces) */
-const standCard = (): Card => ({ O: [BEAN_L[0], BEAN_L[1], BEAN_L[2]], S: BEAN_SC, yaw: BEAN_YAW, roll: 0 });
-const beanPlan = (id: number, t: number, C: V3, lt: number): Plan => {
-  const f = F(t), K = standCard(), J = projector(K, C);
-  const Hk = hookAt(id, t), E = endAt(id, t), Bl = blinkAt(t);
-  const sign = id === 4 ? Math.min(1, E.sign) : 0;
-  const s = pose(J, f, lt, 0, sign), h = s.head;
-  const confused = id === 1 ? Hk.confused : E.confused, deadpan = id === 1 ? Hk.deadpan : 0;
-  if (deadpan > 0.01) mouth2(h, "smile", "flat", deadpan);
-  else if (confused > 0.01) mouth2(h, "smile", "meh", confused);
-  else if (id === 4 && E.grin > 0.01) mouth2(h, "smile", "grin", E.grin);
-  void Bl;   // the builder: the cartoon lids (blinkAt), the glance + nod, the "hm" brows
-  return finish(K, J, s, [Math.round(sign * 20), Math.round(confused * 10), Math.round(deadpan * 10)]);
-};
-
-// ---------------- the contract helpers other modules read ----------------
-const beanShot = (id: number) => id === 1 || id === 4;
-const planAt = (id: number, t: number) => beanPlan(id, t, camOf(id, F(t)).C, -2.3);
-/** the head centre of a character at (id, t) (world, UNFLIPPED: apply story flipPt for the drawn spot; fx / lightfx placement + guards) */
+// ---------------- the contract helpers other modules read (all UNFLIPPED: apply story flipPt for the drawn spot) ----------------
+/** the head centre of a character at (id, t) (world, unflipped; fx / lightfx placement + guards) */
 export const headAt = (id: number, t: number, who: Who = "bean"): V3 => {
   if (who !== "bean") return udCharHead(id, t, who);
-  if (!beanShot(id)) return beanSoles(id, t);
-  const P = planAt(id, t);
-  return unitW(P.K, P.hc);
+  if (!beanShot(id)) return BEAN_HEAD;
+  return onCard(id, t, planAt(id, t).hc);
 };
 /** BEAN's NOSE (world: the centre of the drawn red nose ball) */
 export const noseAt = (id: number, t: number): V3 => {
   if (!beanShot(id)) return headAt(id, t);
   const P = planAt(id, t);
-  return unitW(P.K, hpt(P.hc, P.tilt, [0, NOSE_Y]));
+  return onCard(id, t, hpt(P.hc, P.tilt, [0, NOSE_Y]));
 };
 /** BEAN's eyes' midpoint (world) */
 export const eyesAt = (id: number, t: number): V3 => {
   if (!beanShot(id)) return headAt(id, t);
   const P = planAt(id, t);
-  return unitW(P.K, hpt(P.hc, P.tilt, [0, -0.15 * B_A]));
+  return onCard(id, t, hpt(P.hc, P.tilt, [0, -0.15 * B_A]));
 };
 /** BEAN's MOUTH (world, unflipped) */
 export const mouthAt = (id: number, t: number): V3 => {
   if (!beanShot(id)) return headAt(id, t);
   const P = planAt(id, t);
-  return unitW(P.K, hpt(P.hc, P.tilt, [0, 0.45 * B_A]));
+  return onCard(id, t, hpt(P.hc, P.tilt, MOUTH_V));
 };
 /** a hand (world, unflipped, the palm centre). BEAN: R = his RIGHT (the FOLLOW pole), L = his LEFT; everyone else via cast_ud_chars
  *  udHandAt */
@@ -165,13 +114,17 @@ export const handAt = (id: number, t: number, side: "R" | "L" = "R", who: Who = 
   if (who !== "bean") return udHandAt(id, t, who, side);
   if (!beanShot(id)) return headAt(id, t);
   const P = planAt(id, t), A = side === "R" ? P.s.armR : P.s.armL;
-  return unitW(P.K, palmOf(A));
+  return onCard(id, t, palmOf(A), A.W[2]);
 };
-/** (fx / lightfx) the FOLLOW board centre (world, unflipped; shot 4 while held; null otherwise). ROUGH: beside his head SCREEN-LEFT */
+/** (fx / lightfx) the FOLLOW board centre (world, unflipped; shot 4 while held; null otherwise): above his hair, screen-left of centre */
 export const signAt = (id: number, t: number): V3 | null => {
   const k = id === 4 ? endAt(id, t).sign : 0;
-  if (k < 0.001) return null;
-  return at(headAt(id, t), -0.42, 0.24, 0.05);
+  if (k < 0.001 && !(id === 4 && endAt(id, t).poof > 0 && endAt(id, t).poof < 1)) return null;
+  const P = planAt(id, t), fo = P.s.follow;
+  if (!fo) return null;
+  const bs = followBoardK(fo.k), ay = fo.board[1] + FOLLOW_H / 2, pp = followPop(fo.k);
+  const q: P2 = [fo.at[0] + fo.board[0] * bs * pp, fo.at[1] + (ay + (fo.board[1] - ay) * bs) * pp];
+  return onCard(id, t, q, P.s.armR.W[2]);
 };
 /** (fx) a head's centre + radius on screen: [x, y, r] in 1440 x 2560 px for the shot camera (the un-rolled framing == the drawn spot) */
 export const headScr = (id: number, t: number, who: Who = "bean"): [number, number, number] => {
@@ -184,14 +137,16 @@ export const headScr = (id: number, t: number, who: Who = "bean"): [number, numb
 // ======================================================================================================================
 export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "golden"): Stage => {
   prepStage(light, cam);
-  const out: Stage = { places: [], fx: [] }, lt = lightOf(cam), f = F(t), B = camOf(id, f, cam), C = B.C;
+  const out: Stage = { places: [], fx: [] }, f = F(t), B = camOf(id, f, cam), C = B.C;
   if (beanShot(id)) {
-    const Pl = beanPlan(id, t, C, lt), s = Pl.s, i0 = out.places.length;
-    const st = { ...s, armR: armKey(s.armR), armL: armKey(s.armL), mid: s.mid ? 1 : 0, preL: s.preL ? 1 : 0, x: Pl.key };
-    windowed(out.places, B, `beanA|${id}|${fkey(st)}`, Pl.K, Pl.bb, (p: Pen) => rlBean(p, s), { shadow: false });
+    const Pl = planAt(id, t, C), s = Pl.s, i0 = out.places.length;
+    const st = { ...s, armR: armKey(s.armR), armL: armKey(s.armL), legR: 0, legL: 0, x: Pl.key };
+    windowed(out.places, B, `beanUd|${id}|${fkey(st)}`, Pl.K, Pl.bb, (p: Pen) => udBean(p, s), { shadow: false });
     flipPlaces(out.places, i0, id, t);
+    // the contact shadow on the tuft (only while the world is the right way up: it fades out as THE ROLL starts, never pops)
+    const fk = Math.max(0, 1 - flipAt(id, t) / 0.5);
+    if (fk > 0.01) { const O = beanAt(id, t); blob(out, O[0], O[1], O[2] + 0.05, 1, 0.5 * fk); }
   }
   udChars(out.places, B, id, t, C, (i0) => flipPlaces(out.places, i0, id, t));
-  void FPS;
   return out;
 };

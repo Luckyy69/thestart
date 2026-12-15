@@ -114,7 +114,7 @@ export class LaneFx extends Base {
     g.col(0, C("#fff0c8"), 0.7 * K.halo * ck); g.col(1, C("#ffb860"), 0.34 * K.halo * ck); g.col(2, C("#ff9a58"), 0.13 * K.haze * ck);
     const gl = A.glow * (1 - smooth((f - 182) / 18)), gp = WL(FIRST_GLOW_C[0], FIRST_GLOW_C[1], FIRST_GLOW_C[2]);
     const gk = gl * (1 - cornerK(cam, gp, 0.2));
-    g.col(3, C("#fff2c0"), 0.55 * gk); g.col(4, C("#ffc870"), 0.28 * gk);
+    g.col(3, C("#fff2c0"), 1.2 * gk); g.col(4, C("#ffc870"), 0.62 * gk);   // (QA B5) the first-memory glow 2x+
     g.commit(true);
     // ---- THE FOG BANK ----
     const p0 = LANE_PATH[1];
@@ -123,10 +123,11 @@ export class LaneFx extends Base {
     const P = (p: THREE.Vector3) => { _pc.copy(p).project(cam); return _pc; };
     // guards: the nearest fogged boards keep a thin veil (readable), AGE 3 + the cake bubble stay fully clear
     const fogged = [0, 1, 2].map((i) => ({ i, z: P(B(i)).z })).filter((q) => q.z < 1).slice(0, 2);
-    const G: [THREE.Vector3, number, number][] = fogged.map((q) => [B(q.i), 0.16, q.i === 0 ? 0.75 : 0.62]);
+    // (QA B5) AGE 1 / 2 stay VEILED (a soft puff layer in front, the words still readable), AGE 0 nearly clear
+    const G: [THREE.Vector3, number, number][] = fogged.map((q) => [B(q.i), 0.16, q.i === 0 ? 0.75 : 0.42]);
     G.push([WL((AGE_SIGNS[3][0] + CAKE_C[0]) / 2, (AGE_BOARD_Y + CAKE_C[1]) / 2, AGE_SIGNS[3][2]), 0.3 + CAKE_R * 0.2, 1]);
     this.fog.guards(G);
-    this.fog.look(0.9 * A.fog * K.fog, A.drift, C("#fff4e2"), C("#dcd6ee"));
+    this.fog.look(1.05 * A.fog * K.fog, A.drift, C("#fff6ea"), C("#e6e2f2"));
     // ---- motes + AGE 3's warm sun pool ----
     const Hs = cam.projectionMatrix.elements[5] * 1024 * 0.026;
     this.motes.look(C("#ffe6a8"), 0.6 * K.motes, (f / 300) % 1, Hs);
@@ -177,7 +178,7 @@ export class LibraryFx extends Base {
     const heads = WORKLAMPS.map((p) => WB(p[0], WORKLAMP_Y, p[2]));
     const nl = WB(NIGHTLIGHT_C[0], NIGHTLIGHT_C[1] + 0.18, NIGHTLIGHT_C[2]);
     this.glows = new Glows(this.root, [
-      { p: heads[0], s: 0.42, bias: 0.15 }, { p: heads[0], s: 1.3, bias: 0.1 }, { p: heads[1], s: 0.42, bias: 0.15 }, { p: heads[1], s: 1.3, bias: 0.1 },   // 0-3 the lamps
+      { p: heads[0], s: 0.6, bias: 0.3 }, { p: heads[0], s: 2.0, bias: 0.25 }, { p: heads[1], s: 0.6, bias: 0.3 }, { p: heads[1], s: 2.0, bias: 0.25 },   // 0-3 the lamps
       { p: nl, s: 0.36, bias: 0.05 }, { p: nl, s: 1.1, bias: 0 },                                                                                         // 4-5 the night-light
     ], 0.5, true);
     this.cells = new Glows(this.root, Array.from({ length: CELL_N }, () => ({ p: V(0, -99, 0), s: 0.3, bias: -0.04 })), 0.4, true);
@@ -195,7 +196,8 @@ export class LibraryFx extends Base {
     const Lb = libAt(id, t), L = Lb.lamps, hum = 1 + 0.025 * Math.sin(f * 0.21), g = this.glows;
     const lampC = C("#fff2d6"), lampW = C("#ffc880");
     const heads = WORKLAMPS.map((p) => WB(p[0], WORKLAMP_Y, p[2]));
-    heads.forEach((h, i) => { const ck = 1 - cornerK(cam, h, 0.12); g.col(2 * i, lampC, 0.9 * L * hum * ck); g.col(2 * i + 1, lampW, 0.38 * L * hum * ck); });
+    // (QA A3) a BRIGHT bulb bloom + a wide soft warm halo, with a flash ON 371 (the clunk)
+    heads.forEach((h, i) => { const ck = (1 - cornerK(cam, h, 0.12)) * (1 + 0.5 * Lb.clunk); g.col(2 * i, lampC, 1.5 * L * hum * ck); g.col(2 * i + 1, lampW, 0.55 * L * hum * ck); });
     const nl = WB(NIGHTLIGHT_C[0], NIGHTLIGHT_C[1] + 0.18, NIGHTLIGHT_C[2]), nk = Lb.night * Math.max(K.night, 0.35) * (1 - cornerK(cam, nl, 0.12));
     g.col(4, C("#fff4cc"), 0.55 * nk); g.col(5, C("#ffd890"), 0.3 * nk);
     g.commit(true);

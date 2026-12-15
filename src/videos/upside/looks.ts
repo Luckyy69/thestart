@@ -30,7 +30,7 @@ const goldP = LIGHTS.golden;
 const mk = (base: LightPreset, o: Partial<LightPreset>): LightPreset => ({ ...base, ...o });
 
 // ---- skies (on-screen colours, elevation stops in degrees) ----
-const goldenSky = { c: ["#ffa060", "#ff8a5c", "#ec7a74", "#d07ea8", "#6a86d8"], e: [0, 3.5, 10, 24, 55] };
+const goldenSky = { c: ["#ffd08a", "#ffb87a", "#f6a090", "#c99cc8", "#7e96dc"], e: [0, 3.5, 10, 24, 55] };   // golden horizon -> peach -> lilac -> evening blue
 const roomSky = { c: ["#b05a70", "#b05a70", "#a04a64", "#8a3a58", "#702a48"], e: [0, 3.5, 10, 24, 55] };   // never seen (closed rooms)
 
 // ---- the suns: pinned to WORLD bearings ----
@@ -69,7 +69,7 @@ const golden = mk(goldP, { ...SUN_PK, lit: [2.1, 1.6, 1.05], shade: [0.42, 0.46,
 const cinema = mk(golden, { ...SUN_EY, lit: [1.9, 1.5, 1.1], shade: [0.5, 0.36, 0.48], lift: [0.08, 0.05, 0.07], sunCol: "#ffd090", sunI: 2.6, sky: "#ffc8a8", ground: "#7a3a4a",
   hemiI: 1.0, fog: "#a85a6a", charTint: [1.0, 0.97, 0.95], sideTint: [0.95, 0.9, 1.0] });
 // THE STUDY before the lamp: a cool blue-violet dusk (dim but readable)
-const dusk = mk(golden, { ...SUN_ST, lit: [0.95, 1.05, 1.45], shade: [0.36, 0.38, 0.6], lift: [0.06, 0.06, 0.1], sunCol: "#a8b8ff", sunI: 1.6, sky: "#8a90d8", ground: "#3a3060",
+const dusk = mk(golden, { ...SUN_ST, lit: [0.78, 0.92, 1.5], shade: [0.32, 0.36, 0.64], lift: [0.05, 0.06, 0.12], sunCol: "#a0b0ff", sunI: 1.5, sky: "#7a84d8", ground: "#2e2a60",
   hemiI: 0.9, fog: "#4a4a7a", charTint: [0.92, 0.95, 1.05], sideTint: [0.9, 0.92, 1.08] });
 // THE STUDY lit: the gas chandelier's warm sepia-gold key from above, soft brown-violet shade
 const lamplit = mk(dusk, { lit: [2.0, 1.55, 1.05], shade: [0.48, 0.38, 0.42], lift: [0.08, 0.06, 0.05], sunCol: "#ffcf8a", sunI: 2.7, sky: "#ffd8a8", ground: "#5a3a2a",
@@ -78,7 +78,7 @@ const L = (P: LightPreset, sky: LookDef["sky"], sat: number, near: number, far: 
   ({ light: P, sky, fog: [P.fog, near, far], sat, bounce, sunAz: P.az, sunEl: P.el, sunDisc, near: 0.03, shadowMin, cardGain });
 // sunDisc: ON in the park (THE SUN DISC must be in frame at least once: frame 0 (flipped) + C4follow), OFF in the closed rooms.
 export const LOOKS: Record<Look, LookDef> = {
-  golden: L(golden, goldenSky, 1.1, 40, 260, [0.14, 0.1, 0.06], true, 6),
+  golden: L(golden, goldenSky, 1.1, 45, 650, [0.14, 0.1, 0.06], true, 6),
   cinema: L(cinema, roomSky, 1.08, 30, 200, [0.13, 0.08, 0.07], false, 8),
   dusk: L(dusk, roomSky, 1.0, 30, 200, [0.06, 0.07, 0.12], false, 8),
   lamplit: L(lamplit, roomSky, 1.08, 30, 200, [0.14, 0.09, 0.05], false, 8),

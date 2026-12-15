@@ -130,7 +130,7 @@ export const HOOK_PULSE = [40];
  *  ta-da + a satisfied lean-back, the upright picture glowing, the twin reels spinning; HARD CUT 249. CAP_OFF = captions hidden 0-52 (the
  *  hook text is up and says it; "Seriously." 55 is the first caption, at the bottom). */
 export const PAUSE: [number, number] = [206, 249];
-export const CAP_OFF: [number, number] = [0, 52];
+export const CAP_OFF: [number, number] = [0, 56];   // (fix C2) no stray "down." caption under the hook's DOWN
 /** THE LOOP grid: 679 frames = 8 x 84.875 EXACTLY. LOOP_N = 8 whole idle cycles per loop (CYC_P = 84.875 frames = 2.829 s: breathing, the
  *  puff's bob, motes). Every periodic idle in a looping shot (1, 4) is written as cyc(f, k) (k whole) or is still at 0 and 679. The AUDIO
  *  bed uses the same grid (BEAT_P = CYC_P / 4 = 21.219 frames = 84.83 BPM, 32 beats per loop = exactly 33950 samples per beat; frame 0 = a
@@ -174,7 +174,7 @@ export const BEAT = {
                   //   two-hand open-palm "TA-DA" at chest height 195-214 (no thumbs-up)
   pause: 206,     // THE PAUSE (206-249): Brainy leans back satisfied (hands relaxed at chest height), the picture glows, the reels spin;
                   //   HARD CUT 249
-  // ---- shot 3 THE STUDY (HARD CUT 249 "Now"; C3study STILL 249-381 (THE ROLL 341-372 on it) -> glide 381-400 -> C3wobble STILL 400-450 ->
+  // ---- shot 3 THE STUDY (HARD CUT 249 "Now"; C3study STILL 249-380 (THE ROLL 341-372 on it) -> glide 380-398 -> C3wobble STILL 398-450 ->
   //      glide 450-470 -> C3adapt STILL 470-528 -> the PUSH-IN 528-546 -> C3meme STILL 546-586; "dusk" -> "lamplit" 249-257) ----
   now: 249,       // "NOW the weird part.": THE STUDY in a cool blue DUSK (readable, never black): THE GAS CHANDELIER FLARES ON ON 249 (lampAt
   weird: 258,     //   .flare: a warm "whoomph" 249-254, a little overshoot) -> warm sepia "lamplit" by 257 (LOOK_RAMPS); the scientist is
@@ -187,7 +187,7 @@ export const BEAT = {
   whole: 353,     //   ON 372): the study turns upside down round him (the floor + rug to the top, the chandelier ends up sticking UP from
   upside2: 370,   //   the bottom of the frame, the window + shelves upside down); HE + his things stay upright (flipPt) and land on the
   down2: 380,     //   CEILING; he goes woozy (sciAt.dizzy: a wobbly sway, round cartoon eyes, little wobble lines)
-                  //   (glide 381-400 -> C3wobble: him + the hat stand + the tea table + THE CALENDAR EASEL)
+                  //   (glide 380-398 -> C3wobble: him + the hat stand + the tea table + THE CALENDAR EASEL)
   for: 410,       // "FOR DAYS.": he wobbles (sciAt.wobble 384-404) and BONKS into the hat stand ON 392 (shoulder, chest height: the stand
   days: 417,      //   rocks, the bowler on its hook stays ON; a few bonk stars); THE TEAR-OFF CALENDAR flips DAY 1 -> DAY 8 (daysAt: pages on
                   //   404, 406, ... 416), "DAY 8" SETTLED ON 417; 420-448 THE TEA MISS: cup + saucer in his LEFT hand, teapot in his
@@ -406,13 +406,13 @@ export const CHANDELIER_C: V3 = [-0.85, 2.45, -1.7];
 export const SCI_L: V3 = [0.2, GROUND_Y, -0.8], SCI_Z = SCI_L[2], SCI_SC = 1.0;
 export const GOGGLE_STAND_C: V3 = [0.72, GROUND_Y, -1.05], GOGGLE_STAND_H = 1.0;
 export const TEA_TABLE_C: V3 = [-0.5, GROUND_Y, -1.2], TEA_TABLE_H = 1.0;
-export const HATSTAND_C: V3 = [-0.85, GROUND_Y, -0.45], HATSTAND_H = 1.75;
-export const CAL_EASEL_C: V3 = [1.28, GROUND_Y, -1.75], CAL_C: V3 = [1.28, 1.42, -1.72], CAL_W = 0.5, CAL_H = 0.62;
+export const HATSTAND_C: V3 = [-0.45, GROUND_Y, -0.6], HATSTAND_H = 1.75;
+export const CAL_EASEL_C: V3 = [1.2, GROUND_Y, -1.28], CAL_C: V3 = [1.2, 1.42, -1.25], CAL_W = 0.5, CAL_H = 0.62;   // (fix B4) in front of the chandelier's sweep
 export const SCI_DESK_C: V3 = [-1.7, GROUND_Y, -2.3];
 export const WINDOW_C: V3 = [1.5, 1.75, ST_BACK_Z], WINDOW_W = 1.0, WINDOW_H = 1.5;
 export const SHELF_C: V3 = [-1.9, GROUND_Y, ST_BACK_Z + 0.2], SHELF_W = 1.8, SHELF_H = 2.6;
-export const BOOK_GAG_C: V3 = [-1.6, 1.9, ST_BACK_Z + 0.35];
-export const CLOCK_C: V3 = [0.15, 2.25, ST_BACK_Z + 0.05];
+export const BOOK_GAG_C: V3 = [-1.15, 1.9, ST_BACK_Z + 0.35];   // (cam pass) in C3meme's frame
+export const CLOCK_C: V3 = [0.62, 2.25, ST_BACK_Z + 0.05];   // (cam pass) off the scientist's head in C3study
 export const STUDY_KEY_BEARING = 95, STUDY_KEY_EL = 60;
 
 // ---------------- soles / anchors (world, UNFLIPPED: apply flipPt for anything upright) ----------------
@@ -523,7 +523,7 @@ export const lensAt = (f: number) => {
 export const screenAt = (id: number, t: number) => {
   const f = t * FPS;
   if (id !== 2) return { on: 0, rot: 0, glow: 0 };
-  const rot = f < 182 ? Math.PI * glide((f - 110) / 10) : f < 192 ? Math.PI * (1 - glide((f - 182) / 10)) : -0.06 * Math.sin(((f - 192) / 4) * Math.PI) * (f < 196 ? 1 : 0);
+  const rot = f < 182 ? Math.PI * glide((f - 110) / 10) : Math.PI * (1 - glide((f - 182) / 10));   // (cam pass) no overshoot: upright + STILL from 192, settled ON 194
   return { on: k1(f, [[92, 0], [104, 1]]), rot, glow: k1(f, [[192, 0], [196, 1], [206, 0.4]]) };
 };
 /** the screen picture's rotation (rad): the brief's contract name for screenAt(id, t).rot */
@@ -556,7 +556,7 @@ export const brainyAt = (id: number, t: number) => {
 export const lampAt = (id: number, t: number) => {
   const f = t * FPS;
   if (id !== 3) return { flare: 0, flutter: 0 };
-  return { flare: k1(f, [[248, 0.15], [251, 1.25], [256, 1]]), flutter: Math.sin(f * 0.37) * 0.6 + Math.sin(f * 0.91 + 1.3) * 0.4 };
+  return { flare: k1(f, [[248, 0.15], [249, 1.15], [251, 1.25], [256, 1]]), flutter: Math.sin(f * 0.37) * 0.6 + Math.sin(f * 0.91 + 1.3) * 0.4 };
 };
 /** THE SCIENTIST's adaptation (0..1 confidence): 1 before the goggles' effect, drops to 0 over THE ROLL (341-372), 0 through the wobble +
  *  the tea miss, climbs back 450-500 ("after a while"), 1 to the end (the meme). Shots other than 3: 0. */
@@ -763,19 +763,19 @@ export type Path = { k: CK[]; rest: [boolean, boolean] };
 // 83 LENS 88 in 95 your 98 eye 103 (turn 90-110) FLIPS 110 the 119 PICTURE 123 | (glide 142-160) Your 147 BRAIN 153 just 161 QUIETLY 167
 // FLIPS 182 it 191 BACK 194 [THE PAUSE 206-249] | NOW 249 (HARD CUT, THE STUDY: the chandelier flares) the 255 weird 258 part 266 | A 290
 // SCIENTIST 294 once 310 wore 317 GLASSES 324 that 336 TURNED 341 [THE ROLL 341-372] the 349 WHOLE 353 WORLD 361 UPSIDE 370 DOWN 380 | (glide
-// 381-400) FOR 410 DAYS 417 | (glide 450-470) AND 450 after 456 a 465 while 467 | HIS 497 BRAIN 503 MADE 511 the 517 upside-down 521 world 539
+// 380-398) FOR 410 DAYS 417 | (glide 450-470) AND 450 after 456 a 465 while 467 | HIS 497 BRAIN 503 MADE 511 the 517 upside-down 521 world 539
 // (push-in 528-546) FEEL 547 NORMAL 554 [THE MEME 547-586] | FOLLOW 586 (HARD CUT, THE PARK) for 598 more 604 weird 611 body 620 FACTS 628 |
 // THE LOOP glide 640-662 + THE ROLL 648-676 -> C1hook -> frame 0.
 // ---- shots 1 + 4: THE PARK (the watermark corner: in the flipped frame it shows the hanging lawn far away: keep it plain, no tree canopy) ----
 // C1hook (0-64, 662-679): frame 0 + THE LOOP's landing (flipAt PI: THE WHOLE PARK upside down round him; he is framed as an un-rolled camera
 // would frame him): BEAN BIG, FULLY in frame (head to sneakers + his tuft), his face + the "?" puff below HOOK_CLEAR_Y .34; THE SUN DISC low
 // in the flipped sky BELOW him (cam pass: never behind his body / face / the puff, never in the watermark corner)
-const C1hook = (f: number) => K(f, Pk(0.2, 1.3, 3.8), Pk(0.2, 1.2, 0.1), 40);
+const C1hook = (f: number) => K(f, Pk(0.2, 1.3, 4.15), Pk(0.2, 1.18, 0.1), 40);
 // C1in (80): THE PUSH's end (under the wipe): close on BEAN's eye (aim the whole push at BEAN_EYE so it stays near EYE_SCR -> centre)
 const C1in = (f: number) => K(f, Pk(0.08, 1.37, 0.95), Pk(...BEAN_EYE), 40);
 // C4follow (586-640): BEAN waist-up, the FOLLOW board SCREEN-LEFT of his head (whole board in frame, >= 6 %), THE SUN DISC low beside him
 // (never behind his face or the board), the park the RIGHT way up
-const C4follow = (f: number, d = 0) => K(f, Pk(-0.1, 1.36, 2.6 - 0.0004 * d), Pk(-0.1, 1.3, 0.1), 42);
+const C4follow = (f: number, d = 0) => K(f, Pk(-0.1, 1.27, 2.6 - 0.0004 * d), Pk(-0.1, 1.23, 0.1), 42);   // (cam pass) low camera: THE SUN DISC sits clear right of the board + head
 // ---- shot 2: THE EYE CINEMA (the watermark corner = plain velvet wall / ceiling: no sconce, lens ring, plate or screen frame there) ----
 // C2lens (80-90): THE LENS WINDOW big (its round brass ring at LENSWIN_SCR: the wipe shrinks onto it), the golden park glowing through it,
 // "LENS" >= 6 % under it (SETTLED ON 88), the top of the seat rows in the foreground
@@ -784,26 +784,27 @@ const C2lens = (f: number) => K(f, Ey(0, 1.55, -0.9), Ey(0, 1.5, EY_FRONT_Z), 46
 const C2turn = (f: number) => K(f, Ey(0.9, 1.62, 0.8), Ey(-2.2, 1.55, 0.5), 46);
 // C2screen (110-142): THE CURVED SCREEN whole (the picture's spin 110-120 + "upside down" ON 123), Brainy at his desk front-right, the seat
 // backs in the foreground
-const C2screen = (f: number, d = 0) => K(f, Ey(0.1, 1.7, 2.4 - 0.0003 * d), Ey(0.1, 1.55, EY_BACK_Z), 44);
+const C2screen = (f: number, d = 0) => K(f, Ey(0.35, 1.7, 2.5 - 0.0003 * d), Ey(0.35, 1.58, EY_BACK_Z), 50);
 // C2desk (160-249): Brainy waist-up behind his desk, THE FLIP BUTTON + the "FLIP" plate (>= 6 %, ON 182), THE SCREEN behind him (the spin
 // back 182-192, upright ON 194)
-const C2desk = (f: number, d = 0) => K(f, Ey(0.55, 1.4, 1.1 - 0.0003 * d), Ey(0.65, 1.3, -2.6), 44);
+const C2desk = (f: number, d = 0) => K(f, Ey(0.95, 1.45, 2.3 - 0.0003 * d), Ey(1.0, 1.2, -2.6), 44);   // (fix B6) look raised: the screen's top edge sits BELOW the watermark badge (only the plain pelmet velvet there)   // (cam pass) tilted down: the pelmet scallops out of the watermark corner
 // ---- shot 3: THE STUDY (every key LEVEL at FLIP_Y: pos.y == look.y == FLIP_Y; the watermark corner = plain wallpaper / ceiling, also after
 //      THE ROLL (then it shows the rug side of the room): no chandelier, window, shelf top or clock there) ----
-// C3study (249-381): the scientist full figure (centre), THE CHANDELIER (its flare ON 249 = the turn's cause), the goggle pedestal (screen-
+// C3study (249-380): the scientist full figure (centre), THE CHANDELIER (its flare ON 249 = the turn's cause), the goggle pedestal (screen-
 // right), the tea table + the hat stand (screen-left); THE ROLL 341-372 happens on this camera (its position holds)
 const C3study = (f: number, d = 0) => K(f, St(0.2, FLIP_Y, 4.6 - 0.0003 * d), St(0.2, FLIP_Y, -1.0), 44);
-// C3wobble (400-450): closer: him (wobble + bonk), the hat stand, the tea table, THE CALENDAR EASEL ("DAY 8" >= 6 % ON 417)
-const C3wobble = (f: number, d = 0) => K(f, St(0.25, FLIP_Y, 3.1 - 0.0003 * d), St(0.25, FLIP_Y, -1.2), 44);
+// C3wobble (398-450): closer: him (wobble + bonk), the hat stand, the tea table, THE CALENDAR EASEL ("DAY 8" >= 6 % ON 417)
+const C3wobble = (f: number, d = 0) => K(f, St(0.4, FLIP_Y, 3.5 - 0.0003 * d), St(0.4, FLIP_Y, -1.2), 50);
 // C3adapt (470-528): him full figure strolling + waving + reading, the upside-down room round him
-const C3adapt = (f: number, d = 0) => K(f, St(0.05, FLIP_Y, 3.6 - 0.0003 * d), St(0.05, FLIP_Y, -1.0), 44);
+const C3adapt = (f: number, d = 0) => K(f, St(0.3, FLIP_Y, 3.6 - 0.0003 * d), St(0.3, FLIP_Y, -1.0), 48);   // (cam pass) the calendar whole (no partial "DAY 8")
 // C3meme (546-586; the push-in 528-546): him waist-up big, face square to the lens, the cup + saucer at his chest, the upside-down room behind
 // (the chandelier, the shelves with THE BOOK, the clock)
-const C3meme = (f: number, d = 0) => K(f, St(-0.05, FLIP_Y, 1.7 - 0.0002 * d), St(-0.05, FLIP_Y, -0.9), 42);
+const C3meme = (f: number, d = 0) => K(f, St(0.1, FLIP_Y, 1.75 - 0.0002 * d), St(0.1, FLIP_Y, -0.9), 48);
 export const CAMS: Record<number, CK[]> = {
   1: [C1hook(0), C1hook(64), C1in(80)],
-  2: [C2lens(80), C2lens(90), C2screen(110), C2screen(142, 32), C2desk(160), C2desk(249, 89)],
-  3: [C3study(249), C3study(381, 132), C3wobble(400), C3wobble(450, 50), C3adapt(470), C3adapt(528, 58), C3meme(546), C3meme(586, 40)],
+  2: [C2lens(80), C2lens(90), C2screen(110), C2screen(124, 14), C2desk(142), C2desk(249, 107)],   // (fix B7) glide 124-142: "brain" (153) on a still camera
+  3: [C3study(249), C3study(374, 125), C3wobble(390), C3wobble(450, 60),   // (fix B8) glide 374-390: the bonk (392) on a still camera
+     C3adapt(470), C3adapt(528, 58), C3meme(546), C3meme(586, 40)],
   4: [C4follow(586), C4follow(640, 54), C1hook(662), C1hook(TOTAL)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). Shot 1's push: rested start, moving end.

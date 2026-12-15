@@ -84,7 +84,9 @@ export const centerDraw = (g: G, w: number, h: number, capK: number, glow: numbe
     const gr = g.createRadialGradient(w / 2, h / 2, h * 0.1, w / 2, h / 2, w * 0.5); gr.addColorStop(0, `rgba(255,236,170,${0.35 * glow})`); gr.addColorStop(1, "rgba(255,236,170,0)");
     g.fillStyle = gr; rr(g, w * 0.05, h * 0.07, w * 0.9, h * 0.86, h * 0.15); g.fill();
   }
-  const cap = h * capK, gap = cap * 0.34, ink = BM_PAL.centerInk;
+  // (QA B12) unlit: the letters a dim grey-plum; they come up to full ink as the plate lights (539-545)
+  const mixHex = (a: string, b: string, k: number) => { const pa = [1, 3, 5].map((j) => parseInt(a.slice(j, j + 2), 16)), pb = [1, 3, 5].map((j) => parseInt(b.slice(j, j + 2), 16)); return `rgb(${pa.map((v, j) => Math.round(v + (pb[j] - v) * Math.max(0, Math.min(1, k)))).join(",")})`; };
+  const cap = h * capK, gap = cap * 0.34, ink = mixHex("#8a7a8e", BM_PAL.centerInk, glow);
   capsText(g, "MEMORY", w / 2, h / 2 - (cap + gap) / 2, cap, w * 0.84, ink, 0.6, glow);
   capsText(g, "CENTER", w / 2, h / 2 + (cap + gap) / 2, cap, w * 0.84, ink, 0.6, glow);
 };

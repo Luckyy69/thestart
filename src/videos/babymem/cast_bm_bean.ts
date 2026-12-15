@@ -53,16 +53,22 @@ export const FOLLOW_W = 0.78 * UM, FOLLOW_H = 0.32 * UM;
 export const followBoardK = (k: number) => (k >= 1 ? k : Math.max(0, (k - 0.5) / 0.5));
 /** THE FOLLOW sign: a white pole straight up from the fist to a big pink pill board (drawPlate) whose bottom sits above his hair */
 export const drawFollow = (p: Pen, H: Held & { board: P2; sc: number }) => {
-  // THE POOF (sc 1 -> 0): the board shrinks about ITS OWN CENTRE (above his hair: it never travels across his face) while the pole
-  // retracts down into the fist
-  const sc = Math.max(0, H.sc);
-  local(p, H.at[0], H.at[1], 0, () => {
-    const b = H.board, k = H.k, bs = followBoardK(k), ay = b[1] + FOLLOW_H / 2, pk = Math.min(1, k / 0.5);
-    const top: P2 = [0, 0.06 * UM + (ay + 0.03 * UM - 0.06 * UM) * pk * sc];
-    p.stroke([[0, 0.06 * UM], top], 0.04 * UM + 9, INK); p.stroke([[0, 0.06 * UM], top], 0.04 * UM, "#f8f6f0");
-    p.stroke([[-0.008 * UM, 0.04 * UM], [top[0] - 0.008 * UM, top[1]]], 3, rgba("#ffffff", 0.8));
-    if (bs > 0.01 && sc > 0.01) local(p, 0, ay, 0, () => local(p, b[0], -FOLLOW_H / 2, 0, () => drawPlate(p.g, "FOLLOW", 0, 0, FOLLOW_W, FOLLOW_H, BM_PAL.follow, BM_PAL.followText), sc), bs);
-  });
+  // THE POOF (sc 1 -> 0; QA A1): the WHOLE sign (pole + board) shrinks UNIFORMLY about ONE pivot, the board centre (above his hair: it never
+  // travels across his face), under the puffs; the pole is gone outright once the poof starts (sc < 0.9): no stub is ever left in the fist
+  // entry (k 0..1): the WHOLE sign (pole + board) grows uniformly about the board centre (above his hair), never a bare pole in the fist
+  const kin = H.k >= 1 ? 1 : Math.min(1, Math.max(0, H.k) / 0.6), kinE = 1 - (1 - kin) * (1 - kin);
+  const sc = Math.max(0, H.sc) * kinE;
+  if (sc < 0.01) return;
+  const b = H.board, k = H.k, bs = k >= 1 ? k : 1, ay = b[1] + FOLLOW_H / 2, pk = 1;
+  const pv: P2 = [H.at[0] + b[0], H.at[1] + b[1]];
+  local(p, pv[0], pv[1], 0, () => local(p, -b[0], -b[1], 0, () => {
+    if (Math.max(0, H.sc) > 0.9) {
+      const top: P2 = [0, 0.06 * UM + (ay + 0.03 * UM - 0.06 * UM) * pk];
+      p.stroke([[0, 0.06 * UM], top], 0.04 * UM + 9, INK); p.stroke([[0, 0.06 * UM], top], 0.04 * UM, "#f8f6f0");
+      if (pk > 0.6) p.stroke([[-0.008 * UM, 0.04 * UM], [top[0] - 0.008 * UM, top[1]]], 3, rgba("#ffffff", 0.8));
+    }
+    if (bs > 0.01) local(p, 0, ay, 0, () => local(p, b[0], -FOLLOW_H / 2, 0, () => drawPlate(p.g, "FOLLOW", 0, 0, FOLLOW_W, FOLLOW_H, BM_PAL.follow, BM_PAL.followText)), bs);
+  }), sc);
 };
 
 // ---------------- THE CARDIGAN ----------------

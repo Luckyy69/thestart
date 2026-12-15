@@ -83,13 +83,14 @@ export const duskAt = (_id: number, _f: number) => 0;
 
 // ---------------- camera clearance tests for SET DRESSING (built from the story cameras, so they follow the cam pass) ----------------
 type CS = { p: THREE.Vector3; f: THREE.Vector3; r: THREE.Vector3; u: THREE.Vector3; tv: number; th: number };
-const camSamples = (ids: number[], step = 4, still = false): CS[] => {
+const camSamples = (ids: number[], step = 4, still = false, holdRoll = false): CS[] => {
   const out: CS[] = [];
   for (const id of ids) {
     const s = SHOTS[id - 1];
     for (let f = s.a; f <= s.b; f += step) {
       const c = camAt(id, Math.min(f, s.b - 0.01)), p = new THREE.Vector3(...c.pos), fw = new THREE.Vector3(...c.look).sub(p).normalize();
       if (still) { const n = camAt(id, Math.min(f + 1, s.b - 0.01)); if (Math.hypot(n.pos[0] - c.pos[0], n.pos[1] - c.pos[1], n.pos[2] - c.pos[2]) > 0.002) continue; }
+      if (holdRoll && Math.abs(Math.sin(c.roll)) > 0.05) continue;   // (park landscape) only the frames held upright or fully flipped
       const r0 = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 1, 0)).normalize(), u0 = new THREE.Vector3().crossVectors(r0, fw);
       // THE ROLL (camAt.roll includes story flipAt): the screen's right / up turn with it, so the watermark test follows the flipped frame
       const cr = Math.cos(c.roll), sr = Math.sin(c.roll);
@@ -104,10 +105,10 @@ const WCAMS = new Map<string, CS[]>();
 /** (still = true: only the frames where the camera holds still: a glide sweeps every wall through the corner) true when a sphere (WORLD
  *  centre c, radius rad) would show inside THE WATERMARK CORNER (x < 560, y 190-300 of 1440 x 2560, with a margin) of any camera of the shots
  *  `ids`: dressing there is dropped (QA: the corner stays plain wall / ceiling) */
-export const inWatermarkOf = (ids: number[], c: THREE.Vector3, rad: number, still = false, hidden?: (cam: THREE.Vector3) => boolean) => {
-  const key = ids.join(",") + (still ? "s" : "");
+export const inWatermarkOf = (ids: number[], c: THREE.Vector3, rad: number, still = false, hidden?: (cam: THREE.Vector3) => boolean, holdRoll = false) => {
+  const key = ids.join(",") + (still ? "s" : "") + (holdRoll ? "h" : "");
   let cams = WCAMS.get(key);
-  if (!cams) { cams = camSamples(ids, 3, still); WCAMS.set(key, cams); }
+  if (!cams) { cams = camSamples(ids, 3, still, holdRoll); WCAMS.set(key, cams); }
   const d = new THREE.Vector3();
   for (const C of cams) {
     if (hidden && hidden(C.p)) continue;
@@ -121,6 +122,14 @@ export const inWatermarkOf = (ids: number[], c: THREE.Vector3, rad: number, stil
 };
 /** the park shots' watermark test (1, 4; incl. the flipped frames) */
 export const inWatermark = (c: THREE.Vector3, rad: number) => inWatermarkOf([1, 4], c, rad);
+/** the park LANDSCAPE's watermark test (1, 4): only the frames held upright or fully flipped (the park's trees + hedges are landscape: THE
+ *  ROLL's sweep 648-676 may pass the corner over them, as it passes over the lawn + sky) */
+export const inWatermarkLand = (c: THREE.Vector3, rad: number) => inWatermarkOf([1, 4], c, rad, false, undefined, true);
+/** the eye cinema's watermark test on the HELD frames only (C2lens / C2screen / C2desk; THE TURN sweeps every wall through the corner) */
+export const inWatermarkEyeHeld = (c: THREE.Vector3, rad: number) => inWatermarkOf([2], c, rad, true);
+/** the study's DRESSING test (3: the book rows) on the HELD frames only (no glide, no mid-roll frame: THE ROLL sweeps the corner across the
+ *  whole room for a few frames, as it sweeps across the walls) */
+export const inWatermarkStudyHeld = (c: THREE.Vector3, rad: number) => inWatermarkOf([3], c, rad, true, undefined, true);
 /** the eye cinema's watermark test (2) */
 export const inWatermarkEye = (c: THREE.Vector3, rad: number) => inWatermarkOf([2], c, rad);
 /** the study's watermark test (3; incl. the flipped frames after THE ROLL) */

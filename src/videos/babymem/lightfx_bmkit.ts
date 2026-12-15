@@ -97,7 +97,7 @@ export class FogBank {
       fragmentShader: /* glsl */ `uniform float uK; uniform vec3 uLit; uniform vec3 uShade; varying vec2 vQ; varying float vA;
         void main(){
           float r2 = dot(vQ, vQ);
-          float a = (1.0 - smoothstep(0.3, 1.0, r2)) * (0.75 + 0.25 * exp(-r2 * 2.0));
+          float a = (1.0 - smoothstep(0.0, 1.0, r2)) * (0.7 + 0.3 * exp(-r2 * 2.5));   // (QA B5) soft feathered puffs: never hard 'stones'
           vec3 c = mix(uShade, uLit, smoothstep(-0.9, 0.7, vQ.y * 0.8 + vQ.x * 0.3));
           gl_FragColor = vec4(c, a * vA * uK); }`,
       transparent: true, depthWrite: false, depthTest: true, fog: false,

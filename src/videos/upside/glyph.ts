@@ -183,12 +183,21 @@ export const drawSpeedLines = (g: CanvasRenderingContext2D, cx: number, cy: numb
  *  small + opaque, 1 = big + gone) */
 export const drawPoof = (g: CanvasRenderingContext2D, cx: number, cy: number, r: number, k: number, n = 5) => {
   if (k <= 0.01 || k >= 0.99) return;
-  g.save(); g.lineWidth = Math.max(2, r * 0.05); g.strokeStyle = INK; g.fillStyle = UD_PAL.poof;
+  // (fix B2) FILLED puffs: fully opaque to k 0.6, then fade (fill + rim together); big overlapping circles drawn rims-first then fills so
+  // they merge into ONE solid white cloud (no hollow rings, nothing showing through)
+  const u = Math.min(1, Math.max(0, (k - 0.55) / 0.45)), al = 1 - u * u * (3 - 2 * u);   // opaque throughout: the puffs SHRINK away (no see-through rims)
+  if (al < 0.2) return;
+  const P: [number, number, number][] = [[cx, cy, r * (0.36 + 0.12 * k)]];
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + 0.4, d = r * (0.25 + 0.45 * k), q = r * (0.22 + 0.18 * k) * (0.8 + 0.3 * hs(i, 9));
-    g.globalAlpha = 0.92 * (1 - k);
-    g.beginPath(); g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, q, 0, Math.PI * 2); g.fill(); g.stroke();
+    const a = (i / n) * Math.PI * 2 + 0.4, d = r * (0.28 + 0.12 * k), q = r * (0.3 + 0.1 * k) * (0.85 + 0.25 * hs(i, 9));
+    P.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d, q * al]);
   }
+  P[0][2] *= al;
+  g.save();
+  g.lineWidth = Math.max(1.5, r * 0.1 * al); g.strokeStyle = INK;
+  for (const [x, y, q] of P) { g.beginPath(); g.arc(x, y, q, 0, Math.PI * 2); g.stroke(); }
+  g.fillStyle = UD_PAL.poof;
+  for (const [x, y, q] of P) { g.beginPath(); g.arc(x, y, q, 0, Math.PI * 2); g.fill(); }
   g.restore();
 };
 /** draw THE "?" PUFF: a small white thought puff (glyph cloudPath, ink rim, a soft shade) of radius r with a bold ink "?" inside, k 0..1 fade

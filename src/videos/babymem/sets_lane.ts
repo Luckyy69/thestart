@@ -88,6 +88,8 @@ export class LaneShell {
     for (const side of [-1, 1]) for (let z = 6; z > -16; z -= 1.4) {
       const x = side * (2.9 + 0.25 * Math.sin(z * 0.4)) + 0.25 * Math.sin(z * 0.2);
       if (inWatermarkLane(W(x, 0.5, z), 0.8)) continue;
+      // (QA B5) no hedge blocks inside the fog bank beside the signs (veiled white they read as a stone wall): the fog is soft puffs there
+      if (side < 0 && z < 3.2) continue;
       B.rbox(hedgeM, 0.8, 0.8, 1.48, 0.24, TRS(x, laneH(x, z) + 0.36, z, 0.08 * side * Math.sin(z)), ["#5cae54", "#56a84e", "#62b25a"][Math.abs(Math.round(z)) % 3], 3);
     }
     const trees: [number, number, number][] = [[-3.6, -9.5, 1.2], [3.8, -13.5, 1.35], [-2.2, -21, 1.5], [5.5, -20, 1.4], [-6.5, -15, 1.6], [6.8, -6.5, 1.1]];

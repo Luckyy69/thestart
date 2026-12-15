@@ -143,7 +143,7 @@ export const UpsideShort: React.FC = () => {
     <AbsoluteFill style={{ background: "#2a1c2e" }}>
       {layersAt(f).map((l) => <ShotView key="base" id={l.id} kit={kit} alpha={l.alpha} />)}
       {P.noOverlays ? null : <LensWipe />}
-      {P.noHook ? null : <HookText lines={HOOK_LINES} out={HOOK_OUT} top={HOOK_TOP} size={HOOK_SIZE} wordGap={HOOK_WORD_GAP} pulseAt={HOOK_PULSE} />}
+      {P.noHook ? null : <HookText lines={HOOK_LINES} out={HOOK_OUT} top={HOOK_TOP} size={HOOK_SIZE} wordGap={HOOK_WORD_GAP} pulseAt={HOOK_PULSE} maxW={0.82} />}
       {P.noCaptions || !capsOn(f) ? null : <Captions words={CAP_WORDS} y={capY(f)} strong={capStrong(f)} />}
       {P.noWatermark ? null : <Watermark />}
     </AbsoluteFill>

@@ -132,7 +132,7 @@ export const HOOK_PULSE = [34];
  *  library; THE LAMPS SNAP ON ON 371. CAP_OFF = captions hidden 0-40 (THE HOOK: the hook text is up and says it; captions start with
  *  "You" 72). */
 export const PAUSE: [number, number] = [316, 371];
-export const CAP_OFF: [number, number] = [0, 40];
+export const CAP_OFF: [number, number] = [0, 70];   // (QA C3) the caption never repeats the hook's "baby."
 /** THE LOOP grid: 718 frames = 8 x 89.75 EXACTLY. LOOP_N = 8 whole idle cycles per loop (CYC_P = 89.75 frames = 2.9917 s: breathing, the
  *  "?" puff's bob, motes). Every periodic idle in a looping shot (1, 5) is written as cyc(f, k) (k whole) or is still at 0 and 718. The
  *  AUDIO bed uses the same grid (BEAT_P = CYC_P / 4 = 22.4375 frames = 80.22 BPM, 32 beats per loop = exactly 35900 samples per beat;
@@ -439,7 +439,9 @@ export const LB_X0 = -3.4, LB_X1 = 3.4, LB_BACK_Z = -3.0, LB_FRONT_Z = 7.0, LB_C
 export const SHELF_X = [-1.75, 0, 1.75], SHELF_W = 1.5, SHELF_H = 2.7, SHELF_D = 0.4, SHELF_Z = LB_BACK_Z + 0.42;
 export const SHELF_ROWS = 4, SHELF_SLOTS = 4, SHELF_Y0 = 0.35, SHELF_ROW_H = 0.58, SLOT_W = SHELF_W / SHELF_SLOTS;
 export const CENTER_PLATE_C: V3 = [0, 3.3, LB_BACK_Z + 0.5], CENTER_PLATE_W = 2.0, CENTER_PLATE_H = 1.0;
-export const WORKLAMPS: V3[] = [[-2.6, GROUND_Y, -0.6], [2.6, GROUND_Y, -0.4]], WORKLAMP_Y = 2.3;
+// (QA A3) BOTH work-lamps stand on the library's LEFT (both in C4lib ON 371, apart on screen; out of C4center), heads aimed 3/4 OUT
+// into the room toward the lens (WORKLAMP_AIM): the lit lens discs + blooms are the visible cause of THE TURN
+export const WORKLAMPS: V3[] = [[-1.75, GROUND_Y, -0.2], [-3.0, GROUND_Y, -2.1]], WORKLAMP_Y = 2.3, WORKLAMP_AIM: V3 = [0.5, 1.2, 3.5];
 export const UC_C: V3 = [-2.15, GROUND_Y, 0.7], UC_W = 1.3, UC_H = 0.42, UC_Y = 1.15;
 export const NIGHTLIGHT_C: V3 = [2.75, 0.95, -1.3];
 export const WORKER_Z = -1.55, WORKER_SPOTS = [-1.6, -0.55, 0.55, 1.6], NEURON_N = 4, WORKER_SC = 0.55;
@@ -463,7 +465,8 @@ export const ageSignPt = (i: number): V3 => Ln(AGE_SIGNS[i][0], AGE_BOARD_Y, AGE
 /** the birthday memory bubble centre (world; shot 2) */
 export const cakePt = (): V3 => Ln(...CAKE_C);
 /** baby BEAN's soles (world; sitting; shot 3), the puppy's */
-export const babySoles = (): V3 => Nu(...BABY_L);
+/** (QA B9) the card stands ON the playmat's top (0.05 above the floor): his covered legs + feet are never sunk into the mat */
+export const babySoles = (): V3 => Nu(BABY_L[0], BABY_L[1] + 0.05, BABY_L[2]);
 export const puppySoles = (): V3 => Nu(...PUPPY_L);
 /** where the flying polaroids land (world): the cabinet's top-drawer slot */
 export const cabSlotPt = (): V3 => Nu(...CAB_SLOT);
@@ -591,7 +594,7 @@ export const puppyAt = (id: number, t: number) => {
  *  glow) into the cabinet's open top drawer (cabSlotPt), landing on its frame. 0-2 = THE THREE MOMENTS (the tower, the duck, the puppy:
  *  the third lands ON "memories" 272); 3-10 = "Lots of them" (quick, from all over the mat, the last lands 296). */
 export const MEM_FLIGHTS: [number, number, V3][] = [
-  [252, 262, [BLOCKS_C[0], 0.55, BLOCKS_C[2]]], [258, 268, [DUCK_C[0], 0.3, DUCK_C[2]]], [264, 272, [PUPPY_L[0], 0.5, PUPPY_L[2]]],
+  [252, 262, [BLOCKS_C[0], 0.55, BLOCKS_C[2]]], [258, 268, [DUCK_C[0], 0.3, DUCK_C[2]]], [264, 272, [PUPPY_L[0] + 0.12, 0.8, PUPPY_L[2]]],   // (QA B7) the flash pops ABOVE the puppy's head (never over it)
   ...[0, 1, 2, 3, 4, 5, 6, 7].map((k): [number, number, V3] => [274 + 2 * k, 282 + 2 * k, [-0.7 + 1.5 * hash2(k, 31), 0.35 + 0.4 * hash2(k, 32), -0.9 + 0.6 * hash2(k, 33)]]),
 ];
 export const memFlight = (k: number, id: number, t: number) => {
@@ -611,20 +614,22 @@ export const memAt = (id: number, t: number) => {
   const f = t * FPS;
   if (id !== 3) return { count: 0, fill: 0, drawer: 0, slam: 0, board: 0, overflow: 0, wobble: 0 };
   const count = MEM_FLIGHTS.filter(([, l]) => f >= l).length;
-  return { count, fill: count / MEM_FLIGHTS.length, drawer: f < 297 ? k1(f, [[248, 0], [252, 1], [270, 1], [272, 0], [276, 0], [280, 1]]) : 1,
-    slam: wob(f, 272, 1, 4), board: wob(f, 262, 0.6, 3) + wob(f, 268, 0.6, 3) + wob(f, 273, 1, 4), overflow: k1(f, [[297, 0], [316, 1]]),
-    wobble: f < 297 ? 0 : Math.sin((f - 297) * 0.9) * Math.exp(-(f - 297) / 8) };
+  return { count, fill: count / MEM_FLIGHTS.length, drawer: f < 291 ? k1(f, [[248, 0], [252, 1], [270, 1], [272, 0], [276, 0], [280, 1]]) : 1,
+    slam: wob(f, 272, 1, 4), board: wob(f, 262, 0.6, 3) + wob(f, 268, 0.6, 3) + wob(f, 273, 1, 4), overflow: k1(f, [[292, 0], [309, 1]]),
+    wobble: f < 293 ? 0 : Math.sin((f - 293) * 0.9) * Math.exp(-(f - 293) / 8) };
 };
 /** THE OVERFLOW CASCADE (body; shot 3; i 0..OVER_N-1): polaroid i launches from a random open drawer at 297 + 0.6 i, arcs out (a
  *  fountain, spinning) and flutters down to its resting spot on the floor round the cabinet (seeded), landed by ~318; pos (world), rot (rad
  *  about the view axis while flying; flat on the floor once landed: flat 0..1), on (0/1), hue (0..4) */
-export const OVER_N = 24;
+// (QA B1) the burst starts 292 so the cascade is IN FULL FLIGHT ON "Lots" 297; bigger (32 larger polaroids); low arcs that fan out
+// sideways + DOWN toward the lens (never up across the "MEMORIES" board)
+export const OVER_N = 32, OVER_F0 = 292, OVER_DT = 0.4;
 export const overflowAt = (i: number, id: number, t: number) => {
-  const f = t * FPS, f0 = 297 + 0.6 * i, d = 12 + 6 * hash2(i, 41), u = clamp01((f - f0) / d);
-  const s: V3 = [CABINET_C[0] + (hash2(i, 42) - 0.5) * 0.4, 0.4 + 0.3 * Math.floor(hash2(i, 43) * CAB_DRAWERS), CABINET_C[2] + CAB_D / 2];
-  const a = Math.PI * (0.55 + 0.8 * hash2(i, 44)), r = 0.5 + 0.9 * hash2(i, 45);
+  const f = t * FPS, f0 = OVER_F0 + OVER_DT * i, d = 10 + 5 * hash2(i, 41), u = clamp01((f - f0) / d);
+  const s: V3 = [CABINET_C[0] + (hash2(i, 42) - 0.5) * 0.4, 0.45 + 0.3 * Math.floor(hash2(i, 43) * CAB_DRAWERS), CABINET_C[2] + CAB_D / 2 + 0.48];   // out of the OPEN drawers' fronts
+  const a = Math.PI * (0.28 + 0.32 * hash2(i, 44)), r = 0.5 + 0.8 * hash2(i, 45);   // forward-right: away from the puppy's face
   const e: V3 = [CABINET_C[0] + Math.cos(a) * r, 0.01, CABINET_C[2] + CAB_D / 2 + 0.15 + Math.abs(Math.sin(a)) * r * 0.8];
-  const y = s[1] + (e[1] - s[1]) * u + (0.6 + 0.4 * hash2(i, 46)) * Math.sin(Math.PI * Math.min(1, u * 1.1));
+  const y = s[1] + (e[1] - s[1]) * u + (0.15 + 0.15 * hash2(i, 46)) * Math.sin(Math.PI * Math.min(1, u * 1.1));
   return { on: id === 3 && f >= f0 ? 1 : 0, pos: Nu(s[0] + (e[0] - s[0]) * u, Math.max(0.01, y), s[2] + (e[2] - s[2]) * u),
     rot: (1 - u) * 6 * (hash2(i, 47) - 0.5), flat: smooth((u - 0.85) / 0.15), hue: i % 5 };
 };
@@ -667,8 +672,9 @@ export const workerAt = (id: number, t: number, i: number) => {
   const spot = WORKER_SPOTS[i], from = i < 2 ? LB_X0 + 0.3 - 0.5 * i : LB_X1 - 0.3 + 0.5 * (i - 2);
   let x = from + (spot - from) * smooth((f - 417 - 3 * i) / 26);
   if (f >= 486 && f < 506) { const k = Math.floor((f - 486) / 5), u = smooth(((f - 486) % 5) / 3.5), a = hash2(i, k + 50) - 0.5, b = hash2(i, k + 51) - 0.5; x = spot + 0.45 * (a + (b - a) * u); }
-  if (f >= 506 && f < 512) x = x + (spot - x) * smooth((f - 506) / 6);
-  const walking = f >= 417 + 3 * i && f < 443 + 3 * i;
+  // (QA B14) for C4center they waddle IN to a tighter line (0.75 x the spots) 506-516: every face stays in frame
+  if (f >= 506) { const x0 = spot + 0.45 * (hash2(i, 54) - 0.5); x = f < 516 ? x0 + (0.66 * spot - x0) * smooth((f - 506) / 10) : 0.66 * spot; }
+  const walking = (f >= 417 + 3 * i && f < 443 + 3 * i) || (f >= 506 && f < 516);
   const pops = CELL_BIRTHS.filter((b) => Math.abs(b - f) < 4 && hash2(Math.round(b * 10), 7) * NEURON_N >= i && hash2(Math.round(b * 10), 7) * NEURON_N < i + 1);
   return { on: 1, x, z: WORKER_Z + 0.08 * (i % 2), walk: walking ? f : NaN, pop: pops.length ? 1 - Math.min(...pops.map((b) => Math.abs(b - f))) / 4 : 0,
     zip: k1(f, [[488, 0], [491, 1], [503, 1], [507, 0]]), cheer: Math.max(k1(f, [[545, 0], [549, 1], [556, 1], [560, 0]]), 0), look: k1(f, [[443, 0], [450, -1], [536, -1], [544, 0], [574, 0], [580, 1]]) };
@@ -690,7 +696,9 @@ export const cellsAt = (id: number, t: number) => {
 };
 export const cellPop = (i: number, id: number, t: number) => {
   const f = t * FPS, b = CELL_BIRTHS[i];
-  const pos = Lb(CELL_BOX[0] + (CELL_BOX[1] - CELL_BOX[0]) * hash2(i, 61), CELL_BOX[2] + (CELL_BOX[3] - CELL_BOX[2]) * hash2(i, 62), CELL_BOX[4] + (CELL_BOX[5] - CELL_BOX[4]) * hash2(i, 63));
+  // (QA B11) the first six ("new brain cells") pop at the FRONT of the box, spread across in clear air (never behind a worker or a shelf post)
+  const pos = i < 6 ? Lb(-2.1 + 0.84 * [0, 3, 1, 5, 2, 4][i] + 0.2 * (hash2(i, 61) - 0.5), CELL_BOX[2] + (CELL_BOX[3] - CELL_BOX[2]) * (0.35 + 0.4 * hash2(i, 62)), CELL_BOX[5])
+    : Lb(CELL_BOX[0] + (CELL_BOX[1] - CELL_BOX[0]) * hash2(i, 61), CELL_BOX[2] + (CELL_BOX[3] - CELL_BOX[2]) * hash2(i, 62), CELL_BOX[4] + (CELL_BOX[5] - CELL_BOX[4]) * hash2(i, 63));
   if (id !== 4 || f < b) return { on: 0, pos, s: 0, ring: 0, twinkle: 0, kind: i % 2, hue: i % 4 };
   return { on: 1, pos, s: keys(f, [[b, 0], [b + 2.5, 1.15], [b + 4, 1]])[0], ring: wob(f, b, 1, 4), twinkle: Math.sin((f - b) * 0.15 + i), kind: i % 2, hue: i % 4 };
 };
@@ -857,7 +865,7 @@ export const BM_PAL = {
   shelf: "#c8844a", shelfDk: "#8a5a2a", folderA: "#ff7a7a", folderB: "#ffd23a", folderC: "#7ad0e8", folderD: "#8ae07a", folderE: "#c8a0ff",
   centerPlate: "#fff4dc", centerInk: "#4a1a3a", bulb: "#fff4c0", bulbOff: "#d8ccb0",
   tripod: "#4a4a5a", workLamp: "#ffd23a", workLampHi: "#fff4d8", ucBoard: "#ffd23a", ucInk: "#241726", ucStripe: "#241726", nightLight: "#fff2b0", moon: "#ffe9a0",
-  cellA: "#fff27a", cellB: "#ffb8e0", cellC: "#9af0ff", cellD: "#c8ff8a", worker: "#c8a8ff", workerDk: "#9a7ad8", hardHat: "#ffd23a", hardHatDk: "#d8a81a", toolBand: "#8a5a2a",
+  cellA: "#fff27a", cellB: "#ffb8e0", cellC: "#9af0ff", cellD: "#c8ff8a", worker: "#f6a050", workerDk: "#c8722e", wVest: "#c8f03a", wVestStripe: "#f4f8ff", hardHat: "#ffd23a", hardHatDk: "#d8a81a", toolBand: "#8a5a2a",
   bot: "#f4f8ff", botDk: "#a8b8d0", botFace: "#2a3a5a", botEye: "#7af0ff", squeegee: "#3ab0e0", squeegeeDk: "#1a7ab0",
   static: "#c8c8d0", staticDk: "#8a8a98", staticHi: "#ffffff",
   spark: "#fff6c8", sparkGold: "#ffd23a", poof: "#ffffff", cloud: "#ffffff", cloudShade: "#e6e8f4", stampRed: "#e0242a", follow: "#ff4a6a", followText: "#ffffff",
@@ -913,7 +921,8 @@ const Bc = (x: number, y: number, z: number): V3 => at(LIBRARY, x, y, z);
 // text only soft sky / the hedge top; THE SHRUG ROW out of frame (screen-left); the sun OFF frame (C5photo has it)
 const C1hook = (f: number) => K(f, Gc(0.05, 1.25, 3.7), Gc(0.05, 1.2, 0.1), 40);
 // C1row (104-151): BEAN + THE SHRUG ROW, all four full figure, side by side, faces + photos readable
-const C1row = (f: number, d = 0) => K(f, Gc(-1.2, 1.45, 8.6 - 0.0004 * d), Gc(-1.2, 1.1, 0.1), 42);
+// (QA B2) aimed higher: the row sits LOWER + fills the frame's lower half (no empty lawn band)
+const C1row = (f: number, d = 0) => K(f, Gc(-1.25, 1.5, 8.7 - 0.0004 * d), Gc(-1.25, 1.7, 0.1), 42);
 // C5photo (598-680): BEAN waist-up: his face + THE POLAROID at his chest (photo-baby's wave readable: the photo >= 9 % of the frame height),
 // the FOLLOW board SCREEN-LEFT of his head (whole board in frame, >= 6 %), THE SUN DISC low at the screen-right edge (never behind his face,
 // the photo or the board)
@@ -937,24 +946,30 @@ const C3in = (f: number) => K(f, Nc(0.5, 1.16, 2.97), Nc(DREAM_C[0], DREAM_C[1] 
 // ---- shot 4: THE MEMORY LIBRARY ----
 // C4lib (360-386): the library's LEFT side: the left WORK-LAMP head + THE "UNDER CONSTRUCTION" sign (whole) + the plate (whole) in frame ON
 // 371 (cause + effect: THE TURN); then the glide 386-412 to C4wide
-const C4lib = (f: number, d = 0) => K(f, Bc(-1.2, 1.7, 6.0 - 0.0003 * d), Bc(-1.4, 1.9, -1.0), 56);
+// (QA B6 / A3) a touch further back + right: the UC sign clear of the left edge, BOTH lit work-lamps in frame
+const C4lib = (f: number, d = 0) => K(f, Bc(-1.4, 1.72, 6.8 - 0.0003 * d), Bc(-1.55, 1.9, -1.0), 56);
 // C4wide (412-500): the library wide from the right (the UNDER CONSTRUCTION sign wholly OUT of frame: no partial words): the units + the
 // plate, the four workers full figure, the cell pops 469-505
 const C4wide = (f: number, d = 0) => K(f, Bc(1.3, 1.8, 6.2 - 0.0003 * d), Bc(0.0, 1.75, -2.6), 52);
 // C4center (518-598): the middle unit + THE "MEMORY CENTER" plate (>= 6 % ON 545) + the sliding rows (528) + the bot's whole sweep (581-597)
-const C4center = (f: number, d = 0) => K(f, Bc(0, 2.2, 4.8 - 0.0003 * d), Bc(0, 2.3, -2.7), 46);
+// (QA B14) a touch wider (fov 50): the four workers' whole faces stay in frame
+const C4center = (f: number, d = 0) => K(f, Bc(0, 2.2, 4.8 - 0.0003 * d), Bc(0, 2.3, -2.7), 50);
 export const CAMS: Record<number, CK[]> = {
   1: [C1hook(0), C1hook(84), C1row(104), C1row(151, 47)],
   2: [C2fog(151), C2fog(178, 27), C2age3(200), C2age3(242, 42)],
   3: [C3mat(242), C3mat(322, 80), C3in(352), C3in(360)],
   4: [C4lib(360), C4lib(386, 26), C4wide(412), C4wide(500, 88), C4center(518), C4center(598, 80)],
-  5: [C5photo(598), C5photo(604, 6), C5tuck(622), C5tuck(680, 58), C1hook(704), C1hook(TOTAL)],
+  // (QA C5) the meme is framed STILL from the cut (no push during the double take): C5tuck's framing from 598 with only the slow drift
+  5: [C5tuck(598), C5tuck(680, 82), C1hook(704), C1hook(TOTAL)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). Shot 3's push: rested start, moving end */
-export const RIDE: Record<number, Path[]> = { 3: [{ k: [C3mat(322, 80), C3in(352)], rest: [true, true] }] };
+// (QA B3) the 84-104 glide PULLS BACK first (BEAN + the near row bean whole, mid-air key 93), then pans left: the row's faces enter the frame
+// edge only while the move is fast + small
+const C1mid = (f: number) => K(f, Gc(-0.5, 1.42, 7.4), Gc(-0.6, 1.12, 0.1), 41);
+export const RIDE: Record<number, Path[]> = { 1: [{ k: [C1hook(84), C1mid(93), C1row(104)], rest: [true, true] }], 3: [{ k: [C3mat(322, 80), C3in(352)], rest: [true, true] }] };
 /** camera shakes: [frame, amplitude] ("can't" 77, the drawer slam 272, the overflow 297, THE TURN 371, the rewire lock 528). Never at the
  *  loop, never in the meme. */
-const KICKS: [number, number][] = [[77, 0.0005], [272, 0.0006], [297, 0.0005], [371, 0.0007], [528, 0.0005]];
+const KICKS: [number, number][] = [[77, 0.0005], [272, 0.0006], [294, 0.0005], [371, 0.0007], [528, 0.0005]];
 const camKey = (ks: CK[], f: number): Cam => {
   if (f <= ks[0].f) return { pos: ks[0].pos, look: ks[0].look, fov: ks[0].fov, roll: ks[0].roll ?? 0 };
   let i = 0;
