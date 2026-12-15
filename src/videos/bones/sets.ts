@@ -1,9 +1,9 @@
 // OWNER: agent a (sets + looks). "Bones": every place's SHELL + dressing:
 //   PARK   sets_park.ts   THE PARK (shots 1 the hook + THE EXHIBIT, 4 the peak + FOLLOW = THE LOOP): the golden-hour lawn, the shade tree, far
-//                         trees + hills + a little town under the low sun (LEAD PLACEHOLDER).
+//                         trees + hills + a little town under the low sun.
 //   BONE   sets_bone.ts   THE BONE SITE (2 the building site, 3 THE PLAN CORNER): the honeycomb bone-brick vault, walls, floor, arches, THE SUN
 //                         WINDOW's opening + frame, the work-lamp fixtures (the walls of bricks, the window's sky, the plan board, the counter,
-//                         the poster, the floodlight are body's) (LEAD PLACEHOLDER).
+//                         the poster, the floodlight are body's).
 // Each place lights itself (world lights, or its OWN shader rig: sets_kit imat). Layout + contracts: sets_layout.ts.
 import * as THREE from "three";
 import { SHOTS, PARK, BONE, V3, Place } from "./story";

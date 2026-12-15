@@ -15,7 +15,7 @@
 //       X-ray poster's soft blue glow, cool night motes.
 // Never over the faces, the labels or the hook-text band (top 12-31 % in C1hook 0-75).
 // Strengths follow the LOOK ramps exactly (fkAt: same chained logic as world.ts lookAt).
-// LEAD PLACEHOLDER: the place classes are empty (lightfx_place.ts).
+// The place classes: lightfx_place.ts (ParkFx, BoneFx; blocks from lightfx_kit + lightfx_bnkit).
 import * as THREE from "three";
 import { LookDef } from "./looks";
 import { SHOTS, XFADE, LOOK_RAMPS, Look, Place, smooth } from "./story";

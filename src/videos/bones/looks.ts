@@ -29,8 +29,8 @@ const goldP = LIGHTS.golden;
 const mk = (base: LightPreset, o: Partial<LightPreset>): LightPreset => ({ ...base, ...o });
 
 // ---- skies (on-screen colours, elevation stops in degrees) ----
-const goldenSky = { c: ["#ffa060", "#ff8a5c", "#ec7a74", "#d07ea8", "#6a86d8"], e: [0, 3.5, 10, 24, 55] };
-const roomSky = { c: ["#d8b080", "#d8b080", "#c8a070", "#b08a60", "#907050"], e: [0, 3.5, 10, 24, 55] };   // never seen (a closed room)
+const goldenSky = { c: ["#ffd08a", "#ffb47a", "#f49c8e", "#c99cc8", "#7e96dc"], e: [0, 3.5, 10, 24, 55] };   // golden horizon -> peach -> lilac -> evening blue (calm behind the hook)
+const roomSky = { c: ["#e8c088", "#e8c088", "#d8b07a", "#c09668", "#a07a50"], e: [0, 3.5, 10, 24, 55] };   // never seen (a closed room)
 
 // ---- the suns: pinned to WORLD bearings ----
 export type SunKey = "park" | "site" | "flood";
@@ -65,20 +65,20 @@ const golden = mk(goldP, { ...SUN_PK, lit: [2.1, 1.6, 1.05], shade: [0.42, 0.46,
   charTint: [1.0, 0.97, 0.95], sideTint: [0.86, 0.92, 1.08], charShade: 0.9, charGrad: 0.05, sunCol: "#ffb070", sunI: 3.6, sky: "#9aa8e0", ground: "#5a6a3a", hemiI: 0.8,
   fog: "#f0c0a0", actorShadow: true, bias: -0.0005, normalBias: 0.025 });
 // THE BONE SITE: a warm honey key from the work lamps + the sun window, cream bounce, honey-amber shade (readable, never murky)
-const site = mk(golden, { ...SUN_SI, lit: [1.9, 1.5, 1.1], shade: [0.5, 0.36, 0.48], lift: [0.08, 0.05, 0.07], sunCol: "#ffd090", sunI: 2.6, sky: "#ffc8a8", ground: "#7a3a4a",
-  hemiI: 1.0, fog: "#a85a6a", charTint: [1.0, 0.97, 0.95], sideTint: [0.95, 0.9, 1.0] });
+const site = mk(golden, { ...SUN_SI, lit: [1.85, 1.5, 1.12], shade: [0.66, 0.5, 0.38], lift: [0.1, 0.07, 0.04], sunCol: "#ffd8a0", sunI: 2.6, sky: "#ffe0b0", ground: "#a07040",
+  hemiI: 1.05, fog: "#d8a868", charTint: [1.0, 0.98, 0.95], sideTint: [0.98, 0.93, 0.92] });
 // THE PLAN CORNER before the floodlight: a cool blue night (dim but readable)
-const dim = mk(golden, { ...SUN_FL, lit: [0.95, 1.05, 1.45], shade: [0.36, 0.38, 0.6], lift: [0.06, 0.06, 0.1], sunCol: "#a8b8ff", sunI: 1.6, sky: "#8a90d8", ground: "#3a3060",
-  hemiI: 0.9, fog: "#4a4a7a", charTint: [0.92, 0.95, 1.05], sideTint: [0.9, 0.92, 1.08] });
+const dim = mk(golden, { ...SUN_FL, lit: [0.15, 0.19, 0.44], shade: [0.08, 0.1, 0.25], lift: [0.05, 0.06, 0.12], sunCol: "#a8b8ff", sunI: 1.0, sky: "#6a74c8", ground: "#2a2650",
+  hemiI: 0.2, fog: "#4a4a7a", charTint: [0.92, 0.95, 1.05], sideTint: [0.9, 0.92, 1.08] });
 // THE PLAN CORNER lit: the floodlight's crisp warm-white key, soft cool-violet shade
-const flood = mk(dim, { lit: [2.1, 1.85, 1.5], shade: [0.42, 0.42, 0.62], lift: [0.07, 0.07, 0.09], sunCol: "#fff0d0", sunI: 3.0, sky: "#e8e0ff", ground: "#4a3a5a",
+const flood = mk(dim, { lit: [2.1, 1.9, 1.6], shade: [0.5, 0.46, 0.66], lift: [0.08, 0.07, 0.1], sunCol: "#fff2d8", sunI: 3.0, sky: "#e8e0ff", ground: "#4a3a5a",
   hemiI: 1.0, fog: "#6a5a8a", charTint: [1.0, 0.98, 0.95], sideTint: [0.94, 0.94, 1.04] });
 const L = (P: LightPreset, sky: LookDef["sky"], sat: number, near: number, far: number, bounce: C3, sunDisc = false, shadowMin = 8, cardGain = 1.03): LookDef =>
   ({ light: P, sky, fog: [P.fog, near, far], sat, bounce, sunAz: P.az, sunEl: P.el, sunDisc, near: 0.03, shadowMin, cardGain });
 // sunDisc: ON in the park (THE SUN DISC must be in frame at least once: C1hook + C4meme), OFF in the closed site.
 export const LOOKS: Record<Look, LookDef> = {
-  golden: L(golden, goldenSky, 1.1, 40, 260, [0.14, 0.1, 0.06], true, 6),
-  site: L(site, roomSky, 1.08, 30, 200, [0.14, 0.1, 0.06], false, 8),
+  golden: L(golden, goldenSky, 1.1, 45, 650, [0.14, 0.1, 0.06], true, 6),
+  site: L(site, roomSky, 1.08, 30, 200, [0.16, 0.11, 0.06], false, 8),
   dim: L(dim, roomSky, 1.0, 30, 200, [0.06, 0.07, 0.12], false, 8),
   flood: L(flood, roomSky, 1.06, 30, 200, [0.12, 0.11, 0.1], false, 8),
 };

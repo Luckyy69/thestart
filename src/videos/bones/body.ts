@@ -1,53 +1,67 @@
 // OWNER: agent b (interior / props + overlays). The GAG MACHINES of "Bones", pure functions of (id, t) keyed off story deadAt / aliveAt /
-// munchAt / buildAt / dayAt / floodAt / planAt / planBlockAt / planGlowAt / yearsAt. LEAD PLACEHOLDER (boxes + labels). The spec:
+// munchAt / buildAt / dayAt / floodAt / planAt / planBlockAt / planGlowAt / yearsAt. BUILT (agent b). The spec:
 //   THE PARK (shot 1, local to PARK): THE EXHIBIT (screen-right of BEAN; C1plinth 100-136):
-//   THE TWO PLINTHS (ROCK_PLINTH_C, BRICK_PLINTH_C; PLINTH_W x PLINTH_D, top PLINTH_H): little cream marble museum plinths (a moulded top + base,
-//     soft AO, ink lines).
-//   THE DEAD ROCK (ROCK_C, ROCK_R): a grey lumpy cartoon rock (dull, a few speckles; NOT a skull, NOT a bone shape) on the left plinth; deadAt
-//     .thunk: a heavy little squash-wobble ON "dead" 121.
-//   THE "DEAD ROCK" PLATE (DEAD_PLATE_C, DEAD_PLATE_W x DEAD_PLATE_H; glyph drawPlate, TWO lines "DEAD" / "ROCK", cream + plum capitals, a gold
-//     rim) on the rock plinth's front, there from the start (never pops); ON "aren't" two fat RED MARKER strokes cross it out (glyph drawCross:
-//     deadAt.s1 113-116, s2 116-119), SETTLED from 119 (ON "dead" 121 + "rock" 128 the crossed plate is still + readable); each line >= 6 % of the
-//     frame height in C1plinth.
-//   THE LIVING BONE BRICK (BRICK_C, BRICK_S): a chunky rounded cream HONEYCOMB BONE BRICK (round honey pores, ink lines: the SAME brick as the
-//     site's) on the right plinth: dull + still until "rock" 128, then ALIVE (aliveAt: the warm inner glow (emissive), a gentle breathing
-//     squash, a tiny happy face (two dot eyes + a smile) opening 129-133). The push 136-150 dives into one of its round pores (DIVE_SCR).
+//   THE TWO PLINTHS (ROCK_PLINTH_C, BRICK_PLINTH_C; PLINTH_W x PLINTH_D, top PLINTH_H): little cream marble museum plinths (a stepped base, a
+//     square column, a moulded cap; ink lines).
+//   THE DEAD ROCK (ROCK_C, ROCK_R): a lumpy grey cartoon rock (dull, speckles; NOT a skull, NOT a bone) sitting ON the left plinth's cap;
+//     deadAt.thunk: a heavy little squash-wobble about its base ON "dead" 121.
+//   THE "DEAD ROCK" PLATE (DEAD_PLATE_C, DEAD_PLATE_W x DEAD_PLATE_H on the rock plinth's front): a gold rim, a cream plate, TWO lines "DEAD"
+//     / "ROCK" in fat plum capitals (cap 0.087 m each = the plate's full height), there from the start; THE RED MARKER X (glyph drawCross:
+//     deadAt.s1 113-116, s2 116-119) drawn INTO the plate's canvas (redrawn only while a stroke grows), SETTLED from 119.
+//   THE LIVING BONE BRICK (BRICK_C, BRICK_S): the SAME bone brick as the site's (body_bnkit brickGeo), 0.40 x 0.26 x BRICK_S, sitting ON the
+//     right plinth's cap: dull (a greyed tint) + still until "rock" 128, then ALIVE (aliveAt): the tint warms to cream + a warm inner glow
+//     (emissive brickGlow), a gentle breathing squash about its base, a tiny happy face (two dot eyes with shines + a smile + rosy cheeks)
+//     opening 129-133 (eyes grow from 0: never a pop).
 //   THE BONE SITE (shots 2 + 3, local to BONE):
-//   THE OLD WALL (OLD_WALL_C, OLD_WALL_W x OLD_WALL_D x OLD_WALL_H; BRICK_W x BRICK_H courses): DULL GREY old bricks (brickOld: a few
-//     speckles, NO cracks, nothing gory); the top courses are EATEN brick by brick (munchAt: MUNCH_BITES.length bricks, slots story
-//     oldBrickPt(k)): each bitten brick shows a round cartoon "bite" notch, then shrinks away over 3 frames (never pops); crumbs are fx's.
-//   THE NEW WALL (NEW_WALL_C, same size): fresh WHITE honeycomb bricks; buildAt adds BUILD_LAYS.length bricks on top (slots story newBrickPt(k)):
-//     each arrives in a builder's hands (cast draws the carried brick until the lay frame; you draw it from the lay frame on, at the SAME spot:
-//     a 1-frame hand-over) and lands with a soft squish.
-//   THE SUN WINDOW's SKY (SUNWIN_C, SUNWIN_R; dayAt): a round sky disc behind the window frame (a's): noon blue with a warm low band + a round
-//     cartoon SUN (sunA) / night navy with stars + a round cartoon MOON (moonA) arcing across; blended by dayAt.night (every state held >= 4
-//     frames through the swoops 296-314: never a strobe); emissive enough to read as a light source.
-//   THE PLAN CORNER (shot 3):
-//   THE RENOVATION PLAN (PLAN_C, PLAN_W x PLAN_H, on the left wall, facing +x, on chunky box legs): a blueprint-blue board with a white grid,
-//     the header "RENOVATION PLAN" (two words, bold capitals on a cream strip, >= 6 % in C3plan), and the SKELETON OUTLINE = the bone buddy's
-//     silhouette in T-shirt + shorts (a cute round skull with big cute eyes + a smile, a T-shirt, two sleeves, shorts, two legs as plain
-//     rounded columns, two shoes: PLAN_BLOCKS.length blocks; NO pelvis, NO ribs, NO knobbed bones): each block fills grey -> fresh white with a
-//     soft squish (planBlockAt), COMPLETE + SETTLED ON 433; a soft white glow round it (planGlowAt).
-//   THE YEARS COUNTER (YEARS_C, YEARS_W x YEARS_H; yearsAt): a chunky dark counter box with two cream FLIP-DIGIT windows (the number) over a
-//     "YEARS" strip; dark until 367, its backlight blinks on with the floodlight (floodAt.counter); ROLLS 0 -> 10 450-465 (the digits flip),
-//     "10 YEARS" SETTLED from 465 (ON 467 / 474: no motion); >= 6 % in C3years.
-//   THE X-RAY POSTER (XRAY_C, XRAY_W x XRAY_H): a cartoon X-ray of the bone buddy (dark navy with a glowing blue cute skull + T-shirt outline,
-//     chest-up: NO ribs, NO pelvis), pinned at the corners.
-//   THE SITE FLOODLIGHT (FLOOD_C, head FLOOD_HEAD_Y; floodAt): a chunky square floodlight head on a fat BOX STAND (no thin poles, no cables),
-//     aimed at the board; its lens is emissive by floodAt.on (the clunk ON 367 with the overshoot 369); its bloom + pool are a's.
-// Rules: nothing pops (scale / ease in); text spelled exactly ("DEAD ROCK", "RENOVATION PLAN", the counter's "0".."10" + "YEARS" are the ONLY
-// words you draw); nothing in the watermark corner; nothing over faces; nothing stick- or knob-shaped near anyone's belly / hips; NO bone
-// shapes except THE PLAN outline + the poster; NO pipes / hoses / tubes / cables anywhere.
+//   THE OLD WALL (OLD_WALL_C; 4 courses x 4 bricks on the story slots oldBrickPt): DULL GREY old bricks (speckles, NO cracks). The bricks of
+//     MUNCH_BITES are eaten one by one: ON the bite frame the brick swaps to its BITTEN variant (a cute two-scallop bite out of its top edge),
+//     then shrinks into its base over the 3 frames after (munchAt's p), gone from bite + 3. Crumbs = fx.
+//   THE NEW WALL (NEW_WALL_C; 4 courses x 4 fresh WHITE bricks) + the LAID bricks (slots newBrickPt(k), k < BUILD_LAYS.length): brick k is
+//     drawn FROM ITS LAY FRAME ON (f >= BUILD_LAYS[k]; cast draws the carried brick BEFORE that frame, the SAME size BRICK_W x BRICK_H at the
+//     SAME spot: a 1-frame hand-over) and lands with a soft squish (3 frames).
+//   THE SUN WINDOW's SKY (SUNWIN_C, SUNWIN_R; dayAt): an unlit round sky disc (NOINK) INSIDE a's window reveal at WIN_SKY_Z = BN_BACK_Z - 0.3
+//     (a's opening is a real hole with a 0.36 m reveal + a back cap at -0.355): noon blue + clouds + a round sun / night navy + stars + a crescent moon,
+//     blended by dayAt.night, the sun + moon on their arcs (sunA / moonA). Redrawn only when the quantised state changes.
+//   THE PLAN CORNER (shot 3; everything faces +x, against the LEFT wall):
+//   THE RENOVATION PLAN (PLAN_C, PLAN_W x PLAN_H): a blueprint board in a chunky ink-blue frame, standing on a low chunky PLAN CABINET (two
+//     drawers, block feet: no thin legs, no sticks), the header "RENOVATION" / "PLAN" (cap 0.164 m) on a cream strip, THE BONE BUDDY OUTLINE
+//     (T-shirt + shorts; 8 blocks in PLAN_BLOCKS order: shoes, left leg, right leg, shorts, shirt, left sleeve, right sleeve, HEAD last (the
+//     cute face completes ON 430-433)), each filling grey -> fresh white with a soft squish (planBlockAt), + the finished glow (planGlowAt).
+//   THE YEARS COUNTER (YEARS_C, YEARS_W x YEARS_H): a chunky dark box on the wall, two cream SPLIT-FLAP digit windows (digits cap 0.2 m) over a
+//     "YEARS" strip (cap 0.11 m); its face is dark until 367 and backlit by floodAt.counter (emissive); ROLLS 0 -> 10 450-465 (the top flap
+//     falls on every step), "10 YEARS" SETTLED from 465.
+//   THE X-RAY POSTER (XRAY_C, XRAY_W x XRAY_H): navy, the bone buddy chest-up in glowing blue lines (round skull, BIG CUTE EYES, smile,
+//     T-shirt: NO ribs, NO pelvis), four round red pins.
+//   THE SITE FLOODLIGHT (FLOOD_C, head FLOOD_HEAD_Y; floodAt): a chunky square lamp head (rounded, cooling fins on top, a thick rim) in a
+//     chunky yoke on a FAT BOX STAND (a wide base block + a square column block: no thin poles, no cables), aimed at the board; its lens is
+//     emissive by floodAt.on (dark glass before 367, the clunk with the overshoot 369, a faint buzz). Its bloom + pool are a's.
+// Rules: nothing pops (scale / ease in); the ONLY words: "DEAD" / "ROCK", "RENOVATION" / "PLAN", the counter's digits + "YEARS"; nothing in
+// the watermark corner; nothing over faces; nothing stick- or knob-shaped near anyone; NO bone shapes except THE PLAN outline + the poster;
+// NO pipes / hoses / tubes / cables anywhere.
 import * as THREE from "three";
 import {
   SHOTS, PARK, BONE, V3, Place, BN_PAL, FPS, PLINTH_W, PLINTH_D, PLINTH_H, ROCK_PLINTH_C, BRICK_PLINTH_C, ROCK_C, ROCK_R, BRICK_C, BRICK_S,
-  DEAD_PLATE_C, DEAD_PLATE_W, DEAD_PLATE_H, OLD_WALL_C, NEW_WALL_C, OLD_WALL_W, OLD_WALL_D, OLD_WALL_H, BRICK_W, BRICK_H, MUNCH_BITES, BUILD_LAYS,
-  SUNWIN_C, SUNWIN_R, PLAN_C, PLAN_W, PLAN_H, YEARS_C, YEARS_W, YEARS_H, XRAY_C, XRAY_W, XRAY_H, FLOOD_C, FLOOD_HEAD_Y,
-  deadAt, aliveAt, munchAt, buildAt, dayAt, floodAt, planAt, yearsAt, oldBrickPt, newBrickPt,
+  DEAD_PLATE_C, DEAD_PLATE_W, DEAD_PLATE_H, OLD_WALL_C, NEW_WALL_C, OLD_WALL_D, OLD_WALL_H, BRICK_W, BRICK_H, MUNCH_BITES, BUILD_LAYS,
+  SUNWIN_C, SUNWIN_R, PLAN_C, PLAN_W, PLAN_H, YEARS_C, YEARS_W, YEARS_H, XRAY_C, XRAY_W, XRAY_H, FLOOD_C, FLOOD_HEAD_Y, BN_BACK_Z, BN_X0,
+  PLAN_BLOCKS, deadAt, aliveAt, dayAt, floodAt, planBlockAt, planGlowAt, yearsAt, oldBrickPt, newBrickPt, k1, smooth,
 } from "./story";
-import { phBox, phLabel } from "./sets_ph";
+import { NOINK } from "../bridge/ink";
+import { twoTone } from "../bridge/shade";
+import { Batch, pmat, tmat, sph, boxG } from "./body_mat";
+import { rbox, merge } from "./body_kit";
+import { brickGeo, rockGeo } from "./body_bnkit";
+import { DynTex, drawDeadPlate, drawPlan, drawCounter, drawSky, xrayTex } from "./body_bntex";
 
 const at = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1] + y, o[2] + z];
+// ---------------- local layout (metres) ----------------
+/** one site brick (the wall slots are BRICK_W x BRICK_H; a hair smaller so the ink reads the joints) */
+export const SB_W = BRICK_W * 0.965, SB_H = BRICK_H * 0.94, SB_D = OLD_WALL_D * 0.94;
+/** the living brick (sits on the brick plinth's cap) */
+export const LB_W = 0.4, LB_H = 0.26, LB_D = BRICK_S;
+const PL_CAP_H = 0.07, PL_BASE_H = 0.1;
+/** the sky disc sits INSIDE a's window reveal (the opening is 0.36 deep, its back cap at BN_BACK_Z - 0.355) */
+export const WIN_SKY_Z = BN_BACK_Z - 0.3;
+
 // ---------------- CONTRACTS (world metres) ----------------
 /** THE LIVING BONE BRICK: C (world centre), s (size), + aliveAt (lightfx: its glow; fx: its sparkles) */
 export const brickBodyAt = (id: number, t: number) => ({ ...aliveAt(id, t), C: at(PARK, ...BRICK_C), s: BRICK_S });
@@ -66,69 +80,250 @@ export const layBrickAt = (t: number): V3 | null => {
   return i < 0 ? null : newBrickPt(i);
 };
 
+// ---------------- helpers ----------------
+const basic = (map: THREE.Texture) => new THREE.MeshBasicMaterial({ map, fog: false, toneMapped: true });
+const phong = (hex: string, o: THREE.MeshPhongMaterialParameters = {}) => twoTone(new THREE.MeshPhongMaterial({ color: hex, ...o }));
+const place = (g: THREE.BufferGeometry, x: number, y: number, z: number) => { g.translate(x, y, z); return g; };
+/** yaw / pitch so that local +z looks from p toward q (rotation order YXZ) */
+const aim = (o: THREE.Object3D, p: V3, q: V3) => {
+  const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2];
+  o.rotation.order = "YXZ"; o.rotation.y = Math.atan2(dx, dz); o.rotation.x = -Math.atan2(dy, Math.hypot(dx, dz));
+};
+
+type Laid = { m: THREE.Mesh; y0: number };
+type Eaten = { whole: THREE.Mesh; bit: THREE.Mesh; y0: number };
+
 export class Body {
   root = new THREE.Group();
   private groups: Record<Place, THREE.Group> = { park: new THREE.Group(), bone: new THREE.Group() };
-  private rock: THREE.Mesh; private brick: THREE.Mesh; private cross: THREE.Mesh[] = [];
-  private oldB: THREE.Mesh[] = []; private newB: THREE.Mesh[] = []; private sky: THREE.Mesh; private lens: THREE.Mesh;
-  private blocks: THREE.Mesh[] = []; private years: THREE.Mesh[] = [];
+  // park
+  private plate = new DynTex(1024, Math.round((1024 * DEAD_PLATE_H) / DEAD_PLATE_W));
+  private rock = new THREE.Group(); private brick = new THREE.Group(); private brickMat!: THREE.MeshPhongMaterial;
+  private face = new THREE.Group(); private eyes: THREE.Object3D[] = []; private smile!: THREE.Object3D;
+  // bone
+  private eaten: Eaten[] = []; private laid: Laid[] = [];
+  private sky = new DynTex(512, 512);
+  private planTex = new DynTex(1024, 1024); private counterTex = new DynTex(1024, 640); private counterMat!: THREE.MeshPhongMaterial;
+  private lensMat!: THREE.MeshPhongMaterial;
   constructor() {
     const p = this.groups.park, b = this.groups.bone;
     this.root.add(p, b); p.position.set(...PARK); b.position.set(...BONE);
-    // ---- THE EXHIBIT ----
-    for (const c of [ROCK_PLINTH_C, BRICK_PLINTH_C]) phBox(p, BN_PAL.plinth, c[0], PLINTH_H / 2, c[2], PLINTH_W, PLINTH_H, PLINTH_D);
-    this.rock = phBox(p, BN_PAL.rock, ROCK_C[0], ROCK_C[1], ROCK_C[2], ROCK_R * 2, ROCK_R * 1.5, ROCK_R * 1.8);
-    this.brick = phBox(p, BN_PAL.brickNew, BRICK_C[0], BRICK_C[1], BRICK_C[2], BRICK_S, BRICK_S * 0.8, BRICK_S);
-    phLabel(p, "bnDead", "DEAD ROCK", DEAD_PLATE_C[0], DEAD_PLATE_C[1], DEAD_PLATE_C[2], DEAD_PLATE_W, DEAD_PLATE_H, BN_PAL.plateBg, BN_PAL.plateInk);
-    for (const s of [1, -1]) {
-      const m = phBox(p, BN_PAL.crossRed, DEAD_PLATE_C[0], DEAD_PLATE_C[1], DEAD_PLATE_C[2] + 0.01, DEAD_PLATE_W * 1.05, 0.035, 0.005);
-      m.rotation.z = s * 0.6; m.visible = false; this.cross.push(m);
-    }
-    // ---- THE BONE SITE: the two walls (placeholder: the lower courses as one box, the top-course bricks as separate boxes) ----
-    phBox(b, BN_PAL.brickOld, OLD_WALL_C[0], (OLD_WALL_H - 3 * BRICK_H) / 2, OLD_WALL_C[2], OLD_WALL_W, OLD_WALL_H - 3 * BRICK_H, OLD_WALL_D);
-    phBox(b, BN_PAL.brickNew, NEW_WALL_C[0], OLD_WALL_H / 2, NEW_WALL_C[2], OLD_WALL_W, OLD_WALL_H, OLD_WALL_D);
-    for (let k = 0; k < MUNCH_BITES.length; k++) { const q = oldBrickPt(k); this.oldB.push(phBox(b, BN_PAL.brickOldDk, q[0] - BONE[0], q[1], q[2], BRICK_W * 0.94, BRICK_H * 0.9, OLD_WALL_D * 0.9)); }
-    for (let k = 0; k < BUILD_LAYS.length; k++) {
-      const q = newBrickPt(k), m = phBox(b, BN_PAL.brickNew, q[0] - BONE[0], q[1], q[2], BRICK_W * 0.94, BRICK_H * 0.9, OLD_WALL_D * 0.9);
-      m.visible = false; this.newB.push(m);
-    }
-    // ---- THE SUN WINDOW's sky disc ----
-    this.sky = phBox(b, BN_PAL.winDay, SUNWIN_C[0], SUNWIN_C[1], SUNWIN_C[2] + 0.01, SUNWIN_R * 2, SUNWIN_R * 2, 0.01);
-    // ---- THE PLAN CORNER (on the LEFT wall, facing +x) ----
-    phBox(b, BN_PAL.planBoard, PLAN_C[0], PLAN_C[1], PLAN_C[2], 0.05, PLAN_H, PLAN_W);
-    const hdr = phLabel(b, "bnPlan", "RENOVATION PLAN", PLAN_C[0] + 0.03, PLAN_C[1] + PLAN_H * 0.4, PLAN_C[2], PLAN_W * 0.9, PLAN_H * 0.16, BN_PAL.plateBg, BN_PAL.plateInk);
-    hdr.rotation.y = Math.PI / 2;
-    for (let i = 0; i < 8; i++) this.blocks.push(phBox(b, BN_PAL.planOld, PLAN_C[0] + 0.035, PLAN_C[1] + PLAN_H * (0.22 - 0.075 * i), PLAN_C[2], 0.01, PLAN_H * 0.065, PLAN_W * (i === 0 ? 0.22 : 0.34)));
-    phBox(b, BN_PAL.counter, YEARS_C[0], YEARS_C[1], YEARS_C[2], 0.12, YEARS_H, YEARS_W);
-    for (let n = 0; n <= 10; n++) {
-      const m = phLabel(b, `bnYears${n}`, `${n} YEARS`, YEARS_C[0] + 0.07, YEARS_C[1], YEARS_C[2], YEARS_W * 0.9, YEARS_H * 0.7, BN_PAL.digitBg, BN_PAL.digit);
-      m.rotation.y = Math.PI / 2; m.visible = false; this.years.push(m);
-    }
-    phBox(b, BN_PAL.xray, XRAY_C[0], XRAY_C[1], XRAY_C[2], 0.02, XRAY_H, XRAY_W);
-    phBox(b, BN_PAL.flood, FLOOD_C[0], (FLOOD_HEAD_Y - 0.2) / 2, FLOOD_C[2], 0.32, FLOOD_HEAD_Y - 0.2, 0.32);                       // the box stand
-    this.lens = phBox(b, BN_PAL.floodLens, FLOOD_C[0], FLOOD_HEAD_Y, FLOOD_C[2], 0.4, 0.3, 0.2);
-    this.lens.lookAt(PLAN_C[0], PLAN_C[1], PLAN_C[2]);
+    this.buildExhibit(p);
+    this.buildWalls(b);
+    this.buildWindow(b);
+    this.buildPlan(b);
+    this.buildCounter(b);
+    this.buildPoster(b);
+    this.buildFlood(b);
     this.root.traverse((o) => { o.frustumCulled = false; });
   }
-  update(id: number, t: number, _f: number, _cam: THREE.PerspectiveCamera) {
-    const place = SHOTS[id - 1].place;
-    for (const [k, g] of Object.entries(this.groups)) g.visible = k === place;
-    if (place === "park") {
-      const D = deadAt(id, t), A = aliveAt(id, t);
-      this.cross[0].visible = D.s1 > 0.01; this.cross[0].scale.x = Math.max(0.01, D.s1);
-      this.cross[1].visible = D.s2 > 0.01; this.cross[1].scale.x = Math.max(0.01, D.s2);
-      this.rock.scale.set(1 + 0.08 * D.thunk, 1 - 0.1 * D.thunk, 1 + 0.08 * D.thunk);
-      this.brick.scale.setScalar(1 + 0.03 * A.breath);
-      (this.brick.material as THREE.MeshLambertMaterial).emissive?.setRGB(0.5 * A.glow, 0.4 * A.glow, 0.15 * A.glow);
+
+  // ======================= THE EXHIBIT =======================
+  private buildExhibit(p: THREE.Group) {
+    const B = new Batch(0.22);
+    for (const c of [ROCK_PLINTH_C, BRICK_PLINTH_C]) {
+      const [x, , z] = c, W = PLINTH_W, D = PLINTH_D;
+      B.add(place(rbox(W + 0.08, PL_BASE_H * 0.55, D + 0.08, 0.02), x, PL_BASE_H * 0.275, z), BN_PAL.plinthDk);
+      B.add(place(rbox(W + 0.03, PL_BASE_H * 0.5, D + 0.03, 0.015), x, PL_BASE_H * 0.8, z), BN_PAL.plinth);
+      B.add(place(rbox(W, PLINTH_H - PL_BASE_H - PL_CAP_H, D, 0.02), x, (PLINTH_H - PL_CAP_H + PL_BASE_H) / 2, z), BN_PAL.plinth);
+      B.add(place(rbox(W + 0.03, PL_CAP_H * 0.45, D + 0.03, 0.012), x, PLINTH_H - PL_CAP_H * 0.775, z), BN_PAL.plinthDk);
+      B.add(place(rbox(W + 0.07, PL_CAP_H * 0.6, D + 0.07, 0.02), x, PLINTH_H - PL_CAP_H * 0.3, z), BN_PAL.plinth);
+      // a soft marble vein (a flat sliver on the side)
+      B.add(place(boxG(0.006, 0.3, 0.08), x + W / 2 + 0.001, 0.45, z + 0.05), "#e6dccb");
     }
-    if (place === "bone") {
-      const M = munchAt(t), B = buildAt(t);
-      this.oldB.forEach((m, k) => { const g = Math.max(0, Math.min(1, M.p * MUNCH_BITES.length - k)); m.visible = g < 0.99; m.scale.setScalar(Math.max(0.01, 1 - g)); });
-      this.newB.forEach((m, k) => { m.visible = B.p * BUILD_LAYS.length - k > 0.01; });
-      const Dy = dayAt(t); (this.sky.material as THREE.MeshLambertMaterial).color.set(Dy.night > 0.5 ? BN_PAL.winNight : BN_PAL.winDay);
-      const Fl = floodAt(id, t); (this.lens.material as THREE.MeshLambertMaterial).emissive?.setRGB(1.4 * Fl.on, 1.3 * Fl.on, 1.1 * Fl.on);
-      const P = planAt(t); this.blocks.forEach((m, i) => { (m.material as THREE.MeshLambertMaterial).color.set(P * 8 > i + 0.5 ? BN_PAL.planNew : BN_PAL.planOld); });
-      const Y = Math.floor(yearsAt(t)); this.years.forEach((m, n) => { m.visible = id === 3 && n === Y; });
+    B.build(p, true);
+    // THE DEAD ROCK (pivot at its base, on the cap)
+    this.rock.position.set(ROCK_C[0], PLINTH_H, ROCK_C[2]); p.add(this.rock);
+    const rk = new THREE.Mesh(rockGeo(ROCK_R), pmat("paint", THREE.FrontSide, 0.12)); rk.castShadow = rk.receiveShadow = true; rk.rotation.y = 0.5; this.rock.add(rk);
+    // THE "DEAD ROCK" PLATE (+ its thin gold backing)
+    const [px, py, pz] = DEAD_PLATE_C;
+    const back = new THREE.Mesh(rbox(DEAD_PLATE_W * 0.985, DEAD_PLATE_H * 0.985, 0.014, 0.03), phong(BN_PAL.goldDk));
+    back.position.set(px, py, pz - 0.004); p.add(back);
+    this.plate.draw("0_0", (g) => drawDeadPlate(g, this.plate.w, this.plate.h, 0, 0));
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(DEAD_PLATE_W, DEAD_PLATE_H), tmat(this.plate.tex, "paint", 0.3, { alphaTest: 0.5 }));
+    pl.position.set(px, py, pz + 0.0045); p.add(pl);
+    // THE LIVING BONE BRICK (pivot at its base, on the cap)
+    this.brick.position.set(BRICK_C[0], PLINTH_H, BRICK_C[2]); p.add(this.brick);
+    this.brickMat = twoTone(new THREE.MeshPhongMaterial({ color: "#ffffff", vertexColors: true, specular: new THREE.Color(0.12, 0.11, 0.1), shininess: 24, emissive: new THREE.Color(0, 0, 0) }));
+    const pores: [number, number, number][] = [[-0.15, -0.055, 0.03], [-0.13, 0.068, 0.02], [0.155, 0.05, 0.032], [0.15, -0.07, 0.022], [0.0, 0.09, 0.016]];
+    const bg = brickGeo(LB_W, LB_H, LB_D, "new", 7, false, pores); bg.translate(0, LB_H / 2, 0);
+    const bm = new THREE.Mesh(bg, this.brickMat); bm.castShadow = bm.receiveShadow = true; this.brick.add(bm);
+    // the tiny happy face
+    this.face.position.set(0, LB_H * 0.5, LB_D / 2 + 0.002); this.brick.add(this.face);
+    const inkM = phong(BN_PAL.ink, { shininess: 60, specular: new THREE.Color(0.3, 0.3, 0.3) }), whiteM = new THREE.MeshBasicMaterial({ color: "#ffffff", fog: false });
+    for (const s of [-1, 1]) {
+      const e = new THREE.Group(); e.position.set(s * 0.062, 0.022, 0); this.face.add(e);
+      e.add(new THREE.Mesh(sph(0.022, 0, 0, 0, 0.85, 1.1, 0.35, 16), inkM));
+      const sh = new THREE.Mesh(sph(0.007, 0.006, 0.01, 0.007, 1, 1, 0.5, 8), whiteM); sh.layers.set(NOINK); e.add(sh);
+      this.eyes.push(e);
+      const ck = new THREE.Mesh(sph(0.02, s * 0.11, -0.022, 0, 1.2, 0.7, 0.25, 12), phong(BN_PAL.cheek, { transparent: true, opacity: 0.8, depthWrite: false }));
+      ck.layers.set(NOINK); this.eyes.push(ck);
+      this.face.add(ck);
+    }
+    const sm = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.0075, 8, 20, Math.PI), inkM); sm.rotation.z = Math.PI; sm.position.set(0, -0.012, 0.004);
+    this.smile = sm; this.face.add(sm);
+  }
+
+  // ======================= THE TWO WALLS =======================
+  private buildWalls(b: THREE.Group) {
+    const statics: THREE.BufferGeometry[] = [];
+    // OLD wall: rows 0..3 (top -> bottom); slot k = row * 4 + col is eaten if k < MUNCH_BITES.length
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const k = r * 4 + c, q = oldBrickPt(k), x = q[0] - BONE[0], y = q[1], z = q[2];
+      if (k < MUNCH_BITES.length) {
+        const mk = (bite: boolean) => { const m = new THREE.Mesh(brickGeo(SB_W, SB_H, SB_D, "old", 100 + k, bite), pmat("paint", THREE.FrontSide, 0.15)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; b.add(m); return m; };
+        const e = { whole: mk(false), bit: mk(true), y0: y - SB_H / 2 }; e.bit.visible = false; this.eaten.push(e);
+      } else statics.push(place(brickGeo(SB_W, SB_H, SB_D, "old", 100 + k), x, y, z));
+    }
+    // NEW wall: 4 full courses (the slots below newBrickPt(0..3))
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const q = newBrickPt(c), y = OLD_WALL_H - BRICK_H / 2 - BRICK_H * r;
+      statics.push(place(brickGeo(SB_W, SB_H, SB_D, "new", 200 + r * 4 + c), q[0] - BONE[0], y, q[2]));
+    }
+    const sm = new THREE.Mesh(merge(statics, true), pmat("paint", THREE.FrontSide, 0.15)); sm.castShadow = sm.receiveShadow = true; b.add(sm);
+    // the LAID bricks
+    for (let k = 0; k < BUILD_LAYS.length; k++) {
+      const q = newBrickPt(k), m = new THREE.Mesh(brickGeo(SB_W, SB_H, SB_D, "new", 300 + k), pmat("paint", THREE.FrontSide, 0.15));
+      m.position.set(q[0] - BONE[0], q[1], q[2]); m.castShadow = m.receiveShadow = true; m.visible = false; b.add(m);
+      this.laid.push({ m, y0: q[1] - SB_H / 2 });
+    }
+  }
+
+  // ======================= THE SUN WINDOW's SKY =======================
+  private buildWindow(b: THREE.Group) {
+    this.sky.draw("init", (g) => drawSky(g, 512, 0, 0, Math.PI));
+    const d = new THREE.Mesh(new THREE.CircleGeometry(SUNWIN_R + 0.004, 64), basic(this.sky.tex));
+    d.position.set(SUNWIN_C[0], SUNWIN_C[1], WIN_SKY_Z); d.layers.set(NOINK); b.add(d);
+  }
+
+  // ======================= THE RENOVATION PLAN =======================
+  private buildPlan(b: THREE.Group) {
+    const [x, y, z] = PLAN_C, x0 = BN_X0;
+    const B = new Batch(0.2);
+    // the frame (a chunky ink-blue rim round the board)
+    B.add(place(rbox(0.06, PLAN_H + 0.1, PLAN_W + 0.1, 0.025), x - 0.005, y, z), "#1a3a78");
+    // THE PLAN CABINET (low, chunky, two drawers, block feet) the board stands on
+    const cabH = y - PLAN_H / 2 - 0.05, cabX = x0 + 0.17;
+    B.add(place(rbox(0.32, cabH - 0.08, PLAN_W * 0.9, 0.03), cabX, 0.08 + (cabH - 0.08) / 2, z), BN_PAL.plank);
+    B.add(place(rbox(0.36, 0.05, PLAN_W * 0.94, 0.02), cabX, cabH - 0.02, z), BN_PAL.plankDk);
+    for (const s of [-1, 1]) {
+      B.add(place(rbox(0.02, (cabH - 0.2) * 0.42, PLAN_W * 0.38, 0.008), cabX + 0.165, 0.12 + (cabH - 0.12) * (s < 0 ? 0.3 : 0.72), z), "#d89a5a");
+      B.add(place(sph(0.022, 0, 0, 0, 0.6, 1, 1, 10), cabX + 0.18, 0.12 + (cabH - 0.12) * (s < 0 ? 0.3 : 0.72), z), BN_PAL.brass);
+      B.add(place(rbox(0.3, 0.08, 0.16, 0.02), cabX, 0.04, z + s * PLAN_W * 0.36), BN_PAL.plankDk);
+    }
+    // the board's back plate (between the frame and the cabinet top: it stands on the cabinet)
+    B.add(place(rbox(0.05, 0.08, PLAN_W * 0.5, 0.02), x - 0.01, y - PLAN_H / 2 - 0.04, z), "#1a3a78");
+    B.build(b, true);
+    this.planTex.draw("init", (g) => drawPlan(g, 1024, [0, 0, 0, 0, 0, 0, 0, 0], 0));
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(PLAN_W, PLAN_H), tmat(this.planTex.tex, "paint", 0.16));
+    face.rotation.y = Math.PI / 2; face.position.set(x + 0.027, y, z); b.add(face);
+  }
+
+  // ======================= THE YEARS COUNTER =======================
+  private buildCounter(b: THREE.Group) {
+    const [x, y, z] = YEARS_C;
+    const B = new Batch(0.15);
+    B.add(place(rbox(0.12, YEARS_H, YEARS_W, 0.035), x, y, z), BN_PAL.counter);
+    for (const s of [-1, 1]) B.add(place(rbox(0.1, 0.06, 0.08, 0.015), x - 0.02, y + YEARS_H / 2 + 0.02, z + s * YEARS_W * 0.32), BN_PAL.counterDk);
+    B.build(b, true);
+    this.counterTex.draw("init", (g) => drawCounter(g, 1024, 640, 0));
+    this.counterMat = twoTone(new THREE.MeshPhongMaterial({ color: "#ffffff", map: this.counterTex.tex, emissiveMap: this.counterTex.tex, emissive: new THREE.Color(0, 0, 0), specular: new THREE.Color(0.15, 0.15, 0.15), shininess: 40 }));
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(YEARS_W * 0.985, YEARS_H * 0.985), this.counterMat);
+    face.rotation.y = Math.PI / 2; face.position.set(x + 0.062, y, z); b.add(face);
+  }
+
+  // ======================= THE X-RAY POSTER =======================
+  private buildPoster(b: THREE.Group) {
+    const [x, y, z] = XRAY_C;
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(XRAY_W, XRAY_H), tmat(xrayTex(), "paint", 0.55));
+    pm.rotation.y = Math.PI / 2; pm.position.set(x + 0.012, y, z); b.add(pm);
+    const B = new Batch(0.3);
+    B.add(place(boxG(0.01, XRAY_H * 0.99, XRAY_W * 0.99), x + 0.003, y, z), BN_PAL.ink);
+    for (const sy of [-1, 1]) for (const sz of [-1, 1]) B.add(place(sph(0.022, 0, 0, 0, 0.6, 1, 1, 12), x + 0.025, y + sy * (XRAY_H / 2 - 0.04), z + sz * (XRAY_W / 2 - 0.04)), BN_PAL.calRed, "gloss");
+    B.build(b, false);
+  }
+
+  // ======================= THE SITE FLOODLIGHT =======================
+  private buildFlood(b: THREE.Group) {
+    const [x, , z] = FLOOD_C, hy = FLOOD_HEAD_Y;
+    const B = new Batch(0.18);
+    // the FAT BOX STAND: a wide base block + a square column block + a top plate
+    B.add(place(rbox(0.7, 0.18, 0.7, 0.05), x, 0.09, z), BN_PAL.floodDk);
+    B.add(place(rbox(0.46, hy - 0.52, 0.46, 0.06), x, 0.17 + (hy - 0.52) / 2 - 0.02, z), BN_PAL.hazard);
+    B.add(place(rbox(0.52, 0.08, 0.52, 0.025), x, hy - 0.36, z), BN_PAL.floodDk);
+    for (const s of [-1, 1]) B.add(place(rbox(0.02, 0.16, 0.36, 0.008), x + s * 0.235, 0.3 + (hy - 0.52) * 0.45, z), BN_PAL.floodDk);
+    B.build(b, true);
+    // the head (aimed at the board) in a chunky yoke
+    const head = new THREE.Group(); head.position.set(x, hy, z); b.add(head);
+    aim(head, [x, hy, z], [PLAN_C[0], PLAN_C[1], PLAN_C[2]]);
+    const H = new Batch(0.2);
+    H.add(rbox(0.52, 0.38, 0.3, 0.06), BN_PAL.hazard);
+    H.add(place(rbox(0.56, 0.42, 0.06, 0.03), 0, 0, 0.14), BN_PAL.floodDk);           // the thick front rim
+    for (let i = -1; i <= 1; i++) H.add(place(rbox(0.06, 0.06, 0.22, 0.015), i * 0.14, 0.21, -0.02), BN_PAL.floodDk);   // cooling fins
+    for (const s of [-1, 1]) H.add(place(rbox(0.06, 0.2, 0.12, 0.02), s * 0.3, -0.1, 0), BN_PAL.floodDk);           // the yoke cheeks
+    H.add(place(rbox(0.66, 0.06, 0.12, 0.02), 0, -0.22, 0), BN_PAL.floodDk);
+    H.build(head, true);
+    const N = new Batch(0.18); N.add(place(rbox(0.2, 0.12, 0.2, 0.03), x, hy - 0.28, z), BN_PAL.floodDk); N.build(b, true);   // the neck block (plate -> yoke)
+    this.lensMat = twoTone(new THREE.MeshPhongMaterial({ color: "#5a5a64", emissive: new THREE.Color(0, 0, 0), specular: new THREE.Color(0.8, 0.8, 0.8), shininess: 90 }));
+    const lens = new THREE.Mesh(rbox(0.44, 0.3, 0.03, 0.05), this.lensMat); lens.position.set(0, 0, 0.165); head.add(lens);
+    // a few chunky grille bars across the lens
+    const G = new Batch(0.2);
+    for (const s of [-1, 1]) G.add(place(rbox(0.44, 0.025, 0.02, 0.008), 0, s * 0.06, 0.185), BN_PAL.floodDk);
+    G.build(head, false);
+  }
+
+  update(id: number, t: number, _f: number, _cam: THREE.PerspectiveCamera) {
+    const pl = SHOTS[id - 1].place, F = t * FPS;
+    for (const [k, g] of Object.entries(this.groups)) g.visible = k === pl;
+    if (pl === "park") {
+      const D = deadAt(id, t), A = aliveAt(id, t);
+      const q = (v: number) => Math.round(v * 24) / 24;
+      this.plate.draw(`${q(D.s1)}_${q(D.s2)}`, (g) => drawDeadPlate(g, this.plate.w, this.plate.h, q(D.s1), q(D.s2)));
+      this.rock.scale.set(1 + 0.07 * D.thunk, 1 - 0.12 * D.thunk, 1 + 0.07 * D.thunk);
+      // the living brick: dull -> alive
+      const gl = A.glow;
+      this.brick.scale.set(1 - 0.015 * A.breath, 1 + 0.035 * A.breath, 1 - 0.015 * A.breath);
+      this.brickMat.color.setRGB(0.8 + 0.2 * gl, 0.79 + 0.21 * gl, 0.78 + 0.22 * gl);
+      const c = new THREE.Color(BN_PAL.brickGlow); this.brickMat.emissive.setRGB(c.r * 0.42 * gl, c.g * 0.42 * gl, c.b * 0.42 * gl);
+      const fc = A.face;
+      this.face.visible = fc > 0.01;
+      for (const e of this.eyes) e.scale.set(0.5 + 0.5 * fc, Math.max(0.01, fc), 1);
+      this.smile.scale.setScalar(Math.max(0.01, fc));
+    }
+    if (pl === "bone") {
+      // the bites (swap to the bitten brick ON the bite frame, shrink into its base over 3 frames)
+      this.eaten.forEach((e, k) => {
+        const b = MUNCH_BITES[k];
+        if (F < b) { e.whole.visible = true; e.bit.visible = false; return; }
+        e.whole.visible = false;
+        const s = 1 - smooth((F - b) / 3);
+        e.bit.visible = s > 0.02;
+        e.bit.scale.set(Math.max(0.02, 0.4 + 0.6 * s), Math.max(0.02, s), Math.max(0.02, 0.4 + 0.6 * s));
+        e.bit.position.y = e.y0 + (SB_H / 2) * s;
+      });
+      // the lays (drawn from the lay frame on, a soft squish)
+      this.laid.forEach((L, k) => {
+        const b = BUILD_LAYS[k];
+        L.m.visible = F >= b;
+        if (F < b) return;
+        const sy = k1(F, [[b, 0.86], [b + 1.5, 1.05], [b + 3, 1]]), sx = 1 + (1 - sy) * 0.5;
+        L.m.scale.set(sx, sy, sx); L.m.position.y = L.y0 + (SB_H / 2) * sy;
+      });
+      // the window sky
+      const Dy = dayAt(t), qn = Math.round(Dy.night * 40) / 40, qs = Math.round(Dy.sunA * 60) / 60, qm = Math.round(Dy.moonA * 60) / 60;
+      this.sky.draw(`${qn}_${qs}_${qm}`, (g) => drawSky(g, 512, qn, qs, qm));
+      // THE PLAN
+      const fills = PLAN_BLOCKS.map((_, i) => Math.round(planBlockAt(t, i) * 12) / 12), glow = Math.round(planGlowAt(t) * 20) / 20;
+      this.planTex.draw(fills.join("_") + "_" + glow, (g) => drawPlan(g, 1024, fills, glow));
+      // THE YEARS COUNTER
+      const v = Math.round(yearsAt(t) * 40) / 40;
+      this.counterTex.draw(String(v), (g) => drawCounter(g, 1024, 640, v));
+      const Fl = floodAt(id, t), cb = 0.5 * Math.min(1.15, Fl.counter);
+      this.counterMat.emissive.setRGB(cb, cb * 0.96, cb * 0.88);
+      // THE FLOODLIGHT lens
+      const on = Fl.on * (1 + 0.025 * Fl.buzz);
+      this.lensMat.emissive.setRGB(1.25 * on, 1.18 * on, 0.98 * on);
+      this.lensMat.color.setRGB(0.35 + 0.65 * Math.min(1, on), 0.35 + 0.65 * Math.min(1, on), 0.4 + 0.55 * Math.min(1, on));
     }
   }
 }

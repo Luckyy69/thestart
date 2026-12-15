@@ -1,6 +1,6 @@
 // OWNER: agent c (cast + fx). Every EFFECT card for "Bones" (camera-facing canvas cards, ink outlines), pure functions of (id, t) keyed off
 // story state (puffAt, aliveAt, munchAt, buildAt, crewAt, endAt, memeAt, buddyAt) + cast contracts (headAt, handAt, signAt, hatAt, badgeAt) +
-// body contracts (brickBodyAt, biteBrickAt, layBrickAt). LEAD PLACEHOLDER (rough cards at the right spots). The spec:
+// body contracts (brickBodyAt, biteBrickAt, layBrickAt). BUILT (agent c). The spec:
 //   THE "?" PUFF (shots 1 + 4; puffAt + story puffPt / PUFF_R; glyph drawPuff): a small white thought puff (ink rim) with a bold ink "?",
 //     beside BEAN's head SCREEN-RIGHT, never over a face, below the hook text; bobs gently (puffAt.bob); pops away 64-70 (round FILLED puffs,
 //     glyph drawPoof), returns 648-656 in shot 4 = frame 0 (THE LOOP).
@@ -18,9 +18,9 @@
 // tube / worm shapes; no bone shapes.
 import { Pen } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, PUFF_R, puffAt, puffPt, aliveAt, brickPt, munchAt, buildAt, endAt, memeAt, buddyAt, MUNCH_BITES, BUILD_LAYS, oldBrickPt, newBrickPt } from "./story";
-import { signAt, headAt, hatAt, badgeAt, handAt } from "./cast";
-import { drawPuff, drawSparkle, drawDot, drawPoof, drawConfetti } from "./glyph";
+import { V3, FPS, PUFF_R, puffAt, puffPt, aliveAt, brickPt, munchAt, buildAt, endAt, buddyAt, crewAt, MUNCH_BITES, BUILD_LAYS, oldBrickPt, newBrickPt, FOLLOW_W } from "./story";
+import { signAt, hatAt, badgeAt, handAt, tearAt, headAt } from "./cast";
+import { drawPuff, drawSparkle, drawDot, drawPoof, drawConfetti, drawTicks } from "./glyph";
 
 const at = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1] + y, o[2] + z];
 const q8 = (v: number) => Math.round(v * 8);
@@ -56,15 +56,32 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
       card(`gleam|${q8(Bu.gleam)}`, (p) => drawSparkle(p.g, 256, 256, 120, Bu.gleam), at(P, 0.05, 0.06, 0.15), 0.22);
     }
   }
+    // THE HELLO TICKS: a little pop of ink ticks over each worker's head as it pops up (151-167)
+    const Cr = crewAt(id, t);
+    (["m0", "m1", "b0", "b1"] as const).forEach((w, i) => {
+      const k = (f - (151 + 3 * i)) / 10;
+      if (Cr.pop[i] > 0.02 && k > 0 && k < 1) card(`tick${w}|${q8(k)}`, (p) => drawTicks(p.g, 256, 330, 120, 90, Math.sin(k * Math.PI), i % 2),
+        at(headAt(id, t, w), 0, 0.2, 0.05), 0.5);
+    });
   // ---- shot 4: CONFETTI, THE TEAR GLINT, THE POOF ----
   if (id === 4) {
-    const E = endAt(id, t), Me = memeAt(id, t), Bd = buddyAt(id, t);
-    if (E.confetti > 0) card(`confetti|${Math.floor(f)}`, (p) => drawConfetti(p.g, 256, 256, 240, E.confetti, 18), at(headAt(id, t), 0, 0.15, 0.25), 1.1);
-    if (Me.tear > 0.05) card(`tear|${q8(Me.tear)}|${q8(Me.roll)}`, (p) => drawSparkle(p.g, 256, 256, 110, Me.tear), at(headAt(id, t), -0.09, 0.02 - 0.12 * Me.roll, 0.24), 0.06);
+    const E = endAt(id, t), Bd = buddyAt(id, t);
+    // confetti bursts ABOVE the party hat (falls only to the brow line; fades before it reaches the face or the "30" badge)
+    const Hh = hatAt(id, t);
+    if (E.confetti > 0 && Hh) card(`confetti|${Math.floor(f)}`, (p) => drawConfetti(p.g, 256, 256, 240, E.confetti, 18), at(Hh, 0, 0.16, 0.12), 0.75);
+    // the tear glint: one tiny sparkle riding the top-left of the cartoon tear (cast tearAt)
+    const Tp = tearAt(id, t);
+    if (Tp) card(`tear|${Math.floor(f)}`, (p) => drawSparkle(p.g, 256, 256, 150, 1), at(Tp, -0.006, 0.008, 0.03), 0.045);
+    // THE POOF: filled puffs on each prop as it shrinks (the FOLLOW board, the hat, the "30" badge, the buddy's "10" between its mittens)
     if (E.poof > 0.01 && E.poof < 0.999) {
-      for (const [k, P] of [["sign", signAt(id, 626 / FPS)], ["hat", hatAt(id, 626 / FPS)], ["badge", badgeAt(id, 626 / FPS)]] as [string, V3 | null][])
-        if (P) card(`poof${k}|${q8(E.poof)}`, (p) => drawPoof(p.g, 256, 256, 220, E.poof), at(P, 0, 0, 0.05), k === "sign" ? 0.5 : 0.28);
-      if (Bd.poof > 0.01) card(`poof10|${q8(Bd.poof)}`, (p) => drawPoof(p.g, 256, 256, 220, Bd.poof), at(handAt(id, t, "R", "buddy"), 0.1, 0.05, 0.08), 0.3);
+      const t0 = 626 / FPS, pk = 0.1 + 0.75 * E.poof, bk = 0.1 + 0.75 * Bd.poof;   // puffs grow + fade, still visible as the props vanish
+      const live = (fn: (id: number, t: number) => V3 | null) => fn(id, t) ?? fn(id, t0);   // hat + badge: follow them as they shrink; the board's puff stays where it was on 626 (above the buddy, off every face)
+      for (const [k, P, w] of [["sign", signAt(id, t0), FOLLOW_W * 1.1], ["hat", live(hatAt), 0.3], ["badge", live(badgeAt), 0.26]] as [string, V3 | null, number][])
+        if (P) card(`poof${k}|${q8(E.poof)}`, (p) => drawPoof(p.g, 256, 256, 220, pk), at(P, 0, 0, 0.06), w);
+      if (Bd.poof > 0.01) {
+        const R = handAt(id, t0, "R", "buddy"), L = handAt(id, t0, "L", "buddy");
+        card(`poof10|${q8(Bd.poof)}`, (p) => drawPoof(p.g, 256, 256, 220, bk), [(R[0] + L[0]) / 2, (R[1] + L[1]) / 2, (R[2] + L[2]) / 2 + 0.06], 0.3);
+      }
     }
   }
   void cam;
