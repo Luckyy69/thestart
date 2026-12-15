@@ -104,7 +104,7 @@ export type BeanSeat = {
 
 /** the FOLLOW grip (world, card plane) + the board offset from the grip (m): the pole straight up beside his head (clear of it), the board at
  *  FOLLOW_C (its left third over the pole) */
-const GRIP_W: P2 = [-0.99, 0.985], BOARD_D: P2 = [FOLLOW_C[0] - -0.95, FOLLOW_C[1] - 0.985];
+const GRIP_W: P2 = [-0.86, 0.985], BOARD_D: P2 = [FOLLOW_C[0] - -0.84, FOLLOW_C[1] - 0.985];
 
 /** the world point X (3D) seen on the card plane (card units) + its depth (m toward the lens from the plane) */
 const onCard = (J: Proj, X: V3): [P2, number] => { const q = J.w3(X); return [J.pr(q), q[2] / UM]; };
@@ -146,6 +146,9 @@ export const beanSeatState = (t: number, J: Proj, lt: number): BeanSeat => {
   } else {
     // blank scrolling: eyes on the phone, a tiny flat mouth, glassy (cute)
     if (Md.blank > 0.001) { setEyes({ bot: 0.06, wide: 0.2, look: [0.02, 0.62], glassy: 0.45 }, Md.blank); mouth = curve(9, dFlat); blush = 0.2; headDy -= 0.008 * Md.blank; tilt += 0.03 * Md.blank; }
+    // SCROLLING: the head DROPS + tips toward the phone, eyes down on it; THE TURN (612-620) lifts + straightens it to the lens
+    const dn = f >= 544 ? k1(f, [[544, 1], [612, 1], [620, 0]]) : 0;
+    if (dn > 0.001) { const d = sm(dn); headDy -= 0.03 * d; tilt += 0.11 * d; setEyes({ look: [0.05, 0.75], bot: 0.1 }, d * (1 - sm(Fz.turn))); }
     // THE SCROLL FREEZE: the head turns to the LENS (612-628) and holds a DEAD-STILL deadpan stare
     const tu = sm(Fz.turn), st = Fz.stare;
     if (Fz.turn > 0.001) {
@@ -183,7 +186,13 @@ export const beanSeatState = (t: number, J: Proj, lt: number): BeanSeat => {
   // poles (card units: x right, y DOWN, z toward the lens): the elbows drop + out
   const PR: V3u = [-0.6, 1, 0.35], PL: V3u = [0.6, 1, 0.35];
   // REST: both mittens lying ON TOP of the cushion at chest height, pointing inward
-  const restR = armTo(J, SR, B(-0.1, 0.33), 0.16, 1.25, PR, 1), restL = armTo(J, SL, B(0.1, 0.33), 0.16, -1.25, PL, 1);
+  // (a plump round mitten lined up WITH the forearm + its cuff: never a pointing paddle)
+  const alongArm = (S: V3u, P: P2, a0: number, pole: V3u) => {
+    let A = armTo(J, S, P, 0.16, a0, pole, 0);
+    for (let i = 0; i < 2; i++) A = armTo(J, S, P, 0.16, Math.atan2(A.W[0] - A.E[0], -(A.W[1] - A.E[1])), pole, 0);
+    return A;
+  };
+  const restR = alongArm(SR, B(-0.1, 0.33), 1.25, PR), restL = alongArm(SL, B(0.1, 0.33), -1.25, PL);
 
   // ---- THE SANDWICH: its centre (card) by the beat; the mittens hold its two lower corners ----
   let sand: Sandwich = null;
@@ -251,7 +260,7 @@ export const beanSeatState = (t: number, J: Proj, lt: number): BeanSeat => {
     // THE SWIPE: his LEFT flat mitten slides UP the screen (4 frames per swipe, never overlapping), back to the edge
     let sw = 0, swu = 0;
     for (const s of SWIPES) if (f >= s && f < s + 4) { swu = (f - s) / 4; sw = Math.sin(Math.PI * swu); }
-    const swP = mixP([phC[0] + M(0.005), phC[1] + M(0.045)], [phC[0] + M(0.005), phC[1] - M(0.05)], sm(swu));
+    const swP = mixP([phC[0] + M(0.012), phC[1] + M(0.065)], [phC[0] + M(0.012), phC[1] - M(0.08)], sm(swu));
     const swArm = armTo(J, SL, swP, 0.2, -0.55, PL, 1);
     const phL = mixArm(J, phL0, swArm, sw, 0);
     // FOLLOW: the LEFT mitten lets go of the phone (686-690) back to the cushion; the RIGHT carries the phone to the grip spot (686-694), the
@@ -267,13 +276,15 @@ export const beanSeatState = (t: number, J: Proj, lt: number): BeanSeat => {
     if (held > 0.001 && phK > 0.001) phone = { c: phCen, k: 1, rot: -0.12 * sm(toGrip), flat: 0, screen: Sc.screen, swipe: sw, s: phK };
     // the sign: ONE piece (board + pole) scaling about the fist; the poof shrinks it about the board centre
     const sgS = Fo.sign > 0.001 ? Math.min(Fo.sign, 1.08) : 0;
-    if (f >= 692 && (sgS > 0.02 || (Fo.poof > 0 && Fo.poof < 1))) sign = { grip: gripPalm, s: Math.max(sgS, 0.001), pf: Fo.poof };
+    // THE POOF: the whole sign (board + pole, ONE piece) shrinks fast toward the BOARD centre 743.5-745.5, inside the cloud (fx)
+    const shk = k1(f, [[743.5, 0], [744, 0.6], [745, 0.9], [745.5, 1]]);
+    if (f >= 692 && f < 745.5 && sgS > 0.02) sign = { grip: gripPalm, s: shk > 0 ? 1 : sgS, pf: shk };
     // the morning: the RIGHT mitten from the grip to the puck (746-754), presses (lampAt.press 750-762), to the fresh sandwich (758-760)
     const [pk, pz] = onCard(J, puckTopAt(t));
     const tapUp = armTo(J, SR, ([pk[0] + M(0.015), pk[1] - M(0.07)]), pz + 0.02, -1.45, PR, 1);
     const tapDn = armTo(J, SR, ([pk[0] + M(0.015), pk[1] - M(0.012)]), pz + 0.02, -1.45, PR, 1);
     const tapArm = mixArm(J, tapUp, tapDn, sm(Lm.press), 0);
-    const toTap = k1(f, [[748, 0], [753, 1]]);
+    const toTap = k1(f, [[750, 0], [754, 1]]);
     if (toTap > 0.001) armR = mixArm(J, armR, tapArm, sm(toTap), 0.04);
     // the phone is back on the side table for the next evening (it fades in under the poof)
     if (f >= 753) phone = { c: phRestC, k: 1, rot: 0.5, flat: 1, screen: 0, swipe: 0, s: sm(k1(f, [[753, 0], [757, 1]])) };
@@ -452,9 +463,9 @@ const drawPhone = (p: Pen, ph: NonNullable<Phone>) => {
     if (ph.screen > 0.01) alpha(p, ph.screen, () => {
       p.poly(sc, P.screen, 0);
       p.clip(sc, () => {
-        const off = (ph.swipe > 0 ? ph.swipe : 0) * h * 0.12;
+        const off = (ph.swipe > 0 ? ph.swipe : 0) * h * 0.3;
         const cols = [P.tileA, P.tileB, P.tileC, P.tileD, P.tileB, P.tileA, P.tileD, P.tileC];
-        for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) {
+        for (let r = 0; r < 6; r++) for (let c = 0; c < 2; c++) {
           const x = -w * 0.34 + c * w * 0.36, y = -h * 0.4 + r * h * 0.23 - off;
           p.poly(rrect(x, y, x + w * 0.3, y + h * 0.18, w * 0.06), cols[(r * 2 + c) % 8], 0);
         }
@@ -474,7 +485,7 @@ const drawSign = (p: Pen, sg: NonNullable<Sign>) => {
     p.stroke([[b0[0] - M(0.006), b0[1]], [top[0] - M(0.006), top[1]]], 3, rgba(WHITE, 0.8));
     p.poly(rrect(c[0] - grip[0] - w / 2 + 6, c[1] - grip[1] - h / 2 + 8, c[0] - grip[0] + w / 2 + 6, c[1] - grip[1] + h / 2 + 8, h / 2, 10), rgba(INK, 0.22), 0);
     drawPlate(p.g, "FOLLOW", c[0] - grip[0], c[1] - grip[1], w, h, P.follow, P.followText);
-  }, sg.pf > 0 ? Math.max(0.001, 1 - sm(Math.min(1, sg.pf * 2.2))) : sg.s);
+  }, sg.pf > 0 ? Math.max(0.001, 1 - sg.pf) : sg.s);
 };
 /** the FOLLOW board centre (card units) for a grip + scale */
 export const signCenter = (grip: P2, s: number): P2 => [grip[0] + M(BOARD_D[0]) * s, grip[1] - M(BOARD_D[1]) * s];

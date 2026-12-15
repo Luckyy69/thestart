@@ -31,6 +31,12 @@ export const headAt = (id: number, t: number, who: Who = "bean"): V3 => {
   if (!beanShot(id)) return HEAD0;
   return unitW(SEAT_K, stateAt(id, t).hc);
 };
+/** (lightfx) BEAN's PHONE centre (world, on the HANDS layer) while it is drawn in his hands; null otherwise */
+export const phoneAt = (id: number, t: number): V3 | null => {
+  if (!beanShot(id)) return null;
+  const s = stateAt(id, t);
+  return s.phone ? unitW(handsK(id, t), s.phone.c) : null;
+};
 /** BEAN's NOSE (world) */
 export const noseAt = (id: number, t: number): V3 => (beanShot(id) ? unitW(SEAT_K, headPt(stateAt(id, t), [0, NOSE_Y])) : HEAD0);
 /** BEAN's eyes' midpoint (world) */

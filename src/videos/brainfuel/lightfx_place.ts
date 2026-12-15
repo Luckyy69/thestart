@@ -15,7 +15,7 @@ import {
   LV_X0, LV_X1, LV_BACK_Z, LV_FRONT_Z, LV_CEIL, LAMP_SHADE, SIDE_C, SIDE_R, SIDE_TOP, SOFA_X0, SOFA_X1, SOFA_Z1,
   CT_CENTER, CT_R, CT_CEIL, CTWIN_C, CTWIN_R, MONITORS, ONSIGN_C, ONSIGN_W, ONSIGN_H, DIAL_C, METER_C, METER_R, CONSOLE_C, CONSOLE_W, CONSOLE_D, CONSOLE_TOP,
 } from "./story";
-import { headAt, handAt, signAt } from "./cast";
+import { headAt, handAt, signAt, phoneAt } from "./cast";
 import { discAt, WIN_RECT, skyGoldAt } from "./sets_room";
 import { BULBS, bulbK, PORT_Z, RING_C } from "./sets_ctrl";
 import { Shaft, Motes, Glows, Pool, WallWash } from "./lightfx_kit";
@@ -107,8 +107,9 @@ export class RoomFx extends Base {
     // ---- THE PHONE's cool BLUE glow (at the phone between his mittens; a faint cool spill up toward his chin, never over his eyes) ----
     const scr = id === 2 ? 0 : S.screen;
     if (scr > 0.01) {
-      const hl = handAt(id, t, "L"), hr = handAt(id, t, "R"), hd = headAt(id, t, "bean");
-      const ph = V((hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2 + 0.03, (hl[2] + hr[2]) / 2 + 0.05);
+      // ON the phone itself (it travels in one mitten at the pick-up + the FOLLOW carry: never a blob between two apart hands)
+      const hl = handAt(id, t, "L"), hr = handAt(id, t, "R"), hd = headAt(id, t, "bean"), pc = phoneAt(id, t);
+      const ph = pc ? V(pc[0], pc[1], pc[2] + 0.05) : V((hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2 + 0.03, (hl[2] + hr[2]) / 2 + 0.05);
       const chin = V(ph.x * 0.5 + hd[0] * 0.5, Math.min(hd[1] - 0.16, ph.y + 0.14), ph.z);
       g.pos(4, ph); g.pos(5, chin);
       g.col(4, C("#a8e4ff"), 0.42 * scr); g.col(5, C("#7ac8ff"), 0.12 * scr);

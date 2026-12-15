@@ -78,11 +78,15 @@ const Gauge: React.FC<{ cw: number; ch: number; chipCap: number; bodyCap: number
 export const Labels: React.FC = () => {
   const f = useCurrentFrame();
   const L = labelsAt(f / FPS), P = EN_PAL;
-  if (L.gauge <= 0.001 && L.pct <= 0.001 && L.plus1 <= 0.001) return null;
+  // THE "MAX" POP CHIP (on "hard" 383, the dial's MAX: up-left of the dial, clear of Brainy's face + the THINK insert)
+  const mxK = f < 383 || f > 404 ? 0 : f < 386 ? [0, 0.7, 1.1, 1][f - 383] : f < 400 ? 1 : 1 - (f - 400) / 4;
+  if (L.gauge <= 0.001 && L.pct <= 0.001 && L.plus1 <= 0.001 && mxK <= 0.001) return null;
+  const mcap = 0.062 * H, mw = textW("MAX", fsForCap(mcap)) + mcap * 0.9, mh = mcap * 1.62, mx = clamp(0.17 * W, M + mw / 2, W - M - mw / 2), my = 0.355 * H;
   // THE BODY GAUGE
   const chipCap = GAUGE_SCR[2] * H, bodyCap = Math.max(0.06 * H, chipCap * 0.86);
   const cw = 480, ch = 300 + 56 + 2 + 190 + bodyCap + 60;
-  const gx = clamp(GAUGE_SCR[0] * W, M + cw / 2, W - M - cw / 2), gy = GAUGE_SCR[1] * H;
+  // a COMPACT card (drawn at GS): the "2%" chip cap stays >= 6 % after the scale; clear of Brainy's face (lower right, on the sofa)
+  const GS = 0.78, gx = clamp(GAUGE_SCR[0] * W, M + (cw * GS) / 2, W - M - (cw * GS) / 2), gy = GAUGE_SCR[1] * H;
   // "20%"
   const pcap = PCT_SCR[2] * H, pw = textW("20%", fsForCap(pcap)) + pcap * 0.3;
   const px = clamp(PCT_SCR[0] * W, M + pw / 2, W - M - pw / 2);
@@ -92,10 +96,17 @@ export const Labels: React.FC = () => {
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0 }}>
-        {L.gauge > 0.001 ? <g transform={`translate(${gx} ${gy}) scale(${L.gauge})`}><Gauge cw={cw} ch={ch} chipCap={chipCap} bodyCap={bodyCap} /></g> : null}
+        {L.gauge > 0.001 ? <g transform={`translate(${gx} ${gy}) scale(${L.gauge * GS})`}><Gauge cw={cw} ch={ch} chipCap={chipCap} bodyCap={bodyCap} /></g> : null}
         {L.pct > 0.001 ? (
           <g transform={`translate(${px} ${PCT_SCR[1] * H}) scale(${L.pct}) rotate(-4)`}>
             <Chunky text="20%" cap={pcap} fill={P.pctBg} ink={P.pctInk} />
+          </g>
+        ) : null}
+        {mxK > 0.001 ? (
+          <g transform={`translate(${mx} ${my}) scale(${mxK}) rotate(-5)`}>
+            <rect x={-mw / 2 + 8} y={-mh / 2 + 10} width={mw} height={mh} rx={mh * 0.3} fill={INK} opacity={0.35} />
+            <rect x={-mw / 2} y={-mh / 2} width={mw} height={mh} rx={mh * 0.3} fill={P.dialMax} stroke="#7a1018" strokeWidth={10} />
+            <text x={0} y={mcap / 2} textAnchor="middle" fontFamily={OV_FONT} fontWeight={900} fontSize={fsForCap(mcap)} fill="#fff8ec">MAX</text>
           </g>
         ) : null}
         {L.plus1 > 0.001 ? (

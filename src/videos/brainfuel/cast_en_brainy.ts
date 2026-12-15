@@ -42,7 +42,7 @@ const roundPts = (cx: number, cy: number, a: number, b: number, n = 72): P2[] =>
   return o;
 };
 // figure metres (x sc): the body, the face, the shoulders, the mittens
-const BODY_Y = 0.5, BODY_RX = 0.56, BODY_RY = 0.45, EYE_Y = 0.62, MOUTH_Y = 0.47, SH_X = 0.4, SH_Y = 0.4, MIT_R = 0.075, ARM_MAX = 0.44;
+const BODY_Y = 0.5, BODY_RX = 0.56, BODY_RY = 0.45, EYE_Y = 0.62, MOUTH_Y = 0.47, SH_X = 0.47, SH_Y = 0.4, MIT_R = 0.1, ARM_MAX = 0.44;
 /** the control room: its soles sit on its chair, CHAIR_DY above BRAINY_SEAT (its chest level with the console top) */
 export const CHAIR_DY = CHAIR_SEAT_Y;
 /** BEAN's crown radius (m) it rides on */
@@ -53,27 +53,36 @@ const TAG_KNOT: P2 = [0.32, BODY_Y + BODY_RY * 0.86], TAG_W = 1.05, TAG_H = 0.64
 type Mo = "smile" | "o" | "smug" | "chomp" | "chew" | "yawn" | "grin" | "flat";
 type Held = { kind: "slice"; at: P2; k: number; a: number } | { kind: "juice"; at: P2; k: number } | null;
 export type BS = {
-  sc: number; rot: number; sy: number; R: P2; L: P2; aR: number; aL: number; eyes: E2; closed: number; m: Mo; mk: number; blush: number; cheeks: number;
+  sc: number; rot: number; sy: number; R: P2; L: P2; aR: number; aL: number; aRk?: number; aLk?: number; eyes: E2; closed: number; m: Mo; mk: number; blush: number; cheeks: number;
   held: Held; tag: { swing: number; k: number; dy: number } | null;
 };
 
 // ---------------- drawing (figure-local metres x u; canvas y down) ----------------
-const stubArm = (p: Pen, S: P2, W: P2, w: number, bend: number) => {
-  const m = lerpP(S, W, 0.5), d: P2 = [W[0] - S[0], W[1] - S[1]], L = Math.hypot(d[0], d[1]) || 1, n: P2 = [-d[1] / L, d[0] / L];
-  const pts = thru(S, [m[0] + n[0] * bend * L * 0.2, m[1] + n[1] * bend * L * 0.2], W, 10);
+/** a short BENT sleeved arm: shoulder S (tucked in at the body's side edge) -> elbow (always out at the side, a little low) -> wrist W.
+ *  The elbow bend keeps the arm reading as an ARM (never an upright tube); the shoulder end is hidden BEHIND the body (see drawBrainy). */
+const armPts = (S: P2, W: P2, sd: number, u: number): P2[] => {
+  const E: P2 = [S[0] + sd * 0.15 * u, S[1] + 0.07 * u];
+  // pull the elbow toward the wrist if the wrist is above the shoulder (the shrug / the presenting palm): out, then up
+  const up = cl01((S[1] - W[1]) / (0.2 * u));
+  const E2: P2 = [lerp(E[0], S[0] + sd * 0.2 * u, up), lerp(E[1], S[1] + 0.03 * u, up)];
+  return thru(S, E2, W, 14);
+};
+const armStroke = (p: Pen, pts: P2[], w: number) => {
   p.g.lineCap = "round"; p.g.lineJoin = "round";
   p.stroke(pts, w + 9, INK); p.stroke(pts, w, P.brainy);
-  p.stroke(pts.slice(5).map(([x, y]) => [x + 2, y + 3] as P2), w * 0.3, rgba(P.brainyDk, 0.45));
-  // the cream cuff just above the mitten
-  if (L > w * 0.8) {
-    const c = lerpP(S, W, 0.78), u: P2 = [d[0] / L, d[1] / L], nn: P2 = [-u[1], u[0]], cw = w * 0.6, cl = Math.min(6, L * 0.08);
-    p.poly([[c[0] + nn[0] * cw - u[0] * cl, c[1] + nn[1] * cw - u[1] * cl], [c[0] + nn[0] * cw + u[0] * cl, c[1] + nn[1] * cw + u[1] * cl], [c[0] - nn[0] * cw + u[0] * cl, c[1] - nn[1] * cw + u[1] * cl], [c[0] - nn[0] * cw - u[0] * cl, c[1] - nn[1] * cw - u[1] * cl]], P.bib, 3.4);
-  }
+  p.stroke(pts.slice(7).map(([x, y]) => [x + 2, y + 3] as P2), w * 0.3, rgba(P.brainyDk, 0.45));
 };
-const mittenAt = (p: Pen, m: P2, r: number, a: number) => {
+/** the arm drawn IN FRONT of the body, minus a disc round the shoulder (there the body covers it: the shoulder never shows as a knob) */
+const armFront = (p: Pen, pts: P2[], w: number, S: P2) => {
+  const g = p.g; g.save(); g.beginPath(); g.rect(-1e5, -1e5, 2e5, 2e5); g.moveTo(S[0] + w * 1.15, S[1]); g.arc(S[0], S[1], w * 1.15, 0, Math.PI * 2, true); g.clip("evenodd");
+  armStroke(p, pts, w); g.restore();
+};
+/** an OPEN-palm mitten (no thumb, no fingers) with a cream cuff at its wrist; a = its long axis (along the forearm by default) */
+const mittenAt = (p: Pen, m: P2, r: number, a: number, w: number, dir: number) => {
+  local(p, m[0], m[1], dir, () => p.poly(rrect(-r * 1.05, -w * 0.72, -r * 0.55, w * 0.72, w * 0.25), P.bib, 3.6));
   local(p, m[0], m[1], a, () => {
-    p.ell(0, 0, r * 1.08, r * 0.86, P.brainy, 4.6);
-    p.ell(-0.3 * r, -0.4 * r, 0.26 * r, 0.16 * r, rgba(WHITE, 0.55), 0);
+    p.ell(0, 0, r * 1.15, r * 0.92, P.brainy, 4.6);
+    p.ell(-0.3 * r, -0.35 * r, 0.3 * r, 0.17 * r, rgba(WHITE, 0.55), 0);
   });
 };
 /** THE PIE SLICE (world size: one fifth of the pie), local frame: the tip at 0,0, the crust toward -y */
@@ -122,7 +131,12 @@ const drawBrainy = (p: Pen, s: BS, part: "all" | "body" | "armR") => {
   const olS = p.ol; p.ol = 5;
   const u = UM * s.sc, T = (x: number, y: number): P2 => [x * u, -y * u];
   local(p, 300, 975, s.rot, () => {
+    const shR = T(-SH_X, SH_Y), shL = T(SH_X, SH_Y), w = 0.12 * u, mr = MIT_R * u;
+    const R = T(s.R[0], s.R[1]), L = T(s.L[0], s.L[1]);
+    const pR = armPts(shR, R, -1, u), pL = armPts(shL, L, 1, u);
     if (part !== "armR") {
+      // both arms first BEHIND the body (their shoulder ends tuck under it)
+      armStroke(p, pR, w); armStroke(p, pL, w);
       const c = T(0, BODY_Y * s.sy), body = roundPts(c[0], c[1], BODY_RX * u, BODY_RY * u * s.sy);
       // the price tag hangs from its crown (its ribbon behind the body)
       if (s.tag) local(p, 0, M2(s.tag.dy), 0, () => drawTag(p, T(TAG_KNOT[0], TAG_KNOT[1] * s.sy), TAG_W * u, TAG_H * u, s.tag!.swing - 0.25), s.tag.k);
@@ -135,9 +149,6 @@ const drawBrainy = (p: Pen, s: BS, part: "all" | "body" | "armR") => {
         const hl = T(-0.22, 0.84 * s.sy); p.ell(hl[0], hl[1], 0.16 * u, 0.06 * u, rgba(WHITE, 0.35), 0);
       });
       p.inkRing(body, 5.4, 7, 0.4);
-      // THE BIB
-      const bc = T(0, 0.27), bib = roundPts(bc[0], bc[1], 0.22 * u, 0.11 * u, 40).filter((q) => q[1] >= bc[1] - 0.02 * u);
-      p.poly(bib, P.bib, 4);
       // THE FACE
       const fc = T(0, EYE_Y * s.sy), a = 0.14 * u;
       local(p, fc[0], fc[1], 0, () => {
@@ -172,17 +183,17 @@ const drawBrainy = (p: Pen, s: BS, part: "all" | "body" | "armR") => {
         if (s.closed > 0.5 || s.m === "smug") for (const sd of [-1, 1]) p.stroke(thru([sd * 0.52 * a, -0.62 * a], [sd * 0.76 * a, -0.76 * a], [sd * 1.0 * a, -0.68 * a], 8), 4.4);
       });
     }
-    const shR = T(-SH_X, SH_Y), shL = T(SH_X, SH_Y), w = 0.12 * u, mr = MIT_R * u;
-    const R = T(s.R[0], s.R[1]), L = T(s.L[0], s.L[1]);
-    if (part !== "body") stubArm(p, shR, R, w, 0.6);
-    if (part !== "armR") stubArm(p, shL, L, w, -0.6);
+    if (part !== "body") armFront(p, pR, w, shR);
+    if (part !== "armR") armFront(p, pL, w, shL);
     if (part !== "armR" && s.held && s.held.k > 0.01) {
       const H = s.held, hp = T(H.at[0], H.at[1]);
       if (H.kind === "slice") local(p, hp[0], hp[1], H.a, () => drawSlice(p, PIE_R * 0.95 * UM), H.k);
       else local(p, hp[0], hp[1], -s.rot, () => drawJuice(p, 0.075 * UM, 0.105 * UM), H.k);
     }
-    if (part !== "body") mittenAt(p, R, mr, s.aR);
-    if (part !== "armR") mittenAt(p, L, mr, s.aL);
+    const fa = (q: P2[]) => { const n = q.length, A = q[n - 4], B2 = q[n - 1]; return Math.atan2(B2[1] - A[1], B2[0] - A[0]); };
+    const dR = fa(pR), dL = fa(pL);
+    if (part !== "body") mittenAt(p, R, mr, lerpAng(dR, s.aR, s.aRk ?? 0), w, dR);
+    if (part !== "armR") mittenAt(p, L, mr, lerpAng(dL, s.aL, s.aLk ?? 0), w, dL);
   });
   p.ol = olS;
 };
@@ -205,19 +216,19 @@ const plan = (id: number, t: number, C: V3): BPlan => {
   const f = t * FPS, sc = brainyScale(id), ctrl = SHOTS[id - 1].place === "ctrl";
   const Bz = brainyAt(t), Fz = freezeAt(t), Fo = followAt(t), Bt = biteAt(t), Pi = pieAt(t), Tg = tagAt(t), Td = thinkDialAt(t), Mn = monitorsAt(t);
   const sway = 0.04 * cycSin(f, 1);
-  const s: BS = { sc, rot: 0, sy: 1, R: [-0.36, 0.2], L: [0.36, 0.2], aR: 0.4, aL: -0.4, eyes: { lid: blobBlinkAt(t), bot: 0.1, look: [0, 0], wide: 0.25 }, closed: 0, m: "smile", mk: 0, blush: 0.4, cheeks: 0, held: null, tag: null };
+  const s: BS = { sc, rot: 0, sy: 1, R: [-0.56, 0.2], L: [0.56, 0.2], aR: 0.4, aL: -0.4, eyes: { lid: blobBlinkAt(t), bot: 0.1, look: [0, 0], wide: 0.25 }, closed: 0, m: "smile", mk: 0, blush: 0.4, cheeks: 0, held: null, tag: null };
   if (ctrl) {
     // ======== THE CONTROL ROOM ========
     const O: V3 = [...brainySoles(id, t)] as V3; O[1] += CHAIR_DY;
     const K = cardOf(O, BEAN_SC, C);
     s.rot = sway * 0.5 * (1 - Mn.yawn) - 0.12 * sm(Mn.yawn);
     // rest: both mittens on the console top in front of its chest
-    s.R = [-0.44, 0.22]; s.L = [0.44, 0.22]; s.aR = 1.25; s.aL = -1.25;
+    s.R = [-0.62, 0.12]; s.L = [0.62, 0.12]; s.aR = 1.25; s.aL = -1.25;
     // THE PALM: its RIGHT flat mitten ON the dial face, turning with the pointer (358-392); it watches the dial, then us at MAX
     const pa = sm(Td.palm);
     if (pa > 0.001) {
       const q = C2L(sc, s.rot, worldU(K, dialFaceAt(t), C));
-      s.R = lerpP(s.R, reach(-1, q, 0.7), pa); s.aR = lerpAng(s.aR, -0.2 + 1.3 * Td.turn, pa);
+      s.R = lerpP(s.R, reach(-1, q, 0.7), pa); s.aR = -0.2 + 1.3 * Td.turn; s.aRk = pa;
       const mx = k1(f, [[378, 0], [383, 1]]);
       s.eyes = { ...s.eyes, look: lerpP(lerpP([0, 0], [-0.6, 0.55], pa), [0, 0], mx), wide: lerp(0.25, 0.75, Td.turn) };
       s.m = Td.turn > 0.85 ? "grin" : "o"; s.mk = 0.5 + 0.5 * Td.max;
@@ -228,14 +239,14 @@ const plan = (id: number, t: number, C: V3): BPlan => {
     // THE SHRUG: both short bent arms out at shoulder height, mittens up (open)
     const shr = sm(Bz.shrug);
     if (shr > 0.001) {
-      s.R = lerpP(s.R, [-0.74, 0.54], shr); s.L = lerpP(s.L, [0.74, 0.54], shr); s.aR = lerpAng(s.aR, -0.45, shr); s.aL = lerpAng(s.aL, 0.45, shr);
+      s.R = lerpP(s.R, [-0.64, 0.6], shr); s.L = lerpP(s.L, [0.64, 0.6], shr); s.aR = lerpAng(s.aR, -0.45, shr); s.aL = lerpAng(s.aL, 0.45, shr);
       s.m = "flat"; s.eyes = { ...s.eyes, look: [0, 0], wide: 0.35, bot: 0.15 }; s.blush = 0.55; s.rot += 0.04 * Math.sin(Math.PI * Bz.shrug);
     }
     // THE YAWN: it leans back, a tall plum O, eyes squeezed shut (every monitor stays lit)
     const yw = Mn.yawn;
     if (yw > 0.001) { s.m = yw > 0.25 ? "yawn" : "smile"; s.mk = yw; s.closed = yw > 0.25 ? 1 : 0; s.sy = 1 + 0.06 * yw; }
     // its RIGHT arm on a nearer card: in front of the dial
-    const KR = nearer(K, C, (CTRL[2] + DIAL_C[2]) - K.O[2] + 0.25);
+    const KR = pa > 0.001 ? nearer(K, C, (CTRL[2] + DIAL_C[2]) - K.O[2] + 0.25) : null;
     return remember(key, { s, K, KR });
   }
   // ======== THE LIVING ROOM ========
@@ -245,13 +256,13 @@ const plan = (id: number, t: number, C: V3): BPlan => {
   let th = 0, lean = sway * 0.5;
   // THE BITE: down the screen-right side of his head onto the sandwich's top
   const bl = sm(Math.min(1, Bt.lean * 1.34));
-  th += 1.38 * bl; lean += -0.36 * bl;
+  th += 1.12 * bl; lean += -0.3 * bl;
   if (bl > 0.02) { s.m = "chomp"; s.mk = Math.min(1, bl * 1.4); s.eyes = { ...s.eyes, look: [-0.3, 0.7], wide: 0.7, bot: 0 }; s.blush = 0.6; }
   if (Bt.chew > 0.01 && bl < 0.3) { s.m = "chew"; s.mk = f * 0.9; s.cheeks = Bt.chew; s.eyes = { ...s.eyes, bot: 0.4, wide: 0.05, look: [0, 0] }; s.blush = 0.8; }
   // THE SLICE GRABS: it leans out toward the pie, its LEFT mitten ON the slice, the slice to its mouth, gulp
   const pre = f < 342 ? Math.max(k1(f, [[93, 0], [99, 1], [104, 1], [110, 0]]), ...[160, 170, 180].map((g) => k1(f, [[g - 3, 0], [g, 1], [g + 2, 1], [g + 5, 0]]))) : 0;
   const gp = sm(pre);
-  th += 0.6 * gp; lean += 0.45 * gp;
+  th += 0.75 * gp; lean += 0.5 * gp;
   // the pivot on his crown, following his drawn head
   const hc = bean.hcW, ht = bean.tiltW, a = th + ht;
   const crown: V3 = [hc[0] + CROWN_R * Math.sin(a), hc[1] + CROWN_R * Math.cos(a), hc[2] + 0.04];
@@ -266,7 +277,7 @@ const plan = (id: number, t: number, C: V3): BPlan => {
     const carry = sm(Pi.grab), gulp = Pi.gulp, holding = Pi.grab > 0.001 && gulp < 0.999;
     const at = lerpP(rest, mouth, carry);
     const want = Math.max(gp, holding ? 1 : 0);
-    s.L = lerpP(s.L, reach(1, [at[0] + 0.02, at[1] - 0.05], 0.75), want); s.aL = lerpAng(s.aL, 0.4, want);
+    s.L = lerpP(s.L, reach(1, [at[0] + 0.02, at[1] - 0.05], 0.56), want); s.aL = lerpAng(s.aL, 0.4, want);
     if (holding) s.held = { kind: "slice", at: [s.L[0] + 0.04, s.L[1] + 0.06], k: 1 - 0.85 * gulp, a: lerp(2.2, 0.5, carry) };
     if (carry > 0.3) { s.m = gulp > 0.04 ? "chew" : "chomp"; s.mk = gulp > 0.04 ? f * 0.9 : 1; s.cheeks = Math.max(s.cheeks, gulp > 0.04 ? 1 : 0); s.blush = 0.8; }
     else { s.m = "o"; s.mk = 0.7; s.eyes = { ...s.eyes, look: [0.8, 0.25], wide: 0.65 }; }
@@ -276,7 +287,7 @@ const plan = (id: number, t: number, C: V3): BPlan => {
     const drop = 1 - k1(f, [[210, 0], [216, 1]]);
     s.tag = { swing: Tg.swing, k: f < 266 ? 1 : Tg.on, dy: 0.45 * drop * drop };
     const pr = sm(Bz.proud);
-    s.L = lerpP(s.L, [0.7, 0.56], pr); s.aL = lerpAng(s.aL, 0.6, pr);
+    s.L = lerpP(s.L, [0.66, 0.6], pr); s.aL = lerpAng(s.aL, 0.6, pr);
     if (pr > 0.01) { s.m = "grin"; s.eyes = { ...s.eyes, bot: 0.3, wide: 0.2, look: [0, 0] }; s.blush = 0.85; }
   }
   // THE GLAZE (scroll daze): round eyes on the phone, a soft o
@@ -285,7 +296,7 @@ const plan = (id: number, t: number, C: V3): BPlan => {
   const jk = Fz.juice;
   if (jk > 0.001) {
     const sip = sm(Fz.sip), ch = sm(Fo.cheer), grab = sm(Math.min(1, jk * 1.6));
-    const bx: P2 = lerpP(lerpP([0.02, 0.2], [0.06, 0.27], sip), [0.66, 0.68], ch);
+    const bx: P2 = lerpP(lerpP([0.02, 0.3], [0.06, 0.38], sip), [0.66, 0.68], ch);
     const pop = jk < 1 ? Math.min(1.08, jk * 1.25) : 1;
     s.held = { kind: "juice", at: bx, k: pop * (1 - Fo.poof) };
     s.R = lerpP(s.R, lerpP([bx[0] - 0.23, bx[1] - 0.04], [-0.66, 0.62], ch), grab);
@@ -296,7 +307,9 @@ const plan = (id: number, t: number, C: V3): BPlan => {
     if (sip > 0.3) { s.m = "o"; s.mk = 0; }
     if (ch > 0.3) { s.m = "grin"; s.closed = 0; s.eyes = { ...s.eyes, bot: 0.3, look: [0, 0] }; }
   }
-  return remember(key, { s, K, KR: null });
+  // ON his head it draws in FRONT of his hands layer + the pie: the bite lands ON the sandwich's top crust (both eyes clear above it), the
+  // slice grab reaches over the pie (same screen position: a nearer card keeps the projection)
+  return remember(key, { s, K: onH > 0.99 ? nearer(K, C, 0.5) : K, KR: null });
 };
 
 /** BRAINY's face centre (world) */

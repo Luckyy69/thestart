@@ -118,16 +118,16 @@ const living = (g: THREE.Group) => {
   // THE PLATE (a white dish with a soft rim)
   add(g, lathe([[0.001, 0.004], [PLATE_R * 0.62, 0.004], [PLATE_R * 0.7, 0.008], [PLATE_R * 0.95, 0.022], [PLATE_R, 0.026], [PLATE_R * 0.96, 0.028], [PLATE_R * 0.66, 0.014], [0.001, 0.014]], 40), colMat(P.plate, {}, 0.2), PLATE_C[0], PLATE_C[1], PLATE_C[2]);
   // a leafy PLANT on a solid drum stand behind the side table, screen-left: it hides the floor lamp's stand (only the shade shows)
-  add(g, lathe([[0.17, 0], [0.17, 0.5], [0.19, 0.52], [0.19, 0.56], [0.001, 0.56]], 28), woodDk, -1.92, 0, -0.98);
-  pot(g, -1.92, 0.56, -0.98, 0.15, 0.24);
-  bush(g, -1.92, 1.0, -0.96, 0.21, 1);
+  add(g, lathe([[0.17, 0], [0.17, 0.5], [0.19, 0.52], [0.19, 0.56], [0.001, 0.56]], 28), woodDk, -1.82, 0, -0.98);
+  pot(g, -1.82, 0.56, -0.98, 0.15, 0.24);
+  bush(g, -1.8, 1.0, -0.96, 0.21, 1);
   // a small potted plant far screen-right (clear of the window + the calendar)
   pot(g, 2.15, 0, -1.15, 0.17, 0.3);
   bush(g, 2.15, 0.52, -1.13, 0.2, 2);
 };
 /** THE FLOOR LAMP (object only): a weighted round foot, a slim stand (hidden behind the side table + the plant), a tall cream drum shade */
 class FloorLamp {
-  shade: THREE.Mesh; inner: THREE.Mesh;
+  shade: THREE.Mesh; inner: THREE.Mesh; rim: THREE.Mesh; cap: THREE.Mesh;
   constructor(g: THREE.Group) {
     const x = LAMP_C[0], z = LAMP_C[2], sy = LAMP_SHADE[1], sh = 0.34, sb = sy - sh / 2;
     add(g, lathe([[0.15, 0], [0.15, 0.02], [0.1, 0.045], [0.001, 0.05]], 24), colMat(P.lampBase), x, 0, z);
@@ -136,12 +136,20 @@ class FloorLamp {
     // the shade's warm inner glow (lit when the lamp is ON)
     this.inner = add(g, new THREE.CylinderGeometry(0.19, 0.24, sh - 0.02, 32, 1, true), hotMat(P.lampGlow, 0, { side: THREE.BackSide }), x, sy, z, false);
     this.inner.layers.set(NOINK);
+    // ON: a hot warm rim at the shade's open bottom + a glowing disc in its mouth (a soft glow, never a shaft)
+    this.rim = add(g, new THREE.TorusGeometry(0.245, 0.014, 8, 48).rotateX(Math.PI / 2), hotMat(P.lampGlow, 0), x, sb + 0.005, z, false);
+    this.rim.layers.set(NOINK);
+    this.cap = add(g, new THREE.CircleGeometry(0.235, 40).rotateX(Math.PI / 2), hotMat(P.lampGlow, 0, { side: THREE.DoubleSide, transparent: true, opacity: 0.9 }), x, sb + 0.01, z, false);
+    this.cap.layers.set(NOINK);
   }
   update(t: number) {
     const on = Math.max(0, lampAt(t).on);
     (this.inner.material as THREE.MeshBasicMaterial).color.set(P.lampGlow).multiplyScalar(1.6 * on);
     this.inner.visible = on > 0.01;
-    (this.shade.material as THREE.MeshPhongMaterial).emissive.setScalar(0.25 + 0.75 * Math.min(1.2, on));
+    // OFF: a dull dusk shade; ON: it GLOWS warm (clearly lit at phone size)
+    const k = Math.min(1.2, on);
+    (this.shade.material as THREE.MeshPhongMaterial).emissive.setRGB(0.12 + 0.95 * k, 0.1 + 0.72 * k, 0.08 + 0.36 * k);
+    for (const m of [this.rim, this.cap]) { (m.material as THREE.MeshBasicMaterial).color.set(P.lampGlow).multiplyScalar(1.8 * k); m.visible = on > 0.01; }
   }
 }
 
@@ -165,7 +173,7 @@ class Console {
     add(g, geo, colMat(P.console, {}, 0.14), x, 0, z);
     // the top panel (a lighter inset) + a brass band along the front + a dark kick strip
     rbox(g, CONSOLE_W - 0.1, 0.025, CONSOLE_D - 0.16, 0.05, x, CONSOLE_H + 0.012, z - 0.03, colMat(P.consoleTop, {}, 0.16), 0.008);
-    rboxX(g, CONSOLE_W - 0.02, 0.035, 0.02, 0.012, x, CONSOLE_H - 0.17, z + CONSOLE_D / 2 + 0.012, colMat("#d8a83a", {}, 0.2), 0.008);
+    rboxX(g, CONSOLE_W - 0.02, 0.035, 0.02, 0.012, x, 0.19, z + CONSOLE_D / 2 + 0.012, colMat("#d8a83a", {}, 0.2), 0.008);
     rboxX(g, CONSOLE_W - 0.06, 0.07, 0.03, 0.01, x, 0.035, z + CONSOLE_D / 2 - 0.065, colMat(P.consoleDk), 0.005);
     // FLAT light dots (hot, blinking) + flat square buttons on the top: clear of the dial (x -0.55) and the meter base (x 0.55)
     const top = CONSOLE_H + 0.026;

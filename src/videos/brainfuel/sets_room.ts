@@ -46,7 +46,7 @@ const behind = (u: number, v: number, d: number) => V3(WX0 + u * (WX1 - WX0), WY
 const MULL_U = 0.56, TRAN_V = 0.7;
 /** THE SUN in window coords: up = low above the rooftops left of the mullion; set = below the sill (hidden by the wall). Apparent radius (m
  *  at the window plane). */
-const SUN_UP: [number, number] = [0.22, 0.33], SUN_SET: [number, number] = [0.24, -0.2], SUN_R = 0.1;
+const SUN_UP: [number, number] = [0.32, 0.36], SUN_SET: [number, number] = [0.34, -0.2], SUN_R = 0.1;
 /** the golden amount of the SKY (0 = blue hour .. 1 = golden): the look ramp x the sun's height (the sky dims WITH the sinking sun) */
 export const skyGoldAt = (id: number, f: number) => Math.min(dawnAt(id, f), 0.22 + 0.78 * sunAt(f / FPS).up);
 /** THE SUN DISC at (id, f): LOCAL position, alpha, size (story sunAt.up: 1 = its golden spot, 0 = sunk below the sill) */

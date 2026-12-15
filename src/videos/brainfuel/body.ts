@@ -74,7 +74,7 @@ const DIAL_FACE: V3 = [DIAL_C[0], DIAL_C[1] + DIAL_LIFT, DIAL_C[2] + DIAL_FWD];
 const DIAL_A0 = -60, DIAL_A1 = 120;
 /** THE METER: the face at local z METER_FZ; the LCD base block (its front = the readout panel) */
 const METER_FZ = 0.04;
-const LCD_W = 0.66, LCD_H = 0.32, LCD_Y = CONSOLE_TOP + 0.02 + LCD_H / 2 + 0.02, LCD_Z = METER_C[2] + 0.13;
+const LCD_W = 0.58, LCD_H = 0.32, LCD_Y = CONSOLE_TOP + 0.02 + LCD_H / 2 + 0.02, LCD_Z = METER_C[2] + 0.13;
 
 // ---------------- CONTRACTS (world metres) ----------------
 /** THE PIE's slice i at rest on the plate (world centre of its top) */
@@ -185,7 +185,7 @@ const lcdTex = (txt: string) => ctex(`en_lcd_${txt}`, 512, Math.round((512 * (LC
 const onTex = () => ctex("en_onneon", 1024, Math.round((1024 * ONSIGN_H) / ONSIGN_W), (g) => {
   const w = 1024, h = Math.round((1024 * ONSIGN_H) / ONSIGN_W);
   g.clearRect(0, 0, w, h);
-  const px = fitFont(g, ["ON"], h * 0.7, w * 0.8);
+  const px = fitFont(g, ["ON"], h * 0.85, w * 0.9);
   g.font = `900 ${Math.round(px)}px ${EN_FONT}`;
   g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round";
   const by = h * 0.5 + (px * 0.727) / 2;

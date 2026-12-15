@@ -366,17 +366,17 @@ export const SIDE_C: V3 = [-1.29, GROUND_Y, -0.6], SIDE_R = 0.2, SIDE_TOP = 0.86
 export const PUCK_C: V3 = [-1.17, SIDE_TOP, -0.5], PUCK_R = 0.06;
 export const PHONE_REST: V3 = [-1.3, SIDE_TOP, -0.6];
 export const PLATE_C: V3 = [-1.37, SIDE_TOP, -0.7], PLATE_R = 0.1;
-export const LAMP_C: V3 = [-1.78, GROUND_Y, -1.15], LAMP_H = 1.45;
+export const LAMP_C: V3 = [-1.66, GROUND_Y, -1.15], LAMP_H = 1.45;
 export const LAMP_SHADE: V3 = [LAMP_C[0], LAMP_H, LAMP_C[2]];
-export const WINDOW_C: V3 = [0.75, 1.55, LV_BACK_Z], WINDOW_W = 1.0, WINDOW_H = 1.0;
+export const WINDOW_C: V3 = [0.6, 1.55, LV_BACK_Z], WINDOW_W = 1.0, WINDOW_H = 1.0;
 export const SILL_Y = WINDOW_C[1] - WINDOW_H / 2;
-export const CAL_C: V3 = [-0.12, 2.0, LV_BACK_Z + 0.03], CAL_W = 0.6, CAL_H = 0.7;
+export const CAL_C: V3 = [-0.24, 2.0, LV_BACK_Z + 0.03], CAL_W = 0.6, CAL_H = 0.7;
 export const PIE_C: V3 = [0.02, 1.3, -0.32], PIE_R = 0.28, PIE_TILT = 1.0;
 /** BRAINY in the living room: the blob kit's figure scaled by BRAINY_LIV_SC (~0.36 m tall), its soles ON BEAN's head top / on the sofa back */
 export const BRAINY_LIV_SC = 0.36;
 export const BRAINY_HEAD_PERCH: V3 = [-0.6, 1.5, BEAN_CARD_Z + 0.04];
-export const BRAINY_BACK_PERCH: V3 = [-0.24, SOFA_BACK_Y, -1.05];
-export const FOLLOW_C: V3 = [-0.98, 1.98, -0.42], FOLLOW_W = 0.8, FOLLOW_H = 0.3;
+export const BRAINY_BACK_PERCH: V3 = [-0.04, SOFA_BACK_Y, -1.05];
+export const FOLLOW_C: V3 = [-0.8, 1.98, -0.42], FOLLOW_W = 0.8, FOLLOW_H = 0.3;
 /** the living room's keys: the low golden SUN through the window (from the back, slightly screen-right) + the FLOOR LAMP (from screen-left,
  *  behind the sofa arm) after THE TURN */
 export const LIV_SUN_BEARING = 262, LIV_SUN_EL = 7;
@@ -387,9 +387,9 @@ export const WIPE_SCR: [number, number] = [0.5, 0.42];
 /** THE OVERLAY LABELS (ov_labels.tsx; fractions of the frame: centre x, y, CAP height as a fraction of the frame height (>= 0.06)): THE BODY
  *  GAUGE card (its "2%" chip), the "20%" label (beside the pie's gap), the "+1%" chip (beside the ENERGY meter); clear of faces, the hook
  *  band 0-75 (.125-.36) and the watermark corner (cam pass) */
-export const GAUGE_SCR: [number, number, number] = [0.78, 0.66, 0.07];
-export const PCT_SCR: [number, number, number] = [0.84, 0.47, 0.075];
-export const PLUS_SCR: [number, number, number] = [0.76, 0.74, 0.065];
+export const GAUGE_SCR: [number, number, number] = [0.8, 0.715, 0.078];
+export const PCT_SCR: [number, number, number] = [0.85, 0.5, 0.075];
+export const PLUS_SCR: [number, number, number] = [0.8, 0.74, 0.065];
 /** THE THINK INSERT (ov_think.tsx; centre x, y, radius as a fraction of the frame WIDTH): top-right in C2room, never over Brainy's face */
 export const THINK_SCR: [number, number, number] = [0.55, 0.205, 0.2];
 /** THE "NEVER UNPLUGS" STAMP (ov_stamp.tsx; centre x, y, cap height fraction): above BEAN's head in C3meme, clear of both faces + the battery */
@@ -411,12 +411,12 @@ export const CT_BACK_Z = CT_CENTER[2] - CT_R;
 export const BLOB_H = 1.0, BLOB_CHEST_Y = 0.6;
 export const CONSOLE_C: V3 = [0, GROUND_Y, -0.45], CONSOLE_W = 1.9, CONSOLE_D = 0.5, CONSOLE_H = 0.62;
 export const CONSOLE_TOP = GROUND_Y + CONSOLE_H;
-export const BRAINY_SEAT: V3 = [0, GROUND_Y, -1.0];
+export const BRAINY_SEAT: V3 = [-0.3, GROUND_Y, -1.0];
 /** Brainy's chair seat top (its soles sit here: cast CHAIR_DY) */
 export const CHAIR_SEAT_Y = 0.48;
-export const DIAL_C: V3 = [-0.45, CONSOLE_TOP + 0.03, -0.42], DIAL_R = 0.17, DIAL_TILT = 0.7;
-export const THINK_LABEL_C: V3 = [-0.4, 0.42, CONSOLE_C[2] + CONSOLE_D / 2 + 0.005], THINK_LABEL_W = 0.92, THINK_LABEL_H = 0.34;
-export const METER_C: V3 = [0.45, CONSOLE_TOP + 0.48, -0.55], METER_R = 0.3;
+export const DIAL_C: V3 = [-0.62, CONSOLE_TOP + 0.03, -0.42], DIAL_R = 0.17, DIAL_TILT = 0.7;
+export const THINK_LABEL_C: V3 = [-0.36, 0.42, CONSOLE_C[2] + CONSOLE_D / 2 + 0.005], THINK_LABEL_W = 0.92, THINK_LABEL_H = 0.34;
+export const METER_C: V3 = [0.66, CONSOLE_TOP + 0.46, -0.55], METER_R = 0.25;
 export const CTWIN_C: V3 = [0, 1.62, CT_BACK_Z + 0.02], CTWIN_R = 0.66;
 export const MONITORS: [number, number, number, number][] = [
   [-1.25, 1.95, 0.5, 0.34], [-1.3, 1.45, 0.46, 0.32], [-1.2, 0.98, 0.42, 0.28], [1.25, 1.95, 0.5, 0.34], [1.3, 1.45, 0.46, 0.32],
@@ -454,7 +454,7 @@ export const monitorPt = (i: number): V3 => { const [x, y] = MONITORS[i]; return
 
 // ---------------- story state (pure functions of t = global seconds (f / FPS)) ----------------
 /** one cartoon blink envelope 0..1: closing over c frames up to the peak p, held h frames, reopening over o frames */
-export const lidEnv = (f: number, p: number, c = 2, h = 1, o = 2) =>
+export const lidEnv = (f: number, p: number, c = 1, h = 1, o = 1) =>
   f < p - c || f > p + h + o ? 0 : f < p ? smooth((f - (p - c)) / c) : f <= p + h ? 1 : 1 - smooth((f - p - h) / o);
 /** BEAN's idle BLINKS (peak frames; never ON a key word, never in THE MEME 597-692, never near frame 0 / 787) */
 export const BLINKS = [44, 141, 196, 286, 556, 588, 712, 733];
@@ -532,7 +532,7 @@ export const tagAt = (t: number) => {
  *  over 752-772 (THE NEXT MORNING)). THE LOOP: sunAt(787) == sunAt(0). */
 export const sunAt = (t: number) => {
   const f = t * FPS;
-  const up = f < 342 ? 1 - k1(f, [[284, 0], [312, 1]]) : f < 544 ? 0 : k1(f, [[752, 0], [772, 1]]);
+  const up = f < 342 ? 1 - k1(f, [[292, 0], [312, 1]]) : f < 544 ? 0 : k1(f, [[752, 0], [772, 1]]);
   return { up, set: 1 - up };
 };
 /** THE FLOOR LAMP + ITS PUCK (body draws the puck + lamp object, lightfx the glow, cast BEAN's tapping mitten; living room): press (0..1
@@ -542,7 +542,7 @@ export const sunAt = (t: number) => {
 export const lampAt = (t: number) => {
   const f = t * FPS;
   if (f >= 342 && f < 544) return { press: 0, on: 1, click: 0 };
-  return { press: Math.max(k1(f, [[304, 0], [310, 1], [316, 1], [320, 0]]), k1(f, [[750, 0], [754, 1], [758, 1], [762, 0]])),
+  return { press: Math.max(k1(f, [[304, 0], [310, 1], [316, 1], [320, 0]]), k1(f, [[751, 0], [755, 1], [758, 1], [762, 0]])),
     on: f < 314 ? 0 : f < 758 ? k1(f, [[314, 0.4], [316, 1.2], [320, 1]]) : 1 - k1(f, [[758, 0], [764, 1]]), click: Math.max(wob(f, 314, 1, 3), wob(f, 758, 1, 3)) };
 };
 /** THE THINK DIAL + THE THINK INSERT (shot 2; body draws the dial + plate, cast Brainy's palm, ov_think the insert): palm (0..1 Brainy's flat
@@ -596,7 +596,7 @@ export const scrollAt = (t: number) => {
   let sw = 0, n = 0;
   for (const s of SWIPES) if (f >= s) { n++; sw = f < s + 6 ? smooth((f - s) / 6) : 0; }
   const out = k1(f, [[692, 0], [698, 1]]);
-  return { held: 1 - out, screen: 1 - out, swipe: sw, n, lift: 1 - k1(f, [[606, 0], [620, 1]]) };
+  return { held: 1 - out, screen: 1 - k1(f, [[686, 0], [692, 1]]), swipe: sw, n, lift: 1 - k1(f, [[606, 0], [620, 1]]) };
 };
 /** THE FLOATING BATTERY ICON (fx; shot 3 meme): on (0..1 pops in above Brainy 599-605 (after C3meme lands), held, out 690-696), level (1:
  *  FULL, always), bolt (0..1 the lightning bolt's glow: 0.35 idle, PULSING bright ON "phone charger" 631-640 (the bwee-dun), back to 0.35 by
@@ -919,22 +919,22 @@ const C1pie = (f: number, d = 0) => K(f, Lv2(-0.18, 1.75, 2.1 - 0.0003 * d), Lv2
 const C1tag = (f: number, d = 0) => K(f, Lv2(-0.9, 2.25, 1.8 - 0.0003 * d), Lv2(-0.5, 1.38, -0.5), 50);
 // C1turn (290-326): wider: BEAN on the sofa + THE SIDE TABLE (the lamp puck, the plate, the phone) + THE FLOOR LAMP's shade + THE WINDOW (the
 // sun sinking below the sill): THE TURN's cause + effect in ONE frame (the lamp click 314, the phone screen 318-326)
-const C1turn = (f: number, d = 0) => K(f, Lv2(-0.58, 1.5, 3.1 - 0.0003 * d), Lv2(-0.62, 1.3, -0.8), 55);
+const C1turn = (f: number, d = 0) => K(f, Lv2(-0.52, 1.5, 3.75 - 0.0003 * d), Lv2(-0.52, 1.2, -0.8), 57);
 // C1in (342): THE PUSH's end (under the wipe): close on his head + Brainy
 const C1in = (f: number) => K(f, Lv2(BEAN_HEAD_SIT[0], BEAN_HEAD_SIT[1] + 0.32, 0.3), Lv2(BEAN_HEAD_SIT[0], BEAN_HEAD_SIT[1] + 0.28, BEAN_CARD_Z), 46);
 // C3sofa (544-578): BEAN scrolling in the lamp light, chest-up-ish, the side table + lamp shade screen-left, the dark-blue window screen-right
 const C3sofa = (f: number, d = 0) => K(f, Lv2(-0.35, 1.5, 2.5 - 0.0003 * d), Lv2(-0.45, 1.4, -0.5), 50);
 // C3meme (597-745): BEAN chest-up, close: THE MEME (his face big, the turn to the lens readable), BRAINY on the sofa back screen-right with
 // THE BATTERY ICON above it, THE STAMP (STAMP_SCR) above them, then the FOLLOW board above / screen-left of his head (whole, >= 6 %)
-const C3meme = (f: number, d = 0) => K(f, Lv2(-0.64, 1.6, 2.55 - 0.0003 * d), Lv2(-0.64, 1.45, -0.6), 50);
+const C3meme = (f: number, d = 0) => K(f, Lv2(-0.6, 1.62, 2.2 - 0.0003 * d), Lv2(-0.6, 1.47, -0.6), 50);
 // C3morn (764): THE NEXT MORNING mid-glide: wide like C1turn (BEAN leaning to the side table, the calendar flipping, the sun rising)
 const C3morn = (f: number) => K(f, Lv2(-0.5, 1.52, 3.0), Lv2(-0.55, 1.35, -0.8), 54);
 // ---- shot 2: THE CONTROL ROOM (looking toward -z at the monitor wall + the round window; the watermark corner = plain curved wall) ----
 // C2room (342-420): Brainy at the console (face whole), THE THINK DIAL + "THINK" plate (>= 6 %), THE ENERGY METER (its "20%" readout >= 6 %),
 // THE THINK INSERT top-right (THINK_SCR), the "+1%" chip (PLUS_SCR) beside the meter
-const C2room = (f: number, d = 0) => K(f, Ct2(0, 1.6, 3.2 - 0.0003 * d), Ct2(-0.05, 1.2, -0.8), 48);
+const C2room = (f: number, d = 0) => K(f, Ct2(0.06, 1.6, 3.2 - 0.0003 * d), Ct2(0.06, 1.2, -0.8), 50);
 // C2wide (440-544): the whole cockpit: every monitor, the round window, the wall bulbs, THE "ON" SIGN (>= 6 %), Brainy's yawn
-const C2wide = (f: number, d = 0) => K(f, Ct2(0, 1.55, 3.6 - 0.0003 * d), Ct2(0, 1.6, -1.3), 56);
+const C2wide = (f: number, d = 0) => K(f, Ct2(0.05, 1.55, 3.25 - 0.0003 * d), Ct2(0.05, 1.6, -1.3), 55);
 export const CAMS: Record<number, CK[]> = {
   1: [C1hook(0), C1hook(66, 66), C1pie(86), C1pie(200, 114), C1tag(214), C1tag(268, 54), C1turn(290), C1turn(326, 36), C1in(342)],
   2: [C2room(342), C2room(420, 78), C2wide(440), C2wide(544, 104)],
