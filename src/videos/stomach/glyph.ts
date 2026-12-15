@@ -226,11 +226,16 @@ export const drawSpeedLines = (g: CanvasRenderingContext2D, cx: number, cy: numb
  *  small + opaque, 1 = big + gone) */
 export const drawPoof = (g: CanvasRenderingContext2D, cx: number, cy: number, r: number, k: number, n = 5) => {
   if (k <= 0.01 || k >= 0.99) return;
-  g.save(); g.lineWidth = Math.max(2, r * 0.05); g.strokeStyle = INK; g.fillStyle = SM_PAL.poof;
+  // (cam pass) FILLED, merged puffs (all ink rims under all fills: one cloud, never hollow rings); opaque, they SHRINK away at the end
+  const pts: [number, number, number][] = [[cx, cy, r * (0.3 + 0.1 * k)]];
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + 0.4, d = r * (0.25 + 0.45 * k), q = r * (0.22 + 0.18 * k) * (0.8 + 0.3 * hs(i, 9));
-    g.globalAlpha = 0.92 * (1 - k);
-    g.beginPath(); g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, q, 0, Math.PI * 2); g.fill(); g.stroke();
+    const a = (i / n) * Math.PI * 2 + 0.4, d = r * (0.25 + 0.3 * k), q = r * (0.24 + 0.18 * k) * (0.8 + 0.3 * hs(i, 9));
+    pts.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d, q]);
   }
+  const sh = k < 0.6 ? 1 : Math.max(0, 1 - (k - 0.6) / 0.38), lw = Math.max(2, r * 0.05) * Math.min(1, sh * 2);
+  g.save(); g.globalAlpha = k < 0.8 ? 1 : (1 - k) / 0.2 * 0.6 + 0.4;
+  g.fillStyle = INK; for (const [x, y, q] of pts) { g.beginPath(); g.arc(x, y, q * sh + lw, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "#f6d2e4"; for (const [x, y, q] of pts) { g.beginPath(); g.arc(x, y, q * sh, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = SM_PAL.poof; for (const [x, y, q] of pts) { g.beginPath(); g.arc(x - q * sh * 0.18, y - q * sh * 0.2, q * sh * 0.6, 0, Math.PI * 2); g.fill(); }
   g.restore();
 };

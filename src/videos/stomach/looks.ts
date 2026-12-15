@@ -27,7 +27,7 @@ const goldP = LIGHTS.golden;
 const mk = (base: LightPreset, o: Partial<LightPreset>): LightPreset => ({ ...base, ...o });
 
 // ---- skies (on-screen colours, elevation stops in degrees) ----
-const goldenSky = { c: ["#ffa060", "#ff8a5c", "#ec7a74", "#d07ea8", "#6a86d8"], e: [0, 3.5, 10, 24, 55] };
+const goldenSky = { c: ["#ffc890", "#ffb27e", "#f6a090", "#c99cc8", "#7e96dc"], e: [0, 3.5, 10, 24, 55] };   // peach horizon -> lilac -> evening blue
 const roomSky = { c: ["#f0a0b4", "#f0a0b4", "#e890a8", "#d880a0", "#c87098"], e: [0, 3.5, 10, 24, 55] };   // never seen (a closed room)
 
 // ---- the suns: pinned to WORLD bearings ----
@@ -62,7 +62,7 @@ const SUN_PK = sunOf(1, "park"), SUN_SM = sunOf(2, "stomach");
 // THE PICNIC at golden hour: a warm low side / back light + rims, warm bounce on faces, BLUE shade, warm haze
 const golden = mk(goldP, { ...SUN_PK, lit: [2.1, 1.6, 1.05], shade: [0.42, 0.46, 0.74], lift: [0.05, 0.05, 0.1], term: 0.06, lambert: 0.35, sideK: 0.86,
   charTint: [1.0, 0.97, 0.95], sideTint: [0.86, 0.92, 1.08], charShade: 0.9, charGrad: 0.05, sunCol: "#ffb070", sunI: 3.6, sky: "#9aa8e0", ground: "#5a6a3a", hemiI: 0.8,
-  fog: "#f0c0a0", actorShadow: true, bias: -0.0005, normalBias: 0.025 });
+  fog: "#ecbcb4", actorShadow: true, bias: -0.0005, normalBias: 0.025 });
 // THE STOMACH: a warm white lamp key from above-front, pink bounce, mauve shade (the acid's lime up-glow is lightfx's)
 const factory = mk(golden, { ...SUN_SM, lit: [1.75, 1.55, 1.4], shade: [0.46, 0.36, 0.52], lift: [0.07, 0.05, 0.07], sunCol: "#fff0dc", sunI: 2.6, sky: "#ffc8d8", ground: "#8a5468",
   hemiI: 1.0, fog: "#d890a8", charTint: [1.0, 0.97, 0.98], sideTint: [0.95, 0.9, 1.04] });
@@ -73,7 +73,7 @@ const L = (P: LightPreset, sky: LookDef["sky"], sat: number, near: number, far: 
   ({ light: P, sky, fog: [P.fog, near, far], sat, bounce, sunAz: P.az, sunEl: P.el, sunDisc, near: 0.03, shadowMin, cardGain });
 // sunDisc: ON at the picnic (THE SUN DISC must be in frame at least once: C5follow), OFF in THE STOMACH (its visible source is THE LAMP).
 export const LOOKS: Record<Look, LookDef> = {
-  golden: L(golden, goldenSky, 1.1, 40, 260, [0.14, 0.1, 0.06], true, 6),
+  golden: L(golden, goldenSky, 1.1, 30, 600, [0.14, 0.1, 0.06], true, 6),
   factory: L(factory, roomSky, 1.08, 30, 200, [0.12, 0.08, 0.09], false, 8),
   warning: L(warning, roomSky, 1.08, 30, 200, [0.13, 0.07, 0.06], false, 8),
 };

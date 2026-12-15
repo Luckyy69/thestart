@@ -12,7 +12,7 @@
 // 1 HOOK TEXT (lead-owned overlay, common/HookText.tsx, wired in Stomach.tsx exactly like rightear): "YOUR / STOMACH / EATS ITSELF" ("ITSELF"
 //   yellow). ("STOMACH EATS" on one line needs 8.2 em = 121 px at maxW 0.92, under the 140 px standard and 12 chars > the 11-char rule, so
 //   the brief's fallback is used.) White with the thick dark outline, FULLY VISIBLE ON FRAME 0 (no fade-in), THREE lines at the TOP below the
-//   watermark band (HOOK_TOP 0.125 -> its bottom edge ~HOOK_BOTTOM 0.345), eases out by HOOK_OUT 70, the key word punches ON the stomach reveal
+//   watermark band (HOOK_TOP 0.125 -> its bottom edge ~HOOK_BOTTOM 0.345), eases out by HOOK_OUT 60 (cam pass: gone before the burger drop 60-68), the key word punches ON the stomach reveal
 //   (HOOK_PULSE 20). Frame 0's composition leaves room for it: BEAN's face, the burger and THE THOUGHT BUBBLE sit BELOW HOOK_CLEAR_Y 0.37 in
 //   C1hook; in shot 2 (18-70) Tummy's face, the ACID gauge + its plate sit below it too. Captions OFF 0-18 (CAP_OFF: the hook text says "your
 //   stomach"), then at the bottom.
@@ -113,7 +113,7 @@ export const PROM: V3 = PARK;
  *  HOOK_SIZE px @1080). BEAN's face, the burger + THE THOUGHT BUBBLE (C1hook) and Tummy's face + the ACID gauge + plate (C2pool) sit below
  *  HOOK_CLEAR_Y while it shows. The key word punches as the stomach is revealed (HOOK_PULSE). HOOK_WORD_GAP = extra word spacing (em). */
 export const HOOK_LINES = ["YOUR", "STOMACH", "EATS *ITSELF*"];
-export const HOOK_OUT = 70, HOOK_TOP = 0.125, HOOK_BOTTOM = 0.345, HOOK_CLEAR_Y = 0.37, HOOK_SIZE = 140, HOOK_WORD_GAP = 0.2;
+export const HOOK_OUT = 60, HOOK_TOP = 0.125, HOOK_BOTTOM = 0.345, HOOK_CLEAR_Y = 0.37, HOOK_SIZE = 140, HOOK_WORD_GAP = 0.2;
 export const HOOK_PULSE = [20];
 /** THE PAUSE (frames, [a, b)): the silence after "...a thick layer of slime." (ends 288) before "Now the weird part" (332): the splash
  *  BOINGS off the slime (288-310), the crew walks off proudly (300-325), Tummy nods; HARD light turn ON 332 (no cut). CAP_OFF = captions
@@ -363,7 +363,7 @@ export const BASKET_C: V3 = [1.35, GROUND_Y, -1.35];
 export const TREE_C: V3 = [-2.6, GROUND_Y, -2.6];
 export const THOUGHT_C: V3 = [0.56, 1.36, 0.25], THOUGHT_R = 0.24;
 export const THOUGHT_SCR: [number, number] = [0.72, 0.47];
-export const PARK_SUN_BEARING = 282, PARK_SUN_EL = 6;
+export const PARK_SUN_BEARING = 286, PARK_SUN_EL = 13;   // (cam pass) 286 / 13: off C1hook, whole above the FOLLOW board in C5follow
 
 /** THE STOMACH (local to STOMACH; shots 2-4): a cosy pink factory room (a CLOSED room: floor GROUND_Y, x SM_X0..SM_X1, back wall SM_BACK_Z,
  *  front wall SM_FRONT_Z behind every camera, ceiling SM_CEIL; rounded corners, soft pink plaster, rivets, hazard-stripe trims; NO pipes,
@@ -417,7 +417,9 @@ export const beanSoles = (_id: number, _t: number): V3 => Pk(...BEAN_L);
 /** THE THOUGHT BUBBLE centre (world; shots 1 + 5) */
 export const thoughtPt = (): V3 => Pk(...THOUGHT_C);
 /** TUMMY's soles (world): shot 2 at the pool's front, shots 3 + 4 on the walkway */
-export const tummySoles = (id: number, _t: number): V3 => (id === 2 ? Sm(...TUMMY_POOL) : Sm(...TUMMY_WALK));
+/** (qa A1) shot 4: Tummy stands 0.15 m closer to the LAST_TILE slot so the place / press reach stays SHORT + BENT */
+export const TUMMY_REBUILD_X = 1.6;
+export const tummySoles = (id: number, _t: number): V3 => (id === 2 ? Sm(...TUMMY_POOL) : id === 4 ? Sm(TUMMY_REBUILD_X, TUMMY_WALK[1], TUMMY_WALK[2]) : Sm(...TUMMY_WALK));
 /** a tile's centre (world): c 0..TILE_COLS-1 (screen-left -> right), r 0..TILE_ROWS-1 (bottom -> top) */
 export const tilePt = (c: number, r: number): V3 => Sm(TILE_X0 + (c + 0.5) * TILE_S, TILE_Y0 + (r + 0.5) * TILE_S, TILE_Z);
 /** THE MONITOR screen centre (world) */
@@ -464,9 +466,11 @@ export const thoughtAt = (id: number, t: number) => {
  *  thought bubble's spot (x, y = THOUGHT_SCR) to cover the whole frame 9-16), burst (0..1 it bursts open into puffs flying outward 20-27),
  *  cover (0..1 how much of the frame it hides: 1 over 16-20). Outside 9-27: nothing drawn. */
 export const cloudAt = (f: number) => {
-  const grow = smooth((f - 9) / 7), burst = smooth((f - 20) / 7);
-  const on = f >= 9 && f < 27;
-  return { on, grow: on ? grow : 0, burst: on ? burst : 0, cover: !on ? 0 : f < 16 ? grow : f < 20 ? 1 : 1 - burst, x: THOUGHT_SCR[0], y: THOUGHT_SCR[1] };
+  // (qa B2) only TWO full-cover frames (17-18, the cut 18 under them): the scene stays partly visible while it grows (9-16) and the burst
+  // already opens on 19
+  const grow = smooth((f - 9) / 8), bu = Math.max(0, Math.min(1, (f - 18) / 7)), burst = 1 - (1 - bu) * (1 - bu);
+  const on = f >= 9 && f < 25;
+  return { on, grow: on ? grow : 0, burst: on ? burst : 0, cover: !on ? 0 : f < 17 ? grow : f < 19 ? 1 : 1 - burst, x: THOUGHT_SCR[0], y: THOUGHT_SCR[1] };
 };
 /** a deterministic ACID BUBBLE (body draws them; fx / audio may read them): bubble i (0..ACID_BUBBLES-1) at frame f: x, z (LOCAL to
  *  STOMACH, inside the pool ellipse), r (radius m, grows over its life), life (0..1), pop (true on the last 2 frames of each life: a tiny
@@ -632,7 +636,7 @@ export const crewAt = (id: number, t: number, i: number) => {
       walk: walking ? f : NaN, proud: k1(f, [[272, 0], [278, 1], [296, 1], [300, 0]]) };
   }
   if (id === 4 && i < CREW_N) {
-    const base = [-1.0, -0.15, 0.7][i];
+    const base = [-1.05, -0.2, 0.55][i];   // (qa A1) w2 a touch left: clear of Tummy's last-tile reach
     let x = base;
     if (f >= 512 && f < 542) { const k = Math.floor((f - 512) / 6), u = smooth(((f - 512) % 6) / 4), a = hash2(i, k) - 0.5, b = hash2(i, k + 1) - 0.5; x = base + 0.5 * (a + (b - a) * u); }
     return { ...Z, on: 1, x, zip: k1(f, [[510, 0], [513, 1], [540, 1], [544, 0]]), cheer: Math.max(k1(f, [[542, 0], [546, 1], [550, 1], [554, 0]]), k1(f, [[556, 0], [560, 1], [566, 1], [570, 0]])), trowel: 1 };
@@ -687,8 +691,8 @@ export const chomperAt = (id: number, t: number) => {
 export const memeAt = (id: number, t: number) => {
   const f = t * FPS;
   if (id !== 4) return { chomp: 0, on: 0, flat: 0, look: 0, deflate: 0, hat: 0, twitch: 0 };
-  return { chomp: wob(f, 576, 1, 5), on: k1(f, [[576, 0], [578, 1]]), flat: k1(f, [[577, 0], [580, 1]]), look: k1(f, [[578, 0], [584, 1]]),
-    deflate: k1(f, [[580, 0], [594, 1]]), hat: k1(f, [[580, 0], [594, 1]]), twitch: f >= 588 && f < 590 ? 1 : 0 };
+  return { chomp: wob(f, 576, 1, 5), on: k1(f, [[576, 0], [578, 1]]), flat: k1(f, [[577, 0], [580, 1]]), look: k1(f, [[578, 0], [583, 1]]),
+    deflate: k1(f, [[579, 0], [589, 1]]), hat: k1(f, [[580, 0], [590, 1]]), twitch: f >= 591 && f < 593 ? 1 : 0 };   // (cam pass) lands by 590: a still read 587-594
 };
 /** FOLLOW + THE LOOP (shot 5; BEAN). gulp (0..1 he swallows, cheeks deflating 598-606), relief (0..1 a relieved smile 600-620), sign
  *  (0..1.08 the FOLLOW sign pops up in his RIGHT fist 595-601: the pole at CHEST height, the board beside his head SCREEN-LEFT; 0 from 658),
@@ -840,30 +844,30 @@ const C1hook = (f: number) => K(f, Pk(0.25, 1.35, 3.7), Pk(0.25, 1.24, 0.1), 40)
 const C1in = (f: number) => K(f, Pk(0.5, 1.38, 1.4), Pk(...THOUGHT_C), 40);
 // C5follow (595-650): BEAN waist-up, the FOLLOW board SCREEN-LEFT of his head (whole board in frame, >= 6 %), the burger at his chest
 // screen-right, THE SUN DISC low at the screen-right edge (never behind his face, the board or the bubble's spot)
-const C5follow = (f: number, d = 0) => K(f, Pk(-0.1, 1.36, 2.6 - 0.0004 * d), Pk(-0.1, 1.3, 0.1), 42);
+const C5follow = (f: number, d = 0) => K(f, Pk(-0.4, 1.36, 2.58 - 0.0004 * d), Pk(-0.1, 1.4, 0.1), 42);   // (cam pass) swung 7 deg: THE SUN DISC whole, right of his head, above the burger
 // ---- shots 2-4: THE STOMACH (the watermark corner = plain pink wall / ceiling: no lamp, gauge, plate or calendar there) ----
 // C2pool (18-96): the pool wide: the acid bubbling, "STOMACH" on the rim, THE ACID GAUGE + "ACID" plate (front-left, >= 6 % ON 30), TUMMY
 // (front-right), the tile wall behind; the burger's drop from the top edge (60-68) + the splash + the fizz (72-84) mid-frame; Tummy's face,
 // the gauge + its plate below HOOK_CLEAR_Y while the hook shows (18-70)
-const C2pool = (f: number, d = 0) => K(f, Sm(0, 1.8, 6.0 - 0.0003 * d), Sm(0, 1.2, -0.9), 50);
+const C2pool = (f: number, d = 0) => K(f, Sm(0, 2.55, 6.2 - 0.0003 * d), Sm(0, 1.0, -1.0), 52);   // (cam pass) higher: the pool surface (splash + fizz) reads above the plates
 // C2tummy (114-187): Tummy waist-up + THE MONITOR beside him (BEAN on the screen big enough to read the gasp + the arm hide), the pool edge
-const C2tummy = (f: number, d = 0) => K(f, Sm(1.3, 1.5, 3.6 - 0.0003 * d), Sm(1.5, 1.32, 0.45), 44);
+const C2tummy = (f: number, d = 0) => K(f, Sm(1.35, 1.5, 3.95 - 0.0003 * d), Sm(1.52, 1.32, 0.45), 46);
 // C3wall (187-350): THE LINING WALL whole: the tile band + the plate above + THE WARNING GAUGE (above-left) + THE LAMP (top) + the pool's
 // back edge in the foreground, Tummy on the walkway (screen-right); the crew's rolling 250-270; the splash 288-310; THE TURN ON 332 (the
 // lamp + the gauge + the light change in ONE frame)
-const C3wall = (f: number, d = 0) => K(f, Sm(0.3, 2.0, 3.9 - 0.0003 * d), Sm(0.3, 1.9, -3.4), 46);
+const C3wall = (f: number, d = 0) => K(f, Sm(0.45, 2.0, 4.0 - 0.0003 * d), Sm(0.45, 2.52, -3.4), 50);   // (cam pass) tilted up: no cut rim plate; Tummy whole
 // C3tiles (372-491): the right half of the wall closer: the nibbled tiles (cols 6-8), Tummy's face, THE CALENDAR (above-right)
-const C3tiles = (f: number, d = 0) => K(f, Sm(1.05, 1.95, 1.2 - 0.0003 * d), Sm(1.05, 1.85, -3.4), 44);
+const C3tiles = (f: number, d = 0) => K(f, Sm(1.28, 1.2, 0.6 - 0.0003 * d), Sm(1.28, 1.3, -3.4), 44);   // (qa B9) +0.13: Tummy whole (hat brim + right hand inside the frame)   // (cam pass) low: the big plate stays above the frame
 // C4crew (491-574): the whole wall again (as C3wall, a touch closer): the worn tiles, the crew + Tummy, THE BIG PLATE ("EVERY 3–5 DAYS"
 // >= 6 % ON 549), THE CALENDAR, the lamp
-const C4crew = (f: number, d = 0) => K(f, Sm(0.3, 2.0, 3.6 - 0.0003 * d), Sm(0.3, 1.9, -3.4), 46);
-// C4meme (592-595; the push-in 574-592): Tummy's face big (waist-up), AGAIN_TILE's fresh bite beside his head (screen-left of it)
-const C4meme = (f: number) => K(f, Sm(1.5, 1.36, -1.45), Sm(1.5, 1.3, WALK_Z), 42);
+const C4crew = (f: number, d = 0) => K(f, Sm(0.65, 2.0, 4.2 - 0.0003 * d), Sm(0.65, 2.75, -3.4), 52);
+// C4meme (587-595: a STILL read of the deflate; the punch-in 574-587): Tummy's face big (waist-up), AGAIN_TILE's fresh bite beside his head (screen-left of it)
+const C4meme = (f: number) => K(f, Sm(1.58, 1.33, -0.68), Sm(1.58, 1.28, WALK_Z), 42);   // (qa A1) follows Tummy's shot-4 spot
 export const CAMS: Record<number, CK[]> = {
   1: [C1hook(0), C1hook(4), C1in(18)],
   2: [C2pool(18), C2pool(96, 78), C2tummy(114), C2tummy(187, 73)],
   3: [C3wall(187), C3wall(350, 163), C3tiles(372), C3tiles(491, 119)],
-  4: [C4crew(491), C4crew(574, 83), C4meme(592), C4meme(595)],
+  4: [C4crew(491), C4crew(574, 83), C4meme(587), C4meme(595)],
   5: [C5follow(595), C5follow(650, 55), C1hook(672), C1hook(TOTAL)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). Shot 1's push: rested start, moving end */
@@ -916,7 +920,7 @@ export const PORTAL_SPANS: { f0: number; fm: number; f1: number; out: number; in
 // mild lens blur only (backgrounds must be SHARP): [frame, cInf], linearly blended between keys (no pops); equal at THE LOOP's ends
 // (686 == 0); steps only on the cuts.
 const DOFK: [number, number][] = [[0, 0.035], [4, 0.035], [17, 0.03], [18, 0.03], [186, 0.03], [187, 0.03], [490, 0.03], [491, 0.03],
-  [574, 0.03], [592, 0.04], [594, 0.04], [595, 0.04], [650, 0.04], [672, 0.035], [TOTAL, 0.035]];
+  [574, 0.03], [587, 0.04], [594, 0.04], [595, 0.04], [650, 0.04], [672, 0.035], [TOTAL, 0.035]];
 export const dofAt = (f: number): { cInf: number; focus?: (f: number) => V3 } => {
   let i = 0;
   while (i < DOFK.length - 1 && f >= DOFK[i + 1][0]) i++;

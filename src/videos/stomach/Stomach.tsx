@@ -4,7 +4,7 @@
 // Transitions: HARD CUTS 18 (under THE CLOUD WIPE overlay: THE STOMACH), 187 ("So why...": THE LINING WALL), 491 ("So your stomach
 // rebuilds": THE REBUILD), 595 ("Follow": THE PICNIC); THE LOOP 686 -> 0. No dissolves.
 // Overlay order (bottom -> top): the 3D shot, THE CLOUD WIPE (ov_cloud.tsx, agent b: 9-27), THE HOOK TEXT (common/HookText.tsx, "YOUR /
-// STOMACH / EATS ITSELF" (story HOOK_LINES; ITSELF yellow), fully visible on frame 0, gone by HOOK_OUT 70, the key word punching on the
+// STOMACH / EATS ITSELF" (story HOOK_LINES; ITSELF yellow), fully visible on frame 0, gone by HOOK_OUT 60, the key word punching on the
 // reveal 20 (HOOK_PULSE)), the captions, the watermark (always on top).
 // Captions: OFF 0-18 (story CAP_OFF: the picnic + the hook text), then at the bottom; the strong halo everywhere.
 import React, { useEffect, useMemo, useState } from "react";
