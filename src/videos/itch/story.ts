@@ -441,10 +441,10 @@ export const scratchAt = (id: number, t: number) => {
   const f = t * FPS;
   const Z = { part: "none" as "none" | "head" | "elbow" | "back", k: 0, stroke: 0, bliss: 0, sigh: 0 };
   if (id !== 1) return Z;
-  const kh = k1(f, [[86, 0], [90, 1], [104, 1], [108, 0]]), ke = k1(f, [[107, 0], [111, 1], [124, 1], [128, 0]]), kb = k1(f, [[126, 0], [131, 1], [158, 1], [165, 0]]);
+  const kh = k1(f, [[86, 0], [90, 1], [104, 1], [108, 0]]), ke = k1(f, [[107, 0], [111, 1], [124, 1], [128, 0]]), kb = k1(f, [[125, 0], [129, 1], [135, 1], [140, 0]]);
   const part = f < 106 ? (kh > 0 ? "head" : "none") : f < 126 ? (ke > 0 ? "elbow" : "none") : kb > 0 ? "back" : "none";
   const k = part === "head" ? kh : part === "elbow" ? ke : part === "back" ? kb : 0;
-  const stroke = strokeAt(f, 90, 106) + strokeAt(f, 111, 126) + strokeAt(f, 130, 162, 6);
+  const stroke = strokeAt(f, 90, 106) + strokeAt(f, 111, 126) + strokeAt(f, 129, 138, 6);
   return { part: part as "none" | "head" | "elbow" | "back", k, stroke, bliss: k1(f, [[88, 0], [93, 1], [200, 1]]), sigh: k1(f, [[163, 0], [172, 1]]) };
 };
 /** BEAN in shot 1 (THE HOOK; values at 0 == endAt(4) at 729). stare (0..1 the twitchy SUSPICIOUS stare straight at the lens: one eye
@@ -514,7 +514,7 @@ export const boardAt = (id: number, t: number) => {
 /** THE "SCRATCH!" LEVERS (shot 3; body draws them on the console, cast's operator grips their knobs: leverKnobAt in body). LEVER_F: [frame,
  *  lever index] each yank (the lever snaps DOWN toward him in 3 frames, springs back up over 6): pull[3] (0..1 each lever's pull), frantic (0..1
  *  384-440), frozen (0/1 from 445: a lever stuck half down, his hands frozen on it). */
-export const LEVER_F: [number, number][] = [[384, 0], [393, 2], [401, 1], [409, 0], [416, 2], [423, 1], [430, 0], [437, 2]];
+export const LEVER_F: [number, number][] = [[384, 0], [393, 2], [401, 0], [409, 2], [416, 0], [423, 2], [430, 0], [437, 2]];   // (QA A1) two pull cords, hands alternate
 export const leverAt = (id: number, t: number) => {
   const f = t * FPS;
   if (id !== 3) return { pull: [0, 0, 0], frantic: 0, frozen: 0, last: -1 };
@@ -557,7 +557,7 @@ export const operatorAt = (id: number, t: number) => {
   const f = t * FPS;
   const Z = { watch: 0, gasp: 0, pull: 0, frozen: 0, trot: 0, stamp: 0, slam: 0, slamAt: "" as "" | "bug" | "rash" | "nothing", shrug: 0 };
   if (id !== 3) return Z;
-  const slams = (["bug", "rash", "nothing"] as const).map((k) => ({ k, v: k1(f, [[STAMP_F[k] - 5, 0], [STAMP_F[k], 1], [STAMP_F[k] + 1, 1], [STAMP_F[k] + 4, 0]]) }));
+  const slams = (["bug", "rash", "nothing"] as const).map((k) => ({ k, v: k1(f, [[STAMP_F[k] - 6, 0], [STAMP_F[k] - 2, 1], [STAMP_F[k], 0]]) }));   // (QA A4) contact 2 frames early, lifted clear ON the word
   const S = slams.reduce((a, b) => (b.v > a.v ? b : a));
   return {
     ...Z, watch: k1(f, [[290, 0], [295, 1], [326, 1], [332, 0]]), gasp: Math.max(...BOARD_F.map((b) => wob(f, b, 1, 6))), pull: k1(f, [[378, 0], [383, 1], [444, 1], [452, 0]]),

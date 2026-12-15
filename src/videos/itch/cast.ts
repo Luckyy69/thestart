@@ -90,8 +90,8 @@ const reachArm = (J: Proj, S: P2, tr: number): ArmX =>
 /** ARMS FOLDED HIGH on the chest (R in front: its hand on his left upper arm; L tucked behind it, its hand on the right upper arm) */
 const foldArm = (J: Proj, S: P2, sd: -1 | 1, br: number): ArmX =>
   sd < 0
-    ? arm3(J, S, Wm(S, 0.275, 0.165 + 0.004 * br, 0.17), [-1, 1, 0.45], { ...handP("rest", -1, false), tw: 0.1 }, { ha: 1.45 })
-    : arm3(J, S, Wm(S, -0.265, 0.195 + 0.004 * br, 0.12), [1, 1, 0.45], { ...handP("rest", 1, false), tw: 0.1 }, { ha: -1.5 });
+    ? arm3(J, S, Wm(S, 0.275, 0.11 + 0.004 * br, 0.17), [-1, 1, 0.45], { ...handP("rest", -1, false), tw: 0.1 }, { ha: 1.45 })   // (QA B4) folded HIGH
+    : arm3(J, S, Wm(S, -0.265, 0.135 + 0.004 * br, 0.12), [1, 1, 0.45], { ...handP("rest", 1, false), tw: 0.1 }, { ha: -1.5 });
 /** THE STRAIN: a FIST in front of his chest (knuckles to the lens), trembling */
 const fistArm = (J: Proj, S: P2, sd: -1 | 1, tr: number): ArmX =>
   arm3(J, S, Wm(S, -sd * 0.075 + 0.004 * tr, 0.175 - 0.003 * tr, 0.17), [sd, 1, 0.25], handP("fist", sd, false), { ha: -sd * 0.18 });
@@ -207,8 +207,9 @@ const beanPlan = (id: number, t: number, C: V3, lt: number): Plan => {
     aL = mixUp(J, B.shL, foldL, cL, uM, 0.02);
     if (uM > 0.5) { const a = palmOf(cR), b = palmOf(cL); clapPt = [0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]) - 0.03 * UM]; }
     // FOLLOW: the right fist up beside his head (OUT at his side), the left back to the fold
-    const sg = signArm(J, B.shR, hc0), uS = k1(f, [[637, 0], [642, 1]]), uF = k1(f, [[638, 0], [648, 1]]);
-    if (f >= 637) { aR = mixOut(J, B.shR, -1, cR, sg, uS, 0.36); aL = mixUp(J, B.shL, cL, foldL, uF, 0.02); }
+    // (QA B14) the fist is up beside his head BEFORE the sign pops in (whole, in frame, from scale 0 at its final place)
+    const sg = signArm(J, B.shR, hc0), uS = k1(f, [[631, 0], [637, 1]]), uF = k1(f, [[638, 0], [648, 1]]);
+    if (f >= 631) { aR = mixOut(J, B.shR, -1, cR, sg, uS, 0.36); aL = mixUp(J, B.shL, cL, foldL, uF, 0.02); }
     // THE LOOP: the right arm back to the rail (698-708), the left rises OUT at his side to the frozen reach (704-722)
     if (f >= 698) aR = mixOut(J, B.shR, -1, sg, rail, E.settle, 0.4);
     if (f >= 704) aL = mixOut(J, B.shL, 1, foldL, reachArm(J, B.shL, 0), E.reach, 0.34);

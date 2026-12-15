@@ -10,7 +10,7 @@
 //   THE ROW (shot 2): five seated beans (arms folded HIGH; the yawner's along the backrest): head / upper arm / neck / head scratches ON
 //     DOMINO_F, the yawner's round "O" (no tongue, no hands at the face), 3 catches it.
 //   THE OPERATOR (shot 3): a tiny BEAN-alike (his nb head) in an orange boiler suit + a headset, standing on a hidden STEP behind the console
-//     (the console hides him below the chest): hands on the console edge, then BOTH hands ON the knob of the lever being yanked (leverKnobAt),
+//     (the console hides him below the chest): hands on the console edge, then ONE fist per overhead PULL CORD beside his head (leverKnobAt),
 //     frozen; slides to the console's end, picks up the STAMP at STAMP_REST (460), hops down, trots to his CRATE beside the chart, extends the
 //     stamp's telescopic handle and SLAMS it onto each stamp spot (scanBodyAt.stampPt); the shrug.
 //   THE DETECTIVE (shot 3): trench coat (collar up, belt), fedora, on a CRATE beside the chart; a dark silhouette (eyes glinting) until the
@@ -23,7 +23,7 @@
 import { Pen, INK, mul } from "../bridge/toon";
 import { Stage } from "../bridge/cast";
 import { V3, FPS, IT_PAL, WORKER_SC, STRANGER_SC, ROW_SC, ROW_N, ROW_YAW, BENCH_B_YAW, BRAINY_SC, OP_L, OP_SCAN_L, DET_L, CONSOLE_TOP, CONSOLE_C,
-  CONSOLE_D, BRAIN, strangerSeatAt, rowSeatAt, brainySoles, scratchAt, dominoAt, operatorAt, leverAt, detectiveAt, scanAt, brainyAt, LEVER_F,
+  CONSOLE_D, BRAIN, strangerSeatAt, rowSeatAt, brainySoles, scratchAt, dominoAt, operatorAt, leverAt, detectiveAt, scanAt, brainyAt,
   cycSin } from "./story";
 import { CamB, Card, nearer, cardOf } from "./fx_cam";
 import { P2, rgba, local, thru, rrect, WHITE, face, Expr, cl01 } from "./cast_kit";
@@ -159,7 +159,7 @@ const drawFig = (p: Pen, s: FigS) => {
 const darken = (p: Pen, k: number, eyes?: [P2, P2]) => {
   if (k < 0.01) return;
   const g = p.g;
-  g.save(); g.globalCompositeOperation = "source-atop"; g.fillStyle = `rgba(14,10,26,${(0.82 * k).toFixed(3)})`; g.fillRect(-4000, -4000, 9000, 9000); g.restore();
+  g.save(); g.globalCompositeOperation = "source-atop"; g.fillStyle = `rgba(14,10,26,${(0.6 * k).toFixed(3)})`; g.fillRect(-4000, -4000, 9000, 9000); g.restore();
   if (eyes && k > 0.3) for (const e of eyes) p.ell(e[0], e[1], 0.016 * UM, 0.009 * UM, rgba("#fff4c8", 0.9 * k), 0);
 };
 const figPts = (s: FigS): P2[] => {
@@ -176,8 +176,8 @@ const figKey = (s: FigS) => fkey({ ...s, arms: s.arms.map((a) => ({ A: armKey(a.
 /** arms FOLDED HIGH on the chest (R in front) */
 const foldArm = (J: Proj, S: P2, sd: -1 | 1, br = 0): ArmX =>
   sd < 0
-    ? arm3(J, S, Wm(S, 0.275, 0.165 + 0.004 * br, 0.17), [-1, 1, 0.45], { ...handP("rest", -1, false), tw: 0.1 }, { ha: 1.45 })
-    : arm3(J, S, Wm(S, -0.265, 0.195 + 0.004 * br, 0.12), [1, 1, 0.45], { ...handP("rest", 1, false), tw: 0.1 }, { ha: -1.5 });
+    ? arm3(J, S, Wm(S, 0.275, 0.1 + 0.004 * br, 0.17), [-1, 1, 0.45], { ...handP("rest", -1, false), tw: 0.1 }, { ha: 1.45 })   // (QA B1) wrists at the armpit line
+    : arm3(J, S, Wm(S, -0.265, 0.125 + 0.004 * br, 0.12), [1, 1, 0.45], { ...handP("rest", 1, false), tw: 0.1 }, { ha: -1.5 });
 /** a forearm along the backrest (out + back at shoulder height, the hand draped over the rail) */
 const railArm = (J: Proj, S: P2, sd: -1 | 1, br = 0, out = 0.28): ArmX =>
   arm3(J, S, Wm(S, sd * out, 0.1 + 0.003 * br, -0.3), [sd * 0.4, 0.3, -1], handP("rest", sd, false), { ha: sd * 2.85 });
@@ -214,24 +214,26 @@ const STR_LOOK: Look = { skin: "#f6c9a4", cloth: IT_PAL.strJumper, clothDk: IT_P
 const strangerPlan = (id: number, t: number, B: CamB, C: V3): Plan => {
   const f = t * FPS, sc = STRANGER_SC, seat = strangerSeatAt(id, t), { J, K } = seatCard(seat, sc, B, C);
   const Sx = scratchAt(id, t);
-  const kh = k1(f, [[86, 0], [90, 1], [104, 1], [108, 0]]), ke = k1(f, [[107, 0], [111, 1], [124, 1], [128, 0]]), kb = k1(f, [[126, 0], [131, 1], [158, 1], [165, 0]]);
+  const kh = k1(f, [[86, 0], [90, 1], [104, 1], [108, 0]]), ke = k1(f, [[107, 0], [111, 1], [124, 1], [128, 0]]), kb = k1(f, [[125, 0], [129, 1], [135, 1], [140, 0]]);
   const st = Sx.stroke, br = cycSin(f, 1, 0.4), shimmy = 0.018 * kb * Math.sin(f * 0.9);
   const pelvis = seatPelvis(sc), lean = shimmy - 0.01 * ke, Bp = bodyPts(pelvis, lean);
   const hdy = 0.004 * br, hc: P2 = [Bp.head[0], Bp.head[1] + hdy * UM];
   // his LEFT (screen-right): the backrest -> the head claw -> the raised elbow
   let aL = railArm(J, Bp.shL, 1, br);
   aL = mixUp(J, Bp.shL, aL, headScratch(J, hc, Bp.shL, st), kh, 0.03);
-  const elbowUp = arm3(J, Bp.shL, Wm(Bp.shL, -0.15, 0.03, 0.2), [1, -0.25, 0.15], { ...handP("rest", 1, false), tw: 0.15 }, { ha: -1.25 });
+  // (QA B5) the LEFT elbow UP + OUT at shoulder height, its hand tucked behind his head (drawn under the head); the right claw rakes the elbow
+  const elbowUp = arm3(J, Bp.shL, [hc[0] + 0.1 * UM, hc[1] + 0.13 * UM, -0.1 * UM], [1, 0.1, -0.3], { ...handP("rest", 1, false), tw: 0.1 }, { ha: -0.9 });
   aL = mixUp(J, Bp.shL, aL, elbowUp, ke, 0.03);
   // his RIGHT (screen-left): the backrest -> the claw on the raised left elbow -> over the right shoulder
   let aR = railArm(J, Bp.shR, -1, br);
   const E: P2 = [aL.E[0], aL.E[1]];
-  aR = mixUp(J, Bp.shR, aR, rakeAt(J, Bp.shR, [E[0] - (0.03 - 0.012 * st) * UM, E[1] + 0.005 * UM], aL.E[2] + 0.05 * UM, 1.5, -1, st, [-0.6, 1, 0.35]), ke, 0.03);
-  const back = arm3(J, Bp.shR, Wm(Bp.shR, -0.06, -0.03 + 0.02 * st, -0.13), [-1, -0.85, 0.05], clawH(-1, false, st), { ha: Math.PI - 0.3 });
+  aR = mixUp(J, Bp.shR, aR, rakeAt(J, Bp.shR, [E[0] - (0.02 - 0.012 * st) * UM, E[1] - 0.01 * UM], 0.12 * UM, 1.5, -1, st, [-0.6, 1, 0.35]), ke, 0.03);
+  // (QA A3) the BACK OF THE NECK: a short bent arm, the elbow OUT at shoulder height, the claw on the side / back of his neck under the jaw
+  const back = neckScratch(J, Bp, st, -1);
   aR = mixUp(J, Bp.shR, aR, back, kb, 0.03);
   const arms: Arm[] = [
-    { A: safeT(aL, 1), ly: kh > 0.5 || ke > 0.4 ? "front" : "back" },
-    { A: safeT(aR, -1), ly: kb > 0.5 ? "back" : ke > 0.4 ? "top" : "back" },
+    { A: safeT(aL, 1), ly: "back" },
+    { A: safeT(aR, -1), ly: kb > 0.5 ? "front" : ke > 0.4 ? "top" : "back" },
   ];
   // the face: sunny + relaxed -> blissful -> the sigh
   const bliss = Sx.bliss > 0.5 && kh + ke + kb > 0.05;
@@ -293,7 +295,7 @@ const rowPlan = (i: number, t: number, B: CamB, C: V3): Plan => {
 // SHOT 3: THE OPERATOR + THE DETECTIVE + their crates
 // ======================================================================================================================
 /** the step behind the console (hidden) + the crates beside the chart (world m) */
-const OP_STEP = 0.48, CRATE_H = 0.34, OP_X = -0.9, DET_X = -1.9;
+const OP_STEP = 0.33, CRATE_H = 0.34, OP_X = -0.9, DET_X = -1.9;
 const OP_BEHIND_Z = CONSOLE_C[2] - CONSOLE_D / 2 - 0.08;
 export const OP_CRATE: V3 = [BRAIN[0] + OP_X, 0, BRAIN[2] + OP_SCAN_L[2] - 0.03];
 export const DET_CRATE: V3 = [BRAIN[0] + DET_X, 0, BRAIN[2] + DET_L[2] - 0.03];
@@ -342,7 +344,7 @@ const drawStampProp = (p: Pen, a: P2, b: P2) => {
 /** the detective's magnifier: brass rim + glass + a wooden handle (from the palm `a` to the glass centre `c`, glass radius r) */
 const drawLens = (p: Pen, a: P2, c: P2, r: number) => {
   const d: P2 = [c[0] - a[0], c[1] - a[1]], L = Math.hypot(d[0], d[1]) || 1, u: P2 = [d[0] / L, d[1] / L], e: P2 = [c[0] - u[0] * r, c[1] - u[1] * r];
-  const w = 0.026 * MU, a0: P2 = [a[0] - u[0] * 0.03 * MU, a[1] - u[1] * 0.03 * MU];
+  const w = 0.026 * MU, a0: P2 = [a[0] - u[0] * 0.015 * MU, a[1] - u[1] * 0.015 * MU];
   p.stroke([a0, e], w + 9, INK); p.stroke([a0, e], w, "#6a3e22");
   p.stroke([[e[0] - u[0] * 0.03 * MU, e[1] - u[1] * 0.03 * MU], e], w * 1.3, IT_PAL.lensRim);
   p.ell(c[0], c[1], r, r, rgba(IT_PAL.lensGlass, 0.38), 0);
@@ -351,24 +353,16 @@ const drawLens = (p: Pen, a: P2, c: P2, r: number) => {
   p.arc(c[0], c[1], r, r, 0, 360, 0.16 * r, IT_PAL.lensRim);
   p.arc(c[0], c[1], r, r, 200, 260, 0.05 * r, rgba(WHITE, 0.6));
 };
-/** the lever-knob grip point the hands follow: blends between levers when the yanked one changes (3 frames, never a jump) */
-const knobAt = (id: number, t: number): V3 => {
-  const f = t * FPS, L = leverAt(id, t);
-  if (L.frozen) return leverKnobAt(id, t, 2);
-  let i = 0;
-  for (let j = 0; j < LEVER_F.length; j++) if (f >= LEVER_F[j][0] - 5) i = j;
-  const cur = LEVER_F[i][1], prev = i > 0 ? LEVER_F[i - 1][1] : cur, u = sm((f - (LEVER_F[i][0] - 5)) / 3);
-  const A = leverKnobAt(id, t, prev), B2 = leverKnobAt(id, t, cur);
-  return [lin(A[0], B2[0], u), lin(A[1], B2[1], u), lin(A[2], B2[2], u)];
-};
 /** the stamp pad's world centre (head-led from 476; the slam envelope brings it ON the spot) */
 const STAMP_LEN = 0.26;
 const stampHead = (id: number, t: number): V3 => {
   const f = t * FPS, O = operatorAt(id, t), Sb = scanBodyAt(id, t);
   const y = k1(f, [[505, Sb.stampPt.bug[1]], [511, Sb.stampPt.rash[1]], [528, Sb.stampPt.rash[1]], [534, Sb.stampPt.nothing[1]]]);
   const sp: V3 = [Sb.stampPt.bug[0], y, Sb.stampPt.bug[2] + 0.04];
-  const up = 1 - O.slam, shrug = O.shrug;
-  return [sp[0] + 0.16 * up + 0.2 * shrug, sp[1] + 0.26 * up - 0.2 * shrug, sp[2] + 0.12 * up + 0.1 * shrug];   // (cam pass) lifts up-right, clear of the imprint
+  // (QA A4) between slams the stamp is held UP on a SHORT handle beside his head (right of the drawn bust's face, clear of every imprint), the
+  // fist at his shoulder line; the telescopic handle shoots out on each slam (never over an imprint)
+  const hv: V3 = [Sb.C[0] + 0.4, Sb.C[1] + 0.0, Sb.C[2] + 0.05], up = 1 - O.slam;
+  return [lin(sp[0], hv[0], up), lin(sp[1], hv[1], up), lin(sp[2], hv[2], up)];
 };
 const operatorPlan = (id: number, t: number, C: V3): Plan => {
   const f = t * FPS, O = operatorAt(id, t), Lv = leverAt(id, t), path = opPath(t);
@@ -388,10 +382,11 @@ const operatorPlan = (id: number, t: number, C: V3): Plan => {
     const X = path.P[0] + sd * 0.11, gy = 0.03 * O.gasp;
     return arm3(J, sd < 0 ? Bp.shR : Bp.shL, W([X, BRAIN[1] + CONSOLE_TOP + 0.03 + gy, Cz]), [sd, 0.6, -0.4], handP("rest", sd, false), { ha: sd * (Math.PI - 0.35) });
   };
-  const Kn = knobAt(id, t);
+  // (QA A1) ONE HAND PER CORD: his RIGHT (screen-left) on cord 0, his LEFT on cord 2, fists round the T-bars beside his head; the yanked one
+  // comes DOWN to the shoulder line (never a stick in front of his body)
   const grip = (sd: -1 | 1): ArmX => {
-    const S = sd < 0 ? Bp.shR : Bp.shL, X = W([Kn[0] + sd * 0.04, Kn[1] - 0.01, Kn[2] - 0.02]);
-    return armOnto(J, S, J.pr(X), X[2], [0, -PALM_C], -sd * (Math.PI / 2 - 0.35), handP("grip", sd, true), [sd, 0.7, -0.3]);
+    const S = sd < 0 ? Bp.shR : Bp.shL, Kn = leverKnobAt(id, t, sd < 0 ? 0 : 2), X = W([Kn[0], Kn[1] + 0.005, Kn[2] + 0.06]);
+    return armOnto(J, S, J.pr(X), X[2], [0, -PALM_C], -sd * 0.15, handP("grip", sd, false), [sd, 0.9, -0.2]);
   };
   // the carry (trot): fists pumping at chest height
   const carry = (sd: -1 | 1): ArmX => { const S = sd < 0 ? Bp.shR : Bp.shL, sw = path.run ? (Math.floor(f / 3) % 2 ? 1 : -1) * sd * 0.04 : 0; return arm3(J, S, Wm(S, sd * 0.06, 0.2 - sw, 0.16), [sd, 0.8, -0.2], handP("fist", sd, false), { ha: -sd * 0.3 }); };
@@ -406,13 +401,15 @@ const operatorPlan = (id: number, t: number, C: V3): Plan => {
     aR = mixUp(J, Bp.shR, grip(-1), pick, k1(f, [[452, 0], [459, 1]]), 0.02);
     if (f >= 460) aR = mixUp(J, Bp.shR, pick, hold, k1(f, [[460, 0], [465, 1]]), 0.02);
     // the telescopic handle extends 470-478
-    const len = 0.1 + (STAMP_LEN - 0.1) * k1(f, [[470, 0], [478, 1]]);
+    const len = 0.1 + (STAMP_LEN - 0.1) * k1(f, [[470, 0], [478, 1], [543, 1], [549, 0]]) * (0.45 + 0.55 * O.slam);
     let headU: P2;
     if (f >= 476) {
-      const led = ledArm(J, Bp.shR, stampHead(id, t), len, -1, [-1, 0.5, -0.3], [0.4, 0.3, 0]), u = k1(f, [[476, 0], [482, 1]]);
-      aR = mixUp(J, Bp.shR, hold, led.A, u, 0.02);
+      const led = ledArm(J, Bp.shR, stampHead(id, t), len, -1, [-1, 0.8, -0.3], [-0.1, 0, 0]), u = k1(f, [[476, 0], [482, 1], [543, 1], [549, 0]]);
+      // (QA B11) after NOTHING the handle collapses + the stamp comes back to a short hold OUT beside his shoulder (never across his face)
+      const hold2 = arm3(J, Bp.shR, Wm(Bp.shR, -0.16, 0.13, 0.14), [-1, 0.8, -0.2], handP("grip", -1, false), { ha: -0.25 });
+      aR = mixUp(J, Bp.shR, f >= 543 ? hold2 : hold, led.A, u, 0.02);
       const P = palmOf(aR), Hd = J.pr(led.Hd);
-      headU = [lin(P[0] - 0.02 * MU, Hd[0], u), lin(P[1] - len * MU, Hd[1], u)];
+      headU = [lin(P[0] - 0.05 * MU, Hd[0], u), lin(P[1] - len * MU, Hd[1], u)];
     } else { const P = palmOf(aR); headU = [P[0] - 0.02 * MU, P[1] - len * MU]; }
     if (f >= 460) stamp = { a: palmOf(aR), b: headU };
     // the shrug: his LEFT palm up OUT at chest height
@@ -436,7 +433,7 @@ const operatorPlan = (id: number, t: number, C: V3): Plan => {
     pts: st ? [[st.b[0] - 0.1 * MU, st.b[1] - 0.1 * MU], [st.b[0] + 0.1 * MU, st.b[1] + 0.1 * MU]] : [] };
 };
 /** the magnifier's glass target (world): on the camera ray to the chart's arm point, just in front of the detective */
-const LENS_R = 0.085, LENS_H = 0.2;
+const LENS_R = 0.085, LENS_H = 0.07;
 const lensTarget = (id: number, t: number, C: V3): V3 => {
   const Sb = scanBodyAt(id, t), P = Sb.armPt(scanAt(id, t).lens), zg = BRAIN[2] + DET_L[2] - 0.2, s = (zg - C[2]) / (P[2] - C[2] || 1e-6);
   return [C[0] + (P[0] - C[0]) * s, C[1] + (P[1] - C[1]) * s, zg];
@@ -451,28 +448,24 @@ const detPlan = (id: number, t: number, C: V3): Plan => {
   const lapel = arm3(J, Bp.shR, Wm(Bp.shR, 0.16, 0.2, 0.15), [-1, 1, 0.4], handP("grip", -1, false), { ha: 0.25 });
   const uF = 1 - D.folded;
   let aR = mixUp(J, Bp.shR, foldR, lapel, uF, 0.02);
-  // the LEFT: the lens LOW (hand at chest, the glass up beside his shoulder, screen-right) <-> TRACKING (head-led)
-  const low = arm3(J, Bp.shL, Wm(Bp.shL, 0.12, 0.2, 0.14), [1, 0.8, -0.2], handP("grip", 1, false), { ha: 0.35 });
-  // (never across his face) the hand sits BELOW-RIGHT of the glass: the arm rises on the chart side of his face
-  const led = ledArm(J, Bp.shL, lensTarget(id, t, C), LENS_H + LENS_R, 1, [1, 0.6, -0.3], [0.9, 0.7, 0]);
-  const shrugL = arm3(J, Bp.shL, Wm(Bp.shL, 0.2, 0.13, 0.14), [1, 0.6, -0.3], handP("grip", 1, false), { ha: 2.2 });
+  // (QA A2) the LEFT holds a SHORT-handled magnifier UP at shoulder height on a short bent arm (elbow down), the glass up-out of the fist on
+  // the chart side of his face (never in front of it); a small sweep follows the scan; pocketed (scaled to 0) before the palms-up shrug
+  const low = arm3(J, Bp.shL, Wm(Bp.shL, 0.13, 0.17, 0.14), [1, 0.9, -0.2], handP("grip", 1, false), { ha: 0.35 });
+  const sw = scanAt(id, t).lens, sweep = (0.95 - sw) / 0.35;   // 0 .. 1 down the drawn arm
+  const up = arm3(J, Bp.shL, Wm(Bp.shL, 0.2 + 0.03 * sweep, 0.06 + 0.04 * sweep, 0.16), [1, 1, -0.2], handP("grip", 1, false), { ha: 0.45 });
+  const shrugL = arm3(J, Bp.shL, Wm(Bp.shL, 0.19, 0.1, 0.14), [1, 0.6, -0.3], { ...handP("open", 1, true), pt: 0.2 }, { ha: 1.25 });
   let aL = mixUp(J, Bp.shL, foldL, low, uF, 0.02);
-  const trackK = k1(f, [[464, 0], [474, 1], [548, 1], [554, 0]]);
-  aL = mixUp(J, Bp.shL, aL, led.A, trackK, 0.02);
+  const trackK = k1(f, [[464, 0], [474, 1], [541, 1], [547, 0]]);
+  aL = mixUp(J, Bp.shL, aL, up, trackK, 0.02);
   if (D.shrug > 0.001) {
     aL = mixUp(J, Bp.shL, aL, shrugL, D.shrug, 0.02);
-    aR = mixUp(J, Bp.shR, aR, arm3(J, Bp.shR, Wm(Bp.shR, -0.2, 0.13, 0.14), [-1, 0.6, -0.3], { ...handP("open", -1, true), pt: 0.2 }, { ha: -1.25 }), D.shrug, 0.02);
+    aR = mixUp(J, Bp.shR, aR, arm3(J, Bp.shR, Wm(Bp.shR, -0.19, 0.1, 0.14), [-1, 0.6, -0.3], { ...handP("open", -1, true), pt: 0.2 }, { ha: -1.25 }), D.shrug, 0.02);
   }
-  // the magnifier: drawn from the palm along the handle (scaled in as it comes out of the coat 455-461)
+  // the magnifier: drawn from the palm along a SHORT handle (out of the coat 455-461; back in 546-552)
   let lens: { a: P2; c: P2; r: number; z: number } | null = null;
-  const lk = sm(cl01((f - 455) / 6));
+  const lk = sm(cl01((f - 455) / 6)) * (1 - sm(cl01((f - 541) / 5)));   // (QA B10) off NOTHING right after its slam
   if (lk > 0.01) {
-    // a FIXED handle (the glass sits where the hand can hold it: on the arm point when reachable)
-    const P = palmOf(aL), Hd = J.pr(led.Hd), kT = trackK * (1 - D.shrug);
-    // (cam pass) in the shrug the glass points UP beside his shoulder (never a rod hanging toward his hips)
-    const ha = aL.ha ?? 0, sk = D.shrug, dirLow: P2 = [lin(Math.sin(ha), 0.4, sk), lin(-Math.cos(ha), -0.92, sk)];
-    const dTr: P2 = [Hd[0] - P[0], Hd[1] - P[1]], lT = Math.hypot(dTr[0], dTr[1]) || 1;
-    const dir: P2 = [lin(dirLow[0], dTr[0] / lT, kT), lin(dirLow[1], dTr[1] / lT, kT)], dl = Math.hypot(dir[0], dir[1]) || 1;
+    const P = palmOf(aL), dir: P2 = [0.42 - 0.12 * sweep, -0.91], dl = Math.hypot(dir[0], dir[1]);
     const kk = J.k(aL.W[2]), L = (LENS_H + LENS_R) * MU * lk * kk, r = LENS_R * MU * lk * kk;
     lens = { a: P, c: [P[0] + (dir[0] / dl) * L, P[1] + (dir[1] / dl) * L], r, z: aL.W[2] };
   }

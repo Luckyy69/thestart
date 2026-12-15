@@ -46,12 +46,12 @@ const scritch = (p: Pen, k: number, d: number, dir: number) => {
   g.restore();
 };
 /** a stamp burst: 8 blunt ticks in a ring (k: the slam envelope) */
-const burst = (p: Pen, k: number) => {
-  const g = p.g;
+const burst = (p: Pen, k: number, wide = false) => {
+  const g = p.g, ey = wide ? 0.55 : 1;
   g.save(); g.lineCap = "round"; g.globalAlpha = cl(k);
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + 0.2, r0 = 150 + 50 * (1 - k), r1 = r0 + 70;
-    for (const [w, c] of [[22, IT_PAL.ink], [10, IT_PAL.spark]] as [number, string][]) { g.beginPath(); g.moveTo(256 + Math.cos(a) * r0, 256 + Math.sin(a) * r0); g.lineTo(256 + Math.cos(a) * r1, 256 + Math.sin(a) * r1); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
+    const a = (i / 8) * Math.PI * 2 + 0.2, r0 = (wide ? 196 : 150) + (wide ? 14 : 50) * (1 - k), r1 = r0 + (wide ? 42 : 70);
+    for (const [w, c] of [[22, IT_PAL.ink], [10, IT_PAL.spark]] as [number, string][]) { g.beginPath(); g.moveTo(256 + Math.cos(a) * r0, 256 + Math.sin(a) * r0 * ey); g.lineTo(256 + Math.cos(a) * r1, 256 + Math.sin(a) * r1 * ey); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
   }
   g.restore();
 };
@@ -136,8 +136,8 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     if (O.frozen > 0.3) { const H = headAt(id, t, "operator"); card(`opfz`, (p) => drawClapTicks(p.g, 256, 300, 200, O.frozen, 0), at(H, 0, 0.2, 0.04), 0.3); }
     const Sb = scanBodyAt(id, t);
     (["bug", "rash", "nothing"] as const).forEach((k) => {
-      const e = f >= STAMP_F[k] && f < STAMP_F[k] + 10 ? 1 - (f - STAMP_F[k]) / 10 : 0;
-      if (e > 0.02) card(`stb|${k}|${q8(e)}`, (p) => burst(p, e), at(Sb.stampPt[k], 0, 0, 0.06), k === "nothing" ? 1.0 : 0.6);
+      const e = f >= STAMP_F[k] && f < STAMP_F[k] + 8 ? 1 - (f - STAMP_F[k]) / 8 : 0;   // (QA A4) a wider ring: the ticks stay OUTSIDE the imprint
+      if (e > 0.02) card(`stb|${k}|${q8(e)}`, (p) => burst(p, e, k !== "nothing"), at(Sb.stampPt[k], 0, 0, 0.06), k === "nothing" ? 1.0 : 1.0);
     });
   }
   // ---- shot 4: THE WHISTLE NOTES, BRAINY's SWEAT, THE CLAP TICKS, THE POOF + THE HOP-IN PUFF ----

@@ -10,9 +10,9 @@
 //     bulbs: dim until "ITCH" 349, then lit + glowing; 6 cream PANELS (2 x 3) with ink ICONS (head, ear, neck, elbow, shoulder, upper back: no
 //     words, no lower body) lighting warm orange in order (clamp01(lit - j)) with a flash ring each; from 378 the ALARM: a slow warm red-orange
 //     swell (a halo on the wall round the board; the header + panels breathe); 445-453 dims to embers.
-//   THE LEVER CONSOLE (CONSOLE_C / W / D / TOP, LEVER_P, LEVER_L; leverKnobAt): a chunky cream console with brass trim, a dark kick plinth and
-//     a big front plate "SCRATCH!" (~0.98 x 0.36 m); three SHORT DARK gunmetal levers with round RED knobs (a chunky boot at each pivot, a dark
-//     slot plate) pulled DOWN toward the operator (-z) by leverAt.pull (70 deg); a small round lamp per lever glows red while it is pulled;
+//   THE CONSOLE (CONSOLE_C / W / D / TOP; leverKnobAt): a chunky cream console with brass trim, a dark kick plinth and a big front plate
+//     "SCRATCH!" (~0.98 x 0.36 m); behind it a brass GANTRY with two red T-handle PULL CORDS beside the operator's head (no sticks), pulled
+//     DOWN by leverAt.pull; a small round lamp per cord glows red while it is pulled;
 //     the rubber STAMP (a red pad + a short wooden neck + a round knob) at STAMP_REST until the operator picks it up (460).
 //   THE INVESTIGATION LAMP (LAMP_PIVOT, LAMP_ARM; lampHeadAt): a dark-green enamel DOME (cream inside) + a brass rim on a brass swing arm from
 //     a ceiling knuckle: PARKED folded flat under the ceiling (mouth to the back wall), swings DOWN at 445 (spring overshoot + sway) to aim at
@@ -30,7 +30,7 @@
 import * as THREE from "three";
 import {
   SHOTS, PARK, BRAIN, V3, Place, IT_PAL, FPS, BOARD_LABEL_C, BOARD_LABEL_W, BOARD_LABEL_H, CONSOLE_LABEL_C, CONSOLE_LABEL_W, CONSOLE_LABEL_H, MONITOR_C, MONITOR_W, MONITOR_H, BOARD_C, BOARD_W, BOARD_H, BOARD_N, BOARD_F, CONSOLE_C,
-  CONSOLE_W, CONSOLE_D, CONSOLE_TOP, LEVER_P, LEVER_L, LAMP_PIVOT, LAMP_ARM, SCAN_C, SCAN_W, SCAN_H, STAMP_F, monitorAt, boardAt, leverAt,
+  CONSOLE_W, CONSOLE_D, CONSOLE_TOP, LEVER_P, LAMP_PIVOT, LAMP_ARM, SCAN_C, SCAN_W, SCAN_H, STAMP_F, monitorAt, boardAt, leverAt,
   lampAt, scanAt, wob, clamp01,
 } from "./story";
 import { Batch, cylY, cylX, sph, rod3, boxG } from "./body_mat";
@@ -62,12 +62,12 @@ export const boardBodyAt = (id: number, t: number) => {
   for (let j = 0; j < BOARD_N; j++) { const [x, y] = panelC(j); panels.push(at(BRAIN, x, y, BOARD_C[2] + 0.05)); }
   return { ...boardAt(id, t), C: at(BRAIN, ...BOARD_C), label: at(BRAIN, BOARD_C[0], HEADER_Y, BOARD_C[2] + 0.08), panels };
 };
-/** THE LEVER KNOB i (world: the red knob centre at its current pull: the rod swings from straight up (pull 0) toward the operator (-z) by
- *  70 deg (pull 1)); the operator's hands grip HERE */
-export const leverKnobAt = (id: number, t: number, i: number): V3 => {
-  const a = leverAt(id, t).pull[i] * 1.22, P = LEVER_P[i];
-  return at(BRAIN, P[0], P[1] + LEVER_L * Math.cos(a), P[2] - LEVER_L * Math.sin(a));
-};
+/** THE PULL CORDS (QA A1: no stick in front of anyone's belly): a brass GANTRY behind the console (two posts + a rail above the operator's
+ *  head) with TWO red T-handle cords hanging BESIDE his head (outside his shoulders, one per hand); lever 0 = screen-left (his RIGHT hand),
+ *  lever 2 = screen-right (his LEFT hand; lever 1 is unused). leverAt.pull drags the handle DOWN from ear height to the shoulder line. */
+export const PULL_X = [CONSOLE_C[0] - 0.34, CONSOLE_C[0], CONSOLE_C[0] + 0.34], PULL_Z = CONSOLE_C[2] - CONSOLE_D / 2 - 0.15, PULL_Y0 = 1.3, PULL_D = 0.15, PULL_RAIL = 1.68;
+/** THE PULL HANDLE i (world: the T-bar centre at its current pull); the operator's hand grips HERE */
+export const leverKnobAt = (id: number, t: number, i: number): V3 => at(BRAIN, PULL_X[i], PULL_Y0 - PULL_D * leverAt(id, t).pull[i], PULL_Z);
 /** where the rubber STAMP rests on the console top until the operator picks it up (460): its knob centre (his grip) */
 export const STAMP_REST: V3 = at(BRAIN, CONSOLE_C[0] - CONSOLE_W / 2 + 0.12, CONSOLE_TOP + 0.05, CONSOLE_C[2] + 0.1);
 /** THE INVESTIGATION LAMP: head (world: the dome's MOUTH centre), aim (unit world direction it shines), hinge (world: the arm end), on,
@@ -181,27 +181,29 @@ export class Body {
     B.add(put(rbox(W + 0.07, 0.022, 0.03, 0.01), 0, T - 0.085, D / 2 + 0.025), IT_PAL.hqTrim, "brass");       // brass trim (front top edge)
     B.add(put(rbox(W + 0.02, 0.022, 0.03, 0.01), 0, 0.085, D / 2 + 0.005), IT_PAL.hqTrim, "brass");           // brass trim (front foot)
     B.add(put(extrude(holed(CONSOLE_PLATE_W + 0.06, CONSOLE_PLATE_H + 0.06, 0.06, CONSOLE_PLATE_W - 0.01, CONSOLE_PLATE_H - 0.01, 0.05), 0.03, 0.01), 0, CONSOLE_LABEL_Y, D / 2 + 0.012), IT_PAL.hqTrim, "brass");
-    // the three levers' slot plates + pivot boots, and a little round lamp in front of each
-    for (const P of LEVER_P) {
-      const x = P[0] - CONSOLE_C[0], z = P[2] - CONSOLE_C[2];
-      B.add(put(rbox(0.1, 0.016, 0.34, 0.008), x, T + 0.006, z - 0.06), "#2a2a34", "gloss");
-      B.add(cylX(0.05, 0.1, x, T + 0.03, z, 20), "#4a4e5a", "chrome");
-      B.add(sph(0.03, x, T + 0.012, z + 0.17, 1, 0.5, 1), "#4a4e5a", "chrome");
-    }
+    // a little round lamp per cord on the console top (glows red while its cord is pulled)
+    for (const P of LEVER_P) { const x = P[0] - CONSOLE_C[0], z = P[2] - CONSOLE_C[2]; B.add(sph(0.03, x, T + 0.012, z + 0.17, 1, 0.5, 1), "#4a4e5a", "chrome"); }
     B.build(g);
     this.plateMat = texMat(plateTex("scratch", "SCRATCH!", 1024, 376), 0.32) as THREE.MeshPhongMaterial;
     const plate = mk(new THREE.PlaneGeometry(CONSOLE_PLATE_W, CONSOLE_PLATE_H), this.plateMat, false);
     plate.position.set(0, CONSOLE_LABEL_Y, D / 2 + 0.03); g.add(plate);
-    // the levers: a short dark gunmetal rod + a chunky boot + a round red knob, pivoting about x at the console top
-    for (const P of LEVER_P) {
-      const lg = new THREE.Group(); lg.position.set(P[0] - CONSOLE_C[0], P[1] - CONSOLE_C[1], P[2] - CONSOLE_C[2]); g.add(lg);
-      const LB = new Batch(0.1);
-      LB.add(cylY(0.019, LEVER_L - 0.06, 0, (LEVER_L - 0.06) / 2 + 0.03, 0, 14), "#3a3f4a", "chrome");
-      LB.add(cylY(0.034, 0.07, 0, 0.065, 0, 16, 0.025), "#2a2d36", "chrome");
-      LB.add(sph(0.056, 0, LEVER_L, 0, 1, 1, 1, 24), IT_PAL.knob, "gloss");
-      LB.build(lg); this.levers.push(lg);
-      const lm = hotMat("#5a1a1a", 1);
-      const l = mk(new THREE.SphereGeometry(0.02, 14, 10), lm, false); l.position.set(P[0] - CONSOLE_C[0], T + 0.03, P[2] - CONSOLE_C[2] + 0.17); g.add(l); this.leverLamps.push(lm);
+    // THE PULL-CORD GANTRY (behind the console; posts at its ends, the rail above the operator's head) + two red T-handle cords
+    const GB = new Batch(0.12), zr = PULL_Z - CONSOLE_C[2], xa = -W / 2 + 0.03, xb = W / 2 - 0.03;
+    for (const x of [xa, xb]) GB.add(cylY(0.022, PULL_RAIL, x, PULL_RAIL / 2, zr, 12), IT_PAL.hqTrim, "brass");
+    GB.add(cylX(0.026, W - 0.02, 0, PULL_RAIL, zr, 14), IT_PAL.hqTrim, "brass");
+    for (const x of [xa, xb]) GB.add(sph(0.038, x, PULL_RAIL, zr), IT_PAL.hqTrim, "brass");
+    for (const i of [0, 2]) GB.add(cylY(0.03, 0.03, PULL_X[i] - CONSOLE_C[0], PULL_RAIL - 0.03, zr, 14), "#8a6a2a", "brass");   // the cord eyelets
+    GB.build(g);
+    for (const i of [0, 2]) {
+      const hg = new THREE.Group(); hg.position.set(PULL_X[i] - CONSOLE_C[0], PULL_Y0, zr); g.add(hg);
+      const HB = new Batch(0.14);
+      HB.add(cylX(0.03, 0.17, 0, 0, 0, 16), IT_PAL.knob, "gloss");                                             // the red T-bar
+      for (const s of [-1, 1]) HB.add(sph(0.034, s * 0.088, 0, 0, 1, 1, 1, 16), "#c8c8d0", "chrome");          // chrome end caps
+      HB.add(cylY(0.016, 0.05, 0, 0.045, 0, 12), "#c8c8d0", "chrome");                                         // the collar
+      HB.build(hg);
+      const rg = new THREE.Group(); rg.position.set(PULL_X[i] - CONSOLE_C[0], PULL_Y0 + 0.07, zr); g.add(rg);
+      const RB = new Batch(0.2); RB.add(cylY(0.009, 1, 0, 0.5, 0, 8), "#e8dcc0", "paint"); RB.build(rg, false);
+      this.levers.push(hg, rg);
     }
     // THE STAMP at rest: a red rubber pad on a wooden block, a short neck + a round knob (the grip at STAMP_REST)
     const sg = new THREE.Group(); sg.position.set(STAMP_REST[0] - BRAIN[0], CONSOLE_TOP, STAMP_REST[2] - BRAIN[2]); b.add(sg);
@@ -292,7 +294,10 @@ export class Body {
     this.halo.visible = pulse > 0.01; (this.halo.material as THREE.MeshBasicMaterial).color.setScalar(1.1 * pulse);
     // ---- THE LEVERS ----
     const Lv = leverAt(id, t);
-    this.levers.forEach((g, i) => { g.rotation.x = -Lv.pull[i] * 1.22; });
+    [0, 2].forEach((i, j) => {
+      const y = PULL_Y0 - PULL_D * Lv.pull[i], hg = this.levers[2 * j], rg = this.levers[2 * j + 1];
+      hg.position.y = y; rg.position.y = y + 0.07; rg.scale.y = Math.max(0.01, PULL_RAIL - 0.05 - (y + 0.07));
+    });
     this.leverLamps.forEach((m, i) => m.color.set("#5a1a1a").lerp(new THREE.Color(2.2, 0.35, 0.25), clamp01(Lv.pull[i] * 1.6)));
     this.stamp.visible = f < 460;
     // ---- THE LAMP ----
