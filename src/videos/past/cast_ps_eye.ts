@@ -15,6 +15,7 @@ export type EyeO = {
   /** a heavy lid (a thicker lid line + a crease) 0..1 */ heavy?: number;
   skin: string;
   /** iris colour */ iris?: string;
+  /** 0..1 THE BLANK "BUFFERING" STARE (QA fix B1): a small pupil, a pale glassy iris, two big glints (cute, never creepy) */ glassy?: number;
 };
 export const EYE_RX = 26, EYE_RY = 30;
 const IRIS = "#4a2a16", PUPIL = "#120a10";
@@ -37,10 +38,13 @@ export const cuteEye = (p: Pen, cx: number, cy: number, o: EyeO) => {
   g.save(); ell(); g.clip();
   g.fillStyle = WHITE; g.fillRect(cx - rx - 2, cy - ry - 2, 2 * rx + 4, 2 * ry + 4);
   const R = rx * (0.66 - 0.06 * (o.wide ?? 0)), ix = cx + lk[0] * (rx - R) * 0.75, iy = cy + 2 + lk[1] * (ry - R) * 0.6;
+  const gl = Math.max(0, Math.min(1, o.glassy ?? 0));
   g.fillStyle = o.iris ?? IRIS; g.beginPath(); g.arc(ix, iy, R, 0, Math.PI * 2); g.fill();
-  g.fillStyle = PUPIL; g.beginPath(); g.arc(ix, iy, R * 0.62, 0, Math.PI * 2); g.fill();
-  g.fillStyle = WHITE; g.beginPath(); g.arc(ix - R * 0.36, iy - R * 0.38, R * 0.3, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(ix + R * 0.34, iy + R * 0.3, R * 0.13, 0, Math.PI * 2); g.fill();
+  if (gl > 0.01) { g.fillStyle = rgba("#9ab8d8", 0.75 * gl); g.beginPath(); g.arc(ix, iy, R, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = PUPIL; g.beginPath(); g.arc(ix, iy, R * (0.62 - 0.3 * gl), 0, Math.PI * 2); g.fill();
+  g.fillStyle = WHITE; g.beginPath(); g.arc(ix - R * 0.36, iy - R * 0.38, R * (0.3 + 0.12 * gl), 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(ix + R * 0.34, iy + R * 0.3, R * (0.13 + 0.1 * gl), 0, Math.PI * 2); g.fill();
+  if (gl > 0.01) { g.strokeStyle = rgba(WHITE, 0.8 * gl); g.lineWidth = 3; g.beginPath(); g.arc(ix, iy, R * 0.82, Math.PI * 0.15, Math.PI * 0.55); g.stroke(); }
   // 2 the upper lid (skin) above the lid edge, the lower lid below its edge
   const lidSkin = rgba(o.skin, 1);
   if (lid > 0.003) {

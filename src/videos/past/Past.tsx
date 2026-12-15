@@ -114,7 +114,7 @@ const CAP_Y: [number, number, number][] = [
   [0, 199, 0.9],                            // THE PARK hook + THE FLOWER + THE LIGHT (captions off 0-50: CAP_OFF; cam pass: clear of his sneakers, the flower, "ALREADY HAPPENED", his face in C1eye)
   [199, 301, 0.9],                          // THE PICTURE BAY (cam pass: clear of the crew's faces + the picture)
   [301, 458, 0.9],
-  [458, 538, 0.93],                         // C3play: a touch lower, clear of THE PLAY DOME + her pressing palm                          // THE CONTROL CORNER (cam pass: clear of "DELAY" / "LIVE", the cans' labels, "SYNCED", the editor's face)
+  [458, 538, 0.965],                        // (QA fix B6) C3play: lower, below THE PLAY DOME, clear of THE PLAY DOME + her pressing palm                          // THE CONTROL CORNER (cam pass: clear of "DELAY" / "LIVE", the cans' labels, "SYNCED", the editor's face)
   [538, TOTAL + 1, 0.9],                    // THE MEME + FOLLOW + THE LOOP: clear of the high five, the "-0.1 s" badge, the FOLLOW board + the faces
 ];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of

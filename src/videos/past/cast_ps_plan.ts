@@ -9,7 +9,7 @@
 // completes the swing up to SHOULDER height and meets PAL's ON 583 at story HIFIVE_C (palms overlap a little: a high five, never across a
 // face), holds to 587, back to the chest rest by 594. His RIGHT: the open rest closes into a palm-up FIST (588-594: the twist only ever with a
 // closed hand), the fist turns + rises to the FOLLOW grip (594-600: his RIGHT fist at CHEST height out at his side, the board screen-left of
-// his head at FOLLOW_C); after THE POOF the fist comes in palm-up (656-664) and opens into the shrug (664-672). safeT on top of every arm.
+// his head at FOLLOW_C); after THE POOF the grip opens flat (660-665) and turns into the open shrug (665-676) (QA fix A3: never a fist edge-on). safeT on top of every arm.
 //   SHOT 1 (0-199): THE "HUH?" at THE "LIVE" BOARD (screen-left, lower) + the brows climb on "past" (a double take); "Seriously." 46-80: to the
 //     lens, DEADPAN + ONE slow nod; watching THE FLOWER (screen-left, low) from 78; THE LATE "oh!" 126-136 (brows up, a small dark "o", a happy
 //     hop), a happy wonder after; "hits" 176: THE EYE SHINE in his RIGHT eye (screen-left).
@@ -118,28 +118,35 @@ export const beanPlan = (id: number, t: number, C: V3, lt: number): BeanPlan => 
   } else {
     // his LEFT: a loose rest in front of his chest (the BACK of the hand to the lens) -> starts up -> FROZEN part-way at CHEST height -> THE
     // HIGH FIVE at HIFIVE_C (still the back of the hand to the lens: his palm faces PAL's; fingers up, together) -> back to the rest -> a
-    // closed fist turns palm-up -> the open shrug (frame 0)
+    // the open hand turns palm-up into the shrug (frame 0) (QA fix A3: no fist turn)
     const restL = restArm(J, shL, 1, br);
     const H5 = J.w3(Pk(HIFIVE_C[0] - 0.035, HIFIVE_C[1], HIFIVE_C[2])), P5 = J.pr(H5);
     const h5 = armOnto(J, shL, P5, H5[2], [0, -PALM_C], 0.3, hand("flat", 1, false), [1, 0.9, -0.25]);
     const up = k1(fr, [[539, 0], [544, 0.4]]);           // the start of the rise (frozen at 0.4: the hand stuck mid-air at CHEST height)
     const go = k1(f, [[FR1, 0], [583, 1], [587, 1], [594, 0]]);
     const uL = f < FR1 ? up : f < 587 ? lerp(0.4, 1, go) : go;
-    const fistL = arm3(J, shL, Wm(shL, -0.0, 0.15 + 0.002 * br, 0.18), [1, 1, 0.1], hand("grip", 1, false), { ha: 0.5 });
-    const fistUpL = shrugArm(J, shL, 1, br, 0, hand("grip", 1, true));
-    if (f < 650) aL = mixUp(J, shL, restL, h5, uL, 0.03);
-    else if (f < 656) aL = mixUp(J, shL, restL, fistL, k1(f, [[650, 0], [656, 1]]), 0.02);
-    else if (f < 664) aL = mixUp(J, shL, fistL, fistUpL, k1(f, [[656, 0], [664, 1]]), 0.03);
-    else aL = mixUp(J, shL, fistUpL, shrugArm(J, shL, 1, br, 0), k1(f, [[664, 0], [672, 1]]), 0.0);
-    // his RIGHT: the loose chest rest -> closes into the FOLLOW grip as it rises (594-600) -> (poof) a palm-up fist -> the open shrug
+    // (QA fix A3) NO fist turn at all: after FOLLOW his LEFT goes from the open chest rest (back of the hand to the lens) straight into the
+    // open palm-up shrug (the same per-joint open-hand turn as shot 1's 80-92, safeT on top: never a fist edge-on, never one digit)
+    // two stages: the flat hand (back to the lens) first swings out to the shrug spot, fingers pointing OUT sideways (656-663); only then it
+    // turns palm-up (663-672): the edge-on moment is a HORIZONTAL open hand (safeT cups it), never upright
+    const midL = shrugArm(J, shL, 1, br, 0, hand("flat", 1, false));
+    if (f < 656) aL = mixUp(J, shL, restL, h5, uL, 0.03);
+    else if (f < 663) aL = mixUp(J, shL, restL, midL, k1(f, [[656, 0], [663, 1]]), 0.03);
+    else aL = mixUp(J, shL, midL, shrugArm(J, shL, 1, br, 0), k1(f, [[663, 0], [672, 1]]), 0.0);
+    // his RIGHT: the loose chest rest -> closes into the FOLLOW grip as it rises (594-600) -> (poof done 660) the grip OPENS in place into a flat
+    // hand (back to the lens, fingers together, 660-665) -> the open palm-up shrug (665-676)
     const restR = restArm(J, shR, -1, br), fo = followArm(J, shR, br);
-    const fistUp0 = shrugArm(J, shR, -1, br, 0, hand("grip", -1, true)), so = shrugArm(J, shR, -1, br, 0);
-    if (f < 656) aR = mixUp(J, shR, restR, fo, k1(f, [[594, 0], [600, 1]]), 0.03);
-    else if (f < 664) aR = mixUp(J, shR, fo, fistUp0, k1(f, [[656, 0], [664, 1]]), 0.03);
-    else aR = mixUp(J, shR, fistUp0, so, k1(f, [[664, 0], [672, 1]]), 0.0);
+    const foOpen = arm3(J, shR, Wm(shR, -0.14, 0.08 + 0.002 * br, 0.1), [-1, 0.8, -0.3], hand("flat", -1, false), { ha: -0.04 }), so = shrugArm(J, shR, -1, br, 0);
+    const midR = shrugArm(J, shR, -1, br, 0, hand("flat", -1, false));
+    if (f < 660) aR = mixUp(J, shR, restR, fo, k1(f, [[594, 0], [600, 1]]), 0.03);
+    else if (f < 665) aR = mixUp(J, shR, fo, foOpen, k1(f, [[660, 0], [665, 1]]), 0.0);
+    else if (f < 670) aR = mixUp(J, shR, foOpen, midR, k1(f, [[665, 0], [670, 1]]), 0.03);
+    else aR = mixUp(J, shR, midR, so, k1(f, [[670, 0], [678, 1]]), 0.0);
     void meme;
   }
-  aR = safeT(aR, -1); aL = safeT(aL, 1);
+  // (QA fix A3) after FOLLOW (656+) the turns already happen with the hand HORIZONTAL (fingers out): safeT only cups, never swings it upright
+  const td = !s1 && f >= 656 ? 0 : 1;
+  aR = safeT(aR, -td); aL = safeT(aL, td);
   // ---- the held FOLLOW sign (card units): its board centre = story FOLLOW_C projected onto his card ----
   let follow: PsBeanS["follow"];
   if (!s1 && (E.sign > 0.003 || (E.poof > 0 && E.poof < 1))) {
@@ -189,18 +196,22 @@ export const beanPlan = (id: number, t: number, C: V3, lt: number): BeanPlan => 
     // the frozen face: brows half up (a hopeful "here it comes"), eyes ROUND + level + open (never a blink), a touch of blush
     const hb = k1(fr, [[538, 0], [544, 0.5]]);
     brow = [lerp(-4, -14, hb), lerp(-4, -12, hb)]; wide = 0.18 * hb; blush = 0.35;
-    if (gr > 0.01) { brow = [lerp(brow[0], -13, gr), lerp(brow[1], -15, gr)]; bot = 0.25 * gr; wide = lerp(wide, 0, gr); blush = 0.25 + 0.25 * gr; }
+    // (QA fix B1) THE FREEZE reads as BUFFERING: the mouth STUCK mid-word (a lopsided half-open "uh-"), eyes blank + glassy straight ahead,
+    // one brow stuck up (never his normal smile)
+    if (fz > 0.5 && gr < 0.5) { my = { kind: "stuck", k: 0.7 }; brow = [-16, -6]; asym = 6; wide = 0.3; look = [0.0, 0.05]; }
+    if (gr > 0.01) { brow = [lerp(brow[0], -13, gr), lerp(brow[1], -15, gr)]; bot = 0.1 * gr; wide = lerp(wide, 0.08, gr);   /* (QA fix B9) never half-lidded */ blush = 0.25 + 0.25 * gr; }
   }
   // FOLLOW: a proud closed grin at the lens
   if (!s1 && f >= 598 && E.grin2 > 0.01 && conf < 0.5) {
     const g2 = E.grin2;
-    my = undefined; mA = "smile"; mB = "content"; mk = g2; brow = [lerp(-4, -12, g2), lerp(-4, -14, g2)]; bot = 0.2 * g2; blush = 0.25 + 0.2 * g2;
+    my = undefined; mA = "smile"; mB = "content"; mk = g2; brow = [lerp(-4, -12, g2), lerp(-4, -14, g2)]; bot = 0.08 * g2;   /* (QA fix B9) round happy eyes, never heavy lids */ blush = 0.25 + 0.2 * g2;
     if (f < 604) { const u = k1(f, [[598, 0], [604, 1]]); my = u < 0.5 ? { kind: "grin", k: 1 - u } : undefined; }
   }
   h.brow = brow; h.browAsym = asym; h.blush = blush;
   mixM(h, mA, mB, mk);
   const lid = fz > 0.5 ? 0 : Bl.any;
-  const eyes: Eyes = { R: { lid, bot: bot * (1 - lid), look, wide }, L: { lid, bot: bot * (1 - lid), look, wide } };
+  const glassy = !s1 && meme > 0.001 ? fz * (1 - cl(Bu.grin * 2)) : 0;
+  const eyes: Eyes = { R: { lid, bot: bot * (1 - lid), look, wide, glassy }, L: { lid, bot: bot * (1 - lid), look, wide, glassy } };
   const shine = s1 ? Hk.hit : 0;
   const s: PsBeanS = { light: lt, ph: Math.floor(fr / 2) % 2, pelvis, lean, legR, legL, armR: aR, armL: aL, head: h, headTilt: tilt, headDy, headDx, eyes, follow, shine, my };
   const top: P2 = rotP([hc[0], hc[1] - 1.3 * HEAD_R_U], hc, tilt);

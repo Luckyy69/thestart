@@ -88,12 +88,12 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
       const flap = Bf.rewind ? 0.85 : Bf.perched ? 0.55 + 0.45 * Math.sin(f * 0.25) : (Math.floor(f / 2) % 2 ? 1 : 0.15);
       const tilt = Bf.rewind ? 0.12 * Math.sin(f * 1.3) : Bf.perched ? 0 : -0.1;
       const fl = Math.round(flap * 6) / 6;
-      card(`bfly|${fl}|${dir}|${Math.round(tilt * 50)}`, (p) => drawButterfly(p.g, fl, dir), at(P, 0, 0.035, 0.02), 0.15, 0.15, { rot: tilt });
+      card(`bfly|${fl}|${dir}|${Math.round(tilt * 50)}`, (p) => drawButterfly(p.g, fl, dir), at(P, 0, 0.07, 0.02), 0.33, 0.33, { rot: tilt });   // (QA fix B8) 2.2x: it reads at phone size (perched above the flower head)
       if (Bf.rewind) {
         // REVERSE speed lines on its LEADING side (the way it is flying: back up the path)
         const P2 = flyPt(Math.max(0, Bf.u - 0.06)), d = Math.atan2(-(P2[1] - P[1]), P2[0] - P[0]);
         const lead = Math.atan2(-(P[1] - P2[1]), P[0] - P2[0]);
-        card(`bflyrew|${Math.round(f)}`, (p) => drawSpeedLines(p.g, 256, 256, lead, 150, 130, 1, 3), at(P, 0.07 * Math.cos(d), 0.07 * Math.sin(d) + 0.035, 0.03), 0.22);
+        card(`bflyrew|${Math.round(f)}`, (p) => drawSpeedLines(p.g, 256, 256, lead, 150, 130, 1, 3), at(P, 0.16 * Math.cos(d), 0.16 * Math.sin(d) + 0.07, 0.03), 0.45);   // (QA fix B8) bigger with the butterfly
       }
     }
     const Bm = beamAt(id, t);

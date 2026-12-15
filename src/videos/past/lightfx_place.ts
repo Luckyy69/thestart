@@ -115,21 +115,22 @@ export class ParkFx extends Base {
       const s = (i / N_SP + (f - 140) / 26 + 0.37 * hash2(i, 7)) % 1, u = a + span * s;
       const env = smooth(s / 0.15) * (1 - smooth((s - 0.82) / 0.18)) * smooth(span / 0.06);
       const tw = 0.6 + 0.4 * Math.sin(f * (0.5 + 0.3 * hash2(i, 3)) + i * 1.7);
-      const ang = 6.2832 * (s * 1.6 + hash2(i, 11)), rad = 0.018 + 0.03 * hash2(i, 5);
+      const ang = 6.2832 * (s * 1.6 + hash2(i, 11)), rad = 0.035 + 0.05 * hash2(i, 5);   // (QA fix B5) a wider scatter: separate dots, never a beam
       const p = head(u).addScaledVector(right, Math.cos(ang) * rad).addScaledVector(up, Math.sin(ang) * rad);
       // near his eye on screen the sparkles shrink + soften (his eye's drawing stays readable)
       const ek = 1 - 0.92 * faceK(cam, p, eye, 0.13);
       const k = env * tw * ek * B.glow;
-      const sz = 0.034 + 0.026 * hash2(i, 13);
-      tr.pos(2 * i, p, sz * 2.2); tr.col(2 * i, TRAIL, 0.85 * k);
-      tr.pos(2 * i + 1, p, sz * 0.6); tr.col(2 * i + 1, TRAIL_HI, 1.3 * k);
+      // (QA fix B5) bigger, brighter sparkle cores with a tighter halo (each dot reads on its own)
+      const sz = 0.05 + 0.035 * hash2(i, 13);
+      tr.pos(2 * i, p, sz * 1.5); tr.col(2 * i, TRAIL, 0.75 * k);
+      tr.pos(2 * i + 1, p, sz * 0.72); tr.col(2 * i + 1, TRAIL_HI, 1.6 * k);
     }
     // the faint feathered glow under the stream (soft overlapping blobs, strongest in the middle of the stream)
     for (let j = 0; j < N_GL; j++) {
       const s = (j + 0.5) / N_GL, u = a + span * s, i = 2 * N_SP + j;
       const env = Math.sin(Math.PI * s) * smooth(span / 0.08);
       const p = head(u);
-      tr.pos(i, p, 0.26); tr.col(i, TRAIL_GLOW, 0.11 * env * B.glow * (1 - faceK(cam, p, eye, 0.22)));
+      tr.pos(i, p, 0.22); tr.col(i, TRAIL_GLOW, 0.045 * env * B.glow * (1 - faceK(cam, p, eye, 0.22)));   // (QA fix B5) the glow halved: sparkles, not a shaft
     }
     // ON "hits": a little burst of sparkles outward round his eye + a soft warm flare (small: his eye stays readable)
     const hb = 2 * N_SP + N_GL, hp = Math.max(0, f - 176) / 8;
@@ -138,7 +139,7 @@ export class ParkFx extends Base {
       const p = eye.clone().addScaledVector(right, Math.cos(ang) * r).addScaledVector(up, Math.sin(ang) * r);
       tr.pos(hb + k, p, 0.026); tr.col(hb + k, TRAIL_HI, 0.8 * B.hit * (f >= 176 ? 1 : 0));
     }
-    tr.pos(hb + N_HIT, eye, 0.2); tr.col(hb + N_HIT, TRAIL_GLOW, 0.05 * B.hit);
+    tr.pos(hb + N_HIT, eye, 0.2); tr.col(hb + N_HIT, TRAIL_GLOW, 0.025 * B.hit);   // (QA fix B5) the flare kept soft: the pupil stays clear
     tr.commit(true);
   }
 }

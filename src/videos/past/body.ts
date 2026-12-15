@@ -93,7 +93,8 @@ const flowerDip = (t: number) => { const f = t * FPS; let d = 0; for (const p of
 export const flowerTopAt = (t: number): V3 => at(PARK, FLOWER_C[0], FLOWER_C[1] + FLOWER_R * 0.6 + flowerDip(t), FLOWER_C[2]);
 /** the TOSS point of jigsaw piece k (world): where it leaves the tossing crew member's mittens (cast holds it there until pieceAt.fly > 0;
  *  body draws it from then on): in front of that worker's chest, toward the table */
-export const tossPt = (k: number): V3 => { const L = CREW_L[pieceWho(k)]; return at(STUDIO, L[0] * 0.82, CREW_CHEST_Y + 0.08, L[2] + 0.12); };
+// (QA fix B3) the held piece sits at CHEST height below the mouth (c2 on its step: + its sole height): never across a face
+export const tossPt = (k: number): V3 => { const L = CREW_L[pieceWho(k)]; return at(STUDIO, L[0] * 0.82, L[1] + CREW_CHEST_Y - 0.06, L[2] + 0.12); };
 /** jigsaw piece k's centre while flying (world; a short arc from tossPt to its slot); null before the toss */
 export const pieceFlyPt = (t: number, k: number): V3 | null => {
   const P = pieceAt(t, k);
@@ -243,7 +244,8 @@ export class Body {
     for (const sz of [-1, 1]) B.add(place(sph(R * 0.2, 0, 0, 0, 1, 0.55, 1, 14), 0, -R * 0.98, sz * R * 0.5), PS_PAL.clockBodyDk); // two round feet
     // the cover's top rail (chunky, across the face) + the pocket on the screen-left rim
     B.add(place(rbox(0.04, 0.035, COVER.z0 - COVER.z1 + 0.08, 0.012), CLK_D / 2 + 0.05, COVER.yTop + 0.02, (COVER.z0 + COVER.z1) / 2), PS_PAL.bezelDk);
-    B.add(place(rbox(0.07, COVER.yTop - COVER.yBot + 0.07, 0.07, 0.02), CLK_D / 2 + 0.04, (COVER.yTop + COVER.yBot) / 2, COVER.z0 + 0.03), PS_PAL.liveBlue);
+    // (QA fix B4) the pocket is a short ROUNDED TAB (wide + soft corners), never a tall bare rod
+    B.add(place(rbox(0.07, COVER.yTop - COVER.yBot + 0.02, 0.13, 0.055), CLK_D / 2 + 0.04, (COVER.yTop + COVER.yBot) / 2, COVER.z0 + 0.05), PS_PAL.liveBlue);
     B.build(g, true);
     this.clockTex.draw("init", (gg) => drawClockFace(gg, 768, 0));
     const face = new THREE.Mesh(new THREE.CircleGeometry(CLK_FACE, 48), tmat(this.clockTex.tex, "paint", 0.3));

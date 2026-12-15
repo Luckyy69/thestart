@@ -370,8 +370,8 @@ export const TRAIL_PTS: V3[] = [[FLOWER_C[0], FLOWER_C[1] + 0.08, FLOWER_C[2]], 
 export const PAL_L: V3 = [0.78, GROUND_Y, 0.42], PAL_YAW = -0.85;
 export const PAL_HEAD: V3 = [0.78, 1.3, 0.44];
 export const HIFIVE_C: V3 = [0.4, 1.14, 0.34];
-export const SPIN_C: V3 = [0.0, 1.8, 0.15], SPIN_R = 0.09;
-export const WATCH_C: V3 = [-0.4, 1.55, 0.22], WATCH_R = 0.13;
+export const SPIN_C: V3 = [-0.02, 1.9, 0.15], SPIN_R = 0.15;   // (QA fix B1) big + clear above his hair in C4meme
+export const WATCH_C: V3 = [0.5, 2.0, 0.25], WATCH_R = 0.24;    // (QA fix B1) up between the two heads ("-0.1 s" >= 6 % in C4meme)
 export const FOLLOW_C: V3 = [-0.4, 1.72, 0.2], FOLLOW_W = 0.56, FOLLOW_H = 0.26;
 export const TREE_C: V3 = [-2.8, GROUND_Y, -3.4];
 export const EYE_SCR: [number, number] = [0.35, 0.5];
@@ -397,17 +397,17 @@ export const PIC_C: V3 = [0, 0.66, -1.32], PIC_W = 1.3, PIC_H = 0.86, PIC_TILT =
 export const CART_C: V3 = [-2.1, GROUND_Y, -1.0], CART_H = 0.5;
 export const CREW_H = 0.85, CREW_CHEST_Y = 0.5, CREW_SC = 0.62;
 export type CrewWho = "c0" | "c1" | "c2";
-export const CREW_L: Record<CrewWho, V3> = { c0: [-0.8, GROUND_Y, -1.3], c1: [0.8, GROUND_Y, -1.3], c2: [0.0, GROUND_Y, -2.25] };   // cam pass: c0 / c1 beside the table ends, c2 behind its centre (no overlaps; all three faces in C2bay)
+export const CREW_L: Record<CrewWho, V3> = { c0: [-0.9, GROUND_Y, -1.3], c1: [0.9, GROUND_Y, -1.3], c2: [0.0, GROUND_Y + 0.2, -2.25] };   // (QA fix B3) c0 / c1 wider apart, c2 up on a step (hidden behind the table): every face over the table   // cam pass: c0 / c1 beside the table ends, c2 behind its centre (no overlaps; all three faces in C2bay)
 export const CREW_YAW: Record<CrewWho, number> = { c0: 0.5, c1: -0.5, c2: 0 };
 export const ONAIR_C: V3 = [ST_X0 + 0.08, 2.05, 1.2], ONAIR_W = 0.72, ONAIR_H = 0.3;   // cam pass: lower (just above the edit monitor) + a touch toward -z: clear of the watermark corner in C3desk AND C3play
 export const EDMON_C: V3 = [ST_X0 + 0.07, 1.5, 1.35], EDMON_W = 1.15, EDMON_H = 0.68;
 export const DESK_C: V3 = [-2.3, GROUND_Y, 1.35], DESK_W = 1.7, DESK_D = 0.62, DESK_H = 0.5;
-export const EDITOR_L: V3 = [-2.86, GROUND_Y, 1.5];
-export const CLOCK_C: V3 = [-2.3, DESK_H + 0.32, 0.78], CLOCK_R = 0.3;
+export const EDITOR_L: V3 = [-2.56, GROUND_Y, 1.5];   // (QA fix B2) a touch off the wall: her card never dips into it in the diagonal C3belt
+export const CLOCK_C: V3 = [-2.3, DESK_H + 0.32, 0.68], CLOCK_R = 0.3;
 export const PLAY_C: V3 = [-2.12, DESK_H + 0.06, 1.78], PLAY_R = 0.13;
 export const BELT_Y = 0.55, BELT_A: V3 = [-2.3, 0.55, 4.6], BELT_B: V3 = [-2.3, 0.55, 2.5], BELT_W = 0.42;
 export const CAN_R = 0.14;
-export const CREW3_L: V3 = [-1.2, GROUND_Y, 4.3];   // cam pass: by the hatch end, out of every shot-3 camera (C3belt is a close cans-only side view)
+export const CREW3_L: V3 = [0.4, GROUND_Y, 4.5];   // (QA fix B2) out of every shot-3 camera (C3belt now looks from the hatch side)   // cam pass: by the hatch end, out of every shot-3 camera (C3belt is a close cans-only side view)
 export const STUDIO_KEY_BEARING = 70, STUDIO_KEY_EL = 45;
 export const ONAIR_KEY_BEARING = 20, ONAIR_KEY_EL = 35;
 
@@ -467,7 +467,7 @@ export const canPt = (u: number): V3 => { const p = beltPt(u); return [p[0], p[1
 export const lidEnv = (f: number, p: number, c = 2, h = 1, o = 2) =>
   f < p - c || f > p + h + o ? 0 : f < p ? smooth((f - (p - c)) / c) : f <= p + h ? 1 : 1 - smooth((f - p - h) / o);
 /** BEAN's idle BLINKS (peak frames; never ON a key word, never in the freeze 544-581, never at 0 / 688) */
-export const BLINKS = [36, 150, 594, 628];
+export const BLINKS = [36, 150, 613, 628];   // (QA fix B9) no blink on the grin hold (was 594)
 /** BEAN's lids (cast: simple cartoon lids with a few lashes). l / r 0..1 closed; any = max */
 export const blinkAt = (t: number) => {
   const f = t * FPS;
@@ -825,7 +825,7 @@ export type Path = { k: CK[]; rest: [boolean, boolean] };
 // C1hook (0-76, 680-688): frame 0 + THE LOOP's landing: BEAN BIG, FULLY in frame (head to sneakers), THE "LIVE" BOARD screen-left beside him,
 // the "?" puff screen-right; faces + board + puff below HOOK_CLEAR_Y; THE SUN DISC low screen-right (cam pass: never behind a face / the puff /
 // the hook letters / the board, never in the watermark corner); PAL (shot 4's) OUT of frame screen-right
-const C1hook = (f: number) => K(f, Pk(-0.14, 1.22, 3.9), Pk(-0.14, 1.02, 0.0), 40);
+const C1hook = (f: number) => K(f, Pk(-0.23, 1.22, 3.9), Pk(-0.23, 1.09, 0.0), 40);   // (QA fix B7 / C1) panned left: "REPLAY" whole; a touch of headroom under "PAST"
 // C1flower (96-140): THE FLOWER big screen-left (the butterfly flutters in from the left edge, lands ON 104, rewinds 112-118, lands again
 // 122), BEAN watching mid-ground screen-right (whole face, low enough for "ALREADY HAPPENED" (ov_replay REPLAY_STAMP) above it)
 const C1flower = (f: number, d = 0) => K(f, Pk(-1.2, 1.05, 3.8 - 0.0003 * d), Pk(-0.62, 1.0, 0.6), 44);
@@ -839,25 +839,30 @@ const C1in = (f: number) => K(f, Pk(-0.175, 1.384, 0.737), Pk(...TRAIL_PTS[TRAIL
 // then the FOLLOW board screen-left of BEAN's head (whole, >= 6 %), THE SUN DISC low above PAL's shoulder; never a face cropped
 // (cam pass) wide enough that THE "LIVE" BOARD's words stay whole at the left edge (only its rim may crop: never a partial word)
 const C4duo = (f: number, d = 0) => K(f, Pk(0.1, 1.55, 4.7 - 0.0002 * d), Pk(0.1, 1.22, 0.2), 46);
+// (QA fix B1) C4meme (538-588): THE MEME two-shot, TIGHT (faces >= 20 % of the frame): THE "LIVE" BOARD fully OUT screen-left (rim at most),
+// THE SPINNER big over BEAN's head + THE "-0.1 s" BADGE up between them; then glides out (588-606) to C4duo for FOLLOW
+const C4meme = (f: number, d = 0) => K(f, Pk(0.42, 1.47, 3.85 - 0.0002 * d), Pk(0.42, 1.4, 0.25), 40);
 // ---- shot 2: THE PICTURE BAY (the watermark corner = plain wall / ceiling: no monitor edge, lamp or reel there) ----
 // C2bay (199-301): high + wide: THE WALL MONITOR on top, the three crew faces (c0 / c1 beside the table ends, c2 behind it) over THE PICTURE
 // (lying back, PIC_TILT) in the middle; a slow drift in (no key-word motion: <= 0.0003 m / frame)
-const C2bay = (f: number, d = 0) => K(f, St(0, 2.6, 3.0 - 0.0003 * d), St(0, 1.0, -1.5), 57);
+const C2bay = (f: number, d = 0) => K(f, St(0, 2.1, 3.2 - 0.0003 * d), St(0, 0.95, -1.5), 52);   // (QA fix B3) lower + tighter: the table + crew fill the frame
 // ---- shot 3: THE CONTROL CORNER (looking toward -x at the left side wall; screen-right = -z; the watermark corner = plain wall) ----
 // C3desk (301-410): THE ON AIR LAMP (top, clear of the watermark: the cause ON 301) + THE EDIT MONITOR + THE EDITOR behind her desk (+ her
 // stopwatch ON "waits" 407) + THE DELAY CLOCK whole ("DELAY" / "LIVE" >= 6 %) above the captions
 const C3desk = (f: number, d = 0) => K(f, St(0.85, 1.4, 1.1 - 0.0002 * d), St(-3.1, 1.3, 1.12), 50);
 // C3belt (428-458): a close side view of the belt's arrival end: the three cans' slots whole, labels >= 6 % (the cans roll in from the left
 // edge; EARS + TOUCH are home ON "senses" 428, EYES wobbles in ON 452)
-const C3belt = (f: number, d = 0) => K(f, St(0.65, 1.07, 2.88 - 0.0002 * d), St(-2.3, 0.72, 2.86), 40);
+// (QA fix B2) C3belt (404-458) is STILL while the cans arrive and looks diagonally from the hatch side: the cans big in the foreground, THE
+// EDITOR + her stopwatch behind them (the whole wait in ONE frame)
+const C3belt = (f: number, d = 0) => K(f, St(-0.15 + 0.0002 * d, 1.7, 4.6 - 0.0002 * d), St(-2.6, 0.6, 2.17), 46);   // high: the cans sit below her chin
 // C3play (476-538): THE EDITOR + THE PLAY DOME (her palm ON it 479-481) + THE EDIT MONITOR whole (the movie + "SYNCED" >= 6 %), yawed from the
 // belt side so the clock (screen-right) AND the EARS can (screen-left) are both fully OUT of frame (no partial "LIVE" / "EARS")
-const C3play = (f: number, d = 0) => K(f, St(0.0, 1.18, 2.4 - 0.0002 * d), St(-3.1, 1.25, 1.46), 44);
+const C3play = (f: number, d = 0) => K(f, St(0.25, 1.6, 2.45 - 0.0002 * d), St(-3.1, 1.2, 1.46), 44);   // (QA fix A2) higher, looking down: the dome sits below her chin
 export const CAMS: Record<number, CK[]> = {
   1: [C1hook(0), C1hook(76), C1flower(96), C1flower(140, 44), C1eye(166), C1eye(189, 23), C1in(199)],
   2: [C2bay(199), C2bay(301, 102)],
-  3: [C3desk(301), C3desk(410, 109), C3belt(428), C3belt(458, 30), C3play(476), C3play(538, 62)],
-  4: [C4duo(538), C4duo(660, 122), C1hook(680), C1hook(TOTAL)],
+  3: [C3desk(301), C3desk(386, 85), C3belt(404), C3belt(458, 54), C3play(476), C3play(538, 62)],
+  4: [C4meme(538), C4meme(588, 50), C4duo(606), C4duo(660, 54), C1hook(680), C1hook(TOTAL)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). Shot 1: THE TRAIL RIDE (rested at both
  *  ends: it LANDS on C1eye) + THE PUSH into the eye (rested start, moving end, under THE REEL WIPE). */

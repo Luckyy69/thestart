@@ -30,7 +30,7 @@ export type Eyes = { R: Omit<EyeO, "sd" | "skin">; L: Omit<EyeO, "sd" | "skin"> 
 /** a held prop: its grip point on the card (units), the hand-axis angle (rad, 0 = fingers up), the pop scale k */
 export type Held = { at: P2; an: number; k: number };
 /** the mouths this short draws itself: "cheese" = THE STUCK SMILE (k = how far open), "grin" = the happy open grin */
-export type MyMouth = { kind: "cheese" | "grin"; k: number; asym?: number };
+export type MyMouth = { kind: "cheese" | "grin" | "stuck"; k: number; asym?: number };
 export type PsBeanS = {
   light: number; ph: number;
   pelvis: P2; lean: number;
@@ -68,6 +68,17 @@ const MOUTH_C = "#5a1424";
 export const myMouth = (p: Pen, M: MyMouth) => {
   const my = 0.45 * B_A, k = cl01(M.k), as = M.asym ?? 0;
   const g = p.g; g.lineCap = "round"; g.lineJoin = "round";
+  if (M.kind === "stuck") {
+    // (QA fix B1) THE FROZEN MID-WORD MOUTH: a small lopsided half-open "uh-" (one corner up), a white top-teeth sliver, no tongue
+    const cy = my, w = 17 + 3 * k, lo = 8 + 12 * k;
+    local(p, 2, cy, -0.18, () => {
+      const m = [...thru([-w, -2], [0, -6], [w, -4], 10), ...thru([w, -4], [w * 0.2, lo], [-w, -2], 12).slice(1)];
+      p.poly(m, MOUTH_C, 0);
+      p.clip(m, () => p.poly(rrect(-w - 4, -12, w + 4, -1, 2), WHITE, 0));
+      p.poly(m, null, 5);
+    });
+    return;
+  }
   if (M.kind === "cheese") {
     // wide + a touch stiff: corners pulled UP, the bottom lip a flat-ish curve (a polite frozen "cheese")
     const w = 30 + 6 * k, cy = my - 4, lo = 6 + 16 * k;

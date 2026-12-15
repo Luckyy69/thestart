@@ -64,9 +64,20 @@ const roundPts = (cx: number, cy: number, a: number, b: number, rot = 0, n = 72)
 // THE SHARED BITS: mitten hands, stubby sleeve arms, held things
 // ======================================================================================================================
 /** a round MITTEN (no fingers): centre c, radius r, angle an (0 = the mitten points UP), the thumb bump on side ts (-1 screen-left / +1) */
-const mitten = (p: Pen, c: P2, r: number, an: number, col: string, ts: number) => {
+const mitten = (p: Pen, c: P2, r: number, an: number, col: string, ts: number, open = 0) => {
   local(p, c[0], c[1], an, () => {
-    p.ell(ts * 0.78 * r, 0.15 * r, 0.42 * r, 0.5 * r, col, 4.2, 0, 360, ts * 0.5);
+    if (open > 0.5) {
+      // (QA fix A1 / A4) an OPEN PALM to the lens ("jazz hands"): a round palm + FOUR short stubby fingers fanned evenly (no thumb, never
+      // one lone digit), all drawn as one ink-rimmed shape
+      const fan = [-0.75, -0.25, 0.25, 0.75], L = 0.62 * r;
+      for (const a of fan) { const x = Math.sin(a) * 0.72 * r, y = -Math.cos(a) * 0.72 * r - 0.05 * r; local(p, x, y, a, () => p.ell(0, -0.1 * L, 0.26 * r, L * 0.62, col, 4.2)); }
+      p.ell(0, 0.05 * r, 0.9 * r, 0.86 * r, col, 4.6);
+      for (const a of fan) { const x = Math.sin(a) * 0.72 * r, y = -Math.cos(a) * 0.72 * r - 0.05 * r; local(p, x, y, a, () => p.ell(0, -0.1 * L + 0.18 * r, 0.2 * r, L * 0.4, col, 0)); }
+      p.ell(0, 0.12 * r, 0.42 * r, 0.36 * r, rgba(WHITE, 0.22), 0);
+      return;
+    }
+    // (QA fix A1 / A4) never a thumb bump: a plain round mitten (no bump can read as a thumbs-up)
+    void ts;
     p.ell(0, -0.05 * r, 0.86 * r, r, col, 4.6);
     p.ell(-0.3 * r, -0.4 * r, 0.22 * r, 0.16 * r, rgba(WHITE, 0.55), 0);
   });
@@ -132,13 +143,16 @@ const drawWatch = (p: Pen, c: P2, r: number, hand: number, click: number) => {
 const W2F = 1 / CREW_SC;
 const CB_Y = 0.34 * W2F, CB_RX = 0.34 * W2F, CB_RY = 0.32 * W2F, CB_SH_Y = 0.36 * W2F, CB_SH_X = 0.25 * W2F, CB_ARM = 0.19 * W2F, CB_MIT = 0.055 * W2F;
 const CB_EYE_Y = 0.5 * W2F, CB_MOUTH_Y = 0.4 * W2F;
+/** (QA fix A1 / A2) the EDITOR's shoulders sit OUT at her body's sides + low (below her mouth line): her short arms come from her sides, never
+ *  from her cheeks across her face */
+const ED_SH_X = 0.31 * W2F, ED_SH_Y = 0.31 * W2F, ED_ARM = 0.17 * W2F;
 /** the editor's size vs the crew (the desk top at her chest) */
 export const ED_K = 1.55;
 /** the crew's size vs CREW_SC (story CREW_H ~0.85 head top: the jigsaw hand-over point tossPt sits at their chest) */
 export const CR_K = 1.3;
 type CrewS = {
   ed: boolean; /** the card's size factor vs CREW_SC */ wk: number; pop: number; sq: number; sx: number; hop: number; lean: number;
-  R: P2; L: P2; anR: number; anL: number;
+  R: P2; L: P2; anR: number; anL: number; /** open-palm mittens (0 / 1) */ oR?: number; oL?: number;
   eyes: E2; m: "smile" | "grin" | "o" | "proud" | "sly" | "puff"; blush: number; fdx: number;
   piece?: { c: P2; k: number; kk: number }; mug?: { tilt: number; h: "R" | "L" }; watch?: { hand: number; click: number };
 };
@@ -208,18 +222,22 @@ const drawCrew = (p: Pen, s: CrewS) => {
     }
     // the MIC: a SHORT stub from the screen-right ear cup toward the mouth + a round bud (never a wire)
     const m0: P2 = [eL[0] - 0.03 * W2F * u, eL[1] + 0.05 * W2F * u], m1 = T(CB_RX * 0.55, CB_MOUTH_Y - 0.01 * W2F);
-    p.stroke([m0, m1], 0.016 * W2F * u + 7, INK); p.stroke([m0, m1], 0.016 * W2F * u, PS_PAL.headset);
-    p.ell(m1[0], m1[1], 0.028 * W2F * u * hs, 0.028 * W2F * u * hs, PS_PAL.headsetPad, 3.6);
+    // (QA fix B10) a thin DARK boom + a dark round bud at the cheek (never an orange stub at the mouth)
+    const m2 = lerpP(m0, m1, 0.6);
+    p.stroke([m0, m2], 0.01 * W2F * u + 5, INK); p.stroke([m0, m2], 0.01 * W2F * u, PS_PAL.headset);
+    p.ell(m2[0], m2[1], 0.026 * W2F * u * hs, 0.026 * W2F * u * hs, INK, 3.6);
+    p.ell(m2[0] - 0.008 * W2F * u, m2[1] - 0.008 * W2F * u, 0.008 * W2F * u, 0.008 * W2F * u, rgba(WHITE, 0.5), 0);
   }
   // THE ARMS (short nub sleeves in the body colour) + the held things + MITTENS
-  const shR = T(-CB_SH_X, CB_SH_Y), shL = T(CB_SH_X, CB_SH_Y), w = 0.095 * W2F * u;
+  const shX = s.ed ? ED_SH_X : CB_SH_X, shY = s.ed ? ED_SH_Y : CB_SH_Y;
+  const shR = T(-shX, shY), shL = T(shX, shY), w = 0.095 * W2F * u;
   stubArm(p, shR, s.R, w, col, dk, 0.5);
   stubArm(p, shL, s.L, w, col, dk, -0.5);
   if (s.mug) drawMug(p, s.mug.h === "L" ? s.L : s.R, s.mug.h === "L" ? 1 : -1, 0.1 * W2F * u, s.mug.tilt * (s.mug.h === "L" ? 1 : -1));
   if (s.watch) drawWatch(p, [s.R[0] + 0.01 * W2F * u, s.R[1] - 0.075 * W2F * u], 0.06 * W2F * u, s.watch.hand, s.watch.click);
   if (s.piece) drawPiece(p, s.piece.c, (PIC_W / 3.2) * W2F * UM / s.wk, s.piece.k, s.piece.kk, -0.05);
-  mitten(p, s.R, CB_MIT * u, s.anR, col, 1);
-  mitten(p, s.L, CB_MIT * u, s.anL, col, -1);
+  mitten(p, s.R, CB_MIT * u, s.anR, col, 1, s.oR ?? 0);
+  mitten(p, s.L, CB_MIT * u, s.anL, col, -1, s.oL ?? 0);
   p.ol = olS;
 };
 const blank = (ed: boolean, pop = 1): CrewS => ({ ed, wk: ed ? ED_K : CR_K, pop, sq: 0, sx: 1, hop: 0, lean: 0, R: [0, 0], L: [0, 0], anR: 0.4, anL: -0.4, eyes: { lid: 0, bot: 0.1, look: [0, 0] }, m: "smile", blush: 0.3, fdx: 0 });
@@ -267,8 +285,11 @@ const crewPlan = (id: number, t: number, C: V3, who: CrewWho): CPlan => {
     }
     // ---- HELLO (the outer mitten up at shoulder height, rocking) ----
     if (Cr.hello > 0.001) {
-      const wv = Math.sin(((f - 206) / 4) * Math.PI) * 0.4, up = T()(os * 0.36 * W2F, 0.56 * W2F);
-      setH(outer, lerpP(getH(outer), [up[0] + 0.02 * W2F * UM * wv, up[1]], Cr.hello), os * (0.3 + wv) * Cr.hello + (outer === "L" ? s.anL : s.anR) * (1 - Cr.hello));
+      // (QA fix A4) a SHORT bent arm out to the side, an OPEN palm (four fanned fingers, no thumb) at shoulder height, splayed outward
+      // (>= 0.9 rad from vertical), rocking gently: never an upright tube
+      const wv = Math.sin(((f - 206) / 4) * Math.PI) * 0.2, up = T()(os * 0.46 * W2F, 0.42 * W2F);
+      setH(outer, lerpP(getH(outer), up, Cr.hello), os * (1.05 + wv) * Cr.hello + (outer === "L" ? s.anL : s.anR) * (1 - Cr.hello));
+      if (Cr.hello > 0.3) { if (outer === "L") s.oL = 1; else s.oR = 1; }
       s.m = "grin"; s.eyes = { ...s.eyes, bot: 0.3 * Cr.hello, look: [0, 0] };
     }
     // ---- PROUD: the table-side open mitten presents the picture at chest height ----
@@ -294,8 +315,9 @@ const crewPlan = (id: number, t: number, C: V3, who: CrewWho): CPlan => {
     if (Cr.cheer > 0.001) {
       const wv = 0.03 * W2F * Math.sin(((f - 452) / 5) * Math.PI);
       s.hop = 0.05 * W2F * Cr.cheer * Math.abs(Math.sin(((f - 452) / 10) * Math.PI));
-      s.R = lerpP(s.R, T()(-0.36 * W2F, 0.56 * W2F + wv), Cr.cheer); s.L = lerpP(s.L, T()(0.36 * W2F, 0.56 * W2F - wv), Cr.cheer);
-      s.anR = lerp(s.anR, -0.3, Cr.cheer); s.anL = lerp(s.anL, 0.3, Cr.cheer); s.m = "grin"; s.eyes = { ...s.eyes, bot: 0.4 * Cr.cheer }; s.blush = 0.7;
+      // (QA fix A4) the cheer: short bent arms, OPEN palms splayed out to the sides at shoulder height (a jazz-hands V), never straight up
+      s.R = lerpP(s.R, T()(-0.46 * W2F, 0.42 * W2F + wv), Cr.cheer); s.L = lerpP(s.L, T()(0.46 * W2F, 0.42 * W2F - wv), Cr.cheer);
+      s.anR = lerp(s.anR, -1.05, Cr.cheer); s.anL = lerp(s.anL, 1.05, Cr.cheer); if (Cr.cheer > 0.3) { s.oR = 1; s.oL = 1; } s.m = "grin"; s.eyes = { ...s.eyes, bot: 0.4 * Cr.cheer }; s.blush = 0.7;
     }
   }
   // clamp both mittens (never a stretched arm)
@@ -307,7 +329,10 @@ const crewPlan = (id: number, t: number, C: V3, who: CrewWho): CPlan => {
 // ---------------- THE EDITOR's PLAN ----------------
 /** her rolling-chair SCOOT toward the clock for the cover slide (world metres along -z = screen-right in C3desk) */
 export const ED_SCOOT = 0.22;
-const edSoles = (f: number): V3 => { const O = editorSoles(), sc = ED_SCOOT * k1(f, [[350, 0], [357, 1], [372, 1], [380, 0]]); return [O[0], O[1], O[2] - sc]; };
+/** (QA fix A2) she sits a little HIGHER on her rolling chair (world m): her shoulders clear the PLAY dome's top, so the press comes DOWN onto it
+ *  below her chin (the desk still hides everything below her chest) */
+export const ED_LIFT = 0.13;
+const edSoles = (f: number): V3 => { const O = editorSoles(), sc = ED_SCOOT * k1(f, [[350, 0], [357, 1], [372, 1], [380, 0]]); return [O[0], O[1] + ED_LIFT, O[2] - sc]; };
 const edPlan = (id: number, t: number, C: V3): CPlan => {
   const f = t * FPS, Ed = editorAt(id, t), K = cardOf(edSoles(f), BEAN_SC * CREW_SC * ED_K, C);
   const br = cycSin(f, 1, 0.4);
@@ -317,13 +342,14 @@ const edPlan = (id: number, t: number, C: V3): CPlan => {
   const sw = Ed.swivel;
   s.sx = lerp(0.82, 1, sw) + 0.06 * Math.sin(sw * Math.PI); s.sq = 0.025 * br;
   s.eyes = { ...s.eyes, look: [lerp(-0.7, 0, sw), lerp(-0.6, 0, sw)] }; s.fdx = lerp(-0.08, 0, sw);
-  const T = () => crewT(s), Lr = CB_ARM * 1.25 * UM;
+  const T = () => crewT(s), Lr = ED_ARM * UM;   // (QA fix A1) arms clamped SHORT (was CB_ARM x1.25)
   // the units here are the editor's card (ED_K bigger): mU() metres are figure metres x ED_K
-  const restR = (): P2 => T()(-0.33 * W2F, 0.3 * W2F), restL = (): P2 => T()(0.33 * W2F, 0.3 * W2F);
+  const restR = (): P2 => T()(-0.42 * W2F, 0.27 * W2F), restL = (): P2 => T()(0.42 * W2F, 0.27 * W2F);
   s.R = restR(); s.L = restL(); s.anR = 0.5; s.anL = -0.5;
   s.m = sw < 0.5 ? "o" : "smile";
   // SLY: a sly closed grin + side-eyes to the lens
-  if (Ed.sly > 0.01) { s.m = "sly"; s.eyes = { ...s.eyes, look: [lerp(0, 0.45, Ed.sly), lerp(0, -0.05, Ed.sly)], bot: 0.3 * Ed.sly }; s.blush = 0.5; }
+  // (QA fix B9) a SIDE-GLANCE with ROUND eyes (never half-lidded: the lower lid capped at 0.1)
+  if (Ed.sly > 0.01) { s.m = "sly"; s.eyes = { ...s.eyes, look: [lerp(0, 0.6, Ed.sly), lerp(0, -0.1, Ed.sly)], bot: 0.08 * Ed.sly }; s.blush = 0.5; }
   // COVER: her LEFT open mitten ON the cover's edge (screen-right), pushing it across at chest height
   if (Ed.cover > 0.001) {
     const q = worldU(K, clockBodyAt(t).coverEdge, C);
@@ -334,14 +360,15 @@ const edPlan = (id: number, t: number, C: V3): CPlan => {
   if (Ed.present > 0.001) {
     const wv = 0.01 * W2F * Math.sin(((f - 371) / 6) * Math.PI);
     s.R = lerpP(s.R, T()(-0.42 * W2F, 0.4 * W2F + wv), Ed.present); s.L = lerpP(s.L, T()(0.42 * W2F, 0.4 * W2F - wv), Ed.present);
-    s.anR = lerp(s.anR, -0.9, Ed.present); s.anL = lerp(s.anL, 0.9, Ed.present); s.eyes = { ...s.eyes, look: [0.15, 0], bot: 0.35 };
+    s.anR = lerp(s.anR, -0.9, Ed.present); s.anL = lerp(s.anL, 0.9, Ed.present); if (Ed.present > 0.3) { s.oR = 1; s.oL = 1; } s.eyes = { ...s.eyes, look: [0.15, 0], bot: 0.12 };
     s.lean = -0.04 * Ed.present;
   }
   // WATCH + TAP: THE STOPWATCH up at chest height in her RIGHT mitten, glancing at it; the impatient tap bob on the beat
   if (Ed.watch > 0.001) {
-    const wt = T()(-0.2 * W2F, 0.5 * W2F);
-    s.R = lerpP(s.R, wt, Ed.watch); s.anR = lerp(s.anR, 0.15, Ed.watch);
-    s.L = lerpP(s.L, T()(0.3 * W2F, 0.36 * W2F), Ed.watch); s.anL = lerp(s.anL, -0.7, Ed.watch);
+    // (QA fix A2) the watch is held OUT at her side at CHEST height (below the chin, beside the body), never in front of her face
+    const wt = T()(-0.41 * W2F, 0.34 * W2F);
+    s.R = lerpP(s.R, wt, Ed.watch); s.anR = lerp(s.anR, -0.25, Ed.watch);
+    s.L = lerpP(s.L, T()(0.42 * W2F, 0.3 * W2F), Ed.watch); s.anL = lerp(s.anL, 0.5, Ed.watch);
     const tick = Math.floor(Math.max(0, f - 404) / (FPS / 6));
     s.watch = { hand: tick * 0.35, click: k1(f, [[451, 0], [452, 1], [455, 0]]) };
     const glance = (Math.floor((f - 404) / 12) % 2 === 0 ? 1 : 0) * (f < 452 ? 1 : 0);
@@ -360,12 +387,14 @@ const edPlan = (id: number, t: number, C: V3): CPlan => {
   }
   // TA-DA: a proud open-mitten ta-da at chest / shoulder height
   if (Ed.tada > 0.001) {
-    s.R = lerpP(s.R, T()(-0.4 * W2F, 0.55 * W2F), Ed.tada); s.L = lerpP(s.L, T()(0.4 * W2F, 0.55 * W2F), Ed.tada);
-    s.anR = lerp(s.anR, -0.5, Ed.tada); s.anL = lerp(s.anL, 0.5, Ed.tada); s.m = "grin"; s.eyes = { ...s.eyes, look: [0, 0], bot: 0.4 * Ed.tada }; s.blush = 0.7;
+    // (QA fix A1) THE TA-DA: SHORT bent arms out to the sides, OPEN palms (four fanned fingers, no thumb) at SHOULDER height, splayed outward
+    // (a jazz-hands V, ~1.15 rad from vertical): never long upright tubes
+    s.R = lerpP(s.R, T()(-0.42 * W2F, 0.43 * W2F), Ed.tada); s.L = lerpP(s.L, T()(0.42 * W2F, 0.43 * W2F), Ed.tada);
+    s.anR = lerp(s.anR, -1.15, Ed.tada); s.anL = lerp(s.anL, 1.15, Ed.tada); if (Ed.tada > 0.3) { s.oR = 1; s.oL = 1; } s.m = "grin"; s.eyes = { ...s.eyes, look: [0, 0], bot: 0.4 * Ed.tada }; s.blush = 0.7;
     s.hop = 0.02 * W2F * Ed.tada * Math.abs(Math.sin(((f - 510) / 10) * Math.PI));
   }
   const TT = T();
-  s.R = reach(TT(-CB_SH_X, CB_SH_Y), s.R, Lr); s.L = reach(TT(CB_SH_X, CB_SH_Y), s.L, Lr);
+  s.R = reach(TT(-ED_SH_X, ED_SH_Y), s.R, Lr); s.L = reach(TT(ED_SH_X, ED_SH_Y), s.L, Lr);
   return { s, K };
 };
 
