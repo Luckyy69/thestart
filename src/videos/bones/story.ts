@@ -124,7 +124,7 @@ export const HOOK_PULSE = [39];
  *  sliding dusk with their coffee mugs, the window darkens to night; HARD CUT 367. CAP_OFF = captions hidden 0-60 (the hook text is up and
  *  says it; "Seriously." 63 is the first caption, at the bottom). */
 export const PAUSE: [number, number] = [317, 367];
-export const CAP_OFF: [number, number] = [0, 60];
+export const CAP_OFF: [number, number] = [0, 63];   // qa fix C1: captions on from "Seriously." 63
 /** THE LOOP grid: 663 frames = 8 x 82.875 EXACTLY. LOOP_N = 8 whole idle cycles per loop (CYC_P = 82.875 frames = 2.7625 s: breathing, the
  *  puff's bob, the buddy's wave, motes). Every periodic idle in a looping shot (1, 4) is written as cyc(f, k) (k whole) or is still at 0 and
  *  663. The AUDIO bed uses the same grid (BEAT_P = CYC_P / 4 = 20.719 frames = 86.88 BPM, 32 beats per loop = exactly 33150 samples per beat;
@@ -364,16 +364,16 @@ export const BEAN_HEAD: V3 = [0, 1.32, 0.12];
 export const BUDDY_L: V3 = [-0.62, GROUND_Y, -0.05], BUDDY_SC = 0.82;
 export const BUDDY_HEAD: V3 = [-0.62, 1.06, -0.03];
 export const PLANTER_C: V3 = [-0.62, GROUND_Y, 0.2], PLANTER_W = 0.6, PLANTER_D = 0.3, PLANTER_H = 0.6;
-export const PUFF_C: V3 = [0.42, 1.55, 0.2], PUFF_R = 0.13;
+export const PUFF_C: V3 = [0.36, 1.385, 0.2], PUFF_R = 0.13;   // qa fix C2: top below HOOK_CLEAR_Y
 export const FOLLOW_C: V3 = [-0.44, 1.64, 0.2], FOLLOW_W = 0.56, FOLLOW_H = 0.26;
 export const TREE_C: V3 = [-2.8, GROUND_Y, -3.4];
-export const ROCK_PLINTH_C: V3 = [2.05, GROUND_Y, -0.5], BRICK_PLINTH_C: V3 = [2.7, GROUND_Y, -0.5];
-export const PLINTH_W = 0.5, PLINTH_D = 0.46, PLINTH_H = 0.85;
+export const ROCK_PLINTH_C: V3 = [2.05, GROUND_Y, -0.5], BRICK_PLINTH_C: V3 = [2.59, GROUND_Y, -0.5];
+export const PLINTH_W = 0.46, PLINTH_D = 0.46, PLINTH_H = 0.85;
 export const ROCK_C: V3 = [2.05, PLINTH_H + 0.15, -0.5], ROCK_R = 0.19;
-export const BRICK_C: V3 = [2.7, PLINTH_H + 0.14, -0.5], BRICK_S = 0.28;
-export const DEAD_PLATE_C: V3 = [2.05, 0.52, -0.5 + PLINTH_D / 2 + 0.01], DEAD_PLATE_W = 0.46, DEAD_PLATE_H = 0.36;
-export const DIVE_SCR: [number, number] = [0.58, 0.52];
-export const PARK_SUN_BEARING = 281, PARK_SUN_EL = 6;
+export const BRICK_C: V3 = [2.59, PLINTH_H + 0.14, -0.5], BRICK_S = 0.28;
+export const DEAD_PLATE_C: V3 = [2.05, 0.52, -0.5 + PLINTH_D / 2 + 0.01], DEAD_PLATE_W = 0.43, DEAD_PLATE_H = 0.44;
+export const DIVE_SCR: [number, number] = [0.72, 0.42];
+export const PARK_SUN_BEARING = 279.5, PARK_SUN_EL = 4.4;
 
 /** THE BONE SITE (local to BONE; shots 2 + 3): a cosy cartoon BUILDING SITE INSIDE A BONE (a CLOSED vaulted room: floor GROUND_Y, x
  *  BN_X0..BN_X1, back wall BN_BACK_Z, front wall BN_FRONT_Z behind every camera, vault top BN_CEIL), built of honeycomb bone BRICKS (BRICK_W x
@@ -389,18 +389,18 @@ export const PARK_SUN_BEARING = 281, PARK_SUN_EL = 6;
  *  (SITE_KEY_BEARING / EL); the floodlight (FLOOD_KEY_BEARING / EL). */
 export const BN_X0 = -3.2, BN_X1 = 3.2, BN_BACK_Z = -3.0, BN_FRONT_Z = 5.0, BN_CEIL = 3.4;
 export const BRICK_W = 0.3, BRICK_H = 0.15;
-export const OLD_WALL_C: V3 = [-1.15, GROUND_Y, -1.7], NEW_WALL_C: V3 = [1.15, GROUND_Y, -1.7], OLD_WALL_W = 1.3, OLD_WALL_D = 0.34, OLD_WALL_H = 0.6;
-export const PALLET_C: V3 = [2.25, GROUND_Y, -1.05], PALLET_H = 0.5;
+export const OLD_WALL_C: V3 = [-1.0, GROUND_Y, -1.7], NEW_WALL_C: V3 = [1.2, GROUND_Y, -1.7],   /* qa fix B5: walls 0.4 m inward */ OLD_WALL_W = 1.3, OLD_WALL_D = 0.34, OLD_WALL_H = 0.6;
+export const PALLET_C: V3 = [2.9, GROUND_Y, -0.45], PALLET_H = 0.5;
 export const CREW_H = 0.85, CREW_CHEST_Y = 0.5, CREW_SC = 0.62;
 export const MUNCH_L: V3[] = [[-2.05, GROUND_Y, -1.25], [-0.28, GROUND_Y, -1.25]], MUNCH_YAW = [0.5, -0.5];
 export const BUILD_L: V3[] = [[0.32, GROUND_Y, -1.25], [2.0, GROUND_Y, -1.4]], BUILD_YAW = [0.5, -0.5];
 export const SUNWIN_C: V3 = [0, 2.25, BN_BACK_Z], SUNWIN_R = 0.6;
 export const WORK_LAMPS: V3[] = [[-2.3, 1.9, BN_BACK_Z + 0.12], [2.3, 1.9, BN_BACK_Z + 0.12]];
 export const PLAN_C: V3 = [BN_X0 + 0.12, 1.45, 2.0], PLAN_W = 1.5, PLAN_H = 1.5;
-export const YEARS_C: V3 = [BN_X0 + 0.1, 1.55, 0.55], YEARS_W = 0.9, YEARS_H = 0.56;
+export const YEARS_C: V3 = [BN_X0 + 0.1, 1.32, 0.55], YEARS_W = 0.9, YEARS_H = 0.56;
 export const XRAY_C: V3 = [BN_X0 + 0.05, 1.6, 3.45], XRAY_W = 0.7, XRAY_H = 0.92;
-export const FLOOD_C: V3 = [-1.0, GROUND_Y, 3.7], FLOOD_HEAD_Y = 1.75;
-export const CHIEF_L: { m: V3; b: V3 } = { m: [-2.5, GROUND_Y, 3.0], b: [-2.5, GROUND_Y, 1.05] };
+export const FLOOD_C: V3 = [-2.45, GROUND_Y, 2.36], FLOOD_HEAD_Y = 0.62;   // qa fix B1: whole + in frame screen-left (C3plan)
+export const CHIEF_L: { m: V3; b: V3 } = { m: [-2.3, GROUND_Y, 1.76], b: [-2.85, GROUND_Y, 0.6] };
 export const SITE_KEY_BEARING = 75, SITE_KEY_EL = 50;
 export const FLOOD_KEY_BEARING = 40, FLOOD_KEY_EL = 30;
 
@@ -410,7 +410,10 @@ const Bn = (x: number, y: number, z: number): V3 => at(BONE, x, y, z);
 /** BEAN's soles (world) in every park shot (1, 4) */
 export const beanSoles = (_id: number, _t: number): V3 => Pk(...BEAN_L);
 /** THE BONE BUDDY's soles (world; behind the planter; shots 1 + 4) */
-export const buddySoles = (_id: number, _t: number): V3 => Pk(...BUDDY_L);
+/** qa fix (B4): in shot 4 the buddy stands BUDDY_IN4 closer to BEAN (still behind the planter) so the tighter C4meme holds both; it shuffles
+ *  back to BUDDY_L during the glide home 636-652 (THE LOOP lands on BUDDY_L) */
+export const BUDDY_IN4 = 0.08;
+export const buddySoles = (id: number, t: number): V3 => id === 4 ? Pk(BUDDY_L[0] + BUDDY_IN4 * (1 - smooth((t * FPS - 636) / 16)), BUDDY_L[1], BUDDY_L[2]) : Pk(...BUDDY_L);
 /** the "?" puff centre (world; shots 1 + 4) */
 export const puffPt = (): V3 => Pk(...PUFF_C);
 /** THE EXHIBIT: the "DEAD ROCK" plate centre, the rock centre, the bone brick centre (world; shot 1) */
@@ -780,31 +783,31 @@ export type Path = { k: CK[]; rest: [boolean, boolean] };
 // C1hook (0-78, 654-663): frame 0 + THE LOOP's landing: BEAN BIG, FULLY in frame (head to sneakers), THE BONE BUDDY chest-up above THE PLANTER
 // screen-left (its head at BEAN's shoulder), the "?" puff screen-right; faces + puff below HOOK_CLEAR_Y .34; THE SUN DISC low screen-right
 // (cam pass: never behind a face / the puff / the hook letters, never in the watermark corner)
-const C1hook = (f: number) => K(f, Pk(-0.12, 1.25, 3.9), Pk(-0.12, 1.05, 0.0), 40);
+const C1hook = (f: number) => K(f, Pk(-0.235, 0.91, 3.86), Pk(-0.235, 1.11, 0.1), 40);   // qa fix B7: panned left (the wave mitten in frame)
 // C1plinth (100-136): THE EXHIBIT whole: both plinths, the rock + "DEAD ROCK" (>= 6 %, crossed out ON 121) + the living bone brick; BEAN + the
 // buddy are OUT of frame (screen-left: never half-cropped on this hold)
-const C1plinth = (f: number, d = 0) => K(f, Pk(2.37, 1.15, 2.5 - 0.0003 * d), Pk(2.37, 0.92, -0.5), 40);
+const C1plinth = (f: number, d = 0) => K(f, Pk(2.32, 0.98, 2.5 - 0.0003 * d), Pk(2.32, 0.8, -0.5), 40);
 // C1in (150): THE PUSH's end (under the wipe): close on the bone brick (aim the whole push at BRICK_C so it stays near DIVE_SCR -> centre)
-const C1in = (f: number) => K(f, Pk(2.7, 1.02, 0.05), Pk(...BRICK_C), 40);
+const C1in = (f: number) => K(f, Pk(BRICK_C[0], 1.0, 0.05), Pk(...BRICK_C), 40);
 // C4duo (492-522): BEAN + THE BONE BUDDY waist-up / chest-up (BEAN centre-right, the buddy screen-left), the party hat + "30" badge ON 505
 // (>= 6 %), THE SUN DISC low beside them
-const C4duo = (f: number, d = 0) => K(f, Pk(-0.2, 1.2, 2.9 - 0.0003 * d), Pk(-0.2, 1.05, 0.0), 44);
+const C4duo = (f: number, d = 0) => K(f, Pk(-0.22, 1.2, 3.1 - 0.0003 * d), Pk(-0.22, 1.05, 0.0), 44);
 // C4meme (542-632; the push-in 522-542): tighter: BEAN's face big enough for THE MEME, the buddy's "10" badge (>= 6 %, ON 544), then the FOLLOW
 // board screen-left of BEAN's head ABOVE the buddy (whole board in frame, >= 6 %, ON 577+); never a face cropped
-const C4meme = (f: number, d = 0) => K(f, Pk(-0.25, 1.25, 2.6 - 0.0002 * d), Pk(-0.25, 1.18, 0.0), 44);
+const C4meme = (f: number, d = 0) => K(f, Pk(-0.25, 1.3, 2.4 - 0.0002 * d), Pk(-0.25, 1.24, 0.0), 44);   // qa fix B4: tighter
 // ---- shot 2: THE BONE SITE (the watermark corner = plain vault: no lamp, window rim or brick edge highlight there) ----
 // C2munch (150-197): the two MUNCHERS + THE OLD WALL (the bites at chest height), the builders small beyond (screen-right edge)
-const C2munch = (f: number, d = 0) => K(f, Bn(-1.15, 0.85, 2.0 - 0.0003 * d), Bn(-1.15, 0.5, -1.6), 48);
+const C2munch = (f: number, d = 0) => K(f, Bn(-1.11, 0.85, 3.8 - 0.0003 * d), Bn(-1.11, 1.05, -1.25), 48);   // qa fix B5: closer + lower
 // C2build (215-245): the two BUILDERS + THE NEW WALL + the pallet (the lays at chest height)
-const C2build = (f: number, d = 0) => K(f, Bn(1.2, 0.85, 2.0 - 0.0003 * d), Bn(1.2, 0.5, -1.6), 48);
+const C2build = (f: number, d = 0) => K(f, Bn(1.74, 0.85, 3.8 - 0.0003 * d), Bn(0.98, 1.0, -1.3), 48);   // qa fix B5: closer + lower, the sun window whole
 // C2site (263-367): the WHOLE site: both walls + all four workers + THE SUN WINDOW (noon ON 263, the day / night swoops 296-314, night by 366)
-const C2site = (f: number, d = 0) => K(f, Bn(0, 1.35, 4.3 - 0.0003 * d), Bn(0, 1.0, -2.0), 50);
+const C2site = (f: number, d = 0) => K(f, Bn(0.045, 1.2, 4.85 - 0.0003 * d), Bn(0.045, 1.3, -1.25), 73);   // qa fix B5: all four workers + both walls whole
 // ---- shot 3: THE PLAN CORNER (looking toward -x at the left side wall; the watermark corner = plain vault / wall) ----
 // C3plan (367-440): THE FLOODLIGHT (in frame ON 367: the cause) + THE RENOVATION PLAN board ("RENOVATION PLAN" + the outline filling) + the
 // chiefs + THE YEARS COUNTER at the screen-right edge
-const C3plan = (f: number, d = 0) => K(f, Bn(0.9, 1.3, 1.6 - 0.0003 * d), Bn(-3.1, 1.25, 1.55), 46);
+const C3plan = (f: number, d = 0) => K(f, Bn(0.9, 1.2, 2.0 - 0.0003 * d), Bn(-3.1, 1.2, 2.0), 44);
 // C3years (460-492): THE YEARS COUNTER big ("10 YEARS" >= 6 %, ON 467) + the builder chief cheering beside it, the plan's edge
-const C3years = (f: number, d = 0) => K(f, Bn(-0.9, 1.35, 0.8 - 0.0002 * d), Bn(-3.1, 1.3, 0.7), 44);
+const C3years = (f: number, d = 0) => K(f, Bn(-0.4, 1.25, 0.6 - 0.0002 * d), Bn(-3.1, 0.98, 0.6), 42);
 export const CAMS: Record<number, CK[]> = {
   1: [C1hook(0), C1hook(78), C1plinth(100), C1plinth(136, 36), C1in(150)],
   2: [C2munch(150), C2munch(197, 47), C2build(215), C2build(245, 30), C2site(263), C2site(367, 104)],

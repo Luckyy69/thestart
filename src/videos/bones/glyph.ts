@@ -188,8 +188,9 @@ export const drawPoof = (g: CanvasRenderingContext2D, cx: number, cy: number, r:
   if (k <= 0.01 || k >= 0.99) return;
   g.save(); g.lineWidth = Math.max(2, r * 0.05); g.strokeStyle = INK; g.fillStyle = BN_PAL.poof;
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + 0.4, d = r * (0.25 + 0.45 * k), q = r * (0.22 + 0.18 * k) * (0.8 + 0.3 * hs(i, 9));
-    g.globalAlpha = 0.92 * (1 - k);
+    // qa fix (B6): OPAQUE filled puffs to k 0.7 (never hollow rings), then the fill + rim fade TOGETHER while the puffs shrink
+    const a = (i / n) * Math.PI * 2 + 0.4, d = r * (0.25 + 0.45 * k), q = r * (k < 0.45 ? 0.24 + 0.3 * k : 0.375 - 0.33 * (k - 0.45)) * (0.8 + 0.3 * hs(i, 9));
+    g.globalAlpha = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
     g.beginPath(); g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, q, 0, Math.PI * 2); g.fill(); g.stroke();
   }
   g.restore();
@@ -239,27 +240,27 @@ export const drawWobble = (g: CanvasRenderingContext2D, cx: number, cy: number, 
  *  top-right -> bottom-left (s2): fat, round-capped, a slightly hand-drawn wobble, with a thin darker edge */
 export const drawCross = (g: CanvasRenderingContext2D, cx: number, cy: number, w: number, h: number, s1: number, s2: number, col: string = BN_PAL.crossRed) => {
   g.save(); g.lineCap = "round"; g.lineJoin = "round";
-  const lw = Math.min(w, h) * 0.13;
+  const lw = Math.min(w, h) * 0.075;   // qa fix (C3): a thinner marker line, corner to corner (the words stay legible)
   const stroke = (x0: number, y0: number, x1: number, y1: number, k: number, seed: number) => {
     if (k < 0.01) return;
     const n = 8; g.beginPath();
     for (let i = 0; i <= n * k; i++) { const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u + Math.sin(u * 5 + seed) * h * 0.02; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
     g.strokeStyle = "rgba(120,0,10,0.55)"; g.lineWidth = lw * 1.18; g.stroke(); g.strokeStyle = col; g.lineWidth = lw; g.stroke();
   };
-  stroke(cx - w * 0.45, cy - h * 0.4, cx + w * 0.45, cy + h * 0.4, cl(s1), 1.3);
-  stroke(cx + w * 0.45, cy - h * 0.4, cx - w * 0.45, cy + h * 0.4, cl(s2), 4.1);
+  stroke(cx - w * 0.49, cy - h * 0.46, cx + w * 0.49, cy + h * 0.46, cl(s1), 1.3);
+  stroke(cx + w * 0.49, cy - h * 0.46, cx - w * 0.49, cy + h * 0.46, cl(s2), 4.1);
   g.restore();
 };
 /** draw A ROUND PARTY BADGE / ROSETTE of radius r centred on (cx, cy): a scalloped rosette (col), a gold rim (rim), bold white `text` ("30",
  *  "10"), k 0..1 fade (the pop scale is the caller's) */
-export const drawBadge = (g: CanvasRenderingContext2D, text: string, cx: number, cy: number, r: number, col: string, rim: string = BN_PAL.badgeRim, k = 1) => {
+export const drawBadge = (g: CanvasRenderingContext2D, text: string, cx: number, cy: number, r: number, col: string, rim: string = BN_PAL.badgeRim, k = 1, fs = 0.8) => {
   if (k < 0.02) return;
   g.save(); g.globalAlpha *= cl(k * 2); g.lineJoin = "round";
   const n = 14; g.beginPath();
   for (let i = 0; i <= n * 2; i++) { const a = (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? r * 0.9 : r; const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
   g.closePath(); g.fillStyle = rim; g.fill(); g.lineWidth = Math.max(3, r * 0.06); g.strokeStyle = INK; g.stroke();
   g.beginPath(); g.arc(cx, cy, r * 0.74, 0, Math.PI * 2); g.fillStyle = col; g.fill(); g.stroke();
-  g.lineWidth = Math.max(4, r * 0.1); g.strokeStyle = INK; g.font = `900 ${r * 0.8}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.lineWidth = Math.max(4, r * 0.1); g.strokeStyle = INK; g.font = `900 ${r * fs}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
   g.strokeText(text, cx, cy + r * 0.04); g.fillStyle = BN_PAL.badgeText; g.fillText(text, cx, cy + r * 0.04);
   g.restore();
 };

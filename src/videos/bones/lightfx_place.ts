@@ -122,9 +122,9 @@ export class BoneFx extends Base {
     const items = [
       ...WORK_LAMPS.map(([x, y, z]) => ({ p: WB(x, y - 0.01, z + 0.04), s: 0.34, bias: 0.06 })),                    // 0, 1 the bulbs
       ...WORK_LAMPS.map(([x, y, z]) => ({ p: WB(x, y + 0.05, z - 0.08), s: 1.1, bias: 0.0 })),                      // 2, 3 the spill on the bricks
-      { p: v3(fh), s: 0.5, bias: 0.25 },                                                                            // 4 the floodlight core
-      { p: v3(fh), s: 1.5, bias: 0.2 },                                                                             // 5 its halo
-      { p: v3(fh), s: 3.4, bias: 0.15 },                                                                            // 6 its wide soft bloom
+      { p: v3(fh), s: 0.5, bias: 0.4 },                                                                            // 4 the floodlight core
+      { p: v3(fh), s: 1.5, bias: 0.6 },                                                                             // 5 its halo
+      { p: v3(fh), s: 3.4, bias: 0.7 },   // qa fix: pulled in front of the chief's card (no depth seam)                                                                            // 6 its wide soft bloom
       { p: WB(BN_X0 + 0.03, YEARS_C[1], YEARS_C[2]), s: Math.max(YEARS_W, YEARS_H) * 1.9, bias: -0.02 },            // 7 the counter's backlight
       { p: WB(BN_X0 + 0.03, XRAY_C[1], XRAY_C[2]), s: Math.max(XRAY_W, XRAY_H) * 1.7, bias: -0.02 },                // 8 the poster's blue glow
     ];

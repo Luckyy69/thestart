@@ -68,6 +68,15 @@ const roundPts = (cx: number, cy: number, a: number, b: number, rot = 0, n = 72)
 /** a round MITTEN (no fingers): centre c, radius r, angle an (0 = the mitten points UP), the thumb bump on side ts (-1 screen-left / +1) */
 const mitten = (p: Pen, c: P2, r: number, an: number, col: string, ts: number) => {
   local(p, c[0], c[1], an, () => {
+    if (ts === 0) {
+      // qa fix (A1/B7): an OPEN flat PALM facing the lens (fingers together: a rounded paddle, a soft palm pad, two short finger creases;
+      // NO thumb bump, no single protrusion)
+      p.poly(roundPts(0, -0.08 * r, 0.84 * r, 1.04 * r), col, 4.6);
+      p.ell(0, 0.24 * r, 0.5 * r, 0.42 * r, rgba(WHITE, 0.3), 0);
+      for (const x of [-0.26, 0.26]) p.stroke([[x * r, -1.0 * r], [x * r, -0.56 * r]], 2.6, rgba(INK, 0.45));
+      p.ell(-0.36 * r, -0.5 * r, 0.16 * r, 0.12 * r, rgba(WHITE, 0.5), 0);
+      return;
+    }
     p.ell(ts * 0.78 * r, 0.15 * r, 0.42 * r, 0.5 * r, col, 4.2, 0, 360, ts * 0.5);
     p.ell(0, -0.05 * r, 0.86 * r, r, col, 4.6);
     p.ell(-0.3 * r, -0.4 * r, 0.22 * r, 0.16 * r, rgba(WHITE, 0.55), 0);
@@ -133,6 +142,8 @@ const drawClipboard = (p: Pen, g: P2, w: number, h: number, tilt: number) => {
 // THE BONE BUDDY (figure metres: world = fig x BUDDY_SC)
 // ======================================================================================================================
 const BD_HY = 1.06 / BUDDY_SC, BD_HR = 0.19 / BUDDY_SC, BD_SH_Y = 0.995, BD_SH_X = 0.2, BD_ARM = 0.27, BD_MIT = 0.062;
+/** qa fix (B3): THE "10" BADGE radius (figure metres; digits 1.08 r: >= 6 % of the frame in C4meme) + the proud tiptoe rise while held */
+const BD_BADGE_R = 0.18, BD_RISE = 0.14;
 type BuddyS = { hop: number; tilt: number; hdx: number; R: P2; L: P2; anR: number; anL: number; eyes: E2; m: number; blush: number; badge: number; bw: number; bc: P2 };
 const buddyHC = (s: BuddyS): P2 => mU(s.hdx, BD_HY + s.hop);
 /** the skull-head outline (card units): a big round dome, the cheeks a touch narrower (a soft sticker skull, no jaw) */
@@ -197,16 +208,18 @@ const drawBuddy = (p: Pen, s: BuddyS) => {
   const shR = T(-BD_SH_X, BD_SH_Y), shL = T(BD_SH_X, BD_SH_Y), w = 0.085 * UM;
   stubArm(p, shR, s.R, w, BN_PAL.buddyShirt, BN_PAL.buddyShirtDk, 0.6, BN_PAL.buddyShirtDk);
   stubArm(p, shL, s.L, w, BN_PAL.buddyShirt, BN_PAL.buddyShirtDk, -0.6, BN_PAL.buddyShirtDk);
-  if (s.badge > 0.02) local(p, s.bc[0], s.bc[1], s.bw, () => drawBadge(p.g, "10", 0, 0, 0.1 * UM, BN_PAL.badge10), s.badge);
-  mitten(p, s.R, BD_MIT * UM, s.anR, BN_PAL.boneWhite, 1);
-  mitten(p, s.L, BD_MIT * UM, s.anL, BN_PAL.boneWhite, -1);
+  if (s.badge > 0.02) local(p, s.bc[0], s.bc[1], s.bw, () => drawBadge(p.g, "10", 0, 0, BD_BADGE_R * UM, BN_PAL.badge10, undefined, 1, 1.12), s.badge);
+  // qa fix (B7): OPEN flat palms (fingers together, no thumb bump, never a ball)
+  mitten(p, s.R, BD_MIT * UM, s.anR, BN_PAL.boneWhite, 0);
+  mitten(p, s.L, BD_MIT * UM, s.anL, BN_PAL.boneWhite, 0);
   p.ol = olS;
 };
 type BPlan = { s: BuddyS; K: Card };
 const buddyPlan = (id: number, t: number, C: V3): BPlan => {
   const f = t * FPS, R = buddyAt(id, t), K = cardOf(buddySoles(id, t), BEAN_SC * BUDDY_SC, C);
   const br = cycSin(f, 1, 0.3);
-  const hop = 0.045 * R.hop + 0.004 * br + (id === 4 ? 0.012 * R.clap * Math.abs(Math.sin(((f - 505) / 6) * Math.PI)) : 0);
+  const hold = id === 4 ? k1(f, [[528, 0], [538, 1], [634, 1], [644, 0]]) : 0;
+  const hop = 0.045 * R.hop + 0.004 * br + (id === 4 ? 0.012 * R.clap * Math.abs(Math.sin(((f - 505) / 6) * Math.PI)) : 0) + BD_RISE * hold;
   const T = (x: number, y: number) => mU(x, y + hop);
   const shR = T(-BD_SH_X, BD_SH_Y), shL = T(BD_SH_X, BD_SH_Y), Lr = BD_ARM * UM;
   // REST: the "eep" mittens in front of the chest (a happy little hold, chest height)
@@ -214,7 +227,8 @@ const buddyPlan = (id: number, t: number, C: V3): BPlan => {
   // THE WAVE (its RIGHT mitten up at shoulder height, rocking side to side: loop-safe wag)
   if (R.wave > 0.001) {
     const wg = R.wag;
-    Rh = lerpP(Rh, T(-0.4 + 0.035 * wg, 1.2 - 0.01 * Math.abs(wg)), R.wave); anR = lerp(anR, -0.3 + 0.4 * wg, R.wave);
+    // qa fix (B7): a SHORT bent arm (reach ~0.78 of the arm), the open palm beside the cheek at shoulder height, rocking by angle
+    Rh = lerpP(Rh, T(-0.35 + 0.012 * wg, 1.12 - 0.006 * Math.abs(wg)), R.wave); anR = lerp(anR, -0.25 + 0.35 * wg, R.wave);
     Lh = lerpP(Lh, T(0.1, 0.9), R.wave * 0.5);
   }
   // THE CLAP (open mittens meeting at chest height: two drawings apart / together, eased)
@@ -222,12 +236,12 @@ const buddyPlan = (id: number, t: number, C: V3): BPlan => {
     const ap = 0.5 - 0.5 * Math.cos(((f - 505) / 6) * Math.PI * 2);
     Rh = lerpP(Rh, T(-0.035 - 0.08 * ap, 0.95), R.clap); Lh = lerpP(Lh, T(0.035 + 0.08 * ap, 0.95), R.clap); anR = lerp(anR, 1.25, R.clap); anL = lerp(anL, -1.25, R.clap);
   }
-  // THE "10" BADGE: both mittens grip its rim at chest height (in place 530-538, the badge settles ON 544, held, wiggles, poofs)
-  const hold = id === 4 ? k1(f, [[530, 0], [538, 1], [634, 1], [642, 0]]) : 0;
-  const bw = 0.16 * R.badgeWag, bc = T(0, 0.94 + 0.01 * Math.sin(bw * 3));
+  // THE "10" BADGE (qa fix B3): BIG, held up just under the chin (its top clear of the face), both open palms on its LOWER rim (the digits
+  // stay clear); the buddy rises on tiptoe (BD_RISE) so the planter never hides it (in place 528-538, settles ON 544, wiggles, poofs)
+  const bw = 0.16 * R.badgeWag, bR = BD_BADGE_R * UM, bc = T(0, 0.865 + 0.004 * Math.sin(bw * 3));
   if (hold > 0.001) {
-    const rr = 0.1 * UM, cR: P2 = [bc[0] - rr * Math.cos(bw) * 1.02, bc[1] - rr * Math.sin(bw) * 1.02 + 0.01 * UM], cL: P2 = [bc[0] + rr * Math.cos(bw) * 1.02, bc[1] + rr * Math.sin(bw) * 1.02 + 0.01 * UM];
-    Rh = lerpP(Rh, cR, hold); Lh = lerpP(Lh, cL, hold); anR = lerp(anR, 1.35 + bw, hold); anL = lerp(anL, -1.35 + bw, hold);
+    const ga = 0.85, cR: P2 = [bc[0] - bR * Math.cos(ga - bw), bc[1] + bR * Math.sin(ga - bw)], cL: P2 = [bc[0] + bR * Math.cos(ga + bw), bc[1] + bR * Math.sin(ga + bw)];
+    Rh = lerpP(Rh, cR, hold); Lh = lerpP(Lh, cL, hold); anR = lerp(anR, 0.75 + bw, hold); anL = lerp(anL, -0.75 + bw, hold);
   }
   Rh = reach(shR, Rh, Lr); Lh = reach(shL, Lh, Lr);
   // ---- the face ----
@@ -251,7 +265,7 @@ type CrewS = {
   kind: CrewKind; pop: number; sq: number; hop: number; lean: number;
   R: P2; L: P2; anR: number; anL: number;
   eyes: E2; m: "smile" | "chew" | "grin" | "o" | "proud"; cheeks: number; blush: number; fdx: number;
-  fork?: { an: number; len: number; h?: "R" | "L" }; mug?: { tilt: number; h: "R" | "L" }; brick?: { c: P2; k: number }; clip?: number; gleam?: number;
+  fork?: { an: number; len: number; h?: "R" | "L" }; mug?: { tilt: number; h: "R" | "L" }; brick?: { c: P2; k: number }; clip?: number; gleam?: number; openR?: boolean; openL?: boolean;
 };
 const crewT = (s: CrewS) => (x: number, y: number): P2 => {
   const sx = 1 + 0.4 * s.sq, sy = 1 - s.sq, q = mU(x * sx, y * sy + s.hop);
@@ -343,16 +357,17 @@ const drawCrew = (p: Pen, s: CrewS) => {
   if (s.fork) drawFork(p, s.fork.h === "L" ? s.L : s.R, s.fork.an, s.fork.len);
   if (s.mug) drawMug(p, s.mug.h === "L" ? s.L : s.R, s.mug.h === "L" ? 1 : -1, 0.1 * W2F * u, s.mug.tilt * (s.mug.h === "L" ? 1 : -1));
   if (s.clip !== undefined) drawClipboard(p, [s.L[0], s.L[1] - 0.03 * W2F * u], 0.2 * W2F * u, 0.26 * W2F * u, s.clip);
-  mitten(p, s.R, CB_MIT * u, s.anR, col, 1);
-  mitten(p, s.L, CB_MIT * u, s.anL, col, -1);
+  mitten(p, s.R, CB_MIT * u, s.anR, col, s.openR ? 0 : 1);
+  mitten(p, s.L, CB_MIT * u, s.anL, col, s.openL ? 0 : -1);
   p.ol = olS;
 };
 
 // ---------------- THE STATIONS (where each worker stands beside the brick it works on; world x) ----------------
 type Ev = { f: number; x: number; k: number };
 const BITE_EV: Ev[][] = [[], []], LAY_EV: Ev[][] = [[], []];
-MUNCH_BITES.forEach((b, i) => { const w = i % 2, X = oldBrickPt(i)[0] - 1000; BITE_EV[w].push({ f: b, x: X + (w === 0 ? -0.5 : 0.5), k: i }); });
-BUILD_LAYS.forEach((b, i) => { const w = i % 2, X = newBrickPt(i)[0] - 1000; LAY_EV[w].push({ f: b, x: X + (w === 0 ? -0.55 : 0.55), k: i }); });
+// qa fix (B5): the workers stand a little closer beside their bricks (tighter shot-2 framing; still beside, never in front of, the brick)
+MUNCH_BITES.forEach((b, i) => { const w = i % 2, X = oldBrickPt(i)[0] - 1000; BITE_EV[w].push({ f: b, x: X + (w === 0 ? -0.44 : 0.42), k: i }); });
+BUILD_LAYS.forEach((b, i) => { const w = i % 2, X = newBrickPt(i)[0] - 1000; LAY_EV[w].push({ f: b, x: X + (w === 0 ? -0.43 : 0.43), k: i }); });
 /** a worker's station x (world, place-local) at frame f: hold at each event; scoot right after it (leave e+3 .. arrive by next - pre) */
 const stationAt = (E: Ev[], f: number, pre: number): { x: number; walk: number } => {
   if (f <= E[0].f) return { x: E[0].x, walk: 0 };
@@ -371,7 +386,9 @@ const crewSoles = (who: string, f: number): { O: V3; walk: number } => {
   // the LUNGE toward the work during each event (never toward the other worker: each works on its own side)
   let lg = 0;
   for (const e of E) lg = Math.max(lg, m ? lidEnv(f, e.f, 3, 1, 3) : k1(f, [[e.f - 8, 0], [e.f - 4, 1], [e.f + 2, 1], [e.f + 5, 0]]));
-  return { O: [1000 + st.x + side * 0.08 * lg, base[1], base[2]], walk: st.walk };
+  // qa fix (B5): b0 waits just off the C2munch frame (screen-right) and scoots in to its first station 195-207 (during the glide)
+  const inB0 = who === "b0" ? 1 - sm((f - 195) / 12) : 0, wB0 = who === "b0" && f > 195 && f < 207 ? Math.sin(((f - 195) / 12) * Math.PI) : 0;
+  return { O: [1000 + st.x + 0.38 * inB0 + side * (m ? 0.04 : 0.08) * lg, base[1], base[2]], walk: Math.max(st.walk, wB0) };   // cam pass: a smaller muncher lunge (C2site frame edge)
 };
 
 type CPlan = { s: CrewS; K: Card };
@@ -429,7 +446,7 @@ const crewPlan = (id: number, t: number, C: V3, who: "m0" | "m1" | "b0" | "b1"):
       const shB = T(side * CB_SH_X, CB_SH_Y), need = dist(shB, [slot[0], slot[1] + hw + CB_MIT * UM * pop * 0.6]) - Lr;
       if (need > 0) { s.hop += (need / UM) * lift; T = T0(); }
       const sh2 = T(side * CB_SH_X, CB_SH_Y), c = lerpP(chest, slot, lift), hand = reach(sh2, [c[0], c[1] + hw + CB_MIT * UM * pop * 0.6], Lr);
-      if (f < e.f) {
+      if (f < e.f - 0.01) {
         s.brick = { c: [hand[0], hand[1] - hw - CB_MIT * UM * pop * 0.6], k: grow * bk }; s.gleam = grow > 0 && grow < 1 ? 1 - grow : 0;
         if (brickHand === "L") { s.L = hand; s.anL = -0.05; } else { s.R = hand; s.anR = 0.05; }
         s.m = lift > 0.3 ? "o" : "proud"; s.eyes = { ...s.eyes, look: [0.4 * side, lift > 0.3 ? -0.5 : 0.3] };
@@ -477,28 +494,31 @@ const chiefPlan = (id: number, t: number, C: V3, who: "cm" | "cb"): CPlan => {
   const s: CrewS = { kind: who, pop: 1, sq: 0.025 * br - 0.04 * Ch.cheer, hop: 0.07 * W2F * Ch.hop, lean: 0, R: [0, 0], L: [0, 0], anR: 0.4, anL: -0.4,
     eyes: { lid: chiefBlinkAt(t), bot: 0.12, look: [0, 0] }, m: "smile", cheeks: 0, blush: 0.35, fdx: 0 };
   const T = crewT(s), Lr = CB_ARM * UM;
-  const toBoard = mch ? 1 : -1;   // the board is screen-right of "cm", screen-left of "cb"
-  let R = T(-0.33 * W2F, 0.26 * W2F), L = T(0.33 * W2F, 0.26 * W2F), anR = 0.4, anL = -0.4;
-  // PRESENT: the board-side mitten opens toward the board at chest height (a proud "ta-da" palm)
-  if (Ch.present > 0.001) {
-    if (toBoard > 0) { L = lerpP(L, T(0.4 * W2F, 0.42 * W2F), Ch.present); anL = lerp(anL, 0.9, Ch.present); }
-    else { R = lerpP(R, T(-0.4 * W2F, 0.42 * W2F), Ch.present); anR = lerp(anR, -0.9, Ch.present); }
-  }
-  // CHEER: both mittens up at shoulder height (+ the fork / clipboard raised with them)
+  // qa fix (B2): in C3plan the board is screen-LEFT of BOTH chiefs (the cam looks toward -x: screen-right = -z; the board spans z 1.25-2.75,
+  // "cm" stands at z 1.72 in front of its right half, "cb" at z 0.6): each presents with its RIGHT (screen-left) mitten; "cm" holds its fork
+  // in its LEFT (screen-right) mitten.
+  let R = T(-0.33 * W2F, 0.26 * W2F), L = T((mch ? 0.22 : 0.33) * W2F, 0.26 * W2F), anR = 0.4, anL = -0.4;   // "cm": the fork hand in front of its chest (in frame)
+  // PRESENT: the board-side (screen-left) OPEN palm toward the board at chest height (a proud "ta-da")
+  if (Ch.present > 0.001) { R = lerpP(R, T(-0.37 * W2F, 0.45 * W2F), Ch.present); anR = lerp(anR, -0.65, Ch.present); }
+  // CHEER (qa fix A1): the RIGHT arm short + bent, an OPEN palm WAVE beside the head at SHOULDER height (reach <= 0.8 Lr, never above the
+  // head), rocking by angle; the LEFT keeps its fork / clipboard up at chest-shoulder height
   if (Ch.cheer > 0.001) {
-    const wv = 0.03 * W2F * Math.sin(((f - 466) / 5) * Math.PI);
-    R = lerpP(R, T(-0.36 * W2F, 0.56 * W2F + wv), Ch.cheer); L = lerpP(L, T(0.36 * W2F, 0.56 * W2F - wv), Ch.cheer); anR = lerp(anR, -0.3, Ch.cheer); anL = lerp(anL, 0.3, Ch.cheer);
+    const wv = Math.sin(((f - 466) / 5) * Math.PI);
+    R = lerpP(R, T(-0.345 * W2F, 0.44 * W2F + 0.006 * W2F * wv), Ch.cheer); anR = lerp(anR, -0.22 + 0.24 * wv, Ch.cheer);
+    L = lerpP(L, T((mch ? 0.24 : 0.33) * W2F, 0.33 * W2F), Ch.cheer); anL = lerp(anL, -0.2, Ch.cheer);
   }
-  s.R = reach(T(-CB_SH_X, CB_SH_Y), R, Lr); s.L = reach(T(CB_SH_X, CB_SH_Y), L, Lr); s.anR = anR; s.anL = anL;
-  if (mch) s.fork = { an: -0.3 + 0.2 * Ch.cheer, len: 0.2 * W2F * UM, h: "R" };
-  else s.clip = 0.08 - 0.25 * Ch.cheer;
+  const shR = T(-CB_SH_X, CB_SH_Y), shL = T(CB_SH_X, CB_SH_Y);
+  s.R = reach(shR, R, Lr * 0.82); s.L = reach(shL, L, Lr); s.anR = anR; s.anL = anL;
+  s.openR = true;   // the free (screen-left) hand is ALWAYS an open palm (no shape swap mid-move)
+  if (mch) s.fork = { an: 0.12, len: 0.2 * W2F * UM, h: "L" };
+  else s.clip = 0.08 - 0.1 * Ch.cheer;
   // the face: squint at the clunk, proud presenting, looking at the board / the counter, the cheer grin
   const lk = Ch.look;
-  s.eyes = { ...s.eyes, look: [lerp(0, mch ? 0.75 : (f > 448 ? 0.85 : -0.75), lk), lerp(0, -0.1, lk)] };
+  s.eyes = { ...s.eyes, look: [lerp(0, mch ? -0.75 : (f > 448 ? 0.85 : -0.75), lk), lerp(0, -0.1, lk)] };
   if (Ch.squint > 0.01) { s.eyes = { ...s.eyes, bot: lerp(0.12, 0.7, Ch.squint), lid: Math.max(s.eyes.lid, 0.45 * Ch.squint) }; s.m = "o"; }
   if (Ch.present > 0.3) { s.m = "proud"; s.eyes = { ...s.eyes, bot: 0.35 }; }
   if (Ch.cheer > 0.3) { s.m = "grin"; s.eyes = { ...s.eyes, bot: 0.45 }; s.blush = 0.7; }
-  s.fdx = 0.04 * (lk > 0.01 ? (mch ? 1 : f > 448 ? 1 : -1) * lk : 0);
+  s.fdx = 0.04 * (lk > 0.01 ? (mch ? -1 : f > 448 ? 1 : -1) * lk : 0);
   return { s, K };
 };
 

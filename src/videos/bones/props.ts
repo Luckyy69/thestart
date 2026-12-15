@@ -138,9 +138,11 @@ export class Props {
     { const [cx, , cz] = CRATE_C;
       B.add(place(rbox(0.46, 0.34, 0.36, 0.025), cx, 0.17, cz), BN_PAL.plank);
       for (let i = 0; i < 3; i++) B.add(place(boxG(0.44, 0.012, 0.005), cx, 0.07 + i * 0.1, cz + 0.181), BN_PAL.plankDk);
-      B.add(cylY(0.065, 0.2, cx - 0.1, 0.34 + 0.1, cz, 20), "#e8403a");                                  // the fat flask
-      B.add(cylY(0.05, 0.05, cx - 0.1, 0.34 + 0.225, cz, 18), "#3a3a4a");                                // its cap
-      B.add(place(sph(0.05, 0, 0, 0, 1, 0.45, 1, 14), cx - 0.1, 0.34 + 0.25, cz), "#3a3a4a");
+      // qa fix (C8): a short FAT coffee JUG (a wide plain thermos with a side handle + a big cup-cap: never a drink bottle)
+      B.add(cylY(0.085, 0.15, cx - 0.1, 0.34 + 0.075, cz, 24), "#3a8ac8");
+      B.add(cylY(0.088, 0.03, cx - 0.1, 0.34 + 0.11, cz, 24), "#e8ecf4");
+      B.add(torusZ(0.045, 0.012, 0, 0, 0, 16, 6).translate(cx - 0.1 - 0.09, 0.34 + 0.08, cz), "#2a5a8a");
+      B.add(cylY(0.07, 0.055, cx - 0.1, 0.34 + 0.18, cz, 22, 0.078), "#e8ecf4");                        // the cup-cap
       for (let i = 0; i < 3; i++) {                                                                       // three mugs, stacked upside-down
         const my = 0.34 + 0.035 + i * 0.062, mx = cx + 0.11;
         B.add(cylY(0.042, 0.07, mx, my, cz, 18, 0.046), i === 1 ? "#ffe0a0" : BN_PAL.mug);

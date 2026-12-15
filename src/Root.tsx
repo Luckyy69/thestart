@@ -66,6 +66,7 @@ import { StomachShort, STOMACH_FRAMES } from "./videos/stomach/Stomach";
 import { BabyMemShort, BABYMEM_FRAMES } from "./videos/babymem/BabyMem";
 import { UpsideShort, UPSIDE_FRAMES } from "./videos/upside/Upside";
 import { BonesShort, BONES_FRAMES } from "./videos/bones/Bones";
+import { PastShort, PAST_FRAMES } from "./videos/past/Past";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -183,6 +184,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="BabyMemShort" component={BabyMemShort} durationInFrames={BABYMEM_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="UpsideShort" component={UpsideShort} durationInFrames={UPSIDE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BonesShort" component={BonesShort} durationInFrames={BONES_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="PastShort" component={PastShort} durationInFrames={PAST_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };

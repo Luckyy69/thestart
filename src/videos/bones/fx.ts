@@ -35,7 +35,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   if (id === 1 || id === 4) {
     const Pu = puffAt(id, t);
     if (Pu.on > 0.01) card(`puff|${q8(Pu.on)}`, (p) => drawPuff(p.g, 256, 256, 200, 1), at(puffPt(), 0, 0.02 * Pu.bob, 0), PUFF_R * 2.4 * Pu.on);
-    if (id === 1 && f >= 64 && f < 72) { const k = (f - 64) / 8; card(`puffpoof|${q8(k)}`, (p) => drawPoof(p.g, 256, 256, 200, k), puffPt(), PUFF_R * 2.6); }
+    if (id === 1 && f >= 64 && f < 72) { const k = (f - 63.5) / 8.5; card(`puffpoof|${q8(k)}`, (p) => drawPoof(p.g, 256, 256, 200, k), puffPt(), PUFF_R * 2.6); }
   }
   // ---- shot 1: THE ALIVE SPARKLES ----
   if (id === 1) {
@@ -74,7 +74,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     if (Tp) card(`tear|${Math.floor(f)}`, (p) => drawSparkle(p.g, 256, 256, 150, 1), at(Tp, -0.006, 0.008, 0.03), 0.045);
     // THE POOF: filled puffs on each prop as it shrinks (the FOLLOW board, the hat, the "30" badge, the buddy's "10" between its mittens)
     if (E.poof > 0.01 && E.poof < 0.999) {
-      const t0 = 626 / FPS, pk = 0.1 + 0.75 * E.poof, bk = 0.1 + 0.75 * Bd.poof;   // puffs grow + fade, still visible as the props vanish
+      const t0 = 626 / FPS, pk = 0.1 + 0.88 * E.poof, bk = 0.1 + 0.88 * Bd.poof;   // qa fix (B6): run the poof to its fade-out   // puffs grow + fade, still visible as the props vanish
       const live = (fn: (id: number, t: number) => V3 | null) => fn(id, t) ?? fn(id, t0);   // hat + badge: follow them as they shrink; the board's puff stays where it was on 626 (above the buddy, off every face)
       for (const [k, P, w] of [["sign", signAt(id, t0), FOLLOW_W * 1.1], ["hat", live(hatAt), 0.3], ["badge", live(badgeAt), 0.26]] as [string, V3 | null, number][])
         if (P) card(`poof${k}|${q8(E.poof)}`, (p) => drawPoof(p.g, 256, 256, 220, pk), at(P, 0, 0, 0.06), w);

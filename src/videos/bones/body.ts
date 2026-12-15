@@ -32,8 +32,8 @@
 //     falls on every step), "10 YEARS" SETTLED from 465.
 //   THE X-RAY POSTER (XRAY_C, XRAY_W x XRAY_H): navy, the bone buddy chest-up in glowing blue lines (round skull, BIG CUTE EYES, smile,
 //     T-shirt: NO ribs, NO pelvis), four round red pins.
-//   THE SITE FLOODLIGHT (FLOOD_C, head FLOOD_HEAD_Y; floodAt): a chunky square lamp head (rounded, cooling fins on top, a thick rim) in a
-//     chunky yoke on a FAT BOX STAND (a wide base block + a square column block: no thin poles, no cables), aimed at the board; its lens is
+//   THE SITE FLOODLIGHT (FLOOD_C, head FLOOD_HEAD_Y; floodAt): a ROUND drum lamp head (a thick round rim, a big ROUND lens turned 3/4 to the
+//     lens) in a chunky yoke on a short FAT BOX STAND (a base block + a square column block: no thin poles, no cables); its lens is
 //     emissive by floodAt.on (dark glass before 367, the clunk with the overshoot 369, a faint buzz). Its bloom + pool are a's.
 // Rules: nothing pops (scale / ease in); the ONLY words: "DEAD" / "ROCK", "RENOVATION" / "PLAN", the counter's digits + "YEARS"; nothing in
 // the watermark corner; nothing over faces; nothing stick- or knob-shaped near anyone; NO bone shapes except THE PLAN outline + the poster;
@@ -47,7 +47,7 @@ import {
 } from "./story";
 import { NOINK } from "../bridge/ink";
 import { twoTone } from "../bridge/shade";
-import { Batch, pmat, tmat, sph, boxG } from "./body_mat";
+import { Batch, pmat, tmat, sph, boxG, cylZ, torusZ } from "./body_mat";
 import { rbox, merge } from "./body_kit";
 import { brickGeo, rockGeo } from "./body_bnkit";
 import { DynTex, drawDeadPlate, drawPlan, drawCounter, drawSky, xrayTex } from "./body_bntex";
@@ -97,6 +97,7 @@ export class Body {
   root = new THREE.Group();
   private groups: Record<Place, THREE.Group> = { park: new THREE.Group(), bone: new THREE.Group() };
   // park
+  private floodG = new THREE.Group();
   private plate = new DynTex(1024, Math.round((1024 * DEAD_PLATE_H) / DEAD_PLATE_W));
   private rock = new THREE.Group(); private brick = new THREE.Group(); private brickMat!: THREE.MeshPhongMaterial;
   private face = new THREE.Group(); private eyes: THREE.Object3D[] = []; private smile!: THREE.Object3D;
@@ -105,6 +106,7 @@ export class Body {
   private sky = new DynTex(512, 512);
   private planTex = new DynTex(1024, 1024); private counterTex = new DynTex(1024, 640); private counterMat!: THREE.MeshPhongMaterial;
   private lensMat!: THREE.MeshPhongMaterial;
+  private bulbMat!: THREE.MeshBasicMaterial; private haloMat!: THREE.MeshBasicMaterial;
   constructor() {
     const p = this.groups.park, b = this.groups.bone;
     this.root.add(p, b); p.position.set(...PARK); b.position.set(...BONE);
@@ -114,7 +116,7 @@ export class Body {
     this.buildPlan(b);
     this.buildCounter(b);
     this.buildPoster(b);
-    this.buildFlood(b);
+    this.floodG = new THREE.Group(); b.add(this.floodG); this.buildFlood(this.floodG);   // cam pass: the floodlight shows in shot 3 only
     this.root.traverse((o) => { o.frustumCulled = false; });
   }
 
@@ -245,36 +247,43 @@ export class Body {
 
   // ======================= THE SITE FLOODLIGHT =======================
   private buildFlood(b: THREE.Group) {
-    const [x, , z] = FLOOD_C, hy = FLOOD_HEAD_Y;
+    // qa fix (B1): a classic ROUND stage lamp: a short fat drum head with a big ROUND glowing lens turned 3/4 toward the lens (screen-right,
+    // toward the chief + the board), in a chunky yoke on a short FAT BOX STAND; fully in frame screen-left in C3plan (no poles, no cables).
+    const [x, , z] = FLOOD_C, hy = FLOOD_HEAD_Y, R = 0.11;
     const B = new Batch(0.18);
-    // the FAT BOX STAND: a wide base block + a square column block + a top plate
-    B.add(place(rbox(0.7, 0.18, 0.7, 0.05), x, 0.09, z), BN_PAL.floodDk);
-    B.add(place(rbox(0.46, hy - 0.52, 0.46, 0.06), x, 0.17 + (hy - 0.52) / 2 - 0.02, z), BN_PAL.hazard);
-    B.add(place(rbox(0.52, 0.08, 0.52, 0.025), x, hy - 0.36, z), BN_PAL.floodDk);
-    for (const s of [-1, 1]) B.add(place(rbox(0.02, 0.16, 0.36, 0.008), x + s * 0.235, 0.3 + (hy - 0.52) * 0.45, z), BN_PAL.floodDk);
+    B.add(place(rbox(0.3, 0.1, 0.3, 0.035), x, 0.05, z), BN_PAL.floodDk);
+    B.add(place(rbox(0.15, hy - 0.3, 0.15, 0.04), x, 0.1 + (hy - 0.3) / 2 - 0.01, z), BN_PAL.hazard);
+    B.add(place(rbox(0.2, 0.05, 0.2, 0.02), x, hy - 0.2, z), BN_PAL.floodDk);
     B.build(b, true);
-    // the head (aimed at the board) in a chunky yoke
     const head = new THREE.Group(); head.position.set(x, hy, z); b.add(head);
-    aim(head, [x, hy, z], [PLAN_C[0], PLAN_C[1], PLAN_C[2]]);
+    aim(head, [x, hy, z], [x + 1.0, hy + 0.12, z - 0.75]);
     const H = new Batch(0.2);
-    H.add(rbox(0.52, 0.38, 0.3, 0.06), BN_PAL.hazard);
-    H.add(place(rbox(0.56, 0.42, 0.06, 0.03), 0, 0, 0.14), BN_PAL.floodDk);           // the thick front rim
-    for (let i = -1; i <= 1; i++) H.add(place(rbox(0.06, 0.06, 0.22, 0.015), i * 0.14, 0.21, -0.02), BN_PAL.floodDk);   // cooling fins
-    for (const s of [-1, 1]) H.add(place(rbox(0.06, 0.2, 0.12, 0.02), s * 0.3, -0.1, 0), BN_PAL.floodDk);           // the yoke cheeks
-    H.add(place(rbox(0.66, 0.06, 0.12, 0.02), 0, -0.22, 0), BN_PAL.floodDk);
+    H.add(cylZ(R, 0.15, 0, 0, 0, 32), BN_PAL.hazard);                                   // the fat round drum
+    H.add(cylZ(R * 0.82, 0.05, 0, 0, -0.09, 28), BN_PAL.floodDk);                      // the rear cap
+    H.add(torusZ(R, 0.024, 0, 0, 0.075, 40, 10), BN_PAL.floodDk);                          // the thick round front rim
+    for (const s of [-1, 1]) H.add(place(rbox(0.04, 0.15, 0.08, 0.015), s * (R + 0.035), -0.06, 0), BN_PAL.floodDk);   // the yoke cheeks
+    H.add(place(rbox(2 * R + 0.11, 0.04, 0.08, 0.015), 0, -0.14, 0), BN_PAL.floodDk);
     H.build(head, true);
-    const N = new Batch(0.18); N.add(place(rbox(0.2, 0.12, 0.2, 0.03), x, hy - 0.28, z), BN_PAL.floodDk); N.build(b, true);   // the neck block (plate -> yoke)
+    const N = new Batch(0.18); N.add(place(rbox(0.09, 0.06, 0.09, 0.02), x, hy - 0.16, z), BN_PAL.floodDk); N.build(b, true);
     this.lensMat = twoTone(new THREE.MeshPhongMaterial({ color: "#5a5a64", emissive: new THREE.Color(0, 0, 0), specular: new THREE.Color(0.8, 0.8, 0.8), shininess: 90 }));
-    const lens = new THREE.Mesh(rbox(0.44, 0.3, 0.03, 0.05), this.lensMat); lens.position.set(0, 0, 0.165); head.add(lens);
-    // a few chunky grille bars across the lens
-    const G = new Batch(0.2);
-    for (const s of [-1, 1]) G.add(place(rbox(0.44, 0.025, 0.02, 0.008), 0, s * 0.06, 0.185), BN_PAL.floodDk);
-    G.build(head, false);
+    const lens = new THREE.Mesh(cylZ(R * 0.86, 0.02, 0, 0, 0.075, 40), this.lensMat); head.add(lens);
+    // a soft hot-white centre "bulb" disc on the lens (reads as the light source)
+    this.bulbMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, fog: false, depthWrite: false });
+    const bulb = new THREE.Mesh(new THREE.CircleGeometry(R * 0.5, 32), this.bulbMat); bulb.position.set(0, 0, 0.087); head.add(bulb);
+    // the BLOOM DISC: a soft warm radial glow round the lens (additive; on with floodAt.on)
+    const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+    const g2 = cv.getContext("2d")!, gr = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, "rgba(255,255,245,1)"); gr.addColorStop(0.28, "rgba(255,246,214,0.85)"); gr.addColorStop(0.55, "rgba(255,226,160,0.3)"); gr.addColorStop(1, "rgba(255,210,130,0)");
+    g2.fillStyle = gr; g2.fillRect(0, 0, 128, 128);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    this.haloMat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(R * 4.2, R * 4.2), this.haloMat); halo.position.set(0, 0, 0.095); halo.renderOrder = 5; head.add(halo);
   }
 
   update(id: number, t: number, _f: number, _cam: THREE.PerspectiveCamera) {
     const pl = SHOTS[id - 1].place, F = t * FPS;
     for (const [k, g] of Object.entries(this.groups)) g.visible = k === pl;
+    this.floodG.visible = id === 3;
     if (pl === "park") {
       const D = deadAt(id, t), A = aliveAt(id, t);
       const q = (v: number) => Math.round(v * 24) / 24;
@@ -304,8 +313,8 @@ export class Body {
       // the lays (drawn from the lay frame on, a soft squish)
       this.laid.forEach((L, k) => {
         const b = BUILD_LAYS[k];
-        L.m.visible = F >= b;
-        if (F < b) return;
+        L.m.visible = F >= b - 0.01;
+        if (F < b - 0.01) return;
         const sy = k1(F, [[b, 0.86], [b + 1.5, 1.05], [b + 3, 1]]), sx = 1 + (1 - sy) * 0.5;
         L.m.scale.set(sx, sy, sx); L.m.position.y = L.y0 + (SB_H / 2) * sy;
       });
@@ -324,6 +333,7 @@ export class Body {
       const on = Fl.on * (1 + 0.025 * Fl.buzz);
       this.lensMat.emissive.setRGB(1.25 * on, 1.18 * on, 0.98 * on);
       this.lensMat.color.setRGB(0.35 + 0.65 * Math.min(1, on), 0.35 + 0.65 * Math.min(1, on), 0.4 + 0.55 * Math.min(1, on));
+      this.bulbMat.opacity = 0.9 * Math.min(1, on); this.haloMat.opacity = 0.75 * Math.min(1.2, on);
     }
   }
 }

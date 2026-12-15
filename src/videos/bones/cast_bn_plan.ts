@@ -110,7 +110,7 @@ export const beanPlan = (id: number, t: number, C: V3, lt: number): BeanPlan => 
     else if (f < 652) aR = mixUp(J, shR, cf, sf, k1(f, [[644, 0], [652, 1]]), 0.03);
     else aR = mixUp(J, shR, sf, so, k1(f, [[652, 0], [660, 1]]), 0.0);
     // his LEFT: rest -> ta-da -> rest (the whole meme + FOLLOW) -> palm-up fist -> the open shrug
-    const pat = k1(f, [[556, 0], [559, 1], [563, 0]]), h2 = k1(f, [[549, 0], [553, 1], [569, 1], [576, 0]]);
+    const pat = k1(f, [[556, 0], [559, 1], [563, 0]]), h2 = 0;   // qa fix (C4): ONE hand on the heart (his RIGHT); the left stays at rest, clear of the "30" badge
     const rl = mixUp(J, shL, restArm(J, shL, 1, br), heart2Arm(J, shL, B.torso, pat), h2, 0.02), tl = tadaArm(J, shL, 1, br), lf = shrugArm(J, shL, 1, br, 0, hand("grip", 1, true)), lo = shrugArm(J, shL, 1, br);
     if (f < 640) aL = mixUp(J, shL, rl, tl, tada, 0.03);
     else if (f < 650) aL = mixUp(J, shL, rl, lf, k1(f, [[640, 0], [650, 1]]), 0.03);

@@ -36,7 +36,8 @@ export const DiveWipe: React.FC = () => {
   const { width, height } = useVideoConfig();
   const D = diveAt(f);
   if (!D.on || D.cover <= 0.001) return null;
-  const g = D.grow, o = D.open;
+  // qa fix (B8): the open runs over the FULL 151-158 (linear timing: the shrink ripples outward frame by frame, no 2-frame jump)
+  const g = D.grow, o = f >= 151 ? cl((f - 151 + 0.5) / 7) : 0;
   // the iris centre drifts from the brick's spot to the frame centre while it grows
   const cx = (D.x0 + (0.5 - D.x0) * g) * W, cy = (D.y0 + (0.5 - D.y0) * g) * H;
   const rad = 30 + 1500 * g * g + 700 * g;          // the iris radius (px): slow start, fast swell, covers the corners by 149
@@ -57,7 +58,7 @@ export const DiveWipe: React.FC = () => {
         {HEXES.map((hx, i) => {
           const d = Math.hypot(hx.x - cx, hx.y - cy);
           let s: number;
-          if (o > 0) s = cl(1 - (o * 1.7 - (d / maxD) * 0.7) / 0.5);           // open: the middle cells shrink first, the outer ones last
+          if (o > 0) s = cl(1 - (o * 1.3 - (d / maxD) * 0.65) / 0.7);          // open: the middle cells shrink first, the outer ones last
           else s = cl((rad - d) / (R * 2.2));                                    // grow: cells inside the iris, the rim ones growing in
           if (s < 0.03) return null;
           // breathe under full cover (149-151): a slow ripple from the centre out
@@ -65,7 +66,7 @@ export const DiveWipe: React.FC = () => {
           const r = R * s * br, px = hx.x, py = hx.y;
           const pr = r * (0.2 + 0.08 * hx.h), pa = hx.h * Math.PI * 2;
           return (
-            <g key={i}>
+            <g key={i} opacity={o > 0 ? cl(s / 0.3) : 1}>
               <path d={hexPath(px, py, r * 0.98)} fill={BN_PAL.brickNewDk} stroke={ink} strokeWidth={9 * s} strokeLinejoin="round" />
               <path d={hexPath(px - r * 0.02, py - r * 0.05, r * 0.8)} fill={BN_PAL.brickNew} />
               <circle cx={px + Math.cos(pa) * r * 0.22} cy={py + Math.sin(pa) * r * 0.22 + r * 0.05} r={pr} fill={BN_PAL.pore} stroke={ink} strokeWidth={4 * s} />

@@ -76,10 +76,10 @@ const partyHat = (p: Pen, k: number) => {
   }, k);
 };
 /** THE TEAR (head units): ONE cute sparkly drop below his RIGHT eye (screen-left), welling (size k) then rolling down the cheek (roll) */
-export const TEAR_V = (roll: number): P2 => [-EYE_X - 8 - 6 * roll, EYE_Y + 34 + 62 * roll];
+export const TEAR_V = (roll: number): P2 => [-EYE_X - 8 - 6 * roll, EYE_Y + 44 + 58 * roll];
 const tearDrop = (p: Pen, k: number, roll: number) => {
   if (k < 0.02) return;
-  const [x, y] = TEAR_V(roll), r = 10.5 * Math.min(1, 0.45 + 0.55 * k);
+  const [x, y] = TEAR_V(roll), r = 15 * Math.min(1, 0.45 + 0.55 * k);   // qa fix B4: a bigger tear (reads at phone size)
   p.g.save(); p.g.globalAlpha *= Math.min(1, k * 2);
   // a faint wet trail above it (short, soft: never a stream)
   if (roll > 0.05) p.stroke(thru([-EYE_X - 8, EYE_Y + 30], [x + 2, (EYE_Y + 30 + y) / 2], [x, y - r], 6), 5, rgba("#bfe8ff", 0.45));
