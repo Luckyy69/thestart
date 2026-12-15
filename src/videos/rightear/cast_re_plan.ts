@@ -35,7 +35,8 @@ const hand = (n: "rest" | "flat" | "grip" | "open" | "thumbs", sd: -1 | 1, palm:
 /** THE CUP: a relaxed curved hand, ALL FOUR fingers together + gently curled (never one finger out), the thumb along the index, 3/4 palm */
 export const cupHand = (sd: -1 | 1): HandP => {
   const H = handP("rest", sd, true);
-  return { ...H, tw: Math.PI * 0.92, fi: [[-0.04, 0.16, 0.26, 0.12], [0, 0.17, 0.27, 0.12], [0.04, 0.18, 0.28, 0.13], [0.09, 0.2, 0.3, 0.14]], thM: [-19, -15, -3], thT: [-23, -27, -4], curl: 0.18 };
+  // QA B1: a real CUP: turned 3/4 so the curved palm opens toward the friend's ear, all four fingers together + curled into a C
+  return { ...H, tw: Math.PI * 0.78, fi: [[-0.03, 0.22, 0.42, 0.2], [0, 0.24, 0.44, 0.21], [0.03, 0.26, 0.46, 0.22], [0.06, 0.28, 0.48, 0.24]], thM: [-19, -15, -3], thT: [-22, -26, -3], curl: 0.28 };
 };
 
 // ======================================================================================================================
@@ -81,7 +82,7 @@ export const beanPlan = (id: number, t: number, C: V3, lt: number): BeanPlan => 
   if (!s1) { tilt += 0.07 * M.tilt - 0.03 * E.grin * (1 - leanK); tilt += 0.05 * E.nod; headDy += 0.012 * UM * Math.max(0, E.nod); }
   const hc: P2 = [B.head[0] + headDx, B.head[1] + headDy];
   // ---- THE CUP target (beside his mouth on the friend's side, head-local, follows the head) ----
-  const cupP = rotP([hc[0] + 0.215 * UM, hc[1] + 0.12 * UM], hc, tilt);
+  const cupP = rotP([hc[0] + 0.24 * UM, hc[1] + 0.075 * UM], hc, tilt);   // QA B1: off his cheek, beside his MOUTH in the gap
   const cupA = armOnto(J, shL, cupP, 0.12 * UM, [0, -PALM_C], -0.3 + tilt, cupHand(1), [1, 1, -0.2]);
   // ---- the arms ----
   const rR = restArm(J, shR, -1, br), rL = restArm(J, shL, 1, br), pR = phoneArm(J, shR, br);
@@ -108,8 +109,8 @@ export const beanPlan = (id: number, t: number, C: V3, lt: number): BeanPlan => 
   if (phK > 0.005) { const g = gripOf(aR); phone = { at: g.at, an: g.an, k: phK, batt: s1 ? Hk.battery : E.battery, chg: !s1 && f >= 600 && f < 612 }; }
   if (!s1 && E.charger > 0.005 && f >= 602) { const g = gripOf(aL); charger = { at: g.at, an: g.an, k: E.charger }; }
   if (!s1 && E.sign > 0.003) {
-    const g = gripOf(aR), hy = hc[1] - g.at[1];
-    follow = { at: g.at, an: 0, k: E.sign, board: [hc[0] - 0.29 * UM - g.at[0], hy - 0.3 * UM] };
+    const g = gripOf(aR);
+    follow = { at: g.at, an: 0, k: E.sign, board: [-0.17 * UM + FOLLOW_W / 2, hc[1] - 0.4 * UM - FOLLOW_H / 2 - g.at[1]] };   // QA A2: the board above his hair, off his face
   }
   // ---- the legs ----
   const legR = standLeg2(pelvis, -1, -0.1), legL = standLeg2(pelvis, 1, 0.1);
@@ -131,8 +132,9 @@ export const beanPlan = (id: number, t: number, C: V3, lt: number): BeanPlan => 
       mA = "smile"; mB = "smirk"; mk = Math.max(mk, M.smirk);
       look = [lerp(look[0], 0, M.look), lerp(look[1], 0, M.look)];
       const w = Math.max(0, M.wiggle);
-      brow = [lerp(brow[0], -7 - 13 * w, on), lerp(brow[1], -7 - 13 * w, on)]; asym = lerp(asym, 0, on);
-      smug = lerp(smug, 0.16, on); blush = 0.28 + 0.12 * on;
+      // QA B10: SMUG, not angry: round open eyes (no heavy lids), both brows raised + level (the inner ends a touch higher), bouncing UP
+      brow = [lerp(brow[0], -9 - 12 * w, on), lerp(brow[1], -7 - 12 * w, on)]; asym = lerp(asym, 0, on);
+      smug = lerp(smug, 0, on); blush = 0.28 + 0.12 * on;
     }
     // FOLLOW: a proud grin
     if (E.grin > 0.01 && M.smirk < 0.5 && f > 615) { mA = M.smirk > 0.01 ? "smirk" : "smile"; mB = "grin"; mk = E.grin; brow = [lerp(brow[0], -12, E.grin), lerp(brow[1], -14, E.grin)]; asym = lerp(asym, 0, E.grin); smug = lerp(smug, 0, E.grin); look = [0, 0]; }
@@ -146,7 +148,7 @@ export const beanPlan = (id: number, t: number, C: V3, lt: number): BeanPlan => 
   const pts: P2[] = [hc, [hc[0], hc[1] - 1.5 * HEAD_R_U], [hc[0] - 1.6 * HEAD_R_U, hc[1]], [hc[0] + 1.6 * HEAD_R_U, hc[1] + 0.9 * HEAD_R_U], ...legPts2(legR), ...legPts2(legL), ...armPts([aR, aL]), [300, 990]];
   if (phone) pts.push([phone.at[0] - 0.12 * UM, phone.at[1] - 0.24 * UM], [phone.at[0] + 0.12 * UM, phone.at[1] + 0.04 * UM]);
   if (charger) pts.push([charger.at[0] - 0.1 * UM, charger.at[1] - 0.14 * UM], [charger.at[0] + 0.1 * UM, charger.at[1] + 0.06 * UM]);
-  if (follow) { const c: P2 = [follow.at[0] + follow.board[0] * follow.k, follow.at[1] + follow.board[1] * follow.k]; pts.push([c[0] - FOLLOW_W * 0.6, c[1] - FOLLOW_H * 0.7], [c[0] + FOLLOW_W * 0.6, c[1] + FOLLOW_H * 0.7]); }
+  if (follow) { const c: P2 = [follow.at[0] + follow.board[0], follow.at[1] + follow.board[1]]; pts.push([c[0] - FOLLOW_W * 0.6, c[1] - FOLLOW_H * 0.7], [c[0] + FOLLOW_W * 0.6, c[1] + FOLLOW_H * 0.7]); }
   return { K, J, s, bb: bbOf(pts, 0.1 * UM), hc, tilt, top, key: [legKey(legR), legKey(legL)] };
 };
 

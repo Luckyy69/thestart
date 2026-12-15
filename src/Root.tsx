@@ -62,6 +62,7 @@ import { StareShort, STARE_FRAMES } from "./videos/stare/Stare";
 import { ChillsShort, CHILLS_FRAMES } from "./videos/chills/Chills";
 import { BlinkShort, BLINK_FRAMES } from "./videos/blink/Blink";
 import { RightEarShort, RIGHTEAR_FRAMES } from "./videos/rightear/RightEar";
+import { StomachShort, STOMACH_FRAMES } from "./videos/stomach/Stomach";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -175,6 +176,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="ChillsShort" component={ChillsShort} durationInFrames={CHILLS_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BlinkShort" component={BlinkShort} durationInFrames={BLINK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RightEarShort" component={RightEarShort} durationInFrames={RIGHTEAR_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="StomachShort" component={StomachShort} durationInFrames={STOMACH_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };

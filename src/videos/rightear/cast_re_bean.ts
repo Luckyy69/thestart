@@ -59,15 +59,20 @@ export const drawPhone = (p: Pen, H: Held & { batt: number; chg: boolean }) => {
 export const drawHeldCharger = (p: Pen, H: Held) => {
   local(p, H.at[0], H.at[1], H.an, () => drawCharger(p.g, 0, -CHG_S * 0.28, CHG_S), H.k);
 };
-export const FOLLOW_W = 0.58 * UM, FOLLOW_H = 0.25 * UM;
-/** THE FOLLOW sign: a short white pole from the fist up to a pink pill board (drawPlate) */
+export const FOLLOW_W = 1.2 * UM, FOLLOW_H = 0.38 * UM;
+/** QA fix A2: the FOLLOW board's scale (0..1.08) for the sign value k: the POLE grows first (k 0..0.5), then the board pops at the pole top
+ *  (scaled about its bottom edge at the pole), so it never passes over his face */
+export const followBoardK = (k: number) => (k >= 1 ? k : Math.max(0, (k - 0.5) / 0.5));
+/** THE FOLLOW sign: a white pole straight up from the fist to a big pink pill board (drawPlate) whose bottom sits above his hair; the
+ *  board hangs off the pole toward his head side (a flag-sign), never over his face */
 export const drawFollow = (p: Pen, H: Held & { board: P2 }) => {
   local(p, H.at[0], H.at[1], 0, () => {
-    const b = H.board, top: P2 = [b[0], b[1] + FOLLOW_H * 0.45];
-    p.stroke([[0, 0.06 * UM], top], 0.034 * UM + 9, INK); p.stroke([[0, 0.06 * UM], top], 0.034 * UM, RE_PAL.pole);
-    p.stroke([[-0.006 * UM, 0.04 * UM], [top[0] - 0.006 * UM, top[1]]], 3, rgba("#ffffff", 0.8));
-    drawPlate(p.g, "FOLLOW", b[0], b[1], FOLLOW_W, FOLLOW_H, RE_PAL.follow, RE_PAL.followText);
-  }, H.k);
+    const b = H.board, k = H.k, bs = followBoardK(k), ay = b[1] + FOLLOW_H / 2, pk = Math.min(1, k / 0.5);
+    const top: P2 = [0, 0.06 * UM + (ay + 0.03 * UM - 0.06 * UM) * pk];
+    p.stroke([[0, 0.06 * UM], top], 0.04 * UM + 9, INK); p.stroke([[0, 0.06 * UM], top], 0.04 * UM, RE_PAL.pole);
+    p.stroke([[-0.008 * UM, 0.04 * UM], [top[0] - 0.008 * UM, top[1]]], 3, rgba("#ffffff", 0.8));
+    if (bs > 0.01) local(p, 0, ay, 0, () => drawPlate(p.g, "FOLLOW", b[0], -FOLLOW_H / 2, FOLLOW_W, FOLLOW_H, RE_PAL.follow, RE_PAL.followText), bs);
+  });
 };
 
 // ---------------- THE BOMBER ----------------

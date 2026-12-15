@@ -490,7 +490,7 @@ export const friendAt = (id: number, t: number) => {
     perk: f >= 71 && f < 82 ? Math.sin(((f - 71) / 11) * Math.PI) : 0, happy: k1(f, [[73, 0], [79, 1]]) };
   if (id === 4) return { ...Z, listen: k1(f, [[545, 1], [580, 1], [586, 0], [690, 0], [706, 1]]), look: k1(f, [[586, 0], [592, 1], [604, 1], [612, 0]]),
     perk: f >= 572 && f < 583 ? Math.sin(((f - 572) / 11) * Math.PI) : 0, yes: k1(f, [[582, 0], [587, 1], [660, 1], [690, 0]]),
-    bubble: f >= 648 ? 0 : settleAt(f, 591) * popOut(f, 640, 648), charger: f >= 602 ? 0 : f < 582 ? 0 : k1(f, [[582, 0], [586, 1.1], [588, 1]]),
+    bubble: f >= 619 ? 0 : settleAt(f, 591) * popOut(f, 613, 619), charger: f >= 602 ? 0 : f < 582 ? 0 : k1(f, [[582, 0], [586, 1.1], [588, 1]]),
     give: k1(f, [[592, 0], [600, 1], [602, 1], [610, 0]]), bop: f >= 619 && f < 680 ? Math.sin(((f - 619) / BEAT_P) * Math.PI) ** 2 * k1(f, [[619, 0], [624, 1], [670, 1], [680, 0]]) : 0 };
   return Z;
 };
@@ -746,7 +746,8 @@ const C2board = (f: number, d = 0) => K(f, Cl(0, 1.72, 3.8 - 0.0003 * d), Cl(0, 
 // ---- shot 3: THE FRIEND'S HEAD (the watermark corner = plain dome / wall) ----
 // C3wide (389-456): both rooms: the LEFT room's neon "YES" flicking on (the cause) + its light (the effect) in ONE frame ON 389, the two
 // plates, both workers' faces, THE RIGHT EAR WINDOW (right side wall) where the card enters on "right ear" 444-452, the bridge in the middle
-const C3wide = (f: number, d = 0) => K(f, Hd(0.25, 1.75, 4.3 - 0.0003 * d), Hd(0.15, 1.62, -1.0), 54);
+// QA A1: a touch wider + panned right so the whole RIGHT EAR window is in frame on 444-452 (the LEFT plate still whole at the left edge)
+const C3wide = (f: number, d = 0) => K(f, Hd(-0.3, 1.75, 4.3 - 0.0003 * d), Hd(0.48, 1.62, -1.0), 66);
 // C3left (480-545): the LEFT room big: the YES worker + his desk + the neon "YES" + "LEFT" + the bridge at the screen-right edge (the card
 // arrives over it 476-493), the "YES!" stamp >= 6 % ON 506
 // cam pass: a MEDIUM shot that keeps the hanging LEFT plate in frame BELOW the watermark band (the glide never sweeps it through the corner)

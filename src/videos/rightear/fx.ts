@@ -35,7 +35,7 @@ import { CamInfo, FxPlace } from "../bridge/cast";
 import { V3, FPS, RE_PAL, REQ_W, hookAt, endAt, earTagAt, scientistAt, yesAt, pathAt, pathPt, friendAt, strangerAt, memeAt, CROSS_C, HEAD, CLUB, beatPh } from "./story";
 import { signAt, headAt, handAt } from "./cast";
 import { earAt } from "./cast_re_chars";
-import { boardBodyAt } from "./body";
+import { boardBodyAt, RP_L, RP_Y, RP_H, RP_Z } from "./body";
 import { drawDot, drawSparkle, drawTicks, drawPoof, drawTag, drawBubble, drawStamp } from "./glyph";
 
 const at = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1] + y, o[2] + z];
@@ -90,6 +90,49 @@ const drawDroop = (g: CanvasRenderingContext2D, cx: number, cy: number, r: numbe
   g.restore();
 };
 
+/** QA A1: a BOLD TRAIL BEAD (the "wiring"): a soft gold glow halo + a warm white-gold disc with an ink rim + a highlight (a separate dot) */
+const drawBead = (g: CanvasRenderingContext2D, cx: number, cy: number, r: number, k: number) => {
+  if (k < 0.02) return;
+  g.save(); g.globalAlpha *= cl(k);
+  const h = g.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * 2.2); h.addColorStop(0, "rgba(255,236,140,0.9)"); h.addColorStop(1, "rgba(255,200,60,0)");
+  g.fillStyle = h; g.beginPath(); g.arc(cx, cy, r * 2.2, 0, Math.PI * 2); g.fill();
+  const d = g.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 0, cx, cy, r); d.addColorStop(0, "#ffffff"); d.addColorStop(0.45, "#fff3b0"); d.addColorStop(1, "#ffc93a");
+  g.fillStyle = d; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); g.lineWidth = r * 0.17; g.strokeStyle = INK; g.stroke();
+  g.restore();
+};
+/** QA A1: a BOLD CHEVRON arrowhead (">", pointing +x) in glowing gold with an ink rim: the trail's direction (ear -> left room) */
+const drawChevron = (g: CanvasRenderingContext2D, cx: number, cy: number, r: number, k: number) => {
+  if (k < 0.02) return;
+  g.save(); g.globalAlpha *= cl(k);
+  const h = g.createRadialGradient(cx, cy, r * 0.3, cx, cy, r * 1.9); h.addColorStop(0, "rgba(255,236,140,0.85)"); h.addColorStop(1, "rgba(255,200,60,0)");
+  g.fillStyle = h; g.beginPath(); g.arc(cx, cy, r * 1.9, 0, Math.PI * 2); g.fill();
+  g.beginPath(); const P: [number, number][] = [[-0.7, -0.85], [-0.1, -0.85], [0.75, 0], [-0.1, 0.85], [-0.7, 0.85], [0.12, 0]];
+  P.forEach(([x, y], i) => (i ? g.lineTo(cx + x * r, cy + y * r) : g.moveTo(cx + x * r, cy + y * r))); g.closePath();
+  const d = g.createLinearGradient(cx, cy - r, cx, cy + r); d.addColorStop(0, "#fff6c0"); d.addColorStop(1, "#ffb820");
+  g.fillStyle = d; g.fill(); g.lineJoin = "round"; g.lineWidth = r * 0.14; g.strokeStyle = INK; g.stroke();
+  g.restore();
+};
+/** QA A1: the EAR-WINDOW flash (the request squeezes in HERE): a glowing gold ring + sparkles round the porthole */
+const drawEarFlash = (g: CanvasRenderingContext2D, k: number, ph: number) => {
+  if (k < 0.02) return;
+  g.save(); g.globalAlpha *= cl(k);
+  const h = g.createRadialGradient(256, 256, 90, 256, 256, 250); h.addColorStop(0, "rgba(255,240,160,0.0)"); h.addColorStop(0.35, "rgba(255,226,110,1)"); h.addColorStop(1, "rgba(255,190,60,0)");
+  g.fillStyle = h; g.beginPath(); g.arc(256, 256, 250, 0, Math.PI * 2); g.fill();
+  g.lineWidth = 30; g.strokeStyle = INK; g.beginPath(); g.arc(256, 256, 150, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 18; g.strokeStyle = "#ffe066"; g.beginPath(); g.arc(256, 256, 150, 0, Math.PI * 2); g.stroke();
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + ph; drawSparkle(g, 256 + Math.cos(a) * 205, 256 + Math.sin(a) * 205, i % 2 ? 38 : 52, 1, RE_PAL.sparkGold); }
+  g.restore();
+};
+/** QA A1: the LEFT plate LIGHTS UP when the request lands (a warm gold glow round the plate, drawn just behind it) */
+const drawPlateGlow = (g: CanvasRenderingContext2D, w: number, h: number, k: number) => {
+  if (k < 0.02) return;
+  g.save(); g.globalAlpha *= cl(k);
+  g.shadowColor = "rgba(255,210,80,1)"; g.shadowBlur = h * 0.16; g.fillStyle = "rgba(255,226,120,0.95)";
+  const m = h * 0.2, x = m, y = m, ww = w - 2 * m, hh = h - 2 * m, r = hh * 0.2;
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); g.fill(); }
+  g.restore();
+};
+
 export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   const out: FxPlace[] = [], f = t * FPS;
   const card = (key: string, draw: (p: Pen) => void, P: V3, w: number, h = w, o: { cw?: number; ch?: number; flat?: boolean; rot?: number; soft?: boolean } = {}) => {
@@ -118,15 +161,16 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     if (id === 4) {
       if (Fr.bubble > 0.01) {
         const H = headAt(id, t, "friend");
-        card("yesBubble", (p) => drawBubble(p.g, 256, 120, 480, 210, "YES!", -1), at(H, -0.08, 0.48, 0.05), 0.6 * Fr.bubble, 0.3 * Fr.bubble, { ch: 256 });   // cam pass: >= 6 % in C4close
+        card("yesBubble", (p) => drawBubble(p.g, 256, 120, 480, 210, "YES!", -1), at(H, 0.0, 0.93, 0.05), 0.84 * Fr.bubble, 0.42 * Fr.bubble, { ch: 256 });   // QA B3: 1.4x, ABOVE the RIGHT arrow sign (never covering its word)   // cam pass: >= 6 % in C4close
         const pk = f >= 585 && f < 596 ? Math.sin(((f - 585) / 11) * Math.PI) : 0;
-        if (pk > 0.02) card(`yesPop|${q8(pk)}`, (p) => { drawTicks(p.g, 256, 256, 150, 80, pk, 0, -Math.PI * 0.95, -Math.PI * 0.05, 6); drawSparkle(p.g, 90, 150, 40, pk, RE_PAL.sparkGold); drawSparkle(p.g, 430, 140, 34, pk, RE_PAL.sparkGold); }, at(H, -0.04, 0.5, 0.04), 0.9);
+        if (pk > 0.02) card(`yesPop|${q8(pk)}`, (p) => { drawTicks(p.g, 256, 256, 150, 80, pk, 0, -Math.PI * 0.95, -Math.PI * 0.05, 6); drawSparkle(p.g, 90, 150, 40, pk, RE_PAL.sparkGold); drawSparkle(p.g, 430, 140, 34, pk, RE_PAL.sparkGold); }, at(H, 0.02, 0.95, 0.04), 0.9);
       }
       // THE MEME: two little "boing" tick fans above his brows on each wiggle peak (above his hair line, never over his eyes)
       const M = memeAt(id, t);
       if (M.on > 0.01 && f >= 596 && f < 614) {
         const pk = Math.max(0, M.wiggle);
-        if (pk > 0.05) { const H = headAt(id, t); card(`boing|${q8(pk)}`, (p) => { drawTicks(p.g, 140, 300, 60, 70, pk, 0, -Math.PI * 0.95, -Math.PI * 0.55, 3); drawTicks(p.g, 372, 300, 60, 70, pk, 1, -Math.PI * 0.45, -Math.PI * 0.05, 3); }, at(H, 0, 0.2, 0.06), 0.5); }
+        // QA B10: no dark tick fans round his hair (they read as anger marks): two little gold sparkles popping UP above his head on each peak
+        if (pk > 0.05) { const H = headAt(id, t); card(`boing|${q8(pk)}`, (p) => { drawSparkle(p.g, 150, 300 - 60 * pk, 46, pk, RE_PAL.sparkGold); drawSparkle(p.g, 362, 290 - 70 * pk, 40, pk, RE_PAL.sparkGold); }, at(H, 0, 0.3, 0.06), 0.5, 0.5, { soft: true }); }
       }
       const pk = endAt(id, t).poof, Sg = signAt(id, t);
       if (pk > 0.01 && pk < 0.999 && Sg) card(`poof|${q8(pk)}`, (p) => drawPoof(p.g, 256, 256, 220, pk), at(Sg, 0, 0, 0.05), 0.55);
@@ -134,15 +178,15 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   }
   // ---- shot 2: THE EAR TAGS, THE FAVOR BUBBLE, THE DING, A's "YES!", THE DROOP, THE MUSIC NOTES ----
   if (id === 2) {
-    const T = earTagAt(id, t);
-    if (T.r > 0.01) card("tagR", (p) => drawTag(p.g, 300, 256, 150, "R", RE_PAL.tagR, -1), at(earAt(id, t, "a"), -0.12, 0.3, 0.05), 0.26 * T.r);
-    if (T.l > 0.01) card("tagL", (p) => drawTag(p.g, 212, 256, 150, "L", RE_PAL.tagL, 1), at(earAt(id, t, "b"), 0.12, 0.3, 0.05), 0.26 * T.l);
+    const T = earTagAt(id, t), tg = f < 210 ? 0 : f > 232 ? 1 : (f - 210) / 22, tS = 0.34 + 0.26 * tg, tY = 0.24 + 0.12 * tg;   // QA B3: >= 6 % in C2board (smaller + lower in the wide C2floor, off the label words)
+    if (T.r > 0.01) card("tagR", (p) => drawTag(p.g, 300, 256, 150, "R", RE_PAL.tagR, -1), at(earAt(id, t, "a"), -0.1, tY, 0.05), tS * T.r);
+    if (T.l > 0.01) card("tagL", (p) => drawTag(p.g, 212, 256, 150, "L", RE_PAL.tagL, 1), at(earAt(id, t, "b"), 0.1, tY, 0.05), tS * T.l);
     const S = scientistAt(id, t);
-    if (S.favor > 0.01) card("favor", (p) => drawBubble(p.g, 256, 128, 480, 220, "charger?", 1), at(headAt(id, t, "sci"), 0, 0.42, 0.05), 0.42 * S.favor, 0.21 * S.favor, { ch: 256 });
+    if (S.favor > 0.01) card("favor", (p) => drawBubble(p.g, 256, 128, 480, 220, "charger?", 1), at(headAt(id, t, "sci"), 0, 1.5, 0.05), 0.84 * S.favor, 0.42 * S.favor, { ch: 256 });   // QA B3: 2x, over the EMPTY board windows (never over a label word)
     const Y = yesAt(id, t), Bd = boardBodyAt(id, t);
     if (Y.ding > 0.05) card(`ding|${q8(Y.ding)}`, (p) => { drawTicks(p.g, 256, 256, 120, 70, Y.ding, 0, -Math.PI, 0, 5); drawSparkle(p.g, 150, 170, 40, Y.ding, RE_PAL.sparkGold); drawSparkle(p.g, 370, 150, 32, Y.ding, RE_PAL.sparkGold); }, at(Bd.rTop, 0, 0.14, 0.03), 0.5);
     const St = strangerAt(id, t), ay = f >= 290 && f < 336 ? Math.min(f < 296 ? (f - 290) / 5 * 1.1 : 1, 1) * (f > 328 ? 1 - (f - 328) / 8 : 1) : 0;
-    if (ay > 0.01 && St.aYes > 0.5) card("aYes", (p) => drawBubble(p.g, 256, 120, 440, 200, "YES!", -1), at(headAt(id, t, "a"), 0.17, 0.26, 0.05), 0.22 * Math.min(1, ay), 0.11 * Math.min(1, ay), { ch: 256 });
+    void ay; void St;   // QA B5: A's little "YES!" pop dropped (it sat on a dancer's face; the green bar carries the yes)
     if (Y.sad > 0.05) { const k = Y.sad > 0.98 ? 1 : Y.sad; card(`droop|${q8(k)}|${q8(Y.sigh)}`, (p) => drawDroop(p.g, 256, 120, 220, k, Y.sigh), at(Bd.lTop, 0.3, -0.05, 0.03), 0.4); }
     // round music notes drifting up the side walls (beside the neon signs; never over a face or the board)
     for (let i = 0; i < 4; i++) {
@@ -153,28 +197,54 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     }
     void beatPh;
   }
-  // ---- shot 3: THE SPARKLE PATH + THE REQUEST CARD + "YES!" ----
+  // ---- shot 3: THE SPARKLE PATH + THE REQUEST CARD + "YES!" (QA A1: a BOLD glowing trail of beads + travelling CHEVRONS ear -> left room,
+  // the ear window flashing as the request squeezes in, the LEFT plate lighting up on arrival; all pulled toward the lens so nothing clips them)
   if (id === 3) {
     const Pa = pathAt(id, t);
+    const cp = cam.pos, rt = cam.right;
+    /** P pulled d m toward the lens (same spot on screen, drawn in front of the bridge rail / partition); s = the size factor that keeps its look */
+    const pull = (P: V3, d: number): [V3, number] => {
+      const v: V3 = [cp.x - P[0], cp.y - P[1], cp.z - P[2]], L = Math.hypot(v[0], v[1], v[2]) || 1, dd = Math.min(d, L * 0.5);
+      return [[P[0] + (v[0] / L) * dd, P[1] + (v[1] / L) * dd, P[2] + (v[2] / L) * dd], (L - dd) / L];
+    };
     if (Pa.on > 0.01) {
-      const n = 40;
+      const n = 8, lit = Pa.trail * Pa.on;
       for (let i = 0; i < n; i++) {
-        const u = ((i + Pa.flow / 6) % n) / n;
-        if (u > Pa.u - 0.015) continue;
-        const k = Pa.trail * Pa.on * (0.55 + 0.45 * Math.sin((i + Pa.flow / 3) * 1.3) ** 2), sp = i % 5 === 0;
-        card(`pdot|${q8(k)}|${sp ? 1 : 0}`, (p) => { drawDot(p.g, 256, 256, 220, k); if (sp) drawSparkle(p.g, 256, 256, 150, k); }, pathPt(u), sp ? 0.07 : 0.05, sp ? 0.07 : 0.05, { soft: true });
+        const u = ((i + Pa.flow / 12) % n) / n;
+        if (u < 0.05 || u > 0.94) continue;
+        const ahead = u > Pa.u + 0.07, near = Math.abs(u - Pa.u) < 0.07;
+        if (near && Pa.u < 0.98) continue;
+        const k = lit * (ahead ? 0.6 : 1) * (0.88 + 0.12 * Math.sin((f + i * 5) * 0.5)) * cl(Math.min(u - 0.05, 0.94 - u) / 0.05 + 0.3);
+        if (k < 0.03) continue;
+        const [P, sc] = pull(pathPt(u), 0.5);
+        if (i % 3 === 2) {
+          const A = pathPt(Math.max(0, u - 0.02)), B = pathPt(Math.min(1, u + 0.02)), T: V3 = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
+          const rot = Math.atan2(T[1], T[0] * rt.x + T[1] * rt.y + T[2] * rt.z);
+          card(`chev|${q8(k)}`, (p) => drawChevron(p.g, 128, 128, 64, k), P, 0.78 * sc, 0.78 * sc, { soft: true, rot, cw: 256, ch: 256 });
+        } else card(`bead|${q8(k)}`, (p) => drawBead(p.g, 128, 128, 52, k), P, 0.5 * sc, 0.5 * sc, { soft: true, cw: 256, ch: 256 });
       }
-      if (Pa.cross > 0.05) card(`cross|${q8(Pa.cross)}`, (p) => { drawSparkle(p.g, 160, 200, 50, Pa.cross, RE_PAL.sparkGold); drawSparkle(p.g, 360, 180, 40, Pa.cross, RE_PAL.sparkGold); drawSparkle(p.g, 260, 360, 34, Pa.cross); }, at(HEAD, ...CROSS_C), 0.4);
+      // the EAR WINDOW flash 440-462 (+ a soft glow while the trail runs)
+      const ef = f < 440 ? 0 : f < 462 ? Math.sin(((f - 440) / 22) * Math.PI) : 0, eg = Math.max(ef, f < 500 ? 0.35 * lit : 0);
+      if (eg > 0.02) { const [P, sc] = pull(pathPt(0), 0.25); card(`earFlash|${q8(eg)}|${Math.round(f / 3) % 6}`, (p) => drawEarFlash(p.g, eg, (Math.round(f / 3) % 6) * 0.17), P, 0.95 * sc, 0.95 * sc, { soft: true }); }
+      if (Pa.cross > 0.05) { const [P, sc] = pull(at(HEAD, ...CROSS_C), 0.5); card(`cross|${q8(Pa.cross)}`, (p) => { drawSparkle(p.g, 160, 200, 50, Pa.cross, RE_PAL.sparkGold); drawSparkle(p.g, 360, 180, 40, Pa.cross, RE_PAL.sparkGold); drawSparkle(p.g, 260, 360, 34, Pa.cross); }, P, 0.4 * sc); }
       if (Pa.card > 0.01) {
-        // cam pass: the card is smaller while it squeezes through the ear window (inside the C3wide frame), full size by u 0.15
-        const sq = 0.68 + 0.32 * Math.min(1, Math.max(0, Pa.u / 0.15)) ** 2;
+        const sq = (0.8 + 0.2 * Math.min(1, Math.max(0, Pa.u / 0.15)) ** 2) * (1 + 0.25 * Pa.arrive);   // QA B3: the stamped card 1.25x
         const st = Pa.stamp, tk = f >= 498 && f < 506 ? Math.sin(((f - 498) / 8) * Math.PI) : 0;
+        const [P, sc] = pull(pathPt(Pa.u), 0.7);
         card(`reqCard|${q8(st)}|${q8(tk)}`, (p) => {
           drawBubble(p.g, 256, 180, 480, 330, st > 0.5 ? " " : "charger?", -1);
           if (st > 0.01) drawStamp(p.g, "YES!", 256, 180, 420 * st, 220 * st, -0.12);
           if (tk > 0.02) drawTicks(p.g, 256, 180, 230, 40, tk, 1, -Math.PI * 0.9, -Math.PI * 0.1, 6);
-        }, pathPt(Pa.u), REQ_W * Pa.card * sq, REQ_W * Pa.card * 0.7 * sq, { ch: 360 });
+        }, P, REQ_W * Pa.card * sq * sc, REQ_W * Pa.card * 0.7 * sq * sc, { ch: 360 });
       }
+    }
+    // the LEFT plate lights up as the request lands (486 ->), pulsing on the stamp
+    const lg = f < 484 ? 0 : cl((f - 484) / 9) * (1 + (f >= 506 && f < 520 ? 0.25 * Math.sin(((f - 506) / 14) * Math.PI) : 0));
+    if (lg > 0.02) {
+      const w = RP_L[1] + 0.5, h = RP_H + 0.5;
+      card(`plateGlow|${q8(Math.min(1, lg))}`, (p) => drawPlateGlow(p.g, 512, 400, Math.min(1, lg)), at(HEAD, RP_L[0], RP_Y, RP_Z - 0.09), w, h, { cw: 512, ch: 400, soft: true });
+      const sp = (Math.floor(f / 4) % 2) * 0.3 + 0.7;
+      for (const [dx, dy] of [[-0.5, 0.33], [0.5, 0.33], [-0.5, -0.33], [0.5, -0.33]] as [number, number][]) card(`plSpark|${q8(Math.min(1, lg) * sp)}`, (p) => drawSparkle(p.g, 128, 128, 90, Math.min(1, lg) * sp, RE_PAL.sparkGold), at(HEAD, RP_L[0] + dx * (RP_L[1] + 0.08), RP_Y + dy * (RP_H + 0.1), RP_Z + 0.06), 0.16, 0.16, { cw: 256, ch: 256, soft: true });
     }
   }
   void cam;

@@ -59,7 +59,7 @@ import { BEAN_SC as BEAN_SC_L, palmOf, UM } from "./cast_rl_limb";
 import { rotP, HEAD_K } from "./cast_rl_bean";
 import { F, fkey, at, sm, camOf, ArmX, armKey, windowed, lightOf } from "./cast_tn_kit";
 import { P2 } from "./cast_kit";
-import { reBean } from "./cast_re_bean";
+import { reBean, followBoardK, FOLLOW_H } from "./cast_re_bean";
 import { planAt, beanShot } from "./cast_re_plan";
 import { reChars, reCharHead, reHandAt } from "./cast_re_chars";
 
@@ -131,7 +131,8 @@ export const signAt = (id: number, t: number): V3 | null => {
   if (k < 0.001) return null;
   const P = planAt(id, t), fo = P.s.follow;
   if (!fo) return null;
-  const q: P2 = [fo.at[0] + fo.board[0] * fo.k, fo.at[1] + fo.board[1] * fo.k];
+  const bs = followBoardK(fo.k), ay = fo.board[1] + FOLLOW_H / 2;
+  const q: P2 = [fo.at[0] + fo.board[0] * bs, fo.at[1] + ay + (fo.board[1] - ay) * bs];
   return P.J.world(P.J.un(q, P.s.armR.W[2]));
 };
 /** (fx) BEAN's head centre + radius on screen: [x, y, r] in 1440 x 2560 px for the shot camera */
