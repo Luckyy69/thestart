@@ -25,7 +25,7 @@
 //     Correct spelling, no brands.
 import { Pen } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, CH_PAL, chillAt, hookAt, brainyAt, jackpotAt, endAt, memeAt, beanLieHead, cyc, hash2 } from "./story";
+import { V3, FPS, CH_PAL, MARQUEE_W, MARQUEE_H, chillAt, hookAt, brainyAt, jackpotAt, endAt, memeAt, beanLieHead, cyc, hash2 } from "./story";
 import { signAt, headAt, forearmAt, shiverPts, beanTopAt } from "./cast";
 import { camB, ndc, visH } from "./fx_cam";
 import { F } from "./cast_tn_kit";
@@ -57,12 +57,29 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   // ---- shot 2 + 4: THE JACKPOT COINS, the press ticks, the medal + food sparkles ----
   if (id === 2 || id === 4) {
     const M = machineBodyAt(id, t), J = jackpotAt(id, t), Jf = id === 2 ? 284 : 568;
-    if (f >= Jf && f < Jf + 40) for (let i = 0; i < 14; i++) {
-      const u = (f - Jf) / 24 - hash2(i, 1) * 0.5;
-      if (u <= 0 || u >= 1) continue;
-      const vx = (hash2(i, 2) - 0.5) * 1.2, vy = 1.1 + 0.6 * hash2(i, 3), P = at(M.chute, vx * u, vy * u - 2.2 * u * u, 0.12 + 0.2 * hash2(i, 4));
-      const spin = (u * 3 + hash2(i, 5)) % 1;
-      card(`coin|${i % 3}|${q8(spin)}`, (p) => (i % 4 === 3 ? drawSparkle(p.g, 256, 256, 200, 1, "#fff4c0") : drawCoin(p.g, 256, 256, 180, spin)), P, 0.09);
+    // QA A3/A2: a BIG fountain of ~32 gold coins + stars, launched 4 frames early so the burst is already high + wide ON the key word,
+    // arcing UP past the marquee and falling back; shot 4 sprays a share up-left across the song bar (the early payout reads in C4before)
+    if (f >= Jf - 6 && f < Jf + 62) {
+      const Bc = camB(id, Math.max(0, F(t))), bh = chCharHead(id, t, "brainy"), [bx, by, bd] = ndc(Bc, bh), BX = (bx + 1) * 720, BY = (1 - by) * 1280, BRr = (0.24 / visH(Bc, bd)) * 2560;
+      // the "DOPAMINE" word stays readable: coins crossing the marquee plate pass BEHIND it (skipped)
+      const mq = [at(M.marquee, -MARQUEE_W / 2 - 0.06, MARQUEE_H / 2 + 0.06, 0), at(M.marquee, MARQUEE_W / 2 + 0.06, -MARQUEE_H / 2 - 0.06, 0)].map((Q) => { const [x, y] = ndc(Bc, Q); return [(x + 1) * 720, (1 - y) * 1280]; });
+      for (let i = 0; i < 32; i++) {
+        const dl = i < 12 ? hash2(i, 1) * 0.04 : 0.05 + hash2(i, 1) * 0.6, tau = (f - (Jf - 6)) / FPS - dl;
+        if (tau <= 0 || tau > 1.5) continue;
+        const left = id === 4 && i % 3 === 0 ? -1.1 : 0;
+        const vx = (hash2(i, 2) - 0.6) * 2.4 + left, vy = 4.4 + 1.4 * hash2(i, 3), vz = 0.15 + 0.5 * hash2(i, 4);
+        const P = at(M.chute, vx * tau, vy * tau - 5.4 * tau * tau, vz * tau + 0.08);
+        const [x, y] = ndc(Bc, P), X = (x + 1) * 720, Y = (1 - y) * 1280;
+        if (X < 600 && Y > 140 && Y < 360) continue; // the watermark corner
+        if (Math.hypot(X - BX, Y - BY) < BRr) continue; // never over Brainy's face
+        if (X > mq[0][0] && X < mq[1][0] && Y > mq[0][1] && Y < mq[1][1]) continue;
+        const spin = (tau * 4 + hash2(i, 5)) % 1;
+        card(`coin|${i % 4 === 3 ? 9 : i % 3}|${q8(spin)}`, (p) => (i % 4 === 3 ? drawSparkle(p.g, 256, 256, 220, 1, "#fff4c0") : drawCoin(p.g, 256, 256, 190, spin)), P, (i % 4 === 3 ? 0.2 : 0.15) * (id === 4 ? 1.25 : 1));
+      }
+      // the FLASH: a big gold starburst at the chute mouth ON the key frame
+      const fl = Math.max(0, 1 - Math.abs(f - (Jf - 1)) / 7);
+      if (fl > 0.05) card(`jflash|${q8(fl)}`, (p) => { const g = p.g, gr = g.createRadialGradient(256, 256, 0, 256, 256, 250); gr.addColorStop(0, `rgba(255,250,210,${0.95 * fl})`); gr.addColorStop(0.35, `rgba(255,215,90,${0.7 * fl})`); gr.addColorStop(1, "rgba(255,200,60,0)"); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+        g.save(); g.translate(256, 256); g.fillStyle = `rgba(255,246,200,${fl})`; for (let j = 0; j < 12; j++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(-9, 40); g.lineTo(0, 120 + 110 * (j % 2 ? 0.4 : 1) * fl); g.lineTo(9, 40); g.fill(); } g.restore(); }, at(M.chute, 0, 0.12, 0.1), 0.7);
     }
     if (J.pay > 0.05) card(`stream|${q8(J.pay)}|${cyc(f, 32) < 0.5 ? 0 : 1}`, (p) => { drawCoin(p.g, 200, 160, 70, 0.3, J.pay); drawCoin(p.g, 300, 300, 70, 0.7, J.pay); drawSparkle(p.g, 250, 420, 60, J.pay, "#fff4c0"); }, at(M.chute, 0, -0.08, 0.06), 0.18);
     const B = brainyAt(id, t);
@@ -78,7 +95,10 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
       const B = camB(id, Math.max(0, F(t))), M = popperAt(id, 681 / FPS), u = (f - 681) / FPS;
       const R: V3 = [B.R[0], B.R[1], B.R[2]];
       const avoid = [headAt(id, t), chCharHead(id, t, "brainy")].map((H) => { const [x, y, dd] = ndc(B, H); return [(x + 1) * 720, (1 - y) * 1280, (0.2 / visH(B, dd)) * 2560]; });
-      for (let i = 0; i < 30; i++) {
+      const pf = Math.max(0, 1 - Math.abs(f - 682) / 6); // QA B13: a bright burst star ON the pop, up + away from both faces
+      if (pf > 0.05) card(`pflash|${q8(pf)}`, (p) => { const g = p.g, gr = g.createRadialGradient(256, 256, 0, 256, 256, 250); gr.addColorStop(0, `rgba(255,250,210,${0.95 * pf})`); gr.addColorStop(0.4, `rgba(255,210,90,${0.6 * pf})`); gr.addColorStop(1, "rgba(255,200,60,0)"); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+        g.save(); g.translate(256, 256); g.fillStyle = `rgba(255,246,200,${pf})`; for (let j = 0; j < 10; j++) { g.rotate(Math.PI / 5); g.beginPath(); g.moveTo(-10, 40); g.lineTo(0, 130 + 100 * (j % 2 ? 0.4 : 1) * pf); g.lineTo(10, 40); g.fill(); } g.restore(); }, [M[0] - R[0] * 0.1, M[1] + 0.12, M[2] - R[2] * 0.1], 0.32);
+      for (let i = 0; i < 60; i++) { // QA B13: twice the confetti, bigger
         const sp = 0.9 + 0.9 * hash2(i, 11), a = -0.95 + (hash2(i, 12) - 0.5) * 1.3; // a: 0 = straight up, negative = screen-left
         const vx = Math.sin(a) * sp, vy = Math.cos(a) * sp, vz = (hash2(i, 13) - 0.5) * 0.4, drag = Math.exp(-2.2 * u), dist = (1 - drag) / 2.2;
         const P: V3 = [M[0] + R[0] * vx * dist + 0.0, M[1] + vy * dist - 0.55 * u * u, M[2] + R[2] * vx * dist + vz * dist];
@@ -92,7 +112,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
           g.save(); g.globalAlpha = alpha; g.fillStyle = cols[col]; g.strokeStyle = CH_PAL.ink; g.lineWidth = 10;
           if (sq) { g.fillRect(156, 156, 200, 200); g.strokeRect(156, 156, 200, 200); } else { g.beginPath(); g.arc(256, 256, 110, 0, Math.PI * 2); g.fill(); g.stroke(); }
           g.restore();
-        }, P, 0.03 + 0.012 * hash2(i, 16), 0.03 + 0.012 * hash2(i, 16), { rot });
+        }, P, 0.05 + 0.02 * hash2(i, 16), 0.05 + 0.02 * hash2(i, 16), { rot });
       }
       if (f < 690) { const k = (f - 681) / 9; card(`popt|${q8(k)}`, (p) => drawTicks(p.g, 256, 256, 70, 110, 1 - k, 0, -Math.PI * 0.95, -Math.PI * 0.3, 5), M, 0.32); }
     }

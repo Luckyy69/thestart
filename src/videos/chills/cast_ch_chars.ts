@@ -191,17 +191,18 @@ const brainyPlan = (id: number, t: number, C: V3): { s: BrS; K: Card; J: Proj } 
   } else {
     // shot 5: THE POPPER at CHEST height aimed UP + AWAY from BEAN, the bounce, THE POP, the victory dance, the flop
     const w = Math.sin((f - 692) * 0.55) * Bz.dance;
-    lean = 0.004 * br + 0.07 * w + 0.06 * Bz.tired; Bp = bodyPts(pelvis, lean);
+    pelvis = [PELVIS0[0] + 0.03 * UM * w, PELVIS0[1]]; // QA B14: a side-to-side shimmy
+    lean = 0.004 * br + 0.12 * w + 0.06 * Bz.tired; Bp = bodyPts(pelvis, lean);
     const popK = 1 - k1(f, [[736, 0], [744, 1]]);
     const recoil = Bz.pop;
     // the popper in his RIGHT glove (screen-left: away from BEAN), held out at his side at CHEST height, its mouth aimed UP-LEFT (never at a face)
     const rot = -0.95 + 0.1 * recoil;
-    const hold = arm3(J, Bp.shR, Wm(Bp.shR, -0.07, 0.1 - 0.03 * Bz.raise + 0.02 * recoil, 0.2), [-1, 0.9, 0], hp("grip", -1, false), { ha: -0.25 + 0.1 * recoil });
-    const pumpL = arm3(J, Bp.shL, Wm(Bp.shL, 0.05, 0.08 - 0.03 * Bz.raise, 0.2), [1, 1, 0.1], hp("fist", 1, false), { ha: 0.4 });
+    const hold = arm3(J, Bp.shR, Wm(Bp.shR, -0.07 - 0.05 * Bz.raise, 0.1 - 0.3 * Bz.raise + 0.02 * recoil, 0.2), [-1, 0.9, 0], hp("grip", -1, false), { ha: -0.25 + 0.1 * recoil });
+    const pumpL = arm3(J, Bp.shL, Wm(Bp.shL, 0.05, 0.08 - 0.06 * Bz.raise, 0.2), [1, 1, 0.1], hp("fist", 1, false), { ha: 0.4 });
     aR = hold; aL = mixUp(J, Bp.shL, clasp(J, Bp.shL, 1, br), pumpL, Math.max(Bz.raise, Bz.jump), 0.03);
     if (Bz.dance > 0.001) {
-      aR = mixUp(J, Bp.shR, hold, arm3(J, Bp.shR, Wm(Bp.shR, -0.15, -0.01 + 0.012 * w, 0.14), [-1, 0.8, -0.2], hp("grip", -1, false), { ha: -0.2 }), Bz.dance, 0.03);
-      aL = mixUp(J, Bp.shL, aL, handsUp(J, Bp.shL, 1, -w, 0.03), Bz.dance, 0.03);
+      aR = mixUp(J, Bp.shR, hold, arm3(J, Bp.shR, Wm(Bp.shR, -0.15, -0.01 - 0.07 * (0.5 - 0.5 * w), 0.14), [-1, 0.8, -0.2], hp("grip", -1, false), { ha: -0.2 }), Bz.dance, 0.03);
+      aL = mixUp(J, Bp.shL, aL, handsUp(J, Bp.shL, 1, -w, 0.03 + 0.07 * (0.5 + 0.5 * w)), Bz.dance, 0.03); // QA B14: alternating arm pumps
     }
     if (Bz.tired > 0.001) {
       const hc = brHead({ pelvis, lean, hdy: 0 });
@@ -211,10 +212,10 @@ const brainyPlan = (id: number, t: number, C: V3): { s: BrS; K: Card; J: Proj } 
     const qR = palmOf(aR);
     const prot = rot * (1 - Bz.dance) - 0.6 * Bz.dance;
     props.push({ kind: "popper", c: [qR[0] + 0.01 * UM, qR[1] + 0.03 * UM], rot: prot, k: popK, glow: 0, pop: k1(f, [[680, 0], [682, 1]]) });
-    up = Bz.hop * 0.06 / BR5_SC * 0; hdy = 0.004 * br + 0.02 * Bz.tired; tilt = 0.08 * w + 0.12 * Bz.tired;
-    e = Bz.jump > 0.3 ? "eeee" : "happy"; m = "grin"; look = [0.2, -0.5];
+    up = Bz.hop * (0.06 + 0.05 * Bz.dance) / BR5_SC; // QA B14: the hop restored hdy = 0.004 * br + 0.02 * Bz.tired; tilt = 0.14 * w + 0.12 * Bz.tired;
+    e = Bz.jump > 0.3 ? "innocent" : "happy"; m = "grin"; look = [0.2, -0.5]; // QA A1: cute sparkle eyes, never veined/pin-pupil
     if (Bz.raise > 0.3) { e = "intent"; m = "tight"; look = [-0.3, -0.7]; }
-    if (Bz.pop > 0.25) { e = "pop"; m = "O"; look = [-0.4, -0.8]; }
+    if (Bz.pop > 0.25) { e = "eureka"; m = "O"; look = [-0.4, -0.8]; }
     if (Bz.dance > 0.3) { e = "wheee"; m = "bliss"; look = [0.3 * w, -0.1]; }
     if (Bz.tired > 0.4) { e = "relieved"; m = "sigh"; look = [0, 0.2]; }
   }

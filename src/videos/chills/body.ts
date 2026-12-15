@@ -60,9 +60,9 @@ const REEL_W = 0.66, REEL_H = (REEL_W * REEL_PX.h) / REEL_PX.w;
 const MFZ = MACHINE_C[2] + MACHINE_D / 2;
 const CHUTE: V3 = [0.6, 0.63, MFZ + 0.04];
 /** THE "BEFORE!" board: centre, size, tilt (rad, + = the tip up), the hinge on the screen's bottom frame */
-export const BEF_W = 1.7, BEF_H = (BEF_W * BEFORE_PX.h) / BEFORE_PX.w, BEF_ROT = 0.384;
-export const BEF_C: V3 = [-0.6, 1.64, SCREEN_C[2] + 0.17];
-const BEF_HINGE: V3 = [-0.42, SCREEN_C[1] - SCREEN_H / 2 - 0.06, SCREEN_C[2] + 0.07];
+export const BEF_W = 1.7, BEF_H = (BEF_W * BEFORE_PX.h) / BEFORE_PX.w, BEF_ROT = 0.75; // QA B7: the tip aims UP into the gap (playhead -> BEST PART)
+export const BEF_C: V3 = [-0.64, 1.55, SCREEN_C[2] + 0.17];
+const BEF_HINGE: V3 = [-0.95, SCREEN_C[1] - SCREEN_H / 2 - 0.02, SCREEN_C[2] + 0.07];
 /** the dome hood tilt (rad about x: the top leans back, the open front rim rises above BEAN's face) */
 const DOME_TILT = -0.62, DOME_TILT_Z = -0.55;
 

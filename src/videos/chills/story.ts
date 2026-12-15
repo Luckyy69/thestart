@@ -379,7 +379,7 @@ export const COIN_PILE_C: V3 = [0.75, GROUND_Y, -0.72];
 export const BRAINY_L: V3 = [-0.3, GROUND_Y, -0.95], BRAINY_SC = 0.75;
 export const DISCO_UP: V3 = [0, 3.35, 0.4], DISCO_C: V3 = [0, 2.75, 0.4], DISCO_R = 0.22;
 export const STAGE_SPOTS: V3[] = [[-2.1, 3.0, 1.6], [2.1, 3.0, 1.6], [-2.2, 3.0, -1.2], [2.2, 3.0, -1.2]];
-export const CREW_L: V3[] = [[-1.75, GROUND_Y, -0.6], [1.85, GROUND_Y, -0.45]], CREW_SC = 0.62;
+export const CREW_L: V3[] = [[-0.82, GROUND_Y, -0.3], [0.92, GROUND_Y, -0.3]], CREW_SC = 0.62;
 export const BEFORE_C: V3 = [-0.62, 1.78, BR_BACK_Z + 0.25], BEFORE_W = 0.62, BEFORE_H = 0.26;
 export const BRAIN_SUN_BEARING = 268, BRAIN_SUN_EL = 7;
 
@@ -417,7 +417,8 @@ export const brainySoles = (id: number, t: number): V3 => {
   return Br(...BRAINY_L);
 };
 /** THE CREW's soles (world; shot 4) */
-export const crewSoles = (i: number, _t: number): V3 => Br(...CREW_L[i]);
+// QA B8: the crew party IN C4party, then shimmy out to the sides 546-560 (wholly out of C4before, never half-cropped on its hold)
+export const crewSoles = (i: number, t: number): V3 => { const c = CREW_L[i], o = k1(t * FPS, [[546, 0], [560, 1]]); return Br(c[0] * (1 + 0.9 * o), c[1], c[2]); };
 /** THE SCIENTIST's soles (world; shot 3) */
 export const sciSoles = (_id: number, _t: number): V3 => Lb(...SCI_L);
 
@@ -484,8 +485,8 @@ export const jackpotAt = (id: number, t: number) => {
   const J = id === 2 ? 284 : id === 4 ? 568 : -1;
   if (J < 0) return Z;
   const s0 = J - 22;
-  return { lights: f < J ? 0.5 : 1, spin: k1(f, [[s0, 0], [s0 + 3, 1], [J - 4, 1], [J - 1, 0]]), stars: k1(f, [[J - 3, 0], [J - 1, 1]]), burst: wob(f, J, 1, 8),
-    pay: k1(f, [[J - 1, 0], [J + 1, 1], [J + 25, 1], [J + 50, 0.2]]), pile: grow(f, J, J + 40) };
+  return { lights: f < J - 2 ? 0.5 : 1, spin: k1(f, [[s0, 0], [s0 + 3, 1], [J - 4, 1], [J - 1, 0]]), stars: k1(f, [[J - 3, 0], [J - 1, 1]]), burst: wob(f, J - 2, 1, 8),
+    pay: k1(f, [[J - 3, 0], [J - 1, 1], [J + 25, 1], [J + 50, 0.2]]), pile: grow(f, J - 2, J + 40) };
 };
 /** BRAINY (2 + 4 + 5; cast_ch_chars; brainySoles). Shot 2: press (0..1 his RIGHT palm flat ON the machine's chest-height buttons
  *  (MACHINE_BTN_C) 158-178), medal (0..1 he takes a gold star MEDAL and pins it on his OWN chest: settled ON "reward" 193 (settleAt), worn to
@@ -721,7 +722,7 @@ const C2food = (f: number, d = 0) => K(f, Br(0.1, 1.0, 1.2 - 0.0004 * d), Br(-0.
 // out + Brainy + the crew dancing: cause + effect in ONE frame
 const C4party = (f: number, d = 0) => K(f, Br(0.05, 1.6, 3.2 - 0.0004 * d), Br(0.05, 1.75, -1.5), 56);
 // C4before (560-627): glided in: the "BEFORE!" board (>= 6 %, whole), the gap on the bar, the machine paying out, Brainy dancing; the disco glow
-const C4before = (f: number, d = 0) => K(f, Br(-0.3, 1.3, 2.0 - 0.0004 * d), Br(-0.3, 1.7, -1.6), 52);
+const C4before = (f: number, d = 0) => K(f, Br(-0.12, 1.35, 2.75 - 0.0006 * d), Br(-0.1, 1.62, -1.6), 54); // QA A2: chute + tray + gap + board in frame
 // ---- shot 3: THE LAB (the watermark corner = plain wall / ceiling) ----
 // C3scan (392-509): BEAN on the scanner bed (his face under the dome readable, the headphones), the dome ring, THE MONITOR (the glowing brain
 // + the graph) + the scientist (whole head) in one frame
