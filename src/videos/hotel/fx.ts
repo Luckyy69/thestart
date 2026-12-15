@@ -110,7 +110,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     if (f >= 447 && f < 456) { const k = cl(1 - (f - 447) / 9); card(`htBoing|${q8(k)}|${pair(f)}`, (p) => ticks(p.g, 256, 256, 60, 50, k, -Math.PI, 0, 4, pair(f)), at(meterTipAt(t), 0, 0, 0.05), 0.22); }
     // THE SLAM: alarm ring lines fanning up from the dome
     const Bt = buttonAt(t);
-    if (Bt.ring && f < 472) { const k = cl(Math.min((f - 462) / 2, (472 - f) / 3)); card(`htRing|${q8(k)}|${pair(f)}`, (p) => { ticks(p.g, 256, 256, 110, 90, k, -Math.PI * 0.95, -Math.PI * 0.05, 7, pair(f), P.wakeLit); }, at(wakeTopAt(t), 0, 0.06, 0.08), 0.6); }
+    if (Bt.ring && f < 472) { const k = cl(Math.min((f - 462) / 2, (472 - f) / 3)); card(`htRing|${q8(k)}|${pair(f)}`, (p) => { ticks(p.g, 256, 256, 110, 90, k, -Math.PI * 0.45, -Math.PI * 0.05, 4, pair(f), P.wakeLit); /* (fix B5) the screen-right half only: clear of his face */ }, at(wakeTopAt(t), 0, 0.06, 0.08), 0.6); }
   }
   if (id === 3) {
     // BEAN's Zzz: asleep before the jolt + after the flop (loop tail; matches nothing at frame 0 over the hook)
@@ -126,16 +126,18 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     // THE POOF
     const E = endAt(id, t);
     if (E.poof > 0.01 && E.poof < 0.999) card(`htPoof|${q8(E.poof)}`, (p) => {
-      const g = p.g, k = E.poof, ck = cl(1 - (k - 0.3) / 0.25);
-      burst(g, 256, 256, 230, k, "#ffffff", INK, 8);
+      // (fix B1) the cloud is FILLED + OPAQUE (it covers the board while the sign vanishes at poof 0.3), then it shrinks away as the
+      // filled puffs burst out (never a see-through cloud)
+      const g = p.g, k = E.poof, ck = cl(1 - (k - 0.3) / 0.3);
+      if (k > 0.3) burst(g, 512, 256, 360, (k - 0.3) / 0.7, "#ffffff", INK, 9);
       if (ck > 0.01) {
-        const R = 150 * (0.55 + 0.6 * Math.min(1, k / 0.3)) * (0.6 + 0.4 * ck);
-        g.save(); g.globalAlpha = ck; g.beginPath();
-        for (const l of cloudPts(256, 256, R, 9)) { g.moveTo(l.x + l.q, l.y); g.arc(l.x, l.y, l.q, 0, TAU); }
-        g.moveTo(256 + R * 0.9, 256); g.ellipse(256, 256, R * 0.9, R * 0.62, 0, 0, TAU);
-        g.lineWidth = 10; g.strokeStyle = INK; g.stroke(); g.fillStyle = "#ffffff"; g.fill(); g.restore();
+        const R = 205 * (0.88 + 0.12 * Math.min(1, k / 0.25)) * (0.15 + 0.85 * ck);
+        g.save(); g.translate(512, 256); g.scale(1.65, 1); g.beginPath();
+        for (const l of cloudPts(0, 0, R, 9)) { g.moveTo(l.x + l.q, l.y); g.arc(l.x, l.y, l.q, 0, TAU); }
+        g.moveTo(R * 0.9, 0); g.ellipse(0, 0, R * 0.9, R * 0.62, 0, 0, TAU);
+        g.lineWidth = 8; g.strokeStyle = INK; g.stroke(); g.fillStyle = "#ffffff"; g.fill(); g.restore();
       }
-    }, at(signHomeAt(id, t), 0, 0, 0.06), 0.62);
+    }, at(signHomeAt(id, t), 0, 0, 0.06), 1.74, 1.74 * 512 / 1024, { cw: 1024, ch: 512 });
   }
   void cam;
   return out;

@@ -91,7 +91,8 @@ const CLUTCH: Record<"R" | "L", [number, number, number]> = { R: [-0.1, 0.36, 0.
 const clutchArm = (J: Proj, sd: "R" | "L", hip: P2, phi: number, dy = 0): BedArm => {
   const s = sd === "R" ? -1 : 1, c = CLUTCH[sd], S = J.un(bodyU(hip, phi, s * 0.15, 0.46), M(0.02));
   const ha = s * 0.35, P = bodyU(hip, phi, c[0], c[1] + dy);
-  return arm3z(J, S, ontoW(J, P, M(c[2]), [0, -PALM_C], ha), [s * 0.9, 1, 0.35], handP("grip", s as -1 | 1, false), ha);
+  // (fix) the elbow bends TOWARD THE LENS (not down + out): short bent arms, never long V sleeves
+  return arm3z(J, S, ontoW(J, P, M(c[2]), [0, -PALM_C], ha), [s * 0.45, 0.25, 1], handP("grip", s as -1 | 1, false), ha);
 };
 
 // ---------------- the mouth curves (head-local, B_A units; u -1 (screen-left = the AWAKE side) .. 1 (screen-right = the SLEEPING side)) ----
@@ -109,7 +110,9 @@ const curve = (w: number, d: (u: number) => number): Mouth => {
 
 // ---------------- the state ----------------
 /** the FOLLOW grip (world) + the board's offset from the grip (metres): the pole straight up beside his head, the board at FOLLOW_C */
-const GRIP_W: P2 = [-0.95, 0.985], BOARD_D: P2 = [FOLLOW_C[0] - -0.95, FOLLOW_C[1] - 0.985];
+/** (fix A3) the open eye's rest size (frame 0 == the loop's end) */
+const OPEN_W = 0.85;
+const GRIP_W: P2 = [-0.92, 0.95], BOARD_D: P2 = [FOLLOW_C[0] - -0.95, FOLLOW_C[1] - 0.985];
 /** the wall clock's direction from his lying head (world, normalised): both eyes look UP at it 160-176 */
 const CLOCK_DIR: P2 = (() => { const x = -0.95 - BEAN_HEAD_BED[0], y = 1.88 - BEAN_HEAD_BED[1], l = Math.hypot(x, y); return [x / l, -y / l]; })();
 export const beanBedState = (id: number, t: number, J: Proj, lt: number): BeanBed => {
@@ -124,16 +127,17 @@ export const beanBedState = (id: number, t: number, J: Proj, lt: number): BeanBe
   if (id === 1) {
     // ---- THE HALF-AWAKE FACE: the open eye (R) darts + pops; the other (L) sleeps (a U-lid) until 156 ----
     const look: P2 = [0.85 * O.dart, 0.05];
-    eyes.R = { lid: Math.max(1 - O.open, Bl.any), bot: 0.05, look, wide: 0.35 + 0.55 * O.pop };
-    eyes.L = { lid: 1 - O.other * (1 - Bl.any), bot: 0.05, look, wide: 0.35 };
-    glossR = 0.5 + 0.5 * O.pop; glossL = 0.5 * O.other;
+    // (fix A3) the ONE open eye is BIG, round + glossy at rest (wide 0.85: clearly bigger than the shut U-lid), popping a bit wider on "half"
+    eyes.R = { lid: Math.max(1 - O.open, Bl.any), bot: 0.05, look, wide: OPEN_W + 0.15 * O.pop };
+    eyes.L = { lid: 1 - O.other * (1 - Bl.any), bot: 0.05, look, wide: lerp(0.35, OPEN_W, O.other) };
+    glossR = 0.95; glossL = 0.95 * O.other;
     // the toss (80-118): the HEAD turns on the pillow only
     tiltX += 0.24 * O.toss; dx += 0.022 * O.toss;
     // "Seriously." DEADPAN: the head rolls to the lens, the open eye level + unimpressed, a flat mouth
     const dp = O.deadpan;
     if (dp > 0.001) {
       tiltTo = -0.42; tiltK = sm(dp); hk = 1 + 0.06 * dp;
-      eyes.R.look = mixP(eyes.R.look!, [0, 0], dp); eyes.R.wide = lerp(eyes.R.wide!, 0.12, dp); eyes.R.bot = lerp(0.05, 0.14, dp); 
+      eyes.R.look = mixP(eyes.R.look!, [0, 0], dp); eyes.R.wide = lerp(eyes.R.wide!, 0.6, dp); eyes.R.bot = lerp(0.05, 0.14, dp); 
       h.brow = [6 * dp, 4 * dp];
     }
     // both eyes UP at the wall clock (160-176)
@@ -147,7 +151,7 @@ export const beanBedState = (id: number, t: number, J: Proj, lt: number): BeanBe
     const dr = O.droop;
     if (dr > 0.001) {
       h.brow = [lerp(h.brow[0], -15, dr), lerp(h.brow[1], 16, dr)]; h.wiltH = dr; dy -= 0.014 * dr;
-      for (const e of [eyes.R, eyes.L]) { e.wide = lerp(e.wide!, 0.15, dr); e.look = mixP(e.look!, [0, 0.18], dr * (1 - ck)); }
+      for (const e of [eyes.R, eyes.L]) { e.wide = lerp(e.wide!, 0.55, dr); e.look = mixP(e.look!, [0, 0.18], dr * (1 - ck)); }
       glossR = Math.max(glossR, 0.9 * dr); glossL = Math.max(glossL, 0.9 * dr); blush = lerp(blush, 0.1, dr);
     }
     br += 0.014 * Math.sin(Math.PI * k1(f, [[193, 0], [211, 1]]));
@@ -185,7 +189,7 @@ export const beanBedState = (id: number, t: number, J: Proj, lt: number): BeanBe
         h.brow = [lerp(h.brow[0], -10, g), lerp(h.brow[1], -14, g)]; blush = lerp(0.25, 0.65, g); glossR = glossL = lerp(glossR, 0.4, g);
         dy += 0.018 * E.nod; tiltX += 0.03 * E.nod;
       }
-      followK = f >= 578 && f < 647 ? 1 : 0;
+      followK = f >= 578 && f < 655 ? 1 : 0;
       signK = E.sign;
       // idle blinks while both eyes are open (none in THE MEME)
       for (const e of [eyes.R, eyes.L]) e.lid = Math.max(e.lid, f > 594 ? Bl.any : 0);
@@ -193,9 +197,9 @@ export const beanBedState = (id: number, t: number, J: Proj, lt: number): BeanBe
       const fl = E.flop;
       if (fl > 0.001 || f >= 644) {
         const back = sm(fl);
-        eyes.R.wide = lerp(eyes.R.wide!, 0.35, back); eyes.R.bot = lerp(eyes.R.bot!, 0.05, back); eyes.R.look = mixP(eyes.R.look!, [0.85 * O.dart, 0.05], back);
-        eyes.L = { lid: 1 - O.other, bot: lerp(eyes.L.bot!, 0.05, back), look: eyes.R.look, wide: lerp(eyes.L.wide!, 0.35, back) };
-        glossR = lerp(glossR, 0.5, back); glossL = lerp(glossL, 0, sm(E.sleep));
+        eyes.R.wide = lerp(eyes.R.wide!, OPEN_W, back); eyes.R.bot = lerp(eyes.R.bot!, 0.05, back); eyes.R.look = mixP(eyes.R.look!, [0.85 * O.dart, 0.05], back);
+        eyes.L = { lid: 1 - O.other, bot: lerp(eyes.L.bot!, 0.05, back), look: eyes.R.look, wide: lerp(eyes.L.wide!, O.other > 0.5 ? OPEN_W : 0.35, back) };
+        glossR = lerp(glossR, 0.95, back); glossL = lerp(glossL, 0, sm(E.sleep));
         h.brow = [lerp(h.brow[0], 0, back), lerp(h.brow[1], 0, back)]; blush = lerp(blush, 0.25, back);
         if (f >= 640 && g <= 0.12) mouth = curve(20, (u) => lerp(dSmile(u) * 0.6 + 2, dSplit(u), O.split));
       }
@@ -219,14 +223,16 @@ export const beanBedState = (id: number, t: number, J: Proj, lt: number): BeanBe
     armL = safeTurn(mixBed(J, armL, cL, sm(sit), 0.04), -1) as BedArm;
     // FOLLOW: his RIGHT fist leaves the clutch at chest height and rises to GRIP_W beside him, back to the clutch after the poof
     if (followK > 0) {
-      const E = endAt(id, t), up = k1(f, [[578, 0], [586, 1], [638, 1], [647, 0]]);
+      const E = endAt(id, t), up = k1(f, [[578, 0], [586, 1], [638, 1], [644, 0]]);
       if (up > 0.001) {
         const S = J.un(bodyU(hip, phi, -0.15, 0.46), M(0.02)), ha = 0.05;
-        const G = arm3z(J, S, ontoW(J, U(GRIP_W[0], GRIP_W[1] + 0.006 * E.nod), M(0.06), [0, -PALM_C], ha), [-0.7, 1, 0.3], handP("grip", -1, false), ha);
+        const G = arm3z(J, S, ontoW(J, U(GRIP_W[0], GRIP_W[1] + 0.006 * E.nod), M(0.06), [0, -PALM_C], ha), [-0.4, 0.2, 1], handP("grip", -1, false), ha);
         armR = safeTurn(mixBed(J, armR, G, sm(up), 0.03), 1) as BedArm;
       }
       const sgS = signK > 0.001 ? Math.min(signK, 1.08) : 0;
-      if (sgS > 0.02 || (E.poof > 0 && E.poof < 1)) sign = { grip: palmOfB(armR), s: Math.max(sgS, 0.001), pf: E.poof };
+      // (fix B1) the sign stays whole in the fist until the POOF cloud covers it (poof 0.3), then it is simply gone
+      // (fix 2) board + pole vanish TOGETHER on the poof's first frame, behind the cloud; the fist is then empty
+      if (sgS > 0.02 && E.poof <= 0) sign = { grip: palmOfB(armR), s: sgS, pf: 0 };
     }
   }
   // ---- the duvet: flat lying (breathing); sitting, its edge pulled up to his chest fists ----
@@ -356,7 +362,8 @@ export const drawBeanBed = (p: Pen, s: BeanBed) => {
   const olS = p.ol; p.ol = 5;
   pillow(p, s.lt);
   // the pyjama torso (sitting): it fades as he lies down / sits up so it never shows as a loose blob beside the head mid-move
-  if (s.sit > 0.12) alpha(p, cl01((s.sit - 0.12) / 0.38), () => pjTorso(p, s));
+  // (fix B10) fully opaque as soon as he sits (the duvet hides the lower part; no ghost body)
+  if (s.sit > 0.06) pjTorso(p, s);
   pjCollar(p, 1 - cl01(s.sit * 3));
   // the sleeves go BEFORE the duvet (they tuck behind its edge); the fists are drawn OVER it
   dmArm(p, s.armL, s.dress, "arm"); dmArm(p, s.armR, s.dress, "arm");
@@ -383,7 +390,7 @@ export const drawBeanBed = (p: Pen, s: BeanBed) => {
         // the GLOSS: two extra round highlights on an OPEN eye (round + glossy, never a pinprick)
         const k = gl * cl01(1 - e.lid * 1.6);
         if (k > 0.02) alpha(p, k, () => { p.dot(-10, -11, 6.5, rgba(WHITE, 0.95)); p.dot(9, 9, 3, rgba(WHITE, 0.9)); });
-      }, 1 + 0.22 * w);
+      }, (1 + 0.22 * w) * (sd < 0 && s.eyes.L.lid >= 0.92 && e.lid < 0.5 ? 1.12 : 1)); // (fix A3) the ONE open eye a touch bigger still
     };
     eye(-1, s.eyes.R, s.glossR);
     eye(1, s.eyes.L, s.glossL);
@@ -404,7 +411,8 @@ const drawSignAt = (p: Pen, grip: P2, s: number, pf: number) => {
   const c = signCenter(grip, 1), w = M(FOLLOW_W), h = M(FOLLOW_H), o: P2 = pf > 0 ? c : grip;
   // board + pole ONE piece: rising it scales about the grip; in the poof it shrinks uniformly about the board centre
   local(p, o[0], o[1], 0, () => { p.g.translate(grip[0] - o[0], grip[1] - o[1]);
-    const top: P2 = [c[0] - grip[0] + M(0.02), c[1] - grip[1] + h * 0.45], b0: P2 = [0, M(0.03)];
+    // (cam pass) the pole stays STRAIGHT UP from the fist (beside his head, never slanting across it), meeting the board's left third
+    const top: P2 = [0, c[1] - grip[1] + h * 0.45], b0: P2 = [0, M(0.03)];
     p.g.lineCap = "butt"; p.stroke([b0, top], M(0.026) + 9, INK); p.stroke([b0, top], M(0.026), "#fff4e4"); p.g.lineCap = "round";
     p.stroke([[b0[0] - M(0.006), b0[1]], [top[0] - M(0.006), top[1]]], 3, rgba(WHITE, 0.8));
     p.poly(rrect(c[0] - grip[0] - w / 2 + 6, c[1] - grip[1] - h / 2 + 8, c[0] - grip[0] + w / 2 + 6, c[1] - grip[1] + h / 2 + 8, h / 2, 10), rgba(INK, 0.22), 0);
@@ -416,6 +424,6 @@ export const bedPts = (s: BeanBed): P2[] => {
   const a = HEAD_K * B_A * 1.75 * s.hk, pts: P2[] = [U(-1.34, 0.45), U(BED_X1, 0.38), U(BED_X1, s.quilt.top + s.quilt.lift + 0.04), [s.hc[0] - a, s.hc[1] - a], [s.hc[0] + a, s.hc[1] + a], [s.hc[0] - a, s.hc[1] + a], [s.hc[0] + a, s.hc[1] - a]];
   if (s.hairUp > 0.02) pts.push([s.hc[0] - a * 1.3, s.hc[1] - a * 1.45], [s.hc[0] + a * 1.3, s.hc[1] - a * 1.45]);
   for (const A of [s.armR, s.armL]) pts.push([A.S[0], A.S[1]], [A.E[0], A.E[1]], [A.W[0] - M(0.16), A.W[1] - M(0.16)], [A.W[0] + M(0.16), A.W[1] + M(0.16)]);
-  if (s.sign) { const c = signC(s.sign); pts.push([c[0] - M(0.32), c[1] - M(0.2)], [c[0] + M(0.32), c[1] + M(0.2)]); }
+  if (s.sign) { const c = signC(s.sign); pts.push([c[0] - M(FOLLOW_W / 2 + 0.08), c[1] - M(FOLLOW_H / 2 + 0.08)], [c[0] + M(FOLLOW_W / 2 + 0.08), c[1] + M(FOLLOW_H / 2 + 0.08)]); }
   return pts;
 };

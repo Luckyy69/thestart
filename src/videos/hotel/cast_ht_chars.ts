@@ -46,8 +46,9 @@ const roundPts = (cx: number, cy: number, a: number, b: number, rot = 0, n = 72)
   return o;
 };
 const BODY_Y = 0.5, BODY_RX = 0.56, BODY_RY = 0.43, EYE_Y = 0.67, MOUTH_Y = 0.555, SH_X = 0.42, SH_Y = 0.5, ARM_L = 0.27, MIT_R = 0.068;
-const mitten = (p: Pen, c: P2, r: number, an: number, col: string, flat = 0) => {
+const mitten = (p: Pen, c: P2, r: number, an: number, col: string, flat = 0, big = 1) => {
   local(p, c[0], c[1], an, () => {
+    r *= big;
     p.ell(0, 0, r * (1 + 0.15 * flat), r * (1.05 - 0.4 * flat), col, 4.6);
     p.ell(-0.3 * r, -0.38 * r, 0.24 * r, 0.15 * r, rgba(WHITE, 0.55), 0);
   });
@@ -67,6 +68,11 @@ type BlobS = {
   R: P2; L: P2; anR: number; anL: number; flatR: number; flatL: number;
   eyes: E2; m: Mo; blush: number; lamp: number; mug: P2 | null;
   near: { h: "R" | "L" } | null; sc: number; off: P2; mugR: number; qbr: number;
+  /** (cam pass) the shoulders' x (figure metres): slide IN toward the chest for the two-mitten mug hold, so the sip arms stay short + bent */ shx: number;
+  /** (fix pass) the L arm's bend override (the wave: the elbow droops below the line), NaN = default */ bdL: number;
+  /** (fix pass) the arm drawn on the NEARER desk card (so the slamming / pressing arm shows in front of the desk, joined to its mitten) */ nearArm: "R" | "L" | null;
+  /** (fix pass) the sip's steam curl 0..1 */ steam: number;
+  /** (fix pass) the L mitten's size (the wave's open palm) */ bigL: number;
 };
 const blobT = (s: BlobS) => (x: number, y: number): P2 => {
   const sx = 1 + 0.35 * s.sq, sy = 1 - s.sq, q = mU(x * sx * s.sc, (y * sy + s.hop) * s.sc);
@@ -85,7 +91,13 @@ const drawBody = (p: Pen, s: BlobS) => {
   local(p, fc[0], fc[1], s.lean, () => {
     for (const sd of [-1, 1]) p.ell(sd * 1.15 * a, 0.62 * a, 0.36 * a, 0.24 * a, rgba("#ff8a9a", 0.3 + 0.35 * s.blush), 0);
     const es = (0.52 * a) / 26;
-    for (const sd of [-1, 1] as (-1 | 1)[]) local(p, sd * 0.72 * a, 0, 0, () => cuteEye(p, 0, 0, { ...s.eyes, sd, skin: col, iris: "#2a1a3a" }), es);
+    for (const sd of [-1, 1] as (-1 | 1)[]) local(p, sd * 0.72 * a, 0, 0, () => {
+      if (s.eyes.lid >= 0.95) {
+        // (fix) SHUT: a clean happy-closed ink arc + two little lashes (no flat lid patch over the shaded body, no ghost outline)
+        p.g.lineCap = "round"; p.stroke(thru([-21, 2], [0, 15], [21, 2], 12), 5.4, INK);
+        for (let k = 0; k < 2; k++) { const x0 = sd * (20 - 4 * k), y0 = 2 + 3 * k; p.stroke([[x0, y0], [x0 + sd * 8, y0 - 6 + 5 * k]], 3.6, INK); }
+      } else cuteEye(p, 0, 0, { ...s.eyes, sd, skin: col, iris: "#2a1a3a" });
+    }, es);
     const my = (EYE_Y - MOUTH_Y) * u, mw = 0.32 * a;
     switch (s.m) {
       case "smile": p.stroke(thru([-mw, my - 0.06 * a], [0, my + 0.16 * a], [mw, my - 0.06 * a], 10), 5, INK); break;
@@ -120,10 +132,14 @@ const drawBody = (p: Pen, s: BlobS) => {
       p.ell(tip[0], tip[1] + 0.02 * u, 0.065 * u, 0.065 * u, P.rcapB, 4.4);
     });
   }
-  const shR = T(-SH_X, SH_Y), shL = T(SH_X, SH_Y), w = 0.11 * u;
-  stubArm(p, shR, s.R, w, col, dk, 0.5);
-  stubArm(p, shL, s.L, w, col, dk, -0.5);
+  if (s.nearArm !== "R") drawArm(p, s, "R");
+  if (s.nearArm !== "L") drawArm(p, s, "L");
   p.ol = olS;
+};
+const drawArm = (p: Pen, s: BlobS, side: "R" | "L") => {
+  const T = blobT(s), [col, dk] = COL[s.who], u = UM * s.sc, w = 0.11 * u, bd = 0.5 + 0.5 * (SH_X - s.shx) / (SH_X - 0.2);
+  if (side === "R") stubArm(p, T(-s.shx, SH_Y), s.R, w, col, dk, bd);
+  else stubArm(p, T(s.shx, SH_Y), s.L, w, col, dk, Number.isNaN(s.bdL) ? -bd : s.bdL);
 };
 /** THE COCOA MUG (a round cream mug, a cocoa top, a little handle loop; no straw, no text), centre c, size k (card units per metre) */
 const drawMug = (p: Pen, c: P2, k: number) => {
@@ -136,12 +152,20 @@ const drawMug = (p: Pen, c: P2, k: number) => {
   p.ell(mx, my - h, w, w * 0.32, P.cocoa, 3.6);
   p.ell(mx - w * 0.3, my - h * 1.05, w * 0.3, w * 0.09, rgba(WHITE, 0.5), 0);
 };
+const olS2 = (p: Pen, fn: () => void) => { const o = p.ol; p.ol = 5; fn(); p.ol = o; };
 const drawMittens = (p: Pen, s: BlobS, which: "R" | "L" | "all") => {
   const olS = p.ol; p.ol = 5;
   const [col] = COL[s.who], r = MIT_R * UM * s.sc;
   if (s.mug) drawMug(p, s.mug, UM * s.mugR);
+  if (s.mug && s.steam > 0.02) {
+    // the sip's little steam curl (a soft white wiggle rising off the cocoa)
+    const k = UM * s.mugR, [mx, my] = s.mug, top = my - 0.075 * k, a = Math.min(1, s.steam);
+    p.g.lineCap = "round";
+    p.stroke(thru([mx - 0.01 * k, top], [mx + 0.025 * k, top - 0.05 * k], [mx - 0.01 * k, top - 0.1 * k], 12), 0.016 * k, rgba(WHITE, 0.85 * a));
+  }
+  if (s.nearArm) { olS2(p, () => drawArm(p, s, s.nearArm!)); }
   if (which === "all" || which === "R") mitten(p, s.R, r, s.anR, col, s.flatR);
-  if (which === "all" || which === "L") mitten(p, s.L, r, s.anL, col, s.flatL);
+  if (which === "all" || which === "L") mitten(p, s.L, r, s.anL, col, s.flatL, s.bigL);
   p.ol = olS;
 };
 /** RIGHTY's bed dressing drawn IN its card: the pillow (behind its head, at the headboard end) and the quilt's near part (over its body to
@@ -170,7 +194,7 @@ const rightyQuilt = (p: Pen, br: number) => {
   p.poly(pts, null, 5);
 };
 const blank = (who: Who2): BlobS => ({ who, sq: 0, hop: 0, lean: 0, fdx: 0, R: [0, 0], L: [0, 0], anR: 0.35, anL: -0.35, flatR: 0, flatL: 0,
-  eyes: { lid: 0, bot: 0.1, look: [0, 0] }, m: "smile", blush: 0.35, lamp: 0, mug: null, near: null, sc: 1, off: [0, 0], mugR: 1, qbr: 0 });
+  eyes: { lid: 0, bot: 0.1, look: [0, 0] }, m: "smile", blush: 0.35, lamp: 0, mug: null, near: null, sc: 1, off: [0, 0], mugR: 1, qbr: 0, shx: SH_X, bdL: NaN, nearArm: null, steam: 0, bigL: 1 });
 
 type BPlan = { s: BlobS; K: Card; dzNear: number };
 const blobPlan = (t: number, C: V3, who: Who2): BPlan => {
@@ -196,7 +220,7 @@ const blobPlan = (t: number, C: V3, who: Who2): BPlan => {
     s.off = [0, 0.17];
     s.lamp = Lp.head;
     const awake = k1(f, [[248, 0], [252, 1]]);
-    s.eyes = { lid: Math.max(blobBlinkAt(t), 1 - awake), bot: 0.1, look: [0.5 * Wt.sweep, 0] };
+    s.eyes = { lid: Math.max(blobBlinkAt(t), awake < 0.5 ? 1 : 0), bot: 0.1, look: [0.5 * Wt.sweep, 0] };
     s.m = awake < 0.5 ? "sleepy" : Wt.duty > 0.5 ? "smile" : "o";
     s.lean = 0.03 * Math.sin(bt * Math.PI * 2) * (1 - Wt.duty) + 0.06 * Wt.sweep; s.fdx = 0.08 * Wt.sweep;
     s.R = T()(-0.3, 0.46); s.L = T()(0.3, 0.46); s.anR = 0.5; s.anL = -0.5;
@@ -206,16 +230,24 @@ const blobPlan = (t: number, C: V3, who: Who2): BPlan => {
       s.R = lerpP(s.R, [q[0], q[1] - MIT_R * UM * 0.55], sm(Lp.press)); s.flatR = sm(Lp.press); s.anR = lerp(s.anR, -0.2, sm(Lp.press));
     }
     // WAVE ON "left": ONE open mitten at shoulder height
-    if (Wt.wave > 0.001) { const wv = 0.04 * Math.sin(((f - 334) / 4) * Math.PI); s.L = lerpP(s.L, T()(0.56 + wv, 0.7), Wt.wave); s.anL = lerp(s.anL, 0.4, Wt.wave); s.m = "grin"; }
+    // (fix A1) a SHORT BENT arm splayed OUT at shoulder height (>= 1.1 rad from vertical), the open flat mitten wiggling side to side
+    if (Wt.wave > 0.001) {
+      const wk = sm(Wt.wave), wig = Math.sin(((f - 334) / 3) * Math.PI) * wk, th = 1.22 + 0.13 * wig, L = 0.24;
+      s.L = lerpP(s.L, T()(s.shx + L * Math.sin(th), SH_Y + L * Math.cos(th)), wk);
+      s.anL = lerp(s.anL, 0.35 + 0.35 * wig, wk); s.flatL = 0.55 * wk; s.bdL = lerp(-0.5, 0.75, wk); s.bigL = 1 + 0.35 * wk; s.m = "grin";
+    }
     // THE MUG rests on the desk at MUG_C (drawn on the nearer desk card; its size is its true size at the mug's depth)
-    const mugRest = onCard(mugRestPt()), mugUp = T()(0.02, MOUTH_Y - 0.02);
+    const mugRest = onCard(mugRestPt()), mugUp = T()(-0.24, MOUTH_Y - 0.15);
     s.mugR = cardDist(K, C) / Math.max(0.3, Math.hypot(mugRestPt()[0] - C[0], mugRestPt()[1] - C[1], mugRestPt()[2] - C[2]));
     s.mug = [mugRest[0], mugRest[1] - 0.065 * UM * s.mugR];
     // SIP: both mittens round the mug at chest height, lifted toward his mouth
+    // (fix A2) the mug comes up only to his CHEST, beside his body (screen-left), in ONE short mitten: the face stays clear; a cosy
+    // happy-closed sip face (eyes snap shut, no half-lids) + a little steam curl
     if (Wt.sip > 0.001) {
       const mg = lerpP(s.mug, mugUp, sm(Wt.sip)); s.mug = mg;
-      const mw = 0.075 * UM * s.mugR; s.R = lerpP(s.R, [mg[0] - mw, mg[1] + 0.01 * UM], Math.min(1, Wt.sip * 3)); s.L = lerpP(s.L, [mg[0] + mw * 1.25, mg[1] + 0.01 * UM], Math.min(1, Wt.sip * 3));
-      s.eyes = { ...s.eyes, lid: Math.max(s.eyes.lid ?? 0, 0.25 * Wt.sip), bot: 0.25 * Wt.sip, look: [0.15 * Wt.sip, 0] }; s.m = "smile";
+      const mw = 0.075 * UM * s.mugR; s.R = lerpP(s.R, [mg[0] - mw, mg[1] + 0.012 * UM], sm(Math.min(1, Wt.sip * 2))); s.anR = lerp(s.anR, 0.2, Wt.sip);
+      if (Wt.sip > 0.55) s.eyes = { ...s.eyes, lid: 1, bot: 0, look: [0, 0] };
+      s.m = "smile"; s.blush = 0.35 + 0.4 * Wt.sip; s.steam = Wt.sip;
     }
     // ALERT: eyes wide, the cap hops
     if (Wt.alert > 0.001) { s.eyes = { ...s.eyes, lid: 0, look: [0, 0], wide: 0.5 * Wt.alert }; s.hop = 0.03 * Math.max(0, Wt.alert - 1) * 6; s.m = "o"; }
@@ -223,12 +255,13 @@ const blobPlan = (t: number, C: V3, who: Who2): BPlan => {
     if (Bt.press > 0.001) {
       const q = onCard(wakeTopAt(t));
       s.L = lerpP(s.L, [q[0], q[1] - MIT_R * UM * 0.5], sm(Math.min(1, Bt.press * 1.5))); s.flatL = sm(Bt.press); s.anL = lerp(s.anL, 0.2, sm(Bt.press));
+      if (Bt.press > 0.05) s.nearArm = "L";
       s.m = f >= 462 ? "grin" : "o"; s.lean = lerp(s.lean, 0.06, Bt.press);
     }
   }
   const TT = T();
-  s.R = reach(TT(-SH_X, SH_Y), s.R, ARM_L * UM);
-  s.L = reach(TT(SH_X, SH_Y), s.L, ARM_L * UM);
+  s.R = reach(TT(-s.shx, SH_Y), s.R, ARM_L * UM);
+  s.L = reach(TT(s.shx, SH_Y), s.L, ARM_L * UM);
   return { s, K, dzNear };
 };
 
@@ -257,8 +290,10 @@ export const htChars = (Pl: Place[], B: CamB, id: number, t: number, C: V3) => {
     }
     windowed(Pl, B, `ht${who}|${key}`, Q.K, BLOB_BB, (p) => drawBody(p, s), { shadow: true, cap: 1100 });
     const Kn = nearer(Q.K, C, Q.dzNear), m = MIT_R * UM * 1.6, pts: P2[] = [s.R, s.L];
+    if (s.nearArm) pts.push(blobT(s)(s.nearArm === "R" ? -s.shx : s.shx, SH_Y));
+    if (s.mug && s.steam > 0.02) pts.push([s.mug[0], s.mug[1] - 0.2 * UM * s.mugR]);
     if (s.mug) pts.push([s.mug[0] - 0.12 * UM * s.mugR, s.mug[1] - 0.1 * UM * s.mugR], [s.mug[0] + 0.14 * UM * s.mugR, s.mug[1] + 0.1 * UM * s.mugR]);
     const bb: BB = [Math.min(...pts.map((q) => q[0])) - m, Math.min(...pts.map((q) => q[1])) - m, Math.max(...pts.map((q) => q[0])) + m, Math.max(...pts.map((q) => q[1])) + m];
-    windowed(Pl, B, `ht${who}n|${key}|${Math.round(Q.dzNear * 100)}`, Kn, bb, (p) => drawMittens(p, s, "all"), { shadow: false, cap: 700 });
+    windowed(Pl, B, `ht${who}n|${key}|${s.nearArm ?? ""}|${Math.round(Q.dzNear * 100)}`, Kn, bb, (p) => drawMittens(p, s, "all"), { shadow: false, cap: 700 });
   }
 };

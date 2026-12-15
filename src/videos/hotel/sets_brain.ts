@@ -166,7 +166,8 @@ export class BrainShell {
       B.box(mTrim, wx - r, wy - 0.015, BZ - 0.07, wx + r, wy + 0.015, BZ - 0.04, "#fff8ec");
       B.box(mTrim, wx - 0.015, wy - r, BZ - 0.07, wx + 0.015, wy + r, BZ - 0.04, "#fff8ec");
       const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.36), hm("htbStarPic", { map: T.starPicTex() }));
-      pic.position.set(-0.5, 1.72, BZ + 0.025); pic.receiveShadow = true; R.add(pic);
+      pic.position.set(-0.5, 1.72, BZ + 0.045); pic.receiveShadow = true; R.add(pic); // (fix B3) clear of the frame box's front face (no z-fight)
+      { const pm = pic.material as THREE.Material; pm.polygonOffset = true; pm.polygonOffsetFactor = -2; pm.polygonOffsetUnits = -2; }
       B.rbox(mWood, 0.42, 0.42, 0.03, 0.01, TRS(-0.5, 1.72, BZ + 0.01), "#8a5a2a");
       for (const [x, z, rad, k] of [[-1.0, -0.42, 0.62, "l"], [1.0, 0.18, 0.45, "r"]] as [number, number, number, "l" | "r"][]) {
         const m = new THREE.Mesh(new THREE.CircleGeometry(rad, 40).rotateX(-Math.PI / 2), hm("htbRug" + k, { map: T.rugTex(k), transparent: true, alphaTest: 0.5, color: k === "r" ? C("#c8ccec") : C("#ffffff") }));
@@ -182,7 +183,7 @@ export class BrainShell {
       };
       const st = T.repT(T.starsTex(), 3, 1);
       card(st, 240, 80, 0, 30, -70, -2);
-      const mn = card(moonTex(), 5, 5, 14.5, 30, -64, -1); (mn.material as THREE.MeshBasicMaterial).color = new THREE.Color(1.2, 1.2, 1.25);
+      const mn = card(moonTex(), 5, 5, 11, 26, -64, -1); (mn.material as THREE.MeshBasicMaterial).color = new THREE.Color(1.2, 1.2, 1.25);
       card(T.repT(T.hillsTex(), 2, 1), 180, 22, 0, 2.5, -45, 0);
       // the round window's view: a small starry night card just behind the porthole
       const vw = new THREE.Mesh(new THREE.CircleGeometry(H.soundWinR + 0.05, 32), new THREE.MeshBasicMaterial({ map: T.nightDomeTex(), fog: false }));

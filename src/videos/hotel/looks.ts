@@ -77,7 +77,7 @@ const dusk = mk(goldP, { ...SUN, lit: [2.1, 1.6, 1.05], shade: [0.58, 0.5, 0.66]
 const night = mk(dusk, { ...MOON, lit: [1.0, 1.1, 1.5], shade: [0.34, 0.38, 0.62], lift: [0.07, 0.07, 0.12], sunCol: "#b8c8ff", sunI: 1.8, sky: "#8a98e0", ground: "#3a3a6a",
   hemiI: 0.95, fog: "#3a4a8a", charTint: [0.94, 0.96, 1.04], sideTint: [0.9, 0.93, 1.08] });
 // THE BRAIN HOUSE before the lamp: a cool dim starlight key, blue shade (readable, never black)
-const dark = mk(night, { ...DARK, lit: [0.9, 1.0, 1.4], shade: [0.32, 0.36, 0.6], lift: [0.07, 0.07, 0.12], sunCol: "#b0c0ff", sunI: 1.6, sky: "#8090d8", ground: "#2a3a5a",
+const dark = mk(night, { ...DARK, lit: [0.55, 0.6, 0.9], shade: [0.32, 0.36, 0.6], lift: [0.07, 0.07, 0.12], sunCol: "#b0c0ff", sunI: 1.6, sky: "#8090d8", ground: "#2a3a5a",
   hemiI: 0.95, fog: "#2a3a6a", charTint: [0.94, 0.96, 1.04], sideTint: [0.9, 0.93, 1.08] });
 // THE BRAIN HOUSE on night watch: Lefty's desk lamp the warm key (the right room stays cool: lightfx + sets keep it dark), blue shade
 const watch = mk(dark, { ...WATCH, lit: [1.7, 1.5, 1.3], shade: [0.36, 0.34, 0.58], lift: [0.06, 0.05, 0.09], sunCol: "#fff0d0", sunI: 2.4, sky: "#c8c0ff", ground: "#3a2a5a",

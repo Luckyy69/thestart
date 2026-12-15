@@ -22,8 +22,9 @@ export const Faster: React.FC = () => {
   const [hx, hy, hr] = f >= 472 ? headScr(3, f / FPS) : [W / 2, H / 2, 100];
   const sx = (hx / 1440) * W, sy = (hy / 2560) * H, r = (hr / 1440) * W;
   const d = Math.floor(f / 2) % 2;
-  const lines = J.lines > 0.01 ? Array.from({ length: 10 }, (_, i) => {
-    const a = (i / 10) * Math.PI * 2 + d * 0.12, q0 = r * (1.5 + 0.3 * (1 - J.lines)), q1 = q0 + r * 0.8 * J.lines;
+  const lines = J.lines > 0.01 ? Array.from({ length: 7 }, (_, i) => {
+    // (fix B10) the upper half only, round the head: never across his arms / fists
+    const a = -Math.PI * (0.92 - (i / 6) * 0.84) + d * 0.08, q0 = r * (1.5 + 0.3 * (1 - J.lines)), q1 = q0 + r * 0.8 * J.lines;
     return { x0: sx + Math.cos(a) * q0, y0: sy + Math.sin(a) * q0, x1: sx + Math.cos(a) * q1, y1: sy + Math.sin(a) * q1 };
   }) : [];
   const cap = FASTER_SCR[2] * H;

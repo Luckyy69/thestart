@@ -164,7 +164,7 @@ export class Body {
     put(b, mk(new THREE.SphereGeometry(0.05, 16, 12), teal), ...elbow);
     seg(elbow, DLAMP_HEAD, 0.032);
     // the shade: a round dome (teal outside, warm cream inside that lights), tipped toward the desk front
-    const sh = new THREE.Group(); sh.position.set(...DLAMP_HEAD); sh.rotation.set(0.35, 0, -0.45); b.add(sh);
+    const sh = new THREE.Group(); sh.position.set(...DLAMP_HEAD); sh.rotation.set(-0.6, 0, 0.5); // (fix B2) tipped toward the lens + the desk: the lit cream inside shows b.add(sh);
     sh.add(mk(new THREE.SphereGeometry(0.13, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), teal));
     this.shadeIn = mk(new THREE.SphereGeometry(0.125, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), colMat(P.dlampShade, { side: THREE.BackSide }, 0.1)); sh.add(this.shadeIn);
     const lip = mk(new THREE.TorusGeometry(0.128, 0.012, 8, 32), teal); lip.rotation.x = Math.PI / 2; sh.add(lip);

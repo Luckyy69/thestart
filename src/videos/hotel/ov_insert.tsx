@@ -28,7 +28,7 @@ const star5 = (R: number, r: number) => Array.from({ length: 10 }, (_, i) => { c
 // the arm (porthole units; y down): shoulder (inside the body), elbow + mitten at REST (on the desk) and at the SALUTE (level at the brim)
 const SH: Pt = [-0.44, 0.4];
 const E0: Pt = [-0.78, 0.52], H0: Pt = [-0.46, 0.7];
-const E1: Pt = [-0.72, 0.12], H1: Pt = [-0.5, -0.16];
+const E1: Pt = [-0.64, 0.14], H1: Pt = [-0.33, -0.13];   // (fix B7) the salute lands fully inside the rim, at the brim's left-centre
 const UP = 0.36;   // the upper arm's length (both segments ~ equal)
 /** a 2-bone IK elbow for shoulder S -> hand Hd, lengths a = b = UP, bending OUTWARD (screen-left) */
 const elbowOf = (Hd: Pt, hint: Pt): Pt => {

@@ -376,22 +376,24 @@ export const QUILT_EDGE_X = -0.62, QUILT_Y = 0.68, QUILT_SIT_Y = 0.78;
 export const NIGHTSTAND_C: V3 = [-1.68, GROUND_Y, -1.05], NIGHTSTAND_W = 0.5, NIGHTSTAND_TOP = 0.58;
 export const LAMP_C: V3 = [-1.82, NIGHTSTAND_TOP, -1.18], LAMP_H = 0.44;
 export const KEY_C: V3 = [-1.55, NIGHTSTAND_TOP, -0.95];
-export const KEY_TAG_C: V3 = [-1.56, 0.74, -0.92], KEY_TAG_W = 0.34, KEY_TAG_H = 0.26;
+export const KEY_TAG_C: V3 = [-1.78, NIGHTSTAND_TOP + 0.16, -0.85], KEY_TAG_W = 0.34, KEY_TAG_H = 0.26;
 export const WALLCLOCK_C: V3 = [-0.95, 1.88, RM_BACK_Z + 0.05], WALLCLOCK_R = 0.2;
 export const WINDOW_C: V3 = [0.25, 1.42, RM_BACK_Z], WINDOW_W = 1.0, WINDOW_H = 0.9;
 export const DOOR_C: V3 = [1.35, GROUND_Y, RM_BACK_Z], DOOR_W = 0.82, DOOR_H = 2.05;
 export const HANGER_C: V3 = [1.03, 1.0, RM_BACK_Z + 0.07], HANGER_W = 0.2, HANGER_H = 0.4;
-export const FOLLOW_C: V3 = [-1.05, 1.42, -0.42], FOLLOW_W = 0.5, FOLLOW_H = 0.24;
+// (cam pass) the FOLLOW board rides ABOVE his head (the pole straight up beside his head, screen-left of it, attached at the board's
+// left third): beside the big meme face there is no room for 6 % letters in 9:16
+export const FOLLOW_C: V3 = [-0.8, 1.97, -0.42], FOLLOW_W = 0.85, FOLLOW_H = 0.3;
 export const ROOM_SUN_BEARING = 262, ROOM_SUN_EL = 4;
 export const ROOM_MOON_BEARING = 274, ROOM_MOON_EL = 14;
 /** THE HEAD WIPE's start on screen (fraction of the frame: x from the left, y from the top) = where BEAN's head projects at 234 (cam pass) */
-export const WIPE_SCR: [number, number] = [0.36, 0.56];
+export const WIPE_SCR: [number, number] = [0.6, 0.55];
 /** THE "FASTER" STAMP (ov_faster.tsx; fraction of the frame: centre x, y, its CAP height as a fraction of the frame height (>= 0.06)): above
  *  BEAN's head in C3jolt, clear of his face + the watermark corner (cam pass) */
 export const FASTER_SCR: [number, number, number] = [0.52, 0.2, 0.085];
 /** THE GUARD INSERT (ov_insert.tsx; fraction of the frame: centre x, y, radius as a fraction of the frame WIDTH): beside BEAN's head
  *  screen-RIGHT in C3meme, never over his face, clear of the FOLLOW board (screen-left) + the watermark corner (cam pass) */
-export const INSERT_SCR: [number, number, number] = [0.7, 0.3, 0.22];
+export const INSERT_SCR: [number, number, number] = [0.735, 0.225, 0.235]; // (fix B7) bigger porthole: the salute reads at phone size
 
 /** THE BRAIN HOUSE (local to BRAIN; shot 2): a cosy cartoon CUT-AWAY two-room DOLLHOUSE (no front wall) standing on a little grassy KNOLL
  *  under a starry night sky with far hills (sets; never a box in a void). Its floor (a chunky raised wooden base) at BH_FLOOR_Y, rooms
@@ -416,7 +418,7 @@ export const DESK_C: V3 = [-0.95, BH_FLOOR_Y, -0.08], DESK_W = 1.3, DESK_D = 0.4
 export const DESK_TOP = BH_FLOOR_Y + DESK_H;
 export const WAKE_C: V3 = [-0.55, DESK_TOP, 0.0], WAKE_R = 0.12;
 export const WAKE_LABEL_C: V3 = [-0.95, BH_FLOOR_Y + 0.33, DESK_C[2] + DESK_D / 2 + 0.005], WAKE_LABEL_W = 0.86, WAKE_LABEL_H = 0.26;
-export const METER_C: V3 = [-1.38, DESK_TOP + 0.2, -0.14], METER_R = 0.15;
+export const METER_C: V3 = [-1.36, DESK_TOP + 0.26, -0.14], METER_R = 0.15;
 export const DLAMP_C: V3 = [-1.56, DESK_TOP, -0.2], DLAMP_BTN: V3 = [-1.46, DESK_TOP + 0.03, -0.07], DLAMP_HEAD: V3 = [-1.42, DESK_TOP + 0.52, -0.18];
 export const MUG_C: V3 = [-1.12, DESK_TOP, 0.03];
 export const SOUNDWIN_C: V3 = [-1.5, 1.75, BH_BACK_Z], SOUNDWIN_R = 0.24;
@@ -426,8 +428,9 @@ export const RIGHTY_L: V3 = [1.0, RMATTRESS_Y, -0.4];
 export const RLAMP_C: V3 = [1.75, BH_FLOOR_Y, -0.95], RNIGHT_C: V3 = [0.3, BH_FLOOR_Y + 0.12, BH_BACK_Z + 0.03];
 /** the brain house's keys: "dark" (both rooms dim: cool starlight from the open front + Righty's night-light) -> "watch" (Lefty's desk lamp
  *  the warm key in the LEFT room, from its upper-left) */
-export const BH_DARK_BEARING = 70, BH_DARK_EL = 35;
-export const BH_WATCH_BEARING = 200, BH_WATCH_EL = 30;
+// (fix B2) both brain-house keys come from the FRONT (one bearing): the lamp click only ADDS warm light, never flips the facade to shade
+export const BH_DARK_BEARING = 130, BH_DARK_EL = 35;
+export const BH_WATCH_BEARING = 130, BH_WATCH_EL = 30;
 
 // ---------------- soles / anchors (world) ----------------
 const Rm = (x: number, y: number, z: number): V3 => at(ROOM, x, y, z);
@@ -472,11 +475,12 @@ export const blinkAt = (t: number) => {
   const f = t * FPS;
   let b = 0;
   for (const p of BLINKS) b = Math.max(b, lidEnv(f, p));
+  b = b > 0.6 ? 1 : 0; // (fix B9) snapped blinks: open -> shut -> open, no ghost in-betweens
   return { l: b, r: b, any: b };
 };
 /** LEFTY + RIGHTY's blinks (Lefty only blinks while awake; Righty sleeps) */
 export const BLOB_BLINKS = [282, 312, 358, 376, 418, 436];
-const blinkOf = (L: number[], t: number) => { const f = t * FPS; let b = 0; for (const p of L) b = Math.max(b, lidEnv(f, p)); return b; };
+const blinkOf = (L: number[], t: number) => { const f = t * FPS; let b = 0; for (const p of L) b = Math.max(b, lidEnv(f, p)); return b > 0.6 ? 1 : 0; };
 export const blobBlinkAt = (t: number) => blinkOf(BLOB_BLINKS, t);
 /** BEAN's HALF-AWAKE FACE (shots 1 + 3; cast): open (0..1 his RIGHT eye (screen-left) open: round, glossy, normal pupil), other (0..1 his
  *  LEFT eye (screen-right) open: 0 = a closed happy sleeping U-lid; both open 156-212 (shot 1) + 474-646 (shot 3)), dart (-1..1 the open
@@ -492,14 +496,15 @@ export const oneEyeAt = (id: number, t: number) => {
   if (id === 2) return { ...Z, open: 0, split: 0 };
   const idle = 0.35 * cycSin(f, 1 / 13 * 3);
   if (id === 1) {
-    const other = k1(f, [[154, 0], [158, 1], [210, 1], [216, 0]]);
+    const other = f >= 156 && f < 213 ? 1 : 0; // (fix B8/B9) snapped: never a half-lid
     const darts = f >= 26 && f < 50 ? keys(f, [[26, 0], [30, -0.8], [38, -0.8], [42, 0.7], [48, 0.7], [50, 0]])[0] : 0;
     const toss = f > 80 && f < 118 ? Math.sin(((f - 80) / 38) * Math.PI * 3) * Math.sin(((f - 80) / 38) * Math.PI) * 0.9 : 0;
     return { open: 1, other, dart: idle * (1 - other) + darts, pop: wob(f, 55, 1, 5), toss, deadpan: k1(f, [[120, 0], [126, 1], [146, 1], [152, 0]]),
       clock: k1(f, [[160, 0], [165, 1], [172, 1], [177, 0]]), droop: k1(f, [[167, 0], [175, 1], [205, 1], [214, 0]]), split: 1 - other };
   }
   // shot 3: both shut 472-474 (asleep, for once), WIDE awake from the jolt 474 to the flop, then the LEFT eye drifts shut again 648-654
-  const open = f < 474 ? 0 : 1, other = f < 474 ? 0 : 1 - k1(f, [[648, 0], [654, 1]]);
+  // (fix B8) the LEFT eye shuts in 2 frames, straight to the U-lid (never a half-lid squint)
+  const open = f < 474 ? 0 : 1, other = f < 474 || f >= 653 ? 0 : 1;
   return { ...Z, open, other, dart: idle * k1(f, [[650, 0], [660, 1]]), split: open && other < 0.5 ? 1 - 2 * other : 0 };
 };
 /** THE WALL CLOCK (body; shots 1 + 3; a round ANALOGUE hotel clock, no digits): hours (the time as hours: 20 at 0 (8:00 pm, check-in) ->
@@ -595,7 +600,7 @@ export const jumpAt = (t: number) => {
  *  slowly turns his head from the insert side (screen-right) to the LENS 552-566), nod (0..1 ONE slow small nod: down 568-574, up 574-580),
  *  ding (envelope ON 551: the salute's tiny sparkle "ding"). */
 export const saluteAt = (f: number) => {
-  const k = f < 526 || f >= 586 ? 0 : f < 580 ? k1(f, [[526, 0], [529, 1.1], [532, 1]]) : popOut(f, 580, 586);
+  const k = f < 526 || f >= 584 ? 0 : f < 578 ? k1(f, [[526, 0], [529, 1.1], [532, 1]]) : popOut(f, 578, 584);
   return { on: k > 0, k, salute: k1(f, [[545, 0], [551, 1], [570, 1], [576, 0]]), stare: k1(f, [[518, 0], [524, 1], [584, 1], [590, 0]]),
     turn: k1(f, [[540, 0], [544, 0.3], [552, 0.3], [566, 1]]), nod: k1(f, [[568, 0], [574, 1], [580, 0]]), ding: wob(f, 551, 1, 5) };
 };
@@ -849,28 +854,31 @@ export type Path = { k: CK[]; rest: [boolean, boolean] };
 // setting SUN over the city, the "DO NOT DISTURB" hanger on the door (screen-right), the "1st NIGHT" fob on the nightstand (screen-left);
 // face + sun + hanger below HOOK_CLEAR_Y; THE TIME-LAPSE 98-122 plays on it (the window in frame: the cause). (cam pass: the portrait frame
 // is narrow: check BEAN's head (left) AND the hanger (right) both whole)
-const C1hook = (f: number) => K(f, Rm(-0.1, 1.45, 3.1), Rm(-0.1, 1.2, -0.5), 54);
+const C1hook = (f: number) => K(f, Rm(-1.2, 1.45, 3.2), Rm(-0.1, 1.1, -1.0), 56);
 // C1clock (156-222): BEAN in bed, chest-up, closer, THE WALL CLOCK above the headboard in frame (3:00 -> 3:01 ON 182), the droopy face
-const C1clock = (f: number, d = 0) => K(f, Rm(-0.72, 1.32, 1.7 - 0.0003 * d), Rm(-0.88, 1.32, -0.5), 50);
+const C1clock = (f: number, d = 0) => K(f, Rm(-1.0, 1.4, 2.35 - 0.0003 * d), Rm(-1.15, 1.25, -0.6), 58);
 // C1in (244): THE PUSH's end (under the wipe): close on his head (the open eye side)
 const C1in = (f: number) => K(f, Rm(BEAN_HEAD_BED[0] + 0.05, BEAN_HEAD_BED[1] + 0.08, 0.15), Rm(BEAN_HEAD_BED[0], BEAN_HEAD_BED[1], BEAN_CARD_Z), 46);
 // C3jolt (472-500): BEAN in bed at night (the moon in the window), the JOLT to sitting bolt upright + the speed lines + THE "FASTER" STAMP
 // (FASTER_SCR) above him; room for the jolt's hair
-const C3jolt = (f: number, d = 0) => K(f, Rm(-0.62, 1.4, 2.5 - 0.0003 * d), Rm(-0.7, 1.2, -0.5), 54);
+const C3jolt = (f: number, d = 0) => K(f, Rm(-0.95, 1.4, 2.75 - 0.0003 * d), Rm(-1.08, 1.2, -0.5), 56);
 // C3meme (520-646): BEAN sitting, chest-up, close: THE MEME (his face big, the turn + nod readable), THE GUARD INSERT screen-right
 // (INSERT_SCR), then the FOLLOW board screen-left of his head (whole, >= 6 %)
-const C3meme = (f: number, d = 0) => K(f, Rm(-0.9, 1.45, 1.9 - 0.0003 * d), Rm(-0.75, 1.38, -0.5), 50);
+const C3meme = (f: number, d = 0) => K(f, Rm(-0.78, 1.52, 1.75 - 0.0003 * d), Rm(-0.74, 1.48, -0.5), 50);
 // ---- shot 2: THE BRAIN HOUSE (looking toward -z at the cut-away front; the watermark corner = night sky / roof edge: no star, no plate) ----
 // C2house (244-346): the WHOLE house: both rooms, both gable plates ("LEFT" >= 6 %), Lefty at his desk (the lamp clicking ON 252: cause +
 // effect + the dark right room in ONE frame), Righty asleep. (cam pass: the 4 m house in a portrait frame: consider a slight 3/4 angle so
 // "LEFT" reads big)
-const C2house = (f: number, d = 0) => K(f, Bh(0.0, 1.9, 7.8 - 0.0003 * d), Bh(0.0, 1.6, -0.3), 50);
+const C2house = (f: number, d = 0) => K(f, Bh(0.0, 2.0, 8.75 - 0.0003 * d), Bh(0.0, 2.25, -0.3), 50);
+// C2left (322-346, cam pass): "it's the LEFT half": the LEFT half of the house only (the LEFT plate big, >= 6 %; the RIGHT plate fully OUT
+// of frame), Lefty at his desk below it
+const C2left = (f: number, d = 0) => K(f, Bh(-1.03, 2.3, 4.72 - 0.0003 * d), Bh(-1.03, 2.4, -0.3), 50);
 // C2desk (366-472): THE LEFT ROOM close: Lefty (face whole) at THE DESK: THE SOUND-METER, THE WAKE UP BUTTON + its "WAKE UP" plate (>= 6 %),
 // the desk lamp, the round window (the sound icons drift in), the mug
-const C2desk = (f: number, d = 0) => K(f, Bh(-0.85, 1.4, 2.5 - 0.0003 * d), Bh(-1.0, 1.05, -0.3), 48);
+const C2desk = (f: number, d = 0) => K(f, Bh(-0.75, 1.4, 2.5 - 0.0003 * d), Bh(-1.0, 1.05, -0.3), 48);
 export const CAMS: Record<number, CK[]> = {
   1: [C1hook(0), C1hook(136), C1clock(156), C1clock(222, 66), C1in(244)],
-  2: [C2house(244), C2house(346, 102), C2desk(366), C2desk(472, 106)],
+  2: [C2house(244), C2house(300, 56), C2left(322), C2left(346, 24), C2desk(366), C2desk(472, 106)],
   3: [C3jolt(472), C3jolt(500, 28), C3meme(520), C3meme(646, 126), C1hook(666), C1hook(TOTAL)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). Shot 1: THE PUSH into his head (rested

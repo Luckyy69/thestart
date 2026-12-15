@@ -114,7 +114,9 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; fr?: number }> =
  *  "WAKE UP", THE FASTER STAMP, THE GUARD INSERT, the FOLLOW sign; never over the watermark or the hook-text band). */
 const CAP_Y: [number, number, number][] = [
   [0, 244, 0.9],                            // THE HOTEL ROOM hook + the clock (captions off 0-50: CAP_OFF; cam pass: clear of his face, the quilt hands, the fob)
-  [244, 472, 0.9],                          // THE BRAIN HOUSE (cam pass: clear of the "WAKE UP" plate on the desk front, the blobs' faces)
+  [244, 306, 0.9],                          // (fix B6: split, see 306-366)
+  [306, 366, 0.3],                          // (fix B6) C2left + its glides: up in the gable, off the "WAKE UP" plate + Lefty
+  [366, 472, 0.9],                          // THE BRAIN HOUSE (cam pass: clear of the "WAKE UP" plate on the desk front, the blobs' faces)
   [472, TOTAL + 1, 0.9],                    // THE JOLT + THE MEME + FOLLOW + THE LOOP: clear of his face, the insert, the FOLLOW board
 ];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of
