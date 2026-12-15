@@ -99,7 +99,7 @@ export class Props {
     B.add(rod3([ED_X0 + 0.32, 0.77, 1.25], [ED_X0 + 0.32, 1.12, 1.18], 0.014, 8), BL_PAL.brass, "brass");
     B.add(cylY(0.13, 0.12, ED_X0 + 0.36, 1.12, 1.12, 24, 0.07), "#2e7a5a", "gloss");
     B.add(cylY(0.12, 0.2, ED_X0 + 0.3, 0.85, 0.85, 18, 0.09), "#c86a4a", "paint");
-    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; B.add(sph(0.11, ED_X0 + 0.3 + Math.cos(a) * 0.1, 1.04 + (i % 2) * 0.05, 0.85 + Math.sin(a) * 0.1, 1.4, 0.5, 0.7, 8).rotateY(a), "#4aa860", "paint"); }
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; B.add(sph(0.11, 0, 0, 0, 1.4, 0.5, 0.7, 8).rotateY(a).translate(ED_X0 + 0.3 + Math.cos(a) * 0.1, 1.04 + (i % 2) * 0.05, 0.85 + Math.sin(a) * 0.1), "#4aa860", "paint"); }
     // an empty swivel chair pushed aside (right, back)
     const cx = 1.75, cz = -1.4;
     B.add(cylY(0.26, 0.08, cx, 0.5, cz, 24), BL_PAL.velvet, "paint");

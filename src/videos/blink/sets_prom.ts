@@ -334,7 +334,8 @@ export class PromShell {
     // gulls: loop-safe circles (whole laps per loop) + flap bursts
     for (const G of this.gulls) {
       const a = (cyc(f, G.laps / 8) + G.ph) * Math.PI * 2 * G.dir;
-      const x = G.c.x + Math.cos(a) * G.R, z = G.c.z + Math.sin(a) * G.R * 0.55, y = G.c.y + 0.25 * cycSin(f, 1, G.ph);
+      // (QA B12) shots 1 + 4 (the loop pair: same offset, seamless) slide the gulls 8 m screen-left along x so none sits on BEAN's hair tuft
+      const x = G.c.x + (id === 2 ? 0 : -8) + Math.cos(a) * G.R, z = G.c.z + Math.sin(a) * G.R * 0.55, y = G.c.y + 0.25 * cycSin(f, 1, G.ph);
       G.g.position.set(x, y, z);
       const vx = -Math.sin(a) * G.dir, vz = Math.cos(a) * 0.55 * G.dir;
       G.g.rotation.set(0, Math.atan2(-vz, vx), -0.25 * G.dir, "YXZ");

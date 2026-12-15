@@ -25,7 +25,7 @@ import { Stage } from "../bridge/cast";
 import { V3, FPS, BL_PAL, EDITOR_SC, REFL_HEAD, EDIT, SCREEN_C, MIRROR_RX, MIRROR_RY, DESK_Y, DESK_C, DESK_D, DARK_IDX, editorSoles, editorAt, screenAt, memeAt, cycSin } from "./story";
 import { CamB, Card, nearer, cardOf } from "./fx_cam";
 import { P2, rgba, local, thru, rrect, WHITE, cl01, mixP } from "./cast_kit";
-import { UM, handP, palmOf, PALM_C, BEAN_SC, HandP } from "./cast_rl_limb";
+import { UM, handP, palmOf, PALM_C, BEAN_SC, HandP, L_UP } from "./cast_rl_limb";
 import { bodyPts, PELVIS0, TORSO_RX, TORSO_RY, HEAD_K, HEAD_Y_M } from "./cast_rl_bean";
 import { headDefaultsNB, nbHead, EYE_X, EYE_Y, NbHeadS } from "./cast_nb";
 import { B_A, SKIN_B } from "./cast_bean";
@@ -62,6 +62,8 @@ const jointAt = (id: number, t: number): V3 => {
   return [(a[0] + b[0]) / 2, a[1], a[2]];
 };
 
+/** (QA A2) the editor's arms are SHORT + bent: upper 0.78 x BEAN's, forearm 0.85 x his upper (0.7 <= fore/upper <= 1.0) */
+const ED_L: [number, number] = [0.78 * L_UP, 0.78 * 0.85 * L_UP];
 const editorPlan = (id: number, t: number, C: V3): EdPlan => {
   const f = t * FPS, E = editorAt(id, t);
   const K0 = cardOf(edSoles(id, t), BEAN_SC * EDITOR_SC, C), J = projector(K0, C), K = nearer(K0, C, ED_NEAR);
@@ -75,16 +77,20 @@ const editorPlan = (id: number, t: number, C: V3): EdPlan => {
   const backZ = -0.075;
   const onGlass = (S: P2, sd: -1 | 1, X: V3, up = 0, flat = false): ArmX => {
     const P = W(at(X, 0, 0.012 + up, 0));
-    return armOnto(J, S, [P[0], P[1]], P[2], [0, -PALM_C], sd * 2.75, hp(flat ? "flat" : "rest", sd, false), [sd, 0.6, -0.5]);
+    return armOnto(J, S, [P[0], P[1]], P[2], [0, -PALM_C], sd * 2.75, hp(flat ? "flat" : "rest", sd, false), [sd, 0.35, -0.35], {}, ED_L);
   };
-  const restR = onGlass(shR, -1, at(stripFrameAt(id, t, 2), -0.02, 0, backZ)), restL = onGlass(shL, 1, at(stripFrameAt(id, t, 5), 0.03, 0, backZ));
+  // (QA A2) the gloves REST on the glass just in front of HIS OWN shoulders (a short bent arm), never reaching across the desk
+  const glassY = stripFrameAt(id, t, 2)[1];
+  const inFront = (S: P2, sd: -1 | 1): V3 => { const Sw = J.world([S[0], S[1], 0]); return [Sw[0] + sd * 0.03, glassY, Sw[2] + 0.17]; };
+  void backZ;
+  const restR = onGlass(shR, -1, inFront(shR, -1)), restL = onGlass(shL, 1, inFront(shL, 1));
   let aR = restR, aL = restL, scis: Scis | undefined, tape: Tape | undefined;
   // THE SCISSORS (his RIGHT glove: the finger loops in the fist, the blades DOWN, the tips ON the strip at snipAt ON 523)
   if (E.scissors > 0.001) {
     const tipsW = at(snipAt(id, t), 0, 0.004, -0.01), dip = 0.012 * E.snip;
     const raise = 0.06 * (1 - k1(f, [[514, 0], [521, 1]]));
     const P = W(at(tipsW, 0, 0.15 + raise - dip, 0));
-    const up = arm3(J, shR, [P[0] - 0.015 * UE, P[1] + PALM_C * 0.9, P[2] - 0.03 * UE], [-1, 0.7, -0.6], hp("grip", -1, false), { ha: 0.25 });
+    const up = arm3(J, shR, [P[0] - 0.015 * UE, P[1] + PALM_C * 0.9, P[2] - 0.03 * UE], [-1, 0.7, -0.6], hp("grip", -1, false), { ha: 0.25 }, ED_L);
     aR = mixUp(J, shR, restR, up, E.scissors, 0.03);
     const q = palmOf(aR), T = J.pr(W(at(tipsW, 0, raise - dip * 0, 0)));
     const ln = Math.hypot(T[0] - q[0], T[1] - q[1]), len = Math.max(0.12 * UE, Math.min(0.17 * UE, ln));
@@ -95,8 +101,10 @@ const editorPlan = (id: number, t: number, C: V3): EdPlan => {
   const joint = jointAt(id, t);
   if (E.tape > 0.001) {
     const pr = k1(f, [[560, 0], [580, 1]]);
-    const P = W(at(joint, 0, 0.045, -0.085 + 0.17 * pr));
-    const hold = armOnto(J, shL, [P[0], P[1]], P[2], [0, -PALM_C], 1.15, hp("grip", 1, false), [1, 0.6, -0.5]);
+    // (QA A2) the strip's joint is out of his short reach: the roll glove draws across the glass just in front of him (chest height,
+    // below his chin, never across his face)
+    const Ft = inFront(shL, 1), P = W([Ft[0] - 0.05 - 0.04 * pr, Ft[1] + 0.03, Ft[2] - 0.02 + 0.05 * pr]);
+    const hold = armOnto(J, shL, [P[0], P[1]], P[2], [0, -PALM_C], 1.15, hp("grip", 1, false), [1, 0.35, -0.35], {}, ED_L);
     aL = mixUp(J, shL, restL, hold, E.tape, 0.03);
     if (E.scissors < 0.001) aR = mixUp(J, shR, restR, onGlass(shR, -1, at(stripFrameAt(id, t, DARK_IDX[DARK_IDX.length - 1] - 2), 0, 0, -0.02)), E.tape, 0.03);
     // the LAID tape: a FLAT clear piece lying ON the strip (back edge -> under the roll), never a ribbon up to his hand

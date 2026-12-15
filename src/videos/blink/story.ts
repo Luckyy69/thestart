@@ -327,8 +327,8 @@ export const BEAN_HEAD: V3 = [0, 1.32, 0.02];
 export const RAIL_Z = -1.4, RAIL_H = 1.0, PROM_X0 = -8, PROM_X1 = 8;
 export const BEACH_Y = -1.8, SEA_Z0 = -9;
 export const PROM_LAMPS: V3[] = [[-2.7, GROUND_Y, -1.2], [2.9, GROUND_Y, -1.2]], PROM_LAMP_H = 3.2;
-export const CLOCK_C: V3 = [-1.55, 1.75, 0.2], CLOCK_R = 0.6, CLOCK_YAW = 0.9;
-export const PROM_SUN_BEARING = 238, PROM_SUN_EL = 6;
+export const CLOCK_C: V3 = [-1.0, 2.0, -0.5], CLOCK_R = 0.6, CLOCK_YAW = 0.65;
+export const PROM_SUN_BEARING = 248, PROM_SUN_EL = 6;
 
 /** THE EDITING ROOM (local to EDIT; shot 3): an old cinema-style cutting room inside his skull (floor GROUND_Y, x ED_X0..ED_X1, back wall
  *  ED_BACK_Z, front wall ED_FRONT_Z behind every camera, ceiling ED_CEIL: dark wood panelling, a deep red carpet, brass trim; cute, never
@@ -344,7 +344,7 @@ export const PROM_SUN_BEARING = 238, PROM_SUN_EL = 6;
  *  THE EDITOR stands behind the desk at EDITOR_L (EDITOR_SC), facing +z. THE "DELETED" BIN beside the desk (BIN_C its foot centre, BIN_R,
  *  BIN_H; the plate "DELETED" on its front). THE "NO BLINKS" STAMP lands on the screen's lower-right corner at STAMP_C (STAMP_W x STAMP_H),
  *  never over the reflection's face. */
-export const ED_X0 = -2.4, ED_X1 = 2.4, ED_BACK_Z = -2.4, ED_FRONT_Z = 4.0, ED_CEIL = 3.4;
+export const ED_X0 = -2.4, ED_X1 = 2.4, ED_BACK_Z = -2.4, ED_FRONT_Z = 4.0, ED_CEIL = 3.9;
 export const EYE_WIN_C: [V3, V3] = [[-1.8, 2.8, ED_BACK_Z], [1.8, 2.8, ED_BACK_Z]], EYE_WIN_D = 0.55;
 export const SCREEN_C: V3 = [0, 1.95, ED_BACK_Z + 0.06], SCREEN_W = 1.7, SCREEN_H = 1.25;
 export const MIRROR_RX = 0.58, MIRROR_RY = 0.56;
@@ -356,7 +356,7 @@ export const STRIP_C: V3 = [-0.2, DESK_Y + 0.004, 0.3], STRIP_L = 1.25, STRIP_W 
 /** the strip's BLINK frames (indices 0..STRIP_N-1, left -> right): navy, snipped out ON 523 */
 export const DARK_IDX = [3, 4, 7];
 export const EDITOR_L: V3 = [-0.2, GROUND_Y, -0.32], EDITOR_SC = 0.92;
-export const BIN_C: V3 = [0.85, GROUND_Y, 0.42], BIN_R = 0.24, BIN_H = 0.5;
+export const BIN_C: V3 = [0.75, GROUND_Y, 0.42], BIN_R = 0.24, BIN_H = 0.8;
 export const STAMP_C: V3 = [0.5, 1.45, ED_BACK_Z + 0.12], STAMP_W = 0.72, STAMP_H = 0.24;
 export const ED_SUN_BEARING = 262, ED_SUN_EL = 6;
 /** the supporting cast's card scale (kit compat) */
@@ -434,7 +434,7 @@ export const clickerAt = (id: number, t: number) => {
   const steps = (f - 26) * (14 / 24);
   const n = f < 26 ? 0 : Math.min(15, 1 + Math.floor(steps));
   const tick = f < 26 || f >= 51 ? 0 : 1 - (steps - Math.floor(steps));
-  return { show: k1(f, [[18, 0], [22, 1.1], [24, 1], [96, 1], [104, 0]]), n, tick, press: f >= 26 && f < 51 ? 1 : k1(f, [[22, 0], [26, 1], [51, 1], [56, 0]]) };
+  return { show: k1(f, [[18, 0], [22, 1.05], [24, 1], [96, 1], [104, 0]]), n, tick, press: f >= 26 && f < 51 ? 1 : k1(f, [[22, 0], [26, 1], [51, 1], [56, 0]]) };
 };
 /** THE BLACKOUT SIGN (shot 1; cast draws it in BEAN's LEFT fist: a small cream board "BLACKOUT" (navy letters, a tiny lightbulb-off icon is
  *  fine, no other words) on a short pole, the pole at CHEST height, the board beside his head SCREEN-RIGHT, never across his face). sign (0..1
@@ -643,30 +643,33 @@ export type Path = { k: CK[]; rest: [boolean, boolean] };
 // 556 the 567 picture 571 back 581 TOGETHER 586 | FOLLOW 620 (HARD CUT, THE PROMENADE) for 631 more 636 weird 643 body 652 FACTS 660 | THE
 // LOOP glide 676-698 -> C1hook -> frame 0.
 // ---- shots 1, 2, 4: THE PROMENADE (the watermark corner = plain sky) ----
-// C1hook (0-60, 698-709): frame 0 + THE LOOP's landing: BEAN BIG + CENTRED, FULLY in frame (head to sneakers), face below HOOK_CLEAR_Y .37
-// (the look point HIGH so he sits in the lower 2/3), the BLINK burst + the clicker (screen-right of his head) in frame; the DAY CLOCK + the
-// sun OFF frame; under the hook text only soft sky
-const C1hook = (f: number) => K(f, Pm(0.0, 1.12, 4.0), Pm(0.02, 1.1, 0), 40);
+// C1hook (0-60, 698-709): frame 0 + THE LOOP's landing: BEAN BIG + CENTRED, FULLY in frame (head to sneakers), his hair tuft just under the
+// hook (~.385), eyes ~.47, soles ~.89 (captions are off 0-50); the BLINK burst + the clicker (screen-right of his head) in frame; the DAY
+// CLOCK is not shown in 1 / 4 and the sun is OFF frame; under the hook text only soft sky. (cam pass: pulled back + look raised)
+const C1hook = (f: number) => K(f, Pm(0.0, 1.12, 4.3), Pm(0.02, 1.19, 0), 40);
 // C1face (80-175): waist-up, a touch screen-left so the clicker / the BLACKOUT board (screen-right of his head) fit: his face big for the
 // blinks, the board >= 6 %
-const C1face = (f: number, d = 0) => K(f, Pm(0.14, 1.3, 2.1 - 0.0004 * d), Pm(0.1, 1.24, 0), 40);
-// C2clock (175-407): from the front-right, looking left-back over the railing: BEAN (screen-right, waist-up + head big) + THE DAY CLOCK
-// (screen-left, whole, "10%" >= 6 %) + THE SUN DISC low over the sea between / beside them (never behind a face or the clock, never in the
-// watermark corner)
-const C2clock = (f: number, d = 0) => K(f, Pm(2.0, 1.4, 3.1 - 0.0003 * d), Pm(-0.75, 1.45, -0.2), 44);
+const C1face = (f: number, d = 0) => K(f, Pm(0.19, 1.3, 2.25 - 0.0004 * d), Pm(0.15, 1.24, 0), 40);
+// C2clock (175-407): from the front-right: BEAN (screen-right, waist-up) + THE DAY CLOCK (now at CLOCK_C (-1, 2, -.5), upper-left behind
+// him, whole, "10%" >= 6 %) + THE SUN DISC low over the sea (never behind a face or the clock, never in the watermark corner)
+const C2clock = (f: number, d = 0) => K(f, Pm(1.6, 1.5, 3.2 - 0.0003 * d), Pm(-0.5, 1.5, -0.2), 44);
 // C4follow (620-676): BEAN waist-up, the FOLLOW board screen-right of his head
 const C4follow = (f: number, d = 0) => K(f, Pm(0.18, 1.3, 2.3 - 0.0004 * d), Pm(0.12, 1.26, 0), 40);
 // ---- shot 3: THE EDITING ROOM (the watermark corner = plain panelling / ceiling) ----
-// C3room (407-486): the room: THE PROJECTOR (screen-right, its lamp switching on = the cause) + its soft beam glow to THE CINEMA SCREEN (top,
-// "EDITING ROOM" above it) + THE EDITOR at his light-box desk (lower half, whole head + gloves) + the bin: cause + effect in ONE frame ON 407
-const C3room = (f: number, d = 0) => K(f, Ed(0.15, 1.65, 3.7 - 0.0004 * d), Ed(0.0, 1.55, -1.6), 52);
-// C3desk (504-620): closer + a touch higher: the screen (the reflection's meme face big) above, the light-box desk + the film strip + the
-// scissors + the "DELETED" bin below, the editor's face + gloves; "NO BLINKS" (screen lower-right) >= 6 %
-const C3desk = (f: number, d = 0) => K(f, Ed(0.05, 1.85, 2.55 - 0.0004 * d), Ed(0.0, 1.5, -1.3), 48);
+// C3room (407-486): from behind THE PROJECTOR (screen-right foreground, its lamp housing + lens = THE CAUSE) along its beam to THE CINEMA
+// SCREEN (top, the raised "EDITING ROOM" marquee above it, the left eye window) + THE EDITOR at his light-box desk (left, whole head + gloves):
+// cause + effect in ONE frame ON 407
+const C3room = (f: number, d = 0) => K(f, Ed(1.4, 1.6, 3.9 - 0.0004 * d), Ed(0.3, 1.6, -1.2), 52);
+// C3deskA (504-537): the high "over the desk" view: the screen (the meme, top), the editor + the light-box strip (the SNIP ON 523), the tall
+// "DELETED" bin (screen-right, ON 536); the marquee is above the frame
+const C3deskA = (f: number, d = 0) => K(f, Ed(1.0, 3.45, 3.5 - 0.0004 * d), Ed(0.0, 0.82, -1.2), 48);
+// C3deskB (555-620): pushed in: THE MEME face big on the screen (top), "NO BLINKS" across its lower third (ON 586), the editor's face (the
+// wink 604-612) + the strip's tape on the glass (bottom); the bin is below the frame, the marquee above it (only its bottom bulbs graze)
+const C3deskB = (f: number, d = 0) => K(f, Ed(0.15, 2.6, 2.2 - 0.0004 * d), Ed(0.0, 1.32, -1.2), 52);
 export const CAMS: Record<number, CK[]> = {
   1: [C1hook(0), C1hook(60), C1face(80), C1face(175, 95)],
   2: [C2clock(175), C2clock(407, 232)],
-  3: [C3room(407), C3room(486, 79), C3desk(504), C3desk(620, 116)],
+  3: [C3room(407), C3room(486, 79), C3deskA(504), C3deskA(545, 41), C3deskB(560), C3deskB(620, 60)],   // (QA A3) the desk view holds to 545: "DELETED" read whole, then the glide
   4: [C4follow(620), C4follow(676, 56), C1hook(698), C1hook(TOTAL)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]) */

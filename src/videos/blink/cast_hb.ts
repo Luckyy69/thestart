@@ -84,7 +84,7 @@ export type HeadS = {
 export const headDefaults = (light: number, ph: number): HeadS => ({
   light, ph, R: IRIS_N, look: [0, 0], top: 0, bot: 0, bulge: 0, brow: [0, 0], asym: 0, mouth: "meh", tilt: 0, flush: 0, cheeks: 0, crumbs: 0, twitch: 0, wink: 0, cross: 0, sweat: 0,
 });
-const MOUTH_C = "#5a1424", TONGUE_C = "#ff6f86";
+const MOUTH_C = "#5a1424", TONGUE_C = "#6e1a30";
 const mouthC = (p: Pen, kind: Mouth, mx: number, my: number, ph: number) => {
   switch (kind) {
     case "meh": p.stroke(thru([mx - 20, my + 6], [mx, my + 2], [mx + 20, my + 6], 8), 7); break;

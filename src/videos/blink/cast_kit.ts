@@ -6,7 +6,7 @@ import { Pen, INK, mul } from "../bridge/toon";
 
 export type P2 = [number, number];
 export type C3 = [number, number, number];
-export const WHITE = "#ffffff", MOUTH = "#5a1424", TONGUE = "#ff6f86", BLUSH = "#ff5a7a";
+export const WHITE = "#ffffff", MOUTH = "#5a1424", TONGUE = "#6e1a30", BLUSH = "#ff5a7a";   // (QA B9) TONGUE is a dark plum: never a pink tongue lobe
 export const rad = (d: number) => (d * Math.PI) / 180;
 export const rnd = (seed: number, k: number) => { const x = Math.sin(seed * 91.7 + k * 47.3) * 31871.519; return x - Math.floor(x); };
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;

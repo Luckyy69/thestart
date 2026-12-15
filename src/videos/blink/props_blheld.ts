@@ -22,8 +22,9 @@ export const CLICKER_R = 0.22, CLICKER_DIGIT_M = 0.175;
 const CLK_UP = 0.2;
 /** the boards (w x h, metres) + their centre relative to the head (above-right: screen-right of his head, clear of the hair) */
 const SIGN = {
-  BLACKOUT: { w: 0.6, h: 0.18, off: [0.2, 0.4, 0] as V3, bg: BL_PAL.board, fg: BL_PAL.boardInk },
-  FOLLOW: { w: 0.52, h: 0.19, off: [0.21, 0.4, 0] as V3, bg: BL_PAL.follow, fg: BL_PAL.followText },
+  // (QA B1/B5) boards ~20 % bigger (letters >= 6 %) + a touch higher; the pole near-vertical over the fist (clear of his head), the board inside the right edge
+  BLACKOUT: { w: 0.66, h: 0.2, off: [0.2, 0.44, 0] as V3, bg: BL_PAL.board, fg: BL_PAL.boardInk },
+  FOLLOW: { w: 0.57, h: 0.21, off: [0.2, 0.44, 0] as V3, bg: BL_PAL.follow, fg: BL_PAL.followText },
 };
 /** (SAFETY) the sign pole's lower end stays at chest height or above (world y, metres) */
 const POLE_MIN_Y = 0.9;
@@ -130,7 +131,10 @@ export class HeldProps {
       bd.position.set(Bc[0] - H[0], Bc[1] - H[1], Bc[2] - H[2]); bd.quaternion.copy(this.q);
       // the pole: from just below the fist up into the board's lower edge
       // (SAFETY) the pole's lower end never drops below chest height (POLE_MIN_Y), whatever the hand does
-      const top = new THREE.Vector3(Bc[0] - H[0], Bc[1] - H[1] - S.h * 0.3, Bc[2] - H[2]), bot = new THREE.Vector3(0, Math.max(-0.07, (POLE_MIN_Y - H[1]) / Math.max(0.01, k)), 0);
+      // (QA B1) the pole meets the board's lower edge right above the fist (near-vertical), within the board's width
+      const rt = new THREE.Vector3(1, 0, 0).applyQuaternion(this.q), rel = new THREE.Vector3(H[0] - Bc[0], 0, H[2] - Bc[2]);
+      const ox = Math.max(-0.4 * S.w, Math.min(0.4 * S.w, rel.dot(rt)));
+      const top = new THREE.Vector3(Bc[0] - H[0] + rt.x * ox, Bc[1] - H[1] - S.h * 0.3, Bc[2] - H[2] + rt.z * ox), bot = new THREE.Vector3(0, Math.max(-0.07, (POLE_MIN_Y - H[1]) / Math.max(0.01, k)), 0);
       const d = top.clone().sub(bot), L = d.length();
       this.pole.position.copy(bot).addScaledVector(d, 0.5); this.pole.scale.set(1, L, 1);
       this.pole.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());

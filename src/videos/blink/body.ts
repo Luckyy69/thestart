@@ -58,13 +58,15 @@ import {
 const at = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1] + y, o[2] + z];
 // ---------------- local layout (metres; the plates are sized for the >= 6 % label rule) ----------------
 /** the "10%" plate on the clock face (face-local: x right, y up, z out of the face) */
-export const TEN_L: V3 = [0.17, -0.22, 0.035], TEN_W = 0.66, TEN_H = 0.34;
+export const TEN_L: V3 = [0.17, -0.22, 0.035], TEN_W = 0.76, TEN_H = 0.39;   // (QA B5) +15 %: letters >= 6 %
 /** the "EDITING ROOM" marquee (two lines, above the screen; replaces the 1.3 x .27 placeholder size) */
-export const MARQ_C: V3 = [EDIT_SIGN_C[0], 2.99, EDIT_SIGN_C[2]], MARQ_W = 1.85, MARQ_H = 0.78;
+export const MARQ_C: V3 = [EDIT_SIGN_C[0], 3.35, EDIT_SIGN_C[2]], MARQ_W = 1.85, MARQ_H = 0.78;
 /** the "NO BLINKS" stamp (across the screen's lower third, in front of the mirror mask) */
-export const NOB_C: V3 = [0.06, 1.4, SCREEN_C[2] + 0.17], NOB_W = 1.8, NOB_H = 0.6;
+export const NOB_C: V3 = [0.06, 1.06, SCREEN_C[2] + 0.17], NOB_W = 1.8, NOB_H = 0.6;   // (QA A4) below the oval rim: the face is never covered   // (cam pass) >= 6 % in C3deskB ON 586
 /** the "DELETED" plate (bolted on the bin's front, overhanging it a little each side) */
-export const BINP_W = 0.84, BINP_H = 0.28, BINP_Y = 0.27;
+/** (QA A3) the "DELETED" plate pops in from scale 0 over 532-536 (just after "deletes" 523 + the drop), settled ON 536 */
+export const binPlatePop = (f: number) => (f < 532 ? 0 : f >= 536 ? 1 - smooth((f - 546) / 4) : f < 534.5 ? 1.1 * smooth((f - 532) / 2.5) : 1.1 - 0.1 * smooth((f - 534.5) / 1.5));
+export const BINP_W = 1.2, BINP_H = 0.4, BINP_Y = 0.62, BINP_TILT = -0.7, BINP_DX = -0.08;   // (cam pass) bigger + leaning back toward C3deskA: >= 6 % ON 536
 const SCR_Z = SCREEN_C[2];
 const maskZ = (mirror: number) => SCR_Z + 0.015 + 0.12 * smooth(mirror);
 
@@ -95,7 +97,7 @@ export const snipAt = (id: number, t: number): V3 => {
   return [(A[0] + B[0]) / 2, A[1] + 0.01, A[2]];
 };
 /** THE BIN: mouth (world: the rim centre: the navy squares drop in here), plate (world: the "DELETED" plate centre), + filmAt.pile */
-export const binAt = (id: number, t: number) => ({ pile: filmAt(id, t).pile, mouth: at(EDIT, BIN_C[0], BIN_H, BIN_C[2]), plate: at(EDIT, BIN_C[0], BINP_Y, BIN_C[2] + BIN_R + 0.03) });
+export const binAt = (id: number, t: number) => ({ pile: filmAt(id, t).pile, mouth: at(EDIT, BIN_C[0], BIN_H, BIN_C[2]), plate: at(EDIT, BIN_C[0] + BINP_DX, BINP_Y, BIN_C[2] + BIN_R + 0.1) });
 /** THE "NO BLINKS" STAMP: C (world), s (the slam scale: filmAt.stamp) */
 export const stampBodyAt = (id: number, t: number) => ({ C: at(EDIT, ...NOB_C), s: filmAt(id, t).stamp });
 
@@ -131,7 +133,7 @@ export class Body {
   private reels: THREE.Mesh[] = []; private lampMat!: THREE.MeshBasicMaterial; private lensMat!: THREE.MeshBasicMaterial; private lampGlow!: THREE.Sprite; private ventMat!: THREE.MeshBasicMaterial;
   // the desk + the strip + the bin + the stamp
   private glassMat!: THREE.MeshLambertMaterial; private frames: THREE.Group[] = []; private overlays: THREE.MeshBasicMaterial[] = [];
-  private tapes: THREE.Mesh[] = []; private stamp: THREE.Mesh; private bulbs: THREE.Mesh[] = []; private bulbMat: THREE.MeshBasicMaterial[] = [];
+  private clockG!: THREE.Group; private tapes: THREE.Mesh[] = []; private stamp: THREE.Mesh; private binPlate!: THREE.Group; private bulbs: THREE.Mesh[] = []; private bulbMat: THREE.MeshBasicMaterial[] = [];
   constructor() {
     const p = this.groups.prom, e = this.groups.edit;
     this.root.add(p, e); p.position.set(...PROM); e.position.set(...EDIT);
@@ -148,7 +150,7 @@ export class Body {
 
   // ======================= THE DAY CLOCK =======================
   private buildClock(p: THREE.Group) {
-    const clock = new THREE.Group(); clock.position.set(...CLOCK_C); clock.rotation.y = CLOCK_YAW; p.add(clock);
+    const clock = new THREE.Group(); clock.position.set(...CLOCK_C); clock.rotation.y = CLOCK_YAW; p.add(clock); this.clockG = clock;
     const B = new Batch(0.2), R = CLOCK_R, gy = -CLOCK_C[1];
     B.add(cylY(0.038, -gy - 0.05, 0, gy / 2 - 0.025, -0.07, 16), BL_PAL.pole, "gloss");                 // the white pole: ground -> behind the face
     B.add(cylY(0.17, 0.05, 0, gy + 0.025, -0.07, 28), BL_PAL.pole, "paint");                             // its round foot plate
@@ -289,20 +291,24 @@ export class Body {
     B.add(inner, BL_PAL.binDk, "paint", THREE.BackSide);
     B.add(cylY(BIN_R * 0.85, 0.012, x, 0.01, z, 32), BL_PAL.binDk, "paint");                       // the bottom (seen through the mouth)
     B.add(torusZ(BIN_R, 0.018, 0, 0, 0, 40, 8).rotateX(Math.PI / 2).translate(x, BIN_H, z), BL_PAL.bin, "chrome");   // the rolled rim
-    for (const y of [0.1, 0.42]) { const r = BIN_R * (0.86 + 0.14 * (y / BIN_H)); B.add(torusZ(r + 0.004, 0.008, 0, 0, 0, 40, 6).rotateX(Math.PI / 2).translate(x, y, z), BL_PAL.binDk, "chrome"); }
+    for (const y of [0.1, 0.42, 0.72]) { const r = BIN_R * (0.86 + 0.14 * (y / BIN_H)); B.add(torusZ(r + 0.004, 0.008, 0, 0, 0, 40, 6).rotateX(Math.PI / 2).translate(x, y, z), BL_PAL.binDk, "chrome"); }
     // the plate's two bolts
-    for (const sx of [-1, 1]) B.add(sph(0.016, x + sx * (BINP_W / 2 - 0.05), BINP_Y, z + BIN_R + 0.045, 1, 1, 0.5, 10), BL_PAL.chrome, "chrome");
     B.build(e);
+    // (QA A3) the plate + its backing + bolts live in one group, hidden until the bonk: it POPS in 532-536 (binPlatePop), settled ON 536
+    // on the bin's front, tipped back to face the high desk camera; C3deskA now holds to 545 and binPlatePop takes it away 546-550 (never clipped)
+    const pg = new THREE.Group(); pg.position.set(x + BINP_DX, BINP_Y, z + BIN_R + 0.1); pg.rotation.x = BINP_TILT; pg.visible = false; e.add(pg); this.binPlate = pg;
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(BINP_W, BINP_H), tmat(plateTex("deleted", "DELETED", 1024, 342, BL_PAL.binPlate, BL_PAL.binInk), "paint", 0.45, { alphaTest: 0.5 }));
-    plate.position.set(x, BINP_Y, z + BIN_R + 0.03); e.add(plate);
+    pg.add(plate);
     // a shallow backing so the plate is a solid sign (not a decal floating off a round tin)
     const back = new THREE.Mesh(rbox(BINP_W * 0.96, BINP_H * 0.9, 0.025, 0.02), plainMat(BL_PAL.binPlate));
-    back.position.set(x, BINP_Y, z + BIN_R + 0.012); e.add(back);
+    back.position.set(0, 0, -0.018); pg.add(back);
+    for (const sx of [-1, 1]) { const b = new THREE.Mesh(sph(0.016, sx * (BINP_W / 2 - 0.05), 0, 0.015, 1, 1, 0.5, 10), plainMat(BL_PAL.chrome)); pg.add(b); }
   }
 
   update(id: number, t: number, _f: number, _cam: THREE.PerspectiveCamera) {
     const place = SHOTS[id - 1].place, f = t * FPS;
     for (const [k, g] of Object.entries(this.groups)) g.visible = k === place;
+    this.clockG.visible = id === 2;   // (cam pass) THE DAY CLOCK stands nearer BEAN now: shown only in shot 2 (it appears ON the cut 175)
     if (id === 2) {
       const D = dayAt(id, t);
       const sq = Math.round(D.slice * 2000), nq = Math.round(D.night * 24), tq = Math.round(D.twinkle * 16);
@@ -358,6 +364,7 @@ export class Body {
           m.scale.set(1, Math.max(0.01, k), 1);
         }
       });
+      const bp = binPlatePop(f); this.binPlate.visible = bp > 0.01; this.binPlate.scale.setScalar(Math.max(0.01, bp));
       this.stamp.visible = F.stamp > 0.01; this.stamp.scale.setScalar(Math.max(0.01, F.stamp));
     }
   }

@@ -75,7 +75,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     const Ck = clickerAt(id, t), Cp = clickerPt(id, t);
     if (Cp && Ck.tick > 0.25) card(`click|${q8(Ck.tick)}`, (p) => drawTicks(p.g, 256, 300, 70, 80, Ck.tick, Math.round(f) % 2, -Math.PI * 0.85, -Math.PI * 0.3, 3), at(Cp, 0, 0.3, 0.04), 0.3);
     const pk = id === 1 ? blackoutAt(id, t).poof : id === 4 ? endAt(id, t).poof : 0, Sg = signAt(id, t);
-    if (pk > 0.01 && pk < 0.999 && Sg) card(`poof|${q8(pk)}`, (p) => drawPoof(p.g, 256, 256, 230, pk, 6), at(Sg, 0, 0, 0.05), 0.7);
+    if (pk > 0.01 && pk < 0.999 && Sg) card(`poof|${q8(pk)}`, (p) => drawPoof(p.g, 256, 256, 230, pk, 6), at(Sg, 0.1, 0.04, 0.05), 0.5);   // (cam pass) smaller + nudged screen-right: never over his eye
     if (id === 2) {
       const Cb = clockBeanAt(id, t), zk = Cb.sleepy * cl((f - 298) / 6) * cl((356 - f) / 5);
       if (zk > 0.02) {

@@ -334,7 +334,7 @@ export const browPair = (p: Pen, ex: number, ey: number, b: [number, number], as
     tapered(p, [x - s * 15, by + b[0]], [x + s * 17, by + b[1] + (s < 0 ? -0.4 * asym : 0)], 12, 7, INK);
   }
 };
-export const MOUTH_C = "#5a1424", TONGUE_C = "#ff6f86";
+export const MOUTH_C = "#5a1424", TONGUE_C = "#6e1a30";   // (QA B9) dark plum: no tongue read
 export const mouthN = (p: Pen, kind: Mouth, mx: number, my: number, ph: number) => {
   switch (kind) {
     case "meh": p.stroke(thru([mx - 20, my + 6], [mx, my + 2], [mx + 20, my + 6], 8), 7); break;
