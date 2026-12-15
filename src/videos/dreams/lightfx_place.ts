@@ -166,13 +166,13 @@ export class CinemaFx extends Base {
     CEIL_LIGHTS.forEach((p, i) => { const ck = 1 - cornerK(cam, WC(...p), 0.15); g.col(2 * this.nS + i, C("#ffd8a0"), (0.04 + 0.2 * h) * ck); });
     // ---- THE PROJECTOR (lamp + lens: ON 252 with its overshoot; a soft constant life once on) ----
     const on = Math.max(0, P.on), j = 2 * this.nS + this.nC, life = 0.97 + 0.03 * Math.sin(f * 0.9);
-    g.col(j, C("#ffd890"), 0.22 * on * life); g.col(j + 1, C("#fff6e0"), 0.75 * on * life); g.col(j + 2, C("#ffc870"), 0.3 * on * life);
+    g.col(j, C("#ffd890"), 0.22 * on * life); g.col(j + 1, C("#fff6e0"), 0.75 * on * life); g.col(j + 2, C("#ffc870"), 0.42 * on * life);
     // ---- THE REC LAMP's small red bloom (behind the lamp: the "REC" stays readable) ----
     g.col(j + 3, C("#ff3a2a"), 0.42 * rec);
     g.commit(true);
     // ---- the SCREEN's spill round its frame + on the stage + the carpet ----
     const scr = S.on * (0.8 + 0.2 * S.play);
-    this.screenWash.look(C("#fff0d8"), 0.22 * scr * K.show);
+    this.screenWash.look(C("#fff0d8"), 0.3 * scr * K.show);
     this.stagePool.set(WC(SCREEN_C[0], 0.42, CN_BACK_Z + 0.35), 2.2, 0.35, C("#ffe8c8"), 0.12 * scr);
     this.floorPool.set(WC(SCREEN_C[0], 0.01, CN_BACK_Z + 1.6), 2.6, 1.3, C("#ffe0c0"), 0.08 * scr + 0.06 * h);
     // ---- the projector's FAINT, FULLY FEATHERED haze toward the screen (guards: the crew's faces) + motes in it ----
@@ -183,7 +183,9 @@ export class CinemaFx extends Base {
     this.haze.cyl([]); this.haze.front(0);
     const cw = crewAt(t), recW = WC(...REC_C);
     this.haze.guard([g4(headAt(id, t, "c0"), -0.32), g4(headAt(id, t, "c1"), -0.32), g4(recW.toArray(), -0.2), [0, 0, 0, 0]]);
-    this.haze.look(C("#ffe0a8"), 1.1 * on * K.show * (1 - 0.3 * cw.watch), t);
-    this.motes.follow(this.haze); this.motes.look(C("#fff0d8"), 0.8 * on * K.motes, t);
+    // (QA A4 fix) NO haze volume at all: its cone walls drew as a HARD light shaft in C2panel / C2screen. The projector light is only the soft
+    // radial lens glow (j + 1, j + 2) + the screen's soft spill (screenWash) now; no motes (they traced the cone's outline).
+    void cw; this.haze.look(C("#ffe0a8"), 0, t);
+    this.motes.follow(this.haze); this.motes.look(C("#fff0d8"), 0, t);
   }
 }

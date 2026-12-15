@@ -90,7 +90,7 @@ const clutchArm = (J: Proj, sd: "R" | "L", hip: P2, phi: number, dy = 0): BedArm
 
 // ---------------- the state ----------------
 /** the FOLLOW grip (world) + the board's offset from the grip (metres): the pole straight up beside his head, the board above-left of it */
-const GRIP_W: P2 = [-0.95, 0.985], BOARD_D: P2 = [-0.07, 0.52];
+const GRIP_W: P2 = [-0.95, 0.985], BOARD_D: P2 = [0.06, 0.89]; // (QA fix B1) the big board rides ABOVE his head (the pole beside it)
 export const beanBedState = (id: number, t: number, J: Proj, lt: number): BeanBed => {
   const f = Math.round(t * FPS * 1000) / 1000, ph = Math.floor(f / 2) % 2;
   const S = sleepAt(id, t), Bl = blinkAt(t), br = 0.004 * S.breath;
@@ -200,7 +200,7 @@ export const beanBedState = (id: number, t: number, J: Proj, lt: number): BeanBe
       both((e) => { e.lid = Math.max(e.lid, Bl.any * aw * (f > 594 ? 1 : 0)); });
       void aw;
     }
-    if (f >= 650) { both((e) => { e.lid = Math.max(e.lid, E.sleep); e.wide = 0; }); }
+    if (f >= 650) { both((e) => { e.lid = Math.max(e.lid, E.sleep > 0.001 ? 1 : 0); e.wide = 0; }); } // (QA fix C6) the eyes shut cleanly on the flop
     const sn = Math.sin(Math.PI * E.snug);
     tiltX -= 0.06 * sn; dx -= 0.01 * sn; if (sn > 0.05) { mouth = { kind: "sleep", k: Math.max(mouth.kind === "sleep" ? mouth.k : 0, 0.7 * sn) }; blush = Math.max(blush, 0.25 + 0.4 * sn); }
   }
@@ -445,6 +445,6 @@ export const bedPts = (s: BeanBed): P2[] => {
   const a = HEAD_K * B_A * 1.75 * s.hk, pts: P2[] = [U(-1.34, 0.45), U(BED_X1, 0.38), U(BED_X1, s.quilt.top + s.quilt.lift + 0.04), [s.hc[0] - a, s.hc[1] - a], [s.hc[0] + a, s.hc[1] + a], [s.hc[0] - a, s.hc[1] + a], [s.hc[0] + a, s.hc[1] - a]];
   if (s.meme.tuft > 0.01) pts.push([s.hc[0], s.hc[1] - a * 1.5]);
   for (const A of [s.armR, s.armL]) pts.push([A.S[0], A.S[1]], [A.E[0], A.E[1]], [A.W[0] - M(0.16), A.W[1] - M(0.16)], [A.W[0] + M(0.16), A.W[1] + M(0.16)]);
-  if (s.sign) { const c = signC(s.sign); pts.push([c[0] - M(0.32), c[1] - M(0.2)], [c[0] + M(0.32), c[1] + M(0.2)]); }
+  if (s.sign) { const c = signC(s.sign); pts.push([c[0] - M(0.48), c[1] - M(0.24)], [c[0] + M(0.48), c[1] + M(0.24)]); }
   return pts;
 };

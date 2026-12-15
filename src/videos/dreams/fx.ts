@@ -156,7 +156,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     const Pj = projectorAt(t);
     if (f >= 252 && f < 258) { const k = cl(1 - (f - 252) / 6) * (Pj.on > 0 ? 1 : 0); card(`dmClick|${q8(k)}|${Math.floor(f / 2) % 2}`, (p) => ticks(p.g, 256, 256, 110, 80, k, -Math.PI * 0.95, -Math.PI * 0.05, 5, pair(f)), at(projBtnPt(), 0.02, 0.06, 0.08), 0.4); }
     const Sv = saveSwitchAt(t);
-    if (f >= 377 && f < 384) { const k = cl(1 - (f - 377) / 7) + 0 * Sv.clack; card(`dmClack|${q8(k)}|${Math.floor(f / 2) % 2}`, (p) => { ticks(p.g, 256, 256, 100, 70, k, Math.PI * 0.85, Math.PI * 1.15, 2, pair(f)); ticks(p.g, 256, 256, 100, 70, k, -Math.PI * 0.15, Math.PI * 0.15, 2, pair(f)); }, at(savePt(), 0.06, 0, 0.12), 0.42); }
+    if (f >= 377 && f < 384) { const k = cl(1 - (f - 377) / 7) + 0 * Sv.clack; card(`dmClack|${q8(k)}|${Math.floor(f / 2) % 2}`, (p) => { ticks(p.g, 256, 256, 100, 70, k, -Math.PI * 0.9, -Math.PI * 0.68, 2, pair(f)); ticks(p.g, 256, 256, 100, 70, k, -Math.PI * 0.32, -Math.PI * 0.1, 2, pair(f)); }, at(savePt(), 0.09, 0.1, -0.04), 0.42); } // (QA fix B3) the clack ticks fan UP above the rocker, off the ON / OFF lettering
     const Bx = savedBoxAt(t);
     if (Bx.dust > 0 && Bx.dust < 1) card(`dmDust|${q8(Bx.dust)}`, (p) => burst(p.g, 256, 300, 200, Bx.dust, DM_PAL.dust, DM_PAL.dustDk, 6), at(boxLidAt(t).inside, 0, 0.18 + 0.15 * Bx.dust, 0.05), 0.55);
   }
@@ -200,7 +200,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
         g.moveTo(256 + R * 0.9, 256); g.ellipse(256, 256, R * 0.9, R * 0.62, 0, 0, TAU);
         g.lineWidth = 10; g.strokeStyle = INK; g.stroke(); g.fillStyle = "#ffffff"; g.fill(); g.restore();
       }
-    }, at(signHomeAt(id, t), 0, 0, 0.06), 0.62);
+    }, at(signHomeAt(id, t), 0, 0, 0.06), 1.05); // (QA fix B1) sized to the bigger FOLLOW board
   }
   void cam; void wob;
   return out;

@@ -24,7 +24,9 @@ const IRIS = "#4a2a16", PUPIL = "#120a10";
 export const eyeSize = (w = 0): [number, number] => [EYE_RX * (1 + 0.16 * w), EYE_RY * (1 + 0.2 * w)];
 
 export const cuteEye = (p: Pen, cx: number, cy: number, o: EyeO) => {
-  const g = p.g, [rx, ry] = eyeSize(o.wide ?? 0), lid = Math.max(0, Math.min(1, o.lid)), bot = Math.max(0, Math.min(1, o.bot ?? 0));
+  // (QA fix B2) NO half-lidded looks: the upper lid is binary (clearly open or cleanly shut: a blink is 2 snappy shut frames) and the lower
+  // lid's squint is capped low (smug / proud = brows + mouth, never a sly squint)
+  const g = p.g, [rx, ry] = eyeSize(o.wide ?? 0), lid = o.lid > 0.55 ? 1 : 0, bot = Math.max(0, Math.min(0.15, o.bot ?? 0));
   const lk = o.look ?? [0, 0], sd = o.sd, hv = o.heavy ?? 0;
   g.save(); g.lineCap = "round"; g.lineJoin = "round";
   const ell = () => { g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); };

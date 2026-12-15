@@ -53,9 +53,10 @@ const draw = (g: G, f: number) => {
   }
   if (I.k <= 0.01) return;
   g.save(); g.translate(cx, cy); g.scale(I.k, I.k);
-  // the trail puffs (down-left, toward BEAN's head)
+  // the trail puffs (down toward BEAN's head: down-left when the bubble sits right of him, down-right when it sits left (cam pass))
+  const side = INSERT_SCR[0] < 0.5 ? -1 : 1;
   for (const [x, y, q] of [[-0.62, 0.98, 0.1], [-0.8, 1.17, 0.06]]) {
-    g.beginPath(); g.arc(x * r, y * r, q * r, 0, TAU); g.fillStyle = P.bubble; g.fill(); g.lineWidth = 10; g.strokeStyle = P.bubbleRim; g.stroke();
+    g.beginPath(); g.arc(side * x * r, y * r, q * r, 0, TAU); g.fillStyle = P.bubble; g.fill(); g.lineWidth = 10; g.strokeStyle = P.bubbleRim; g.stroke();
   }
   // a soft drop shadow, then the cloud (rim pass, fill pass)
   g.save(); g.translate(8, 12); g.globalAlpha = 0.22; g.fillStyle = "#1a1030"; g.beginPath(); g.arc(0, 0, r * 1.02, 0, TAU); g.fill(); g.restore();

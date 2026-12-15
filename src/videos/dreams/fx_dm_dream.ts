@@ -62,7 +62,7 @@ const miniBean = (g: G, x: number, y: number, s: number, arms: Arms, wv = 0, bod
   if (arms === "up" || arms === "wave") {
     for (const sd of [-1, 1]) {
       const wvx = arms === "wave" && sd > 0 ? Math.sin(wv * TAU * 2) * 0.18 * s : 0;
-      arm(g, sh(sd), [x + sd * 1.3 * s, y + 1.15 * s], [x + sd * 1.32 * s + wvx, y + 0.55 * s], s, w);
+      arm(g, sh(sd), [x + sd * 1.25 * s, y + 1.25 * s], [x + sd * 1.6 * s + wvx, y + 0.85 * s], s, w); // (QA fix C4) splayed OUT, never upright
     }
   }
   if (arms === "door") arm(g, sh(1), [x + 1.25 * s, y + 1.2 * s], [x + 1.3 * s + Math.sin(wv * TAU * 2) * 0.15 * s, y + 0.6 * s], s, w);

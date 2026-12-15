@@ -12,7 +12,7 @@
 //     eyes, a slow sway on the beat, the night-cap drooping); sleepy0 (318-366: a content sleepy smile, swaying, eyes closed-happy or open,
 //     never half-lidded); press0 (367-387: its flat mitten comes DOWN onto the rocker's OFF half (the half on its screen-right, so its LEFT
 //     mitten) ON "save" 377, then lifts; a pleased little smile); dust0 (388-400: "job done": brushing its mittens together at chest height);
-//     watch (412-452: eyes up to the screen); lid0 (466-484: BOTH mittens under the lid's front edge at chest height, lifting it); peek0
+//     watch (412-452: eyes up to the screen); lid0 (462-488: the near mitten TAPS the lid's front corner at chest height, the lid BOINGS open by itself, an open-palm ta-da at it); peek0
 //     (478-492: leans in, eyes down into the box, an "o"); shrug0 (488-508: an open-mitten SHRUG at chest height ON "saved" 490, brows up,
 //     a wobbly "meh" mouth), then a little sigh to the lens.
 //   THE PROJECTIONIST "c1" (CREW_L.c1 beside THE PROJECTOR, turned 3/4 toward it): a ROUND WIDE mint blob (crew1 / crew1Dk), a little yellow
@@ -28,6 +28,7 @@ import { UM, BEAN_SC } from "./cast_rl_limb";
 import { windowed, BB, fkey, sm, camOf, F } from "./cast_tn_kit";
 import { cuteEye, EyeO } from "./cast_dm_eye";
 import { projBodyAt, saveRockerAt, boxLidAt } from "./body";
+import { BOX_W, BOX_D } from "./story";
 
 const LT = -2.3;
 type E2 = Omit<EyeO, "sd" | "skin">;
@@ -54,7 +55,6 @@ const mitten = (p: Pen, c: P2, r: number, an: number, col: string, flat = 0) => 
   local(p, c[0], c[1], an, () => {
     p.ell(0, 0, r * (1 + 0.15 * flat), r * (1.05 - 0.4 * flat), col, 4.6);
     p.ell(-0.3 * r, -0.38 * r, 0.24 * r, 0.15 * r, rgba(WHITE, 0.55), 0);
-    p.arc(0, 0.25 * r, 0.5 * r, 0.35 * r, 20, 160, 2.6, rgba(INK, 0.25));
   });
 };
 /** a stubby SLEEVED arm: shoulder S -> wrist W (a soft bend, never straight), width w, cloth col */
@@ -71,7 +71,7 @@ const reach = (S: P2, T: P2, L: number): P2 => { const d = dist(S, T); return d 
 type Mo = "smile" | "grin" | "o" | "sleepy" | "meh" | "proud" | "squee";
 export type CrewS = {
   who: CrewWho; sq: number; hop: number; lean: number; fdx: number;
-  R: P2; L: P2; anR: number; anL: number; flatR: number; flatL: number;
+  R: P2; L: P2; anR: number; anL: number; flatR: number; flatL: number; /** the elbow bends (stubArm) */ bR: number; bL: number;
   eyes: E2; m: Mo; blush: number; brow: number; droop: number; sway: number;
   /** the mitten drawn on the nearer card (null = none): its hand + the depth to move it toward the lens */ near: { h: "R" | "L" | "B"; dz: number } | null;
 };
@@ -148,14 +148,15 @@ const drawBody = (p: Pen, s: CrewS) => {
       p.ell(e[0], e[1], 0.06 * u, 0.078 * u, DM_PAL.headset, 4.4);
       p.ell(e[0] - sd * 0.012 * u, e[1], 0.036 * u, 0.052 * u, DM_PAL.headsetPad, 3);
     }
-    const m0: P2 = [eL[0] - 0.03 * u, eL[1] + 0.05 * u], m1 = T(BODY_RX * 0.5, MOUTH_Y - 0.005);
+    // (QA fix B8) a SHORT stub that stays INSIDE the body outline (never a stick + knob past the silhouette)
+    const m0: P2 = [eL[0] - 0.03 * u, eL[1] + 0.05 * u], m1 = T(BODY_RX * 0.62, MOUTH_Y + 0.02);
     p.stroke([m0, m1], 0.018 * u + 7, INK); p.stroke([m0, m1], 0.018 * u, DM_PAL.headset);
     p.ell(m1[0], m1[1], 0.03 * u, 0.03 * u, DM_PAL.headsetPad, 3.6);
   }
   // THE ARMS (short nub sleeves in the body colour; the mittens after)
   const shR = T(-SH_X, SH_Y), shL = T(SH_X, SH_Y), w = 0.11 * u;
-  stubArm(p, shR, s.R, w, col, dk, 0.5);
-  stubArm(p, shL, s.L, w, col, dk, -0.5);
+  stubArm(p, shR, s.R, w, col, dk, s.bR);
+  stubArm(p, shL, s.L, w, col, dk, s.bL);
   p.ol = olS;
 };
 const drawMittens = (p: Pen, s: CrewS, which: "R" | "L" | "B" | "none" | "all") => {
@@ -165,7 +166,7 @@ const drawMittens = (p: Pen, s: CrewS, which: "R" | "L" | "B" | "none" | "all") 
   if (which === "all" || which === "L" || which === "B") mitten(p, s.L, r, s.anL, col, s.flatL);
   p.ol = olS;
 };
-const blank = (who: CrewWho): CrewS => ({ who, sq: 0, hop: 0, lean: 0, fdx: 0, R: [0, 0], L: [0, 0], anR: 0.35, anL: -0.35, flatR: 0, flatL: 0,
+const blank = (who: CrewWho): CrewS => ({ who, sq: 0, hop: 0, lean: 0, fdx: 0, R: [0, 0], L: [0, 0], anR: 0.35, anL: -0.35, flatR: 0, flatL: 0, bR: 0.5, bL: -0.5,
   eyes: { lid: 0, bot: 0.1, look: [0, 0] }, m: "smile", blush: 0.35, brow: 0, droop: 0, sway: 0, near: null });
 
 // ---------------- THE PLANS ----------------
@@ -190,15 +191,17 @@ const crewPlan = (t: number, C: V3, who: CrewWho): CPlan => {
       const q = onCard(B.btn), lift = (1 - k1(f, [[246, 0], [251, 1], [255, 1], [259, 0.3]])) * 0.12 * UM;
       s.R = lerpP(s.R, [q[0], q[1] - MIT_R * UM * 0.55 - lift], sm(pr)); s.anR = lerp(s.anR, -0.2, sm(pr)); s.flatR = sm(pr);
       s.eyes = { ...s.eyes, look: [-0.6, 0.55] }; s.m = f >= 252 ? "squee" : "o"; s.lean = -0.06 * pr;
-      if (f >= 252) s.eyes = { ...s.eyes, lid: Math.max(s.eyes.lid, 0.95 * k1(f, [[252, 0], [254, 1], [258, 1], [261, 0]])) };
+      if (f >= 252) s.eyes = { ...s.eyes, lid: Math.max(s.eyes.lid, k1(f, [[252, 0], [253, 1], [258, 1], [259, 0]])) };
       s.near = { h: "R", dz: 0 }; dzNear = nearDz(B.btn);
     }
     // ---- CHEER1: a happy hop + a TA-DA (both open mittens up at SHOULDER height, splayed outward, arms bent) ----
     if (Cr.cheer1 > 0.001) {
       const u = Cr.cheer1, wv = 0.02 * Math.sin(((f - 262) / 5) * Math.PI);
       s.hop = 0.06 * u * Math.abs(Math.sin(((f - 262) / 9) * Math.PI));
-      s.R = lerpP(s.R, T()(-0.5, 0.82 + wv), u); s.L = lerpP(s.L, T()(0.5, 0.82 - wv), u);
-      s.anR = lerp(s.anR, -0.55, u); s.anL = lerp(s.anL, 0.55, u); s.m = "squee"; s.eyes = { ...s.eyes, bot: 0.45 * u, look: [0, 0] }; s.blush = 0.75; s.brow = 0.8 * u;
+      // (QA fix A2) SHORT arms splayed OUT sideways at SHOULDER height (never up beside the face), the elbows drooping (bent), palms out
+      s.R = lerpP(s.R, T()(-0.53, 0.7 + wv), u); s.L = lerpP(s.L, T()(0.53, 0.7 - wv), u);
+      s.anR = lerp(s.anR, -1.25, u); s.anL = lerp(s.anL, 1.25, u); s.bR = lerp(0.5, -0.9, u); s.bL = lerp(-0.5, 0.9, u);
+      s.m = "squee"; s.eyes = { ...s.eyes, bot: 0.1, look: [0, 0] }; s.blush = 0.75; s.brow = 0.8 * u;
     }
     // ---- then it watches the show: a happy sway on the beat, eyes on the screen ----
     if (f >= 280) {
@@ -219,38 +222,43 @@ const crewPlan = (t: number, C: V3, who: CrewWho): CPlan => {
     if (pr > 0.001 || (f >= 360 && f < 367)) {
       const wake = k1(f, [[360, 0], [364, 1]]);
       s.eyes = { ...s.eyes, lid: lerp(s.eyes.lid ?? 0, 0, wake) };
-      const q = onCard(Rk.top), lift = (1 - k1(f, [[367, 0], [372, 1], [380, 1], [387, 0.2]])) * 0.12 * UM;
+      const rk: V3 = [Rk.top[0] + 0.03, Rk.top[1], Rk.top[2] - 0.06], q = onCard(rk), lift = (1 - k1(f, [[367, 0], [372, 1], [380, 1], [387, 0.2]])) * 0.12 * UM;
       s.L = lerpP(s.L, [q[0], q[1] - MIT_R * UM * 0.5 - lift], sm(pr)); s.anL = lerp(s.anL, 0.2, sm(pr)); s.flatL = sm(pr);
       s.eyes = { ...s.eyes, look: [0.5 * pr, 0.6 * pr] }; s.m = f >= 377 ? "proud" : "o"; s.lean = 0.05 * pr; s.droop = 0.4;
-      if (pr > 0.001) { s.near = { h: "L", dz: 0 }; dzNear = nearDz(Rk.top); }
+      if (pr > 0.001) { s.near = { h: "L", dz: 0 }; dzNear = nearDz(rk); }
     }
     // ---- DUST0: "job done": brushing the mittens together at chest height (little alternating rubs), a proud nod ----
     if (Cr.dust0 > 0.001) {
       const u = Cr.dust0, rb = Math.sin(((f - 388) / 3) * Math.PI) * 0.04;
       s.R = lerpP(s.R, T()(-0.08 + rb, 0.6), u); s.L = lerpP(s.L, T()(0.08 + rb, 0.62), u); s.anR = lerp(s.anR, -1.3, u); s.anL = lerp(s.anL, 1.3, u);
-      s.m = "proud"; s.eyes = { ...s.eyes, bot: 0.45 * u, look: [0, 0] }; s.hop = 0.012 * u * Math.abs(Math.sin(((f - 388) / 6) * Math.PI)); s.near = null;
+      s.m = "proud"; s.eyes = { ...s.eyes, bot: 0.1, look: [0, 0] }; s.hop = 0.012 * u * Math.abs(Math.sin(((f - 388) / 6) * Math.PI)); s.near = null;
     }
     if (f >= 400 && f < 466) { s.m = "proud"; s.eyes = { ...s.eyes, look: [0, -0.4 * Cr.watch] }; }
-    // ---- LID0: BOTH open mittens under the box lid's FRONT edge at chest height, lifting it ----
+    // ---- LID0 (QA fix A1): it stands BESIDE the box; its NEAR mitten (screen-left) TAPS the lid's front corner at CHEST height (466-470),
+    // the lid BOINGS open by itself (savedBoxAt.lid: a springy overshoot), the mitten draws back into an open-palm "ta-da" toward the box at
+    // chest height (472-484: back to the chest). The far mitten stays at rest. Never a long arm, never above the shoulder, never across the face.
     const B = boxLidAt(t);
-    if (Cr.lid0 > 0.001) {
-      // the mittens ride the edge up only to SHOULDER height, then let go (the lid swings on over its hinge): never a long upright arm
-      const u = sm(Cr.lid0), q = onCard(B.edge), top = T()(0, SH_Y + 0.12)[1], hold = sm(cl01((q[1] - top) / (0.06 * UM) + 0.5));
-      const y = Math.max(q[1], top) + MIT_R * UM * 0.7;
-      s.R = lerpP(s.R, [q[0] - 0.07 * UM, y], u); s.L = lerpP(s.L, [q[0] + 0.07 * UM, y], u);
-      s.anR = lerp(s.anR, 0.2, u); s.anL = lerp(s.anL, -0.2, u); s.m = "o"; s.eyes = { ...s.eyes, look: [-0.6, 0.3] };
-      if (hold > 0.01 && Cr.lid0 > 0.3) { s.near = { h: "B", dz: 0 }; dzNear = nearDz(B.edge); }
+    if (f >= 462 && f < 488) {
+      const tap = k1(f, [[462, 0], [466, 1], [470, 1], [473, 0]]), show = k1(f, [[470, 0], [474, 1], [482, 1], [488, 0]]);
+      const cw: V3 = [B.C[0] + BOX_W * 0.5 - 0.09, B.C[1] + 0.05, B.C[2] + BOX_D * 0.5 + 0.02], corner = onCard(cw);
+      const knock = 0.025 * UM * Math.abs(Math.sin(((f - 466) / 2) * Math.PI)) * (f >= 466 && f < 470 ? 1 : 0);
+      const pres = T()(-0.28, 0.45);
+      s.R = lerpP(s.R, [corner[0], corner[1] - MIT_R * UM * 0.6 - knock], sm(tap)); s.flatR = 0.5 * tap; s.anR = lerp(s.anR, 0, tap);
+      s.R = lerpP(s.R, pres, sm(show)); s.anR = lerp(s.anR, -0.5, show);
+      s.m = f >= 470 ? "o" : "smile"; s.eyes = { ...s.eyes, look: [-0.6, 0.35] }; s.brow = 0.5 * show;
+      if (tap > 0.3) { s.near = { h: "R", dz: 0 }; dzNear = nearDz(cw); }
     }
     // ---- PEEK0: leans in toward the box, eyes down into it ----
     if (Cr.peek0 > 0.001) { s.lean = -0.12 * Cr.peek0; s.eyes = { ...s.eyes, look: [-0.7, 0.8], wide: 0.4 * Cr.peek0 }; s.m = "o"; s.brow = 0.6 * Cr.peek0; }
     // ---- SHRUG0 ON "saved" 490: open mittens out at chest height, brows up, the "meh" mouth ----
     if (Cr.shrug0 > 0.001) {
       const u = Cr.shrug0;
-      s.R = lerpP(s.R, T()(-0.43, 0.67), u); s.L = lerpP(s.L, T()(0.43, 0.67), u); s.anR = lerp(s.anR, -1.0, u); s.anL = lerp(s.anL, 1.0, u);
+      s.R = lerpP(s.R, T()(-0.54, 0.69), u); s.L = lerpP(s.L, T()(0.54, 0.69), u); s.anR = lerp(s.anR, -0.9, u); s.anL = lerp(s.anL, 0.9, u);
+      s.bR = lerp(s.bR, -1.1, u); s.bL = lerp(s.bL, 1.1, u); s.flatR = s.flatL = 0.25 * u;
       s.sq = lerp(s.sq, -0.06, u); s.hop = 0.03 * u; s.lean = lerp(s.lean, 0, u);
       s.m = "meh"; s.brow = 1.2 * u; s.eyes = { ...s.eyes, look: [0, 0], wide: 0.2 * u }; s.near = null;
     }
-    if (f >= 508) { s.m = "meh"; s.brow = 0.6; s.eyes = { ...s.eyes, bot: 0.25 }; }
+    if (f >= 508) { s.m = "meh"; s.brow = 0.6; s.eyes = { ...s.eyes, bot: 0.1 }; }
   }
   // clamp both mittens (never a stretched arm); the mitten on its contact point wins (the arm reaches it)
   const TT = T();

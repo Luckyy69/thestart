@@ -379,19 +379,19 @@ export const NIGHTLIGHT_C: V3 = [-1.82, 0.66, -1.15];
 export const WINDOW_C: V3 = [0.5, 1.45, RM_BACK_Z], WINDOW_W = 1.0, WINDOW_H = 0.95;
 export const BUBBLE_C: V3 = [-0.25, 1.22, -0.45], BUBBLE_R = 0.26;
 /** THE SIX COUNT BUBBLES (local; i 0..5 = COUNT_DREAMS order; 0 = the pancake (THE PUSH flies into it), an arc above the sleeping BEAN) */
-export const BUBBLES6: V3[] = [[-0.38, 1.62, -0.45], [-0.92, 1.42, -0.45], [0.12, 1.5, -0.45], [-0.7, 1.9, -0.45], [-0.18, 2.02, -0.45], [0.36, 1.88, -0.45]];
+export const BUBBLES6: V3[] = [[-0.38, 1.62, -0.45], [-0.92, 1.42, -0.45], [0.12, 1.5, -0.45], [-0.7, 1.9, -0.45], [-0.18, 2.02, -0.45], [0.21, 1.9, -0.45]]; // (QA fix B6) bubble 6 inside C1count's right margin
 export const BUBBLE6_R = 0.17;
-export const FOLLOW_C: V3 = [-1.05, 1.42, -0.42], FOLLOW_W = 0.5, FOLLOW_H = 0.24;
+export const FOLLOW_C: V3 = [-0.89, 1.87, -0.42], FOLLOW_W = 0.84, FOLLOW_H = 0.36; // (QA fix B1) a BIG board ABOVE-left of his head: caps >= 6 %
 export const BED_SUN_BEARING = 262, BED_SUN_EL = 4;
 export const BED_MOON_BEARING = 274, BED_MOON_EL = 11;
 /** THE DREAM WIPE's start on screen (fraction of the frame: x from the left, y from the top) = where bubble 0 projects at 234 (cam pass) */
-export const WIPE_SCR: [number, number] = [0.5, 0.42];
+export const WIPE_SCR: [number, number] = [0.47, 0.46];
 /** THE COUNTER badge (ov_count.tsx; fraction of the frame + its height as a fraction of the frame height): beside the bubbles, clear of the
  *  watermark corner + every face (cam pass) */
-export const COUNT_SCR: [number, number, number] = [0.74, 0.2, 0.14];
+export const COUNT_SCR: [number, number, number] = [0.78, 0.17, 0.12];
 /** THE PICTURE-IN-BUBBLE (ov_insert.tsx; fraction of the frame: centre x, y, radius as a fraction of the frame WIDTH): beside BEAN's head
  *  screen-RIGHT in C3meme, never over his face, clear of the FOLLOW board (screen-left) (cam pass) */
-export const INSERT_SCR: [number, number, number] = [0.7, 0.34, 0.26];
+export const INSERT_SCR: [number, number, number] = [0.33, 0.3, 0.24];
 
 /** THE DREAM CINEMA (local to CINEMA; shot 2): a cosy CLOSED picture house (floor GROUND_Y, x CN_X0..CN_X1, back wall CN_BACK_Z (THE SCREEN
  *  wall), front wall CN_FRONT_Z behind every camera, ceiling CN_CEIL). THE SCREEN (SCREEN_C, SCREEN_W x SCREEN_H) on the back wall between
@@ -418,9 +418,9 @@ export const PROJ_C: V3 = [1.35, 0.6, 1.7], PROJ_W = 0.42, PROJ_H = 0.42, PROJ_D
 export const PROJ_LENS: V3 = [1.35, 0.6, 1.36], PROJ_BTN: V3 = [1.58, 0.62, 1.85];
 export const CREW_H = 1.0, CREW_CHEST_Y = 0.6, CREW_SC = 0.72;
 export type CrewWho = "c0" | "c1";
-export const CREW_L: Record<CrewWho, V3> = { c0: [-0.25, GROUND_Y, -1.78], c1: [1.98, GROUND_Y, 1.95] };
+export const CREW_L: Record<CrewWho, V3> = { c0: [-0.25, GROUND_Y, -1.78], c1: [1.9, GROUND_Y, 1.35] }; // (QA fix A3) c1 stands BEHIND the ON dome's plane: the dome sits in front of its body
 export const CREW_YAW: Record<CrewWho, number> = { c0: 0, c1: -0.9 };
-export const CREW_BOX_L: V3 = [-0.95, GROUND_Y, -0.95];
+export const CREW_BOX_L: V3 = [-0.98, GROUND_Y, -0.9];
 export const CN_KEY_BEARING = 60, CN_KEY_EL = 40;
 export const SHOW_KEY_BEARING = 270, SHOW_KEY_EL = 18;
 
@@ -443,7 +443,14 @@ export const alarmPt = (): V3 => Bd(...ALARM_C);
 export const nightLightPt = (): V3 => Bd(...NIGHTLIGHT_C);
 export const windowPt = (): V3 => Bd(...WINDOW_C);
 /** THE CREW's soles (world): c0 behind the console until 440, beside the box from 440 (off camera: C2screen); c1 beside the projector */
-export const crewSoles = (t: number, who: CrewWho): V3 => (who === "c0" && t * FPS >= 440 ? Cn(...CREW_BOX_L) : Cn(...CREW_L[who]));
+export const crewSoles = (t: number, who: CrewWho): V3 => {
+  // (QA fix A2/A3) c1 presses the ON dome from behind it, then HOPS a step to its left (screen-right, 258-266) so its ta-da is clear of the
+  // projector (both open mittens in frame)
+  if (who !== "c0") { const c = CREW_L[who], s = smooth((t * FPS - 258) / 8); return Cn(c[0] + 0.35 * s, c[1], c[2]); }
+  // (cam pass) the operator SCOOTS from the console to the box 446-466 (in view: C2screen + the glide), round the console's left end
+  const u = smooth((t * FPS - 446) / 20), A = CREW_L.c0, B = CREW_BOX_L;
+  return Cn(A[0] + (B[0] - A[0]) * u, A[1], A[2] + (B[2] - A[2]) * u);
+};
 /** THE CINEMA's contract points (world) */
 export const screenPt = (): V3 => Cn(...SCREEN_C);
 export const consolePt = (): V3 => Cn(CONSOLE_C[0], CONSOLE_H, CONSOLE_C[2]);
@@ -523,7 +530,7 @@ export const dreamCountAt = (t: number) => {
   const n = f < 135 ? 0 : f < 154 ? 4 : f < 172 ? 5 : 6;
   const punch = (a: number) => (f >= a - 6 && f < a ? k1(f, [[a - 6, 1], [a - 4, 1.12], [a - 1, 1]]) : 1);
   const k = f >= 245 ? 0 : (f < 141 ? settleAt(f, 141) : punch(160) * punch(178)) * (1 - smooth((f - 222) / 8));
-  return { n, k: n ? k : 0, glow: k1(f, [[199, 0], [202, 1], [208, 1], [214, 0]]), fade: smooth((f - 222) / 8) };
+  return { n, k: n ? k : 0, glow: k1(f, [[196, 0], [200, 1], [208, 1], [214, 0]]), fade: smooth((f - 222) / 8) };
 };
 /** THE DREAM WIPE (ov_wipe.tsx overlay, global frame; the hard cut 245 happens under full cover): grow (0..1 a puffy cloud-edged DREAM IRIS
  *  (lilac-cream puffs, a soft inner glow, a few sparkles) swells from the pancake bubble (x0, y0 = WIPE_SCR) to cover the whole frame
@@ -550,7 +557,7 @@ export const houseAt = (t: number) => { const f = t * FPS; return f < 245 || f >
 export const screenAt = (t: number) => {
   const f = t * FPS;
   if (f < 245 || f >= 526) return { on: 0, dream: "pancake" as Dream, ph: 0, play: 0, loop: 0 };
-  return { on: k1(f, [[252, 0], [258, 1]]), dream: "pancake" as Dream, ph: Math.max(0, f - 252), play: k1(f, [[410, 0], [416, 1]]), loop: f < 428 ? 0 : f >= 446 ? 1 : glide((f - 428) / 18) };
+  return { on: k1(f, [[251, 0], [255, 1]]), dream: "pancake" as Dream, ph: Math.max(0, f - 252), play: k1(f, [[410, 0], [416, 1]]), loop: f < 421 ? 0 : f >= 439 ? 1 : glide((f - 421) / 18) }; // (QA fix B9) the loop's peak ON "plays" 430
 };
 /** THE SAVE ROCKER (body; shot 2; on the console top at SAVE_C): v (1 = ON (the green "ON" half pressed down + lit) .. 0 = OFF (the red "OFF"
  *  half down + lit): flips 373-377, SETTLED "OFF" ON "save" 377 + "button" 384), press (0..1 the operator's flat palm comes DOWN onto the
@@ -577,7 +584,7 @@ export const recAt = (t: number) => {
 export const savedBoxAt = (t: number) => {
   const f = t * FPS;
   if (f < 245 || f >= 526) return { lid: 0, dust: 0, bunny: 0, cobweb: 0, sway: 0, empty: 1 };
-  return { lid: k1(f, [[468, 0], [476, 1.05], [478, 1]]), dust: f >= 476 && f < 486 ? (f - 476) / 10 : 0, bunny: k1(f, [[482, 0], [498, 1]]), cobweb: 1,
+  return { lid: k1(f, [[469, 0], [470, 0.06], [473, 1.14], [475, 0.93], [477, 1.04], [479, 1]]), dust: f >= 476 && f < 486 ? (f - 476) / 10 : 0, bunny: k1(f, [[482, 0], [498, 1]]), cobweb: 1,
     sway: Math.sin((f - 470) * 0.21) * (f >= 476 ? 1 : 0.3), empty: 1 };
 };
 /** THE CREW (cast; shot 2). c1 THE PROJECTIONIST (beside the projector): press1 (0..1 its flat palm DOWN onto the projector's round ON dome at
@@ -811,28 +818,28 @@ export type Path = { k: CK[]; rest: [boolean, boolean] };
 // ---- shots 1 + 3: THE BEDROOM (the watermark corner: plain wall / ceiling; no window, no moon, no sun, no bubble there) ----
 // C1hook (0-62, 668-679): frame 0 + THE LOOP's landing: BEAN asleep BIG (his face + both hands on the quilt), THE PANCAKE BUBBLE above him,
 // THE MOON in the window; face + bubble + moon below HOOK_CLEAR_Y; the time-lapse 48-60 plays on it (the window in frame: the cause)
-const C1hook = (f: number) => K(f, Bd(-0.42, 1.42, 1.85), Bd(-0.45, 1.02, -0.5), 46);
+const C1hook = (f: number) => K(f, Bd(-0.45, 1.36, 2.35), Bd(-0.5, 1.3, -0.5), 50);
 // C1sit (80-118): BEAN sitting up in the dawn light, chest-up, the window's sun beside him (screen-right), room for the head shake
-const C1sit = (f: number, d = 0) => K(f, Bd(-0.48, 1.36, 1.3 - 0.0003 * d), Bd(-0.52, 1.15, -0.5), 44);
+const C1sit = (f: number, d = 0) => K(f, Bd(-0.75, 1.36, 1.8 - 0.0003 * d), Bd(-0.55, 1.15, -0.5), 50);
 // C1count (138-228): the sleeping BEAN + the arc of SIX bubbles above him + THE COUNTER badge (COUNT_SCR) beside them
-const C1count = (f: number, d = 0) => K(f, Bd(-0.32, 1.52, 2.35 - 0.0003 * d), Bd(-0.32, 1.38, -0.5), 50);
+const C1count = (f: number, d = 0) => K(f, Bd(-0.3, 1.42, 2.6 - 0.0003 * d), Bd(-0.32, 1.48, -0.5), 56);
 // C1in (245): THE PUSH's end (under the wipe): close on bubble 0 (the pancake)
 const C1in = (f: number) => K(f, Bd(BUBBLES6[0][0], BUBBLES6[0][1], 0.35), Bd(...BUBBLES6[0]), 46);
 // C3bed (526-546): BEAN asleep at dawn under the pancake bubble + THE ALARM CLOCK on the nightstand (screen-left), the sun in the window
-const C3bed = (f: number, d = 0) => K(f, Bd(-0.78, 1.38, 1.75 - 0.0003 * d), Bd(-0.9, 0.98, -0.5), 50);
+const C3bed = (f: number, d = 0) => K(f, Bd(-0.62, 1.42, 2.6 - 0.0003 * d), Bd(-0.78, 1.12, -0.5), 56);
 // C3meme (566-644): BEAN sitting, chest-up, close: THE STARE (his face big, the crease + the wide eye readable), THE PICTURE-IN-BUBBLE
 // screen-right (INSERT_SCR), then the FOLLOW board screen-left of his head (whole, >= 6 %)
-const C3meme = (f: number, d = 0) => K(f, Bd(-0.55, 1.36, 0.85 - 0.0003 * d), Bd(-0.62, 1.24, -0.5), 46);
+const C3meme = (f: number, d = 0) => K(f, Bd(-0.98, 1.48, 1.85 - 0.0003 * d), Bd(-0.78, 1.42, -0.5), 50);
 // ---- shot 2: THE DREAM CINEMA (looking toward -z at the screen wall; the watermark corner = plain wall / curtain top / ceiling) ----
 // C2now (245-298): THE SCREEN (top), THE CONSOLE + THE REC LAMP (dark) + the operator (middle), THE SAVED DREAMS BOX (left), THE PROJECTOR +
 // the projectionist (right foreground): the projector clicking on + the house lights dimming in ONE frame ON 252
-const C2now = (f: number, d = 0) => K(f, Cn(1.0, 1.55, 4.6 - 0.0003 * d), Cn(0.1, 1.35, -1.5), 50);
+const C2now = (f: number, d = 0) => K(f, Cn(2.6, 1.9, 4.85 - 0.0003 * d), Cn(1.15, 1.0, -1.0), 60); // (QA fix A3/B7) c1 whole, the ON dome clear
 // C2panel (318-398): THE OPERATOR behind THE CONSOLE: THE SAVE ROCKER + its "SAVE" plate + THE REC LAMP (all >= 6 %), its face whole
-const C2panel = (f: number, d = 0) => K(f, Cn(0.05, 1.05, 1.1 - 0.0003 * d), Cn(0.1, 0.82, -1.5), 44);
+const C2panel = (f: number, d = 0) => K(f, Cn(0.0, 1.72, 0.85 - 0.0003 * d), Cn(0.02, 0.62, -1.5), 47);
 // C2screen (416-452): THE SCREEN big: the pancake dream plays (the curtains + the projector's soft glow on them)
-const C2screen = (f: number, d = 0) => K(f, Cn(0.5, 1.35, 1.8 - 0.0003 * d), Cn(0.0, 2.1, CN_BACK_Z), 48);
+const C2screen = (f: number, d = 0) => K(f, Cn(0.35, 1.75, 2.2 - 0.0003 * d), Cn(0.0, 1.85, CN_BACK_Z), 54);
 // C2box (470-526): THE SAVED DREAMS BOX + its label (>= 6 % per line) + the operator beside it (face whole)
-const C2box = (f: number, d = 0) => K(f, Cn(-0.55, 1.0, 1.0 - 0.0003 * d), Cn(-1.45, 0.62, -0.9), 42);
+const C2box = (f: number, d = 0) => K(f, Cn(-1.18, 1.75, 2.05 - 0.0003 * d), Cn(-1.18, 0.58, -0.9), 50.5); // (QA fix B4/B5) higher: into the box; both shrug mittens in
 export const CAMS: Record<number, CK[]> = {
   1: [C1hook(0), C1hook(62), C1sit(80), C1sit(118, 38), C1count(138), C1count(228, 90), C1in(245)],
   2: [C2now(245), C2now(298, 53), C2panel(318), C2panel(398, 80), C2screen(416), C2screen(452, 36), C2box(470), C2box(526, 56)],

@@ -238,7 +238,7 @@ export class Console {
 }
 
 /** THE SAVED DREAMS BOX: group origin = BOX_C (its floor centre). Layout (local): */
-export const SBX = { standTop: 0.18, wall: 0.035, plateY: 0.41, plateW: 0.64, ledge: 0.27, lidT: 0.05, lidA: 1.75 };
+export const SBX = { standTop: 0.18, wall: 0.035, plateY: 0.41, plateW: 0.78, ledge: 0.27, lidT: 0.05, lidA: 1.75 };
 /** the dust bunny's roll path (local to the box) for u 0..1: hidden inside -> up over the front-RIGHT rim (the camera side) -> down onto the stand's front ledge */
 const BUNNY_K: [number, V3][] = [[0, [0.2, 0.25, -0.05]], [0.42, [0.33, 0.665, 0.2]], [0.56, [0.35, 0.64, 0.275]], [0.84, [0.35, SBX.standTop + 0.045, SBX.ledge]], [1, [0.35, SBX.standTop + 0.045, SBX.ledge]]];
 export const bunnyPosL = (u: number): V3 => {
