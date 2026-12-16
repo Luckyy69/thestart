@@ -37,8 +37,6 @@ const WX0 = H.window[0] - H.windowW / 2, WX1 = H.window[0] + H.windowW / 2, WY0 
 const MX0 = H.mirror[0] - H.mirrorW / 2, MX1 = H.mirror[0] + H.mirrorW / 2, MY0 = H.mirror[1] - H.mirrorH / 2, MY1 = H.mirror[1] + H.mirrorH / 2;
 /** THE MIRRORED HALF-ROOM (local): x x0..x1, z from the wall's back face z0 to its back wall z1 */
 export const MIRROR_ROOM = { x0: MX0 - 0.42, x1: Math.min(MX1 + 0.42, WX0 - 0.05), z0: BZ - BA_TH, z1: BZ - H.mirrorD };
-/** the window opening (local): [x0, x1, y0, y1, z] */
-export const BA_WIN_RECT = [WX0, WX1, WY0, WY1, BZ] as const;
 /** the view-out planes (metres behind the back wall's face): the sky card, the clouds, THE SUN DISC, the rooftops */
 const SKY_D = 7.5, CLOUD_D = 6.4, DISC_D = 5.0, ROOF_D = 2.4;
 /** the reference lens for the view out = the hook camera C1hook (frame 0 + THE LOOP), LOCAL */

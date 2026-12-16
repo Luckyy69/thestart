@@ -25,7 +25,7 @@ import { V3, FPS, EA_PAL, PORCH, CHAIR_ARM_Y, APPLE_CATCH, APPLE_R, FOLLOW_C, FO
 import { Card, worldU, cardDist } from "./fx_cam";
 import { BEAN_SC, V3u } from "./cast_rl_limb";
 import { drawPlate } from "./glyph";
-import { M, U, HEAD_K, MArm, armTo, mixArm, palmOf, sleeve, mitten, Dress, eaHead, HeadS, headS0, setEyes, setBrows, curve, dSmile, dFlat, dWobble, mixHex, sm, MY } from "./cast_ea_kit";
+import { M, U, HEAD_K, MArm, armTo, mixArm, palmOf, sleeve, mitten, Dress, eaHead, HeadS, headS0, setEyes, setBrows, curve, dSmile, dFlat, dWobble, mixHex, sm } from "./cast_ea_kit";
 
 const P = EA_PAL;
 export type Mode = "stand" | "seat";
@@ -57,7 +57,7 @@ export const gpCard = (id: number, t: number): Card => {
   return { O: [s[0], PORCH[1] + (s[1] - PORCH[1] - SEAT_Y), s[2] + rockDz(t)], S: BEAN_SC, yaw: 0 };
 };
 /** the depth offsets (m toward the lens): the lap in front of the chair apron, the hands in front of the chair arm tops + the chest */
-export const GP_LAP_DZ = 0.3, GP_HAND_DZ = 0.3, BEAN_HAND_DZ = 0.12;
+export const GP_LAP_DZ = 0.42, GP_HAND_DZ = 0.46, BEAN_HAND_DZ = 0.12;
 
 const dressOf = (age: number): Dress => {
   const c = sm((age - 0.2) / 0.6);
@@ -309,4 +309,3 @@ export const handPts = (s: BeanSt): P2[] => {
 };
 /** head-local point -> card units */
 export const headPt = (s: BeanSt, v: P2): P2 => { const x = v[0] * HEAD_K, y = v[1] * HEAD_K, c = Math.cos(s.tilt), sn = Math.sin(s.tilt); return [s.hc[0] + x * c - y * sn, s.hc[1] + x * sn + y * c]; };
-export const MOUTH_Y = MY;

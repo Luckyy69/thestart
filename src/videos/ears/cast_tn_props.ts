@@ -53,29 +53,6 @@ export const drawHeld = (p: Pen, h: Held | undefined, phase: "under" | "over") =
 };
 
 // ---------------- "IT'S ONE NOSE" (KNOW IT: in BEAN's LEFT fist, beside him) ----------------
-/** the sign's board size (units at BEAN's scale): three hand-lettered lines, caps >= 6 % of C5know */
-export const ONE_W = 0.56, ONE_H = 0.6;
-export const oneNoseSign = (p: Pen, c: P2, grip: P2, um: number, k = 1) => {
-  const w = ONE_W * um, h = ONE_H * um, g = p.g, px = c[0] - 0.1 * um * k;
-  const pl: P2[] = [[px, c[1]], [grip[0], grip[1] + 0.06 * um]];
-  g.lineCap = "round"; p.stroke(pl, 0.026 * um + 9, INK); p.stroke(pl, 0.026 * um, "#c8925a"); p.stroke(pl.map(([x, y]) => [x - 3, y] as P2), 3, rgba("#ffe0b0", 0.6));
-  if (k < 0.02) return;
-  local(p, c[0], c[1], -0.04, () => {
-    const B = rrect(-w / 2, -h / 2, w / 2, h / 2, 18, 6);
-    p.poly(rrect(-w / 2 + 8, -h / 2 + 10, w / 2 + 8, h / 2 + 10, 18, 6), rgba(INK, 0.22), 0);
-    p.poly(B, TN_PAL.sign, 7);
-    p.clip(B, () => {
-      // cardboard: a few soft fibres + a darker edge band
-      for (let i = 0; i < 5; i++) p.stroke([[-w / 2, -h / 2 + (i + 0.5) * h / 5 + 7], [w / 2, -h / 2 + (i + 0.5) * h / 5 - 5]], 2, rgba("#d8c8a0", 0.45));
-      p.poly(rrect(-w / 2, h / 2 - 14, w / 2, h / 2, 0), rgba("#d8c8a0", 0.6), 0);
-    });
-    const sz = 0.168 * um;
-    word(p, "IT'S", 0, -h * 0.29, sz, TN_PAL.signInk, 0, 0.92, -0.02);
-    word(p, "ONE", 0, 0, sz, TN_PAL.nose, sz * 0.09, 0.92, 0.015);
-    word(p, "NOSE", 0, h * 0.3, sz, TN_PAL.signInk, 0, 0.86, -0.01);
-    // (QA-B fix 4) no tape / cap over the lettering: the pole simply runs up behind the board
-  }, k);
-};
 
 // ---------------- "1 NOSE?" (THE MEME: the mugshot placard in both hands) ----------------
 export const placard = (p: Pen, c: P2, w: number, h: number) => {
@@ -91,20 +68,4 @@ export const placard = (p: Pen, c: P2, w: number, h: number) => {
 };
 
 // ---------------- the map-reader's things ----------------
-/** the telescopic brass POINTER STICK from a (in his fist) to the tip b (card units); w its width; tap = a bend on impact */
-export const pointerStick = (p: Pen, a: P2, b: P2, w: number) => {
-  const g = p.g, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
-  g.lineCap = "round";
-  // three telescopic sections (thinner toward the tip) + brass collars
-  const secs: [number, number, number][] = [[-0.12, 0.42, 1], [0.4, 0.74, 0.78], [0.72, 1, 0.6]];
-  for (const [s0, s1, k] of secs) {
-    const A: P2 = [a[0] + ux * L * s0, a[1] + uy * L * s0], B2: P2 = [a[0] + ux * L * s1, a[1] + uy * L * s1];
-    p.stroke([A, B2], w * k + 6, INK); p.stroke([A, B2], w * k, TN_PAL.brass); p.stroke([[A[0] - uy * w * k * 0.2, A[1] + ux * w * k * 0.2], [B2[0] - uy * w * k * 0.2, B2[1] + ux * w * k * 0.2]], w * k * 0.28, rgba("#fff0b0", 0.75));
-    p.dot(B2[0], B2[1], w * k * 0.62 + 2, INK); p.dot(B2[0], B2[1], w * k * 0.62, "#e8c060");
-  }
-  // the rubber tip
-  p.ell(b[0], b[1], w * 0.62, w * 0.62, "#e8e0d0", 3);
-};
-/** the stamp imprint word is body's (on the paper); this is only the stamp itself (drawHeld "stamp") */
-export const stampFist = (_k: number) => _k;
 export { lerp, cl01 };

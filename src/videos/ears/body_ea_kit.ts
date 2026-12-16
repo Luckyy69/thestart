@@ -1,7 +1,6 @@
 // OWNER: agent b (interior / props). Small shared helpers for "Ears"'s props + gag machines: rounded boxes (soft cartoon furniture),
 // fitted canvas lettering (one bold rounded display face, sized to a cap height AND a max width, so a word never overflows its plate),
 // painted canvas maps. Everything deterministic; meshes frustumCulled = false.
-import * as THREE from "three";
 import { extrude, rrShape } from "./body_dm_kit";
 
 /** the lettering face for every in-world label (installed system font: Inter Display Black) */
@@ -31,19 +30,4 @@ export const capText = (g: CanvasRenderingContext2D, text: string, cx: number, c
 /** a rounded-rect path on a canvas */
 export const rrPath = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
-};
-/** set a mesh's UVs from its XY positions (planar projection over [-R, R]^2: caps + sides sample the same painted top) */
-export const planarUV = (geo: THREE.BufferGeometry, R: number) => {
-  const p = geo.attributes.position, uv = new Float32Array(p.count * 2);
-  for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / (2 * R) + 0.5; uv[i * 2 + 1] = p.getY(i) / (2 * R) + 0.5; }
-  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-  return geo;
-};
-/** a pie WEDGE shape from angle a0 to a1 (rad, CCW from +x), radius r, its apex pushed out along the bisector by `gap` */
-export const wedgeShape = (a0: number, a1: number, r: number, gap = 0, seg = 18) => {
-  const am = (a0 + a1) / 2, ox = Math.cos(am) * gap, oy = Math.sin(am) * gap, s = new THREE.Shape();
-  s.moveTo(ox, oy);
-  for (let i = 0; i <= seg; i++) { const a = a0 + ((a1 - a0) * i) / seg; s.lineTo(ox + Math.cos(a) * r, oy + Math.sin(a) * r); }
-  s.closePath();
-  return s;
 };

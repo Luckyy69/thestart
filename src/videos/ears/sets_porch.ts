@@ -56,6 +56,7 @@ const bendMat = (key: string, o: THREE.MeshLambertMaterialParameters) => {
 export class PorchShell {
   root = new THREE.Group();
   private crown = new THREE.Group();
+  private grass!: THREE.MeshLambertMaterial;
   private hills: { m: THREE.MeshBasicMaterial; day: THREE.Color; dusk: THREE.Color }[] = [];
   private clouds: { m: THREE.Mesh; b: number; e: number; d: number; s: number }[] = [];
   private cloudMats: THREE.MeshBasicMaterial[] = [];
@@ -67,10 +68,10 @@ export class PorchShell {
     const mSiding = hm("eaPoSiding", { map: T.repT(T.sidingTex(), 1, 1 / 1.2), vertexColors: true });
     const mDeck = hm("eaPoDeck", { map: T.repT(T.deckTex(), 1, 1), vertexColors: true });
     const mGrass = hm("eaPoGrass", { map: T.repT(T.grassTex(), 1 / 3, 1 / 3), vertexColors: true });
+    this.grass = mGrass;
     const mRoof = hm("eaPoRoof", { map: T.repT(T.shingleTex(), 1, 1), vertexColors: true });
     const mTrim = hm("eaPoTrim", { vertexColors: true }), mPaint = hm("eaPoPaint", { vertexColors: true });
     const mWood = hp("eaPoWood", { vertexColors: true, shininess: 24, specular: "#4a3020" });
-    const mGlass = hp("eaPoGlass", { vertexColors: true, shininess: 80, specular: "#ffffff" });
     const mLeaf = rimMat("eaPoLeaf", { vertexColors: true, rim: 1.1, trans: 0.4 });
     const cream = "#fbf3e4";
     // ================================================== THE GARDEN GROUND (big, painted grass) + stepping stones + bushes + flowers
@@ -217,6 +218,8 @@ export class PorchShell {
   }
   update(_id: number, t: number, f: number, _cam?: THREE.Camera) {
     const Fl = flapAt(t), k = sunAt(t).porch;
+    // the lawn dims + cools at sunset (no bright green under a low sun)
+    const gk = smooth(k); this.grass.color.setRGB(1 - 0.5 * gk, 1 - 0.6 * gk, 1 - 0.4 * gk);
     // the crown's sway (a gentle idle + the meme's breeze)
     const idle = 0.004 * Math.sin(t * 1.7), br = Fl.breeze;
     this.crown.rotation.z = idle + 0.016 * br * Math.sin(t * 7.5);

@@ -71,6 +71,7 @@ import { DreamsShort, DREAMS_FRAMES } from "./videos/dreams/Dreams";
 import { HotelShort, HOTEL_FRAMES } from "./videos/hotel/Hotel";
 import { BrainfuelShort, BRAINFUEL_FRAMES } from "./videos/brainfuel/Brainfuel";
 import { EarsShort, EARS_FRAMES } from "./videos/ears/Ears";
+import { BrainwashShort, BRAINWASH_FRAMES } from "./videos/brainwash/Brainwash";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -193,6 +194,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="HotelShort" component={HotelShort} durationInFrames={HOTEL_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BrainfuelShort" component={BrainfuelShort} durationInFrames={BRAINFUEL_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="EarsShort" component={EarsShort} durationInFrames={EARS_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="BrainwashShort" component={BrainwashShort} durationInFrames={BRAINWASH_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };

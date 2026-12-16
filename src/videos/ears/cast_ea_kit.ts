@@ -62,15 +62,6 @@ export const mixArm = (a: MArm, b: MArm, u: number, lift = 0): MArm => {
   const W = mix3u(a.W3, b.W3, u), up = lift * Math.sin(Math.PI * u);
   return solveM(mix3u(a.S3, b.S3, u), [W[0], W[1] - up, W[2]], mix3u(a.pole, b.pole, u), lerpAng(a.a, b.a, u), lerp(a.flat, b.flat, u), lerp(a.l1, b.l1, u), lerp(a.l2, b.l2, u));
 };
-/** keyed arm poses: [frame, arm][] blended with smoothstep between keys (lift on each transit) */
-export const armKeys = (f: number, K: [number, MArm][], lift = 0): MArm => {
-  if (f <= K[0][0]) return K[0][1];
-  for (let i = 0; i < K.length - 1; i++) {
-    const [f0, a] = K[i], [f1, b] = K[i + 1];
-    if (f < f1) return mixArm(a, b, sm((f - f0) / Math.max(1e-6, f1 - f0)), lift);
-  }
-  return K[K.length - 1][1];
-};
 export type Dress = { cloth: string; clothDk: string; cuff: string; skin: string; w: number; stripe?: string };
 /** the long sleeve: shoulder -> elbow -> wrist (a soft bend through the elbow), a cuff band at the wrist; the mitten is drawn separately */
 export const sleeve = (p: Pen, A: MArm, D: Dress) => {

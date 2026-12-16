@@ -6,7 +6,6 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { rng } from "../bridge/paint";
-import { NOINK } from "../bridge/ink";
 import { twoTone } from "../bridge/shade";
 import { SHOTS, camAt } from "./story";
 
@@ -36,8 +35,6 @@ export const TRS = (x: number, y: number, z: number, ry = 0, rx = 0, rz = 0, s: 
   const sc = typeof s === "number" ? V3(s, s, s) : V3(...s);
   return new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), sc);
 };
-/** parent * child */
-export const MM = (a: THREE.Matrix4, b: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(a, b);
 const C = (h?: string) => (h ? new THREE.Color(h) : undefined);
 export const boxM = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
   const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
@@ -115,13 +112,6 @@ export const wallZ = (x0: number, x1: number, y0: number, y1: number, z0: number
   g.computeVertexNormals();
   return g;
 };
-/** a side wall at x = x0 running along z (z0..z1); uv (z, y) in metres; holes [za, zb, ya, yb] */
-export const wallX = (x0: number, z0: number, z1: number, y0: number, y1: number, holes: number[][] = []) => {
-  const g = wallZ(z0, z1, y0, y1, 0, holes), p = g.getAttribute("position") as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) { const a = p.getX(i); p.setXYZ(i, x0, p.getY(i), a); }
-  g.computeVertexNormals();
-  return g;
-};
 /** a lumpy blob: a sphere (or upper half) with seeded bumps */
 export const lump = (rx: number, ry: number, rz: number, seed: number, amp = 0.12, seg = 16, half = true) => {
   const g = new THREE.SphereGeometry(1, seg, Math.max(6, seg >> 1), 0, Math.PI * 2, 0, half ? Math.PI / 2 : Math.PI), p = g.getAttribute("position") as THREE.BufferAttribute, r = rng(seed);
@@ -162,10 +152,6 @@ export const ribbon = (pts: THREE.Vector2[], w: number, y: number, edge = 0, edg
 // ============================================================ canvas painting helpers
 export type G = CanvasRenderingContext2D;
 export const FONT = "'DejaVu Sans', 'Liberation Sans', sans-serif";
-export const otxt = (g: G, s: string, x: number, y: number, px: number, col: string, ink: string, lw: number) => {
-  g.font = `bold ${Math.round(px)}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.lineJoin = "round"; g.strokeStyle = ink; g.lineWidth = lw; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y);
-};
 export const noise = (g: G, x0: number, y0: number, w: number, h: number, r: () => number, n: number, a: number) => {
   for (let i = 0; i < n; i++) { g.fillStyle = r() < 0.5 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`; g.fillRect(x0 + r() * w, y0 + r() * h, 1 + r() * 2.5, 1 + r() * 2.5); }
 };
@@ -182,16 +168,6 @@ export const rrect = (g: G, x: number, y: number, w: number, h: number, r: numbe
 export const star = (g: G, x: number, y: number, R: number, r: number, n = 5, rot = -Math.PI / 2) => { g.beginPath(); for (let k = 0; k < n * 2; k++) { const a = (k / (n * 2)) * Math.PI * 2 + rot, rr = k % 2 ? r : R; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); };
 /** an ellipse outline (ccw) in (u, v), centre (cu, cv), half sizes (a, b) */
 export const ellPts = (cu: number, cv: number, a: number, b: number, seg = 40) => Array.from({ length: seg }, (_, i) => { const t = (i / seg) * Math.PI * 2; return new THREE.Vector2(cu + Math.cos(t) * a, cv + Math.sin(t) * b); });
-/** a wall in the (u, v) plane with holes (outlines, ccw); uv = (u, v) metres; mapped by toW */
-export const shapeWall = (outline: THREE.Vector2[], holes: THREE.Vector2[][], toW: (u: number, v: number) => THREE.Vector3) => {
-  const sh = new THREE.Shape(outline);
-  for (const h of holes) sh.holes.push(new THREE.Path([...h].reverse()));
-  const g = new THREE.ShapeGeometry(sh, 24), p = g.getAttribute("position") as THREE.BufferAttribute, uv = g.getAttribute("uv") as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getY(i), w = toW(u, v); uv.setXY(i, u, v); p.setXYZ(i, w.x, w.y, w.z); }
-  g.computeVertexNormals();
-  return g;
-};
-export const rectPts = (u0: number, u1: number, v0: number, v1: number) => [new THREE.Vector2(u0, v0), new THREE.Vector2(u1, v0), new THREE.Vector2(u1, v1), new THREE.Vector2(u0, v1)];
 /** a band between two closed outlines (same point count) at two depths: a bevelled reveal / funnel */
 export const funnel = (a: THREE.Vector2[], b: THREE.Vector2[], da: number, db: number, toW: (u: number, v: number, d: number) => THREE.Vector3) => {
   const pos: number[] = [], uv: number[] = [], n = a.length;
@@ -201,17 +177,6 @@ export const funnel = (a: THREE.Vector2[], b: THREE.Vector2[], da: number, db: n
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
-  return g;
-};
-/** a surface swept along z from a cross-section profile [x, y][] (z0..z1, nz segments); uv = (z, arc length) metres */
-export const sweepZ = (prof: [number, number][], z0: number, z1: number, nz = 1) => {
-  const pos: number[] = [], uv: number[] = [], idx: number[] = [], n = prof.length;
-  const s: number[] = [0];
-  for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]));
-  for (let k = 0; k <= nz; k++) { const z = z0 + ((z1 - z0) * k) / nz; for (let i = 0; i < n; i++) { pos.push(prof[i][0], prof[i][1], z); uv.push(z, s[i]); } }
-  for (let k = 0; k < nz; k++) for (let i = 0; i < n - 1; i++) { const a = k * n + i, b = a + 1, c = a + n, d = c + 1; idx.push(a, b, c, b, d, c); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   return g;
 };
 /** a wavy curtain (folds along x), x0..x1, y0..y1 at depth z, fold amplitude a; vertex colours darken the troughs */
@@ -261,12 +226,6 @@ export const surf = (o: THREE.Vector3, U: THREE.Vector3, V: THREE.Vector3, u0: n
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(cl, 3));
   g.setIndex(idx); g.computeVertexNormals();
   return g;
-};
-/** a round tube following an ellipse (half sizes a, b) in the XY plane, centred on 0, tube radius r */
-export const ellRing = (a: number, b: number, r: number, seg = 64, rs = 12) => {
-  const pts: THREE.Vector3[] = [];
-  for (let i = 0; i < seg; i++) { const t = (i / seg) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(t) * a, Math.sin(t) * b, 0)); }
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), seg, r, rs, true);
 };
 
 /** THE WATERMARK GUARD in screen space: a material (self-lit or two-tone) that fades toward black (k) / transparent (alpha) inside the
@@ -347,24 +306,8 @@ export const um = (key: string, o: THREE.MeshBasicMaterialParameters = {}) => {
   if (!m) { m = new THREE.MeshBasicMaterial(o); MC.set(key, m); }
   return m;
 };
-export const rep2 = (t: THREE.Texture, x = 1, y = 1) => { const c = t.clone(); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(x, y); c.needsUpdate = true; return c; };
 
 // ---------------------------------------------------------------- geometry
-/** a height-field grid over x / z sample lists (vertex colours from col(x, z, y)), uv in metres / uvS */
-export const heightGrid = (xs: number[], zs: number[], h: (x: number, z: number) => number, col: (x: number, z: number, y: number, c: THREE.Color) => void, uvS = 4) => {
-  const nx = xs.length, nz = zs.length, pos = new Float32Array(nx * nz * 3), cl = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2), c = new THREE.Color();
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const x = xs[i], z = zs[j], y = h(x, z), k = j * nx + i;
-    pos.set([x, y, z], k * 3); uv.set([x / uvS, -z / uvS], k * 2);
-    col(x, z, y, c); cl.set([c.r, c.g, c.b], k * 3);
-  }
-  const idx: number[] = [];
-  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1; idx.push(a, b, d, b, e, d); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(cl, 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-  g.setIndex(idx); g.computeVertexNormals();
-  return g;
-};
 /** a range with fine steps near 0 growing geometrically out to +-max */
 export const spread = (fine: number, step: number, max: number, grow = 1.12, cap = 200) => {
   const a: number[] = [];

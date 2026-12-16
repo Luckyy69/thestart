@@ -75,12 +75,6 @@ export const POSES = {
 export type PoseName = keyof typeof POSES;
 export const mixArm = (a: ArmP, b: ArmP, u: number): ArmP => ({ el: mixP(a.el, b.el, u), gp: mixP(a.gp, b.gp, u), hand: u < 0.5 ? a.hand : b.hand, ex: lerp(a.ex, b.ex, u) });
 export const mixPose = (a: Pose, b: Pose, u: number): Pose => (u <= 0 ? a : u >= 1 ? b : { R: mixArm(a.R, b.R, u), L: mixArm(a.L, b.L, u), sh: lerp(a.sh, b.sh, u) });
-/** a pose from eased keys [frame, pose] (holds outside) */
-export const poseKeys = (f: number, K: [number, Pose][]): Pose => {
-  if (f <= K[0][0]) return K[0][1];
-  for (let i = 0; i < K.length - 1; i++) if (f < K[i + 1][0]) return mixPose(K[i][1], K[i + 1][1], sm01((f - K[i][0]) / (K[i + 1][0] - K[i][0])));
-  return K[K.length - 1][1];
-};
 
 /** the V of two fingers (index + middle up, ring + little curled, the thumb across them), palm to us */
 const twoHand = (p: Pen, skin: string, mirror: boolean) => {
@@ -139,19 +133,6 @@ export const nArm = (p: Pen, sh: P2, el: P2, wr: P2, hand: NbHand, mirror: boole
 export const wristOf = (A0: ArmP): P2 => {
   const d: P2 = [A0.gp[0] - A0.el[0], A0.gp[1] - A0.el[1]], l = Math.hypot(d[0], d[1]) || 1, back = A0.hand === "open" || A0.hand === "rest" ? 40 : 46;
   return [A0.gp[0] - (d[0] / l) * back, A0.gp[1] - (d[1] / l) * back];
-};
-/** the fingertip of a "point" arm (units): the index along the hand direction (for the nose press check) */
-export const fingerTip = (A0: ArmP, hk = 0.42): P2 => {
-  const wr = wristOf(A0), an = Math.atan2(wr[0] - A0.el[0], -(wr[1] - A0.el[1])) + A0.ex, L = (HAND_WRIST * 0.8 + 36 + 150) * hk;
-  return [wr[0] + Math.sin(an) * L, wr[1] - Math.cos(an) * L];
-};
-/** (QA fix A#1) a "point" arm whose drawn INDEX FINGERTIP lands on `tip` (card units) with the finger along heading `an` (rad, 0 = up,
- *  + = toward screen-right), the elbow at `el`; mirror = his LEFT hand (screen-right arm): the finger sits on the other side of the palm */
-export const armToTip = (tip: P2, an: number, el: P2, mirror: boolean, hk = 0.42): ArmP => {
-  const L = (HAND_WRIST * 0.8 + 36 + 150) * hk, lat = (mirror ? 1 : -1) * 53.9 * hk;
-  const W: P2 = [tip[0] - Math.sin(an) * L - Math.cos(an) * lat, tip[1] + Math.cos(an) * L - Math.sin(an) * lat];
-  const d: P2 = [W[0] - el[0], W[1] - el[1]], l = Math.hypot(d[0], d[1]) || 1;
-  return { el, gp: [W[0] + (d[0] / l) * 46, W[1] + (d[1] / l) * 46], hand: "point", ex: an - Math.atan2(d[0], -d[1]) };
 };
 /** the foreshortened pointing hand aimed AT the lens (nose's "YOU" point). (QA fix B#4) the index finger comes straight AT us: no
  *  upright shaft, a fat round finger end (the foreshortened finger) in the middle of the fist with the nail on its top rim, the
@@ -618,8 +599,6 @@ const tearBeads = (p: Pen, ex: number, ey: number, k: number, ph: number) => {
   }, 0.55 + 0.75 * k);
   for (const sd of [-1, 1]) p.stroke(thru([sd * ex - 20, ey + 22], [sd * ex, ey + 28], [sd * ex + 20, ey + 22], 8), 4.5, rgba("#8ad8ff", 0.85 * k));
 };
-/** the drawn nose centre relative to the head centre (units): the nostrils' midpoint */
-export const NOSE_OFF: P2 = [0, NOSE_Y + NZ * (NOSTRIL_DY - 2)];
 
 // ======================================================================================================================
 // THE PEAK: THE JET-INTAKE MEME HEAD (head-local at NB_HEAD; the card zooms it)
@@ -716,8 +695,6 @@ export const nbMeme = (p: Pen, s: MemeS) => {
 // ======================================================================================================================
 // THE BEDROOM FIGURE (pyjamas): sit (k 0) .. lie on his LEFT side (k 1; cast.ts rolls the card -90 deg about the hip)
 // ======================================================================================================================
-/** the hip / seat point of the bed drawing (units) */
-export const BED_HIP: P2 = [300, 722];
 /** the head centre of the bed drawing (units) */
 export const BED_HEAD: P2 = [300, 402];
 export type NbBedS = { light: number; ph: number; k: number; yawn: number; duvet: number; /** breathing 0..1 */ chest?: number; /** the lying QUILT MOUND over him (shots 4-6) 0..1 */ mound?: number };

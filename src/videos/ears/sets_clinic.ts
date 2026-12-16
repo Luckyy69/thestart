@@ -29,8 +29,6 @@ const C = (h: string) => new THREE.Color(h);
 const V2 = (x: number, y: number) => new THREE.Vector2(x, y);
 const W = (x: number, y: number, z: number) => new THREE.Vector3(CLINIC[0] + x, CLINIC[1] + y, CLINIC[2] + z);
 const WX0 = H.clWindow[0] - H.clWindowW / 2, WX1 = H.clWindow[0] + H.clWindowW / 2, WY0 = H.clWindow[1] - H.clWindowH / 2, WY1 = H.clWindow[1] + H.clWindowH / 2;
-/** the evening window opening (local): [x0, x1, y0, y1, z] (lightfx: its dusk spill) */
-export const CL_WIN_RECT = [WX0, WX1, WY0, WY1, BZ] as const;
 /** THE RUG (local centre on the floor + radius) */
 export const RUG = { x: 0.78, z: -0.95, r: 1.05 };
 /** the view out: reference lens = C2queue (the shot that sees the window), LOCAL */

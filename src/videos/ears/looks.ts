@@ -19,7 +19,7 @@
 //   "sunset"    THE PORCH after THE YEARS FLY BY (398-424 ramp; 424-704): the sun disc LOW over the far hills, long warm light, pink-orange
 //               sky, blue-violet shade.
 import { LIGHTS, LightPreset } from "../bridge/lights";
-import { Look, SHOTS, V3, camAt, BA_SUN_BEARING, CL_LAMP_BEARING, CL_LAMP_EL, PO_SUN_BEARING, PO_SUN_EL_DAY, PO_SUN_EL_SET } from "./story";
+import { Look, SHOTS, camAt, BA_SUN_BEARING, CL_LAMP_BEARING, CL_LAMP_EL, PO_SUN_BEARING, PO_SUN_EL_DAY, PO_SUN_EL_SET } from "./story";
 type C3 = [number, number, number];
 export type LookDef = {
   light: LightPreset; sky: { c: string[]; e: number[] }; fog: [string, number, number]; sat: number; bounce: C3;
@@ -47,14 +47,6 @@ export type SunKey = "bath" | "lamp" | "day" | "set";
 const EL_BATH_LIGHT = 30;
 export const SUN_BEARING: Record<SunKey, number> = { bath: BA_SUN_BEARING, lamp: CL_LAMP_BEARING, day: PO_SUN_BEARING, set: PO_SUN_BEARING };
 export const SUN_EL: Record<SunKey, number> = { bath: EL_BATH_LIGHT, lamp: CL_LAMP_EL, day: PO_SUN_EL_DAY, set: PO_SUN_EL_SET };
-/** unit WORLD direction the light TRAVELS in (from the light into the scene) for a key */
-export const sunTravel = (key: SunKey): V3 => {
-  const b = (SUN_BEARING[key] * Math.PI) / 180, e = (SUN_EL[key] * Math.PI) / 180;
-  return [-Math.cos(b) * Math.cos(e), -Math.sin(e), -Math.sin(b) * Math.cos(e)];
-};
-const KEY_OF: Record<Look, SunKey> = { golden: "bath", clinicDim: "lamp", clinic: "lamp", porchDay: "day", sunset: "set" };
-/** the key of a shot (by its look) */
-export const sunKeyOf = (id: number): SunKey => KEY_OF[SHOTS[id - 1].look];
 /** the camera-relative az that puts shot id's frozen light on a world bearing (same sampling as world.ts relDir) */
 const azFor = (id: number, bearing: number) => {
   const s = SHOTS[id - 1];
@@ -84,13 +76,13 @@ const sunset = mk(porchDay, { ...SETK, lit: [2.1, 1.5, 1.0], shade: [0.58, 0.48,
 type Discs = Pick<LookDef, "sunDisc" | "discAz" | "discEl" | "moonDisc" | "moonAz" | "moonEl">;
 const D_NONE: Discs = { sunDisc: 0, discAz: 0, discEl: 0, moonDisc: 0, moonAz: 0, moonEl: 0 };
 /** the porch's sprite sun: placed IN the sky slot beyond the house corner (screen-right), never in the watermark corner. It is pinned to its
- *  own WORLD bearing (DISC_BEARING: just right of the house corner + the eave's end as seen from C3porch) and sinks straight down that
- *  column from DISC_EL_DAY (high afternoon, under the eave line) to DISC_EL_SET (resting on the far hills) through THE YEARS FLY BY. The key
- *  light keeps PO_SUN_BEARING (the house's long shade over the deck). (cam pass: if C3porch / C3meme move, re-aim DISC_BEARING.) */
-export const DISC_BEARING = 276.5, DISC_EL_DAY = 11, DISC_EL_SET = 2.4;
-const DISC_AZ = azFor(3, DISC_BEARING);
-const D_DAY: Discs = { sunDisc: 1, discAz: DISC_AZ, discEl: DISC_EL_DAY, moonDisc: 0, moonAz: 0, moonEl: 0 };
-const D_SET: Discs = { sunDisc: 1, discAz: DISC_AZ, discEl: DISC_EL_SET, moonDisc: 0, moonAz: 0, moonEl: 0 };
+ *  own WORLD bearing (DISC_BEARING_DAY -> DISC_BEARING_SET) and slides down-right
+ *  from DISC_EL_DAY (high afternoon, under the eave line) to DISC_EL_SET (sitting just above the far hills, whole) through THE YEARS FLY BY. The key
+ *  light keeps PO_SUN_BEARING (the house's long shade over the deck). (cam pass: the day disc sits in the sky gap between the eave and the tree crown in C3porch; it slides down-right to the set
+ *  bearing, which is just right of the porch post in C3meme. Re-aim both if C3porch / C3meme move.) */
+export const DISC_BEARING_DAY = 291, DISC_BEARING_SET = 296, DISC_EL_DAY = 9, DISC_EL_SET = 5.2;
+const D_DAY: Discs = { sunDisc: 1, discAz: azFor(3, DISC_BEARING_DAY), discEl: DISC_EL_DAY, moonDisc: 0, moonAz: 0, moonEl: 0 };
+const D_SET: Discs = { sunDisc: 1, discAz: azFor(3, DISC_BEARING_SET), discEl: DISC_EL_SET, moonDisc: 0, moonAz: 0, moonEl: 0 };
 const L = (P: LightPreset, sky: LookDef["sky"], sat: number, near: number, far: number, bounce: C3, discs: Discs, shadowMin = 8, cardGain = 1.03): LookDef =>
   ({ light: P, sky, fog: [P.fog, near, far], sat, bounce, sunAz: P.az, sunEl: P.el, ...discs, near: 0.03, shadowMin, cardGain });
 export const LOOKS: Record<Look, LookDef> = {

@@ -35,7 +35,6 @@ export const px = (B: CamB, P: V3): [number, number] => { const [x, y] = ndc(B, 
 
 // ---------------- character cards ----------------
 export type Card = { O: V3; S: number; yaw: number; roll?: number };
-export const cardOf = (O: V3, S: number, C: V3, roll = 0): Card => ({ O, S, yaw: Math.atan2(C[0] - O[0], C[2] - O[2]), roll });
 /** a design-unit point (x 300 = centre line, y 975 = soles) on the card -> world */
 export const unitW = (K: Card, P: P2): V3 => {
   const s = SU * K.S, r = K.roll ?? 0, x0 = (P[0] - 300) * s, y0 = (975 - P[1]) * s;
@@ -62,8 +61,4 @@ export const zoomCard = (K: Card, zoom: number, src: P2, at: P2): Card => {
   const S2 = K.S / zoom, W = unitW(K, src), s2 = SU * S2, r = K.roll ?? 0;
   const x0 = (at[0] - 300) * s2, y0 = (975 - at[1]) * s2, lx = x0 * Math.cos(r) - y0 * Math.sin(r), ly = x0 * Math.sin(r) + y0 * Math.cos(r);
   return { O: [W[0] - Math.cos(K.yaw) * lx, W[1] - ly, W[2] + Math.sin(K.yaw) * lx], S: S2, yaw: K.yaw, roll: K.roll };
-};
-/** draw K's units onto the zoomed card made by zoomCard(K, zoom, src, at) */
-export const zoomDraw = (zoom: number, src: P2, at: P2, fn: (g: CanvasRenderingContext2D) => void) => (g: CanvasRenderingContext2D) => {
-  g.save(); g.translate(at[0], at[1]); g.scale(zoom, zoom); g.translate(-src[0], -src[1]); fn(g); g.restore();
 };

@@ -174,16 +174,6 @@ const viewer = (H: TnHandP) => {
   return { pr, rot, dz };
 };
 
-/** (Spare Part) the canonical 3D model, exported for the test hand's contact solve */
-export const TN_GEO = { ROOT, LEN, RAD, SEGF, THUMB_B, TH_L, TH_R, HT };
-/** (Spare Part) digit i's tip PAD centre in CANONICAL 3D (0 thumb, 1 index .. 4 little; before the view) */
-export const tnTip3 = (H: TnHandP, i: number): V3h => {
-  if (i === 0) { const s = thumbSegs(H)[1]; return add(s.b, mul(nrm(sub(s.b, s.a)), -s.rb * 0.15)); }
-  const S = digitSegs(H, i - 1)[2];
-  return add(S.b, mul(nrm(sub(S.b, S.a)), -S.rb * 0.15));
-};
-/** (Spare Part) a canonical point -> hand-local 2D (the same view as tnHand) + its view depth */
-export const tnProj = (H: TnHandP, P: V3h): [number, number, number] => { const q = viewer(H).pr(P); return [q.x, q.y, q.z]; };
 
 // ---------------- 2D helpers ----------------
 const capPts = (a: P2, b: P2, ra: number, rb: number, n = 9): P2[] => {
@@ -213,35 +203,18 @@ const chaikin = (pts: P2[], it = 2): P2[] => {
 const shadeOf = (hex: string, k: number) => { const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; return `rgb(${Math.round(r * k)},${Math.round(g * (k - 0.06))},${Math.round(b * (k - 0.02))})`; };
 
 // ---------------- landmarks (hand-local 2D units, before the arm's rotation + hk) ----------------
-/** fingertip i (0 thumb, 1 index, 2 middle, 3 ring, 4 little): the tip PAD point (2D) + its depth */
-export const tnTip = (H: TnHandP, i: number): P2 => {
-  const V = viewer(H);
-  if (i === 0) { const s = thumbSegs(H)[1]; const q = V.pr(add(s.b, mul(nrm(sub(s.b, s.a)), s.rb * 0.6))); return [q.x, q.y]; }
-  const S = digitSegs(H, i - 1)[2], q = V.pr(add(S.b, mul(nrm(sub(S.b, S.a)), S.rb * 0.55)));
-  return [q.x, q.y];
-};
 /** THE RUB (QA fix A1, every rubbing hand: BEAN 2 + 5, the philosopher 4): the crossed pair comes in from the screen-left side at RUB_HA
  *  (fingers up-and-across toward the nose, ~60 deg off vertical: never an upright lone finger), the back of the hand to the lens (the palm
  *  toward his face), and the GAP between the two tips lands on the FRONT / TOP of the nose ball (the tips straddle its centre, one each
  *  side; never under it at the nostrils). rubTarget = the card point the gap lands on for a nose centre Nc + radius rn (card units). */
 export const RUB_HA = 1.2;
-/** the rubbing hand: the thumb tucked behind the curled fingers (it never pokes toward his eye) */
-export const rubHand = (H: TnHandP): TnHandP => ({ ...H, thM: [...TH_HOLD[0]], thT: [...TH_HOLD[1]] });
 export const rubTarget = (Nc: P2, rn: number, rub: number): P2 => [Nc[0] + 0.25 * rn + 1.6 * rub, Nc[1] - 0.22 * rn + 2.4 * rub];
-/** THE GAP between the crossed fingertips (the middle of the index + middle tips) + their distance (2D units) */
-export const tnGap = (H: TnHandP): { c: P2; w: number } => {
-  const a = tnTip(H, 1), b = tnTip(H, 2);
-  return { c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], w: Math.hypot(a[0] - b[0], a[1] - b[1]) };
-};
 
 /** the palm slab's silhouette (hand-local 2D) for a view */
 const palmPoly = (V: ReturnType<typeof viewer>): P2[] => {
   const top = OUT.map(([x, y]) => V.pr([x, y, HT * (0.55 + 0.45 * Math.cos(x / 30))])), bot = OUT.map(([x, y]) => V.pr([x, y, -HT]));
   return chaikin(hull2([...top, ...bot].map((q) => [q.x, q.y] as P2)), 2);
 };
-/** (Spare Part QA) the palm silhouette of a hand (hand-local 2D) + the convex hull helper (the test wrist's joint) */
-export const tnPalm2 = (H: TnHandP): P2[] => palmPoly(viewer(H));
-export const tnHull = (pts: P2[], smooth = 2): P2[] => chaikin(hull2(pts), smooth);
 // ======================================================================================================================
 // THE DRAWING (hand-local: wrist at 0,0, fingers toward -y)
 // ======================================================================================================================

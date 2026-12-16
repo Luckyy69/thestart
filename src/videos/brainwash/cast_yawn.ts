@@ -6,7 +6,7 @@
 // The MEME (BEAN only): the bean silhouette BREAKS: the jaw drops to his belly (the mouth is bigger than his head), a
 // visible uvula + tonsils, the tongue CURLS up, eyes squeezed into happy crescents spurting tears, brows sky-high.
 import { Pen, INK, blobPts, headBlob, thickAngle, mul } from "../bridge/toon";
-import { P2, WHITE, TONGUE, rgba, rrect, thru, ellPts, glow, local, tapered, SH_SKIN, cl01, lerp } from "./cast_kit";
+import { P2, WHITE, TONGUE, rgba, rrect, thru, ellPts, glow, local, tapered, SH_SKIN, cl01 } from "./cast_kit";
 
 export const THROAT = "#3e0818", THROAT_DK = "#1a0208", LIP = "#c8405a", UVULA = "#ff5a78", TEAR = "#bfe8ff";
 
@@ -193,4 +193,3 @@ export const memeHead = (p: Pen, a: number, skin: string, lt: number, ph: number
   memeFace(p, a, skin, ph, k, lt);
   hair(p);
 };
-void lerp;

@@ -36,7 +36,7 @@
 //     Fresnel-ringed disc in the window (dim cream off; on: lampLens x
 //     (1 + 1.6 on) = soft bloom). lampLensAt / lampAimAt report it for lightfx.
 //   PUCK: a flat base ring + a flat cream button that dips (press) + a hot ring (puckLit, on).
-//   TALLY: the box is drawn LARGER than story TALLY_W x TALLY_H (TALLY_BOX = 1.15 x 0.56 m) so the digit cap is 0.30 m = ~6.8 % of the
+//   TALLY: TALLY_BOX = 1.5 x 0.73 m (= story TALLY_W x TALLY_H) so the digit cap is ~0.39 m = ~6.5 % of the
 //     frame in C2queue (contract note for the lead); 3 raised dark-red bezels with cream digit windows (one Dyn canvas each: an odometer
 //     wheel, cylinder shading, the roll = continuous wheel positions + soft vertical streak copies); two flat brass bolts; a flat cream
 //     click-button on top; the click bumps the box (scale 1 + 0.035 click).
@@ -57,7 +57,7 @@ const at = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1] + y, 
 
 // ---------------- layout (local to each place) ----------------
 /** the tally box as drawn (LARGER than story TALLY_W x TALLY_H: the "312" cap reaches ~6.8 % in C2queue) */
-export const TALLY_BOX = { w: 1.15, h: 0.56, d: 0.14, winW: 0.31, winH: 0.42, gap: 0.04 };
+export const TALLY_BOX = { w: 1.5, h: 0.73, d: 0.14, winW: 0.4, winH: 0.55, gap: 0.055 };
 const TALLY_FACE_Z = TALLY_C[2] + 0.02 + TALLY_BOX.d;
 /** the exam lamp's aim (local unit vector): between the measure spot and the C2lamp lens */
 const LAMP_AIM = new THREE.Vector3(0.75, -0.28, 0.6).normalize();

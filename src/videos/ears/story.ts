@@ -329,7 +329,7 @@ export const BEAN_STAND: V3 = [-0.5, GROUND_Y, -0.35];
 export const BEAN_HEAD: V3 = [BEAN_STAND[0], BEAN_HEAD_Y, BEAN_STAND[2]];
 export const BEAN_EAR: V3 = [BEAN_STAND[0] + 0.21, BEAN_HEAD_Y + EAR_PIVOT_DY, BEAN_STAND[2]];
 export const BEAN_CHEST_Y = 0.95;
-export const CAKE_C: V3 = [-1.02, VANITY_TOP, -1.2], CAKE_STAND_H = 0.12, CAKE_R = 0.15, CAKE_H = 0.13;
+export const CAKE_C: V3 = [-1.02, VANITY_TOP, -1.2], CAKE_STAND_H = 0.12, CAKE_R = 0.19, CAKE_H = 0.15;
 export const CAKE_TOP_Y = VANITY_TOP + CAKE_STAND_H + CAKE_H;
 /** the bathroom's key: the low golden SUN through the little window (from the back, screen-right) */
 export const BA_SUN_BEARING = 295, BA_SUN_EL = 8;
@@ -347,12 +347,12 @@ export const CABINET_C: V3 = [-1.25, GROUND_Y, -1.2], CABINET_W = 0.62, CABINET_
 export const EXAM_LAMP_C: V3 = [-1.36, CABINET_TOP + 0.34, -1.26], EXAM_LAMP_R = 0.2;
 export const SWITCH_C: V3 = [-1.04, CABINET_TOP, -1.06], SWITCH_R = 0.06;
 export const DOC_O: V3 = [-0.62, GROUND_Y, -0.85], DOC_H = 1.15, DOC_CHEST_Y = 0.7;
-export const QUEUE: V3[] = [[0.12, GROUND_Y, -0.85], [0.66, GROUND_Y, -1.02], [1.16, GROUND_Y, -1.17], [1.62, GROUND_Y, -1.3], [2.05, GROUND_Y, -1.4]];
+export const QUEUE: V3[] = [[0.12, GROUND_Y, -0.85], [0.58, GROUND_Y, -1.0], [1.0, GROUND_Y, -1.13], [1.4, GROUND_Y, -1.25], [3.1, GROUND_Y, -1.3]];
 export const QUEUE_EXIT: V3 = [2.3, GROUND_Y, 0.4];
 export const PATIENT_H = 0.95, PATIENT_EAR_Y = 0.72;
 export const MEASURE_EAR: V3 = [QUEUE[0][0] - 0.36, PATIENT_EAR_Y, QUEUE[0][2] + 0.04];
-export const TALLY_C: V3 = [0.95, 2.0, CL_BACK_Z + 0.03], TALLY_W = 0.74, TALLY_H = 0.34;
-export const EAR_POSTER_C: V3 = [-0.25, 1.7, CL_BACK_Z + 0.02];
+export const TALLY_C: V3 = [0.82, 2.25, CL_BACK_Z + 0.03], TALLY_W = 1.5, TALLY_H = 0.73;
+export const EAR_POSTER_C: V3 = [-0.45, 1.7, CL_BACK_Z + 0.02];
 export const CL_WINDOW_C: V3 = [2.0, 1.55, CL_BACK_Z], CL_WINDOW_W = 0.55, CL_WINDOW_H = 0.85;
 /** the clinic's key: THE EXAM LAMP (screen-left, front-ish, high) after the click; before it a cool evening fill */
 export const CL_LAMP_BEARING = 200, CL_LAMP_EL = 35;
@@ -375,22 +375,22 @@ export const TREE_C: V3 = [2.3, PO_DECK_Y, 0.1];
 export const BRANCH_TIP: V3 = [0.2, 2.3, 0.3];
 export const APPLE_HANG: V3 = [0.33, 2.18, 0.3], APPLE_CATCH: V3 = [0.18, 1.0, 0.44], APPLE_R = 0.06;
 export const EAR_RULER_C: V3 = [0.28, 1.28, 0.32], EAR_RULER_W = 0.055, EAR_RULER_H = 0.32;
-export const FOLLOW_C: V3 = [-0.62, 1.95, 0.3], FOLLOW_W = 0.8, FOLLOW_H = 0.3;
+export const FOLLOW_C: V3 = [-0.22, 1.85, 0.3], FOLLOW_W = 0.8, FOLLOW_H = 0.3;
 /** the porch's keys: the SUN beyond the house corner (screen-right, behind): high in "porchDay", low in "sunset" (the disc over the far hills) */
 export const PO_SUN_BEARING = 330, PO_SUN_EL_DAY = 38, PO_SUN_EL_SET = 6;
 
 /** THE TICK WIPE's start spots on screen (fraction of the frame: x from the left, y from the top) = where the ear projects at the wipe's start
  *  (cam pass): [0] BEAN's ear at 206 (shot 1), [1] grandpa's ear at 694 (shot 3) */
-export const WIPE_SCR: [number, number][] = [[0.42, 0.42], [0.55, 0.42]];
+export const WIPE_SCR: [number, number][] = [[0.82, 0.46], [0.56, 0.57]];
 /** THE OVERLAY LABELS (ov_labels.tsx; fractions of the frame: centre x, y, CAP height as a fraction of the frame height (>= 0.06)): THE LONGER
  *  TAPE (its end tab at BEAN's ear), "0.2 mm" / "a year", "+1 cm", "GRAVITY" (+ its down arrow); clear of faces, the hook band 0-75
  *  (.125-.36) and the watermark corner (cam pass) */
-export const TAPE_SCR: [number, number, number] = [0.62, 0.6, 0.062];
-export const MM_SCR: [number, number, number] = [0.5, 0.22, 0.075];
-export const CM_SCR: [number, number, number] = [0.72, 0.3, 0.08];
+export const TAPE_SCR: [number, number, number] = [0.58, 0.645, 0.062];
+export const MM_SCR: [number, number, number] = [0.55, 0.24, 0.065];
+export const CM_SCR: [number, number, number] = [0.72, 0.27, 0.08];
 export const GRAVITY_SCR: [number, number, number] = [0.5, 0.2, 0.07];
 /** THE LOUPE (ov_loupe.tsx; centre x, y, radius as a fraction of the frame WIDTH): beside the ruler in C2ruler, never over a face */
-export const LOUPE_SCR: [number, number, number] = [0.66, 0.66, 0.24];
+export const LOUPE_SCR: [number, number, number] = [0.5, 0.76, 0.24];
 
 // ---------------- anchors (world) ----------------
 const Ba = (x: number, y: number, z: number): V3 => at(BATH, x, y, z);
@@ -574,7 +574,7 @@ export const flapAt = (t: number) => {
 export const gravityAt = (t: number) => {
   const f = t * FPS;
   if (f < 388 || f >= 704) return { label: 0, look: 0, cup: 0, betrayed: 0, stretch: 0 };
-  return { label: labelsAt(t).gravity, look: k1(f, [[572, 0], [578, 1], [592, 1], [600, 0]]), cup: k1(f, [[580, 0], [590, 1]]) * (1 - k1(f, [[634, 0], [640, 1]])),
+  return { label: labelsAt(t).gravity, look: k1(f, [[572, 0], [578, 1], [592, 1], [600, 0]]), cup: k1(f, [[580, 0], [590, 1]]) * (1 - k1(f, [[632, 0], [642, 1]])),
     betrayed: k1(f, [[600, 0], [606, 1], [628, 1], [634, 0]]), stretch: k1(f, [[600, 0], [613, 1]]) };
 };
 /** THE APPLE (cast; shot 3): on (1 while it shows: hanging from 388, falling, held; gone as it becomes the sign 634-640), drop (0..1 the
@@ -586,11 +586,11 @@ export const appleAt = (t: number) => {
   if (f < 388 || f >= 704) return { on: 0, drop: 0, catch: 0, held: 0, morph: 0, p: Po(...APPLE_HANG) };
   const u = clamp01((f - 584) / 14), d = u * u, sway = f < 584 ? 0.01 * Math.sin(((f - 388) / 22) * Math.PI * 2) * (1 + 2 * flapAt(t).breeze) : 0;
   const p = Po(APPLE_HANG[0] + (APPLE_CATCH[0] - APPLE_HANG[0]) * d + sway, APPLE_HANG[1] + (APPLE_CATCH[1] - APPLE_HANG[1]) * d, APPLE_HANG[2] + (APPLE_CATCH[2] - APPLE_HANG[2]) * d);
-  const morph = k1(f, [[634, 0], [640, 1]]);
-  return { on: f < 640 ? 1 : 0, drop: f < 584 ? 0 : u, catch: wob(f, 598, 1, 4), held: f >= 598 && f < 640 ? 1 : 0, morph, p };
+  const morph = k1(f, [[632, 0], [642, 1]]);
+  return { on: f < 642 ? 1 : 0, drop: f < 584 ? 0 : u, catch: wob(f, 598, 1, 4), held: f >= 598 && f < 642 ? 1 : 0, morph, p };
 };
-/** FOLLOW (shot 3; grandpa): sign (0..1.08 THE APPLE TURNS INTO THE FOLLOW SIGN with a sparkle 634-640 (the board + pole ONE piece scaling
- *  about his RIGHT fist at CHEST height; the board above / screen-LEFT of his head at FOLLOW_C); SETTLED 1 from 640; shrinking in the poof),
+/** FOLLOW (shot 3; grandpa): sign (0..1.08 THE APPLE TURNS INTO THE FOLLOW SIGN with a sparkle 632-648 (the board + pole ONE piece scaling
+ *  about his RIGHT fist at CHEST height; the board above / screen-LEFT of his head at FOLLOW_C); SETTLED 1 from 648; shrinking in the poof),
  *  sparkle (envelope ON 634), grin (0..1 a proud grin 640-690), nod (-1..1 a little nod 650-666), poof (0..1 THE POOF 686-694: a FILLED cloud
  *  hiding board AND pole together) */
 export const followAt = (t: number) => {
@@ -598,7 +598,7 @@ export const followAt = (t: number) => {
   const Z = { sign: 0, sparkle: 0, grin: 0, nod: 0, poof: 0 };
   if (f < 388 || f >= 704) return Z;
   const poof = k1(f, [[686, 0], [694, 1]]);
-  return { sign: f < 634 || f >= 694 ? 0 : k1(f, [[634, 0], [638, 1.08], [640, 1]]) * (1 - poof), sparkle: wob(f, 634, 1, 5), grin: k1(f, [[640, 0], [646, 1], [684, 1], [692, 0]]),
+  return { sign: f < 632 || f >= 694 ? 0 : k1(f, [[632, 0], [636, 0.35], [641, 0.85], [645, 1.04], [648, 1]]) * (1 - poof), sparkle: wob(f, 634, 1, 5), grin: k1(f, [[640, 0], [646, 1], [684, 1], [692, 0]]),
     nod: f > 650 && f < 666 ? Math.sin(((f - 650) / 16) * Math.PI * 2) * 0.5 : 0, poof };
 };
 /** THE OVERLAY LABELS (ov_labels.tsx; global frame): longer (THE LONGER TAPE at BEAN's ear: pops 24-30, SETTLED exactly 1 from 30 (before
@@ -716,38 +716,35 @@ export type Path = { k: CK[]; rest: [boolean, boolean] };
 // 434-450) your 441 ears 447 are 453 a 458 WHOLE 460 CENTIMETER 468 LONGER 481 | (glide 494-512) That's 505 why 513 GRANDPA'S 518 EARS 532
 // LOOK 538 HUGE 544 [THE MEME 505-570] GRAVITY 571 is 584 slowly 588 STRETCHING 600 YOU 613 | FOLLOW 639 for 650 more 655 weird 663 body 671
 // FACTS 679 [THE POOF 686-694, THE TICK WIPE 694-713, CUT 704] | THE LOOP C1hook STILL 704-729 -> frame 0.
-const Ba2 = (x: number, y: number, z: number): V3 => at(BATH, x, y, z);
-const Cl2 = (x: number, y: number, z: number): V3 => at(CLINIC, x, y, z);
-const Po2 = (x: number, y: number, z: number): V3 => at(PORCH, x, y, z);
 // ---- shots 1 + 4: THE BATHROOM (the watermark corner: plain wall / ceiling; no window, no sun, no photo, no label there) ----
 // C1hook (0-44, 704-729): frame 0 + THE LOOP's landing: BEAN at the vanity (face whole, screen-left), THE MIRROR with THE REFLECTION (its
 // face whole) centre-right, THE LITTLE WINDOW's low SUN DISC screen-right; every face + the sun below HOOK_CLEAR_Y; THE LONGER TAPE
 // (TAPE_SCR) 24-58.
-const C1hook = (f: number, d = 0) => K(f, Ba2(0.15, 1.52, 2.35 - 0.0003 * d), Ba2(0.2, 1.3, -0.9), 50);
+const C1hook = (f: number, d = 0) => K(f, Ba(-0.55, 1.5, 3.0 - 0.0003 * d), Ba(0.05, 1.25, -1.0), 54);
 // C1photos (62-88): THE PHOTO ROW (all 5 frames whole) on the wall screen-left of the mirror, BEAN at the screen-right edge glancing at it
-const C1photos = (f: number, d = 0) => K(f, Ba2(-0.4, 1.62, 1.55 - 0.0003 * d), Ba2(-1.3, 1.52, -1.4), 46);
+const C1photos = (f: number, d = 0) => K(f, Ba(0.0, 1.5, 2.2 - 0.0003 * d), Ba(-1.05, 1.42, -1.2), 50);
 // C1brow (106-124): close on BEAN's face ("Seriously."), the mirror edge behind
-const C1brow = (f: number, d = 0) => K(f, Ba2(-0.38, 1.38, 1.05 - 0.0003 * d), Ba2(-0.5, 1.3, -0.35), 44);
+const C1brow = (f: number, d = 0) => K(f, Ba(-0.38, 1.38, 1.05 - 0.0003 * d), Ba(-0.5, 1.3, -0.35), 44);
 // C1cake (142-196): BEAN + THE BIRTHDAY CAKE on its stand (screen-left of him, candles readable) + the mirror's edge (his reflection's ears)
-const C1cake = (f: number, d = 0) => K(f, Ba2(-0.4, 1.45, 1.95 - 0.0003 * d), Ba2(-0.72, 1.15, -0.8), 48);
+const C1cake = (f: number, d = 0) => K(f, Ba(-0.6, 1.4, 1.5 - 0.0003 * d), Ba(-0.66, 1.15, -0.8), 48);
 // C1ear (216): THE PUSH's end (under the wipe): close on his screen-right ear
-const C1ear = (f: number) => K(f, Ba2(BEAN_EAR[0] + 0.12, BEAN_EAR[1] + 0.05, 0.45), Ba2(BEAN_EAR[0], BEAN_EAR[1], BEAN_EAR[2]), 40);
+const C1ear = (f: number) => K(f, Ba(BEAN_EAR[0] + 0.12, BEAN_EAR[1] + 0.05, 0.45), Ba(BEAN_EAR[0], BEAN_EAR[1], BEAN_EAR[2]), 40);
 // ---- shot 2: THE CLINIC (looking toward -z; the watermark corner = plain wall / ceiling) ----
 // C2lamp (216-252): THE DOCTOR beside THE CABINET: THE EXAM LAMP + THE SWITCH PUCK + his tapping mitten in ONE frame (the click 226)
-const C2lamp = (f: number, d = 0) => K(f, Cl2(-0.5, 1.3, 1.6 - 0.0003 * d), Cl2(-0.9, 0.85, -1.0), 48);
+const C2lamp = (f: number, d = 0) => K(f, Cl(-0.85, 1.25, 1.9 - 0.0003 * d), Cl(-0.82, 0.88, -1.0), 50);
 // C2queue (270-318): the doctor at THE MEASURE SPOT with the ruler, THE QUEUE (every patient whole), THE TALLY COUNTER above ("312" >= 6 %)
-const C2queue = (f: number, d = 0) => K(f, Cl2(0.45, 1.35, 2.9 - 0.0003 * d), Cl2(0.5, 1.05, -1.0), 52);
+const C2queue = (f: number, d = 0) => K(f, Cl(0.3, 1.5, 4.0 - 0.0003 * d), Cl(0.42, 1.05, -1.1), 57);
 // C2ruler (336-388): close on the ruler at the last patient's ear + the doctor's face; THE LOUPE (LOUPE_SCR) + "0.2 mm / a year" (MM_SCR)
-const C2ruler = (f: number, d = 0) => K(f, Cl2(-0.15, 0.95, 0.8 - 0.0003 * d), Cl2(-0.22, 0.76, -0.85), 42);
+const C2ruler = (f: number, d = 0) => K(f, Cl(-0.3, 1.05, 1.95 - 0.0003 * d), Cl(-0.29, 0.86, -0.85), 50);
 // ---- shot 3: THE PORCH (looking toward -z at the house wall; the open garden + sky + THE SUN DISC beyond the house corner screen-right; the
 //      watermark corner = the house wall / eave, never the sky with the sun) ----
 // C3porch (388-434): wide: young BEAN in the rocker, the porch, the house corner, the garden + THE SKY TIME-LAPSE (the sun disc arcing down)
-const C3porch = (f: number, d = 0) => K(f, Po2(0.75, 1.45, 3.6 - 0.0003 * d), Po2(0.35, 1.25, -0.2), 52);
+const C3porch = (f: number, d = 0) => K(f, Po(-0.6, 1.15, 3.4 - 0.0003 * d), Po(0.5, 1.12, -0.3), 52);
 // C3ear (450-494): close on grandpa's head + THE EAR RULER ("+1 cm": CM_SCR)
-const C3ear = (f: number, d = 0) => K(f, Po2(0.08, 1.33, 1.55 - 0.0003 * d), Po2(0.02, 1.27, 0.2), 42);
+const C3ear = (f: number, d = 0) => K(f, Po(-0.03, 1.36, 2.1 - 0.0003 * d), Po(-0.03, 1.27, 0.2), 48);
 // C3meme (512-694): grandpa in his rocker (face big, the lift + the turn readable), the branch + THE APPLE above-right, the sunset sky + sun
 // disc screen-right, "GRAVITY" (GRAVITY_SCR) above his head, then the FOLLOW board above / screen-left of his head (whole, >= 6 %)
-const C3meme = (f: number, d = 0) => K(f, Po2(0.25, 1.42, 2.6 - 0.0003 * d), Po2(0.02, 1.38, 0.1), 48);
+const C3meme = (f: number, d = 0) => K(f, Po(-0.9, 1.42, 3.2 - 0.0003 * d), Po(-0.08, 1.5, 0), 50);
 export const CAMS: Record<number, CK[]> = {
   1: [C1hook(0), C1hook(44, 44), C1photos(62), C1photos(88, 26), C1brow(106), C1brow(124, 18), C1cake(142), C1cake(196, 54), C1ear(216)],
   2: [C2lamp(216), C2lamp(252, 36), C2queue(270), C2queue(318, 48), C2ruler(336), C2ruler(388, 52)],

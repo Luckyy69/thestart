@@ -21,9 +21,6 @@ export const unwrap = (a: number, b: number) => { let d = b - a; while (d > Math
 export const lerpAng = (a: number, b: number, u: number) => lerp(a, unwrap(a, b), u);
 export const sm = (x: number) => { const u = Math.max(0, Math.min(1, x)); return u * u * (3 - 2 * u); };
 export const ramp = (f: number, f0: number, d: number) => sm((f - f0) / d);
-export const env = (f: number, f0: number, dec: number) => (f < f0 ? 0 : Math.exp(-(f - f0) / dec));
-/** a damped spring-back (1 at f0 -> 0, with one overshoot) */
-export const springBack = (f: number, f0: number) => (f < f0 ? 1 : Math.exp(-(f - f0) / 3.2) * Math.cos((f - f0) * 0.75));
 
 // ---------------- the camera ----------------
 const clampF = (id: number, f: number) => { const s = SHOTS[id - 1]; return Math.max(s.a, Math.min(s.b - 1, f)); };
@@ -78,11 +75,6 @@ const ik3L = (S: V3u, W: V3u, l1: number, l2: number, pole: V3u): [V3u, V3u] => 
 };
 /** rotate a hand-local point by the hand angle (0 = fingers up) */
 export const rotH = (q: P2, ha: number): P2 => [q[0] * Math.cos(ha) - q[1] * Math.sin(ha), q[0] * Math.sin(ha) + q[1] * Math.cos(ha)];
-/** an arm whose HAND-LOCAL point q lands EXACTLY on the card point P at depth z (hand angle ha) */
-export const armOnto = (J: Proj, S2: P2, P: P2, z: number, q: P2, ha: number, H: HandP, pole: V3u, o: ArmO = {}, L?: [number, number]): ArmX => {
-  const hk = J.k(z), r = rotH(q, ha), W2: P2 = [P[0] - hk * r[0], P[1] - hk * r[1]];
-  return arm3(J, S2, J.un(W2, z), pole, H, { ...o, ha }, L);
-};
 /** blend two arm poses: the WRIST TARGETS + poles + hands blend and the arm is RE-SOLVED at the exact lengths (never shrinks mid-blend) */
 export const mixArmS = (a: ArmX, b: ArmX, u: number): ArmX => {
   if (u <= 0) return a;
@@ -92,8 +84,6 @@ export const mixArmS = (a: ArmX, b: ArmX, u: number): ArmX => {
   if (a.W3 && b.W3 && a.pole && b.pole && b.J) return arm3(b.J, mixP([a.S[0], a.S[1]], [b.S[0], b.S[1]], u), mix3u(a.W3, b.W3, u), mix3u(a.pole, b.pole, u), mixHand(a.H, b.H, u), o, b.L1 ? [b.L1, b.L2!] : undefined);
   return { ...b, S: mix3u(a.S, b.S, u), E: mix3u(a.E, b.E, u), W: mix3u(a.W, b.W, u), H: mixHand(a.H, b.H, u), ...o, hk: lerp(a.hk ?? 1, b.hk ?? 1, u) };
 };
-/** the arm state for a card key (functions dropped; their presence flagged) */
-export const armKey = (A: ArmS) => ({ ...A, J: undefined, u: !!A.under, o: !!A.over });
 
 // ---------------- window cards ----------------
 export type BB = [number, number, number, number];

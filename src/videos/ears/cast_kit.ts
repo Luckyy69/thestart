@@ -57,22 +57,6 @@ export const letter = (p: Pen, s: string, x: number, y: number, size: number, fi
   if (ink) { g.lineWidth = ink; g.strokeStyle = INK; g.strokeText(s, x, y, maxW); }
   g.fillStyle = fill; g.fillText(s, x, y, maxW); g.restore();
 };
-export const starPts = (cx: number, cy: number, r: number, n = 5, inner = 0.45, rot = -Math.PI / 2): P2[] => {
-  const out: P2[] = [];
-  for (let i = 0; i < n * 2; i++) { const a = rot + (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? r * inner : r; out.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
-  return out;
-};
-/** puffy cloud ring of bumps round an ellipse */
-export const puffPts = (cx: number, cy: number, rx: number, ry: number, bumps: number, seed: number, bulge = 1.14): P2[] => {
-  const ring: P2[] = [];
-  for (let i = 0; i < bumps; i++) {
-    const a0 = (i / bumps) * Math.PI * 2, a1 = ((i + 1) / bumps) * Math.PI * 2, r0 = 0.9 + 0.08 * rnd(seed, i), r1 = 0.9 + 0.08 * rnd(seed, (i + 1) % bumps);
-    const P0: P2 = [cx + Math.cos(a0) * rx * r0, cy + Math.sin(a0) * ry * r0], P1: P2 = [cx + Math.cos(a1) * rx * r1, cy + Math.sin(a1) * ry * r1];
-    const am = (a0 + a1) / 2, C: P2 = [cx + Math.cos(am) * rx * bulge, cy + Math.sin(am) * ry * bulge];
-    ring.push(...qbez(P0, C, P1, 6).slice(0, -1));
-  }
-  return ring;
-};
 /** a little lightning zigzag from a to b (n kinks, seeded) */
 export const zig = (a: P2, b: P2, n: number, amp: number, seed: number): P2[] => {
   const out: P2[] = [a], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
