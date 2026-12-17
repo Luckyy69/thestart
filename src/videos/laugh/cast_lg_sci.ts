@@ -35,12 +35,18 @@ const T = (x: number, y: number): P2 => [X0 + x * u, Y0 - y * u];
 /** the blob (figure metres): a ROUND WIDE body (never a capsule), the face high on it, short arms from low shoulders */
 const G = { rx: 0.33, ry: 0.4, cy: 0.42, eyeX: 0.115, eyeY: 0.585, erx: 0.05, ery: 0.06, mouthY: 0.465, sh: [0.25, 0.36] as P2, l1: 0.13, l2: 0.13, aw: 0.085 };
 /** risen (tiptoe, the face + the board's top clear the bush top) / ducked (fully hidden behind it) */
-const RISE = 0.3, DUCK = 0.7;
+const RISE = 0.38, DUCK = 0.78;
 /** THE CLIPBOARD (figure metres): the tray pose (tipped, its back to the lens, below the mouth) + the flipped pose (beside the face, screen-right) */
-const CB_W = 0.34, CB_H = 0.42, TRAY: P2 = [0.03, 0.27], SIDE: P2 = [0.52, 0.56], TRAY_SY = 0.42;
-type Clip = { c: P2; sx: number; sy: number; front: boolean; write: number; crayon: P2 | null };
+const CB_W = 0.34, CB_H = 0.42, TRAY: P2 = [0.03, 0.27], TRAY_SY = 0.42;
+/** THE SIGN-BOARD pose of the flip (QA fix A5): SCI B pops up TALL behind the bush and shows the BIG board IN FRONT of its body, its top
+ *  edge just under the mouth (the deadpan face stays clear above it), "NOT FUNNY" written ON the sheet; BIG_LIFT = the extra rise so the
+ *  board's bottom edge clears the bush top */
+/** THE SIGN envelope (SCI B, shot 3): pops up 566-575, held, back down 606-616 */
+const bigAt = (f: number) => (f >= 502 && f < 708 ? k1(f, [[566, 0], [575, 1], [606, 1], [616, 0]]) : 0);
+const BIG_C: P2 = [0, 0.0], BIG_W = 1.1, BIG_H = 0.76, BIG_LIFT = 1.0;
+type Clip = { c: P2; w: number; h: number; sx: number; sy: number; front: boolean; text: number; write: number; crayon: P2 | null };
 type Hand = { W: P2; fl: number; a: number };
-type SciS = { who: SciWho; up: number; lid: number; look: P2; brows: [number, number]; m: "smile" | "flat" | "focus"; blush: number; R: Hand; L: Hand; rot: number; clip: Clip | null };
+type SciS = { who: SciWho; up: number; lid: number; look: P2; brows: [number, number]; m: "smile" | "flat" | "focus"; blush: number; R: Hand; L: Hand; rot: number; clip: Clip | null; big: number };
 const ik2 = (S: P2, W: P2, L1: number, L2: number, sd: number): [P2, P2] => {
   const dx = W[0] - S[0], dy = W[1] - S[1], d0 = Math.hypot(dx, dy) || 1e-6, d = Math.min(Math.max(d0, Math.abs(L1 - L2) + 1e-3), (L1 + L2) * 0.97);
   const ux = dx / d0, uy = dy / d0, Wc: P2 = [S[0] + ux * d, S[1] + uy * d];
@@ -52,16 +58,21 @@ const ik2 = (S: P2, W: P2, L1: number, L2: number, sd: number): [P2, P2] => {
 };
 /** a 2-stage move a -> m -> b (u 0..1): routes a hand round the OUTSIDE of the face */
 const via = (a: P2, m: P2, b: P2, k: number): P2 => (k <= 0 ? a : k >= 1 ? b : k < 0.5 ? mixP(a, m, sm(k * 2)) : mixP(m, b, sm(k * 2 - 1)));
-const mixH = (a: Hand, b: Hand, k: number, W?: P2): Hand => ({ W: W ?? mixP(a.W, b.W, k), fl: lerp(a.fl, b.fl, k), a: lerp(a.a, b.a, k) });
+// (QA fix B5) the mitten shape SWITCHES at the half-way point (open palm <-> round paddle): never a curled in-between with knuckle bumps
+const mixH = (a: Hand, b: Hand, k: number, W?: P2): Hand => ({ W: W ?? mixP(a.W, b.W, k), fl: k < 0.5 ? a.fl : b.fl, a: lerp(a.a, b.a, k) });
 
 const sciState = (t: number, who: SciWho): SciS => {
   const f = t * FPS, S = spyAt(t), Cb = clipboardAt(t), bl = sciBlinkAt(t, who);
   const peek = who === "sciA" ? S.peekA : S.peekB, pk = sm(peek);
   // the sneaky rise: a little tiptoe bob only while rising (0 when settled)
-  const up = lerp(-DUCK, RISE, pk) + 0.02 * S.tiptoe * Math.sin(Math.PI * pk);
   const A = who === "sciA";
+  // THE SIGN: SCI B pops up tall behind the bush to show the board (562-572), back down after (606-616)
+  const big = !A ? bigAt(f) : 0;
+  // (shot 3, before THE SIGN) SCI B peeks a touch LOWER, under the meme bubble's corner
+  const low = !A && f >= 502 ? 0.13 * (1 - sm(big)) : 0;
+  const up = lerp(-DUCK, RISE, pk) + 0.02 * S.tiptoe * Math.sin(Math.PI * pk) + BIG_LIFT * sm(big) - low;
   // looking toward the friends (screen-left); a small loop-safe listening nod
-  const s: SciS = { who, up, lid: bl, look: [-0.55, 0.1], brows: [0, 0], m: "smile", blush: 0.35, R: { W: [-0.17, 0.25], fl: 0, a: 0.5 }, L: { W: [0.17, 0.25], fl: 0, a: -0.5 }, rot: 0.025 * S.nod * pk, clip: null };
+  const s: SciS = { who, up, lid: bl, look: [-0.55, 0.1], brows: [0, 0], m: "smile", blush: 0.35, R: { W: [-0.17, 0.25], fl: 0, a: 0.5 }, L: { W: [0.17, 0.25], fl: 0, a: -0.5 }, rot: 0.025 * S.nod * pk, clip: null, big };
   // LISTEN: the screen-LEFT OPEN mitten pressed flat to its headphone cup (reached round the outside of the face), eyes narrowed
   const CUP: Hand = { W: [-(G.rx + 0.05), G.eyeY - 0.06], fl: 1, a: 0.3 };
   const WP: P2 = [-(G.rx + 0.06), 0.3];
@@ -72,14 +83,18 @@ const sciState = (t: number, who: SciWho): SciS => {
   }
   if (!A && Cb.held > 0) {
     // THE BOARD: tray-like in the LEFT mitten (its right edge) below the mouth; the RIGHT mitten scribbles with the crayon
-    const fk = Cb.flip, sw = sm(cl((fk - 0.05) / 0.6)), lift = sm(cl((fk - 0.35) / 0.6));
-    const c: P2 = [lerp(TRAY[0], SIDE[0], sw), lerp(TRAY[1], SIDE[1], lift)];
-    const sx = Math.max(0.06, Math.abs(Math.cos(Math.PI * fk))), sy = lerp(TRAY_SY, 1, sm(fk));
+    // THE FLIP (568-576): the board turns round (never thinner than ~half: it never reads as a stick or a slab) while it grows from the
+    // little tray to THE SIGN-BOARD in front of the body; front from the half-way point, "NOT FUNNY" ON its sheet
+    const fk = Cb.flip, g = sm(cl(fk * 1.15));
+    const c: P2 = mixP(TRAY, BIG_C, g), w = lerp(CB_W, BIG_W, g), h = lerp(CB_H, BIG_H, g);
+    const sx = Math.max(0.45, Math.abs(Math.cos(Math.PI * fk))), sy = lerp(TRAY_SY, 1, g);
     const wr = Cb.write, cr: P2 = [0.0 + 0.07 * Math.sin(f * 0.9) * wr, TRAY[1] + 0.02 + 0.025 * Math.cos(f * 1.3) * wr];
-    s.clip = { c, sx, sy, front: fk > 0.5, write: wr, crayon: wr > 0.02 ? cr : null };
-    // the LEFT mitten grips the board's outer edge (tray) -> its lower-left corner (beside the face)
-    const gT: P2 = [TRAY[0] + CB_W * 0.5, TRAY[1]], gS: P2 = [SIDE[0] - CB_W * 0.32, SIDE[1] - CB_H * 0.4];
-    s.L = { W: mixP(gT, gS, sm(fk)), fl: 0, a: lerp(-0.9, -0.4, sm(fk)) };
+    s.clip = { c, w, h, sx, sy, front: fk > 0.5, text: f >= 502 ? cl((fk - 0.5) / 0.3) : 0, write: wr, crayon: wr > 0.02 ? cr : null };
+    // the LEFT mitten grips the board's outer edge (tray) -> its TOP edge near the screen-right corner (THE SIGN); the RIGHT one joins it
+    // on the top edge's other side while the sign is up
+    const gT: P2 = [TRAY[0] + CB_W * 0.5, TRAY[1]], gS: P2 = [0.3, BIG_C[1] + BIG_H / 2 - 0.02];
+    s.L = { W: mixP(gT, gS, g), fl: 0, a: lerp(-0.9, -0.15, g) };
+    if (g > 0.001) s.R = mixH(s.R, { W: [-0.3, BIG_C[1] + BIG_H / 2 - 0.02], fl: 0, a: 0.15 }, g);
     if (wr > 0.001) {
       const K: Hand = { W: cr, fl: 0, a: 0.9 };
       const from = s.R, high = from.W[1] > 0.45;
@@ -99,15 +114,25 @@ const sciState = (t: number, who: SciWho): SciS => {
 };
 const cl = (v: number) => Math.max(0, Math.min(1, v));
 const drawClip = (p: Pen, c: Clip, TF: (x: number, y: number) => P2) => {
-  const ctr = TF(c.c[0], c.c[1]), w = CB_W * u * c.sx, h = CB_H * u * c.sy;
+  const ctr = TF(c.c[0], c.c[1]), w = c.w * u * c.sx, h = c.h * u * c.sy, edge = Math.max(0, (1 - c.sx) * 0.05 * u);
   local(p, ctr[0], ctr[1], 0, () => {
-    p.poly(rrect(-w / 2, -h / 2, w / 2, h / 2, Math.min(10, w * 0.2)), c.front ? P.clip : P.clipDk, 5);
+    // a little board THICKNESS on the turning edge (it reads as a board, never a stick)
+    if (edge > 0.5) p.poly(rrect(-w / 2 - edge, -h / 2, w / 2 + edge, h / 2, Math.min(12, w * 0.2)), P.clipDk, 5);
+    p.poly(rrect(-w / 2, -h / 2, w / 2, h / 2, Math.min(12, w * 0.2)), P.clip, 5);
     if (c.front) {
-      // the sheet: a few scribble LINES (no text: "NOT FUNNY" is ov_labels' tag)
-      p.poly(rrect(-w * 0.42, -h * 0.38, w * 0.42, h * 0.44, 4), P.clipPaper, 3);
-      p.g.lineCap = "round";
-      for (let i = 0; i < 4; i++) { const y = -h * 0.2 + i * h * 0.15, pts: P2[] = []; for (let j = 0; j <= 10; j++) pts.push([-w * 0.32 + j * w * 0.064, y + 4 * Math.sin(j * 1.7 + i)]); p.stroke(pts, 4, P.clipLine); }
-      p.poly(rrect(-w * 0.16, -h / 2 - 8, w * 0.16, -h / 2 + 12, 5), P.clipDk, 3.5);
+      p.poly(rrect(-w * 0.44, -h * 0.38, w * 0.44, h * 0.44, 6), P.clipPaper, 3.5);
+      if (c.text > 0.01) {
+        // "NOT FUNNY" written big ON the sheet (red marker capitals, an ink edge): two lines filling the sheet
+        const g = p.g, fs = Math.min(h * 0.36, (w * 0.86) / 3.3);
+        g.save(); g.globalAlpha *= c.text; g.font = `900 ${fs}px 'Inter Display', 'Inter', 'Arial Black', sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+        g.lineJoin = "round"; g.lineWidth = fs * 0.12; g.strokeStyle = INK; g.fillStyle = P.nopeInk;
+        for (const [txt, yy] of [["NOT", -fs * 0.5], ["FUNNY", fs * 0.56]] as [string, number][]) { g.strokeText(txt, 0, h * 0.04 + yy); g.fillText(txt, 0, h * 0.04 + yy); }
+        g.restore();
+      } else {
+        p.g.lineCap = "round";
+        for (let i = 0; i < 4; i++) { const y = -h * 0.2 + i * h * 0.15, pts: P2[] = []; for (let j = 0; j <= 10; j++) pts.push([-w * 0.32 + j * w * 0.064, y + 4 * Math.sin(j * 1.7 + i)]); p.stroke(pts, 4, P.clipLine); }
+      }
+      p.poly(rrect(-w * 0.14, -h / 2 - 9, w * 0.14, -h / 2 + 13, 5), P.clipDk, 3.5);
     } else {
       // its back: a plain board with a soft sheen (tipped toward SCI B)
       p.ell(-w * 0.18, -h * 0.12, w * 0.22, h * 0.14, rgba("#ffffff", 0.18), 0);
@@ -141,7 +166,8 @@ const drawSci = (p: Pen, s: SciS) => {
   const TF = (x: number, y: number) => T(x, y + up);
   // little legs down to the hidden step (never a floating blob), pale trousers, round shoes
   for (const sd of [-1, 1]) {
-    const top = TF(sd * 0.11, 0.12), bot = T(sd * 0.11, 0.06);
+    // (while SCI B pops up with THE SIGN the legs keep their own short length: never two long stretched tubes under the board)
+    const top = TF(sd * 0.11, 0.12), bot = s.big > 0.001 ? mixP(T(sd * 0.11, 0.06), TF(sd * 0.11, 0.0), Math.min(1, s.big * 4)) : T(sd * 0.11, 0.06);
     if (bot[1] > top[1]) { p.g.lineCap = "round"; p.stroke([top, bot], 0.1 * u + 9, INK); p.stroke([top, bot], 0.1 * u, P.coatDk); }
     p.ell(bot[0] + sd * 0.02 * u, bot[1] + 0.01 * u, 0.07 * u, 0.045 * u, P.phonesPad, 4.5);
   }
@@ -189,7 +215,9 @@ const drawSci = (p: Pen, s: SciS) => {
   p.ol = olS;
 };
 /** a scientist's card (soles on the hidden step) or null when not in the shot */
-const sciCard = (id: number, t: number, who: SciWho, C: V3): Card | null => (spyAt(t).sci > 0 && (id === 2 || id === 3) ? cardOf(sciPt(who), 1, C) : null);
+/** (shot 3) SCI B stands a little further LEFT behind the bush (SCI A is ducked there): its big board stays clear of the frame edge */
+const shot3x = (p: V3, id: number, t: number, who: SciWho): V3 => (id === 3 && who === "sciB" ? [p[0] - 0.18 * sm(bigAt(t * FPS)), p[1], p[2]] : p);
+const sciCard = (id: number, t: number, who: SciWho, C: V3): Card | null => (spyAt(t).sci > 0 && (id === 2 || id === 3) ? cardOf(shot3x(sciPt(who), id, t, who), 1, C) : null);
 /** (fx / overlays) a scientist's head (eyes) centre (world) or null */
 export const sciHeadAt = (id: number, t: number, who: SciWho, C: V3): V3 | null => {
   const K = sciCard(id, t, who, C);

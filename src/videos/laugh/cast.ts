@@ -12,7 +12,7 @@ import { camB, unitW, ndc, visH, nearer } from "./fx_cam";
 import { UM } from "./cast_rl_limb";
 import { F, fkey, camOf, lightOf, windowed, bbOf } from "./cast_tn_kit";
 import {
-  seatK, SITTERS, LAP_DZ, HAND_DZ, SIGN_DZ, sitAt, drawSitBody, drawSitLap, drawSitHands, drawSitSign, bodyPts, lapPts, handPts, signPts, palmOf, signC, signCenter, Sitter,
+  seatK, SITTERS, lapDz, HAND_DZ, SIGN_DZ, sitAt, drawSitBody, drawSitLap, drawSitHands, drawSitSign, bodyPts, lapPts, handPts, signPts, palmOf, signC, signCenter, Sitter,
 } from "./cast_lg_bean";
 import { sciCards, sciHeadAt, clipAt as sciClipAt } from "./cast_lg_sci";
 
@@ -53,7 +53,7 @@ export const signHomeAt = (id: number, t: number): V3 => {
 /** (fx) THE POOF's centre (world, SIGN layer): 2/3 of the way from his fist to the board's centre, so ONE round cloud swallows board + pole */
 export const signPoofAt = (id: number, t: number): V3 => {
   const s = stateAt(id, t), g = s.sign ? s.sign.grip : palmOf(s.armR), c = signCenter(g, 1);
-  return unitW(signK(id)(camOf(id, F(t)).C), [g[0] + (c[0] - g[0]) * 0.66, g[1] + (c[1] - g[1]) * 0.66]);
+  return unitW(signK(id)(camOf(id, F(t)).C), [g[0] + (c[0] - g[0]) * 0.72, g[1] + (c[1] - g[1]) * 0.72]);
 };
 /** (fx / overlays) THE CLIPBOARD's centre (world) or null */
 export const clipAt = (id: number, t: number): V3 | null => sciClipAt(id, t, camOf(id, F(t)).C);
@@ -71,7 +71,7 @@ export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "gold
     const kB = fkey({ hc: s.hc, tilt: s.tilt, br: s.br, eyes: s.eyes, cr: s.crescent, brows: s.brows, mouth: s.mouth, blush: s.blush, gloss: s.gloss, heavy: s.heavy, lt });
     const kH = fkey({ armR: s.armR, armL: s.armL, phone: s.phone, lt });
     windowed(out.places, B, `lgBody|${who}|${id}|${kB}`, K, bbOf(bodyPts(s), 0.06 * UM), (p) => drawSitBody(p, s), { shadow: false, cap: 2048 });
-    windowed(out.places, B, `lgLap|${who}|${id}|${fkey({ lt })}`, nearer(K, C, LAP_DZ), bbOf(lapPts(s), 0.04 * UM), (p) => drawSitLap(p, s), { shadow: false, cap: 1600 });
+    windowed(out.places, B, `lgLap|${who}|${id}|${fkey({ lt })}`, nearer(K, C, lapDz(who, id)), bbOf(lapPts(s), 0.04 * UM), (p) => drawSitLap(p, s), { shadow: false, cap: 1600 });
     windowed(out.places, B, `lgHands|${who}|${id}|${kH}`, nearer(K, C, HAND_DZ), bbOf(handPts(s), 0.04 * UM), (p) => drawSitHands(p, s), { shadow: false, cap: 2048 });
     if (s.sign) windowed(out.places, B, `lgSign|${fkey(s.sign)}`, nearer(K, C, -SIGN_DZ), bbOf(signPts(s), 0.02 * UM), (p) => drawSitSign(p, s), { shadow: false, cap: 2048 });
   }

@@ -15,7 +15,7 @@
 import { INK, Pen } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
 import { V3, FPS, LG_PAL, FOLLOW_W, haAt, heartsAt, followAt, blanketPt, k1, cyc } from "./story";
-import { signHomeAt, signPoofAt, headAt, headScr, Who } from "./cast";
+import { signHomeAt, signPoofAt, headAt, headScr, clipAt, Who } from "./cast";
 import { camB, ndc, visH } from "./fx_cam";
 import { drawSparkle } from "./glyph";
 import { camOf, F } from "./cast_tn_kit";
@@ -103,6 +103,9 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   const B = camB(id, Math.max(0, f));
   const faces: Who[] = id === 2 || id === 3 ? ["bean", "pal", "pip", "sciA", "sciB"] : ["bean", "pal", "pip"];
   const heads = faces.map((w) => headScr(id, t, w));
+  // (shot 3) SCI B's big "NOT FUNNY" board is guarded like a face: no HA letter ever lands on its words
+  const cb = id === 3 ? clipAt(id, t) : null;
+  if (cb) { const [nx, ny, d] = ndc(B, cb); heads.push([(nx + 1) * 720, (1 - ny) * 1280, (0.5 / visH(B, d)) * 2560]); }
   const guard = (Pt: V3, size: number, faceK = 1.05) => {
     const [nx, ny, d] = ndc(B, Pt), x = (nx + 1) * 720, y = (1 - ny) * 1280, h = (size / 2 / visH(B, d)) * 2560;
     let k = 1;
@@ -126,7 +129,9 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
       const side = (id === 1 && f < 84 ? 1 - sm2((f - 70) / 14) : id === 4 ? sm2((f - 778) / 20) : 0) * (seed === 1 ? -1 : 1); // THE LOOP: beside the heads again by 798 = frame 0
       const sb = Math.abs(side), sdir = seed === 1 ? -1 : 1;
       const Pb = at(head, sdir * (0.42 + 0.12 * ph + 0.12 * hs(seed, k + 9)), -0.05 + 0.4 * ph, 0.05);
-      const Pa = at(head, (hs(seed, k + 9) - 0.5) * 0.5 + 0.08 * Math.sin(ph * 5 + k), 0.3 + sz * 0.5 + 0.5 * ph, 0.05);
+      // (QA fix B9) in shot 1 after the pile they rise only a little (they fade well below THE CLOUD, never land on it)
+      const rise = id === 1 && f >= 132 ? 0.22 : 0.5;
+      const Pa = at(head, (hs(seed, k + 9) - 0.5) * 0.5 + 0.08 * Math.sin(ph * 5 + k), 0.3 + sz * 0.5 + rise * ph, 0.05);
       const Pt: V3 = [Pa[0] + (Pb[0] - Pa[0]) * sb, Pa[1] + (Pb[1] - Pa[1]) * sb, Pa[2] + (Pb[2] - Pa[2]) * sb];
       const fill = k % 2 ? P.haFill2 : P.haFill, rot = 0.25 * Math.sin(2 * Math.PI * cyc(f, 2) + k * 1.7), sg = s * guard(Pt, sz);
       if (sg < 0.05) continue;
@@ -139,7 +144,8 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   if (H.pile > 0.02) {
     // a wobbly MOUND built from the BOTTOM up (rows of 8, 7, 6 ... letters) above PAL + PIP, each letter popping in with a little spring
     const hp = headAt(id, t, "pal"), hq = headAt(id, t, "pip"), mid: V3 = [(hp[0] + hq[0]) / 2, Math.max(hp[1], hq[1]), (hp[2] + hq[2]) / 2];
-    const sz = haSize(mid) * 1.05, base = at(mid, 0, 0.36 + sz * 0.5, 0), N = 30, shown = 30 * Math.min(1, H.pile);
+    // (QA fix B3: the x30 stamp sits on the lawn below now, so the whole mound shows; bigger letters)
+    const sz = haSize(mid) * 1.35, base = at(mid, 0, 0.3 + sz * 0.5, 0), N = 30, shown = 30 * Math.min(1, H.pile);
     const tumble = f > 132 ? sm2((f - 132) / 14) : 0;
     let i = 0;
     for (let row = 0, cnt = 8; i < N && cnt > 0; row++, cnt--) {
@@ -147,7 +153,8 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
         const born = cl(shown - i), s0 = born <= 0 ? 0 : Math.min(1.12, 1.25 * born) - 0.12 * cl(shown - i - 1);
         if (s0 < 0.04) continue;
         const x = (j - (cnt - 1) / 2) * sz * 0.86 * (1 + 0.04 * Math.sin(f * 0.3 + i)), y = row * sz * 0.66;
-        const Pt = at(base, x + tumble * (hs(i, 4) - 0.5) * 1.2, y + tumble * (hs(i, 5) - 0.7) * 0.8, 0.06);
+        // the tumble: the letters slide DOWN + out off the mound (never up into the sky / onto the cloud) while they shrink away
+        const Pt = at(base, x + tumble * (hs(i, 4) - 0.5) * 1.2, y - tumble * (0.3 + 0.5 * hs(i, 5)) * (0.4 + y), 0.06);
         const rot = 0.3 * (hs(i, 6) - 0.5) + 0.06 * Math.sin(f * 0.5 + i), s = s0 * (1 - tumble) * guard(Pt, sz, 1.0);
         if (s < 0.04) continue;
         card(`lgPile|${i % 2}|${q8(s)}|${Math.round(rot * 10)}`, (p) => ha(p.g, s, rot, i % 2 ? P.haFill2 : P.haFill), Pt, sz, sz, 0.06);
@@ -200,7 +207,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   // THE POOF: ONE SOLID round CREAM cloud (a big filled core + overlapping filled bumps: never a ring, never a hole, never dark) that is
   // there AT FULL SIZE on 774, the SAME frame board + pole vanish under it; it swells a touch, then shrinks + fades as ONE filled cloud
   if (id === 4 && f >= 774 && f < 786) {
-    const C0 = signPoofAt(id, 772 / FPS), D = 1.45;
+    const C0 = signPoofAt(id, 772 / FPS), D = 2.1; // covers the whole 1.0 m board + the pole (QA fix A6: the bigger board)
     const sw = 1 + 0.06 * sm2((f - 774) / 3), out2 = sm2((f - 777) / 9), k = sw * (1 - 0.55 * out2), a = 1 - out2;
     const puffs: [number, number, number][] = [[256, 262, 128 * k]];
     for (let i = 0; i < 8; i++) { const an = (i / 8) * TAU + 0.2; puffs.push([256 + Math.cos(an) * 104 * k, 262 + Math.sin(an) * 88 * k, (88 + 10 * (i % 2)) * k]); }

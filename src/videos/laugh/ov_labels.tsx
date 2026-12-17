@@ -155,7 +155,8 @@ export const Labels: React.FC = () => {
       <svg width="100%" height="100%" viewBox={`0 0 ${OW} ${OH}`} style={{ position: "absolute", left: 0, top: 0 }}>
         <Jokes k={L.jokes} />
         <OneIn5 k={L.oneIn5} />
-        <NotFunny k={L.notFunny} />
+        {/* (QA fix A5) "NOT FUNNY" is written ON SCI B's big flipped board now (cast_lg_sci): no floating sky tag */}
+        <NotFunny k={0} />
         <ILike k={L.iLike} />
       </svg>
     </AbsoluteFill>

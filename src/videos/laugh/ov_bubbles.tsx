@@ -18,8 +18,8 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { bubblesAt, bubbleK, memeAt, BUBBLE_TEXT, STAR_I, LG_PAL, BUBBLES_SCR, MEME_SCR, ONEIN5_SCR, FPS } from "./story";
-import { OW, OH, OM, fsForCap, textW, snap, Word, Rect, solve, facesOver, faceOf, CAP_BAND, rectC, hits, starPts, hs, clamp } from "./ov_kit";
-import { oneIn5Size, notFunnyLayout } from "./ov_labels";
+import { OW, OH, OM, fsForCap, textW, snap, Word, Rect, solve, facesOver, faceOf, CAP_BAND, rectC, hits, starPts, hs, clamp, clipScr } from "./ov_kit";
+import { oneIn5Size } from "./ov_labels";
 
 const P = LG_PAL, INK_W = 10;
 const emW = (s: string) => textW(s, fsForCap(1));
@@ -36,7 +36,7 @@ const counterCalc = () => {
   const wK = (i: number) => (BUBBLE_TEXT[i] === "*" ? 2.5 : Math.max(...linesOf(BUBBLE_TEXT[i]).map(emW)) + padK);
   const hK = (i: number) => (BUBBLE_TEXT[i] === "*" ? 2.2 : linesOf(BUBBLE_TEXT[i]).length * (1 + LINE_GAP) - LINE_GAP + 1.15);
   const rowWK = rows.map((r) => r.reduce((a, i) => a + wK(i), 0) + gapK * (r.length - 1));
-  const cap = Math.min(BUBBLES_SCR[2] * OH * 0.5, (OW - 2 * OM - 8) / Math.max(...rowWK));
+  const cap = Math.min(BUBBLES_SCR[2] * OH * 0.5, (0.95 * (OW - 2 * OM - 44)) / Math.max(...rowWK)); // (QA fix B4: an 18+ px side margin)
   const rowH = rows.map((r) => Math.max(...r.map(hK)) * cap), vgap = cap * 0.62, tailL = cap * 0.5;
   const W = Math.max(...rowWK) * cap, H = rowH[0] + vgap + rowH[1] + tailL;
   const faces = facesOver(406, 502);
@@ -75,10 +75,13 @@ let ML: ReturnType<typeof memeCalc> | null = null;
 const memeCalc = () => {
   const cap = Math.max(0.06 * OH, MEME_SCR[2] * OH), lines = ["SEE YOU", "LATER!"];
   const w = Math.max(...lines.map(emW)) * cap + cap * 1.35, h = cap * (2 + LINE_GAP) + cap * 1.15;
-  const faces = facesOver(544, 590), [px, py, pr] = faceOf("pip", 544, 590);
+  const faces = facesOver(544, 578), [px, py, pr] = faceOf("pip", 544, 578);
   const tailL = cap * 0.9;
-  const want: [number, number] = [px - w * 0.12, py - pr * 1.55 - tailL - h / 2];
-  const p = solve("meme", want[0], want[1], w / 2 + 6, h / 2 + 6, [...faces, CAP_BAND], { up: 0.7, xw: 0.8 });
+  // up-LEFT of PIP (the sky over the friends): the scientist + THE SIGN-BOARD own the right side of the frame
+  const want: [number, number] = [px - w * 0.55, py - pr * 1.55 - tailL - h / 2];
+  // SCI B peeks over the bush right beside PIP: its whole head + headphones (with room) is an obstacle too
+  const [sx, sy, sr] = faceOf("sciB", 544, 566), sciR = rectC(sx, sy - sr * 0.3, sr * 1.9, sr * 1.9);
+  const p = solve("meme", want[0], want[1], w / 2 + 6, h / 2 + 6, [...faces, CAP_BAND, sciR], { up: 0.7, xw: 0.8 });
   // the tail: from the bubble's bottom toward the top of PIP's head; never across a face (shortened until clear)
   const top: [number, number] = [px, py - pr * 1.6];
   let tail: [number, number] = [clamp(top[0] - p.x, -w * 0.3, w * 0.3), h / 2 + tailL * 0.6];
@@ -98,7 +101,9 @@ export const memeLayout = () => (ML ??= memeCalc());
 let JL: ReturnType<typeof jokeCalc> | null = null;
 const jokeCalc = () => {
   const d = BUBBLES_SCR[2] * OH * 1.45, w = d * 1.12, h = d;
-  const obs = [...facesOver(598, 616), CAP_BAND, notFunnyLayout().rect];
+  // clear of the faces + SCI B's big "NOT FUNNY" board (still up until 604, folding away by 614)
+  const cb = clipScr(600), board: Rect[] = cb ? [rectC(cb[0], cb[1], OW * 0.16, OH * 0.075)] : [];
+  const obs = [...facesOver(598, 616), CAP_BAND, ...board];
   const p = solve("jokeStar", BUBBLES_SCR[0] * OW, BUBBLES_SCR[1] * OH, w / 2 + 6, h / 2 + d * 0.35, obs, { up: 0.8 });
   return { w, h, d, p };
 };
@@ -161,9 +166,8 @@ const Pieces: React.FC<{ R: number; u: number; n?: number; seed: number; star?: 
 
 /** THE MEME bubble's scale: memeAt.bubble, or (when "NOT FUNNY" needs its room) out early 567-573 */
 const memeK = (f: number, k: number) => {
-  if (k <= 0.001 || f < 567 || !notFunnyLayout().memeEarly) return k;
-  const u = clamp((f - 567) / 6, 0, 1);
-  return k * (1 - u * u * (3 - 2 * u));
+  void f;
+  return k;
 };
 export const Bubbles: React.FC = () => {
   const f = useCurrentFrame(), t = f / FPS;
@@ -211,7 +215,7 @@ const LoneStar: React.FC<{ f: number; jokeIn: number }> = ({ f, jokeIn }) => {
   if (f < 616) {
     if (u <= 0.001) return null;
     // drifts in from the side away from "NOT FUNNY" (out 600-606) + a little below, a gentle sway that dies out as it lands (still from 612)
-    const side = J.p.x < notFunnyLayout().p.x ? -1 : 1, dx = side * (1 - e) * OW * 0.34, dy = (1 - e) * J.d * 0.6 + Math.sin(u * Math.PI * 2) * (1 - e) * 18, s = snap(0.55 + 0.45 * e);
+    const side = J.p.x < OW * 0.75 ? -1 : 1, dx = side * (1 - e) * OW * 0.34, dy = (1 - e) * J.d * 0.6 + Math.sin(u * Math.PI * 2) * (1 - e) * 18, s = snap(0.55 + 0.45 * e);
     return (
       <g transform={`translate(${J.p.x + dx} ${J.p.y + dy}) scale(${s})`} opacity={Math.min(1, u * 3)}>
         <BubbleBody w={J.w} h={J.h} tail={[J.w * 0.12, J.h / 2 + J.d * 0.3]} fill={P.bubbleBg} />

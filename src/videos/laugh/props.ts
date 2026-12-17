@@ -19,8 +19,8 @@
 // bench at phone size (frame 0). Static geometry only: loop-safe, nothing pops.
 import * as THREE from "three";
 import {
-  SHOTS, PARK, LG_PAL, BLANKET_C, BLANKET_W, BLANKET_D, BENCH_C, BENCH_W, BENCH_D, SEAT_Y, BENCHBACK_Y, ARMREST_Y, POUF_BEAN, POUF_PAL,
-  POUF_PIP, POUF_Y, BASKET_C, CUPS_C,
+  SHOTS, PARK, LG_PAL, BLANKET_C, BLANKET_W, BLANKET_D, BENCH_C, BENCH_W, BENCH_D, SEAT_Y, BENCHBACK_Y, POUF_BEAN, POUF_PAL,
+  POUF_PIP, POUF_Y, POUF_R, BASKET_C, CUPS_C,
 } from "./story";
 import { Batch, T, rbox, lathe, sph, ringY, canvasTex, mesh, tmat } from "./props_kit";
 
@@ -80,22 +80,25 @@ const clothGeo = (w: number, d: number, lift: number, seed: number) => {
 export class Props {
   root = new THREE.Group();
   private park = new THREE.Group();
+  /** THE BENCH (its own group: hidden in shots 2 + 3, where its corner only cluttered the foreground of the blanket shots) */
+  private bench = new THREE.Group();
   constructor() {
     this.root.add(this.park); this.park.position.set(...PARK);
-    const B = new Batch(0.25), F = this.park;
+    const B0 = new Batch(0.25), B = new Batch(0.25), F = this.park;
+    F.add(this.bench);
     // ---- THE BENCH: a cosy sofa-like park bench (no sticks, no knobs, no legs: solid ends) ----
     const [bx, , bz] = BENCH_C, w = BENCH_W, d = BENCH_D, zb = bz - d / 2;
     const plinTop = SEAT_Y - 0.13;
     // the wood plinth + a dark recessed toe-kick
-    B.add(T(rbox(w + 0.02, plinTop - 0.07, d * 0.94, 0.035), bx, 0.07 + (plinTop - 0.07) / 2, bz), P.bench, "paint");
-    B.add(T(rbox(w - 0.06, 0.08, d * 0.86, 0.02), bx, 0.04, bz - 0.01), P.benchDk, "paint");
+    B0.add(T(rbox(w + 0.02, plinTop - 0.07, d * 0.94, 0.035), bx, 0.07 + (plinTop - 0.07) / 2, bz), P.bench, "paint");
+    B0.add(T(rbox(w - 0.06, 0.08, d * 0.86, 0.02), bx, 0.04, bz - 0.01), P.benchDk, "paint");
     // a soft trim line along the plinth's top front edge
-    B.add(T(rbox(w + 0.04, 0.035, d * 0.96, 0.015), bx, plinTop - 0.005, bz + 0.005), P.benchDk, "paint");
+    B0.add(T(rbox(w + 0.04, 0.035, d * 0.96, 0.015), bx, plinTop - 0.005, bz + 0.005), P.benchDk, "paint");
     // two plump seat cushions (top = SEAT_Y), a little proud of the plinth at the front
     const cw = (w - 0.03) / 2;
     for (const s of [-1, 1]) {
       const cx = bx + s * (cw / 2 + 0.008);
-      B.add(T(rbox(cw, 0.15, d * 0.9, 0.065, 5), cx, SEAT_Y - 0.075, bz + 0.03), BENCH_CUSH, "soft");
+      B0.add(T(rbox(cw, 0.15, d * 0.9, 0.065, 5), cx, SEAT_Y - 0.075, bz + 0.03), BENCH_CUSH, "soft");
     }
     // the rounded wooden back (a rounded-top panel) behind two puffy back cushions
     const backShape = new THREE.Shape();
@@ -104,30 +107,26 @@ export class Props {
     backShape.quadraticCurveTo(bw / 2, bh, bw / 2 - rr, bh); backShape.lineTo(-bw / 2 + rr, bh); backShape.quadraticCurveTo(-bw / 2, bh, -bw / 2, bh - rr);
     backShape.closePath();
     const bg = new THREE.ExtrudeGeometry(backShape, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 3, curveSegments: 20 });
-    B.add(T(bg, bx, plinTop, zb + 0.005), P.bench, "paint");
+    B0.add(T(bg, bx, plinTop, zb + 0.005), P.bench, "paint");
     for (const s of [-1, 1]) {
       const cx = bx + s * (cw / 2 + 0.008), ch = BENCHBACK_Y - SEAT_Y - 0.07;
-      B.add(T(rbox(cw - 0.02, ch, 0.17, 0.08, 6), cx, SEAT_Y + ch / 2 + 0.005, zb + 0.15, -0.1), BENCH_CUSH, "soft");
+      B0.add(T(rbox(cw - 0.02, ch, 0.17, 0.08, 6), cx, SEAT_Y + ch / 2 + 0.005, zb + 0.15, -0.1), BENCH_CUSH, "soft");
     }
-    // SOLID side panels down to the lawn + FLAT wide padded armrests (never a stick or a knob)
-    for (const s of [-1, 1]) {
-      const px = bx + s * (w / 2 + 0.085);
-      B.add(T(rbox(0.16, ARMREST_Y - 0.02, d + 0.02, 0.045), px, (ARMREST_Y - 0.02) / 2, bz), P.bench, "paint");
-      B.add(T(rbox(0.11, ARMREST_Y - 0.14, 0.02, 0.008), px, (ARMREST_Y - 0.14) / 2 + 0.06, bz + d / 2 + 0.008), P.benchDk, "paint");
-      B.add(T(rbox(0.24, 0.07, d + 0.08, 0.03, 4), px, ARMREST_Y + 0.01, bz), P.benchDk, "paint");
-      B.add(T(rbox(0.2, 0.04, d + 0.02, 0.018, 4), px, ARMREST_Y + 0.055, bz), BENCH_CUSH_DK, "soft");
-    }
-    // ---- THE THREE POUFS: fat bulging floor cushions with piping + a flat button tuft (top = POUF_Y) ----
+    B0.build(this.bench);
+    // (QA fix A4: NO side panels / armrests: at the story angles the narrow end panel + its armrest cap read as a knob post in front of
+    // PAL's hips; the bench ends are just the rounded plinth + the cushions now)
+    // ---- THE THREE POUFS: LOW WIDE floor cushions (much wider than tall: a fat soft bulge, piping, a flat button tuft; top = POUF_Y) ----
+    const R = POUF_R, Hh = POUF_Y;
     const prof: [number, number][] = [
-      [0.0, 0.0], [0.17, 0.0], [0.198, 0.02], [0.218, 0.08], [0.232, 0.17], [0.234, 0.24], [0.226, 0.32], [0.21, 0.385], [0.188, 0.425],
-      [0.14, 0.446], [0.075, POUF_Y], [0.03, POUF_Y - 0.008], [0.0, POUF_Y - 0.012],
+      [0.0, 0.0], [R * 0.84, 0.0], [R * 0.94, Hh * 0.06], [R * 0.99, Hh * 0.22], [R, Hh * 0.42], [R * 0.985, Hh * 0.62], [R * 0.94, Hh * 0.8],
+      [R * 0.84, Hh * 0.93], [R * 0.62, Hh * 0.99], [R * 0.3, Hh], [R * 0.1, Hh - 0.006], [0.0, Hh - 0.01],
     ];
     ([[POUF_BEAN, P.poufA], [POUF_PAL, P.poufB], [POUF_PIP, P.poufC]] as [number[], string][]).forEach(([p, col]) => {
       const [x, , z] = p;
       B.add(T(lathe(prof, 48), x, 0, z), col, "soft");
-      B.add(ringY(0.196, 0.012, x, 0.41, z, 48, 8), dk(col, 0.7), "soft");
-      B.add(ringY(0.2, 0.011, x, 0.022, z, 48, 8), dk(col, 0.7), "soft");
-      B.add(sph(0.026, x, POUF_Y - 0.012, z, 1, 0.45, 1, 14), dk(col, 0.62), "soft");
+      B.add(ringY(R * 0.9, 0.012, x, Hh * 0.88, z, 48, 8), dk(col, 0.7), "soft");
+      B.add(ringY(R * 0.93, 0.011, x, 0.02, z, 48, 8), dk(col, 0.7), "soft");
+      B.add(sph(0.03, x, Hh - 0.012, z, 1, 0.45, 1, 14), dk(col, 0.62), "soft");
     });
     // ---- THE CUPS: plain white cups (no straws, no logos), orange juice inside ----
     for (const dx of [0, 0.12]) {
@@ -151,5 +150,6 @@ export class Props {
   }
   update(id: number, _t: number, _f: number, _cam?: THREE.Camera) {
     this.park.visible = SHOTS[id - 1].place === "park";
+    this.bench.visible = id !== 2 && id !== 3;
   }
 }

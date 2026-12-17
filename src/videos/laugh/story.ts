@@ -235,7 +235,7 @@ export const XFADE: Record<number, number> = {};
 /** smooth light turns: [fromLook, toLook, f0, f1, place]. world.ts applies every ramp of the shot IN ORDER (chained). */
 export const LOOK_RAMPS: [Look, Look, number, number, Place][] = [
   ["golden", "shade", 178, 196, "park"],      // THE TURN: THE CLOUD covers the sun (ON "Now" 191): cool blue spy shade
-  ["shade", "golden", 664, 682, "park"],      // "I like you": THE CLOUD slides off (the disc out ON 672): warm gold floods back
+  ["shade", "golden", 658, 676, "park"],      // "I like you": THE CLOUD slides off (the disc out ON 672): warm gold floods back
 ];
 /** shots that share another shot's (frozen) sun: every shot uses the hook's world bearing (one sun; THE LOOP 4 == 1) */
 export const SUN_FROM: Record<number, number> = { 2: 1, 3: 1, 4: 1 };
@@ -342,14 +342,14 @@ export const BENCH_C: V3 = [-0.45, GROUND_Y, -0.08], BENCH_W = 1.4, BENCH_D = 0.
 export const SEAT_Y = 0.45, BENCHBACK_Y = 1.05, ARMREST_Y = 0.64;
 export const BEAN_BENCH_X = -0.78, BENCH_CARD_Z = 0;
 export const BLANKET_C: V3 = [0.6, GROUND_Y, -2.35], BLANKET_W = 2.5, BLANKET_D = 1.7;
-export const POUF_R = 0.21, POUF_Y = 0.45, CARD_DZ = 0.05;
+export const POUF_R = 0.27, POUF_Y = 0.24, CARD_DZ = 0.05;
 export const POUF_BEAN: V3 = [0.02, GROUND_Y, -2.3], POUF_PAL: V3 = [0.58, GROUND_Y, -2.45], POUF_PIP: V3 = [1.14, GROUND_Y, -2.3];
 export const BASKET_C: V3 = [-0.42, GROUND_Y, -2.85], CUPS_C: V3 = [-0.12, GROUND_Y, -2.9];
 export const BUSH_C: V3 = [2.05, GROUND_Y, -3.75], BUSH_R = 0.78, BUSH_H = 1.0;
 export const SCI_STEP = 0.42;
 export const SCI_A: V3 = [1.78, GROUND_Y, -4.2], SCI_B: V3 = [2.38, GROUND_Y, -4.2];
 export const CLIP_C: V3 = [2.38, SCI_STEP + 0.62, -4.0], CLIP_W = 0.34, CLIP_H = 0.42;
-export const FOLLOW_C: V3 = [-1.24, 1.96, 0.18], FOLLOW_W = 0.8, FOLLOW_H = 0.3;
+export const FOLLOW_C: V3 = [-0.95, 2.05, 0.18], FOLLOW_W = 1.0, FOLLOW_H = 0.4;
 export const BEAN_CHEST_Y = 0.95, BEAN_MOUTH_Y = 1.2, BEAN_EAR_DX = 0.21;
 /** a seated character's head centre above its seat point (the seated kit: hip 0.56 + head 0.74) */
 export const SIT_HEAD_DY = 0.85;
@@ -368,7 +368,7 @@ export const CLOUD_DB = 7.5, CLOUD_EL = 6.2, CLOUD_R = 4.2;
  *  MEME_SCR: next to PIP's head, its tail pointing at him), "NOT FUNNY" (ov_labels NOTFUNNY_SCR: a tag popping off SCI B's clipboard, a short
  *  pointer down to it), "I LIKE YOU" (ov_labels ILIKE_SCR). All clear of faces, the hook band 0-75 (.125-.36) and the watermark corner (cam
  *  pass). */
-export const STAMP_SCR: [number, number, number] = [0.68, 0.52, 0.075];
+export const STAMP_SCR: [number, number, number] = [0.7, 0.74, 0.075];
 export const JOKES_SCR: [number, number, number] = [0.5, 0.24, 0.07];
 export const ONEIN5_SCR: [number, number, number] = [0.5, 0.42, 0.07];
 export const BUBBLES_SCR: [number, number, number] = [0.5, 0.26, 0.085];
@@ -483,8 +483,8 @@ export const stampAt = (t: number) => {
  *  puffs: cycSin(f, 1 / 23)) */
 export const cloudAt = (t: number) => {
   const f = t * FPS;
-  const x = f < 400 ? k1(f, [[171, 0], [191, 1]]) : 1 - k1(f, [[662, 0], [680, 1]]);
-  const cover = f < 400 ? k1(f, [[178, 0], [191, 1]]) : 1 - k1(f, [[662, 0], [672, 1]]);
+  const x = f < 400 ? k1(f, [[171, 0], [191, 1]]) : 1 - k1(f, [[652, 0], [670, 1]]);
+  const cover = f < 400 ? k1(f, [[178, 0], [191, 1]]) : 1 - k1(f, [[655, 0], [669, 1]]);
   return { x, cover, puff: cycSin(f, 1 / 23) };
 };
 /** THE SUN DISC (a: the park sky): glow (0..1 its brightness: 1 free, ~0.25 behind the cloud), up (always 1: it never sets) */
@@ -505,7 +505,8 @@ export const jokesAt = (t: number) => {
 export const spyAt = (t: number) => {
   const f = t * FPS;
   if (f < 300 || f >= 708) return { sci: 0, peekA: 0, peekB: 0, tiptoe: 0, listen: 0, nod: 0, scribble: 0 };
-  return { sci: 1, peekA: k1(f, [[302, 0], [312, 1]]), peekB: k1(f, [[308, 0], [318, 1]]), tiptoe: f < 320 ? Math.sin((f - 300) * 0.9) : 0,
+  // (shot 3: SCI A stays DUCKED behind the bush: from the meme camera its head sat right above PIP's beanie; SCI B alone does the board)
+  return { sci: 1, peekA: f >= 502 ? 0 : k1(f, [[302, 0], [312, 1]]), peekB: k1(f, [[308, 0], [318, 1]]), tiptoe: f < 320 ? Math.sin((f - 300) * 0.9) : 0,
     listen: f < 502 ? Math.max(k1(f, [[326, 0], [332, 1], [384, 1], [390, 0]]), 0.6 * k1(f, [[406, 0], [412, 1], [494, 1], [500, 0]])) : 0,
     nod: cycSin(f, 1), scribble: f < 502 ? Math.max(k1(f, [[346, 0], [350, 1], [386, 1], [391, 0]]), k1(f, [[440, 0], [444, 1], [476, 1], [480, 0]])) : 0 };
 };
@@ -552,7 +553,7 @@ export const memeAt = (t: number) => {
   const f = t * FPS;
   if (f < 502 || f >= 708) return { rest: 0, wave: 0, bubble: 0, burst: 0, flip: 0, stare: 0, blank: 0, beanLate: 0, label: 0 };
   const C = clipboardAt(t);
-  return { rest: k1(f, [[502, 0], [508, 1], [524, 1], [530, 0]]), wave: k1(f, [[538, 0], [544, 1], [560, 1], [566, 0]]), bubble: labelAt(f, 550, 584),
+  return { rest: k1(f, [[502, 0], [508, 1], [524, 1], [530, 0]]), wave: k1(f, [[538, 0], [544, 1], [560, 1], [566, 0]]), bubble: labelAt(f, 550, 566),
     burst: k1(f, [[563, 0], [566, 1], [600, 1], [616, 0]]), flip: C.flip, stare: C.deadpan, blank: k1(f, [[564, 0], [567, 1], [576, 1], [579, 0]]),
     beanLate: k1(f, [[578, 0], [584, 1]]), label: C.label };
 };
@@ -686,28 +687,30 @@ const C1hook = (f: number, d = 0) => K(f, Pk2(-0.05, 1.42, 4.4 - 0.0003 * d), Pk
 // C1x30 (62-140): a touch wider + higher: room above the friends for the HA PILE + "x30" over their side; BEAN's tiny "ha" beside his head
 const C1x30 = (f: number, d = 0) => K(f, Pk2(0.15, 1.55, 4.9 - 0.0003 * d), Pk2(0.15, 2.05, -1.4), 54);
 // C1turn (164-226): WIDE + a little low: BEAN on the bench + the friends + the sky with THE SUN DISC and THE CLOUD drifting over it
-const C1turn = (f: number, d = 0) => K(f, Pk2(0.25, 1.25, 5.8 - 0.0003 * d), Pk2(0.15, 1.75, -2.0), 56);
+const C1turn = (f: number, d = 0) => K(f, Pk2(0.05, 1.2, 4.5 - 0.0003 * d), Pk2(0.0, 1.72, -2.0), 54);
 // C1jokes (246-300): the friends laughing on the blanket (BEAN's bench out of frame screen-left), room up top for "JOKES?"
-const C1jokes = (f: number, d = 0) => K(f, Pk2(0.85, 1.5, 0.9 - 0.0003 * d), Pk2(0.85, 1.42, -2.4), 50);
+const C1jokes = (f: number, d = 0) => K(f, Pk2(0.85, 1.4, 1.0 - 0.0003 * d), Pk2(0.85, 1.25, -2.4), 50);
 // C2spy (300-388): from the RIGHT side, high + pulled back on THE BUSH (mid-frame, lawn below): the two scientists peeking over it with their headphones + the clipboard (the
 // friends out of frame screen-left)
-const C2spy = (f: number, d = 0) => K(f, Pk2(4.2, 2.3, 2.6 - 0.0003 * d), Pk2(2.05, 1.1, -4.1), 40);
+const C2spy = (f: number, d = 0) => K(f, Pk2(3.6, 1.9, 0.8 - 0.0003 * d), Pk2(1.8, 1.2, -4.2), 46);
 // C2count (406-502): the three friends laughing in the foreground + the bush with the two spies behind (screen-right); the bubble row above
-const C2count = (f: number, d = 0) => K(f, Pk2(0.9, 2.1, 2.2 - 0.0003 * d), Pk2(1.0, 2.2, -3.2), 58);
+const C2count = (f: number, d = 0) => K(f, Pk2(0.8, 1.9, 1.9 - 0.0003 * d), Pk2(0.88, 1.75, -3.2), 58);
 // C3meme (502-640): the three friends on the blanket, medium; the bush + SCI B with the clipboard screen-right behind them; room for the
 // "SEE YOU LATER!" bubble + "NOT FUNNY"
-const C3meme = (f: number, d = 0) => K(f, Pk2(1.2, 2.4, 2.3 - 0.0003 * d), Pk2(1.15, 2.95, -3.2), 66);
+const C3meme = (f: number, d = 0) => K(f, Pk2(0.0, 1.9, 1.4 - 0.0003 * d), Pk2(1.0, 1.1, -3.3), 58);
 // C3memeIn (502): "The rest?" opens a touch lower (the friends mid-frame), then tilts UP 502-538 to C3meme (LANDED before "see" 550): the
 // friends + SCI B low in the frame, the sky above them free for THE MEME bubble (544-590) AND "NOT FUNNY" (570-606) at the same time
-const C3memeIn = (f: number) => K(f, Pk2(1.2, 2.4, 2.3), Pk2(1.15, 2.2, -3.2), 66);
+const C3memeIn = (f: number) => K(f, Pk2(0.0, 1.9, 1.4), Pk2(1.0, 0.98, -3.3), 58);
 // C3heart (660-708): high, wide: the three friends + both scientists whole (screen-right) + the sky with THE CLOUD over THE SUN DISC above the heads (the cause of the warm flood)
 const C3heart = (f: number, d = 0) => K(f, Pk2(0.9, 2.0, 0.6 - 0.0003 * d), Pk2(1.0, 1.55, -3.0), 76);
 // C4follow (708-778): a touch wider than the hook: the FOLLOW board whole above / screen-left of BEAN's head (clear of the left edge + the
 // watermark), the friends laughing behind
-const C4follow = (f: number, d = 0) => K(f, Pk2(-0.45, 1.48, 4.9 - 0.0003 * d), Pk2(-0.4, 1.4, -1.4), 56);
+const C4follow = (f: number, d = 0) => K(f, Pk2(-0.7, 1.5, 4.0 - 0.0003 * d), Pk2(-0.4, 1.4, -1.4), 58);
 export const CAMS: Record<number, CK[]> = {
-  1: [C1hook(0), C1hook(42, 42), C1x30(62), C1x30(140, 78), C1turn(164), C1turn(226, 62), C1jokes(246), C1jokes(300, 54)],
-  2: [C2spy(300), C2spy(388, 88), C2count(406), C2count(502, 96)],
+  // C1turn -> C1jokes: a HARD CUT on "Most" 236 (any glide from the wide to the friends' close-up swept BEAN's face across the left edge)
+  1: [C1hook(0), C1hook(42, 42), C1x30(62), C1x30(140, 78), C1turn(164), C1turn(235, 71), C1jokes(236), C1jokes(300, 64)],
+  // the spies -> the count: a HARD CUT on "and" 402 (a glide here swept the friends' faces across the left edge)
+  2: [C2spy(300), C2spy(401, 101), C2count(402), C2count(502, 100)],
   3: [C3memeIn(502), C3meme(538), C3meme(640, 102), C3heart(660), C3heart(708, 48)],
   4: [C4follow(708), C4follow(778, 70), C1hook(800), C1hook(TOTAL)],
 };

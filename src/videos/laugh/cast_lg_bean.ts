@@ -30,7 +30,7 @@ import { rlHead, HEAD_K } from "./cast_rl_bean";
 import { headDefaultsNB, NbHeadS, EYE_X, EYE_Y, NOSE_Y } from "./cast_nb";
 import { B_A, SKIN_B } from "./cast_bean";
 import { Proj, rotH, lerpAng, sm, projector } from "./cast_tn_kit";
-import { cuteEye, EyeO } from "./cast_dm_eye";
+import type { EyeO } from "./cast_dm_eye";
 import { drawPlate } from "./glyph";
 
 const P = LG_PAL;
@@ -40,7 +40,11 @@ export const SEAT_SC = 1;
 /** a sitter's seated card for shot id (PARK origin on that character's plane) */
 export const seatK = (who: Sitter, id: number): Card => ({ O: [PARK[0], PARK[1], seatAt(who, id)[2]], S: SEAT_SC, yaw: 0, roll: 0 });
 /** the layers' depth offsets (m toward the lens): the lap on the seat, the hands in front of the chest */
-export const LAP_DZ = 0.18, HAND_DZ = 0.3;
+export const LAP_DZ = 0.18, HAND_DZ = 0.42;
+/** the lap layer's depth: on THE BENCH it tucks behind the seat front (0.18); on a LOW FLOOR CUSHION it sits in front of the cushion's bulge */
+export const lapDz = (who: Sitter, id: number) => (onCushion(who, id) ? 0.36 : LAP_DZ);
+/** (QA fix A3) a sitter on a LOW floor cushion (sits cross-legged, the whole body lower by the seat drop) vs on THE BENCH */
+export const onCushion = (who: Sitter, id: number) => seatAt(who, id)[1] < 0.4;
 /** world metres (PARK-local) on the card plane -> card units */
 export const U = (wx: number, wy: number): P2 => [300 + wx * UM, 975 - wy * UM];
 const M = (m: number) => m * UM;
@@ -51,6 +55,8 @@ const bodyU = (hip: P2, phi: number, bx: number, by: number): P2 => U(hip[0] + b
 const SH_X = 0.155, SH_Y = 0.47;
 /** the lowest a mitten may ever be (world y): chest height */
 const CHEST_MIN = 0.86;
+/** the current sitter's seat drop (m: 0 on THE BENCH; < 0 on a low cushion): every body height in sitState is shifted by it */
+let SY = 0;
 
 // ---------------- the mitten arm (3D IK at exact lengths, projected) ----------------
 const MW = M(0.04), ML = M(0.05), MC = M(0.048);
@@ -63,7 +69,7 @@ const solve = (J: Proj, S3: V3u, Wt: V3u, pole: V3u, a: number, flat: number): M
 export const palmOf = (A: MArm): P2 => { const r = rotH([0, -MC], A.a); return [A.W[0] + A.hk * r[0], A.W[1] + A.hk * r[1]]; };
 /** an arm whose PALM CENTRE lands on card point Pc at depth z (m toward the lens), mitten angle a; never below chest height */
 const armTo = (J: Proj, S3: V3u, Pc: P2, z: number, a: number, pole: V3u, flat = 0): MArm => {
-  const Pq: P2 = [Pc[0], Math.min(Pc[1], U(0, CHEST_MIN)[1])];
+  const Pq: P2 = [Pc[0], Math.min(Pc[1], U(0, CHEST_MIN + SY)[1])];
   const hk = J.k(M(z)), r = rotH([0, -MC], a);
   return solve(J, S3, J.un([Pq[0] - hk * r[0], Pq[1] - hk * r[1]], M(z)), pole, a, flat);
 };
@@ -88,7 +94,7 @@ export type Phone = { c: P2; k: number; glow: number; one: number } | null;
 /** the FOLLOW sign: grip = the fist's palm (card units), s = its scale about the grip */
 export type Sign = { grip: P2; s: number } | null;
 /** the FOLLOW grip (PARK-local world, card plane; chest height, BEAN's RIGHT = screen-left) + the board offset from the grip (m) */
-const GRIP_W: P2 = [BEAN_BENCH_X - 0.2, 1.0], BOARD_D: P2 = [FOLLOW_C[0] - GRIP_W[0], FOLLOW_C[1] - GRIP_W[1]];
+const GRIP_W: P2 = [BEAN_BENCH_X - 0.38, 1.0], BOARD_D: P2 = [FOLLOW_C[0] - GRIP_W[0], FOLLOW_C[1] - GRIP_W[1]];
 
 // ---------------- the face ----------------
 type E1 = Omit<EyeO, "sd" | "skin">;
@@ -116,7 +122,10 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   const br = 0.005 * cycSin(f, 1, bean ? 0 : who === "pal" ? 0.37 : 0.71) + 0.012 * bounce;
   const phi = 0;
   const seat = seatAt(who, id);
-  const hip: P2 = [seat[0] - PARK[0], HIP_Y + br * 0.4];
+  SY = seat[1] - 0.45;
+  const hip: P2 = [seat[0] - PARK[0], HIP_Y + SY + br * 0.4];
+  /** a body-relative card point: world x, the height as on THE BENCH (shifted by the seat drop) */
+  const Uy = (x: number, y: number): P2 => U(x, y + SY);
   // ---------------- THE FACE (one feeling per line) ----------------
   const h = headDefaultsNB(lt, 0);
   h.mouth = "flat"; h.mouthS = 0.0001; h.look = [0, 0]; h.brow = [0, 0];
@@ -165,10 +174,9 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   const S3 = (sd: -1 | 1): V3u => J.un(bodyU(hip, phi, sd * SH_X, SH_Y + br * 0.5), M(0.03));
   const SR = S3(-1), SL = S3(1);
   const PR: V3u = [-0.4, 0.85, 0.3], PL: V3u = [0.4, 0.85, 0.3];
-  const OR: V3u = [-0.3, 1, 0.3], OL: V3u = [0.3, 1, 0.3];
   const MIDL: V3u = [0.5, 1, 0.2], WAVE_P: V3u = [1, 0.15, 0.25];
   // FREE REST: both mittens loosely together in front of the CHEST (never lower)
-  const restR = armTo(J, SR, U(hip[0] - 0.085, 0.93), 0.18, 1.0, PR), restL = armTo(J, SL, U(hip[0] + 0.085, 0.93), 0.18, -1.0, PL);
+  const restR = armTo(J, SR, Uy(hip[0] - 0.085, 0.93), 0.18, 1.0, PR), restL = armTo(J, SL, Uy(hip[0] + 0.085, 0.93), 0.18, -1.0, PL);
   let armR = restR, armL = restL;
   // ---- LAUGHING: OPEN mittens patting together in front of the CHEST, one soft pat per beat ----
   const lk = bean ? Bm.laugh : Fm!.laugh;
@@ -176,31 +184,34 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   if (pw > 0.001) {
     const bp = beatPh(f) * BEAT_P, d = Math.min(bp, BEAT_P - bp), shut = Math.exp(-((d / 2.4) ** 2));
     const gap = 0.055 + 0.08 * (1 - shut), y = 0.885;
-    const cR = armTo(J, SR, U(hip[0] - gap, y), 0.3, 0.8, PR, 1), cL = armTo(J, SL, U(hip[0] + gap, y), 0.3, -0.8, PL, 1);
+    const cR = armTo(J, SR, Uy(hip[0] - gap, y), 0.3, 0.8, PR, 1), cL = armTo(J, SL, Uy(hip[0] + gap, y), 0.3, -0.8, PL, 1);
     armR = mixArm(J, armR, cR, pw, -0.03); armL = mixArm(J, armL, cL, pw, 0.04);
   }
-  // ---- the "JOKES?" SHRUG (friends): both OPEN palms out at CHEST height ----
+  // ---- the "JOKES?" SHRUG (friends): SHORT bent sleeves, both OPEN four-lobe palms at SHOULDER height just outside the shoulders, splayed
+  // outward (QA fix A2: the palms stay inside the sitter's own half-width, so no sleeve ever reaches a neighbour; the elbows tuck forward) ----
   if (Fm && Fm.shrug > 0.001) {
-    const k = Fm.shrug, y = 0.93;
-    const sR = armTo(J, SR, U(hip[0] - 0.4, y), 0.14, -0.75, OR, 1), sL = armTo(J, SL, U(hip[0] + 0.4, y), 0.14, 0.75, OL, 1);
+    const k = Fm.shrug, y = 1.06, SP: V3u = [0.3, 0.75, 0.75];
+    // the INNER palm (toward the neighbour) stays tucked by the shoulder, the outer one splays a little wider
+    const pR = who === "pip" ? 0.15 : 0.23, pL = who === "pal" ? 0.15 : 0.23;
+    const sR = armTo(J, SR, Uy(hip[0] - pR, y), 0.16, -0.5, [-SP[0], SP[1], SP[2]], 1), sL = armTo(J, SL, Uy(hip[0] + pL, y), 0.16, 0.5, SP, 1);
     // blended in TARGET space (the palm slides sideways at chest height, ONE IK solve per frame): no elbow flip, no upright tube in-between
     const tb = (a: MArm, b: MArm, Pc: P2, ang: number, pole: V3u) => {
       const pa = palmOf(a), q: P2 = [lerp(pa[0], Pc[0], k), lerp(pa[1], Pc[1], k)];
       const pl = nrm([lerp(a.pole[0], pole[0], k), lerp(a.pole[1], pole[1], k), lerp(a.pole[2], pole[2], k)]);
-      return k >= 1 ? b : armTo(J, a.S3, q, lerp(a.W3[2] / UM, 0.14, k), lerpAng(a.a, ang, k), pl, lerp(a.flat, 1, k));
+      return k >= 1 ? b : armTo(J, a.S3, q, lerp(a.W3[2] / UM, 0.16, k), lerpAng(a.a, ang, k), pl, lerp(a.flat, 1, k));
     };
-    armR = tb(armR, sR, palmOf(sR), -0.75, OR); armL = tb(armL, sL, palmOf(sL), 0.75, OL);
+    armR = tb(armR, sR, palmOf(sR), -0.5, [-SP[0], SP[1], SP[2]]); armL = tb(armL, sL, palmOf(sL), 0.5, SP);
   }
   // ---- PIP's BYE-BYE WAVE (his LEFT = screen-right): a short bent sleeve, the OPEN mitten at SHOULDER height, a side wiggle ----
   if (who === "pip" && Me.wave > 0.001) {
-    const sw = Math.sin((f - 540) * 0.6), wv = armTo(J, SL, U(hip[0] + 0.38 + 0.015 * sw, 1.05), 0.14, 0.45 + 0.3 * sw, WAVE_P, 1);
-    const md = armTo(J, SL, U(hip[0] + 0.38, 0.95), 0.12, 0.25, MIDL, 0.5);
+    const sw = Math.sin((f - 540) * 0.6), wv = armTo(J, SL, Uy(hip[0] + 0.38 + 0.015 * sw, 1.05), 0.14, 0.45 + 0.3 * sw, WAVE_P, 1);
+    const md = armTo(J, SL, Uy(hip[0] + 0.38, 0.95), 0.12, 0.25, MIDL, 0.5);
     armL = viaArm(J, armL, md, wv, Me.wave);
   }
   // ---- THE PHONE (BEAN, shots 1 + 4): in both mittens at chest (shot 4: the LEFT mitten alone while the RIGHT holds FOLLOW) ----
   let phone: Phone = null;
   if (bean && Ph.bean > 0) {
-    const one = Ph.one, c: P2 = U(hip[0] + 0.04 * one, 1.0), z = 0.16, kk = J.k(M(z));
+    const one = Ph.one, c: P2 = Uy(hip[0] + 0.04 * one, 1.0), z = 0.16, kk = J.k(M(z));
     phone = { c, k: kk, glow: Ph.glow, one };
     const hw = M(PHONE_W / 2) * kk + M(0.02);
     const tap = 0.025 * Ph.tap;
@@ -256,18 +267,44 @@ const torso = (p: Pen, s: Sit) => {
   const nk = bodyU(s.hip, s.phi, 0, 0.53);
   local(p, nk[0], nk[1], -s.phi, () => p.poly(rrect(-M(0.05), -M(0.05), M(0.05), M(0.04), 12), SKIN_B, 4.5));
 };
-/** the lap: the shorts (thighs on the seat) + the knee socks down to the ground */
+/** the lap: on THE BENCH the shorts (thighs on the seat) + the knee socks down to the ground (hidden behind the seat front); on a LOW
+ *  FLOOR CUSHION (QA fix A3) the legs FOLD cross-legged: one wide low shorts mass from the hips out to two round knees resting on the
+ *  blanket, the two short sock shins lying crossed ON THE BLANKET in front (ground height, far below the hips) with the feet tucked by the
+ *  knees: nothing tall, thin or tube-like anywhere near the hips */
 const lap = (p: Pen, s: Sit) => {
   const shorts = s.who === "bean" ? P.shorts : s.who === "pal" ? P.palShorts : P.pipShorts;
-  for (const sd of [-1, 1]) {
-    const x = s.hip[0] + sd * 0.1, h0 = U(x, 0.52), k0 = U(x, 0.42), a0 = U(x + sd * 0.01, 0.1);
-    p.g.lineCap = "round";
-    p.stroke([h0, k0], M(0.13) + 10, INK); p.stroke([h0, k0], M(0.13), shorts);
-    p.stroke([k0, a0], M(0.1) + 10, INK); p.stroke([k0, a0], M(0.1), P.sock);
-    const ft = U(x + sd * 0.025, 0.055);
-    const foot = blobPts(ft[0], ft[1], { a: M(0.075), b: M(0.048), nTop: 2.2, nBot: 3, egg: 0, asym: 0, rot: sd * 0.12, noise: 0.02, seed: 9 + sd }, 40);
-    p.shadedFill(foot, P.sock, "#d8c0a8", s.lt, M(0.07), 0.4); p.inkRing(foot, 4.5, 5, 0.4);
+  if (onCushion(s.who, s.id)) {
+    const hx = s.hip[0], hy = s.hip[1] - s.br * 0.4, sdk = s.who === "bean" ? P.shortsDk : "#2a2a3a";
+    p.g.lineCap = "round"; p.g.lineJoin = "round";
+    // the crossed shins ON the blanket (behind the shorts' lower edge): short, thick, low; each foot a soft round toe-cap by the far knee
+    for (const sd of [-1, 1]) {
+      const a0 = U(hx + sd * 0.2, 0.085), a1 = U(hx - sd * 0.14, 0.05);
+      p.stroke([a0, a1], M(0.1) + 10, INK); p.stroke([a0, a1], M(0.1), P.sock);
+    }
+    for (const sd of [-1, 1]) {
+      const ft = U(hx - sd * 0.17, 0.05);
+      const foot = blobPts(ft[0], ft[1], { a: M(0.06), b: M(0.045), nTop: 2.2, nBot: 2.6, egg: 0, asym: 0, rot: -sd * 0.2, noise: 0.02, seed: 9 + sd }, 40);
+      p.shadedFill(foot, P.sock, "#d8c0a8", s.lt, M(0.06), 0.4); p.inkRing(foot, 4.5, 5, 0.4);
+    }
+    // the shorts: ONE wide low rounded mass (waist -> the two knees on the blanket); a soft crease between the legs
+    const pts: P2[] = thru(U(hx - 0.15, hy + 0.03), U(hx - 0.25, hy - 0.1), U(hx - 0.27, 0.12), 10)
+      .concat(thru(U(hx - 0.26, 0.07), U(hx - 0.12, 0.1), U(hx, 0.13), 8))
+      .concat(thru(U(hx + 0.12, 0.1), U(hx + 0.26, 0.07), U(hx + 0.27, 0.12), 8))
+      .concat(thru(U(hx + 0.25, hy - 0.1), U(hx + 0.15, hy + 0.03), U(hx, hy + 0.045), 10));
+    p.shadedFill(pts, shorts, sdk, s.lt, M(0.26), 0.35); p.inkRing(pts, 5, 6, 0.4);
+    // the two round knees (soft highlights, no knob: they sit IN the outline) + the crease
+    for (const sd of [-1, 1]) { const kc = U(hx + sd * 0.19, 0.13); p.ell(kc[0], kc[1] - M(0.02), M(0.045), M(0.022), rgba(WHITE, 0.16), 0); }
+    p.stroke(thru(U(hx, hy - 0.05), U(hx + 0.005, 0.2), U(hx, 0.15), 8), 3.5, rgba(INK, 0.45));
+    return;
   }
+  // ON THE BENCH: the lap = ONE wide soft shorts mass on the seat (the thighs come toward the lens), its front edge resting on the seat
+  // cushion; the shins hang hidden behind the seat front (nothing tall, thin or knob-like at the hips)
+  const hx = s.hip[0], sdk = s.who === "bean" ? P.shortsDk : "#2a2a3a";
+  const pts: P2[] = thru(U(hx - 0.16, 0.6), U(hx - 0.215, 0.52), U(hx - 0.2, 0.45), 10)
+    .concat(thru(U(hx - 0.19, 0.43), U(hx, 0.445), U(hx + 0.19, 0.43), 12))
+    .concat(thru(U(hx + 0.2, 0.45), U(hx + 0.215, 0.52), U(hx + 0.16, 0.6), 10));
+  p.shadedFill(pts, shorts, sdk, s.lt, M(0.2), 0.35); p.inkRing(pts, 5, 6, 0.4);
+  p.g.lineCap = "round"; p.stroke(thru(U(hx, 0.56), U(hx + 0.004, 0.5), U(hx, 0.455), 8), 3.5, rgba(INK, 0.4));
 };
 const SLV_W = M(0.09);
 const sleeve = (p: Pen, A: MArm, s: Sit) => {
@@ -325,13 +362,27 @@ const drawPhone = (p: Pen, ph: NonNullable<Phone>) => {
 const drawSign = (p: Pen, sg: NonNullable<Sign>) => {
   const grip = sg.grip, c = signCenter(grip, 1), w = M(FOLLOW_W), h = M(FOLLOW_H);
   local(p, grip[0], grip[1], 0, () => {
-    const top: P2 = [c[0] - grip[0], c[1] - grip[1] + h * 0.45], b0: P2 = [0, M(0.03)];
+    // the pole goes STRAIGHT UP out of the fist (screen-left of his ear) into the board's left part: never behind his head
+    const top: P2 = [0, c[1] - grip[1] + h * 0.45], b0: P2 = [0, M(0.03)];
     p.g.lineCap = "butt"; p.stroke([b0, top], M(0.026) + 9, INK); p.stroke([b0, top], M(0.026), "#fff4e4"); p.g.lineCap = "round";
     drawPlate(p.g, "FOLLOW", c[0] - grip[0], c[1] - grip[1], w, h, P.follow, P.followText);
   }, sg.s);
 };
 export const signCenter = (grip: P2, s: number): P2 => [grip[0] + M(BOARD_D[0]) * s, grip[1] - M(BOARD_D[1]) * s];
 export const signC = (sg: NonNullable<Sign>): P2 => signCenter(sg.grip, sg.s);
+/** a soft DOT EYE (head-local, centred on the eye): lid 0 open .. 1 shut, look shifts the dot, bot a small lower squint */
+const dotEye = (p: Pen, e: E1, gloss: number) => {
+  const lid = cl01(e.lid), rx = 15 + 3 * cl01(e.wide ?? 0), ry = 20 + 3 * cl01(e.wide ?? 0), lk = e.look ?? [0, 0];
+  const cx = lk[0] * 7, cy = 2 + lk[1] * 6;
+  if (lid > 0.88) { p.g.lineCap = "round"; p.stroke(thru([cx - rx - 3, cy - 1], [cx, cy + 7], [cx + rx + 3, cy - 1], 10), 6.5); return; }
+  const yl = cy - ry + 2 * ry * lid * 0.9, yb = cy + ry - 2 * ry * cl01(e.bot ?? 0) * 0.35;
+  const pts: P2[] = [];
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; pts.push([cx + rx * Math.cos(a), Math.min(yb, Math.max(yl, cy + ry * Math.sin(a)))]); }
+  p.poly(pts, "#2a1a20", 0);
+  const k = gloss * cl01(1 - lid * 1.4);
+  if (k > 0.02) alpha(p, k, () => { p.clip(pts, () => { p.dot(cx - 5, cy - 7, 5.5, rgba(WHITE, 0.95)); p.dot(cx + 5, cy + 7, 2.6, rgba(WHITE, 0.85)); }); });
+  if (lid > 0.04) { const w = rx * Math.sqrt(Math.max(0, 1 - ((yl - cy) / ry) ** 2)) + 4; p.g.lineCap = "round"; p.stroke([[cx - w, yl], [cx + w, yl]], 6); }
+};
 /** BODY layer: the torso + the head + the face (+ PAL's ginger curls, PIP's bob + beanie) */
 export const drawSitBody = (p: Pen, s: Sit) => {
   const olS = p.ol; p.ol = 5;
@@ -362,9 +413,9 @@ export const drawSitBody = (p: Pen, s: Sit) => {
           p.g.lineCap = "round"; p.stroke(thru([-19, 8], [0, -12], [19, 8], 12), 8.5);
           return;
         }
-        cuteEye(p, 0, 0, { ...e, wide: Math.min(0.55, e.wide ?? 0), sd, skin: SKIN_B, iris: "#3a2214", heavy: s.heavy });
-        const k = s.gloss * cl01(1 - e.lid * 1.6);
-        if (k > 0.02) alpha(p, k, () => { p.dot(-10, -11, 6.5, rgba(WHITE, 0.95)); p.dot(9, 9, 3, rgba(WHITE, 0.9)); });
+        // (QA fix B7 + C1) SOFT DOT EYES: a dark rounded oval + two shines (no white ring, no lashes, no under-eye lines); the lid cuts
+        // its top FLAT (one clean lid line), a shut eye is one soft arc
+        dotEye(p, e, s.gloss);
       }, 1 + 0.06 * w);
     };
     eye(-1, s.eyes[0], s.crescent[0]); eye(1, s.eyes[1], s.crescent[1]);
@@ -390,7 +441,7 @@ export const bodyPts = (s: Sit): P2[] => {
   const a = HEAD_K * B_A * 1.9;
   return [bodyU(s.hip, s.phi, -0.25, 0), bodyU(s.hip, s.phi, 0.25, 0.6), [s.hc[0] - a, s.hc[1] - a * 1.4], [s.hc[0] + a, s.hc[1] + a]];
 };
-export const lapPts = (s: Sit): P2[] => [U(s.hip[0] - 0.3, -0.03), U(s.hip[0] + 0.3, 0.7)];
+export const lapPts = (s: Sit): P2[] => [U(s.hip[0] - 0.34, -0.03), U(s.hip[0] + 0.34, 0.7)];
 export const handPts = (s: Sit): P2[] => {
   const pts: P2[] = [];
   for (const A of [s.armR, s.armL]) pts.push(A.S, A.E, [A.W[0] - M(0.14), A.W[1] - M(0.14)], [A.W[0] + M(0.14), A.W[1] + M(0.14)]);
