@@ -252,7 +252,7 @@ export const SHOTS: ShotDef[] = [
 export const XFADE: Record<number, number> = {};
 /** smooth light turns: [fromLook, toLook, f0, f1, place]. world.ts applies every ramp of the shot IN ORDER (chained). */
 export const LOOK_RAMPS: [Look, Look, number, number, Place][] = [
-  ["golden", "dusk", 496, 516, "yard"],       // THE TURN: the sun dips behind the hill, the bulbs click on: dusk blue + warm pools
+  ["golden", "dusk", 504, 518, "yard"],       // THE TURN: the sun dips behind the hill, the bulbs click on: dusk blue + warm pools
   ["dusk", "golden", 818, 848, "yard"],       // THE LOOP: the bulbs blink off, the sun bobs back up: frame 0's golden hour
 ];
 /** shots that share another shot's (frozen) sun: every yard shot uses the hook's view (one world bearing; THE LOOP 4 == 1) */
@@ -365,15 +365,16 @@ export const BEAN_HEAD_SIT: V3 = [CHAIR_B_X, 1.3, BEAN_CARD_Z];
 export const PAL_SEAT_O: V3 = [CHAIR_P_X, SEAT_Y, PAL_CARD_Z];
 export const PAL_HEAD_SIT: V3 = [CHAIR_P_X, 1.3, PAL_CARD_Z];
 export const BEAN_CHEST_Y = 0.95, BEAN_MOUTH_Y = 1.2, BEAN_EAR_DX = 0.21;
-export const DRUM_C: V3 = [0.06, GROUND_Y, -0.08], DRUM_R = 0.16, DRUM_Y = 0.86;
+// (THE TRAY TABLE: a LOW, WIDE, FLAT round wooden tray resting across the two inner armrests (wider than tall, nothing below it))
+export const DRUM_C: V3 = [0.06, GROUND_Y, -0.08], DRUM_R = 0.36, DRUM_Y = 0.74;
 export const CAL_C: V3 = [0.06, DRUM_Y, -0.08], CAL_W = 0.28, CAL_H = 0.3;
 export const TREE_C: V3 = [-2.5, GROUND_Y, -1.6];
 export const LANTERN_C: V3 = [-1.65, 2.2, -0.9], LANTERN_R = 0.17;
 export const FEST_A: V3 = [-2.3, 2.6, -1.3], FEST_B: V3 = [2.45, 2.55, -1.5], FEST_SAG_Y = 2.3, FEST_N = 9;
-export const HELPER_C: V3 = [-1.3, GROUND_Y, -0.3], HELPER_STOOL = 0.35;
+export const HELPER_C: V3 = [-1.38, GROUND_Y, 0.0], HELPER_STOOL = 0.35;
 export const BUCKET_TIP: V3 = [-1.08, 1.92, -0.2];
 export const CROWN_SEAT: V3 = [CHAIR_B_X, 1.55, BEAN_CARD_Z + 0.02], CROWN_W = 0.2;
-export const FOLLOW_C: V3 = [-1.02, 1.96, 0.18], FOLLOW_W = 0.8, FOLLOW_H = 0.3;
+export const FOLLOW_C: V3 = [-1.06, 2.0, 0.18], FOLLOW_W = 1.05, FOLLOW_H = 0.4;
 /** the yard's keys (WORLD bearings, deg; 270 = from -z = behind the friends): the low golden SUN (its disc at YD_DISC_EL over the crest; it
  *  LIGHTS the yard from YD_SUN_EL so the long shadows reach the lens without flattening the faces); dusk = the sky's cool fill + the bulbs */
 export const YD_SUN_BEARING = 268, YD_SUN_EL = 16, YD_DISC_EL = 4.2;
@@ -399,7 +400,8 @@ export const LINE_Y = 1.62;
 export const SLEEVE_L: V3 = [-0.58, 1.38, BOX_C[2] - 0.05], SLEEVE_R: V3 = [0.58, 1.38, BOX_C[2] - 0.05], SLEEVE_W = 0.34, SLEEVE_H = 0.26;
 export const BOXSIGN_Y = 1.9;
 export const POD_C: V3 = [0, 1.02, BOX_FRONT_Z + 0.32], POD_R = 0.15;
-export const BUTTON_C: V3 = [-BOX_W / 2 - 0.02, 1.05, BOX_C[2] + 0.1];
+// (on the cabinet's FRONT face, lower-left, at DOC's chest height: in view when DOC presses it)
+export const BUTTON_C: V3 = [-BOX_W / 2 + 0.16, 0.66, BOX_FRONT_Z + 0.02];
 export const BOARD_C: V3 = [0, 2.65, LB_BACK_Z + 0.02], BOARD_W = 1.7, BOARD_H = 0.5;
 export const DOC_C: V3 = [-1.62, GROUND_Y, -1.0];
 /** the lab's key: the golden window light from behind screen-right */
@@ -409,7 +411,7 @@ export const LB_KEY_BEARING = 300, LB_KEY_EL = 22;
  *  arrow label next to BEAN's head, pointing at it), "x100" (ov_stamp), "CHEESY ACID" (ov_labels), THE "MAGNET SCORE 100" CARD (ov_score: two
  *  lines, the 100 big), "YEARS" + "SHOWERS" (ov_labels), "MAGNET" (ov_labels: a gold tag over the crown). All clear of faces, the hook band
  *  0-75 (.125-.36) and the watermark corner (cam pass). WIPE_SCR = THE SMELL-PUFF WIPE's start (the left sleeve on screen at 352). */
-export const YOU_SCR: [number, number, number] = [0.235, 0.45, 0.065];
+export const YOU_SCR: [number, number, number] = [0.22, 0.45, 0.065];
 export const STAMP_SCR: [number, number, number] = [0.5, 0.2, 0.075];
 export const CHEESE_SCR: [number, number, number] = [0.68, 0.24, 0.065];
 export const SCORE_SCR: [number, number, number] = [0.5, 0.23, 0.06];
@@ -571,7 +573,7 @@ export const smellAt = (t: number) => {
 export const cheeseAt = (t: number) => {
   const f = t * FPS;
   if (f < 361 || f >= 664) return { icons: 0, label: 0 };
-  return { icons: k1(f, [[440, 0], [446, 1.1], [450, 1], [486, 1], [494, 0]]), label: labelAt(f, 450, 486) };
+  return { icons: k1(f, [[440, 0], [446, 1.1], [450, 1], [474, 1], [481, 0]]), label: labelAt(f, 450, 474) };
 };
 /** THE TURN (shot 3) + THE LOOP (shot 4) (a: the festoon bulbs, the lantern + the sun's dip in the yard sky; lightfx their pools; looks follow
  *  LOOK_RAMPS): dip (0..1 THE SUN DISC sinks behind the hill crest 486-506 (0 = frame 0's height, 1 = hidden); back up 820-846 in THE LOOP),
@@ -582,7 +584,7 @@ export const lanternAt = (t: number) => {
   if (f < 361) return { dip: 0, bulbs: 0, lantern: 0, click: 0, hum: 0 };
   if (f < 664) {
     const lant = k1(f, [[507, 0], [512, 1]]);
-    return { dip: k1(f, [[486, 0], [506, 1]]), bulbs: FEST_N * clamp01((f - 506) / 10), lantern: lant, click: wob(f, 506, 1, 4), hum: lant };
+    return { dip: k1(f, [[490, 0], [506, 1]]), bulbs: FEST_N * clamp01((f - 506) / 10), lantern: lant, click: wob(f, 506, 1, 4), hum: lant };
   }
   const off = k1(f, [[818, 0], [826, 1]]);
   return { dip: 1 - k1(f, [[820, 0], [846, 1]]), bulbs: FEST_N * (1 - clamp01((f - 818) / 12)), lantern: 1 - off, click: wob(f, 818, 0.6, 4), hum: 1 - off };
@@ -627,7 +629,7 @@ export const bubblesAt = (t: number) => {
 export const crownAt = (t: number) => {
   const f = t * FPS;
   if (f < 664) return { on: 0, carry: 0, lower: 0, seat: 0, sparkle: 0, poof: 0, label: 0 };
-  return { on: f < 820 ? 1 : 0, carry: k1(f, [[664, 0], [676, 1]]), lower: k1(f, [[676, 0], [686, 1]]), seat: f >= 686 ? 1 : 0,
+  return { on: f < 816 ? 1 : 0, carry: k1(f, [[664, 0], [676, 1]]), lower: k1(f, [[676, 0], [686, 1]]), seat: f >= 686 ? 1 : 0,
     sparkle: Math.max(wob(f, 686, 1, 6), wob(f, 732, 1, 6)), poof: k1(f, [[816, 0], [824, 1]]), label: labelAt(f, 686, 744) };
 };
 /** THE CHEER + THE ACCEPTANCE (shot 4, THE MEME; cast both friends): nod (-1..1 BEAN's ONE slow deadpan NOD 690-702), palms (0..1 BEAN's
@@ -664,7 +666,7 @@ export const followAt = (t: number) => {
   if (f < 664) return Z;
   return { sign: f < 756 || f >= 813 ? 0 : k1(f, [[756, 0], [760, 1.08], [762, 1]]), sparkle: wob(f, 760, 1, 5),
     grin: k1(f, [[756, 0], [762, 1], [810, 1], [818, 0]]), nod: f > 766 && f < 782 ? Math.sin(((f - 766) / 16) * Math.PI * 2) * 0.5 : 0,
-    poof: f < 812 ? 0 : k1(f, [[812, 0], [822, 1]]), reset: k1(f, [[826, 0], [846, 1]]) };
+    poof: f < 813 ? 0 : k1(f, [[813, 0], [822, 1]]), reset: k1(f, [[826, 0], [846, 1]]) };
 };
 /** BEAN's face moods per line (cast; yard shots; one feeling per line): annoyed (THE DEADPAN-ANNOYED face: heavy half lids, one brow down, a
  *  flat mouth pulled down at one corner, a side-eye at the bugs: ON at frame 0 (the hook), held to 70, out 70-76; THE LOOP: back on 826-846 =
@@ -792,7 +794,7 @@ const C1hook = (f: number, d = 0) => K(f, Yd2(0.06, 1.5, 4.5 - 0.0003 * d), Yd2(
 const C1you = (f: number, d = 0) => K(f, Yd2(-0.8, 1.32, 3.5 - 0.0003 * d), Yd2(-1.0, 1.32, -0.2), 48);
 // ---- shot 2: THE LAB (looking toward -z at THE CHOICE BOX; the watermark corner = plain lab wall) ----
 // C2lab (108-152, an establishing WIDE; glide 152-172 -> C2score for "worn socks" 178 .. "hundred" 289): DOC (screen-left) + THE CHOICE BOX whole (both round windows, THE START JAR, the button), the round lab window's sun
-const C2lab = (f: number, d = 0) => K(f, Lb2(0.15, 1.7, 5.45 - 0.0003 * d), Lb2(0.15, 1.4, -0.8), 70);
+const C2lab = (f: number, d = 0) => K(f, Lb2(-0.36, 1.6, 4.9 - 0.0003 * d), Lb2(-0.36, 1.35, -0.8), 70);
 // C2score (172-361): closer on the two round windows (the pile vs the lonely sleeve) + THE TALLY BOARD above, the x100 stamp up top
 const C2score = (f: number, d = 0) => K(f, Lb2(0, 1.98, 3.0 - 0.0003 * d), Lb2(0, 1.92, -0.8), 50);
 // C3skin (361-478): close on BEAN's shoulder + collar + his mitten holding the melon at chest height, his face in frame (puzzled), the puffs
@@ -802,15 +804,17 @@ const C3skin = (f: number, d = 0) => K(f, Yd2(-0.26, 1.44, 2.25 - 0.0003 * d), Y
 const C3turn = (f: number, d = 0) => K(f, Yd2(-0.25, 1.5, 5.4 - 0.0003 * d), Yd2(-0.35, 1.62, -1.0), 56);
 // C3score (543-664): BEAN chest-up + the drum table (THE CALENDAR) screen-right of him, room above his head for the score card, the helper's
 // entry screen-left
-const C3score = (f: number, d = 0) => K(f, Yd2(-0.68, 1.6, 3.4 - 0.0003 * d), Yd2(-0.68, 1.6, -0.2), 52);
+const C3score = (f: number, d = 0) => K(f, Yd2(-0.76, 1.6, 3.4 - 0.0003 * d), Yd2(-0.76, 1.6, -0.2), 58);
 // C4crown (664-744): BEAN + PAL medium-wide, room above BEAN's head for the V formation + the crown, the bulbs glowing above
 const C4crown = (f: number, d = 0) => K(f, Yd2(0.06, 1.5, 4.4 - 0.0003 * d), Yd2(0.06, 1.42, -0.2), 52);
 // C4follow (762-820): a touch wider + left: the FOLLOW board whole above / screen-left of BEAN's head (clear of the left edge + the watermark)
-const C4follow = (f: number, d = 0) => K(f, Yd2(-0.24, 1.5, 5.0 - 0.0003 * d), Yd2(-0.26, 1.42, -0.2), 56);
+const C4follow = (f: number, d = 0) => K(f, Yd2(-0.34, 1.5, 5.0 - 0.0003 * d), Yd2(-0.36, 1.42, -0.2), 56);
 export const CAMS: Record<number, CK[]> = {
-  1: [C1hook(0), C1hook(52, 52), C1you(72), C1you(108, 36)],
+  // (a PUNCH-IN cut 61 -> 62: PAL never slides out through the frame edge)
+  1: [C1hook(0), C1hook(61, 61), C1you(62), C1you(108, 46)],
   2: [C2lab(108), C2lab(152, 44), C2score(172), C2score(361, 189)],
-  3: [C3skin(361), C3skin(478, 117), C3turn(498), C3turn(525, 27), C3score(543), C3score(664, 121)],
+  // (THE TURN: a clean cut 485 -> 486 to the still wide C3turn (PAL never slides in through the frame edge); the sun dips 490-506 on it)
+  3: [C3skin(361), C3skin(485, 124), C3turn(486), C3turn(525, 39), C3score(543), C3score(664, 121)],
   4: [C4crown(664), C4crown(744, 80), C4follow(762), C4follow(820, 58), C1hook(850), C1hook(TOTAL)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). None in the first pass. */
@@ -866,7 +870,7 @@ export const camAt = (id: number, f: number): Cam => {
 };
 // mild lens blur only (backgrounds must be SHARP): [frame, cInf], linearly blended between keys (no pops); equal at THE LOOP's ends
 // (854 == 0); steps only on the cuts.
-const DOFK: [number, number][] = [[0, 0.035], [107, 0.035], [108, 0.03], [360, 0.03], [361, 0.045], [478, 0.045], [498, 0.035], [525, 0.035], [543, 0.04],
+const DOFK: [number, number][] = [[0, 0.035], [107, 0.035], [108, 0.03], [360, 0.03], [361, 0.045], [485, 0.045], [486, 0.035], [525, 0.035], [543, 0.04],
   [663, 0.04], [664, 0.035], [744, 0.035], [762, 0.035], [820, 0.035], [850, 0.035], [TOTAL, 0.035]];
 export const dofAt = (f: number): { cInf: number; focus?: (f: number) => V3 } => {
   let i = 0;

@@ -5,7 +5,7 @@
 //     TWO LOW LAWN CHAIRS on it facing the lens (CHAIR_W wide; seat top SEAT_Y; back top CHAIRBACK_Y; FLAT WIDE armrests at ARMREST_Y on SOLID
 //     side panels down to the blanket: never sticks, knobs or tubes at hip height): BEAN's (centre CHAIR_B_X, just behind his card plane
 //     BEAN_CARD_Z) + PAL's (CHAIR_P_X, behind PAL_CARD_Z): soft striped fabric (chairA / chairB) on a chunky rounded wooden frame (chairFrame).
-//     THE DRUM TABLE (DRUM_C, radius DRUM_R, top DRUM_Y = chest height): a tall solid round drum (no legs) between the chairs; two lemonade
+//     THE TRAY TABLE (DRUM_C, radius DRUM_R, top DRUM_Y): a LOW WIDE FLAT round tray resting across the inner armrests; two lemonade
 //     cups on it (plain cups, NO straws, no logos); the melon slices set down on it are cast's.
 //     THE PICNIC BASKET: a round wicker basket with a lid on the blanket's front-right corner (clear of every face + label).
 //   THE LAB (shot 2, local to LAB):
@@ -134,12 +134,12 @@ const yard = (g: THREE.Group) => {
   const bl = mesh(blanketGeo(), tmat(ginghamTex(), 0.2), false);
   bl.position.set(BLANKET_C[0], 0, BLANKET_C[2]); g.add(bl);
   chair(B, F, CHAIR_B_X, BEAN_CARD_Z); chair(B, F, CHAIR_P_X, PAL_CARD_Z);
-  // THE DRUM TABLE: a painted drum, a lipped top + a base ring (solid, no legs)
-  const [dx, , dz] = DRUM_C;
-  const body = mesh(new THREE.CylinderGeometry(DRUM_R, DRUM_R, DRUM_Y - 0.07, 40, 1, true), tmat(drumTex(), 0.22)); body.position.set(dx, 0.035 + (DRUM_Y - 0.07) / 2, dz); F.add(body);
-  B.add(lathe([[0, 0], [DRUM_R + 0.018, 0], [DRUM_R + 0.022, 0.02], [DRUM_R + 0.012, 0.045], [DRUM_R - 0.01, 0.05]]).translate(dx, 0, dz), P.drumDk, "paint");
-  B.add(lathe([[DRUM_R - 0.01, -0.04], [DRUM_R + 0.014, -0.035], [DRUM_R + 0.024, -0.012], [DRUM_R + 0.02, 0.0], [0, 0.0]]).translate(dx, DRUM_Y, dz), P.drumDk, "paint");
-  B.add(cylY(DRUM_R - 0.012, 0.004, dx, DRUM_Y + 0.001, dz, 40), P.drum, "matte");
+  // THE TRAY TABLE: a LOW, WIDE, FLAT round wooden tray (DRUM_R) resting across the two inner armrests (its underside just on the armrest
+  // slabs): wider than tall, nothing under it (no drum, no post, no tube at hip height); a cream painted top with a ring of coral dots
+  const [dx, , dz] = DRUM_C, R = DRUM_R;
+  B.add(lathe([[0, -0.05], [R - 0.03, -0.05], [R - 0.004, -0.04], [R + 0.012, -0.012], [R + 0.014, 0.014], [R - 0.004, 0.018], [R - 0.016, 0.004], [0, 0.0]], 56).translate(dx, DRUM_Y, dz), P.drumDk, "paint");
+  B.add(cylY(R - 0.014, 0.004, dx, DRUM_Y + 0.001, dz, 56), P.drum, "matte");
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; B.add(cylY(0.022, 0.003, dx + Math.cos(a) * (R - 0.06), DRUM_Y + 0.004, dz + Math.sin(a) * (R - 0.06), 18), "#ff8a6a", "matte"); }
   // two lemonade cups at the BACK of the top (no straws, no logos), a lemonade disc inside each
   for (const ox of [-0.1, 0.1]) {
     const cx = dx + ox, cz = dz - 0.1;
@@ -174,23 +174,24 @@ const sockTex = (k: "A" | "B") => canvasTex("mqb_sock" + k, 256, 320, (g) => {
   g.lineWidth = 12; g.beginPath(); g.moveTo(70, 16); g.lineTo(178, 16); g.lineTo(178, 196); g.quadraticCurveTo(182, 300, 96, 300); g.lineTo(52, 300);
   g.quadraticCurveTo(14, 298, 16, 262); g.quadraticCurveTo(20, 226, 62, 214); g.lineTo(70, 200); g.closePath(); g.stroke();
 });
-/** a FLAT worn sleeve laid out + hung by its shoulder (wide top, a cuff band at the bottom, soft fabric creases; never a tube) */
+/** a FLAT worn SLEEVE hung by its wide SHOULDER end: a long tapered fabric silhouette hanging diagonally down to a narrow end with a cream
+ *  CUFF band (no waistband, no legs: never pants, never a tube) */
 const sleeveTex = (key: string, col: string, dk: string) => canvasTex("mqb_sleeve" + key, 320, 300, (g) => {
-  g.lineJoin = "round";
-  const path = () => { g.beginPath(); g.moveTo(26, 20); g.quadraticCurveTo(160, 6, 294, 20); g.lineTo(262, 226); g.quadraticCurveTo(160, 238, 58, 226); g.closePath(); };
+  g.lineJoin = "round"; g.lineCap = "round";
+  const path = () => { g.beginPath(); g.moveTo(22, 30); g.quadraticCurveTo(110, -2, 200, 20); g.quadraticCurveTo(262, 110, 294, 214); g.lineTo(236, 252); g.quadraticCurveTo(118, 170, 22, 30); g.closePath(); };
   path(); g.fillStyle = col; g.fill();
   g.save(); path(); g.clip();
-  g.fillStyle = dk; g.globalAlpha = 0.35;
-  g.beginPath(); g.moveTo(26, 20); g.lineTo(80, 20); g.lineTo(96, 226); g.lineTo(58, 226); g.closePath(); g.fill();
-  g.globalAlpha = 0.5; g.strokeStyle = dk; g.lineWidth = 6; g.lineCap = "round";
-  g.beginPath(); g.moveTo(150, 60); g.quadraticCurveTo(170, 110, 160, 150); g.stroke();
-  g.beginPath(); g.moveTo(220, 90); g.quadraticCurveTo(230, 130, 215, 170); g.stroke();
-  g.globalAlpha = 1; g.restore();
-  // the cuff band
-  g.fillStyle = "#fff4ec"; g.beginPath(); g.moveTo(60, 214); g.quadraticCurveTo(160, 226, 260, 214); g.lineTo(254, 262); g.quadraticCurveTo(160, 274, 66, 262); g.closePath(); g.fill();
-  g.strokeStyle = INK; g.lineWidth = 11; g.stroke();
-  path(); g.lineWidth = 12; g.stroke();
-  g.strokeStyle = dk; g.lineWidth = 5; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(40, 40); g.quadraticCurveTo(160, 28, 280, 40); g.stroke(); g.setLineDash([]);
+  g.fillStyle = dk; g.globalAlpha = 0.3;
+  g.beginPath(); g.moveTo(22, 30); g.quadraticCurveTo(118, 170, 236, 252); g.lineTo(256, 238); g.quadraticCurveTo(140, 150, 60, 30); g.closePath(); g.fill();
+  g.globalAlpha = 0.5; g.strokeStyle = dk; g.lineWidth = 6;
+  g.beginPath(); g.moveTo(120, 60); g.quadraticCurveTo(170, 110, 200, 150); g.stroke();
+  g.beginPath(); g.moveTo(170, 50); g.quadraticCurveTo(215, 100, 238, 140); g.stroke();
+  g.globalAlpha = 1;
+  // the cream CUFF band across the narrow end
+  g.fillStyle = "#fff4ec"; g.beginPath(); g.moveTo(272, 168); g.lineTo(294, 214); g.lineTo(236, 252); g.lineTo(198, 214); g.closePath(); g.fill();
+  g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.moveTo(272, 168); g.quadraticCurveTo(232, 188, 198, 214); g.stroke();
+  g.restore();
+  path(); g.strokeStyle = INK; g.lineWidth = 12; g.stroke();
 });
 /** the sleeve card size (a little larger than the contract's fabric box, its TOP pegged on the line) */
 const SLW = SLEEVE_W * 1.32, SLH = Math.max(SLEEVE_H * 1.35, LINE_Y - 0.005 - (SLEEVE_L[1] - SLEEVE_H * 0.55));
@@ -253,8 +254,8 @@ class Lab {
     B.add(T(rbox(0.3, pedH - 0.1, 0.3, 0.04), POD_C[0], 0.06 + (pedH - 0.1) / 2, POD_C[2]), P.boxDk, "paint");
     B.add(T(rbox(0.38, 0.06, 0.38, 0.025), POD_C[0], pedH - 0.03, POD_C[2]), P.boxTrim, "paint");
     // ---- THE BIG ROUND BUTTON's cream plate (on the cabinet's left side) ----
-    B.add(T(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 40), BUTTON_C[0] + 0.005, BUTTON_C[1], BUTTON_C[2], 0, 0, Math.PI / 2), P.boxTrim, "paint");
-    B.add(T(new THREE.TorusGeometry(0.105, 0.016, 10, 40), BUTTON_C[0] - 0.012, BUTTON_C[1], BUTTON_C[2], 0, Math.PI / 2), P.buttonDk, "gloss");
+    B.add(T(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 40), BUTTON_C[0], BUTTON_C[1], BUTTON_C[2] - 0.005, Math.PI / 2), P.boxTrim, "paint");
+    B.add(T(new THREE.TorusGeometry(0.1, 0.016, 10, 40), BUTTON_C[0], BUTTON_C[1], BUTTON_C[2] + 0.012), P.buttonDk, "gloss");
     B.build(g);
     const sign = decal(1.36, 0.255, boxTextTex()); sign.position.set(bx, BOXSIGN_Y, BOX_FRONT_Z + 0.067); g.add(sign);
     // ---- THE SOCKS (a pair per line: each hangs from its peg, origin = its top) ----
@@ -282,8 +283,8 @@ class Lab {
     this.lid.add(mesh(tint(lidG, P.jarLid), pmat("gloss", 0.3)));
     this.lid.add(mesh(tint(new THREE.CylinderGeometry(POD_R * 0.62, POD_R * 0.62, 0.006, 32).translate(0, -0.002, POD_R * 0.72), P.buttonDk), pmat("paint", 0.3)));
     // ---- THE BIG ROUND BUTTON (a red dome; presses +x into the side, lights on its boop) ----
-    this.button.position.set(BUTTON_C[0] - 0.012, BUTTON_C[1], BUTTON_C[2]); g.add(this.button);
-    const dome = mesh(new THREE.SphereGeometry(0.095, 32, 16, 0, TAU, 0, Math.PI / 2), this.btnMat); dome.rotation.z = Math.PI / 2; dome.scale.set(1, 0.55, 1); this.button.add(dome);
+    this.button.position.set(BUTTON_C[0], BUTTON_C[1], BUTTON_C[2] + 0.012); g.add(this.button);
+    const dome = mesh(new THREE.SphereGeometry(0.09, 32, 16, 0, TAU, 0, Math.PI / 2), this.btnMat); dome.rotation.x = Math.PI / 2; dome.scale.set(1, 0.55, 1); this.button.add(dome);
     this.root.traverse((o) => { o.frustumCulled = false; });
   }
   update(t: number) {
@@ -308,7 +309,7 @@ class Lab {
     this.lid.rotation.x = -1.05 * lp * (Ch.pod > 0 || f >= 147 ? 1 : 0);
     // the button: presses in + lights up on its boop
     const pr = Math.max(Lb.press, Lb.swap);
-    this.button.position.x = BUTTON_C[0] - 0.012 + 0.03 * pr;
+    this.button.position.z = BUTTON_C[2] + 0.012 - 0.03 * pr;
     this.btnMat.emissiveIntensity = 0.25 + 0.9 * Lb.boop + 0.25 * pr;
   }
 }

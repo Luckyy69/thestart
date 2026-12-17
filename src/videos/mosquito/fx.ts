@@ -22,7 +22,7 @@ import {
   podPt, palHeadPt, beatPh, BEAT_P, k1,
 } from "./story";
 import { signHomeAt, signPoofAt, headAt, handAt } from "./cast";
-import { bugsAt, crownPt, bucketLipAt, BUG_R } from "./cast_mq_bugs";
+import { bugsAt, crownPt, bucketLipAt, BUG_R, helperPoofPt } from "./cast_mq_bugs";
 import { drawSparkle } from "./glyph";
 import { camOf, F } from "./cast_tn_kit";
 
@@ -67,6 +67,22 @@ const cloud = (g0: G, puffs: [number, number, number][], fill: string, hi: strin
   g.fillStyle = hi; for (const [x, y, r] of puffs) { g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.42, r * 0.34, r * 0.2, -0.4, 0, TAU); g.fill(); }
   g.restore();
 };
+/** ONE SOLID round cloud: every puff's ink disc first, then every puff's light cream fill (one union: no inner rims, no hole, no ring), one
+ *  soft sheen; never dark */
+const solidCloud = (g: G, puffs: [number, number, number][], lw: number, fill = "#fff8ea") => {
+  if (!puffs.length) return;
+  g.save();
+  g.fillStyle = INK; for (const [x, y, r] of puffs) { g.beginPath(); g.arc(x, y, r + lw, 0, TAU); g.fill(); }
+  g.fillStyle = fill; for (const [x, y, r] of puffs) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+  g.fillStyle = "rgba(255,255,255,0.75)"; const [x0, y0, r0] = puffs[0]; g.beginPath(); g.ellipse(x0 - r0 * 0.35, y0 - r0 * 0.45, r0 * 0.4, r0 * 0.22, -0.4, 0, TAU); g.fill();
+  g.restore();
+};
+/** a solid round cloud of radius ~R (px) about (cx, cy): a core disc + n overlapping rim puffs, all scaled by k about the centre */
+const roundCloud = (cx: number, cy: number, R: number, k: number, n = 10): [number, number, number][] => {
+  const o: [number, number, number][] = [[cx, cy, R * 0.68 * k]];
+  for (let i = 0; i < n; i++) { const a = (i / n) * TAU + 0.35; o.push([cx + Math.cos(a) * R * 0.66 * k, cy + Math.sin(a) * R * 0.66 * k, R * (0.31 + 0.03 * (i % 3)) * k]); }
+  return o;
+};
 const puffRing = (cx: number, cy: number, R: number, k: number, n = 8): [number, number, number][] => {
   const out: [number, number, number][] = [[cx, cy, R * 0.45 * k]];
   for (let i = 0; i < n; i++) { const a = (i / n) * TAU + 0.3; out.push([cx + Math.cos(a) * R * 0.55 * k, cy + Math.sin(a) * R * 0.4 * k, R * (0.26 + 0.05 * (i % 3)) * k]); }
@@ -100,7 +116,7 @@ const bubble = (g: G, x: number, y: number, r: number, a = 1) => {
 const wedge = (g: G, x: number, y: number, r: number, a = 1) => {
   if (a < 0.02) return;
   g.save(); g.globalAlpha *= cl(a); g.translate(x, y);
-  g.beginPath(); g.moveTo(-r, r * 0.6); g.lineTo(r, r * 0.6); g.lineTo(r, -r * 0.1); g.lineTo(-r, r * 0.6 - r * 0.05); g.closePath();
+  g.beginPath(); g.moveTo(-r, r * 0.55); g.lineTo(r, r * 0.55); g.lineTo(r, -r * 0.65); g.closePath();
   g.fillStyle = P.cheese; g.fill(); g.lineWidth = Math.max(4, r * 0.12); g.strokeStyle = INK; g.lineJoin = "round"; g.stroke();
   g.fillStyle = P.cheeseHole; for (const [hx, hy, hr] of [[0.3, 0.3, 0.14], [-0.2, 0.42, 0.1], [0.65, 0.2, 0.09]]) { g.beginPath(); g.arc(hx * r, hy * r, hr * r, 0, TAU); g.fill(); }
   g.restore();
@@ -123,18 +139,16 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     card(`mqHeart|${q8(k)}|${Math.round(ph * 10)}`, (p) => heart(p.g, 256, 400 - 260 * ph, 70, k * Math.sin(Math.PI * ph)), at(b.p, 0.02, BUG_R * 1.5, 0), BUG_R * 2.4, BUG_R * 2.4, 0.04);
   }
   if (place === "lab") {
-    // THE STINK SQUIGGLES: soft wavy lines rising off the socks in each window + THE SOCK POOF
+    // THE STINK PUFFS: small ROUND green-grey smell puffs rising straight UP off each SOCK (from the sock tops, above the bugs: never near a
+    // bug's face, never a line / squiggle / strand); each grows in, drifts up, then shrinks away + THE SOCK POOF
     const So = socksAt(t);
-    if (So.stink > 0.03) for (const sd of ["L", "R"] as const) card(`mqStink|${sd}|${q8(So.stink)}|${Math.round(f / 3) % 8}`, (p) => {
-      const g = p.g; g.lineCap = "round";
-      // (cam pass) SHORT soft wisps (~0.1 m), never long hanging worm-like strands: each wisp rises + fades and restarts (3 per window)
-      for (let i = 0; i < 3; i++) {
-        const kq = Math.round(f / 3) % 8, x0 = 150 + i * 105, ph = kq * 0.8 + i * 2, rise = (kq / 8 + i / 3) % 1, y0 = 400 - rise * 90, a = So.stink * Math.sin(Math.PI * rise);
-        g.beginPath(); for (let y = y0; y > y0 - 96; y -= 8) g.lineTo(x0 + 9 * Math.sin(y * 0.07 + ph), y);
-        g.globalAlpha = a; g.lineWidth = 13; g.strokeStyle = INK; g.stroke(); g.lineWidth = 7; g.strokeStyle = P.stink; g.stroke();
-      }
-      g.globalAlpha = 1;
-    }, at(portPt(sd), 0, 0.05, 0.1), 0.5, 0.5, 0.05);
+    if (So.stink > 0.03) for (const sd of ["L", "R"] as const) for (const sx of [-1, 1]) for (let j = 0; j < 2; j++) {
+      const ph = (((f - 180) / 22 + j * 0.5 + (sx > 0 ? 0.25 : 0) + (sd === "R" ? 0.12 : 0)) % 1 + 1) % 1;
+      const r = 0.052 * So.stink * Math.sin(Math.PI * ph) ** 0.6 * (j ? 0.8 : 1);
+      if (r < 0.006) continue;
+      const Pt = at(portPt(sd), sx * 0.13 + 0.03 * Math.sin(ph * 5 + j * 2 + sx), 0.21 + 0.17 * ph, 0.06);
+      card(`mqStinkPuff|${j}`, (p) => cloud(p.g, puffRing(256, 256, 220, 1, 5), "#c8d8b0", "#eef4e0", 7, 1, "#a8b898"), Pt, r * 2.6, r * 2.6, 0.03);
+    }
     if (So.poof > 0.05) for (const sd of ["L", "R"] as const) card(`mqSockPoof|${sd}|${q8(So.poof)}`, (p) => cloud(p.g, puffRing(256, 256, 220, 1 - 0.4 * (1 - So.poof), 8), "#ffffff", "#ffffff", 8, So.poof), at(portPt(sd), 0, 0.15, 0.1), 0.45, 0.45, 0.05);
     // THE STAMP DUST at the cabinet base on the slam
     if (f >= 286 && f < 304) { const u = (f - 286) / 18; card(`mqDust|${Math.round(u * 36)}`, (p) => cloud(p.g, puffRing(256, 300, 230, 0.6 + 0.4 * u, 7), "#fff6ea", "#ffffff", 6, 1 - sm2(u)), at(podPt(), 0, -0.6, 0.3), 1.2, 1.2, 0.1); }
@@ -145,23 +159,26 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     // each grows in, then shrinks away at the top (never an alpha fade, never over his face) + THE CHEESE WEDGES popping out of them
     const Sm = smellAt(t), Cz = cheeseAt(t);
     if (Sm.on > 0.02) {
-      const N = beanNeckPt(), Hm = handAt(id, t, "L"), more = 1 + 0.5 * Sm.more, NP = 10;
+      // (6 SEPARATE puffs, each on its own fanned-out drift direction + speed: gaps between them, varied sizes, never one stacked column)
+      const N = beanNeckPt(), Hm = handAt(id, t, "L"), more = 1 + 0.4 * Sm.more, NP = 6;
       for (let k = 0; k < NP; k++) {
-        const ph = (((f - 360) / 44 + k / NP) % 1 + 1) % 1, src = k % 2 ? at(Hm, 0.05, 0.05, 0.02) : at(N, 0.13, -0.01, 0.12);
-        const P0 = at(src, 0.3 * ph ** 0.75 + 0.03 * Math.sin(k * 2.3 + ph * 5), 0.3 * ph, 0.02);
-        const r = (0.03 + 0.045 * Math.sin(Math.PI * Math.min(1, ph * 1.15)) ** 0.7) * more * Sm.on * (1 + 0.15 * (k % 3));
+        const ph = (((f - 360) / (40 + 9 * (k % 3)) + k / NP) % 1 + 1) % 1, src = k % 2 ? at(Hm, 0.05, 0.05, 0.02) : at(N, 0.13, -0.01, 0.12);
+        const fan = [0.25, 0.75, 0.45, 1.0, 0.1, 0.6][k];
+        const P0 = at(src, (0.12 + 0.36 * fan) * ph ** 0.8, (0.38 - 0.2 * fan) * ph, 0.02);
+        const r = (0.024 + 0.036 * Math.sin(Math.PI * Math.min(1, ph * 1.15)) ** 0.7) * more * Sm.on * [1, 0.7, 1.15, 0.85, 0.75, 1.05][k];
         if (r < 0.006) continue;
         card(`mqSmell|${k % 3}`, (p) => cloud(p.g, puffRing(256, 256, 220, 1, 5), P.smell, P.smellHi, 6, 1, P.smellDk), P0, r * 2.6, r * 2.6, 0.03);
       }
       if (Cz.icons > 0.02) {
-        const W3: [number, number, number, number][] = [[0.3, 0.1, 0.05, 0], [0.4, 0.25, 0.045, 1.3], [0.24, -0.08, 0.04, 2.6]];
+        // (up in the puffs' drift, clear of BEAN's face + every sniffer bug)
+        const W3: [number, number, number, number][] = [[0.32, 0.5, 0.05, 0], [0.52, 0.38, 0.045, 1.3], [0.6, 0.15, 0.04, 2.6]];
         for (const [dx, dy, r, ph] of W3) {
           const Pt = at(N, dx, dy + 0.012 * Math.sin(f * 0.18 + ph), 0.2);
-          card(`mqWedge|${q8(Cz.icons)}`, (p) => wedge(p.g, 256, 280, 150 * Math.min(1.12, Cz.icons), 1), Pt, r * 2.4, r * 2.4, 0.02);
+          card(`mqWedge|${q8(Cz.icons)}`, (p) => wedge(p.g, 256, 280, 170 * Math.min(1.12, Cz.icons), 1), Pt, r * 3.4, r * 3.4, 0.08);
         }
       }
       // tiny SNIFF ticks at two sniffers' noses (smellAt.sniff)
-      if (Sm.sniff > 0.25) for (const b of bugsAt(id, t)) {
+      if (Sm.sniff > 0.25 && Sm.sniff > 9) for (const b of bugsAt(id, t)) {
         if (b.i > 1) continue;
         card(`mqSniff|${q8(Sm.sniff)}`, (p) => { const g = p.g; g.lineCap = "round"; for (const a of [-0.5, 0, 0.5]) { g.lineWidth = 18; g.strokeStyle = INK; g.beginPath(); g.moveTo(256 + Math.cos(Math.PI + a) * 120, 256 + Math.sin(Math.PI + a) * 120); g.lineTo(256 + Math.cos(Math.PI + a) * (120 + 110 * Sm.sniff), 256 + Math.sin(Math.PI + a) * (120 + 110 * Sm.sniff)); g.stroke(); g.lineWidth = 8; g.strokeStyle = "#fff4c8"; g.stroke(); } }, at(b.p, -0.02, 0, 0.02), BUG_R * 3, BUG_R * 3, 0.03);
       }
@@ -180,22 +197,31 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     if (Bb.foam > 0.02) {
       const H = headAt(id, t);
       card(`mqFoam|${q8(Bb.foam)}|${Math.round(f / 2) % 12}`, (p) => {
+        // (drawn at 1 / 1.4 about the centre on a 1.4x card: no bubble ever reaches the card edge)
+        p.g.save(); p.g.translate(256, 256); p.g.scale(1 / 1.4, 1 / 1.4); p.g.translate(-256, -256);
         for (let i = 0; i < 30; i++) {
           const a = (i / 30) * TAU + 0.2 * Math.sin(i * 1.7), r = 205 + 34 * ((i * 5) % 3), x = 256 + Math.cos(a) * r, y = 256 + Math.sin(a) * r * 0.92 + 4 * Math.sin(f * 0.3 + i);
           if (y > 120 && y < 400 && Math.abs(x - 256) < 175) continue;
           const pop = f > 652 ? cl(1 - (f - 652 - (i % 5) * 1.6) / 4) : 1;
           bubble(p.g, x, y, (20 + 9 * ((i * 3) % 4)) * Math.min(1, Bb.foam * 1.4) * pop, 1);
         }
-      }, at(H, 0, 0.02, 0), 0.78, 0.78, 0.14);
+        p.g.restore();
+      }, at(H, 0, 0.02, 0), 0.78 * 1.4, 0.78 * 1.4, 0.14);
     }
     if (Bb.drip > 0.05) {
       const H = headAt(id, t);
       for (let k = 0; k < 3; k++) { const ph = (((f - 640) / 14 + k / 3) % 1 + 1) % 1; card(`mqDrip|${k}`, (p) => { const g = p.g; g.fillStyle = P.bubbleRim; g.strokeStyle = INK; g.lineWidth = 16; g.beginPath(); g.moveTo(256, 90); g.bezierCurveTo(330, 260, 330, 400, 256, 420); g.bezierCurveTo(182, 400, 182, 260, 256, 90); g.fill(); g.stroke(); g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(232, 330, 22, 34, 0, 0, TAU); g.fill(); }, at(H, (k - 1) * 0.3, -0.12 - 0.22 * ph, 0.12), 0.05 * Bb.drip, 0.05 * Bb.drip, 0.02); }
     }
+    // THE HELPER's POOFS: ONE small solid light cloud just BEHIND it, full size on 614 (it pops up on its stool in front) + on 653 (it shrinks away)
+    if (id === 3) for (const f0 of [614, 653]) if (f >= f0 && f < f0 + 9) {
+      const k = 1 - sm2((f - f0) / 9);
+      if (k > 0.05) card(`mqHelperPoof|${Math.round(f)}`, (p) => solidCloud(p.g, roundCloud(256, 256, 236, k, 9), 8 * Math.max(0.4, k)), helperPoofPt(), 1.0, 1.0, 0);
+    }
     // THE CROWN SPARKLES + THE CROWN POOF
     const Cr = crownAt(t);
     if (Cr.sparkle > 0.05) card(`mqCrownSpark|${q8(Cr.sparkle)}`, (p) => { for (const [x, y, r] of [[90, 150, 50], [420, 130, 44], [256, 60, 36]] as number[][]) drawSparkle(p.g, x, y, r, Cr.sparkle, P.sparkGold); }, crownPt(t), 0.4, 0.4, 0.08);
-    if (Cr.poof > 0.01 && Cr.poof < 0.999) card(`mqCrownPoof|${q8(Cr.poof)}`, (p) => { if (Cr.poof < 0.5) cloud(p.g, puffRing(256, 256, 200, 0.7 + 0.3 * sm2(Cr.poof * 2), 7), "#ffffff", "#ffffff", 7, 1); burst(p.g, 256, 256, 230, cl((Cr.poof - 0.4) / 0.6), 6); }, at(crownPt(t), 0, 0.05, 0), 0.4, 0.4, 0.1);
+    // THE CROWN POOF: ONE small solid light cloud, full size on 816 (the crown gone under it), shrinking away as one piece
+    if (f >= 816 && f < 824) { const k = 1 - sm2((f - 816) / 8); if (k > 0.05) card(`mqCrownPoof|${Math.round(f)}`, (p) => solidCloud(p.g, roundCloud(256, 256, 210, k, 8), 8 * Math.max(0.4, k)), at(crownPt(t), 0, 0.05, 0), 0.4, 0.4, 0.1); }
     // PAL's CLAP TICKS: ON each clap (the same beat envelope cast_mq_bean claps on), between his mittens at chest height
     if (id === 4 && f >= 693 && f < 747) {
       const cw = clapW(f), bp = beatPh(f) * BEAT_P, d = Math.min(bp, BEAT_P - bp), shut = cw * Math.exp(-((d / 2.4) ** 2));
@@ -206,13 +232,10 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     // then bursting into FILLED puffs
     const Fo = followAt(t);
     if (id === 4 && Fo.sparkle > 0.03) { const sh = signHomeAt(id, t); card(`mqSpark|${q8(Fo.sparkle)}`, (p) => { for (let i = 0; i < 6; i++) drawSparkle(p.g, 80 + i * 70, 60 + 30 * (i % 2), 26, Fo.sparkle, "#fff4c8"); }, sh, FOLLOW_W * 1.6, FOLLOW_W * 0.8, 0.05, { cw: 1024, ch: 512 }); }
-    if (id === 4 && f >= 809 && f < 824) {
-      const C0 = signPoofAt(id, 808 / FPS), gr = sm2((f - 809) / 3), br = cl((f - 815) / 8), D = 1.75;
-      const puffs = (k: number): [number, number, number][] => { const o: [number, number, number][] = [[256, 256, 118 * k]]; for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.35; o.push([256 + Math.cos(a) * 118 * k, 256 + Math.sin(a) * 118 * k, (82 + 10 * (i % 3)) * k]); } return o; };
-      card(`mqPoof|${Math.round(f * 2)}`, (p) => {
-        if (br <= 0) cloud(p.g, puffs(0.35 + 0.65 * gr), "#ffffff", "#ffffff", 9, 1, "#ece6f4");
-        else { cloud(p.g, puffs(1 - 0.7 * sm2(br * 1.5)), "#ffffff", "#ffffff", 9, 1 - sm2(br * 1.5), "#ece6f4"); burst(p.g, 256, 256, 250, br, 9); }
-      }, C0, D, D, 0.07);
+    if (id === 4 && f >= 813 && f < 823) {
+      // ONE solid round light-cream cloud, FULL SIZE on 813 (the same frame board + pole vanish under it), then shrinking away as ONE piece
+      const k = 1 - sm2((f - 813) / 9), D = 2.0;
+      if (k > 0.04) card(`mqPoof|${Math.round(f)}`, (p) => solidCloud(p.g, roundCloud(256, 256, 240, k, 10), 9 * Math.max(0.4, k)), signPoofAt(id, 812 / FPS), D, D, 0.07);
     }
   }
   return out;

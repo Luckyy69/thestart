@@ -133,7 +133,10 @@ export const bugsAt = (id: number, t: number): Bug[] => {
   for (let i = 0; i < n; i++) {
     const a = pose(A[0], i, A[1]), b = u > 0 ? pose(B[0], i, B[1]) : a;
     // an arc on the way (a little lift mid-flight)
-    const p = add(mix3(a.p, b.p, u), [0, 0.12 * Math.sin(Math.PI * u), 0]);
+    let p = add(mix3(a.p, b.p, u), [0, 0.12 * Math.sin(Math.PI * u), 0]);
+    // never across BEAN's face: a bug in front of his head plane is pushed out to the head's rim + its own radius
+    { const dx = p[0] - head[0], dy = p[1] - head[1], dz = p[2] - head[2], R = 0.24 + BUG_R + 0.04, d = Math.hypot(dx, dy);
+      if (dz > -0.08 && d < R) { const k = d > 1e-4 ? R / d : 1; p = [head[0] + (d > 1e-4 ? dx * k : R), head[1] + (d > 1e-4 ? dy * k : 0), p[2]]; } }
     out.push({ p, heart: lerp(a.heart, b.heart, u), umb: lerp(a.umb, b.umb, u), look: mixP(a.look, b.look, u), carry: u < 0.5 ? a.carry : b.carry, i });
   }
   return out;
@@ -181,7 +184,8 @@ const drawBug = (p: Pen, b: Bug, f: number, bl: number) => {
 type Geo = { rx: number; ry: number; cy: number; eyeX: number; eyeY: number; eyeR: number; mouthY: number; sh: P2; l1: number; l2: number; aw: number; mr: number };
 const GEO: Record<"doc" | "helper", Geo> = {
   doc: { rx: 0.47, ry: 0.44, cy: 0.44, eyeX: 0.15, eyeY: 0.62, eyeR: 0.085, mouthY: 0.47, sh: [0.4, 0.52], l1: 0.22, l2: 0.22, aw: 0.09, mr: 0.072 },
-  helper: { rx: 0.42, ry: 0.36, cy: 0.37, eyeX: 0.14, eyeY: 0.47, eyeR: 0.08, mouthY: 0.33, sh: [0.32, 0.6], l1: 0.22, l2: 0.22, aw: 0.085, mr: 0.07 },
+  // (the helper's arms: SHORT (0.12 + 0.12), from the upper sides of its round body, bent with the elbows out + down)
+  helper: { rx: 0.42, ry: 0.36, cy: 0.37, eyeX: 0.14, eyeY: 0.47, eyeR: 0.08, mouthY: 0.33, sh: [0.24, 0.66], l1: 0.12, l2: 0.12, aw: 0.085, mr: 0.07 },
 };
 type BlobS = { who: "doc" | "helper"; lid: number; look: P2; wide: number; brows: [number, number]; m: "smile" | "grin" | "o" | "wobble"; blush: number; R: P2; L: P2; rot: number; gog: number };
 const ik2 = (S: P2, W: P2, L1: number, L2: number, sd: number): [P2, P2] => {
@@ -195,26 +199,25 @@ const ik2 = (S: P2, W: P2, L1: number, L2: number, sd: number): [P2, P2] => {
 type Bucket = { c: P2; tip: number };
 /** THE BUCKET (figure metres, relative to the bucket centre): a wide round cartoon pail, no hose; it tips toward BEAN (screen-right) about
  *  its centre. Returns the corner points rotated (the grips + the LIP the bubbles pour from). */
-const BK_W = 0.26, BK_H = 0.24;
-const bucketPt = (bk: Bucket, x: number, y: number): P2 => { const a = -1.05 * bk.tip, c = Math.cos(a), sn = Math.sin(a); return [bk.c[0] + x * c - y * sn, bk.c[1] + x * sn + y * c]; };
+const BK_W = 0.3, BK_H = 0.24, BK_TIP = 0.5;
+const bucketPt = (bk: Bucket, x: number, y: number): P2 => { const a = -BK_TIP * bk.tip, c = Math.cos(a), sn = Math.sin(a); return [bk.c[0] + x * c - y * sn, bk.c[1] + x * sn + y * c]; };
 const drawStool = (p: Pen) => { const st = rrect(T(-0.2, 0)[0], T(0, HELPER_STOOL)[1], T(0.2, 0)[0], T(0, 0)[1], 0.05 * u); p.shadedFill(st, P.drum, P.drumDk, LT, 0.2 * u, 0.4); p.poly(st, null, 4.6); p.ell(T(0, HELPER_STOOL)[0], T(0, HELPER_STOOL)[1], 0.2 * u, 0.045 * u, P.drum, 4.2); };
 const drawBlob = (p: Pen, s: BlobS, up: number, bucket: Bucket | null) => {
   const olS = p.ol; p.ol = 5;
   const G = GEO[s.who], [c0, c1] = s.who === "doc" ? [P.doc, P.docDk] : [P.helper, P.helperDk];
   const TF = (x: number, y: number) => T(x, y + up);
-  const arm = (sd: number, W: P2): [P2[], P2] => { const S: P2 = [sd * G.sh[0], G.sh[1] + up], [E, Wq] = ik2(S, [W[0], W[1] + up], G.l1, G.l2, sd); return [thru(T(S[0], S[1]), T(E[0], E[1]), T(Wq[0], Wq[1]), 14), T(Wq[0], Wq[1])]; };
-  const [pR, WR] = arm(-1, s.R), [pL, WL] = arm(1, s.L);
+  const arm = (sd: number, W: P2): [P2[], P2, P2] => { const S: P2 = [sd * G.sh[0], G.sh[1] + up], [E, Wq] = ik2(S, [W[0], W[1] + up], G.l1, G.l2, sd); return [thru(T(S[0], S[1]), T(E[0], E[1]), T(Wq[0], Wq[1]), 14), T(Wq[0], Wq[1]), T(E[0], E[1])]; };
+  const [pR, WR, ER] = arm(-1, s.R), [pL, WL, EL] = arm(1, s.L);
   const body: P2[] = [];
   for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2; body.push(TF(G.rx * Math.cos(a), G.cy + G.ry * Math.sin(a))); }
   const sleeveCol = s.who === "doc" ? P.coat : c0;
-  for (const pts of [pR, pL]) { p.g.lineCap = "round"; p.stroke(pts, G.aw * u + 9, INK); p.stroke(pts, G.aw * u, sleeveCol); }
+  if (s.who === "doc") for (const pts of [pR, pL]) { p.g.lineCap = "round"; p.stroke(pts, G.aw * u + 9, INK); p.stroke(pts, G.aw * u, sleeveCol); }
   p.shadedFill(body, c0, c1, LT, G.rx * u, 0.42);
   if (s.who === "doc") p.clip(body, () => { p.poly(rrect(TF(-G.rx, 0)[0], TF(0, G.cy + 0.08)[1], TF(G.rx, 0)[0], TF(0, 0)[1], 0), P.coat, 0); for (const sd of [-1, 1]) p.poly(rrect(TF(sd * 0.2 - 0.07, 0)[0], TF(0, 0.32)[1], TF(sd * 0.2 + 0.07, 0)[0], TF(0, 0.22)[1], 0.02 * u), P.coatDk, 3); });
   p.inkRing(body, 5.4, 7, 0.4);
   if (s.who === "doc") { for (const sd of [-1, 1]) { const q = TF(sd * 0.12, G.cy + G.ry * 0.86 + 0.06 * s.gog); p.ell(q[0], q[1], 0.08 * u, 0.065 * u, rgba(P.goggle, 0.85), 5); } }
   else { const q = TF(0, G.cy + G.ry * 0.95); p.ell(q[0], q[1] - 0.05 * u, 0.18 * u, 0.075 * u, P.hat, 4.6); p.poly(rrect(q[0] - 0.18 * u, q[1] - 0.045 * u, q[0] + 0.18 * u, q[1] - 0.005 * u, 4), P.hatBand, 3); p.ell(q[0], q[1], 0.37 * u, 0.06 * u, P.hat, 4.6); }
-  // the helper's arms reach up past its hat brim to the pail: drawn again OVER the brim (short bent sleeves, elbows out)
-  if (s.who === "helper") for (const pts of [pR, pL]) { p.g.lineCap = "round"; p.stroke(pts.slice(Math.floor(pts.length * 0.3)), G.aw * u + 9, INK); p.stroke(pts.slice(Math.floor(pts.length * 0.3)), G.aw * u, sleeveCol); }
+  // the helper's SHORT bent sleeved arms (from its upper sides, elbows out): drawn over the brim, up to the pail resting on its hat
   // the face
   const fc = TF(0, G.eyeY);
   local(p, fc[0], fc[1], s.rot, () => {
@@ -230,16 +233,30 @@ const drawBlob = (p: Pen, s: BlobS, up: number, bucket: Bucket | null) => {
     else if (s.m === "o") p.ell(0, my + 0.01 * u, 0.03 * u, 0.035 * u, "#5a1e2a", 4);
     else p.stroke(thru([-mw, my - 0.012 * u], [0, my + (s.m === "grin" ? 0.05 : 0.035) * u], [mw, my - 0.012 * u], 10), 6);
   });
-  // THE BUCKET (resting on / raised above the helper's hat, tipping toward BEAN = screen-right)
+  // THE BUCKET (resting on the helper's hat = head height, tipping toward BEAN = screen-right), held by both short arms
   if (bucket) {
+    for (const pts of [pR, pL]) { p.g.lineCap = "round"; p.stroke(pts, G.aw * u + 9, INK); p.stroke(pts, G.aw * u, sleeveCol); }
     const q = (x: number, y: number) => { const b = bucketPt(bucket, x, y); return TF(b[0], b[1]); };
     const body: P2[] = [q(-BK_W / 2, BK_H / 2), q(BK_W / 2, BK_H / 2), q(BK_W * 0.4, -BK_H / 2), q(-BK_W * 0.4, -BK_H / 2)];
     p.shadedFill(body, P.bucket, P.bucketDk, LT, BK_W * u, 0.4); p.poly(body, null, 5);
-    const rimC = q(0, BK_H / 2), a = 1.05 * bucket.tip;
-    local(p, rimC[0], rimC[1], a, () => { p.ell(0, 0, BK_W * 0.5 * u, 0.035 * u, P.bucketRim, 4.2); p.ell(0, 0, BK_W * 0.4 * u, 0.02 * u, "#bfe4ff", 0); });
+    const rimC = q(0, BK_H / 2), a = -BK_TIP * bucket.tip;
+    local(p, rimC[0], rimC[1], -a, () => { p.ell(0, 0, BK_W * 0.5 * u, 0.035 * u, P.bucketRim, 4.2); p.ell(0, 0, BK_W * 0.4 * u, 0.02 * u, "#bfe4ff", 0); });
     p.stroke([q(-BK_W * 0.42, 0.02), q(BK_W * 0.42, 0.02)], 4, rgba(P.bucketDk, 0.6));
   }
-  for (const [W, a] of [[WR, Math.PI + 0.6], [WL, -0.6]] as [P2, number][]) local(p, W[0], W[1], a, () => { p.ell(G.mr * u * 0.55, 0, G.mr * u * 1.12, G.mr * u * 0.92, "#fff4e4", 4.6); });
+  if (s.who === "doc") for (const [W, a] of [[WR, Math.PI + 0.6], [WL, -0.6]] as [P2, number][]) local(p, W[0], W[1], a, () => { p.ell(G.mr * u * 0.55, 0, G.mr * u * 1.12, G.mr * u * 0.92, "#fff4e4", 4.6); });
+  // the helper's OPEN PALMS flat on the pail's sides (along the forearm: a soft oval palm + four equal round finger lobes; never a knob)
+  else for (const [W, E] of [[WR, ER], [WL, EL]] as [P2, P2][]) {
+    const a = Math.atan2(W[1] - E[1], W[0] - E[0]), r = G.mr * u;
+    local(p, W[0], W[1], a, () => {
+      const pts: P2[] = [];
+      for (let i = 0; i <= 40; i++) {
+        const th = -Math.PI / 2 + (i / 40) * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th);
+        const lobe = c > 0 ? 0.3 * r * Math.abs(Math.sin(2 * Math.PI * (sn + 1))) * Math.sqrt(c) : 0;
+        pts.push([r * 0.3 + c * (r * 0.95 + lobe), sn * r * 0.78]);
+      }
+      p.poly(pts, "#fff4e4", 4.6);
+    });
+  }
   p.ol = olS;
 };
 const docState = (t: number, K: Card, C: V3): BlobS => {
@@ -255,19 +272,24 @@ const docState = (t: number, K: Card, C: V3): BlobS => {
 /** THE HELPER's moves (local timing inside bubblesAt's windows): waddles in with the bucket balanced ON its hat (both mittens on the pail's
  *  lower corners: short bent arms, elbows out), hops onto its stool, raises the bucket a little, TIPS it toward BEAN ON "showers", hops down
  *  + waddles off */
+/** the helper's card scale (it is a touch smaller than the friends) */
+const HS = 0.8;
 const helperMove = (t: number) => {
   const f = t * FPS, B = bubblesAt(t);
-  const walkIn = k1(f, [[612, 0], [623, 1]]), walkOut = k1(f, [[653, 0], [663, 1]]);
-  const hop = k1(f, [[622, 0], [627, 1], [649, 1], [654, 0]]), hopArc = 0.1 * Math.sin(Math.PI * cl01(f < 640 ? (f - 622) / 5 : (f - 649) / 5));
-  const walking = (walkIn > 0 && walkIn < 1) || (walkOut > 0 && walkOut < 1) ? 1 : 0;
-  return { x: HELPER_C[0] - 1.45 * (1 - walkIn) - 1.45 * walkOut, up: HELPER_STOOL * hop + (hop > 0 && hop < 1 ? hopArc : 0), walking, lift: B.lift, tip: B.tip, on: walkIn > 0 && walkOut < 1 };
+  // it POPS up on its stool (springy grow from the seat, under a soft poof 614-622) and shrinks away there again (652-657): it never walks
+  // through the frame edge
+  const pop = f < 614 || f >= 657 ? 0 : f < 640 ? k1(f, [[614, 0], [619, 1.08], [621, 1]]) : 1 - k1(f, [[652, 0], [657, 1]]);
+  return { x: HELPER_C[0], up: 0, walking: 0, pop, lift: B.lift, tip: B.tip, on: pop > 0.01 };
 };
+/** (fx) the helper's poof centre (world: just BEHIND its body on the stool, so the cloud never covers its face) */
+export const helperPoofPt = (): V3 => add(YARD, [HELPER_C[0], HELPER_STOOL + HS * 0.5, HELPER_C[2] - 0.2]);
 const helperState = (t: number): [BlobS, Bucket] => {
   const f = t * FPS, M = helperMove(t), G = GEO.helper, bl = blobBlinkAt(t, "helper");
   const s: BlobS = { who: "helper", lid: bl, look: [0.55, -0.35], wide: 0.45, brows: [-4, -4], m: "grin", blush: 0.6, R: [0, 0], L: [0, 0], rot: M.walking * 0.07 * Math.sin(f * 0.9), gog: 0 };
   // the bucket sits on the hat (its bottom just above the hat crown), raised 0.1 m on the lift
-  const bk: Bucket = { c: [0, G.cy + G.ry + 0.13 + BK_H / 2 + 0.05 * sm(M.lift)], tip: sm(M.tip) };
-  s.R = bucketPt(bk, -BK_W * 0.46, -BK_H * 0.28); s.L = bucketPt(bk, BK_W * 0.46, -BK_H * 0.28);
+  // (the pail rests ON its hat: head height; a little lift, then a gentle tip toward BEAN; both short arms bent, open palms on its sides)
+  const bk: Bucket = { c: [0, G.cy + G.ry + 0.11 + 0.02 * sm(M.lift)], tip: sm(M.tip) };
+  s.R = bucketPt(bk, -BK_W * 0.5, -BK_H * 0.3); s.L = bucketPt(bk, BK_W * 0.5, -BK_H * 0.3);
   if (M.tip > 0.3) s.m = "grin";
   return [s, bk];
 };
@@ -276,7 +298,7 @@ const blobCard = (id: number, t: number, who: "doc" | "helper", C: V3): Card | n
   if (who === "doc") return SHOTS[id - 1].place === "lab" ? cardOf(add(LAB, DOC_C), 1, C) : null;
   const M = helperMove(t);
   if (SHOTS[id - 1].place !== "yard" || !M.on) return null;
-  return cardOf(add(YARD, [M.x, M.walking * 0.025 * Math.abs(Math.sin(t * FPS * 0.9)), HELPER_C[2]]), 1, C);
+  return cardOf(add(YARD, [M.x, HELPER_STOOL, HELPER_C[2]]), HS * Math.max(0.02, M.pop), C);
 };
 /** (fx / overlays) a blob's head centre (world) or null */
 export const blobHeadAt = (id: number, t: number, who: Who, C: V3): V3 | null => {

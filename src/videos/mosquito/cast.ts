@@ -7,7 +7,7 @@
 // CONTRACTS (fx / lightfx / overlays read these): headAt, noseAt, eyesAt, mouthAt, earAt, handAt, melonAt3, signAt, signHomeAt, headScr,
 // beanAt, palAt, castAt, Who.
 import { Stage, CamInfo, prepStage } from "../bridge/cast";
-import { V3, beanSeatAt, palSeatAt, BEAN_HEAD_SIT, PAL_HEAD_SIT, YARD, SHOTS, Who as BlobWho } from "./story";
+import { V3, FOLLOW_H, beanSeatAt, palSeatAt, BEAN_HEAD_SIT, PAL_HEAD_SIT, YARD, SHOTS, Who as BlobWho } from "./story";
 import { camB, unitW, ndc, visH, nearer } from "./fx_cam";
 import { NOSE_Y, EYE_Y } from "./cast_nb";
 import { B_A } from "./cast_bean";
@@ -69,8 +69,9 @@ export const signHomeAt = (id: number, t: number): V3 => {
 };
 /** (fx) THE POOF's centre (world, SIGN layer): midway between his fist and the board's top, so ONE round cloud swallows board + pole */
 export const signPoofAt = (id: number, t: number): V3 => {
+  // (the centre of the board + pole's whole box at full size: x = the board's centre, y = midway between the pole's foot and the board's top)
   const s = stateAt(id, t), g = s.sign ? s.sign.grip : palmOf(s.armR), c = signCenter(g, 1);
-  return unitW(signK(id, t), [(g[0] + c[0]) / 2, (g[1] + c[1]) / 2 - 0.04 * UM]);
+  return unitW(signK(id, t), [c[0], (g[1] + 0.03 * UM + c[1] - (FOLLOW_H / 2) * UM) / 2]);
 };
 /** (fx / overlays) a head's centre + radius on screen: [x, y, r] in 1440 x 2560 px for the shot camera */
 export const headScr = (id: number, t: number, who: Who = "bean"): [number, number, number] => {

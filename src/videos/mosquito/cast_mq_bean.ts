@@ -74,6 +74,17 @@ const nrm = (v: V3u): V3u => { const l = Math.hypot(v[0], v[1], v[2]) || 1; retu
 let FWD = 0.6;
 /** blend a -> b through the way-point m (u 0..1: a -> m over the first half, m -> b over the second) */
 const viaArm = (J: Proj, a: MArm, m: MArm, b: MArm, u: number) => (u <= 0 ? a : u >= 1 ? b : u < 0.5 ? mixArm(J, a, m, sm(u * 2), 0.02) : mixArm(J, m, b, sm(u * 2 - 1), 0.02));
+/** an OPEN-PALM raise a -> b (u 0..1): the wrist travels OUT to the side first, then UP; the elbow swings OUT to the side (outPole) mid-way,
+ *  so the sleeve never loops across the torso and the forearm is never an upright tube in any in-between */
+const arcArm = (J: Proj, a: MArm, b: MArm, u: number, outPole: V3u): MArm => {
+  if (u <= 0) return a;
+  if (u >= 1) return b;
+  const ux = sm(Math.min(1, u * 1.5)), uy = sm(Math.max(0, (u - 0.3) / 0.7)), s = sm(u), bump = 1.6 * Math.sin(Math.PI * u);
+  const W: V3u = [lerp(a.W3[0], b.W3[0], ux), lerp(a.W3[1], b.W3[1], uy), lerp(a.W3[2], b.W3[2], s)];
+  const pa = nrm(a.pole), pb = nrm(b.pole), po = nrm(outPole);
+  const pole: V3u = [pa[0] * (1 - s) + pb[0] * s + po[0] * bump, pa[1] * (1 - s) + pb[1] * s + po[1] * bump, pa[2] * (1 - s) + pb[2] * s + po[2] * bump];
+  return solve(J, mix3u(a.S3, b.S3, s), W, pole, lerpAng(a.a, b.a, s), lerp(a.flat, b.flat, sm(Math.min(1, u * 2.5))));
+};
 /** blend two arm poses (IK re-solved, the mitten angle on the SHORTEST path, the transit LIFTED so it stays at chest height or above) */
 const mixArm = (J: Proj, a: MArm, b: MArm, u: number, lift = 0.03): MArm => {
   if (u <= 0) return a;
@@ -94,7 +105,7 @@ export type Melon = { c: P2; k: number; bite: number } | null;
 /** the FOLLOW sign: grip = the fist's palm (card units), s = its scale about the grip */
 export type Sign = { grip: P2; s: number } | null;
 /** the FOLLOW grip (world, card plane; chest height, BEAN's RIGHT = screen-left) + the board offset from the grip (m) */
-const GRIP_W: P2 = [-0.98, 1.0], BOARD_D: P2 = [FOLLOW_C[0] - GRIP_W[0], FOLLOW_C[1] - GRIP_W[1]];
+const GRIP_W: P2 = [-0.98, 1.12], BOARD_D: P2 = [FOLLOW_C[0] - GRIP_W[0], FOLLOW_C[1] - GRIP_W[1]];
 
 // ---------------- the face ----------------
 type E1 = Omit<EyeO, "sd" | "skin">;
@@ -172,7 +183,9 @@ export const sitState = (who: Sitter, t: number, J: Proj, lt: number): Sit => {
   const OR: V3u = [0.25, 0.35, 0.9], OL: V3u = [-0.25, 0.35, 0.9];
   // the WAY-POINT out at chest height (the elbow out to the side, the forearm hanging down-out): every open-palm move travels OUT low first,
   // then up, so the wrist never passes over the shoulder (no upright forearm in any in-between)
-  const MIDR: V3u = [-0.5, 1, 0.2], MIDL: V3u = [0.5, 1, 0.2];   // the way-point elbows hang DOWN-out (no high rubber arch)
+  // (the way-point: the arm nearly extended out to the side, the elbow TOWARD THE LENS: it foreshortens on the shoulder-wrist line, never
+  //  a U-shaped loop sagging across the torso)
+  const MIDR: V3u = [-0.3, 0.45, 0.85], MIDL: V3u = [0.3, 0.45, 0.85];
   // FREE REST: both mittens loosely together in front of the CHEST (never lower)
   const restR = armTo(J, SR, U(hip[0] - 0.085, 0.93), 0.18, 1.0, PR), restL = armTo(J, SL, U(hip[0] + 0.085, 0.93), 0.18, -1.0, PL);
   let armR = restR, armL = restL;
@@ -185,7 +198,8 @@ export const sitState = (who: Sitter, t: number, J: Proj, lt: number): Sit => {
     : f < 664 ? 1 : f < 800 ? 1 - k1(f, [[692, 0], [702, 1]]) : k1(f, [[818, 0], [826, 1]]);
   const otherW = sm((mk - 0.55) / 0.45);
   const chestC = U(hip[0], 0.98), chestZ = 0.16;
-  const tableW: V3 = [YARD[0] + DRUM_C[0] + (bean ? -0.06 : 0.06), YARD[1] + DRUM_Y + MELON_H / 2 + 0.005, YARD[2] + DRUM_C[2]];
+  // (the slice lies on the tray table's NEAR rim, right beside each chair: a short bent reach, never a long straight arm)
+  const tableW: V3 = [YARD[0] + DRUM_C[0] + (bean ? -0.25 : 0.25), YARD[1] + DRUM_Y + MELON_H / 2 + 0.005, YARD[2] + DRUM_C[2] + 0.12];
   const [tabC, tabZ] = onCard(J, tableW);
   {
     const u = sm(1 - mk), up = 0.05 * Math.sin(Math.PI * u), c0 = mixP(chestC, tabC, u), c: P2 = [c0[0], c0[1] - M(up)], z = lerp(chestZ, tabZ, u), kk = J.k(M(z));
@@ -211,8 +225,8 @@ export const sitState = (who: Sitter, t: number, J: Proj, lt: number): Sit => {
     const ww = k1(f, [[765, 0], [774, 1], [786, 1], [794, 0]]);
     if (ww > 0.001) {
       const sw = Math.sin((f - 770) * 0.6), wv = armTo(J, SL, U(hip[0] + 0.44 + 0.015 * sw, 1.12), 0.12, 0.55 + 0.3 * sw, OL, 1);
-      const md = armTo(J, SL, U(hip[0] + 0.38, 0.95), 0.12, 0.25, MIDL, 0.5);
-      armL = viaArm(J, armL, md, wv, ww);
+      const md = armTo(J, SL, U(hip[0] + 0.47, 0.98), 0.12, 0.25, MIDL, 1);
+      armL = arcArm(J, armL, wv, ww, [0.8, 0.5, 0.35]); void md;
     }
   }
   // ---- BEAN's "WHATEVER" PALMS (THE MEME): both OPEN palms at SHOULDER height, out beside his cheeks, splayed outward (never above the head,
@@ -223,9 +237,9 @@ export const sitState = (who: Sitter, t: number, J: Proj, lt: number): Sit => {
   if (bean && pw > 0.001) {
     const y = 1.1 + 0.012 * pw;
     const pR = armTo(J, SR, U(hip[0] - 0.43, y), 0.12, -0.85, OR, 1), pL = armTo(J, SL, U(hip[0] + 0.43, y), 0.12, 0.85, OL, 1);
-    const mR = armTo(J, SR, U(hip[0] - 0.38, 0.95), 0.12, -0.25, MIDR, 0.5), mL = armTo(J, SL, U(hip[0] + 0.38, 0.95), 0.12, 0.25, MIDL, 0.5);
-    if (f < 742) armR = viaArm(J, armR, mR, pR, pw);
-    armL = viaArm(J, armL, mL, pL, pw);
+    const mR = armTo(J, SR, U(hip[0] - 0.47, 0.98), 0.12, -0.25, MIDR, 1), mL = armTo(J, SL, U(hip[0] + 0.47, 0.98), 0.12, 0.25, MIDL, 1);
+    if (f < 742) armR = arcArm(J, armR, pR, pw, [-0.8, 0.5, 0.35]);
+    armL = arcArm(J, armL, pL, pw, [0.8, 0.5, 0.35]); void mR; void mL;
     palmR = pR;
   }
   // ---- FOLLOW (756-813): the sign in BEAN's RIGHT fist at chest height (board + pole ONE piece scaling about the fist); gone with THE POOF ----
@@ -233,10 +247,14 @@ export const sitState = (who: Sitter, t: number, J: Proj, lt: number): Sit => {
   if (bean) {
     // the open RIGHT palm closes round the grip straight from the "whatever" pose (742-754: palm -> fist, both out at the side); back to
     // rest after THE POOF (813-821)
-    const toGrip = f >= 742 && f < 813 ? 1 : f >= 813 && f < 821 ? 1 - k1(f, [[813, 0], [821, 1]]) : 0;
+    const toGrip = f >= 742 && f < 813 ? 1 : f >= 813 && f < 826 ? 1 - k1(f, [[816, 0], [826, 1]]) : 0;
     if (toGrip > 0.001) {
       const gripA = armTo(J, SR, U(GRIP_W[0], GRIP_W[1] + 0.006 * Fo.nod), 0.12, 0.05, PR, 0);
-      armR = f < 813 ? (palmR && f < 754 ? mixArm(J, palmR, gripA, k1(f, [[742, 0], [754, 1]]), 0.02) : gripA) : mixArm(J, armR, gripA, toGrip, 0.03);
+      // (after THE POOF the empty hand opens straight into an OPEN PALM (never an empty raised fist), then lowers to rest)
+      const gripO = armTo(J, SR, U(GRIP_W[0], GRIP_W[1]), 0.12, 0.05, PR, k1(f, [[813, 0], [817, 1]]));
+      armR = f < 813 ? (palmR && f < 754 ? mixArm(J, palmR, gripA, k1(f, [[742, 0], [754, 1]]), 0.02) : gripA) : mixArm(J, armR, gripO, toGrip, 0.03);
+      // (the hand stays an OPEN palm until the sign appears in it: never an empty raised fist)
+      if (f < 757) armR = { ...armR, flat: Math.max(armR.flat, 1 - k1(f, [[754, 0], [757, 1]])) };
       if (Fo.sign > 0.02) sign = { grip: palmOf(armR), s: Math.min(Fo.sign, 1.08) };
     }
   }
@@ -318,14 +336,14 @@ const mitten = (p: Pen, A: MArm) => {
   local(p, A.W[0], A.W[1], A.a, () => {
     const w = MW * (1 + 0.5 * fl), l = ML * (1 + 0.62 * fl), cy = -MC * (1 + 0.62 * fl), pts: P2[] = [];
     for (let i = 0; i < 56; i++) {
-      const a = (i / 56) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), top = sn < 0 ? 1 + 0.12 * fl * (-sn) : 0.9 - 0.06 * fl;
+      const a = (i / 56) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), top = sn < 0 ? 1 + 0.12 * fl * (-sn) : 1 - 0.06 * fl;
       // the open palm's tip: 4 soft finger lobes side by side (fingers together, all the same length: an OPEN hand, never a fist)
-      const px = Math.sign(c) * Math.abs(c) ** (0.8 - 0.15 * fl) * w * top, ux = Math.max(-1, Math.min(1, px / (w * (1 + 0.12 * fl))));
-      const lobe = sn < 0 ? l * 0.2 * cl01((fl - 0.35) / 0.4) * Math.abs(Math.sin(2 * Math.PI * (ux + 1))) * Math.sqrt(-sn) : 0;
-      pts.push([px, cy + Math.sign(sn) * Math.abs(sn) ** 0.8 * l - lobe]);
+      // (the closed mitten = ONE plain smooth oval: no top lobe, no knuckle, no highlight: nothing reads as a thumb)
+      const px = Math.sign(c) * Math.abs(c) ** (1 - 0.35 * fl) * w * top, ux = Math.max(-1, Math.min(1, px / (w * (1 + 0.12 * fl))));
+      const lobe = sn < 0 ? l * 0.2 * cl01((fl - 0.72) / 0.22) * Math.abs(Math.sin(2 * Math.PI * (ux + 1))) * Math.sqrt(-sn) : 0;
+      pts.push([px, cy + Math.sign(sn) * Math.abs(sn) ** (1 - 0.2 * fl) * l - lobe]);
     }
     p.shadedFill(pts, SKIN_B, "#e8a888", -2.3, w, 0.35);
-    if (fl < 0.5) p.ell(0, cy - l * 0.38, w * 0.42, l * 0.16, rgba(WHITE, 0.4 * (1 - fl * 2)), 0);
     if (fl > 0.3) alpha(p, cl01((fl - 0.3) / 0.4), () => {
       p.ell(0, cy + l * 0.2, w * 0.46, l * 0.34, rgba("#ffc4b4", 0.4), 0);
       // 3 short finger seams down from the lobe notches
