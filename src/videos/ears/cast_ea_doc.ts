@@ -24,7 +24,7 @@ import { B_A } from "./cast_bean";
 const P = EA_PAL;
 // ---------------- THE DOCTOR ----------------
 export const DOC_A = 0.37, DOC_FACE_Y = DOC_H * 0.72, DOC_HK = HEAD_K * 0.95, DOC_SH: P2 = [0.3, 0.6];
-export const RULER_L = 0.2, RULER_W = 0.036, ARM_K = 0.62;
+export const RULER_L = 0.3, RULER_W = 0.054, ARM_K = 0.62;
 export const DOC_HAND_DZ = 0.12;
 export type DocS = { f: number; lt: number; head: HeadS; armR: MArm; armL: MArm; ruler: P2; br: number };
 const docDress: Dress = { cloth: P.coat, clothDk: P.coatDk, cuff: P.coatDk, skin: P.doc, w: M(0.075) };
@@ -54,7 +54,10 @@ export const docState = (t: number, lt: number, K: Card, C: V3, puck: V3, ear: V
   const armR = mixArm(restR, mixArm(tapUp, tapDn, sm(L.press), 0), tapK, M(0.03));
   // RULER: centred at the measured ear (MEASURE_EAR projected), held upright in his LEFT mitten (its lower third in the mitten)
   const er = worldU(K, ear, C);
-  const rulerUp = armTo(SL, [er[0], er[1] + M(RULER_L * 0.3) + M(0.008) * Ms.tick], 0, [0.6, 1, 0.3], Z, 0, ARM_K);
+  // the arm reaches the ear (its lengths stretch just enough: the ruler's centre lands ON the measured ear, never short at his shoulder)
+  const rT: P2 = [er[0] + M(0.04), er[1] + M(RULER_L * 0.3) + M(0.008) * Ms.tick];
+  const reach = Math.hypot(rT[0] - SL[0], rT[1] - SL[1], Z) / (M(0.5) * 0.98);
+  const rulerUp = armTo(SL, rT, 0, [0.6, 1, 0.3], Z, 0, Math.max(ARM_K, Math.min(1.1, reach)));
   const armL = mixArm(restL, rulerUp, sm(Ms.ruler), M(0.02));
   const pl = palmOf(armL), a = armL.a;
   const ruler: P2 = [pl[0] + Math.sin(a) * M(RULER_L * 0.3), pl[1] - Math.cos(a) * M(RULER_L * 0.3)];

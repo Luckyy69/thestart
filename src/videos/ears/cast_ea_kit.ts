@@ -81,11 +81,17 @@ export const sleeve = (p: Pen, A: MArm, D: Dress) => {
   p.poly([[c0[0] + n[0] * cw, c0[1] + n[1] * cw], [W[0] + n[0] * cw, W[1] + n[1] * cw], [W[0] - n[0] * cw, W[1] - n[1] * cw], [c0[0] - n[0] * cw, c0[1] - n[1] * cw]], D.cuff, 4);
 };
 /** THE MITTEN: one plump round paddle (no thumb, no fingers), flat 0 = plump .. 1 = a flatter open palm (tap / cup) */
-export const mitten = (p: Pen, A: MArm, skin: string, lt: number, k = 1) => {
+export const mitten = (p: Pen, A: MArm, skin: string, lt: number, k = 1, open = 0) => {
   local(p, A.W[0], A.W[1], A.a, () => {
-    const w = MW * (1 + 0.06 * A.flat), l = ML * (1 - 0.06 * A.flat);
+    // open (0..1): a broader flat OPEN PALM whose tip edge carries FOUR equal soft finger scallops (an open hand: no digit ever stands alone)
+    const w = MW * (1 + 0.06 * A.flat + 0.22 * open), l = ML * (1 - 0.06 * A.flat + 0.12 * open);
     const pts: P2[] = [];
-    for (let i = 0; i < 48; i++) { const an = (i / 48) * Math.PI * 2, c = Math.cos(an), s = Math.sin(an), e = 0.82; pts.push([Math.sign(c) * Math.abs(c) ** e * w * (s > 0 ? 0.92 : 1), -MC + Math.sign(s) * Math.abs(s) ** e * l]); }
+    for (let i = 0; i < 64; i++) {
+      const an = (i / 64) * Math.PI * 2, c = Math.cos(an), s = Math.sin(an), e = 0.82;
+      // s < 0 = the fingertip end (up the hand): four equal bumps across it
+      const sc = s < 0 ? 1 + open * 0.13 * Math.abs(Math.sin(2 * Math.acos(Math.max(-1, Math.min(1, c))) * 2)) * (-s) : 1;
+      pts.push([Math.sign(c) * Math.abs(c) ** e * w * (s > 0 ? 0.92 : 1) * sc, -MC + Math.sign(s) * Math.abs(s) ** e * l * sc]);
+    }
     p.shadedFill(pts, skin, mul(skin, SH_SKIN), lt, w, 0.35);
     p.ell(-w * 0.3, -MC - l * 0.4, w * 0.28, l * 0.18, rgba(WHITE, 0.45), 0);
     // an OPEN palm (flat): a soft round palm pad (reads as an open hand, never a knob)

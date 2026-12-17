@@ -22,6 +22,7 @@ import { CamInfo, FxPlace } from "../bridge/cast";
 import { Pen, INK } from "../bridge/toon";
 import { V3, FPS, EA_PAL, HOOK_CLEAR_Y, HOOK_OUT, inBath, inClinic, inPorch, hookAt, candlesAt, lampAt, measureAt, tallyAt, appleAt, followAt, flapAt, earScaleAt, k1, grandpaSeatAt, hash2 } from "./story";
 import { headAt, earAt, handAt, rulerTipAt, signAt, signHomeAt } from "./cast";
+import { GRIP_M, BOARD_M, SIGN_W, SIGN_H } from "./cast_ea_bean";
 import { drawTicks, drawSparkle, cloudPath } from "./glyph";
 import { cakeTopAt, puckTopAt, tallyPtAt } from "./body";
 import { camB, ndc } from "./fx_cam";
@@ -129,26 +130,36 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
         out.push({ key: `eaSpark|${kk}`, cw: 128, ch: 128, draw: (p: Pen) => { drawSparkle(p.g, 64, 64, 44, kk / 8); }, x, y, z: sg[2] + 0.06 + 0.001 * i, w, h: w });
       });
     }
-    // THE POOF: one filled cloud over the whole sign (board + the pole down to the fist), opaque while the sign shrinks inside it
+    // THE POOF: ONE round cream cloud (a ring of puffy lobes round one centre disc) over the whole sign (board + the pole down to the fist).
+    // Opaque the whole time (alpha 1, every lobe filled over the strokes: only the union outline shows, never rings). It appears at FULL size
+    // on 687 and the sign (board AND pole) vanishes on that SAME frame (cast POOF_HIDE), it holds, then the whole cloud shrinks away as ONE
+    // sprite (690-694).
     if (fo.poof > 0.001 && fo.poof < 0.999) {
-      const bw = signHomeAt(id, t), gw = handAt(id, 685 / FPS, "R"), k = fo.poof, kk = Math.round(k * 16);
-      const cx = bw[0], cy = (bw[1] + gw[1]) / 2 + 0.05, W = 1.3, H = 1.5;
-      const lobes: [number, number, number][] = [
-        [bw[0] - 0.3, bw[1] + 0.02, 0.2], [bw[0] - 0.05, bw[1] + 0.08, 0.22], [bw[0] + 0.22, bw[1] + 0.03, 0.19], [bw[0] - 0.12, bw[1] - 0.1, 0.2], [bw[0] + 0.14, bw[1] - 0.1, 0.17],
-        [gw[0] - 0.06, (bw[1] * 0.65 + gw[1] * 0.35), 0.15], [gw[0] - 0.07, (bw[1] * 0.35 + gw[1] * 0.65), 0.14], [gw[0] - 0.05, gw[1] + 0.06, 0.12],
-      ];
-      out.push({ key: `eaPoof|${kk}`, cw: 520, ch: 600, draw: (p: Pen) => {
-        const g = p.g, u = kk / 16, sw = 1 + 0.35 * cl((u - 0.4) / 0.6), al = 1 - cl((u - 0.45) / 0.55) ** 1.5;
-        const toPx = (x: number, y: number): [number, number] => [260 + ((x - cx) / W) * 520, 300 - ((y - cy) / H) * 600];
-        const grow = cl(u / 0.12) * 0.25 + 0.75;
-        g.save(); g.globalAlpha = al; g.lineJoin = "round";
-        const path = () => { g.beginPath(); for (const [x, y, r] of lobes) { const [px, py] = toPx(x, y), rr = (r / W) * 520 * sw * grow; g.moveTo(px + rr, py); g.arc(px, py, rr, 0, Math.PI * 2); } };
-        path(); g.lineWidth = 16; g.strokeStyle = INK; g.stroke();
-        path(); g.fillStyle = P.poof; g.fill();
-        for (const [x, y, r] of lobes) { const [px, py] = toPx(x, y); g.beginPath(); g.arc(px - r * 60, py - r * 70, r * 90 * sw, 0, Math.PI * 2); g.fillStyle = "rgba(230,232,244,0.5)"; g.fill(); }
+      // anchored to his head (it rides the chair's rock with him): the sign's home at 685 + his head's drift since then
+      const h0 = headAt(id, 685 / FPS, "bean"), h1 = headAt(id, t, "bean"), dr = (v: V3): V3 => [v[0] + h1[0] - h0[0], v[1] + h1[1] - h0[1], v[2] + h1[2] - h0[2]];
+      const bw = dr(signHomeAt(id, t)), gw = dr(handAt(id, 685 / FPS, "R")), k = fo.poof, kk = Math.round(k * 16);
+      const fk = Math.hypot(bw[0] - gw[0], bw[1] - gw[1]) / Math.max(1e-3, Math.hypot(BOARD_M[0] - GRIP_M[0], BOARD_M[1] - GRIP_M[1]));
+      // ONE ROUND cloud: the smallest circle through both board top corners and the pole's foot at the fist (it holds board + pole + the
+      // fist top), a filled centre disc + a ring of small puffy lobes on its rim (a scalloped round puff, tight: it never reaches his eyes)
+      const top = bw[1] + (SIGN_H / 2 + 0.015) * fk, bot = gw[1] + 0.04 * fk, hw = (SIGN_W / 2 + 0.01) * fk;
+      const cx = bw[0], cy = (hw * hw + top * top - bot * bot) / (2 * (top - bot)), r0 = Math.max(cy - bot, Math.hypot(hw, top - cy));
+      const rl = 0.062 * fk, R = r0 + rl * 1.3, W = 2.2 * R;
+      const lobes: [number, number, number][] = [[0, 0, r0 * 1.0]];
+      for (let i = 0; i < 11; i++) { const an = (i / 11) * Math.PI * 2 + 0.3; lobes.push([(r0 - rl * 0.6) * Math.cos(an), (r0 - rl * 0.6) * Math.sin(an), rl * (1.1 + 0.12 * Math.sin(i * 2.1))]); }
+      out.push({ key: `eaPoof|${kk}`, cw: 600, ch: 600, draw: (p: Pen) => {
+        const g = p.g, u = kk / 16;
+        const sc = u < 0.5 ? 1 + 0.04 * Math.sin(cl(u / 0.5) * Math.PI) : 1 - cl((u - 0.5) / 0.4) ** 1.4; // FULL size from its first frame (the sign is hidden on that same frame)
+        if (sc < 0.04) return;
+        const toPx = (x: number, y: number): [number, number] => [300 + (x / W) * 600 * sc, 300 - (y / W) * 600 * sc];
+        g.save(); g.lineJoin = "round";
+        const path = (grow: number) => { g.beginPath(); for (const [x, y, r] of lobes) { const [px, py] = toPx(x, y), rr = (r / W) * 600 * sc + grow; g.moveTo(px + rr, py); g.arc(px, py, rr, 0, Math.PI * 2); } };
+        path(0); g.lineWidth = Math.max(4, 14 * sc); g.strokeStyle = INK; g.stroke();
+        path(0); g.fillStyle = "#fffaf0"; g.fill();
+        // soft white highlight puffs on the upper lobes (light only, never dark)
+        for (const [x, y, r] of lobes.slice(1)) { if (y < 0) continue; const [px, py] = toPx(x * 0.8, y * 0.8); g.beginPath(); g.arc(px, py, (r / W) * 600 * sc * 0.6, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,0.95)"; g.fill(); }
         g.restore();
         void cloudPath;
-      }, x: cx, y: cy, z: bw[2] + 0.1, w: W, h: H });
+      }, x: cx, y: cy, z: bw[2] + 0.1, w: W, h: W });
     }
   }
   return out;

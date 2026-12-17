@@ -18,9 +18,9 @@
 // the chair's apron), HANDS (sleeves + mittens + the held apple / FOLLOW sign, in front of the chair arms + the chest).
 // HAND LAW: mittens only; every palm at CHEST height or above (clamped); every transit re-solves the IK on the shortest path, lifted.
 import { Pen, INK, blobPts } from "../bridge/toon";
-import { P2, rgba, local, thru, mixP, WHITE, cl01, lerp, alpha, rrect } from "./cast_kit";
+import { P2, rgba, local, thru, WHITE, cl01, lerp, alpha, rrect } from "./cast_kit";
 import { SKIN_B } from "./cast_bean";
-import { V3, FPS, EA_PAL, PORCH, CHAIR_ARM_Y, APPLE_CATCH, APPLE_R, FOLLOW_C, FOLLOW_W, FOLLOW_H, ROCKER_C, SEAT_Y, BEAN_CHEST_Y, GP_CHEST_Y,
+import { V3, FPS, EA_PAL, PORCH, APPLE_CATCH, APPLE_R, SEAT_Y, BEAN_CHEST_Y, GP_CHEST_Y,
   k1, cycSin, hookAt, seriousAt, beanMoodAt, earScaleAt, ageAt, flapAt, gravityAt, appleAt, followAt, blinkAt, candlesAt, rockAt, grandpaSeatAt, beanStandAt, reflSoles } from "./story";
 import { Card, worldU, cardDist } from "./fx_cam";
 import { BEAN_SC, V3u } from "./cast_rl_limb";
@@ -44,6 +44,10 @@ const chestMin = (mode: Mode) => U(0, (mode === "seat" ? GP_CHEST_Y : BEAN_CHEST
 const clampPalm = (P0: P2, mode: Mode): P2 => [P0[0], Math.min(P0[1], chestMin(mode))];
 // poles (units: x right, y DOWN, z toward the lens): the elbows drop + swing out, a little toward the lens
 const PR: V3u = [-0.3, 1, 0.35], PL: V3u = [0.3, 1, 0.35];
+/** short-arm length scales: BEAN's startle / check, grandpa's rest + sign grip (short, bent, sleeved: never long tubes) */
+const ST_K = 0.72, GP_K = 0.62, GRIP_K = 1, CUP_K = 0.78;
+/** grandpa's elbows-out poles (units: x right, y DOWN, z toward the lens) */
+const POR: V3u = [-1, 0.35, 0.25], POL: V3u = [1, 0.35, 0.25];
 
 // ---------------- the card frames ----------------
 /** BEAN's card (bath): soles + the lean's small step toward the mirror */
@@ -89,13 +93,13 @@ export const beanStandState = (_id: number, t: number, lt: number, mirror = fals
   // WONDER (the photo row, screen-left): eyes on the photos, brows up, a soft "ooh"
   if (Md.wonder > 0.001) { const k = Md.wonder; setEyes(h, { bot: 0, wide: 0.75, look: [-0.85, -0.25] }, k); setBrows(h, [-10, -12], k); if (k > 0.3) h.mouth = { kind: "o", k: 0.25 }; h.gloss = lerp(h.gloss, 0.9, k); }
   // CHECK (his screen-right ear): eyes rolled toward it, a little worried pout
-  if (H.check > 0.001) { const k = sm(H.check); setEyes(h, { bot: 0.04, wide: 0.6, look: [0.9, -0.05] }, k); setBrows(h, [-8, 2], k); if (k > 0.4) h.mouth = curve(12, (u) => 8 + 3 * u * u - 4 * (1 - u * u)); tilt -= 0.06 * k; }
+  if (H.check > 0.001) { const k = sm(H.check); setEyes(h, { bot: 0.04, wide: 0.6, look: [-0.9, -0.05] }, k); setBrows(h, [-8, 2], k); if (k > 0.4) h.mouth = curve(12, (u) => 8 + 3 * u * u - 4 * (1 - u * u)); tilt += 0.06 * k; }
   // DEADPAN "Seriously.": to the LENS, ONE brow (screen-right) raised high, a flat mouth, the other eye a touch narrowed
   const dp = Md.deadpan, lens = sm(S.lens);
   if (lens > 0.001) setEyes(h, { look: [0, 0], wide: 0.4, bot: 0.06 }, lens);
   if (dp > 0.001) {
     setEyes(h, { bot: 0.12, wide: 0.35, look: [0, 0] }, dp); h.eyes[0] = { ...h.eyes[0], lid: lerp(h.eyes[0].lid, 0.22, dp) };
-    h.browUp = [-3 * dp, 20 * dp]; setBrows(h, [2, 2], dp); if (dp > 0.25) h.mouth = curve(16, dFlat); h.blush = 0.2;
+    h.browUp = [-6 * dp, 30 * dp]; setBrows(h, [3, -4], dp); if (dp > 0.25) h.mouth = curve(16, dFlat); h.blush = 0.2;
   }
   // LEAN: eyes close on the mirror (screen-right, up)
   if (lean > 0.001) { setEyes(h, { look: [0.85, -0.3], wide: 0.75 }, lean); tilt -= 0.05 * lean; }
@@ -114,16 +118,23 @@ export const beanStandState = (_id: number, t: number, lt: number, mirror = fals
   const SR = B(-SH_X, SH_Y), SL = B(SH_X, SH_Y);
   const restR = armTo(SR, clampPalm(B(-0.075, 0.39), "stand"), 1.15, PR, M(0.1)), restL = armTo(SL, clampPalm(B(0.075, 0.39), "stand"), -1.15, PL, M(0.1));
   const wowR = armTo(SR, B(-0.14, 0.42), 0.45, PR, M(0.1), 0.6), wowL = armTo(SL, B(0.14, 0.42), -0.45, PL, M(0.1), 0.6);
-  const stR = armTo(SR, B(-0.35, 0.45), -0.8, [-0.3, 1, 0.6], M(0.08), 1), stL = armTo(SL, B(0.35, 0.45), 0.8, [0.3, 1, 0.6], M(0.08), 1);
-  const ckL = armTo(SL, [hc[0] + M(0.315), hc[1] + M(0.015)], -0.22, [0.9, 1, 0.2], M(0.02), 0.6);
+  // STARTLE: SHORT bent arms (lengths x ST_K), the elbows OUT at chest height, the OPEN palms splayed outward beside the shoulders
+  const stR = armTo(SR, B(-0.3, 0.5), -0.95, [-1, 0.45, 0.45], M(0.08), 1, ST_K), stL = armTo(SL, B(0.3, 0.5), 0.95, [1, 0.45, 0.45], M(0.08), 1, ST_K);
+  // CHECK: his RIGHT open palm lying FLAT beside his screen-LEFT ear (fingers level, pointing at the ear: nothing rises above the hand);
+  // the screen-right ear stays free for THE LONGER tape
+  const ckR = armTo(SR, [hc[0] - M(0.33), hc[1] + M(0.03)], 1.35, [-1, 0.55, 0.3], M(0.04), 1, ST_K);
   let armR = mixArm(restR, wowR, sm(Md.wonder), M(0.01)), armL = mixArm(restL, wowL, sm(Md.wonder), M(0.01));
-  armL = mixArm(armL, ckL, sm(H.check), M(0.03));
-  armR = mixArm(armR, stR, st, M(0.02)); armL = mixArm(armL, stL, st, M(0.02));
+  // the startle first, then the CHECK on top (the check owns his right arm 32-46 while the startle fades)
+  const stA = sm(Math.min(1, H.startle * 1.6)); armR = mixArm(armR, stR, stA, M(0.02)); armL = mixArm(armL, stL, stA, M(0.02));
+  armR = mixArm(armR, ckR, sm(H.check), M(0.03));
   return { mode: "stand", f, lt, age: 0, hip, phi, hc, tilt, br, head: h, armR, armL, apple: null, sign: null, mirror };
 };
 
-/** the FOLLOW grip (body metres: his RIGHT fist, screen-left, chest height) */
-const GRIP_M: P2 = [-0.42, 0.985];
+/** the FOLLOW grip (card metres: his RIGHT fist raised beside his screen-left ear, clear of his face) + the board centre (above-left of his
+ *  head: it grows straight UP out of the fist on his screen-left side, never across his face) + the board size (metres) */
+export const GRIP_M: P2 = [-0.54, 1.27], BOARD_M: P2 = [-0.54, 1.66], SIGN_W = 0.44, SIGN_H = 0.19;
+/** the poof value at which the cloud fully covers the sign: board + pole vanish together on that frame */
+export const POOF_HIDE = 0.1;
 /** the apple's world point at the catch (APPLE_CATCH, with the chair's rock) */
 const catchW = (t: number): V3 => [PORCH[0] + APPLE_CATCH[0], PORCH[1] + APPLE_CATCH[1], PORCH[2] + APPLE_CATCH[2] + rockDz(t) * 0];
 /** GRANDPA seated (porch: shot 3); C = the shot camera position (contact points project onto his card plane) */
@@ -137,7 +148,7 @@ export const gpState = (id: number, t: number, lt: number, C: V3): BeanSt => {
   // ---- the face ----
   const h = headS0(lt);
   h.age = age; h.earK = earScaleAt(t, "bean");
-  h.flap = Fl.flap * 0.32 * Math.sin(Fl.ph);
+  h.flap = Fl.flap * 0.5 * Math.sin(Fl.ph);
   let tilt = 0, hdy = 0;
   // CONTENT (rocking through the years): a calm happy smile, soft eyes
   if (Md.content > 0.001) { setEyes(h, { bot: 0.2, wide: 0.25, look: [0.25, -0.1] }, Md.content); setBrows(h, [-4, -6], Md.content); h.mouth = curve(18, dSmile); h.blush = lerp(h.blush, 0.55, Md.content); }
@@ -164,35 +175,44 @@ export const gpState = (id: number, t: number, lt: number, C: V3): BeanSt => {
   const B = (bx: number, by: number): P2 => bodyU(hip, phi, bx, by + br * 0.5);
   const SR = B(-SH_X, SH_Y), SL = B(SH_X, SH_Y);
   const Z = M(0.12);
-  // REST: both mittens ON the chair's HIGH arm tops (their front ends), lying along them
-  const top = (sx: number): P2 => clampPalm(onB([K.O[0] + sx * 0.33, K.O[1] + CHAIR_ARM_Y + 0.035, PORCH[2] + ROCKER_C[2] + rockDz(t) + 0.21]), "seat");
-  const restR = armTo(SR, top(-1), 1.4, PR, Z), restL = armTo(SL, top(1), -1.4, PL, Z);
+  // REST: SHORT bent arms, the elbows out at the sides, both OPEN palms folded together at CHEST height (breast-pocket line and above)
+  const restR = armTo(SR, B(-0.07, 0.42), 1.15, [-1, 0.3, 0.2], Z, 1, GP_K), restL = armTo(SL, B(0.07, 0.42), -1.15, [1, 0.3, 0.2], Z, 1, GP_K);
   // the apple + the cup (APPLE_CATCH projected onto the card plane; its radius seen at that depth)
   const cw = catchW(t), ac = onB(cw), aR = M(APPLE_R) * (cardDist(K, C) / Math.max(0.3, cardDist({ ...K, O: cw }, C)));
   const sq = Ap.catch;
-  const cupR = armTo(SR, clampPalm([ac[0] - aR * 1.2, ac[1] + aR * 0.5 + M(0.012) * sq], "seat"), 0.95, PR, Z, 1);
-  const cupL = armTo(SL, clampPalm([ac[0] + aR * 1.2, ac[1] + aR * 0.5 + M(0.012) * sq], "seat"), -0.95, PL, Z, 1);
+  // the cup / hold arms: SHORTER (CUP_K) with the elbows out at the sides (never a tall upright forearm from the lap)
+  const cupR = armTo(SR, clampPalm([ac[0] - aR * 1.2, ac[1] + aR * 0.5 + M(0.012) * sq], "seat"), 0.95, POR, Z, 1, CUP_K);
+  const cupL = armTo(SL, clampPalm([ac[0] + aR * 1.2, ac[1] + aR * 0.5 + M(0.012) * sq], "seat"), -0.95, POL, Z, 1, CUP_K);
   // the carry to the grip (624-634) + the morph (634-640)
   const grip = U(GRIP_M[0], GRIP_M[1] - 0.012 * Fo.nod);
-  const carry = sm(k1(f, [[624, 0], [634, 1]]));
-  const appleC = mixP(ac, [grip[0] + aR * 0.2, grip[1] - aR * 0.9], carry);
-  const holdR = armTo(SR, clampPalm([appleC[0] - aR * 1.2, appleC[1] + aR * 0.5 + M(0.012) * sq], "seat"), 0.95, PR, Z, 1);
-  const holdL = armTo(SL, clampPalm([appleC[0] + aR * 1.2, appleC[1] + aR * 0.5 + M(0.012) * sq], "seat"), -0.95, PL, Z, 1);
-  const gripR = armTo(SR, grip, 0.12, PR, Z, 0);
+  // the carry: the LEFT mitten lets go first (624-628, back to the chest rest, never across his face); the RIGHT open palm carries the apple
+  // screen-left at CHEST height first (624-630), THEN up beside his ear to the grip (629-634): the apple never passes over his face
+  const carryX = sm(k1(f, [[624, 0], [630, 1]])), carryY = sm(k1(f, [[629, 0], [634, 1]]));
+  const gripA: P2 = [grip[0] + aR * 0.2, grip[1] - aR * 0.9];
+  const appleC: P2 = [lerp(ac[0], gripA[0], carryX), lerp(ac[1], gripA[1], carryY)];
+  const holdR = armTo(SR, clampPalm([appleC[0] - aR * 1.2, appleC[1] + aR * 0.5 + M(0.012) * sq], "seat"), 0.95, POR, Z, 1, CUP_K);
+  const holdL = armTo(SL, clampPalm([appleC[0] + aR * 1.2, appleC[1] + aR * 0.5 + M(0.012) * sq], "seat"), -0.95, POL, Z, 1, CUP_K);
+  const carryR = armTo(SR, [appleC[0], appleC[1] + aR * 1.05], 0, [-1, 0.25, 0.3], Z, 1, lerp(CUP_K, GRIP_K, carryY));
+  const gripR = armTo(SR, grip, 0.12, [-1, 0.6, 0.3], Z, 0, GRIP_K);
   let armR = mixArm(restR, cupR, sm(Gr.cup), M(0.03)), armL = mixArm(restL, cupL, sm(Gr.cup), M(0.03));
   if (f >= 598 && f < 704) {
-    // HOLD -> carried screen-left at chest height -> the RIGHT fist grips (the apple becomes the sign), the LEFT goes back to its arm top
+    // HOLD -> the LEFT lets go, the RIGHT carries it screen-left at chest height, then up beside his ear -> the RIGHT fist grips (the apple
+    // becomes the sign)
     armR = holdR; armL = holdL;
-    if (f >= 632) { armR = mixArm(holdR, gripR, sm(k1(f, [[632, 0], [636, 1]])), 0); armL = mixArm(holdL, restL, sm(k1(f, [[634, 0], [644, 1]])), M(0.04)); }
+    if (f >= 624) { armR = mixArm(holdR, carryR, sm(k1(f, [[624, 0], [626, 1]])), 0); armL = mixArm(holdL, restL, sm(k1(f, [[624, 0], [630, 1]])), 0); }
+    if (f >= 632) armR = mixArm(carryR, gripR, sm(k1(f, [[632, 0], [636, 1]])), 0);
+    // after THE POOF: the empty hand comes back down to the chest rest (open palms folded)
+    if (f >= 689) armR = mixArm(gripR, restR, sm(k1(f, [[689, 0], [698, 1]])), M(0.02));
   }
   // the apple (held: in the mittens on the HANDS layer; shrinking into the fist as the sign grows)
   let apple: Apple = null;
   if (Ap.held > 0 && Ap.morph < 0.999) apple = { c: appleC, r: aR, k: 1 - sm(Ap.morph * 1.6), squash: sq };
   // the sign (ONE piece, scaling about the fist; THE POOF shrinks it)
   let sign: Sign = null;
-  const sgS = Fo.poof > 0 ? (Fo.sign / Math.max(1e-3, 1 - Fo.poof)) * (1 - sm(Fo.poof / 0.35)) : Fo.sign;
+  // THE POOF: the sign stays whole (board + pole together) until the cloud covers it fully, then BOTH vanish on the SAME frame (POOF_HIDE)
+  const sgS = Fo.poof > 0 ? (Fo.poof < POOF_HIDE ? 1 : 0) : Fo.sign;
   if (sgS > 0.01) {
-    const bc = onB([PORCH[0] + FOLLOW_C[0], PORCH[1] + FOLLOW_C[1], PORCH[2] + FOLLOW_C[2]]);
+    const bc = U(BOARD_M[0], BOARD_M[1] - 0.012 * Fo.nod);
     sign = { grip: palmOf(gripR), board: bc, s: Math.min(1.08, sgS) };
   }
   return { mode: "seat", f, lt, age, hip, phi, hc, tilt, br, head: h, armR, armL, apple, sign, mirror: false };
@@ -272,7 +292,7 @@ export const drawApple = (p: Pen, c: P2, r: number, k = 1, squash = 0) => local(
 }, k);
 /** THE FOLLOW SIGN: board + pole ONE piece, scaling about the grip (the pole straight up out of the fist to the board) */
 export const drawSign = (p: Pen, sg: NonNullable<Sign>) => {
-  const w = M(FOLLOW_W), h = M(FOLLOW_H), g = sg.grip, b = sg.board;
+  const w = M(SIGN_W), h = M(SIGN_H), g = sg.grip, b = sg.board;
   local(p, g[0], g[1], 0, () => {
     const top: P2 = [0, b[1] - g[1] + h * 0.42], bot: P2 = [0, M(0.035)];
     p.g.lineCap = "butt"; p.stroke([bot, top], M(0.028) + 9, INK); p.stroke([bot, top], M(0.028), "#fff4e4"); p.g.lineCap = "round";
@@ -289,7 +309,8 @@ export const drawHands = (p: Pen, s: BeanSt) => {
   sleeve(p, s.armL, d); sleeve(p, s.armR, d);
   if (s.sign) drawSign(p, s.sign);
   if (s.apple) drawApple(p, s.apple.c, s.apple.r, s.apple.k, s.apple.squash);
-  mitten(p, s.armL, SKIN_B, s.lt); mitten(p, s.armR, SKIN_B, s.lt);
+  const op = (A: MArm) => cl01((A.flat - 0.6) / 0.4);
+  mitten(p, s.armL, SKIN_B, s.lt, 1, op(s.armL)); mitten(p, s.armR, SKIN_B, s.lt, 1, op(s.armR));
   p.ol = olS;
 };
 /** card-unit bbox points per layer */
@@ -303,7 +324,7 @@ export const lapPts = (): P2[] => [U(-0.3, -0.02), U(0.3, 0.62)];
 export const handPts = (s: BeanSt): P2[] => {
   const pts: P2[] = [];
   for (const A of [s.armR, s.armL]) pts.push(A.S, A.E, [A.W[0] - M(0.13), A.W[1] - M(0.13)], [A.W[0] + M(0.13), A.W[1] + M(0.13)]);
-  if (s.sign) { const b = s.sign.board, g = s.sign.grip; pts.push([b[0] - M(FOLLOW_W / 2 + 0.08), b[1] - M(FOLLOW_H / 2 + 0.08)], [b[0] + M(FOLLOW_W / 2 + 0.08), b[1] + M(FOLLOW_H / 2 + 0.08)], [g[0] + M(0.1), g[1] + M(0.1)]); }
+  if (s.sign) { const b = s.sign.board, g = s.sign.grip; pts.push([b[0] - M(SIGN_W / 2 + 0.08), b[1] - M(SIGN_H / 2 + 0.08)], [b[0] + M(SIGN_W / 2 + 0.08), b[1] + M(SIGN_H / 2 + 0.08)], [g[0] + M(0.1), g[1] + M(0.1)]); }
   if (s.apple) pts.push([s.apple.c[0] - s.apple.r * 2, s.apple.c[1] - s.apple.r * 2], [s.apple.c[0] + s.apple.r * 2, s.apple.c[1] + s.apple.r * 2]);
   return pts;
 };

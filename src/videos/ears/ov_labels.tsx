@@ -23,7 +23,7 @@
 //   "GRAVITY": the chunky cream word (ink rim + drop) + a fat rounded yellow down chevron under it. Scale about the word's centre.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { labelsAt, EA_PAL, TAPE_SCR, MM_SCR, CM_SCR, GRAVITY_SCR, FPS } from "./story";
+import { labelsAt, EA_PAL, TAPE_SCR, TAPE_TILT, MM_SCR, CM_SCR, GRAVITY_SCR, FPS } from "./story";
 import { OV_FONT, fsForCap, textW, clamp } from "./ov_kit";
 
 const W = 1080, H = 1920, M = 24;
@@ -72,7 +72,6 @@ const Tape: React.FC<{ len: number; h: number; cap: number; tab: number }> = ({ 
       <rect x={textCx - tw / 2 - cap * 0.22} y={-cap * 0.78} width={tw + cap * 0.44} height={cap * 1.56} rx={cap * 0.3} fill={P.tape} />
       {/* the cream end tab (at the ear) */}
       <rect x={-tab * 0.25} y={-h * 0.62} width={tab * 1.15} height={h * 1.24} rx={tab * 0.4} fill={P.labelBg} stroke={INK} strokeWidth={9} />
-      <circle cx={tab * 0.32} cy={0} r={h * 0.11} fill={P.tapeDk} stroke={INK} strokeWidth={5} />
       <g transform={`translate(${textCx} 0)`}><Plain text="LONGER" cap={cap} fill={P.tapeInk} /></g>
     </g>
   );
@@ -89,8 +88,8 @@ export const Labels: React.FC = () => {
   if (L.longer <= 0.001 && L.mm <= 0.001 && L.cm <= 0.001 && L.gravity <= 0.001) return null;
   // ---- THE LONGER TAPE ----
   const T = tapeGeom();
-  const [tcx, tcy] = place(TAPE_SCR[0] * W, TAPE_SCR[1] * H, T.len + 20, T.h * 1.3);
-  const tabX = tcx - T.len / 2 + 10, tabY = tcy;
+  // the tab sits exactly on his ear (TAPE_SCR = the tab's centre); the strip hangs down-right from it
+  const tabX = TAPE_SCR[0] * W, tabY = TAPE_SCR[1] * H;
   // ---- "0.2 mm" / "a year" ----
   const capM = MM_SCR[2] * H, capY = Math.max(0.06 * H, capM * 0.8);
   const twM = textW("0.2 mm", fsForCap(capM));
@@ -111,7 +110,7 @@ export const Labels: React.FC = () => {
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0 }}>
         {L.longer > 0.001 ? (
-          <g transform={`translate(${tabX} ${tabY}) rotate(-3) scale(${L.longer})`}><Tape len={T.len} h={T.h} cap={T.cap} tab={T.tab} /></g>
+          <g transform={`translate(${tabX} ${tabY}) rotate(${TAPE_TILT}) scale(${L.longer})`}><Tape len={T.len} h={T.h} cap={T.cap} tab={T.tab} /></g>
         ) : null}
         {L.mm > 0.001 ? (
           <g transform={`translate(${mx} ${my}) scale(${L.mm})`}>

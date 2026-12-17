@@ -44,7 +44,7 @@ export const Loupe: React.FC = () => {
             <stop offset="0" stopColor="#fffbe8" stopOpacity={1} /><stop offset="1" stopColor="#fff2a8" stopOpacity={0} />
           </radialGradient>
         </defs>
-        <g transform={`translate(${LOUPE_SCR[0] * W} ${LOUPE_SCR[1] * H}) scale(${L.on})`}>
+        <g transform={`translate(${LOUPE_SCR[0] * W} ${LOUPE_SCR[1] * H}) scale(${f < 360 ? L.on : 1})`} opacity={f < 360 ? 1 : L.on}>
           <circle cx={10} cy={16} r={r + 16} fill={P.ink} opacity={0.3} />
           <circle cx={0} cy={0} r={r + 22} fill="none" stroke={P.loupeBg} strokeWidth={26} opacity={0.75} filter="url(#eaLoupeSoft)" />
           {/* the stubby tab (no handle) */}

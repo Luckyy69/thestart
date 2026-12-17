@@ -30,7 +30,8 @@ const WZ = H.wallZ, HX = H.houseX1, EY = H.eaveY, EZ = H.eaveZ, DX0 = H.x0, DX1 
 const HX0 = -7.5, ROOF_RIDGE_Y = 5.1, ROOF_RIDGE_Z = -4.2, BACK_Z = -8.1;
 const C = (h: string) => new THREE.Color(h);
 /** the window + door on the house wall (local) */
-const WIN = { x0: -1.75, x1: -0.95, y0: 0.95, y1: 1.85 }, DOOR = { x0: -3.0, x1: -2.1, y1: 2.08 };
+// (window + door sit far enough left that no casing / sill sliver lands on the close-ups' left edge)
+const WIN = { x0: -2.15, x1: -1.35, y0: 0.95, y1: 1.85 }, DOOR = { x0: -3.4, x1: -2.5, y1: 2.08 };
 /** the branch (local): its base in the crown -> BRANCH_TIP; the apple's stem point */
 const BR_BASE = V3(H.tree[0] - 0.25, 2.48, H.tree[2] + 0.05);
 const BR_PTS = [BR_BASE, V3(1.45, 2.44, 0.18), V3(0.9, 2.38, 0.25), V3(H.appleHang[0], H.appleHang[1] + 0.115, H.appleHang[2]), V3(...H.branchTip)];

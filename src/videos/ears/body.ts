@@ -296,7 +296,7 @@ export class Body {
       if (R.on > 0.01) {
         this.ruler.scale.setScalar(R.on);
         this.ruler.position.y = EAR_RULER_C[1] - 0.12 * (1 - Math.min(1, R.on));
-        this.bracket.visible = R.mark > 0.01;
+        this.bracket.visible = false; // (the tiny "+1 cm" bracket read as a stray "[" fragment: the "+1 cm" label carries it)
         (this.bracket.material as THREE.MeshBasicMaterial).opacity = R.mark;
         this.bracket.scale.setScalar(0.85 + 0.15 * R.mark);
       }
