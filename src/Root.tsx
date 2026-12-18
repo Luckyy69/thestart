@@ -75,6 +75,7 @@ import { BrainwashShort, BRAINWASH_FRAMES } from "./videos/brainwash/Brainwash";
 import { PlanefoodShort, PLANEFOOD_FRAMES } from "./videos/planefood/Planefood";
 import { MosquitoShort, MOSQUITO_FRAMES } from "./videos/mosquito/Mosquito";
 import { LaughShort, LAUGH_FRAMES } from "./videos/laugh/Laugh";
+import { FearsmellShort, FEARSMELL_FRAMES } from "./videos/fearsmell/Fearsmell";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -201,6 +202,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="PlanefoodShort" component={PlanefoodShort} durationInFrames={PLANEFOOD_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="MosquitoShort" component={MosquitoShort} durationInFrames={MOSQUITO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="LaughShort" component={LaughShort} durationInFrames={LAUGH_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="FearsmellShort" component={FearsmellShort} durationInFrames={FEARSMELL_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };
