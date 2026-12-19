@@ -31,6 +31,8 @@ export type HookTextProps = {
   settle?: number;
   /** extra space between words (em; default 0 = the thumbnail spacing). (smell QA A#18: at phone size the gaps vanished: 0.2 for new shorts) */
   wordGap?: number;
+  /** (Eyetwitch QA B13) a BIGGER punch with a bounce: 1 -> 1.18 -> 0.95 -> 1.03 -> 1 over 12 frames (default off: the 1.12 bump) */
+  pulseBounce?: boolean;
 };
 
 const INK = "#1d1424";
@@ -54,7 +56,7 @@ export const hookTextState = (f: number, out = 75, outDur = 13, settle = 7) => {
   return { visible: true, opacity: 1 - e, scale: s0 * (1 - 0.08 * e), lift: -46 * e };
 };
 
-export const HookText: React.FC<HookTextProps> = ({ lines, out = 75, outDur = 13, top = 0.125, size = 140, maxW = 0.92, accent = "#ffcf3a", pulseAt = [], settle = 7, wordGap = 0 }) => {
+export const HookText: React.FC<HookTextProps> = ({ lines, out = 75, outDur = 13, top = 0.125, size = 140, maxW = 0.92, accent = "#ffcf3a", pulseAt = [], settle = 7, wordGap = 0, pulseBounce = false }) => {
   const f = useCurrentFrame();
   const { width } = useVideoConfig();
   const S = hookTextState(f, out, outDur, settle);
@@ -63,6 +65,15 @@ export const HookText: React.FC<HookTextProps> = ({ lines, out = 75, outDur = 13
   const px = Math.min(size, (maxW * 1080) / Math.max(...lines.map((l) => lineEm(l, wordGap)), 0.1)) * k;
   // the key word's punch: a quick scale bump on each pulse frame (lasts 8 frames)
   const pulse = pulseAt.reduce((a, p) => { const d = f - p; return d >= 0 && d < 8 ? Math.max(a, Math.sin((d / 8) * Math.PI)) : a; }, 0);
+  const BK = [[0, 1], [2, 1.18], [5, 0.95], [8, 1.03], [12, 1]];
+  const bounce = pulseAt.reduce((a, p) => {
+    const d = f - p;
+    if (d < 0 || d >= 12) return a;
+    let i = 0; while (i < BK.length - 2 && d >= BK[i + 1][0]) i++;
+    const u = sm((d - BK[i][0]) / (BK[i + 1][0] - BK[i][0]));
+    return BK[i][1] + (BK[i + 1][1] - BK[i][1]) * u;
+  }, 1);
+  const keyScale = pulseBounce ? bounce : 1 + 0.12 * pulse;
   const shadow = `0 ${0.05 * px}px ${0.09 * px}px rgba(10,6,16,0.45)`;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -80,7 +91,7 @@ export const HookText: React.FC<HookTextProps> = ({ lines, out = 75, outDur = 13
               return (
                 <span key={j} style={{
                   WebkitTextStroke: `${STROKE * px}px ${INK}`, paintOrder: "stroke fill", textShadow: shadow, color: key ? accent : "#ffffff",
-                  display: key ? "inline-block" : "inline", transform: key ? `scale(${1 + 0.12 * pulse})` : undefined, transformOrigin: "50% 60%",
+                  display: key ? "inline-block" : "inline", transform: key ? `scale(${keyScale})` : undefined, transformOrigin: "50% 60%",
                   whiteSpace: "pre",
                 }}>{txt}</span>
               );
