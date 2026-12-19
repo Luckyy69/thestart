@@ -13,7 +13,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { bubbleAt, arrowAt, ovOp, LM_PAL, BUBBLE_SCR, TELL_SCR, FPS } from "./story";
-import { OW, OH, OM, MIN_CAP, fitLine, snap, Word, solve, facesOver, faceOf, CAP_BAND } from "./ov_kit";
+import { OW, OH, OM, MIN_CAP, fitLine, snap, Word, solve, facesOver, faceOf, CAP_BAND, textW, fsForCap } from "./ov_kit";
 import { LemonGlyph } from "./ov_labels";
 
 const P = LM_PAL;
@@ -38,29 +38,33 @@ const Chevron: React.FC<{ dr: number }> = ({ dr }) => (
 // layout (memoised once: static on the hold). The bubble = the rounded box (bw x bh) + the eye sticker overhanging its top-right corner
 // (centre (bw / 2 - SX * es, -bh / 2 - SY * es), radius SR * es) + the tail dots below.
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
-const SX = 0.3, SY = 0.42, SR = 1.2, PADL = 0.42, PADR = 0.62;
+const SX = 0.62, SY = 0.42, SR = 1.2, PADL = 0.42, PADR = 0.62;
+const Q_LINES = ["DID IT", "WORK?"], Q_LONG = "WORK?", Q_LINE = 1.3;
 type Lay = { dx: number; bob: number; up: boolean; tailX: number; cap: number; sx: number; tw: number; bw: number; bh: number; es: number; bx: number; by: number; tc: number; tsx: number; ttw: number; tx: number; ty: number; dr: number };
 let LAY: Lay | null = null;
 const lay = (): Lay => {
   if (LAY) return LAY;
   const cap = Math.max(MIN_CAP + 1.5, BUBBLE_SCR[2] * OH), es = cap * 0.55, over = (SR - SX) * es;
   // "DID IT WORK?" on ONE line: as big as fits (>= MIN_CAP), squeezed >= MIN_SX
-  const room = OW - 2 * OM - over - INK_W * 2 - (PADL + PADR) * cap;
+  // (QA B12) the whole bubble + its lemon sticker stays inside the middle 0.86 of the frame width (x 0.07 .. 0.93)
+  const room = Math.min(OW - 2 * OM, 0.86 * OW) - over - INK_W * 2 - (PADL + PADR) * cap;
+  // (QA B12) one line cannot fit 0.86 of the width at a >= 6 % cap, so the question stacks: "DID IT" / "WORK?" (centred lines)
   let c = cap;
-  while (c > MIN_CAP + 1.5 && fitLine("DID IT WORK?", c, room - (PADL + PADR) * (c - cap)).sx < 0.86) c -= 1;
-  const fit = fitLine("DID IT WORK?", c, room - (PADL + PADR) * (c - cap));
-  const bw = fit.w + (PADL + PADR) * c, bh = c * 1.8;
+  while (c > MIN_CAP + 1.5 && fitLine(Q_LONG, c, room - (PADL + PADR) * (c - cap)).sx < 0.9) c -= 1;
+  const fit = fitLine(Q_LONG, c, room - (PADL + PADR) * (c - cap));
+  const bw = fit.w + (PADL + PADR) * c, bh = c * (1.8 + Q_LINE);
   const faces = facesOver(566, 633), hard = [...faces, CAP_BAND], w = [...faces.map(() => 40), 1];
   const top = SY * es + SR * es - bh / 2 > 0 ? SY * es + SR * es - bh / 2 : 0, bot = 56;
   const hw = (bw + over) / 2 + INK_W, hh = (bh + top + bot) / 2 + INK_W;
   const pb = solve("bubble", BUBBLE_SCR[0] * OW + over / 2, BUBBLE_SCR[1] * OH + (bot - top) / 2, hw, hh, hard, { up: 0.6, w, m: 6 });
-  const bx = pb.x - over / 2, by = pb.y - (bot - top) / 2;
+  const bx = clamp(pb.x, 0.07 * OW + hw, 0.93 * OW - hw) - over / 2, by = pb.y - (bot - top) / 2;
   // "TELL ME" (a yellow tag) + the round chevron disc on its RIGHT (bobbing down; the tag stays still)
   const tc = Math.max(MIN_CAP + 1.5, TELL_SCR[2] * OH), dr = tc * 0.74, GAP = 22, BOB = 28;
-  const tf = fitLine("TELL ME", tc, OW - 2 * OM - tc * 0.9 - GAP - 2 * dr - 2 * INK_W);
+  const tf = fitLine("TELL ME", tc, Math.min(OW - 2 * OM, 0.86 * OW) - tc * 0.9 - GAP - 2 * dr - 2 * INK_W);
   const tagW = tf.w + tc * 0.9, tw2 = tagW + GAP + 2 * dr, th = Math.max(tc * 1.6, 2 * dr + BOB);
   const bubR = { x0: bx - bw / 2, x1: bx + bw / 2 + over, y0: by - bh / 2 - top, y1: by + bh / 2 + bot };
   const pt = solve("tell", TELL_SCR[0] * OW, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hard, bubR], { down: 0.8, w: [...w, 40] });
+  pt.x = clamp(pt.x, 0.07 * OW + tw2 / 2 + INK_W, 0.93 * OW - tw2 / 2 - INK_W);
   // the tail points AT BEAN's head: down when the bubble sits above it (the plan), up when a tight framing pushed it below
   const hd = faceOf("bean", 566, 633), up = by > hd[1];
   const tailX = clamp(hd[0] - bx, -bw * 0.3, bw * 0.3);
@@ -93,7 +97,7 @@ export const Bubble: React.FC = () => {
                 </g>
               );
             })()}
-            <Word s="DID IT WORK?" x={-bw / 2 + PADL * cap} y={4} cap={cap} fill={P.bubbleInk} sx={L.sx} />
+            {Q_LINES.map((ln, i) => { const lw = textW(ln, fsForCap(cap)) * L.sx; return <Word key={i} s={ln} x={-lw / 2 + ((PADL - PADR) / 2) * cap} y={4 + (i - 0.5) * Q_LINE * cap} cap={cap} fill={P.bubbleInk} sx={L.sx} />; })}
             {/* the LEMON sticker on the top-right corner */}
             <g transform={`translate(${bw / 2 - SX * es} ${-bh / 2 - SY * es}) rotate(10)`}>
               <circle cx={6} cy={10} r={SR * es} fill={P.bubbleInk} opacity={0.28} />

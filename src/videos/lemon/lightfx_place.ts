@@ -94,7 +94,7 @@ export class MarketFx extends Base {
     this.glows = new Glows(this.root, [
       { p: s.clone(), s: 2.4, bias: 0 }, { p: s.clone(), s: 9, bias: 0 },                         // 0, 1 THE SUN (core + halo)
       { p: WL(0, 1.6, MARKETD.endZ * 0.45), s: 9, bias: 0 },                                     // 2 the warm haze down the street
-      ...BULBS.map(([i, u]) => { const b = bulbPt(i, u); return { p: V(b[0], b[1] - 0.069, b[2]), s: 0.46, bias: 0.12 }; }), // NB.. the bulbs
+      ...BULBS.map(([i, u]) => { const b = bulbPt(i, u); return { p: V(b[0], b[1] - 0.069, b[2]), s: i === STALL_LIGHTS ? 0.3 : 0.4, bias: 0.12 }; }), // NB.. the bulbs
     ], 0.5, true);
     this.motes = new MoteField(this.root, WL(-0.2, 1.4, -0.8), V(2.4, 0.9, 1.8), 60, 7, 0.01);
     this.streaks = STREAKS.map(() => new ShadePool(this.root));
@@ -108,8 +108,8 @@ export class MarketFx extends Base {
     this.glows.col(2, C("#ffb870").lerp(C("#7a8ae8"), D), (0.1 * K.haze * (1 - D) + 0.06 * D) * (1 - 0.5 * hookW(f)));
     const Lt = lightsAt(t);
     BULBS.forEach(([i, u], j) => {
-      const b = bulbPt(i, u), bv = V(...b), on = bulbOn(t, u) * (0.94 + 0.06 * Lt.hum) * (1 - cornerK(cam, bv, 0.05)) * bulbNearK(cam.position, bv);
-      this.glows.col(NB + j, C("#ffc060"), 0.95 * on);
+      const b = bulbPt(i, u), bv = V(...b), on = bulbOn(t, u, i) * (0.94 + 0.06 * Lt.hum) * (1 - cornerK(cam, bv, 0.05)) * bulbNearK(cam.position, bv);
+      this.glows.col(NB + j, C("#ffc060"), (i === STALL_LIGHTS ? 1.25 : 0.95) * on);
     });
     this.glows.commit(true);
     // the low sun lands on the cobbles toward the lens (golden); warm pools under THE STALL LIGHTS (dusk): feathered, never a hard patch

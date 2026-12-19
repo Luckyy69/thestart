@@ -35,7 +35,7 @@ export class MarketShell {
   private farD: THREE.MeshBasicMaterial;
   private lits: Lit[] = [];
   private sun: THREE.Mesh; private sunMat: THREE.MeshBasicMaterial; private sun0 = new THREE.Vector3();
-  private bulbMats: { m: THREE.MeshBasicMaterial; u: number; s: THREE.Mesh; c: THREE.Mesh; w: THREE.Vector3 }[] = [];
+  private bulbMats: { m: THREE.MeshBasicMaterial; u: number; i: number; s: THREE.Mesh; c: THREE.Mesh; w: THREE.Vector3 }[] = [];
   constructor() {
     const R = this.root;
     R.position.set(...MARKET);
@@ -94,15 +94,15 @@ export class MarketShell {
         const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(P.bulbOff) });
         const s = new THREE.Mesh(bulbG, m); s.position.set(b2.x, b2.y - H.bulbR * 1.25, b2.z); s.layers.set(NOINK); R.add(s);
         const c = new THREE.Mesh(capG, capM); c.position.set(b2.x, b2.y - H.bulbR * 0.2, b2.z); c.layers.set(NOINK); R.add(c);
-        this.bulbMats.push({ m, u, s, c, w: bw });
+        this.bulbMats.push({ m, u, i, s, c, w: bw });
       }
     });
     this.root.traverse((o) => { o.frustumCulled = false; });
   }
   update(_id: number, t: number, f: number, cam?: THREE.Camera) {
-    const ON = new THREE.Color("#ffb848").multiplyScalar(2.1), OFF = new THREE.Color("#d8cebe");
-    for (const { m, u, s, c, w } of this.bulbMats) {
-      m.color.copy(OFF).lerp(ON, bulbOn(t, u));
+    const ON = new THREE.Color("#ffb030").multiplyScalar(1.45), OFF = new THREE.Color("#d8cebe");
+    for (const { m, u, i, s, c, w } of this.bulbMats) {
+      m.color.copy(OFF).lerp(ON, bulbOn(t, u, i));
       const nk = cam ? bulbNearK(cam.position, w) : 1;
       s.visible = c.visible = nk > 0.01; s.scale.setScalar(Math.max(0.01, nk)); c.scale.setScalar(Math.max(0.01, nk));
     }

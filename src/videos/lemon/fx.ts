@@ -59,9 +59,13 @@ const inside = (g: G, U: ReturnType<typeof pumpAt>, f: number) => {
   g.fillStyle = INK; g.beginPath(); g.arc(cx, cy, R + 14, 0, TAU); g.fill();
   g.fillStyle = P.insideBg; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
   g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip();
-  // the cheek wall: a soft pink band across the lower half
-  g.fillStyle = P.cheekPink; g.strokeStyle = INK; g.lineWidth = 12;
-  g.beginPath(); g.moveTo(cx - R, cy + 120); g.quadraticCurveTo(cx, cy + 60, cx + R, cy + 120); g.lineTo(cx + R, cy + R); g.lineTo(cx - R, cy + R); g.closePath(); g.fill(); g.stroke();
+  // (QA B5) the floor = a NEUTRAL CHEEK CROSS-SECTION (never a mouth floor / tongue bed): a pale skin-beige band with a gently wavy top,
+  // a lighter inner layer line and a few round gland dots; no pink, nothing tongue-shaped
+  g.fillStyle = "#f2d9c4"; g.strokeStyle = INK; g.lineWidth = 12;
+  const wave = (dy: number) => { g.moveTo(cx - R, cy + dy); for (let i = 1; i <= 24; i++) { const x = cx - R + (2 * R * i) / 24; g.lineTo(x, cy + dy + 10 * Math.sin((i / 24) * Math.PI * 5)); } };
+  g.beginPath(); wave(150); g.lineTo(cx + R, cy + R); g.lineTo(cx - R, cy + R); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "#e2c2a8"; g.lineWidth = 10; g.beginPath(); wave(230); g.stroke();
+  g.fillStyle = "#e6c6ae"; for (const [x, y, r] of [[-300, 300, 16], [-90, 330, 12], [120, 300, 15], [310, 330, 12], [-200, 380, 10], [220, 385, 10]]) { g.beginPath(); g.arc(cx + x, cy + y, r, 0, TAU); g.fill(); }
   // the two pumps (squash on ph 0, stretched tall-but-round on 0.5; the second half a beat behind)
   for (const [i, x0] of [[0, cx - 185], [1, cx + 185]] as [number, number][]) {
     const ph = (U.ph + i * 0.5) % 1, s = Math.cos(ph * TAU), sq = 1 - 0.16 * s, rx = 150 / Math.sqrt(sq), ry = 128 * sq, base = cy + 150, by = base - ry;

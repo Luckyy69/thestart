@@ -220,7 +220,7 @@ export const SHOTS: ShotDef[] = [
 export const XFADE: Record<number, number> = {};
 /** smooth light turns: [fromLook, toLook, f0, f1, place]. world.ts applies every ramp of the shot IN ORDER (chained). */
 export const LOOK_RAMPS: [Look, Look, number, number, Place][] = [
-  ["golden", "dusk", 361, 381, "market"],    // "Now the weird part": THE POOF + the string lights on -> blue dusk
+  ["golden", "dusk", 361, 372, "market"],    // "Now the weird part": THE POOF + the string lights on -> blue dusk
   ["dusk", "golden", 634, 652, "market"],    // THE LOOP: the string lights off, warm gold floods back = frame 0
 ];
 /** shots that share another shot's (frozen) sun: every shot uses the hook's world bearing (one sun; THE LOOP 5 == 1) */
@@ -342,7 +342,7 @@ export const SEAT_Y = 0.5, STOOL_R = 0.22;
 export const BEAN_SEAT: V3 = [-0.35, SEAT_Y, 0.05];
 /** PAL's hidden hip line behind the counter (standing: his head centre at PAL_SEAT[1] + SIT_HEAD_DY ~ 1.58) */
 export const PAL_SEAT: V3 = [0.85, 0.73, -1.15];
-export const CRATE_C: V3 = [-1.0, 0.5, 0.15], CRATE_W = 0.5, CRATE_H = 0.28, CRATE_D = 0.36, BARREL_R = 0.24;
+export const CRATE_C: V3 = [-0.84, 0.5, -0.36], CRATE_W = 0.5, CRATE_H = 0.28, CRATE_D = 0.36, BARREL_R = 0.24;
 export const INSIDE_C: V3 = [-0.88, 1.5, 0.2], INSIDE_R = 0.26;
 /** the string lights: [a, b, sag] (local to MARKET; sag = the catenary's dip at mid-span, m). The FIRST row is STALL_LIGHTS (along the awning
  *  edge, in frame in C3stall / C4meme); the rest cross the street overhead, receding toward the sun. */
@@ -455,7 +455,7 @@ export const cutAt = (t: number) => { const f = t * FPS; return { swoosh: f >= 8
 export const sourAt = (t: number) => {
   const f = t * FPS;
   if (f < 138 || f >= 219) return { chew: 0, k: 0, shiver: 0, jit: 0, sparks: 0, headSc: 1 };
-  return { chew: k1(f, [[138, 0], [140, 1], [144, 1], [147, 0]]), k: k1(f, [[144, 0], [149, 1], [172, 1], [184, 0.15], [200, 0]]), shiver: k1(f, [[148, 0], [150, 1], [172, 1], [180, 0]]),
+  return { chew: k1(f, [[138, 0.7], [139, 1], [144, 1], [147, 0]]), k: k1(f, [[144, 0], [149, 1], [172, 1], [184, 0.15], [200, 0]]), shiver: k1(f, [[148, 0], [150, 1], [172, 1], [180, 0]]),
     jit: cycSin(f, SHIVER_MULT), sparks: k1(f, [[148, 0], [151, 1], [170, 1], [176, 0]]), headSc: k1(f, [[146, 1], [152, 0.88], [167, 0.88], [170, 1.07], [176, 1]]) };
 };
 /** THE DROOL (cast: ONE round / teardrop DROOL-DROP glint at BEAN's mouth corner (screen-right): never a stream, never a string): k (0..1 the drop
@@ -486,13 +486,15 @@ export const pumpAt = (t: number) => {
 export const poofAt = (t: number) => { const f = t * FPS; return { k: f >= 357 && f < 395 ? k1(f, [[358, 0], [361, 1], [366, 1], [378, 0]]) : 0, back: f >= 553 ? k1(f, [[635, 0], [638, 1], [646, 0]]) : 0 }; };
 /** THE STRING LIGHTS (sets the bulbs; lightfx their glow + warm pools): k (0..1 overall: on 359-365, off 632-638), hum (a loop-safe slow
  *  breathing of the glow). bulbOn(t, u) = one bulb at u (0..1 along its string): pops ON at 359 + 6u (a quick 2-frame pop), OFF at 632 + 6(1 - u) */
-export const bulbOn = (t: number, u: number) => {
-  const f = t * FPS, a = 359 + 6 * clamp01(u), b = 632 + 6 * (1 - clamp01(u));
-  return f < a ? 0 : f < b ? k1(f, [[a, 0], [a + 2, 1]]) : 1 - k1(f, [[b, 0], [b + 2, 1]]);
+export const bulbOn = (t: number, u: number, row = 0) => {
+  // (QA B7) THE TURN reads bulb by bulb: THE STALL row (0) ripples on first, 359-367, each bulb POPPING (a bright 1.6 flash -> 1); the street
+  // rows follow 362-372, nearest first
+  const f = t * FPS, a = row === 0 ? 359 + 8 * clamp01(u) : 362 + 1.6 * row + 6 * clamp01(u), b = 632 + 6 * (1 - clamp01(u));
+  return f < a ? 0 : f < b ? k1(f, [[a, 0], [a + 1, 1.6], [a + 4, 1]]) : 1 - k1(f, [[b, 0], [b + 2, 1]]);
 };
 export const lightsAt = (t: number) => { const f = t * FPS; const k = f < 359 ? 0 : f < 632 ? k1(f, [[359, 0], [365, 1]]) : 1 - k1(f, [[632, 0], [638, 1]]); return { k, hum: cycSin(f, 1 / 20) }; };
 /** DUSK (0 golden .. 1 dusk; = the LOOK_RAMPS 361-381 / 634-652): the sky + the far street turn blue (sets), lightfx + looks follow */
-export const dusk = (t: number) => { const f = t * FPS; return f < 361 ? 0 : f < 634 ? k1(f, [[361, 0], [381, 1]]) : 1 - k1(f, [[634, 0], [652, 1]]); };
+export const dusk = (t: number) => { const f = t * FPS; return f < 361 ? 0 : f < 634 ? k1(f, [[361, 0], [372, 1]]) : 1 - k1(f, [[634, 0], [652, 1]]); };
 /** THE EMPTY HANDS (cast; shot 4): stare (0..1 BEAN stares down at his EMPTY OPEN four-lobe palms at chest height: 395-401 in, held to 409, out
  *  409-413 into the pat), pat (0..1 he PATS THE AIR in front of his chest 411-421: open palms bobbing (cycSin(f, 4)) at chest height, never below),
  *  under (0..1 he PEEKS UNDER THE CRATE: 417-423 in, held to 427, back up 427-433: head dips + tilts toward THE CRATE (screen-left), eyes down;
@@ -641,7 +643,7 @@ export const LM_PAL = {
   // THE LEMON + its fx
   lemon: "#ffd828", lemonDk: "#e0a010", lemonHi: "#fff6a0", pith: "#fff8d8", slice: "#fff0a0", sliceDk: "#f0d050", seg: "#ffe46a", leaf: "#5ab84a", leafDk: "#2a7a3a",
   holo: "#9af4ff", holoHi: "#ffffff", drool: "#bfe8ff", droolHi: "#ffffff", sourSpark: "#d8ff5a", swoosh: "#ffffff", poof: "#fff6e0", poofShade: "#e8d8f0",
-  insideBg: "#ffe4e0", insideRim: "#241726", cheekPink: "#f4a8a8", cheekDk: "#d07a84", pump: "#7ad0ff", pumpDk: "#3a90d0", pumpHi: "#d8f4ff", drop: "#9fdcff", dropHi: "#ffffff",
+  insideBg: "#fff3e8", insideRim: "#241726", cheekPink: "#f4a8a8", cheekDk: "#d07a84", pump: "#7ad0ff", pumpDk: "#3a90d0", pumpHi: "#d8f4ff", drop: "#9fdcff", dropHi: "#ffffff",
   brain: "#ffa890", brainDk: "#e0707a", brainHi: "#ffd8c8", glasses: "#241726", thought: "#ffffff", thoughtRim: "#241726", wordInk: "#ffd23a",
   // THE MARKET
   cobbleA: "#c8a888", cobbleB: "#b89878", cobbleDk: "#8a6a5a", houseA: "#f0b890", houseB: "#f4d890", houseC: "#b8d0a8", houseD: "#e8a8a0", roofA: "#c8644a", roofB: "#a8584a",
@@ -684,15 +686,15 @@ const C1hook = (f: number, d = 0) => K(f, Mk2(BX - 0.32, 1.3, 1.75 - 0.0003 * d)
 // his head for "CUT"
 const C1lemon = (f: number) => K(f, Mk2(BX + 0.12, 1.42, 2.3), Mk2(BX + 0.12, 1.3, -1.0), 44);
 // C2sour (138-219): THE SOUR FACE close-up: the WHOLE head (hair, ears, chin) + the bitten half under his chin, "SOUR!" above the hair
-const C2sour = (f: number) => K(f, Mk2(BX, 1.4, 1.5), Mk2(BX, 1.4, -1.0), 44);
+const C2sour = (f: number) => K(f, Mk2(BX + 0.01, 1.38, 1.5), Mk2(BX + 0.01, 1.38, -1.0), 50);
 // C3inside (219-270): BEAN (head + chest) + THE INSIDE BUBBLE screen-left beside his cheek, "SPIT GLANDS: ON" above
 const C3inside = (f: number) => K(f, Mk2(-0.64, 1.62, 2.85), Mk2(-0.64, 1.62, -1.0), 44);
 // C3stall (288-395): the medium-wide: BEAN + the halves at his chest, THE STALL + PAL, THE STALL LIGHTS along the awning edge + a string
 // overhead, THE SUN DISC down the street (THE TURN's cause in frame)
-const C3stall = (f: number) => K(f, Mk2(-0.3, 1.66, 3.9), Mk2(0.15, 1.5, -1.0), 50);
+const C3stall = (f: number) => K(f, Mk2(-0.26, 1.64, 3.6), Mk2(0.18, 1.5, -1.0), 50);
 // C4meme (395-553): THE PHANTOM LEMON: BEAN (his palms at chest, THE CRATE beside him) + PAL behind the stall (the head-shake) + room above
 // BEAN's head for THE THOUGHT BUBBLE, "NO LEMON" at the top, "JUST A WORD" at the bottom; the string lights glowing
-const C4meme = (f: number) => K(f, Mk2(0.15, 1.62, 3.8), Mk2(0.15, 1.38, -1.0), 50);
+const C4meme = (f: number) => K(f, Mk2(-0.5, 1.55, 2.4), Mk2(-0.05, 1.35, -1.0), 62);
 // C5ask (553-634): BEAN looking into the lens (upper body), THE COMMENT BUBBLE above his head, THE CHEVRON below his chest; the glowing
 // string lights behind
 const C5ask = (f: number) => K(f, Mk2(BX - 0.05, 1.72, 2.6), Mk2(BX - 0.05, 1.4, -1.0), 50);

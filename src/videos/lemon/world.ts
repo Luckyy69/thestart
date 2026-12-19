@@ -146,6 +146,10 @@ export class World {
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 1100; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
+    // (QA B10) the stall's long sun-shadow edge runs up the cobbles beside BEAN in C3stall / C4meme: feather it there (wide PCF radius) and
+    // soften its contrast, so it reads as a soft pool edge, never a straight light-slab line
+    const soft = id === 3 || id === 4 ? 1 : id === 5 ? 1 - THREE.MathUtils.smoothstep(f, 634, 650) : 0;   // (C5ask too; back to crisp for THE LOOP)
+    this.sun.shadow.radius = 4 + 7 * soft; this.sun.shadow.intensity = 1 - 0.28 * soft;
     TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
     TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...LK.bounce); TONE.uSat.value = LK.sat;
     // (ruler QA fix A-B7) the form gradient is keyed on the card's UV, but BEAN's cards are WINDOW cards (cropped + zoomed), so it fell on

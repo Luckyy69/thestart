@@ -53,8 +53,8 @@ export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "gold
   const out: Stage = { places: [], fx: [] }, lt = lightOf(cam), f = F(t), B = camOf(id, f, cam), C = B.C;
   for (const who of SITTERS) {
     const s = sitAt(who, id, t, C, lt), K = seatK(who, id);
-    const kB = fkey({ hc: s.hc, tilt: s.tilt, hs: s.hs, br: s.br, eyes: s.eyes, w: s.wide, brows: s.brows, bu: s.browUp, phi: s.phi, mouth: s.mouth, blush: s.blush, sw: s.sweat, dr: s.drool, gl: s.glint, lt });
-    const kH = fkey({ armR: s.armR, armL: s.armL, lm: s.lemon, lt });
+    const kB = fkey({ pf: s.puff, hc: s.hc, tilt: s.tilt, hs: s.hs, br: s.br, eyes: s.eyes, w: s.wide, brows: s.brows, bu: s.browUp, phi: s.phi, mouth: s.mouth, blush: s.blush, sw: s.sweat, dr: s.drool, gl: s.glint, lt });
+    const kH = fkey({ armR: s.armR, armL: s.armL, lm: s.lemon, lt, cr: s.f >= 138 && s.f < 146 ? s.f : 0 });
     windowed(out.places, B, `lmBody|${who}|${id}|${kB}`, K, bbOf(bodyPts(s), 0.06 * UM), (p) => drawSitBody(p, s), { shadow: false, cap: 2048 });
     windowed(out.places, B, `lmLap|${who}|${id}|${fkey({ lt })}`, nearer(K, C, lapDz(who, id)), bbOf(lapPts(s), 0.04 * UM), (p) => drawSitLap(p, s), { shadow: false, cap: 1600 });
     windowed(out.places, B, `lmHands|${who}|${id}|${kH}`, nearer(K, C, HAND_DZ), bbOf(handPts(s), 0.04 * UM), (p) => drawSitHands(p, s), { shadow: false, cap: 2048 });

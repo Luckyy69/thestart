@@ -51,11 +51,11 @@ const SPECS: Spec[] = [
   { key: "lemon", text: "LEMON", scr: LEMON_SCR, win: [60, 89], tag: P.lmTag, ink: P.lmInk, rim: P.labelBg, icon: "lemon" },
   { key: "cut", text: "CUT", scr: CUT_SCR, win: [84, 115], tag: P.cutTag, ink: P.cutInk, rim: P.cutInk, icon: "swoosh" },
   { key: "sour", text: "SOUR!", scr: SOUR_SCR, win: [141, 181], tag: P.sourTag, ink: P.sourInk, rim: P.labelBg, shiver: true, soft: () => lemonRects(141, 181) },
-  { key: "glands", text: "SPIT GLANDS:", pill: "ON", scr: GLANDS_SCR, win: [227, 271], tag: P.glTag, ink: P.glInk, rim: P.labelBg, icon: "drop", soft: () => worldRect(insidePt(), INSIDE_R, 227, 271) },
+  { key: "glands", text: "SPIT\nGLANDS:", pill: "ON", scr: GLANDS_SCR, win: [227, 271], tag: P.glTag, ink: P.glInk, rim: P.labelBg, icon: "drop", soft: () => worldRect(insidePt(), INSIDE_R, 227, 271) },
   { key: "noLemon", text: "NO LEMON", scr: NOLEMON_SCR, win: [399, 429], tag: P.noTag, ink: P.noInk, rim: P.labelBg, icon: "nolemon" },
   { key: "justWord", text: "JUST A WORD", scr: JUSTWORD_SCR, win: [433, 462], tag: P.jwTag, ink: P.jwInk, rim: P.labelRim },
 ];
-const PADX = 0.3, PADY = 0.32;
+const PADX = 0.3, PADY = 0.32, LINE = 1.32;
 /** the icon sticker: radius SR x cap, its centre SI x its radius in from the tag's top-right corner (so it overhangs by (1 - SI) x radius) */
 const SR = 0.56, SI = 0.35, SPAD = 0.75;
 /** the "ON" pill: height PH x cap, its centre PD x its height below the tag's bottom edge */
@@ -64,12 +64,14 @@ const PH = 1.42, PD = 0.42;
 type Geo = { cap: number; sx: number; tw: number; bw: number; bh: number; sr: number; ph: number; pw: number; ovR: number; ovT: number; ovB: number; hw: number; hh: number };
 const geoAt = (S: Spec, wish: number): Geo => {
   const sr0 = (c: number) => (S.icon ? SR * c : 0);
-  // (QA B5) every tag + its sticker (and their overshoot) stays inside 0.92 of the frame width
-  const room = (c: number) => Math.min(OW - 2 * OM, 0.92 * OW) - 2 * PADX * c - 2 * INK_W - sr0(c) * (1 - SI) - sr0(c) * SPAD;
+  // (QA B5 / B6) every tag + its sticker (and their overshoot) stays inside ~0.86 of the frame width
+  const room = (c: number) => Math.min(OW - 2 * OM, 0.84 * OW) - 2 * PADX * c - 2 * INK_W - sr0(c) * (1 - SI) - sr0(c) * SPAD;
+  // (QA B6) a tag may stack its words on lines ("\n"): every line at the same cap + squeeze, centred
+  const lines = S.text.split("\n"), longest = lines.reduce((a, b) => (textW(b, 1) > textW(a, 1) ? b : a));
   let cap = wish;
-  while (cap > MIN_CAP + 1.5 && textW(S.text, fsForCap(cap)) * MIN_SX > room(cap)) cap -= 1;
-  const fit = fitLine(S.text, cap, room(cap));
-  const sr = sr0(cap), bw = fit.w + 2 * PADX * cap + sr * SPAD, bh = cap + 2 * PADY * cap;
+  while (cap > MIN_CAP + 1.5 && textW(longest, fsForCap(cap)) * MIN_SX > room(cap)) cap -= 1;
+  const fit = fitLine(longest, cap, room(cap));
+  const sr = sr0(cap), bw = fit.w + 2 * PADX * cap + sr * SPAD, bh = cap * (1 + LINE * (lines.length - 1)) + 2 * PADY * cap;
   const ph = S.pill ? PH * cap : 0, pw = S.pill ? textW(S.pill, fsForCap(cap)) + 0.95 * cap : 0;
   const ovR = sr * (1 - SI), ovT = sr * 0.9, ovB = S.pill ? ph * (0.5 + PD) : 0;
   // the bbox half sizes; the TAG's centre sits (-ovR / 2, (ovT - ovB) / 2) from the bbox centre
@@ -100,7 +102,12 @@ const layCalc = (S: Spec) => {
   return { G, x: p.x - G.ovR / 2, y: p.y + (G.ovT - G.ovB) / 2 };
 };
 const LAY = new Map<string, ReturnType<typeof layCalc>>();
-const layOf = (S: Spec) => { let v = LAY.get(S.key); if (!v) { v = layCalc(S); LAY.set(S.key, v); } return v; };
+/** (QA B6) the tag + sticker box never leaves the middle 0.86 of the frame width */
+const layOf = (S: Spec) => {
+  let v = LAY.get(S.key);
+  if (!v) { v = layCalc(S); const hw = v.G.hw, xc = Math.max(0.07 * OW + hw, Math.min(0.93 * OW - hw, v.x + v.G.ovR / 2)); v = { ...v, x: xc - v.G.ovR / 2 }; LAY.set(S.key, v); }
+  return v;
+};
 
 /** a drawn lemon (centre 0, 0; half length s): a round-oval with two soft tip nubs, an ink outline, a shine, a little leaf */
 export const LemonGlyph: React.FC<{ s: number; ink?: string }> = ({ s, ink = P.labelInk }) => {
@@ -167,7 +174,7 @@ const Tag: React.FC<{ S: Spec; k: number; f: number; on: number }> = ({ S, k, f,
       <rect x={x0 + 9} y={y0 + 13} width={bw} height={bh} rx={rx} fill={P.labelInk} opacity={0.3} />
       <rect x={x0} y={y0} width={bw} height={bh} rx={rx} fill={S.tag} stroke={P.labelInk} strokeWidth={INK_W} />
       <rect x={x0 + 15} y={y0 + 15} width={bw - 30} height={bh - 30} rx={rx * 0.75} fill="none" stroke={S.rim} strokeWidth={6} opacity={0.85} />
-      <Word s={S.text} x={-G.tw / 2 - (sr * SPAD) / 2} y={0} cap={cap} fill={S.ink} sx={G.sx} />
+      {S.text.split("\n").map((ln, i, A) => { const lw = textW(ln, fsForCap(cap)) * G.sx; return <Word key={i} s={ln} x={-lw / 2 - (sr * SPAD) / 2} y={(i - (A.length - 1) / 2) * LINE * cap} cap={cap} fill={S.ink} sx={G.sx} />; })}
       {S.pill ? (
         <g transform={`translate(0 ${bh / 2 + PD * ph})`}>
           {on > 0.01 ? <circle r={ph * 0.95} fill={P.onOn} opacity={0.28 * on} /> : null}
