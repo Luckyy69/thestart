@@ -78,6 +78,7 @@ import { LaughShort, LAUGH_FRAMES } from "./videos/laugh/Laugh";
 import { FearsmellShort, FEARSMELL_FRAMES } from "./videos/fearsmell/Fearsmell";
 import { EyetwitchShort, EYETWITCH_FRAMES } from "./videos/eyetwitch/Eyetwitch";
 import { LemonShort, LEMON_FRAMES } from "./videos/lemon/Lemon";
+import { StepShort, STEP_FRAMES } from "./videos/step/Step";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -207,6 +208,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="FearsmellShort" component={FearsmellShort} durationInFrames={FEARSMELL_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="EyetwitchShort" component={EyetwitchShort} durationInFrames={EYETWITCH_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="LemonShort" component={LemonShort} durationInFrames={LEMON_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="StepShort" component={StepShort} durationInFrames={STEP_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };
