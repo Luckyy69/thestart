@@ -15,7 +15,7 @@
 // LEAD PLACEHOLDER: agent b BUILDS + tunes (colours, the "?" disc, placements against the merged cast).
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { labelsAt, FS_PAL, LITERALLY_SCR, STRANGERS_SCR, SPOOKY_SCR, SCARED_SCR, NOIDEA_SCR, FPS, HOOK_OUT, HOOK_BOTTOM, lampPt, LAMP_R, jarPt, JAR_H } from "./story";
+import { labelsAt, FS_PAL, LITERALLY_SCR, STRANGERS_SCR, SPOOKY_SCR, SCARED_SCR, NOIDEA_SCR, HOLD_SCR, FPS, HOOK_OUT, HOOK_BOTTOM, lampPt, LAMP_R, jarPt, JAR_H } from "./story";
 import { OW, OH, OM, MIN_CAP, MIN_SX, textW, fsForCap, fitLine, snap, Word, solve, facesOver, CAP_BAND, Rect, worldRect } from "./ov_kit";
 import { twinBox } from "./ov_twin";
 
@@ -33,6 +33,8 @@ const SPECS: Spec[] = [
   { key: "spooky", lines: ["SPOOKY", "MODE"], scr: SPOOKY_SCR, win: [283, 324], tag: P.spookyTag, ink: P.spookyInk, rim: P.labelBg, soft: () => worldRect(lampPt(), LAMP_R * 1.05, 283, 324) },
   { key: "scared", lines: ["SCARED FACE"], scr: SCARED_SCR, win: [392, 444], tag: P.scaredTag, ink: P.scaredInk, rim: P.scaredInk, extra: () => [twinRect()], maxY: 0.5 },
   { key: "noIdea", lines: ["NO IDEA", "WHY"], scr: NOIDEA_SCR, win: [504, 546], tag: P.noTag, ink: P.noInk, rim: P.noQ, q: true, maxY: 0.5 },
+  // "HOLD BREATH" (shot 4, 598-632): a round cream tag above the row (never over a face), BEAN's cheeks puffed below it
+  { key: "hold", lines: ["HOLD BREATH"], scr: HOLD_SCR, win: [598, 631], tag: P.labelBg, ink: P.labelInk, rim: P.labelRim, maxY: 0.5 },
 ];
 const PADX = 0.3, PADY = 0.32, LGAP = 0.28;
 /** the "?" disc (NO IDEA / WHY + (?)): its glyph's cap = the label cap (>= 6 %), the disc radius QR x cap, sitting at the right end of the
@@ -68,14 +70,14 @@ const layCalc = (S: Spec) => {
 const LAY = new Map<string, ReturnType<typeof layCalc>>();
 const layOf = (S: Spec) => { let v = LAY.get(S.key); if (!v) { v = layCalc(S); LAY.set(S.key, v); } return v; };
 
-const Tag: React.FC<{ S: Spec; k: number; qk?: number }> = ({ S, k, qk = 0 }) => {
-  if (k <= 0.001) return null;
+const Tag: React.FC<{ S: Spec; k: number; qk?: number; op?: number }> = ({ S, k, qk = 0, op = 1 }) => {
+  if (k <= 0.001 || op <= 0.001) return null;
   const L = layOf(S), { cap, sx, lw, run, bw, bh, qr, W } = L;
   const x0 = -W / 2, y0 = -bh / 2, rx = Math.min(bh / 2, 0.62 * cap), n = S.lines.length;
   const tcx = x0 + bw / 2, ly = (i: number) => (i - (n - 1) / 2) * cap * (1 + LGAP);
   const qx = tcx + run[n - 1] / 2 - qr, qy = ly(n - 1) + QD * cap;
   return (
-    <g transform={`translate(${L.p.x} ${L.p.y}) scale(${snap(k)})`}>
+    <g transform={`translate(${L.p.x} ${L.p.y}) scale(${snap(k)})`} opacity={op}>
       <rect x={x0 + 9} y={y0 + 13} width={bw} height={bh} rx={rx} fill={P.labelInk} opacity={0.3} />
       <rect x={x0} y={y0} width={bw} height={bh} rx={rx} fill={S.tag} stroke={P.labelInk} strokeWidth={INK_W} />
       <rect x={x0 + 15} y={y0 + 15} width={bw - 30} height={bh - 30} rx={rx * 0.75} fill="none" stroke={S.rim} strokeWidth={6} opacity={0.85} />
@@ -95,12 +97,13 @@ const Tag: React.FC<{ S: Spec; k: number; qk?: number }> = ({ S, k, qk = 0 }) =>
 export const Labels: React.FC = () => {
   const f = useCurrentFrame();
   const L = labelsAt(f / FPS);
-  const ks: Record<string, number> = { literally: L.literally, strangers: L.strangers, spooky: L.spooky, scared: L.scared, noIdea: L.noIdea };
+  const ks: Record<string, number> = { literally: L.literally, strangers: L.strangers, spooky: L.spooky, scared: L.scared, noIdea: L.noIdea, hold: L.hold };
+  const ops: Record<string, number> = { noIdea: L.noIdeaA, hold: L.holdA };
   if (Object.values(ks).every((k) => k <= 0.001)) return null;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <svg width="100%" height="100%" viewBox={`0 0 ${OW} ${OH}`} style={{ position: "absolute", left: 0, top: 0 }}>
-        {SPECS.map((S) => <Tag key={S.key} S={S} k={ks[S.key]} qk={S.q ? L.noIdeaQ : 0} />)}
+        {SPECS.map((S) => <Tag key={S.key} S={S} k={ks[S.key]} qk={S.q ? L.noIdeaQ : 0} op={ops[S.key] ?? 1} />)}
       </svg>
     </AbsoluteFill>
   );

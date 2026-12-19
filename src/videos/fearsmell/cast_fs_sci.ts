@@ -32,8 +32,8 @@ const cl = (v: number) => Math.max(0, Math.min(1, v));
 /** the blob (figure metres): a ROUND WIDE body (never a capsule), the face high on it, short arms from low shoulders */
 const G = { rx: 0.33, ry: 0.4, cy: 0.42, eyeX: 0.115, eyeY: 0.585, erx: 0.05, ery: 0.06, mouthY: 0.465, sh: [0.25, 0.36] as P2, l1: 0.13, l2: 0.13, aw: 0.085 };
 /** THE TRAY (figure metres): a flat round tray held level at chest height in front of the body */
-const TRAY_C: P2 = [0, 0.37], TRAY_W = 0.44, TRAY_H = 0.07;
-type Hand = { W: P2; fl: number; a: number };
+const TRAY_C: P2 = [0, 0.28], TRAY_W = 0.44, TRAY_H = 0.1;
+type Hand = { W: P2; fl: number; a: number; bk?: boolean };
 type Tray = { c: P2; rot: number; pads: number };
 type SciS = { who: SciWho; lean: number; lid: number; look: P2; brows: [number, number]; m: "smile" | "flat" | "o"; blush: number; wide: number; sweat: number; R: Hand; L: Hand; rot: number; tray: Tray | null };
 const ik2 = (S: P2, W: P2, L1: number, L2: number, sd: number): [P2, P2] => {
@@ -45,13 +45,13 @@ const ik2 = (S: P2, W: P2, L1: number, L2: number, sd: number): [P2, P2] => {
   const score = (e: P2) => sd * (e[0] - S[0]) - 0.8 * (e[1] - S[1]);
   return [score(e1) >= score(e2) ? e1 : e2, Wc];
 };
-const mixH = (a: Hand, b: Hand, k: number): Hand => ({ W: mixP(a.W, b.W, k), fl: lerp(a.fl, b.fl, k), a: lerp(a.a, b.a, k) });
+const mixH = (a: Hand, b: Hand, k: number): Hand => ({ W: mixP(a.W, b.W, k), fl: lerp(a.fl, b.fl, k), a: lerp(a.a, b.a, k), bk: k < 0.001 ? a.bk : k > 0.999 ? b.bk : false });
 
 const sciState = (id: number, t: number, who: SciWho): SciS => {
   const A = who === "sciA", bl = sciBlinkAt(t, who), sn = sm(sniffAt(t, who)), sc = scaredAt(t, who);
   const s: SciS = { who, lean: 0, lid: sc > 0.5 ? 0 : bl, look: A ? [-0.5, 0.1] : [-0.4, 0.05], brows: [0, 0], m: "smile", blush: 0.35, wide: 0, sweat: sweatAt(t, who),
-    // REST: short bent coat sleeves, the smooth round mittens resting at the body's SIDES (outside the silhouette; never in front of it)
-    R: { W: [-0.45, 0.3], fl: 0, a: -2.0 }, L: { W: [0.45, 0.3], fl: 0, a: 2.0 }, rot: 0, tray: null };
+    // REST: HANDS BEHIND THE BACK (only the short coat sleeves show at the sides, drawn BEHIND the body: no dangling hand, nothing low)
+    R: { W: [-0.3, 0.2], fl: 0, a: -2.6, bk: true }, L: { W: [0.3, 0.2], fl: 0, a: 2.6, bk: true }, rot: 0, tray: null };
   // THE SNIFF: a lean toward the jar (SCI A: screen-left toward BEAN's stand; SCI B on the row: screen-right toward the row stand)
   if (sn > 0.001) { const dir = A ? -1 : 1; s.lean = dir * sn; s.rot = -dir * 0.08 * sn; s.lid = Math.max(s.lid, 0.8 * sn); s.look = mixP(s.look, [dir * 0.6, 0.3], sn); s.m = "flat"; }
   // THE CUTE SCARED FACE (SCI B's domino pop)
@@ -65,12 +65,12 @@ const sciState = (id: number, t: number, who: SciWho): SciS => {
     const uS = id === 2 ? k1(t * FPS, [[262, 0], [274, 1]]) : 1;
     if (p && uS > 0.001) {
       const b = buttonPt();
-      s.R = mixH(s.R, { W: [(b[0] + 0.15 - p[0]) / SCI_SC, (b[1] + 0.045 - p[1]) / SCI_SC], fl: 0, a: -1.95 }, sm(uS));
+      s.R = mixH(s.R, { W: [Math.max(-0.4, (b[0] + 0.15 - p[0]) / SCI_SC), Math.max(0.3, (b[1] + 0.045 - p[1]) / SCI_SC)], fl: 1, a: -1.85 }, sm(uS));
     }
     if (p && Bt.reach > 0.001) {
       // the OPEN palm lies flat ON the button top, the four equal lobes pointing screen-left + down (a slap, never a raised hand)
       const b = buttonPt(), bx = (b[0] - p[0]) / SCI_SC, by = (b[1] - p[1] + 0.035 - 0.025 * Bt.press) / SCI_SC;
-      s.R = mixH(s.R, { W: [Math.max(-0.42, bx + 0.03), Math.max(by, 0.27)], fl: 1, a: -2.05 }, sm(Bt.reach));
+      s.R = mixH(s.R, { W: [Math.max(-0.4, bx + 0.05), Math.max(by, 0.3)], fl: 1, a: -2.5 }, sm(Bt.reach));
       s.look = mixP(s.look, [-0.6, 0.4], sm(Bt.reach));
     }
   }
@@ -78,12 +78,13 @@ const sciState = (id: number, t: number, who: SciWho): SciS => {
   if (!A) {
     const Tr = trayAt(t);
     if (Tr.held > 0) {
-      const tl = sm(Tr.tilt), c: P2 = [TRAY_C[0] - 0.06 * tl, TRAY_C[1] + 0.02 * tl], rot = 0.35 * tl;
+      // (tips toward THE FEAR JAR, screen-right + back; the raised rim stays well under the mouth)
+      const tl = sm(Tr.tilt), c: P2 = [TRAY_C[0] + 0.05 * tl, TRAY_C[1]], rot = 0.22 * tl;
       s.tray = { c, rot, pads: Tr.pads };
       const hw = TRAY_W / 2 + 0.01;
       s.R = { W: [c[0] - hw * Math.cos(rot), c[1] + hw * Math.sin(rot)], fl: 0, a: 0.7 };
       s.L = { W: [c[0] + hw * Math.cos(rot), c[1] - hw * Math.sin(rot)], fl: 0, a: -0.7 };
-      if (tl > 0.1) s.look = mixP(s.look, [-0.6, 0.3], tl);
+      if (tl > 0.1) s.look = mixP(s.look, [0.6, 0.3], tl);
     }
   }
   return s;
@@ -107,7 +108,7 @@ const sciEye = (p: Pen, x: number, y: number, s: SciS, skin: string) => {
 const drawTray = (p: Pen, tr: Tray, TF: (x: number, y: number) => P2) => {
   const c = TF(tr.c[0], tr.c[1]), w = TRAY_W * u, h = TRAY_H * u;
   local(p, c[0], c[1], tr.rot, () => {
-    if (tr.pads > 0.001) for (let i = 0; i < 4; i++) p.ell((-0.3 + 0.2 * i) * w, -h * 0.55, 0.045 * u, 0.032 * u, P.pad, 3.5);
+    if (tr.pads > 0.001) for (let i = 0; i < 4; i++) p.ell((-0.3 + 0.2 * i) * w, -h * 0.5, 0.062 * u, 0.042 * u, P.pad, 4);
     p.ell(0, 0, w / 2, h / 2, P.trayDk, 4.5);
     p.ell(0, -h * 0.12, w / 2 - 6, h / 2 - 6, P.tray, 0);
     p.ell(-w * 0.15, -h * 0.2, w * 0.15, h * 0.12, rgba("#ffffff", 0.4), 0);
@@ -124,6 +125,9 @@ const drawSci = (p: Pen, s: SciS) => {
     p.g.lineCap = "round"; p.stroke([top, bot], 0.1 * u + 9, INK); p.stroke([top, bot], 0.1 * u, P.coatDk);
     p.ell(bot[0] + sd * 0.02 * u, bot[1], 0.07 * u, 0.045 * u, P.trayDk, 4.5);
   }
+  const arm = (sd: number, H: Hand): P2[] => { const S: P2 = [sd * G.sh[0], G.sh[1]], [E, Wq] = ik2(S, H.W, G.l1, G.l2, sd); return thru(TF(S[0], S[1]), TF(E[0], E[1]), TF(Wq[0], Wq[1]), 14); };
+  // hands BEHIND THE BACK: the sleeves first (the body covers the hands)
+  for (const H of [s.R, s.L]) if (H.bk) { const pts = arm(H === s.R ? -1 : 1, H); p.g.lineCap = "round"; p.stroke(pts, G.aw * u + 9, INK); p.stroke(pts, G.aw * u, P.coat); }
   const body: P2[] = [];
   for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2; body.push(TF(G.rx * Math.cos(a), G.cy + G.ry * Math.sin(a))); }
   p.shadedFill(body, c0, c1, LT, G.rx * u, 0.42);
@@ -159,10 +163,9 @@ const drawSci = (p: Pen, s: SciS) => {
     }
   });
   // the ARMS: short, bent, coat-sleeved; the tray between the body and the mittens
-  const arm = (sd: number, H: Hand): P2[] => { const S: P2 = [sd * G.sh[0], G.sh[1]], [E, Wq] = ik2(S, H.W, G.l1, G.l2, sd); return thru(TF(S[0], S[1]), TF(E[0], E[1]), TF(Wq[0], Wq[1]), 14); };
   if (s.tray) drawTray(p, s.tray, TF);
-  for (const H of [s.R, s.L]) { const pts = arm(H === s.R ? -1 : 1, H); p.stroke(pts, G.aw * u + 9, INK); p.stroke(pts, G.aw * u, P.coat); }
-  for (const H of [s.R, s.L]) drawMitt(p, TF(H.W[0], H.W[1]), H.a, 1.25, H.fl);
+  for (const H of [s.R, s.L]) { if (H.bk) continue; const pts = arm(H === s.R ? -1 : 1, H); p.stroke(pts, G.aw * u + 9, INK); p.stroke(pts, G.aw * u, P.coat); }
+  for (const H of [s.R, s.L]) if (!H.bk) drawMitt(p, TF(H.W[0], H.W[1]), H.a, 1.25, H.fl);
   p.ol = olS;
 };
 /** a scientist's card (soles on the floor) or null when not in the shot */

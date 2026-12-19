@@ -100,8 +100,9 @@ export class Props {
     stool(B, CIN_PAL[0], CIN_PAL[2] - 0.06); stool(B, CIN_PIP[0], CIN_PIP[2] - 0.06);
     stool(Br, ROW_PAL[0], ROW_PAL[2] - 0.06); stool(Br, ROW_PIP[0], ROW_PIP[2] - 0.06);
     /** a fat flared pedestal: foot rf, body rb, an overhanging round top rt at height top */
-    const plinth = (b: Batch, c: number[], top: number, rt: number, rb: number, rf: number, body: string, dk: string, cap: string) => {
-      b.add(T(lathe(pedProf(top - 0.05, rb, rf), 40), c[0], 0, c[2]), body, "paint");
+    const plinth = (b: Batch, c: number[], top: number, rt: number, rb: number, rf: number, body: string, dk: string, cap: string, squat = false) => {
+      // (squat: a low WIDE drum (wider than tall) for the chest-height console + the low row stand)
+      b.add(T(lathe(squat ? drumProf(rb, top - 0.04, rf / rb) : pedProf(top - 0.05, rb, rf), 40), c[0], 0, c[2]), body, "paint");
       b.add(ringY(rf * 0.985, 0.02, c[0], 0.04, c[2], 44, 8), dk, "soft");
       b.add(ringY(rb * 1.02, 0.016, c[0], top * 0.62, c[2], 44, 8), dk, "soft");
       b.add(T(new THREE.CylinderGeometry(rt, rt * 0.97, 0.05, 44), c[0], top - 0.03, c[2]), cap, "paint");
@@ -109,7 +110,7 @@ export class Props {
     };
     // ---- THE STANDS (fat solid plinths: a flared bell foot, a thick body with trim bands, a wide overhanging round top: never a thin column) ----
     plinth(Bs, STAND_C, STAND_Y, 0.26, 0.19, 0.27, P.stand, P.standDk, P.standTop);
-    plinth(Br, ROW_STAND_C, ROW_STAND_Y, 0.26, 0.19, 0.27, P.stand, P.standDk, P.standTop);
+    plinth(Br, ROW_STAND_C, ROW_STAND_Y, 0.22, 0.19, 0.23, P.stand, P.standDk, P.standTop, true);
     // ---- THE SIDE TABLE (a round cafe top on a FAT flared base) + THE FEAR / CALM jars ----
     plinth(B, SIDE_C, SIDE_Y, SIDE_R, 0.19, 0.27, P.sideDk, P.side, P.side);
     for (const [c, lid] of [[JAR_FEAR_C, false], [JAR_CALM_C, true]] as [number[], boolean][]) {
@@ -135,10 +136,10 @@ export class Props {
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_W, SCREEN_H), new THREE.MeshBasicMaterial({ map: this.movie.tex, toneMapped: true }));
     pic.position.set(0, SCREEN_C[1], 0.0); pic.frustumCulled = false; scr.add(pic);
     // ---- THE BUTTON CONSOLE ----
-    plinth(B, BUTTON_C, BUTTON_Y, 0.21, 0.17, 0.23, P.console, P.consoleDk, P.consoleDk);
+    plinth(B, BUTTON_C, BUTTON_Y, 0.3, 0.28, 0.32, P.console, P.consoleDk, P.consoleDk, true);
     B.add(ringY(BUTTON_R * 1.35, 0.022, BUTTON_C[0], BUTTON_Y + 0.002, BUTTON_C[2], 36, 8), P.buttonDk, "paint");
     // three tiny round status lights on the console's front (no text)
-    for (let i = 0; i < 3; i++) { const a = (i - 1) * 0.42; B.add(sph(0.022, BUTTON_C[0] + Math.sin(a) * 0.175, BUTTON_Y * 0.8, BUTTON_C[2] + Math.cos(a) * 0.175, 1, 1, 0.6, 12), ["#5ad88a", "#ffd23a", "#ff6a5a"][i], "gloss"); }
+    for (let i = 0; i < 3; i++) { const a = (i - 1) * 0.42; B.add(sph(0.026, BUTTON_C[0] + Math.sin(a) * 0.255, BUTTON_Y * 0.62, BUTTON_C[2] + Math.cos(a) * 0.255, 1, 1, 0.6, 12), ["#5ad88a", "#ffd23a", "#ff6a5a"][i], "gloss"); }
     this.button = new THREE.Mesh(new THREE.SphereGeometry(BUTTON_R, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), this.btnMat);
     this.button.scale.set(1, 0.6, 1); this.button.position.set(BUTTON_C[0], BUTTON_Y, BUTTON_C[2]); this.button.frustumCulled = false; L.add(this.button);
     B.build(L); Bs.build(this.station); Br.build(this.row);

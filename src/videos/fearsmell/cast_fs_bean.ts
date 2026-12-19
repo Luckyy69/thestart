@@ -20,7 +20,7 @@ import { Pen, INK, blobPts } from "../bridge/toon";
 import { P2, rgba, local, thru, rrect, WHITE, cl01, lerp, mixP, alpha } from "./cast_kit";
 import {
   V3, FS_PAL, LAB, FPS, BEAN_X, FOLLOW_C, FOLLOW_W, FOLLOW_H, k1, cycSin, Sitter, seatAt, blinkAt, friendBlinkAt, followAt, beanMoodAt,
-  friendMoodAt, popAt, sweatAt, padsAt, popcornAt, collarAt,
+  friendMoodAt, popAt, sweatAt, padsAt, popcornAt, breathAt,
 } from "./story";
 import { Card, unitW } from "./fx_cam";
 import { UM, solveArm, V3u, mix3u } from "./cast_rl_limb";
@@ -40,6 +40,8 @@ export const seatK = (who: Sitter, id: number): Card => ({ O: [LAB[0], LAB[1], s
 /** the layers' depth offsets (m toward the lens): the lap on the stool, the hands in front of the chest */
 export const LAP_DZ = 0.18, HAND_DZ = 0.42;
 export const lapDz = (_who: Sitter, _id: number) => LAP_DZ;
+/** each sitter's HANDS card at its own depth (never two transparent hands cards at one depth: no translucent sleeve where neighbours meet) */
+export const handDz = (who: Sitter) => HAND_DZ + (who === "bean" ? 0.05 : who === "pal" ? 0.025 : 0);
 /** world metres (LAB-local) on the card plane -> card units */
 export const U = (wx: number, wy: number): P2 => [300 + wx * UM, 975 - wy * UM];
 const M = (m: number) => m * UM;
@@ -98,7 +100,7 @@ export const padPt = (who: Sitter, id: number, sd: -1 | 1): V3 => { const s = se
 
 // ---------------- the face ----------------
 type E1 = Omit<EyeO, "sd" | "skin">;
-type Mouth = { kind: "curve"; pts: P2[] } | { kind: "grin"; k: number } | { kind: "o"; k: number };
+type Mouth = { kind: "curve"; pts: P2[] } | { kind: "grin"; k: number } | { kind: "o"; k: number } | { kind: "hold"; k: number };
 const MY = 0.45 * B_A, MN = 13;
 const curve = (w: number, d: (u: number) => number): Mouth => {
   const pts: P2[] = [];
@@ -111,13 +113,13 @@ const dFlat = (u: number) => 6 + 1.5 * u * u;
 export type Sit = {
   who: Sitter; id: number; f: number; lt: number; hip: P2; phi: number; hc: P2; tilt: number; br: number;
   head: NbHeadS; eyes: [E1, E1]; scare: number; pop: number; brows: [number, number]; browUp: number; mouth: Mouth; blush: number; gloss: number;
-  sweat: number; pads: [boolean, boolean]; collar: number;
+  sweat: number; pads: [boolean, boolean]; collar: number; breath: number;
   armR: MArm; armL: MArm; bowl: Bowl; sign: Sign;
 };
 
 export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number): Sit => {
   const f = Math.round(t * FPS * 1000) / 1000, bean = who === "bean";
-  const Bm = beanMoodAt(t), Fm = bean ? null : friendMoodAt(t, who), Fo = followAt(t), Pp = popAt(t);
+  const Hb = who === "bean" ? breathAt(t) : 0, Bm = beanMoodAt(t), Fm = bean ? null : friendMoodAt(t, who), Fo = followAt(t), Pp = popAt(t);
   const scare = bean ? Bm.scared : Fm!.scared, sniff = bean ? Bm.sniff : Fm!.sniff;
   const blink = scare > 0.5 ? 0 : bean ? blinkAt(t).any : friendBlinkAt(t, who);
   const br = 0.005 * cycSin(f, 1, bean ? 0 : who === "pal" ? 0.37 : 0.71);
@@ -141,7 +143,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   // SHUT in a cute savouring curve, a tiny content mouth, the head forward + down a touch (never a hand at the nose)
   if (sniff > 0.001) {
     const dir = bean ? 1 : -1, k = sm(sniff);
-    headDx += dir * 0.06 * k; headDy += 0.03 * k; tilt += dir * 0.12 * k; phi -= dir * 0.07 * k;
+    headDx += dir * (bean ? 0.06 : 0.015) * k; headDy += 0.03 * k; tilt += dir * (bean ? 0.12 : 0.05) * k; phi -= dir * (bean ? 0.07 : 0.02) * k;
     setEyes({ lid: 0.93, bot: 0.15, look: [dir * 0.5, 0.3] }, k); setBrows([-8, -3], k); mouth = curve(7, (u) => 5 + 3 * (1 - u * u));
   }
   if (bean) {
@@ -150,6 +152,9 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
     if (Bm.lookUp > 0.001) { const k = Bm.lookUp; setEyes({ lid: 0, wide: 0.6, look: [0.25, -0.8] }, k); setBrows([-11, -5], k); }
     if (Bm.sees > 0.001) { const k = Bm.sees; setEyes({ lid: 0.05, wide: 0.6, look: [-0.7, 0] }, k); setBrows([-9, -3], k); }
     if (Bm.deadpan > 0.001) { const k = Bm.deadpan; setEyes({ lid: 0.46, bot: 0.1, wide: 0.3, look: [0, 0] }, k); setBrows([3, 3], k); if (k > 0.4) mouth = curve(9, dFlat); }
+    // HOLD BREATH (shot 4): flat-DETERMINED eyes (low flat lids, the inner brows pressed down) into the lens, the mouth shut tight between
+    // the puffed-up round cheeks (drawn in drawSitBody); the hands stay calmly clasped at the chest
+    if (Hb > 0.001) { const k = cl01(Hb); setEyes({ lid: 0.52, bot: 0.12, wide: 0.3, look: [0, 0] }, k); setBrows([7, -3], k); blush = lerp(blush, 0.7, k); if (k > 0.25) mouth = { kind: "hold", k }; }
     if (Bm.grin > 0.001) { const g = Bm.grin; setEyes({ bot: 0.14, wide: 0.5, look: [0, 0] }, g); setBrows([-2, 0], g); blush = lerp(blush, 0.65, g); mouth = g > 0.12 ? { kind: "grin", k: g } : curve(18, dSmile); headDy += 0.016 * Fo.nod; tilt += 0.03 * Fo.nod; }
   } else if (Fm) {
     if (Fm.watch > 0.001 && sniff < 0.5) setEyes({ look: [0.6, -0.2] }, Fm.watch);
@@ -164,15 +169,16 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   const hc: P2 = [hb[0] + M(headDx), hb[1] + M(headDy)];
   const sweat = sweatAt(t, who), Pd = padsAt(t);
   const pads: [boolean, boolean] = bean || Pd.worn <= 0 ? [false, false] : [padHopU(who === "pal" ? 0 : 2, t) <= 0, padHopU(who === "pal" ? 1 : 3, t) <= 0];
-  const collar = bean ? collarAt(t) : 0;
+  const collar = 0, breath = Hb;
 
   // ---------------- THE ARMS ----------------
   const S3 = (sd: -1 | 1): V3u => J.un(bodyU(hip, phi, sd * SH_X, SH_Y + br * 0.5), M(0.03));
   const SR = S3(-1), SL = S3(1);
-  const PR: V3u = [-0.4, 0.85, 0.3], PL: V3u = [0.4, 0.85, 0.3];
+  // (the elbows point toward the lens + down: they stay inside the sitter's own torso, never over a neighbour)
+  const PR: V3u = [-0.1, 0.7, 0.9], PL: V3u = [0.1, 0.7, 0.9];
   // FREE REST: both smooth round fist-mittens CLASPED together high on the chest just under the collar (never lower)
   // (ASYMMETRIC, never a mirrored pair: the right fist upright at the sternum, the left mitten lying ACROSS its lower half in front)
-  const restR = armTo(J, SR, Uy(hip[0] - 0.012, 1.0), 0.2, 0.3, PR), restL = armTo(J, SL, Uy(hip[0] + 0.03, 0.962), 0.25, -1.5, PL);
+  const restR = armTo(J, SR, Uy(hip[0] - 0.012, 0.93), 0.2, 0.3, PR), restL = armTo(J, SL, Uy(hip[0] + 0.03, 0.893), 0.25, -1.5, PL);
   let armR = restR, armL = restL;
   // ---- THE POPCORN BOWL (PAL + PIP in the cinema): held in BOTH mittens at CHEST height, the mittens on its rim ----
   let bowl: Bowl = null;
@@ -183,38 +189,42 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
       bowl = { c, k: kk, crunch: Pc.crunch };
       const hw = M(BOWL_W / 2) * kk + M(0.01);
       // (the elbows a little out: the cotton pads tucked under the arms stay in view)
-      const BP: V3u = [0.42, 0.85, 0.3];
+      const BP: V3u = [0.22, 0.85, 0.5];
       armR = armTo(J, SR, [c[0] - hw, c[1] + M(0.01)], z + 0.01, 0.7, [-BP[0], BP[1], BP[2]]); armL = armTo(J, SL, [c[0] + hw, c[1] + M(0.01)], z + 0.01, -0.7, BP);
     }
   }
   // ---- BEAN's SHRUG ("no idea why"): SHORT bent sleeves, both OPEN palms at SHOULDER height just outside the shoulders, splayed outward ----
   if (bean && Bm.shrug > 0.001) {
-    const k = Bm.shrug, y = 1.02, SP: V3u = [0.6, 0.45, 0.8];
-    const sR = armTo(J, SR, Uy(hip[0] - 0.43, y), 0.2, -0.8, [-SP[0], SP[1], SP[2]], 1), sL = armTo(J, SL, Uy(hip[0] + 0.43, y), 0.2, 0.8, SP, 1);
-    armR = mixArm(J, armR, sR, k, 0.03); armL = mixArm(J, armL, sL, k, 0.03);
-    // the mittens OPEN while still low + inward and CLOSE only once back at the chest (never a half-closed raised hand)
-    armR.flat = armL.flat = sm(cl01((k - 0.04) / 0.26));
-  }
-  // ---- THE COLLAR (shot 4): both mittens at CHIN height on the roll collar, pulling it up over his nose (never touching the nose) ----
-  if (bean && collar > 0.001) {
-    const chin: P2 = [hc[0], hc[1] + B_A * HEAD_K * 0.78];
-    const CP: V3u = [0.85, 0.35, 0.5], cR = armTo(J, SR, [chin[0] - M(0.095), chin[1]], 0.2, 0.75, [-CP[0], CP[1], CP[2]]), cL = armTo(J, SL, [chin[0] + M(0.095), chin[1]], 0.2, -0.75, CP);
-    const k = sm(cl01(collar * 1.6));
-    armR = mixArm(J, armR, cR, k, 0.02); armL = mixArm(J, armL, cL, k, 0.02);
+    const k = Bm.shrug, SP: V3u = [0.6, 0.45, 0.8];
+    // two beats: the OPEN palms (fingers pointing OUTWARD, away from the face) slide straight OUT at chest height (k 0-0.55), then rise to
+    // just outside the shoulders (0.55-1); back the same way (closing only once back at the chest). Never near the chin.
+    const kOut = sm(cl01(k / 0.55)), kUp = sm(cl01((k - 0.55) / 0.45));
+    const oR = armTo(J, SR, Uy(hip[0] - 0.3, 0.92), 0.2, -1.7, [-SP[0], SP[1], SP[2]], 1), oL = armTo(J, SL, Uy(hip[0] + 0.3, 0.92), 0.2, 1.7, SP, 1);
+    const sR = armTo(J, SR, Uy(hip[0] - 0.3, 1.02), 0.2, -0.8, [-SP[0], SP[1], SP[2]], 1), sL = armTo(J, SL, Uy(hip[0] + 0.3, 1.02), 0.2, 0.8, SP, 1);
+    if (kUp > 0) { armR = mixArm(J, oR, sR, kUp, 0); armL = mixArm(J, oL, sL, kUp, 0); }
+    else if (kOut > 0) {
+      armR = mixArm(J, armR, oR, kOut, 0); armL = mixArm(J, armL, oL, kOut, 0);
+      // the open fingers turn OUTWARD at once (never an upright open hand under the chin)
+      const ka = sm(cl01(k / 0.04)); armR.a = lerpAng(restR.a, oR.a, ka); armL.a = lerpAng(restL.a, oL.a, ka);
+    }
+    // (the mittens are OPEN four-lobe palms the whole way: a smooth fist -> open palm swap at the chest clasp, never a half-open bumpy fist)
+    armR.flat = armL.flat = k > 0.004 ? 1 : 0;
   }
   // ---- FOLLOW (shot 5): the sign in BEAN's RIGHT fist at chest height (board + pole ONE piece scaling about the fist); gone with THE POOF ----
   let sign: Sign = null;
   if (bean && id === 5) {
-    const toGrip = f < 708 ? k1(f, [[632, 0], [636, 1]]) : 1 - Fo.reset;
+    // the fist is AT the grip from the cut (632), so board + pole appear as ONE piece about it; after THE POOF the fist (still a smooth
+    // closed fist: never an empty raised hand or a claw) drops back to the chest clasp 704-712
+    const toGrip = f < 704 ? 1 : 1 - k1(f, [[704, 0], [712, 1]]);
     if (toGrip > 0.001) {
       // the hand is a smooth closed FIST round the pole the whole time the sign exists (never an open hand with a pole rising out of its
       // lobes), and OPENS into a palm only once board + pole are gone under THE POOF (704-707: never an empty raised fist)
-      const gripA = armTo(J, SR, U(GRIP_W[0], GRIP_W[1] + 0.006 * Fo.nod), 0.12, 0.05, PR, k1(f, [[704, 0.15], [706, 1]]));
+      const gripA = armTo(J, SR, U(GRIP_W[0], GRIP_W[1] + 0.006 * Fo.nod), 0.12, 0.05, PR, 0);
       armR = mixArm(J, armR, gripA, toGrip, 0.03);
       if (Fo.sign > 0.02) sign = { grip: palmOf(armR), s: Math.min(Fo.sign, 1.08) };
     }
   }
-  return { who, id, f, lt, hip, phi, hc, tilt, br, head: h, eyes, scare, pop, brows, browUp, mouth, blush, gloss, sweat, pads, collar, armR, armL, bowl, sign };
+  return { who, id, f, lt, hip, phi, hc, tilt, br, head: h, eyes, scare, pop, brows, browUp, mouth, blush, gloss, sweat, pads, collar, breath, armR, armL, bowl, sign };
 };
 
 /** (memo) a sitter's state for shot id + the shot camera C */
@@ -235,6 +245,13 @@ const drawMouth = (p: Pen, m: Mouth) => {
   if (m.kind === "o") {
     // the tiny CLOSED scared "o": a small dark filled oval (no teeth, no tongue, nothing inside)
     const k = cl01(m.k); p.ell(0, MY + 8, 6 + 3 * k, 8 + 4 * k, P.oMouth, 4.5); return;
+  }
+  if (m.kind === "hold") {
+    // the mouth SHUT tight between the puffed cheeks: a tiny pressed line with soft dimple ends (never open)
+    const k = cl01(m.k), w = 9 * k + 4;
+    p.stroke(thru([-w, MY + 9], [0, MY + 7], [w, MY + 9], 8), 6.5);
+    for (const sd of [-1, 1]) p.stroke([[sd * (w + 2), MY + 5], [sd * (w + 4), MY + 12]], 4, rgba(INK, 0.6));
+    return;
   }
   // a CLOSED happy grin: a wide deep smile curve (never an open mouth showing inside)
   const k = cl01(m.k), w = 18 + 8 * k, lo = 13 + 9 * k;
@@ -333,7 +350,7 @@ const dotEye = (p: Pen, e: E1, gloss: number) => {
 };
 /** THE CUTE SCARED EYE (head-local, centred on the eye): a big round WHITE (ink ring) + a dark round pupil + two shines; pop grows it */
 export const wideEye = (p: Pen, look: P2, pop: number, lid = 0, r0 = 21, pr0 = 9.5) => {
-  const rx = r0 * (1 + 0.32 * pop), ry = rx * 1.12, cx = look[0] * 4, cy = look[1] * 4;
+  const rx = r0 * (1 + 0.4 * pop), ry = rx * 1.12, cx = look[0] * 4, cy = look[1] * 4;
   p.ell(cx, cy, rx, ry, P.eyeWhite, 4.5);
   const pr = pr0 * (1 - 0.15 * pop), px = cx + look[0] * rx * 0.35, py = cy + look[1] * ry * 0.35;
   p.dot(px, py, pr, P.pupil); p.dot(px - pr * 0.4, py - pr * 0.45, pr * 0.42, rgba(WHITE, 0.95)); p.dot(px + pr * 0.35, py + pr * 0.4, pr * 0.2, rgba(WHITE, 0.8));
@@ -388,29 +405,29 @@ export const drawSitBody = (p: Pen, s: Sit) => {
     // the BROWS sit just above the eye tops (dot eye / scared eye blended); brows = [inner, outer] offsets (negative = up), browUp lifts the
     // screen-right brow ("hmm?"); a soft skin rim keeps them readable where they cross the fringe
     {
-      const wd = cl01(s.eyes[0].wide ?? 0), topDot = EYE_Y + 2 - (20 + 3 * wd), topWide = EYE_Y - 21 * (1 + 0.32 * s.pop) * 1.12, by = lerp(topDot, topWide, wk) - 13;
+      const wd = cl01(s.eyes[0].wide ?? 0), topDot = EYE_Y + 2 - (20 + 3 * wd), topWide = EYE_Y - 21 * (1 + 0.4 * s.pop) * 1.12, by = lerp(topDot, topWide, wk) - 13;
       for (const sd of [-1, 1] as (-1 | 1)[]) {
         const b = s.brows, up = sd > 0 ? s.browUp : 0, a: P2 = [sd * (EYE_X - 19), by + b[0] - up], c: P2 = [sd * (EYE_X + 22), by + b[1] + 3 - up], m: P2 = [sd * (EYE_X + 1), (a[1] + c[1]) / 2 - 4];
         const pts = thru(a, m, c, 10);
         p.g.lineCap = "round"; p.stroke(pts, 8.5 + 6, s.who === "bean" ? "#9a6a48" : rgba(SKIN_B, 0.9)); p.stroke(pts, 8.5);
       }
     }
-    drawMouth(p, s.mouth);
     sweatDrops(p, s.sweat);
-    // THE COLLAR (shot 4): the sweatshirt's roll collar pulled up from the neck over his nose (his eyes stay clear above it)
-    // (soft KNIT fabric, never a flat board: a ROLLED lip along its top edge, TENTED over the nose in the middle and dipping UNDER the eyes
-    // at the sides (his half-lidded eyes stay fully visible), knit ribs + two soft pull creases from his mittens)
-    if (s.collar > 0.001) {
-      const k = sm(s.collar), topC = lerp(1.02 * B_A, NOSE_Y - 13, k), topS = Math.max(topC, lerp(1.02 * B_A, EYE_Y + 27, k)), bot = 1.36 * B_A;
-      const wT = 0.6 * B_A, wB = 0.66 * B_A;
-      const edge = thru([-wT, topS + 4], [-0.3 * B_A, topS], [0, topC], 12).concat(thru([0, topC], [0.3 * B_A, topS], [wT, topS + 4], 12).slice(1));
-      const pts: P2[] = [[-wB, bot], ...edge, [wB, bot]];
-      p.poly(pts, P.collar, 4.8);
-      p.clip(pts, () => {
-        for (const x of [-0.42, -0.21, 0, 0.21, 0.42]) p.stroke([[x * B_A, topS + 18], [x * B_A * 1.05, bot]], 3.5, rgba(P.collarDk, 0.45));
-        for (const sd of [-1, 1]) p.stroke(thru([sd * 0.5 * B_A, topS + 12], [sd * 0.3 * B_A, (topS + bot) / 2], [sd * 0.08 * B_A, bot - 6], 8), 4, rgba(P.collarDk, 0.55));
-      });
-      p.g.lineCap = "round"; p.stroke(edge, 17, INK); p.stroke(edge, 10, P.collar); p.stroke(edge.map(([x, y]) => [x, y + 3] as P2), 3, rgba(P.collarDk, 0.6));
+    drawMouth(p, s.mouth);
+    // HOLD BREATH (shot 4): BEAN's cheeks PUFFED UP big + round (bulging past his face outline), blushing, a soft shine on each
+    if (s.breath > 0.001) {
+      const k = s.breath, r = 0.38 * B_A * k, cx = 0.62 * B_A + 0.04 * B_A * k, cy = 0.46 * B_A;
+      for (const sd of [-1, 1]) {
+        const x = sd * cx;
+        p.ell(x, cy, r, r * 0.96, SKIN_B, 0);
+        p.g.lineCap = "round";
+        const arcP = (a0: number, a1: number): P2[] => { const o: P2[] = []; for (let i = 0; i <= 20; i++) { const a = a0 + (a1 - a0) * (i / 20); o.push([x + r * Math.cos(a), cy + r * 0.96 * Math.sin(a)]); } return o; };
+        // the OUTER rim inked (the bulge past the head outline), the inner rim a soft crease
+        p.stroke(sd > 0 ? arcP(-1.25, 1.55) : arcP(Math.PI - 1.55, Math.PI + 1.25), 4.6);
+        p.stroke(sd > 0 ? arcP(1.75, 3.6) : arcP(-0.46, 1.39), 3.2, rgba(INK, 0.35));
+        p.ell(x + sd * 0.05 * B_A, cy + 0.06 * B_A, r * 0.55, r * 0.34, rgba("#ff8a9a", 0.55), 0);
+        p.ell(x - sd * 0.08 * B_A, cy - 0.16 * B_A * k, r * 0.26, r * 0.15, rgba(WHITE, 0.75), 0);
+      }
     }
   }, HEAD_K);
   p.ol = olS;
@@ -441,7 +458,7 @@ export const drawSitHands = (p: Pen, s: Sit) => {
   for (const sd of [-1, 1] as (-1 | 1)[]) {
     if (!s.pads[sd < 0 ? 0 : 1]) continue;
     const q = padHandU(s, sd), k = (sd < 0 ? s.armR : s.armL).hk;
-    p.ell(q[0], q[1], M(0.042) * k, M(0.036) * k, P.pad, 4.2); p.ell(q[0] + 3, q[1] + 5, M(0.022) * k, M(0.012) * k, rgba(P.padDk, 0.9), 0);
+    p.ell(q[0], q[1], M(0.07) * k, M(0.058) * k, P.pad, 4.2); p.ell(q[0] + 4, q[1] + 7, M(0.036) * k, M(0.02) * k, rgba(P.padDk, 0.9), 0);
   }
   if (s.bowl) drawBowl(p, s.bowl);
   mitten(p, s.armL); mitten(p, s.armR);

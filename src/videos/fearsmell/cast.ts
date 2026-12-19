@@ -13,7 +13,7 @@ import { camB, unitW, ndc, visH, nearer } from "./fx_cam";
 import { UM } from "./cast_rl_limb";
 import { F, fkey, camOf, lightOf, windowed, bbOf } from "./cast_tn_kit";
 import {
-  seatK, SITTERS, lapDz, HAND_DZ, SIGN_DZ, sitAt, drawSitBody, drawSitLap, drawSitHands, drawSitSign, bodyPts, lapPts, handPts, signPts, palmOf,
+  seatK, SITTERS, lapDz, handDz, SIGN_DZ, sitAt, drawSitBody, drawSitLap, drawSitHands, drawSitSign, bodyPts, lapPts, handPts, signPts, palmOf,
   signC, signCenter, headPt, padPt, padHandU, NOSE_HY, Sitter,
 } from "./cast_fs_bean";
 import { sciCards, sciHeadAt, trayPt } from "./cast_fs_sci";
@@ -24,7 +24,7 @@ export { padHopU } from "./cast_fs_bean";
 export const beanAt = (id: number, who: Sitter = "bean"): V3 => seatAt(who, id);
 
 const stateAt = (id: number, t: number, who: Sitter = "bean") => sitAt(who, id, t, camOf(id, F(t)).C);
-const handsK = (id: number, t: number, who: Sitter = "bean") => nearer(seatK(who, id), camOf(id, F(t)).C, HAND_DZ);
+const handsK = (id: number, t: number, who: Sitter = "bean") => nearer(seatK(who, id), camOf(id, F(t)).C, handDz(who));
 const isSci = (who: Who): who is "sciA" | "sciB" => who === "sciA" || who === "sciB";
 /** the head centre of a character (world, on the card that is drawn); a scientist not in the shot -> its rest point (or BEAN's) */
 export const headAt = (id: number, t: number, who: Who = "bean"): V3 => {
@@ -78,11 +78,11 @@ export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "gold
   const out: Stage = { places: [], fx: [] }, lt = lightOf(cam), f = F(t), B = camOf(id, f, cam), C = B.C;
   for (const who of SITTERS) {
     const s = sitAt(who, id, t, C, lt), K = seatK(who, id);
-    const kB = fkey({ hc: s.hc, tilt: s.tilt, br: s.br, eyes: s.eyes, sc: s.scare, pop: s.pop, brows: s.brows, bu: s.browUp, phi: s.phi, mouth: s.mouth, blush: s.blush, sw: s.sweat, pads: s.pads, col: s.collar, lt });
+    const kB = fkey({ hc: s.hc, tilt: s.tilt, br: s.br, eyes: s.eyes, sc: s.scare, pop: s.pop, brows: s.brows, bu: s.browUp, phi: s.phi, mouth: s.mouth, blush: s.blush, sw: s.sweat, pads: s.pads, col: s.collar, br2: s.breath, lt });
     const kH = fkey({ armR: s.armR, armL: s.armL, bowl: s.bowl, pads: s.pads, lt });
     windowed(out.places, B, `fsBody|${who}|${id}|${kB}`, K, bbOf(bodyPts(s), 0.06 * UM), (p) => drawSitBody(p, s), { shadow: false, cap: 2048 });
     windowed(out.places, B, `fsLap|${who}|${id}|${fkey({ lt })}`, nearer(K, C, lapDz(who, id)), bbOf(lapPts(s), 0.04 * UM), (p) => drawSitLap(p, s), { shadow: false, cap: 1600 });
-    windowed(out.places, B, `fsHands|${who}|${id}|${kH}`, nearer(K, C, HAND_DZ), bbOf(handPts(s), 0.04 * UM), (p) => drawSitHands(p, s), { shadow: false, cap: 2048 });
+    windowed(out.places, B, `fsHands|${who}|${id}|${kH}`, nearer(K, C, handDz(who)), bbOf(handPts(s), 0.04 * UM), (p) => drawSitHands(p, s), { shadow: false, cap: 2048 });
     if (s.sign) windowed(out.places, B, `fsSign|${fkey(s.sign)}`, nearer(K, C, -SIGN_DZ), bbOf(signPts(s), 0.02 * UM), (p) => drawSitSign(p, s), { shadow: false, cap: 2048 });
   }
   sciCards(out.places, B, id, t, C);

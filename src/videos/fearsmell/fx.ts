@@ -106,26 +106,34 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   const PUFF_W = id === 4 ? 0.22 : 0.18;
   puffAt(t).forEach((Pf, i) => {
     if (Pf.k < 0.02) return;
-    // (the PAL -> BEAN drift never enters a nose: it aims at his COLLAR front under his nose, keeps a readable size + squashes ON the bump)
+    // (the PAL -> BEAN drift never enters a nose: it BONKS up under his puffed screen-left CHEEK (from below-front), keeps a readable size, squashes
+    // ON the bump, then pops (the burst below))
     const drift = Pf.from === "pal" && Pf.to === "bean", fj = Pf.from === "jar", sq = 1 - 0.3 * Pf.bump, wig = Math.sin(f * 0.5 + i);
-    const A = end(Pf.from), Bn = drift ? at(end(Pf.to), 0, -0.045, 0.02) : end(Pf.to);
+    const A = end(Pf.from), Bn = drift ? at(headAt(id, t, "bean"), -0.33, -0.16, 0.5) : end(Pf.to);
     for (const [du, sc, al] of [[0.2, 0.45, 0.55], [0.1, 0.65, 0.8], [0, 1, 1]] as [number, number, number][]) {
       const uu = Pf.u - du;
       if (uu < 0.02) continue;
-      const Pt = flight(A, Bn, uu, fj), k = Pf.k * (drift ? 0.35 + 0.4 * sm2((uu - 0.1) / 0.3) : sizeAt(uu, fj)) * sc * (du > 0 ? al * cl(1 - Pf.bump * 2) : 1) * guard(Pt, 0.12, 1.05, false);
+      const Pt = flight(A, Bn, uu, fj), k = Pf.k * (drift ? 0.5 + 0.35 * sm2((uu - 0.1) / 0.3) : sizeAt(uu, fj)) * sc * (du > 0 ? al * cl(1 - Pf.bump * 2) : 1) * guard(Pt, 0.12, 1.05, false);
       if (k < 0.03) continue;
       card(`fsPuff|${q8(k)}|${Math.round(wig * 4)}|${q8(du ? 1 : sq)}`, (p) => puff(p.g, k, du ? 0 : wig), Pt, PUFF_W, PUFF_W * (du ? 1 : sq), 0.03 + du * 0.01);
     }
   });
+  // ---- THE BONK POP (shot 4, 612-619): the drift puff bursts into little round puffs + a sparkle off BEAN's puffed cheek ----
+  if (id === 4 && f >= 612 && f < 619) {
+    const C0 = at(headAt(id, t, "bean"), -0.345, -0.16, 0.5), v = sm2((f - 612) / 6), a = 1 - sm2((f - 614) / 5);
+    const puffs: [number, number, number][] = [];
+    for (let i = 0; i < 6; i++) { const an = (i / 6) * TAU + 0.5, R = 40 + 150 * v; puffs.push([256 + Math.cos(an) * R, 256 + Math.sin(an) * R, 46 * (1 - 0.6 * v)]); }
+    card(`fsBonk|${f}`, (p) => { cloud(p.g, puffs, P.puff, P.puffHi, 6, a, P.puffDk); drawSparkle(p.g, 256, 256, 90 * (1 - v), a, P.popStar); }, C0, 0.3, 0.3, 0.05);
+  }
   // ---- THE PAD HOPS (shot 2) ----
   const Pd = padsAt(t);
   if (id === 2) {
     const tray = trayAt3(id, t) ?? fearJarPt(), jar = fearJarPt();
     for (let i = 0; i < 4; i++) {
       const u = padHopU(i, t);
-      if (u > 0 && u < 1) { const Pt = arc(padAt(id, i, (114 + 3 * i) / FPS), at(tray, (i - 1.5) * 0.06, 0.02, 0), sm2(u), 0.22); card(`fsPad`, (p) => pad(p.g), Pt, 0.08, 0.08, 0.03, { cw: 256, ch: 256 }); }
+      if (u > 0 && u < 1) { const Pt = arc(padAt(id, i, (110 + 3 * i) / FPS), at(tray, (i - 1.5) * 0.06, 0.02, 0), sm2(u), 0.22); card(`fsPad`, (p) => pad(p.g), Pt, 0.15, 0.15, 0.03, { cw: 256, ch: 256 }); }
       const v = cl((Pd.toJar * 12 - 2 * i) / 6);
-      if (v > 0 && v < 1) { const Pt = arc(at(tray, (i - 1.5) * 0.06, 0.02, 0), at(jar, 0, 0.12, 0), sm2(v), 0.18); card(`fsPad`, (p) => pad(p.g), Pt, 0.08, 0.08, 0.03, { cw: 256, ch: 256 }); }
+      if (v > 0 && v < 1) { const Pt = arc(at(tray, (i - 1.5) * 0.06, 0.02, 0), at(jar, 0, 0.12, 0), sm2(v), 0.18); card(`fsPad`, (p) => pad(p.g), Pt, 0.15, 0.15, 0.03, { cw: 256, ch: 256 }); }
     }
   }
   // ---- THE POPCORN HOPS (the boo, shot 2) ----
@@ -143,7 +151,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   // one round ring of little sparkles just OUTSIDE his head (radius 0.31 -> 0.43 m: never over the eyes), visible ON "wide" 469 itself
   if (id === 3 && f >= 469 && f < 481) {
     const hb = headAt(id, t, "bean"), r = cl((f - 468) / 13), a = 1 - sm2((r - 0.55) / 0.45);
-    card(`fsRing|${Math.round(f)}`, (p) => { for (let i = 0; i < 20; i++) { const an = (i / 20) * TAU + 0.1, R = (0.31 + 0.12 * r) * 512; if (i % 2) { p.g.globalAlpha = a; p.g.fillStyle = P.ring; p.g.beginPath(); p.g.arc(512 + Math.cos(an) * R, 512 + Math.sin(an) * R * 1.05, 6, 0, TAU); p.g.fill(); p.g.globalAlpha = 1; } else drawSparkle(p.g, 512 + Math.cos(an) * R, 512 + Math.sin(an) * R * 1.05, 17 - 5 * r, a, P.ring); } }, hb, 2, 2, 0.05, { cw: 1024, ch: 1024 });
+    card(`fsRing|${Math.round(f)}`, (p) => { p.g.save(); p.g.globalAlpha = a * 0.85; p.g.lineWidth = 26 * (1 - 0.5 * r); p.g.strokeStyle = P.ring; p.g.beginPath(); p.g.ellipse(512, 512, (0.33 + 0.14 * r) * 512, (0.33 + 0.14 * r) * 512 * 1.05, 0, 0, TAU); p.g.stroke(); p.g.restore(); for (let i = 0; i < 20; i++) { const an = (i / 20) * TAU + 0.1, R = (0.31 + 0.12 * r) * 512; if (i % 2) { p.g.globalAlpha = a; p.g.fillStyle = P.ring; p.g.beginPath(); p.g.arc(512 + Math.cos(an) * R, 512 + Math.sin(an) * R * 1.05, 6, 0, TAU); p.g.fill(); p.g.globalAlpha = 1; } else drawSparkle(p.g, 512 + Math.cos(an) * R, 512 + Math.sin(an) * R * 1.05, 17 - 5 * r, a, P.ring); } }, hb, 2, 2, 0.05, { cw: 1024, ch: 1024 });
   }
   // ---- THE DOMINO POP STARS (shot 4) ----
   if (id === 4) for (const [who, p0] of Object.entries(DOMINO_POP) as ["sciB" | "pip" | "pal", number][]) {

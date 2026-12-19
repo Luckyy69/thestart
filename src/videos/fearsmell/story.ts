@@ -335,16 +335,16 @@ export const SEAT_Y = 0.45, STOOL_R = 0.24;
 export const BEAN_X = -0.55, STATION_Z = 0;
 export const STAND_C: V3 = [-0.17, GROUND_Y, 0.3], STAND_Y = 0.86, STAND_R = 0.15;
 export const JAR_R = 0.1, JAR_H = 0.2;
-export const BUTTON_C: V3 = [0.6, GROUND_Y, -0.4], BUTTON_Y = 0.86, BUTTON_R = 0.1;
+export const BUTTON_C: V3 = [0.72, GROUND_Y, -0.58], BUTTON_Y = 0.56, BUTTON_R = 0.1;
 export const SCI_A_SNIFF: V3 = [0.32, GROUND_Y, -0.05], SCI_A_BUTTON: V3 = [1.27, GROUND_Y, -0.1];
 export const SCREEN_C: V3 = [3.0, 1.62, -2.1], SCREEN_W = 1.6, SCREEN_H = 1.0, SCREEN_YAW = -0.7;
 export const CIN_PAL: V3 = [1.97, SEAT_Y, -0.35], CIN_PIP: V3 = [2.53, SEAT_Y, -0.35];
 export const SCI_B_CIN: V3 = [3.2, GROUND_Y, 0.25];
 export const SIDE_C: V3 = [3.56, GROUND_Y, -0.6], SIDE_Y = 1.2, SIDE_R = 0.22;
 export const JAR_FEAR_C: V3 = [3.47, SIDE_Y, -0.6], JAR_CALM_C: V3 = [3.67, SIDE_Y, -0.6];
-export const SCI_B_ROW: V3 = [-2.55, GROUND_Y, -0.25], ROW_PIP: V3 = [-1.55, SEAT_Y, 0], ROW_PAL: V3 = [-1.05, SEAT_Y, 0];
-export const ROW_STAND_C: V3 = [-2.1, GROUND_Y, 0.45], ROW_STAND_Y = 0.72;
-export const FOLLOW_C: V3 = [-1.0, 1.95, 0.18], FOLLOW_W = 1.0, FOLLOW_H = 0.4;
+export const SCI_B_ROW: V3 = [-2.25, GROUND_Y, -0.25], ROW_PIP: V3 = [-1.55, SEAT_Y, 0], ROW_PAL: V3 = [-1.05, SEAT_Y, 0];
+export const ROW_STAND_C: V3 = [-1.99, GROUND_Y, 0.4], ROW_STAND_Y = 0.38;
+export const FOLLOW_C: V3 = [-0.84, 1.95, 0.18], FOLLOW_W = 1.0, FOLLOW_H = 0.4;
 /** a seated character's head centre above its seat point (the seated kit: hip 0.56 + head 0.74) */
 export const SIT_HEAD_DY = 0.85;
 /** THE SCIENTISTS' card scale (the round blob drawn at 0.82 m tall x SCI_SC: eyes at ~0.585 x SCI_SC above the soles) */
@@ -364,6 +364,7 @@ export const SPOOKY_SCR: [number, number, number] = [0.6, 0.2, 0.06];
 export const SCARED_SCR: [number, number, number] = [0.5, 0.2, 0.07];
 export const TWIN_SCR: [number, number, number] = [0.5, 0.74, 0.26];
 export const NOIDEA_SCR: [number, number, number] = [0.5, 0.2, 0.065];
+export const HOLD_SCR: [number, number, number] = [0.5, 0.24, 0.065];
 
 // ---------------- anchors (world) ----------------
 const Lb = (x: number, y: number, z: number): V3 => at(LAB, x, y, z);
@@ -484,7 +485,7 @@ export const popAt = (t: number) => {
   const f = t * FPS;
   const hook = f < 83 ? wob(f, 17, 1, 6) : f >= 632 ? wob(f, 731, 1, 6) : 0;
   if (f < 332 || f >= 552) return { hook, eyes: 0, ring: 0 };
-  return { hook, eyes: k1(f, [[452, 0], [460, 0.55], [466, 1.1], [468, 1], [500, 1], [524, 0.35]]), ring: f >= 469 && f < 481 ? (f - 469) / 12 : 0 };
+  return { hook, eyes: k1(f, [[452, 0], [460, 0.6], [465, 1.22], [468, 1], [500, 1], [524, 0.35]]), ring: f >= 469 && f < 481 ? (f - 469) / 12 : 0 };
 };
 /** THE SMELL PUFFS (fx: a soft ROUND green-grey puff (2-3 overlapping round blobs, a light ink edge, never a wavy tube) travelling along a soft
  *  ARC from `from` to `to` (u 0..1), growing in, shrinking into the nose at the end; hop = the arc height (m); k = its visibility 0..1):
@@ -500,7 +501,7 @@ export const PUFFS: [number, number, PuffEnd, PuffEnd, number][] = [
   [552, 558, "jar", "sciB", 0.08],   // THE NOSE DOMINO: jar -> SCI B
   [560, 566, "sciB", "pip", 0.16],   //   SCI B -> PIP (pops ON "contagious" 565-566)
   [570, 576, "pip", "pal", 0.16],    //   PIP -> PAL
-  [582, 612, "pal", "bean", 0.1],    //   PAL -> BEAN: a slow drift; bumps his COLLAR ON 612 (bump), then fizzles 612-622
+  [582, 612, "pal", "bean", 0.1],    //   PAL -> BEAN: a slow drift; BONKS off his puffed cheek ON 612 (bump), then pops 612-616
 ];
 export const puffAt = (t: number): Puff[] => {
   const f = t * FPS, out: Puff[] = [];
@@ -509,8 +510,9 @@ export const puffAt = (t: number): Puff[] => {
       if (g < a || g > b + 10) continue;
       if (to === "bean" && from === "pal") {
         // the collar bump: it stops just short of his nose, squashes ON 612, fizzles away 612-622
-        const u = 0.9 * k1(g, [[a, 0], [b, 1]]), k = g <= b ? k1(g, [[a, 0], [a + 3, 1]]) : 1 - k1(g, [[b, 0], [b + 10, 1]]);
-        out.push({ from, to, u, k, hop, bump: wob(g, b, 1, 4) });
+        // THE BONK: it drifts onto his PUFFED CHEEK (never a nose), squashes ON 612, bounces back a touch + POPS (gone by 616)
+        const u = g <= b ? k1(g, [[a, 0], [b, 1]]) : 1 - 0.05 * k1(g, [[b, 0], [b + 3, 1]]), k = g <= b ? k1(g, [[a, 0], [a + 3, 1]]) : 1 - k1(g, [[b + 1, 0], [b + 4, 1]]);
+        out.push({ from, to, u, k, hop, bump: g >= b ? k1(g, [[b, 1], [b + 4, 0]]) : 0 });
       } else {
         const u = clamp01((g - a) / (b - a)), k = g <= b ? k1(g, [[a, 0], [a + 3, 1], [b - 2, 1], [b, 0.25]]) : 0.25 * (1 - k1(g, [[b, 0], [b + 6, 1]]));
         out.push({ from, to, u: smooth(u), k, hop, bump: 0 });
@@ -546,7 +548,7 @@ export const movieAt = (t: number) => {
 export const padsAt = (t: number) => {
   const f = t * FPS, id = shotAt(f).id;
   if (id !== 2) return { worn: id === 4 ? 0 : 1, hop: 0, toJar: 0, inJar: id === 3 || id === 4 ? 1 : 0, onTray: 0 };
-  const hop = k1(f, [[114, 0], [128, 1]]), toJar = k1(f, [[160, 0], [172, 1]]);
+  const hop = k1(f, [[110, 0], [123, 1]]), toJar = k1(f, [[160, 0], [172, 1]]);
   return { worn: 1 - hop, hop, toJar, inJar: f >= 172 ? 1 : 0, onTray: hop >= 1 && toJar <= 0 ? 1 : 0 };
 };
 /** THE TRAY (cast_fs_sci: SCI B holds a FLAT round tray in BOTH mittens at CHEST height (never lower); the pads on it): held (1 in shots 1,
@@ -597,7 +599,10 @@ export const twinAt = (t: number) => { const f = t * FPS; return { card: f >= 33
 export const shrugAt = (t: number) => { const f = t * FPS; return f >= 332 && f < 552 ? k1(f, [[498, 0], [506, 1], [530, 1], [538, 0]]) : 0; };
 /** THE COLLAR (cast; shot 4): 0..1 BEAN slowly pulls his sweatshirt's roll COLLAR up over his NOSE (600-612; both mittens at CHIN height on
  *  the collar, NEVER touching the nose), held to 632 (his deadpan eyes above it) */
-export const collarAt = (t: number) => { const f = t * FPS; return f >= 552 && f < 632 ? k1(f, [[600, 0], [612, 1]]) : 0; };
+export const collarAt = (_t: number) => 0;
+/** HOLD BREATH (cast; shot 4): 0..1.12 BEAN puffs his cheeks up big + round (mouth shut, eyes flat-determined, hands calmly clasped at the
+ *  chest: no hand near the face) 598-605 after his deadpan, held to 632; the PAL puff BONKS off his puffed cheek ON 612 and pops */
+export const breathAt = (t: number) => { const f = t * FPS; return f >= 552 && f < 632 ? k1(f, [[598, 0], [602, 1.12], [605, 1]]) : 0; };
 /** FOLLOW + THE LOOP (shot 5; cast BEAN's sign, fx the sparkle + THE POOF): sign (0..1.08 the FOLLOW sign rises 633-640 (board + pole ONE
  *  piece scaling about his RIGHT fist at CHEST height; the board above / screen-LEFT of his head at FOLLOW_C, never over a face); SETTLED 1
  *  from 642 (before "Follow" 644); held to 703; GONE (board + pole together) from 704 under THE POOF), sparkle (envelope ON 640), grin (0..1 a
@@ -607,7 +612,7 @@ export const followAt = (t: number) => {
   const f = t * FPS;
   const Z = { sign: 0, sparkle: 0, grin: 0, nod: 0, poof: 0, reset: 0 };
   if (f < 632) return Z;
-  return { sign: f < 633 || f >= 704 ? 0 : k1(f, [[633, 0], [638, 1.08], [641, 1]]), sparkle: wob(f, 640, 1, 5),
+  return { sign: f < 632 || f >= 704 ? 0 : k1(f, [[632, 0.86], [636, 1.08], [640, 1]]), sparkle: wob(f, 640, 1, 5),
     grin: k1(f, [[633, 0], [640, 1], [702, 1], [710, 0]]), nod: f > 648 && f < 664 ? Math.sin(((f - 648) / 16) * Math.PI * 2) * 0.5 : 0,
     poof: f < 703 ? 0 : k1(f, [[703, 0], [713, 1]]), reset: k1(f, [[708, 0], [724, 1]]) };
 };
@@ -634,8 +639,11 @@ export const friendMoodAt = (t: number, who: "pal" | "pip") => {
 export const labelsAt = (t: number) => {
   const f = t * FPS;
   return { literally: f < 83 ? labelAt(f, 46, 72) : 0, strangers: f >= 83 && f < 332 ? labelAt(f, 208, 236) : 0,
-    spooky: f >= 83 && f < 332 ? labelAt(f, 289, 318) : 0, scared: f >= 332 && f < 552 ? labelAt(f, 398, 438) : 0, twin: twinAt(t).card,
-    noIdea: f >= 332 && f < 552 ? labelAt(f, 510, 540) : 0, noIdeaQ: f >= 332 && f < 552 ? labelAt(f, 516, 540) : 0 };
+    spooky: f >= 83 && f < 332 ? labelAt(f, 289, 318) : 0, scared: f >= 396 && f < 444 ? (f < 438 ? k1(f, [[396, 0], [397, 0.7], [398, 1]]) : popOut(f, 438, 444)) : 0, twin: twinAt(t).card,
+    noIdea: f >= 332 && f < 541 ? (f < 510 ? labelAt(f, 510, 540) : 1) : 0, noIdeaQ: f >= 332 && f < 541 ? (f < 516 ? labelAt(f, 516, 540) : 1) : 0,
+    // (NO IDEA WHY + its "?" FADE out 536-541 at full size: never shrinking to a speck)
+    noIdeaA: f >= 332 && f < 552 ? 1 - k1(f, [[536, 0], [541, 1]]) : 1,
+    hold: f >= 552 && f < 632 ? (f < 626 ? labelAt(f, 604, 626) : 1) : 0, holdA: f >= 552 && f < 632 ? 1 - k1(f, [[624, 0], [630, 1]]) : 1 };
 };
 
 // ---------------- palettes ----------------
@@ -725,13 +733,13 @@ const C1hook = (f: number, d = 0) => K(f, Lb2(-0.25, 1.2, 2.5 - 0.0003 * d), Lb2
 // SCI B + the tray + the side table with the FEAR + CALM jars screen-right
 // C2cinema (83-182): THE MINI CINEMA, wide + frontal: PAL + PIP with popcorn, SCI B + THE TRAY in front, THE SIDE TABLE (FEAR + CALM jars)
 // behind-right of SCI B, THE SCREEN behind (the ghost above the heads); the pad hops armpits -> tray -> FEAR jar all in frame
-const C2cinema = (f: number, d = 0) => K(f, Lb2(2.82, 1.55, 3.9 - 0.0003 * d), Lb2(2.82, 1.2, -1.0), 54);
+const C2cinema = (f: number, d = 0) => K(f, Lb2(2.74, 1.42, 3.8 - 0.0003 * d), Lb2(2.74, 0.98, -1.0), 54);
 // C2calmA (200-244): THE SNIFF STATION: BEAN + the stand + the "?" jar + SCI A (sniff spot); camera HIGH so the sun disc in window A shows
 // ABOVE BEAN's head (never behind it)
-const C2calmA = (f: number, d = 0) => K(f, Lb2(-0.02, 1.95, 3.3 - 0.0003 * d), Lb2(-0.02, 1.3, -1.0), 54);
+const C2calmA = (f: number, d = 0) => K(f, Lb2(-0.06, 1.85, 3.0 - 0.0003 * d), Lb2(-0.06, 1.3, -1.0), 54);
 // C2calmB (270-332): pulled back + up: BEAN, the stand, SCI A at THE BUTTON CONSOLE (face + mitten; its body may leave the right edge,
 // never the face), THE LAMP above (THE CAUSE of the spooky turn), window A's sun disc above BEAN's head, window B + its blind
-const C2calmB = (f: number, d = 0) => K(f, Lb2(0.3, 2.05, 4.5 - 0.0003 * d), Lb2(0.3, 1.6, -1.0), 54);
+const C2calmB = (f: number, d = 0) => K(f, Lb2(0.27, 1.74, 4.6 - 0.0003 * d), Lb2(0.27, 1.42, -1.0), 54);
 // C3close (332-440): BEAN's head + shoulders + the jar's top, room above his hair for "SCARED FACE", ~40 % below his chin for THE TWIN
 // CARD (captions at CAP_Y 0.93 under it); a WIDE lens (close in, fov 63) so the back wall shrinks: window A's blind roll sits at ~19 %
 // of the frame height, BELOW the watermark corner (shot 3's three cameras all keep it there, glides included)
@@ -741,12 +749,12 @@ const C3eyes = (f: number, d = 0) => K(f, Lb2(-0.5, 1.3, 1.4 - 0.0002 * d), Lb2(
 // C3shrug (494-552): pulled back + up: his upper body + the shrug's open palms; ~20 % above his hair for "NO IDEA WHY ?"
 const C3shrug = (f: number, d = 0) => K(f, Lb2(-0.45, 1.45, 2.0 - 0.0002 * d), Lb2(-0.5, 1.45, 0), 48);
 // C4domino (552-632): THE ROW whole: SCI B, the row stand + jar, PIP, PAL, BEAN left -> right; the puff's hops between the noses
-const C4domino = (f: number, d = 0) => K(f, Lb2(-1.66, 1.45, 4.7 - 0.0002 * d), Lb2(-1.66, 1.0, -1.0), 56);
+const C4domino = (f: number, _d = 0) => K(f, Lb2(-1.5, 1.3, 4.45), Lb2(-1.5, 1.05, -1.0), 56);
 // C5follow (632-708): BEAN at his station, the FOLLOW board whole above / screen-left of his head (clear of the left edge + the watermark)
-const C5follow = (f: number, d = 0) => K(f, Lb2(-0.85, 1.5, 3.1 - 0.0003 * d), Lb2(-0.85, 1.45, -1.0), 54);
+const C5follow = (f: number, d = 0) => K(f, Lb2(-0.55, 1.55, 3.6 - 0.0003 * d), Lb2(-0.55, 1.5, -1.0), 54);
 export const CAMS: Record<number, CK[]> = {
   1: [C1hook(0), C1hook(83, 83)],
-  2: [C2cinema(83), C2cinema(182, 99), C2calmA(200), C2calmA(244, 44), C2calmB(270), C2calmB(332, 62)],
+  2: [C2cinema(83), C2cinema(200.5, 117), C2calmA(200.51), C2calmA(244, 44), C2calmB(270), C2calmB(332, 62)],
   3: [C3close(332), C3close(440, 108), C3eyes(452), C3eyes(476, 24), C3shrug(494), C3shrug(552, 58)],
   4: [C4domino(552), C4domino(632, 80)],
   5: [C5follow(632), C5follow(708, 76), C1hook(728), C1hook(TOTAL)],
