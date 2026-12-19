@@ -708,7 +708,7 @@ export const PB_PAL = {
   partyHat: "#ff4a8a", partyHatB: "#ffd23a", poof: "#fff6e0", poofShade: "#e8d8f0",
   eyeWhite: "#ffffff", eyeInk: "#1c1424", pupil: "#2a1a20", shine: "#ffffff",
   // PITBULL
-  skin: "#c88a62", skinDk: "#9a6244", skinHi: "#e8ae84", suit: "#2c3142", suitDk: "#1a1e2c", suitHi: "#4a5168", shirt: "#ffffff", shirtDk: "#d8dcea",
+  skin: "#dcaa80", skinDk: "#b27e5a", skinHi: "#f2c8a0", suit: "#2c3142", suitDk: "#1a1e2c", suitHi: "#4a5168", shirt: "#ffffff", shirtDk: "#d8dcea",
   tie: "#1e2230", tieDk: "#10121a", shades: "#14161e", shadesHi: "#6a8ac8", shadesRim: "#0a0b10", shoe: "#16161c",
   // THE WRITER / THE MAYOR / THE CROWD / THE BEAR
   hoodie: "#3ab0a0", hoodieDk: "#22786c", hoodieStr: "#f4f0e4", wSkin: "#f0c09a", wSkinDk: "#c8906c", wHair: "#5a3a24", wHairDk: "#3a2414", jeans: "#3a5a8a",
