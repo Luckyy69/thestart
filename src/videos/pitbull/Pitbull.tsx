@@ -90,7 +90,10 @@ const Inner: React.FC<{ id: number; kit: Kit; fr?: number }> = ({ id, kit, fr })
   if (d.focus) fpt.set(...d.focus(f)); else fpt.copy(target);
   fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
   fx.lens.cInf = d.cInf;
-  gradeFor(fx.grade, SHOTS[id - 1].light);
+  if (id === 11 && f >= 1612) {   // (fix B17) THE LOOP: the golden grade blends into frame 0's day grade 1612-1640 (seamless 1645 -> 0)
+    const g0 = Math.min(1, (f - 1612) / 28), g = g0 * g0 * (3 - 2 * g0);
+    fx.grade.set(GRADES.golden, GRADES.day, g); (fx.grade as unknown as { _light?: string })._light = "blend"; fx.grade.amount = 1;
+  } else gradeFor(fx.grade, SHOTS[id - 1].light);
   fx.grain.seed = f; // deterministic per frame
   return <primitive object={world.root} dispose={null} />;
 };

@@ -11,7 +11,7 @@
 // phoneWorldAt, Who; cast_pb pbPortraitURL (THE PRIZE CARD).
 import { Stage, CamInfo, prepStage } from "../bridge/cast";
 import { Pen } from "../bridge/toon";
-import { V3, Who, FPS, SHOTS, anchorAt, headRestPt, bearAt, crowdAt, CROWD_ROWS, CROWD_HW, Pl, planeAt, hash2, keyAt, packageAt, MAYOR_PT, KEY_L, WRITER_SEAT, k1 } from "./story";
+import { V3, Who, FPS, SHOTS, anchorAt, headRestPt, bearAt, crowdAt, Pl, planeAt, hash2, keyAt, packageAt, MAYOR_PT, KEY_L, WRITER_SEAT, k1 } from "./story";
 import { camB, ndc, visH, cardOf, Card, unitW, worldU, nearer } from "./fx_cam";
 import { F, fkey, camOf, lightOf, windowed, bbOf } from "./cast_tn_kit";
 import { P2, local, cl01, lerp } from "./cast_kit";
@@ -189,12 +189,14 @@ export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "gold
       windowed(out.places, B, `br|${fkey({ s, wig, h: Pk.bells > 0.3 ? 1 : 0, lt })}`, cardOf(a, s, C), bbOf([[300 - M(0.2), 975 - M(0.5)], [300 + M(0.2), 975 + M(0.02)]], 4), (p) => drawBear(p, wig, Pk.bells > 0.3 ? 1 : 0.3, lt), { shadow: false, cap: 1280 });
     }
     const Cw = crowdAt(t);
-    CROWD_ROWS.forEach((z, rw) => {
-      for (let i = 0; i < 6; i++) {
-        const j = rw * 6 + i, x = -CROWD_HW + ((i + 0.5 + (rw % 2) * 0.5) * 2 * CROWD_HW) / 6.5 + (hash2(j, 3) - 0.5) * 0.35;
+    // a chunky crowd that fits C9show WHOLE (every member's both palms in frame; the frame bottom crops their bodies): 3 + 2
+    const SPOTS: [number, number][] = [[-0.55, -2.4], [0.0, -2.4], [0.55, -2.4], [-0.32, -1.2], [0.34, -1.2]];
+    SPOTS.forEach(([x0, z], j) => {
+      {
+        const x = x0, rw = 0; void rw;
         const ph = Math.round(((Cw.bounce + hash2(j, 1) * 0.35) % 1) * 12) / 12, hop = 0.035 * Cw.cheer * Math.pow(Math.max(0, Math.cos(ph * Math.PI * 2)), 2);
         const Lk = crowdLook(j), up = 0.75 + 0.25 * Cw.cheer;
-        windowed(out.places, B, `cr|${j}|${fkey({ u: up, ph, lt })}`, cardOf(Pl("hangar", x, hop, z + (hash2(j, 5) - 0.5) * 0.3), 1, C), bbOf([[300 - M(0.5), 975 - M(Lk.h + 0.35)], [300 + M(0.5), 975 + M(0.04)]], 4), (p) => drawCrowd(p, Lk, up, lt, ph), { shadow: false, cap: 800 });
+        windowed(out.places, B, `cr|${j}|${fkey({ u: up, ph, lt })}`, cardOf(Pl("hangar", x, hop, z), 1, C), bbOf([[300 - M(0.55), 975 - M(Lk.h + 0.35)], [300 + M(0.55), 975 - M(0.25)]], 4), (p) => drawCrowd(p, Lk, up, lt, ph), { shadow: false, cap: 800 });
       }
     });
   }

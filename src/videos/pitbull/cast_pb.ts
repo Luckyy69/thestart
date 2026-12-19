@@ -153,7 +153,7 @@ const brow = (p: Pen, x0: number, y0: number, x1: number, y1: number, arch: numb
 // PITBULL
 // ======================================================================================================================
 export const PB_HR = M(0.245);
-export const PB_ARM: ArmLook = { cloth: P.suit, clothDk: P.suitDk, cuff: P.shirt, skin: P.skin, skinDk: P.skinDk, sw: M(0.105), ms: MS_PB };
+export const PB_ARM: ArmLook = { cloth: P.suit, clothDk: P.suitDk, cuff: P.suitDk, skin: P.skin, skinDk: P.skinDk, sw: M(0.105), ms: MS_PB };
 /** Pitbull's face state */
 export type PbFace = { grin: number; cool: number; wow: number; down: number; glint: number; look: P2; blink: number; up: number; lookX: number };
 /** Pitbull's body state (card units) */
@@ -411,7 +411,7 @@ export const drawWriterHead = (p: Pen, hc: P2, tilt: number, hs: number, Fc: WrF
 // THE MAYOR (standing; burgundy coat, golden SASH (no text), green scarf, white hair + a big friendly white moustache)
 // ======================================================================================================================
 export const MY_HR = M(0.215);
-export const MY_ARM: ArmLook = { cloth: P.coat, clothDk: P.coatDk, cuff: "#f4eee4", skin: P.mSkin, skinDk: "#d8a888", sw: M(0.1), ms: MS_SM };
+export const MY_ARM: ArmLook = { cloth: P.coat, clothDk: P.coatDk, cuff: P.coatDk, skin: P.mSkin, skinDk: "#d8a888", sw: M(0.1), ms: MS_SM };
 export const drawMayorBody = (p: Pen, sh: number, hip: number, lt: number, x0 = 300) => {
   for (const sd of [-1, 1]) drawLeg(p, [x0 + sd * M(0.09), hip], [x0 + sd * M(0.1), (hip + uY(0.08)) / 2], [x0 + sd * M(0.105), uY(0.07)], sd, M(0.14), "#3a3448", "#24202e", "#5a3a2a", lt, 0.6);
   const sx = M(0.22), hem = hip + M(0.2), c: P2[] = [];
@@ -473,26 +473,27 @@ export const crowdLook = (i: number): CrowdLook => {
     hat: i % 3 === 0 ? P.crowdHatA : i % 3 === 1 ? null : [P.crowdHatB, P.crowdHatC][i % 2], h: 1.46 + 0.14 * r, wide: 0.9 + (0.2 * ((i * 7) % 5)) / 4,
   };
 };
-/** one crowd member (units, soles y 975 at x 300), from behind; up = 0..1 the cheer (palms at shoulder height), ph = the beat phase */
+/** one crowd member (units, ground y 975 at x 300), from behind: a CHUNKY round heads-and-shoulders figure (a wide rounded jacket blob, no
+ *  legs: the frame + the rows in front crop them), both open palms up at shoulder height; up = 0..1 the cheer, ph = the beat phase */
 export const drawCrowd = (p: Pen, L: CrowdLook, up: number, lt: number, ph: number) => {
-  const hy = uY(L.h), R = M(0.19), sh = uY(L.h - 0.27), hip = uY(L.h - 0.68), wk = L.wide;
-  for (const sd of [-1, 1]) drawLeg(p, [300 + sd * M(0.085) * wk, hip], [300 + sd * M(0.095) * wk, (hip + uY(0.07)) / 2], [300 + sd * M(0.1) * wk, uY(0.07)], sd, M(0.13), "#2a2e3a", "#1a1c24", "#2a1e18", lt, 0.3);
+  const hy = uY(L.h), R = M(0.2), sh = uY(L.h - 0.26), wk = L.wide;
   const pump = Math.max(0, Math.cos(ph * TAU));
   const arms: ArmD[] = [-1, 1].map((sd) => {
-    const S: P2 = [300 + sd * M(0.19) * wk, sh + M(0.04)];
-    const Wt: P2 = [300 + sd * M(0.36) * wk, lerp(sh + M(0.2), sh + M(0.02) - M(0.04) * pump, up)];
-    const a = lerp(sd * 1.0, sd * 0.3, up), off = palmOff(a, MS_SM), W0: P2 = [Wt[0] - off[0], Wt[1] - off[1]];
-    const [E, W] = ik2(S, W0, M(0.25), M(0.24), [sd, 1]);
+    const S: P2 = [300 + sd * M(0.2) * wk, sh + M(0.06)];
+    const Wt: P2 = [300 + sd * M(0.37) * wk, lerp(sh + M(0.14), sh - M(0.02) - M(0.04) * pump, up)];
+    const a = lerp(sd * 0.9, sd * 0.3, up), off = palmOff(a, MS_SM), W0: P2 = [Wt[0] - off[0], Wt[1] - off[1]];
+    const [E, W] = ik2(S, W0, M(0.17), M(0.15), [sd, 1]);
     return { S, E, W, a, fl: 1 };
   });
-  const look: ArmLook = { cloth: P.navy, clothDk: P.navyDk, cuff: P.navyDk, skin: L.skin, skinDk: "#a8785a", sw: M(0.095), ms: MS_SM };
-  const sx = M(0.2) * wk, bot = hip + M(0.08), j: P2[] = [];
-  j.push(...thru([300 - sx - M(0.03), sh + M(0.05)], [300 - sx, sh - M(0.03)], [300 - M(0.07), sh - M(0.05)], 8));
-  j.push(...thru([300 + M(0.07), sh - M(0.05)], [300 + sx, sh - M(0.03)], [300 + sx + M(0.03), sh + M(0.05)], 8));
-  j.push([300 + sx + M(0.02), bot], [300 - sx - M(0.02), bot]);
+  const look: ArmLook = { cloth: P.navy, clothDk: P.navyDk, cuff: P.navyDk, skin: L.skin, skinDk: "#a8785a", sw: M(0.1), ms: MS_SM };
+  const sx = M(0.24) * wk, bot = uY(0.32), j: P2[] = [];
+  j.push(...thru([300 - sx - M(0.02), sh + M(0.07)], [300 - sx + M(0.02), sh - M(0.03)], [300 - M(0.08), sh - M(0.05)], 8));
+  j.push(...thru([300 + M(0.08), sh - M(0.05)], [300 + sx - M(0.02), sh - M(0.03)], [300 + sx + M(0.02), sh + M(0.07)], 8));
+  j.push(...thru([300 + sx + M(0.02), sh + M(0.07)], [300 + sx + M(0.06), (sh + bot) / 2], [300 + sx * 0.7, bot], 10).slice(1));
+  j.push(...thru([300 + sx * 0.7, bot], [300, bot + M(0.05)], [300 - sx * 0.7, bot], 10).slice(1));
+  j.push(...thru([300 - sx * 0.7, bot], [300 - sx - M(0.06), (sh + bot) / 2], [300 - sx - M(0.02), sh + M(0.07)], 10).slice(1, -1));
   p.gradFill(j, P.navy, P.navyDk, lt, 0.3); p.poly(j, null, OL);
-  p.stroke([[300, sh], [300, bot - M(0.02)]], OL * 0.6, rgba("#0a1024", 0.8));
-  p.poly(rrect(300 - sx - M(0.02), bot - M(0.07), 300 + sx + M(0.02), bot, M(0.02)), P.navyDk, OL * 0.8);
+  p.clip(j, () => p.stroke([[300, sh], [300, bot]], OL * 0.6, rgba("#0a1024", 0.8)));
   for (const A of arms) drawArm(p, A, look, lt);
   p.poly(thru([300 - M(0.11), sh - M(0.04)], [300, sh - M(0.09)], [300 + M(0.11), sh - M(0.04)], 10).concat([[300 + M(0.1), sh + M(0.02)], [300 - M(0.1), sh + M(0.02)]]), P.navyDk, OL * 0.8);
   for (const sd of [-1, 1]) p.ell(300 + sd * R * 0.95, hy + R * 0.12, R * 0.15, R * 0.2, L.skin, OL);

@@ -4,7 +4,7 @@
 // plains, forests, cartoon mountain glyphs, the Great Lakes + Hudson Bay), a separate crisp canvas for Kodiak (its close-ups), and an outer
 // sea disc matching the canvas edge. No text, no state names.
 import * as THREE from "three";
-import { MAP_K, MAP_LAND_Y, MAP_LON0, MAP_LAT0 } from "./story";
+import { MAP_K, MAP_LAND_Y, MAP_LON0, MAP_LAT0, KODIAK_LL } from "./story";
 import { ctex } from "../bridge/paint";
 import { hm, hp } from "./sets_mat";
 
@@ -33,8 +33,12 @@ const ALASKA: LL = [[-141, 69.6], [-143.5, 70.1], [-148, 70.4], [-152, 70.9], [-
   [-164.8, 54.4], [-162.5, 55.3], [-160.0, 55.8], [-158.0, 56.7], [-156.0, 57.9], [-154.0, 58.9], [-153.2, 59.5], [-151.5, 60.7], [-150.0, 61.1],
   [-150.0, 59.7], [-148.5, 59.9], [-146.5, 60.6], [-144.0, 60.0], [-141.4, 59.9], [-139.5, 59.7], [-137.5, 58.7], [-136.0, 58.0], [-134.5, 57.0],
   [-133.6, 55.7], [-132.0, 55.0], [-130.5, 54.7], [-130.0, 55.9], [-131.5, 56.6], [-133.3, 58.4], [-135.4, 59.7], [-137.6, 59.2], [-139.0, 60.3], [-141, 60.3]];
-const KODIAK_I: LL = [[-152.15, 57.85], [-152.5, 58.05], [-152.9, 58.15], [-153.6, 58.0], [-154.4, 57.6], [-154.8, 57.2], [-154.5, 56.95], [-154.0, 56.85],
-  [-153.5, 56.95], [-153.2, 57.05], [-152.8, 57.3], [-152.6, 57.45], [-152.3, 57.6]];
+// (fix) THE KODIAK ISLAND: a chunky, clearly SEPARATE cartoon island centred on the pin (KODIAK_LL), a wide band of sea between it and the
+// Alaska peninsula / Kenai (an exaggerated gap: it's a cartoon)
+const KODIAK_I: LL = Array.from({ length: 40 }, (_, i) => {
+  const a = (i / 40) * Math.PI * 2, r = 1 + 0.09 * Math.sin(3 * a + 0.6) + 0.05 * Math.sin(5 * a + 1.9);
+  return [KODIAK_LL[0] + 1.9 * r * Math.cos(a), KODIAK_LL[1] + 1.2 * r * Math.sin(a)] as [number, number];
+});
 const MEXICO: LL = [[-117.1, 32.5], [-114.8, 32.5], [-111.1, 31.3], [-108.2, 31.3], [-108.2, 31.8], [-106.4, 31.8], [-104.5, 29.6], [-103.1, 29.0],
   [-102.4, 29.8], [-101.4, 29.8], [-99.5, 27.5], [-99.1, 26.4], [-97.4, 26.0], [-97.7, 24.0], [-97.2, 21.5], [-96.0, 19.0], [-94.5, 18.2], [-92.0, 18.6],
   [-90.5, 19.8], [-90.3, 21.0], [-87.0, 21.5], [-87.5, 18.5], [-88.5, 16.0], [-88.0, 13.0], [-92.0, 14.5], [-96.0, 15.7], [-100.0, 17.0], [-105.5, 20.5],
@@ -87,6 +91,8 @@ const mapTex = () => ctex("pbMapCanvas", CW, CH, (g, r) => {
   const lands = [US, CANADA, ALASKA, KODIAK_I, MEXICO, CUBA, VANCOUVER, NEWFOUNDLAND];
   for (const [w, a] of [[120, 0.18], [70, 0.28], [34, 0.45]] as [number, number][]) for (const o of lands) { pathLL(g, o); g.strokeStyle = SEA_SHALLOW; g.globalAlpha = a; g.lineWidth = w; g.lineJoin = "round"; g.stroke(); }
   g.globalAlpha = 1;
+  // (fix) a crisp white SURF RING round Kodiak (it reads as an island at every distance)
+  pathLL(g, KODIAK_I); g.strokeStyle = "rgba(255,255,255,0.95)"; g.lineWidth = 16; g.lineJoin = "round"; g.stroke();
   // graticule (every 10 deg, soft dashed white)
   g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 4; g.setLineDash([26, 18]);
   for (let lon = -170; lon <= -50; lon += 10) { g.beginPath(); g.moveTo(px(lon), 0); g.lineTo(px(lon), CH); g.stroke(); }
@@ -138,14 +144,14 @@ const mapTex = () => ctex("pbMapCanvas", CW, CH, (g, r) => {
   for (const o of lands) { g.save(); pathLL(g, o); g.clip(); g.strokeStyle = "rgba(60,50,40,0.18)"; g.lineWidth = 26; g.stroke(); g.restore(); }
 });
 /** Kodiak's own crisp canvas (its close-ups: C4isle, C5storm, C5win) */
-const KA = [-155.2, -151.8], KT = [56.6, 58.4];
+const KA = [KODIAK_LL[0] - 2.3, KODIAK_LL[0] + 2.3], KT = [KODIAK_LL[1] - 1.5, KODIAK_LL[1] + 1.5];
 const kodiakTex = () => ctex("pbKodiakIsle", 1024, 1024, (g) => {
   const P = (lon: number, lat: number): [number, number] => [((lon - KA[0]) / (KA[1] - KA[0])) * 1024, ((KT[1] - lat) / (KT[1] - KT[0])) * 1024];
   g.fillStyle = "#eef4f8"; g.fillRect(0, 0, 1024, 1024);
   g.save(); pathLL(g, KODIAK_I, P); g.clip();
-  const gr = g.createRadialGradient(...P(-153.4, 57.6), 10, ...P(-153.4, 57.6), 420); gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, "#d6e6f0"); g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
-  for (const [lon, lat, s] of [[-153.9, 57.45, 70], [-153.3, 57.6, 84], [-152.8, 57.75, 60], [-154.3, 57.2, 54], [-153.5, 57.25, 50]] as number[][]) { const [x, y] = P(lon, lat); mtn(g, x, y + s * 0.5, s, "#9aaac8", "#7a8aa8"); }
-  g.fillStyle = "#7ac06a"; for (const [lon, lat, s] of [[-152.55, 57.72, 46], [-152.9, 57.4, 34], [-154.4, 57.0, 30]] as number[][]) { const [x, y] = P(lon, lat); g.beginPath(); g.ellipse(x, y, s, s * 0.6, 0, 0, Math.PI * 2); g.fill(); }
+  const K0 = KODIAK_LL[0], K1 = KODIAK_LL[1], gr = g.createRadialGradient(...P(K0, K1), 10, ...P(K0, K1), 420); gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, "#d6e6f0"); g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
+  for (const [lon, lat, s] of [[K0 - 0.55, K1 + 0.25, 96], [K0 + 0.35, K1 + 0.35, 120], [K0 + 0.95, K1 - 0.05, 70]] as number[][]) { const [x, y] = P(lon, lat); mtn(g, x, y + s * 0.5, s, "#9aaac8", "#7a8aa8"); }
+  g.fillStyle = "#7ac06a"; for (const [lon, lat, s] of [[K0 - 0.7, K1 - 0.45, 70], [K0 + 0.2, K1 - 0.55, 56], [K0 - 1.05, K1 + 0.05, 44]] as number[][]) { const [x, y] = P(lon, lat); g.beginPath(); g.ellipse(x, y, s, s * 0.6, 0, 0, Math.PI * 2); g.fill(); }
   pathLL(g, KODIAK_I, P); g.strokeStyle = "rgba(60,50,40,0.2)"; g.lineWidth = 36; g.stroke();
   g.restore();
 });

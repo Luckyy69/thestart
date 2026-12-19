@@ -332,8 +332,8 @@ export const GROUND_Y = 0;
 export const ISLE_C: V3 = [0, 0, -6], ISLE_R = 16, SEA_Y = -0.7;
 export const SUIT_C: V3 = [0, 0, 0], SUIT_W = 0.72, SUIT_H = 0.42, SUIT_D = 0.34;
 export const STORE_C: V3 = [0, 0, -13], STORE_W = 13, STORE_H = 4.4, STORE_D = 7;
-export const GLOBE_C: V3 = [2, 20, -64], GLOBE_R = 11;
-export const ISLE_SUN_BEARING = 241, ISLE_SUN_EL = 7, ISLE_SET_BEARING = 262, ISLE_SET_EL = 3;
+export const GLOBE_C: V3 = [-52, 8, -19.6], GLOBE_R = 11;
+export const ISLE_SUN_BEARING = 241, ISLE_SUN_EL = 7, ISLE_SET_BEARING = 178, ISLE_SET_EL = 3;
 /** Pitbull's seat on the suitcase (the hip line on the case top, its card plane z) */
 export const PB_SIT: V3 = [SUIT_C[0], SUIT_H + 0.04, SUIT_C[2] + 0.02];
 /** Pitbull standing on THE ISLE (shot 1 after he stands up 128-146: in front of the suitcase, screen-right of it) */
@@ -349,9 +349,9 @@ export const PINS: [number, number][] = [
   [-112.0, 33.4], [-93.3, 45.0], [-96.8, 32.8], [-71.1, 42.4], [-94.6, 39.1], [-86.8, 36.2], [-90.2, 38.6], [-81.7, 41.5],
 ];
 /** THE KODIAK PIN ([lon, lat]: Kodiak, Alaska) */
-export const KODIAK_LL: [number, number] = [-152.4, 57.8];
+export const KODIAK_LL: [number, number] = [-151.0, 56.4];
 /** THE DOTTED PATH (pathAt): from the mainland's north-west corner (Seattle-ish) up the coast over the sea to Kodiak ([lon, lat] waypoints) */
-export const PATH_LL: [number, number][] = [[-122.3, 47.6], [-130, 52], [-140, 56.5], [-147, 58.2], [-152.4, 57.8]];
+export const PATH_LL: [number, number][] = [[-125.6, 47.9], [-131, 51.4], [-137.5, 55.0], [-144.0, 56.9], [-148.6, 56.6]];
 
 /** THE DEN (local; looking toward -z): the back wall at DEN_BACK_Z with a sunny WINDOW (DEN_WIN: [centre x, centre y, w, h] on that wall,
  *  screen-left of the writer); THE DESK (DESK_C = its front-edge centre on the floor; DESK_W x DESK_H x DESK_D, solid front panel: his legs
@@ -375,7 +375,7 @@ export const MIA_SUN_BEARING = 275, MIA_SUN_EL = 9;
  *  screen-right over the sea, touching down at PLANE_TOUCH ON "landed" 1249, rolling to PLANE_STOP by 1278; its door (screen-side) opens
  *  1276-1284; Pitbull stands in it (PB_DOOR = his feet in the doorway, relative to PLANE_STOP). */
 export const RUNWAY_Z = -30, RUNWAY_W = 26, PLANE_TOUCH: V3 = [24, 0, -30], PLANE_STOP: V3 = [-8, 0, -30];
-export const PLANE_FROM: V3 = [140, 26, -36];
+export const PLANE_FROM: V3 = [36, 13, -44];
 export const PB_DOOR: V3 = [-8 + 1.1, 1.05, -30 + 1.45];
 export const KD_SUN_BEARING = 250, KD_SUN_EL = 9;
 
@@ -477,7 +477,9 @@ export const blinkAt = (t: number, who: Who = "pb") => {
 
 /** THE DROP (cast; shot 1 + THE LOOP): hop (m: Pitbull's little hop above the suitcase: loop-wrapped, up from 1636 (-10), 0.14 at 1641,
  *  LANDING ON frame 0), squash (0..1 the landing squash: 1 ON frame 0, decaying over ~8 frames) */
-export const dropAt = (t: number) => { const w = wrapF(t * FPS); return { hop: w < 0 ? k1(w, [[-10, 0], [-5, 0.14], [0, 0]]) : 0, squash: w >= 0 ? wob(w, 0, 1, 6) : 0 }; };
+// (fix B17) THE LOOP seam: no mid-air hop at 1645; the cursor CLICK (-4 = 1642) presses him down -4..-1 and he springs back from there,
+//  so 1645 -> 0 is one continuous squash (no pop). hop stays in the API (0).
+export const dropAt = (t: number) => { const w = wrapF(t * FPS); return { hop: 0, squash: w < -4 || w > 40 ? 0 : w < -1 ? k1(w, [[-4, 0], [-1, 1]]) : wob(w, -1, 1, 6) }; };
 /** THE GIANT CURSOR (fx; THE ISLE): a big glossy cartoon ARROW cursor (white, ink outline, a soft shadow; never a hand / finger cursor),
  *  k (0..1 visible), y (m above Pitbull's head: low = just let go), click (envelope: the "click" squash at 1642 = -4 wrapped). Loop-wrapped:
  *  comes down -24..-6 (1622-1640), clicks -4, lets go ON frame 0, rises 0-26 + fades 16-30. */
@@ -512,15 +514,15 @@ export const pbAt = (t: number) => {
   const shrug = S([[74, 0], [82, 1], [98, 1], [106, 0]], [1]);
   const tada = S([[148, 0], [156, 1], [178, 1], [186, 1]], [1]);
   const phone = S([[984, 0], [992, 1], [1028, 1], [1036, 0]], [6]);
-  const palms = S([[1048, 0], [1058, 1], [1114, 1], [1120, 0]], [6]);
-  const toss = S([[1122, 0], [1130, 1], [1137, 1], [1140, 0]], [6]);
-  const greet = S([[1282, 0], [1290, 1]], [8]);
+  const palms = S([[1048, 0], [1058, 1], [1120, 1], [1127, 0]], [6]);
+  const toss = S([[1128, 0], [1134, 1], [1135, 1], [1139, 0]], [6]);
+  const greet = S([[1286, 0], [1294, 1]], [8]);
   const perform = S([[1298, 1], [1350, 1], [1360, 0]], [9]);
   const wow = S([[1386, 0], [1391, 1], [1402, 1], [1408, 0]], [9]);
   const keyHold = id === 10 ? k1(f, [[1445, 0], [1455, 1]]) : 0;
   const keyShoulder = id === 11 ? 1 - k1(f, [[1614, 0], [1620, 1]]) : 0;
   const nopeK = S([[1541, 0], [1544, 1], [1554, 1], [1558, 0]], [11]);
-  const grin = Math.max(S([[150, 0], [156, 1], [186, 1]], [1]), S([[1008, 0], [1014, 1], [1140, 1]], [6]), S([[1284, 0], [1290, 1]], [8]), id === 9 ? 1 - wow : 0,
+  const grin = Math.max(S([[150, 0], [156, 1], [186, 1]], [1]), S([[1008, 0], [1014, 1], [1140, 1]], [6]), S([[1286, 0], [1292, 1]], [8]), id === 9 ? 1 - wow : 0,
     S([[1440, 0], [1446, 1]], [10]), S([[1574, 0], [1580, 1], [1612, 1], [1620, 0]], [11]));
   return {
     sit, fold, shrug, tada, lookUp: id === 1 ? k1(w, [[2, 0], [8, 1], [22, 1], [30, 0]]) : 0, phone, shades: shadesAt(t), grin, palms, toss, greet, perform,
@@ -543,14 +545,15 @@ export const phoneAt = (t: number) => { const f = t * FPS; return f >= 983 && f 
  *  the window 1140, a loop-de-loop, landing in the writer's mittens at chest 1168), held (1 from 1168: the writer holds it at chest) */
 export const ticketAt = (t: number) => {
   const f = t * FPS, id = shotAt(f).id;
-  if (id === 6) return { fold: k1(f, [[1120, 0], [1126, 1]]), thrown: k1(f, [[1136, 0], [1140, 1]]), u: 0, held: 0 };
+  if (id === 6) return { fold: k1(f, [[1116, 0], [1121, 1]]), thrown: k1(f, [[1134, 0], [1139, 1]]), u: 0, held: 0 };
   if (id === 7) return { fold: 1, thrown: 1, u: k1(f, [[1140, 0], [1168, 1]]), held: f >= 1168 ? 1 : 0 };
   return { fold: 0, thrown: 0, u: 0, held: 0 };
 };
 /** the ticket's flight path in THE DEN (world, fx): in through the window, a loop, down to the writer's chest */
 export const TICKET_PATH = (): V3[] => {
-  const wv = denWindowPt(), h = headRestPt("writer", 7);
-  return [[wv[0], wv[1], wv[2] + 0.2], [wv[0] + 0.5, wv[1] + 0.3, wv[2] + 1.0], [h[0] + 0.6, h[1] + 0.5, h[2] + 1.0], [h[0] + 0.3, h[1] + 0.1, h[2] + 1.4], [h[0] - 0.2, h[1] + 0.25, h[2] + 0.9], [h[0], h[1] - 0.38, h[2] + 0.42]];
+  const wv = denWindowPt(), h = headRestPt("writer", 7), cx = h[0] - 0.62, cy = h[1] + 0.36, cz = h[2] + 0.35, r = 0.27;
+  return [[wv[0], wv[1], wv[2] + 0.2], [wv[0] + 0.25, wv[1] + 0.3, wv[2] + 0.9], [cx - 0.1, cy + r, cz - 0.1], [cx + r, cy, cz], [cx, cy - r, cz + 0.05], [cx - r, cy, cz], [cx, cy + r, cz],
+    [cx + 0.38, cy + 0.05, cz + 0.1], [h[0], h[1] - 0.38, h[2] + 0.42]];
 };
 /** THE WRITER (cast; shots 3 + 7; seated behind the desk, hoodie): rest (mittens resting on the desk top beside the laptop: default),
  *  grin (0..1 the slow mischievous closed grin 537-552, held to 600), narrow (eyes narrowing, scheming 540-600), wiggle (brow wiggle phase
@@ -759,20 +762,20 @@ const KX = (MAP_K * (KODIAK_LL[0] - MAP_LON0)), KZ = -(MAP_K * (KODIAK_LL[1] - M
 // C1push (56): the push-in lands; C1wide (96): the crane up + back: the TINY island, the lone store, the vast icy sea; C1went (146): Pitbull
 // standing, palms spread, "HE WENT." room above
 const C1hook = (f: number) => K(f, I(2.0, 1.45, 3.7), I(-1.4, 1.12, -4), 46);
-const C1push = (f: number) => K(f, I(1.6, 1.4, 3.0), I(-1.1, 1.15, -4), 46);
-const C1wide = (f: number) => K(f, I(48, 45, 120), I(0, 30.3, -6), 60);
+const C1push = (f: number) => K(f, I(1.1, 1.38, 3.2), I(-1.25, 1.0, -4), 46);
+const C1wide = (f: number) => K(f, I(30, 27, 72), I(0, 16.5, -6), 58);
 const C1went = (f: number) => K(f, I(1.9, 1.5, 4.4), I(-1.0, 1.3, -3), 46);
 // C2in (186) descending over THE MAP -> C2map (206): the mainland pins + counters (looking north), room up top for the labels + prize card
-const C2in = (f: number) => K(f, M(2, 34, 26), M(0, 0, -2), 44);
-const C2map = (f: number, d = 0) => K(f, M(3 - d * 0.0015, 15 - d * 0.004, 17 - d * 0.004), M(-1, 0, -1), 44);
+const C2in = (f: number) => K(f, M(4, 96, 58), M(-1.5, 0, -1), 44);
+const C2map = (f: number, d = 0) => K(f, M(1.2, 57 - d * 0.006, 26 - d * 0.003), M(0.3, 0, -0.9), 44);
 // C3a (487) -> C3den (505): the writer at his laptop, the window screen-left, room above his head for the bulb + "SNEAKY IDEA"
 const C3a = (f: number) => K(f, D(0.35, 1.5, 2.7), D(0, 1.2, -1.5), 46);
 const C3den = (f: number) => K(f, D(0.15, 1.45, 1.75), D(0, 1.32, -1.5), 48);
 // C4us (607): the mainland pins close, looking NORTH-WEST (toward Kodiak: up the frame) -> C4far (690): WAAAY out: the mainland low, Canada,
 // Alaska + tiny Kodiak far up the frame, the dotted path -> C4isle (784): the tiny Kodiak island + its pin, sea all round
 const C4us = (f: number) => K(f, M(9, 9, 9), M(-3, 0, -1.5), 44);
-const C4far = (f: number) => K(f, M(12, 44, 6), M(-18.5, 0, -6.5), 50);
-const C4isle = (f: number) => K(f, M(KX + 3.2, 4.2, KZ + 5.2), M(KX, 0.4, KZ), 42);
+const C4far = (f: number) => K(f, M(-11, 30, 9.5), M(-24.6, 0, -7.4), 50);
+const C4isle = (f: number) => K(f, M(KX + 2.2, 4.6, KZ + 6.2), M(KX - 0.15, 1.75, KZ), 44);
 // C5storm (814): Kodiak's pin + counter under the heart blizzard -> C5win (942): closer for the trophy, room up top for "KODIAK WINS!"
 const C5storm = (f: number) => K(f, M(KX + 4, 3.4, KZ + 6.2), M(KX, 1.2, KZ), 46);
 const C5win = (f: number) => K(f, M(KX + 2.6, 2.6, KZ + 4.6), M(KX, 2.35, KZ), 46);
@@ -781,29 +784,29 @@ const C5win = (f: number) => K(f, M(KX + 2.6, 2.6, KZ + 4.6), M(KX, 2.35, KZ), 4
 const C6news = (f: number) => K(f, Mi(0.12, 1.58, 1.35), Mi(0, 1.5, -1.5), 46);
 const C6wide = (f: number) => K(f, Mi(0.5, 1.55, 3.9), Mi(0, 1.35, -2), 48);
 // C7den (1140): wider: the window screen-left (the ticket flies in) + the writer
-const C7den = (f: number) => K(f, D(-0.45, 1.55, 3.1), D(-0.35, 1.3, -1.5), 50);
+const C7den = (f: number) => K(f, D(-0.3, 1.5, 1.75), D(-0.42, 1.42, -1.5), 50);
 // C8wide (1214): the snowy runway, mountains + the sea, the plane descending from screen-right -> C8door (1282): the stopped plane's door +
 // Pitbull greeting
-const C8wide = (f: number) => K(f, Kd(23, 1.6, 17), Kd(19.2, 6.6, -30), 50);
+const C8wide = (f: number) => K(f, Kd(22, 1.8, 6), Kd(20, 5.6, -30), 55);
 const C8door = (f: number) => K(f, Kd(-6.0, 0.9, -22.2), Kd(-6.9, 2.0, -28.6), 50);
 // C9show (1298): the stage + Pitbull performing + the crowd's palms in the foreground -> C9pkg (1370): the table: the package, the bear,
 // Pitbull beside it
-const C9show = (f: number) => K(f, Hg(0.05, 3.6, 10), Hg(0.05, 1.9, -7), 44);
-const C9pkg = (f: number) => K(f, Hg(1.15, 3.2, -3.6), Hg(1.15, 1.95, -7), 70);
+const C9show = (f: number) => K(f, Hg(-0.1, 2.9, 3.5), Hg(-0.2, 1.75, -7), 34);
+const C9pkg = (f: number) => K(f, Hg(0.85, 2.7, -2.85), Hg(0.85, 1.7, -7), 52);
 // C10 (1425): the mayor + Pitbull + the key between them, the store + snowy mountains behind, room up top for "KEY TO THE CITY"
 const C10 = (f: number) => K(f, Tw(2.8, 1.65, 4.6), Tw(-1.8, 1.25, -3.5), 56);
 // C11pay (1499): the sunset island: Pitbull on his suitcase with the key, the glowing store, the globe rising behind, room up top
-const C11pay = (f: number) => K(f, I(0.9, 0.9, 6.2), I(0.0, 2.6, -4), 56);
+const C11pay = (f: number) => K(f, I(4.2, 0.95, 0.9), I(-4, 1.75, -0.4), 50);
 export const CAMS: Record<number, CK[]> = {
-  1: [C1hook(0), C1push(56), C1wide(96), C1wide(124), C1went(146), C1went(186)],
+  1: [C1hook(0), C1push(56), C1push(86), C1wide(110), C1wide(124), C1went(146), C1went(186)],
   2: [C2in(186), C2map(206), C2map(487, 281)],
   3: [C3a(487), C3den(505), C3den(607)],
   4: [C4us(607), C4us(650), C4far(690), C4far(768), C4isle(784), C4isle(814)],
-  5: [C5storm(814), C5storm(928), C5win(942), C5win(983)],
+  5: [C4isle(814), C4isle(928), C5win(942), C5win(983)], // the camera continues THROUGH the cut 814 (no jump): the pin swells into the storm
   6: [C6news(983), C6news(1038), C6wide(1056), C6wide(1140)],
   7: [C7den(1140), C7den(1214)],
   8: [C8wide(1214), C8wide(1252), C8door(1282), C8door(1298)],
-  9: [C9show(1298), C9show(1365), C9pkg(1366), C9pkg(1425)], // a clean in-shot camera CUT at 1366 (a glide would drag the cheering crowd's raised mittens across the frame edge)
+  9: [C9show(1298), C9show(1350), C9pkg(1368), C9pkg(1425)], // an eased glide up over the crowd's heads to the table
   10: [C10(1425), C10(1499)],
   11: [C11pay(1499), C11pay(1612), C1hook(1640), C1hook(TOTAL)],
 };

@@ -235,7 +235,7 @@ export class Things {
         bb.build(bl); this.blades.push(bl);
       }
       // THE DOOR: hinged at its front edge (toward the nose), swings outward
-      this.door = grp(pg, DOOR_X - DOOR_W / 2, 0, 1.1);
+      this.door = grp(pg, DOOR_X - DOOR_W / 2, 0, 1.3); // (fix) the leaf sits just proud of the doorway: Pitbull waits between it + the dark doorway
       const dd = new Batch(0.28);
       dd.add(T(rbox(DOOR_W, DOOR_TOP - SILL_Y, 0.07, 0.06), DOOR_W / 2, (SILL_Y + DOOR_TOP) / 2, 0.0), P.plane, "gloss");
       dd.add(T(rbox(DOOR_W * 0.98, 0.12, 0.075, 0.02), DOOR_W / 2, (SILL_Y + DOOR_TOP) / 2 - 0.12, 0.0), P.planeStripe, "gloss");
@@ -284,11 +284,13 @@ export class Things {
       bw.build(this.bow);
       // THE CAN (its base at the group origin) + the label + the cap + the bells on a ribbon
       this.can = grp(hg, px, py, pz + 0.02);
-      const cb = new Batch(0.3), cr = 0.072, chh = 0.25;
+      // (fix) a clearly SQUAT SPRAY CAN: a fat straight cylinder, a flat rim, a wide white DOME cap with a little side nozzle (never a bottle neck)
+      const cb = new Batch(0.3), cr = 0.098, chh = 0.2;
       cb.add(cylY(cr, chh, 0, chh / 2, 0, 32), P.can, "gloss");
-      cb.add(T(new THREE.TorusGeometry(cr * 0.95, 0.012, 8, 32), 0, 0.008, 0, Math.PI / 2), P.canDk, "gloss");
-      cb.add(T(lathe([[cr, 0], [cr * 0.8, 0.03], [cr * 0.45, 0.045], [cr * 0.45, 0.05]], 28), 0, chh, 0), P.canDk, "gloss");
-      cb.add(T(lathe([[0.0001, 0], [0.045, 0], [0.05, 0.03], [0.04, 0.06], [0.0001, 0.065]], 24), 0, chh + 0.05, 0), "#ffffff", "gloss");
+      cb.add(T(new THREE.TorusGeometry(cr * 0.97, 0.012, 8, 32), 0, 0.008, 0, Math.PI / 2), P.canDk, "gloss");
+      cb.add(T(lathe([[cr, 0], [cr * 0.97, 0.012], [cr * 0.9, 0.018], [0.0001, 0.018]], 28), 0, chh, 0), P.canDk, "gloss");
+      cb.add(T(lathe([[0.0001, 0], [cr * 0.86, 0], [cr * 0.84, 0.03], [cr * 0.66, 0.065], [cr * 0.34, 0.085], [0.0001, 0.09]], 28), 0, chh + 0.012, 0), "#ffffff", "gloss");
+      cb.add(T(rbox(0.05, 0.026, 0.03, 0.01), cr * 0.45, chh + 0.07, 0.02), P.canDk, "gloss");
       cb.add(T(new THREE.TorusGeometry(cr * 1.02, 0.012, 8, 32), 0, chh - 0.035, 0, Math.PI / 2), P.ribbon, "gloss");
       cb.build(this.can);
       const lab = new THREE.Mesh(new THREE.CylinderGeometry(cr * 1.012, cr * 1.012, chh * 0.6, 40, 1, true, -1.15, 2.3), new THREE.MeshPhongMaterial({ map: canTex(), emissive: new THREE.Color(0.3, 0.3, 0.3), emissiveMap: canTex(), shininess: 50, specular: new THREE.Color(0.3, 0.3, 0.3) }));
@@ -346,7 +348,7 @@ export class Things {
       const ang = f * (0.35 + 1.1 * A.props);
       this.blades.forEach((b, i) => { b.rotation.x = ang + i; });
       // the door swings open, the stairs slide out
-      this.door.rotation.y = -1.75 * spring(f, 1276, 0.5, 3) * (A.door > 0 ? 1 : 0);
+      this.door.rotation.y = -1.75 * (A.door < 1 ? A.door * (1 + 0.06 * Math.sin(Math.PI * A.door)) : 1); // (fix) an eased swing 1276-1284: the leaf wipes Pitbull into view
       this.stairs.visible = A.door > 0.001;
       this.stairs.scale.set(1, 1, Math.max(1e-3, Math.min(1, A.door * 1.15)));
     }

@@ -36,13 +36,15 @@ export const solveA = (S: P2, A: AP, x0: number, dy: number, l1: number, l2: num
 const PB_HIP = 0.86, PB_SH = 1.27, PB_NECK = 1.335, PB_HEAD = 1.56, PB_SX = 0.205, L1 = 0.27, L2 = 0.25, CHEST = 1.0;
 const SIT_DY = 0.46 + SIT_HEAD_DY - PB_HEAD;
 // the pose library (his RIGHT arm = screen-left; the left = mir)
-const FOLD_R = ap(0.07, 1.07, 1.5, 0, [-1, -1]), FOLD_L = ap(-0.075, 1.12, -1.5, 0, [1, -1]);
+// THE COOL POSE (replaces the folded arms): his right fist straightens the tie knot under the chin (elbow out + down), his left fist rests
+// across the chest; smooth fists, cuffs along the forearm, no upright bar anywhere
+const FOLD_R = ap(-0.05, 1.235, 0.85, 0, [-1, -1]), FOLD_L = ap(0.045, 1.085, -1.45, 0, [1, -1]);
 const SHRUG_R = ap(-0.43, 1.21, -1.15, 1, [0, -1]);
 const TADA_R = ap(-0.52, 1.27, -0.75, 1, [-0.2, -1]);
 const PALMS_R = ap(-0.5, 1.33, -0.65, 1, [-0.2, -1]);
-const PHONE_R = ap(-0.064, 1.115, 1.3, 0.12, [-1, -1]);
-const TICK_R = ap(0.07, 1.13, 1.5, 0, [-1, -1]), TICK_L = ap(0.4, 1.1, 0.45, 1, [0.6, -1]);
-const TOSS_L = ap(0.44, 1.25, 0.8, 1, [0.6, -1]);
+const PHONE_R = ap(-0.088, 1.13, 1.5, 0, [-1, -1]);
+const TICK_L = ap(0.34, 1.11, 0.9, 1, [0.6, -1]);
+const TOSS_L = ap(0.47, 1.16, 1.2, 1, [0.6, -1]);
 const PUMP_L = ap(0.46, 1.32, 0.5, 1, [0.3, -1]), WOW_L = ap(0.17, 1.17, 0.3, 1, [1, -1]);
 
 export type PbKey = { c: P2; th: number; L: number; k: number; a: number; shine: number };
@@ -58,7 +60,7 @@ export const pbOrigin = (id: number, t: number): V3 => {
     return [lerp(A[0], Bp[0], st), dropAt(t).hop, lerp(A[2], Bp[2], st)];
   }
   if (pl === "hangar") { const u = k1(f, [[1352, 0], [1366, 1]]); return Pl("hangar", lerp(PB_STAGE[0], PB_PKG[0], u), PB_STAGE[1] + 0.025 * Math.abs(Math.sin(Math.PI * 3 * cl01((f - 1352) / 14))), lerp(PB_STAGE[2], PB_PKG[2], u)); }
-  if (pl === "kodiak") { const u = k1(f, [[1278, 0], [1288, 1]]); return Pl("kodiak", PB_DOOR[0], PB_DOOR[1], lerp(PB_DOOR[2] - 0.95, PB_DOOR[2], u)); }
+  if (pl === "kodiak") { const u = k1(f, [[1279, 0], [1289, 1]]); return Pl("kodiak", PB_DOOR[0], PB_DOOR[1] + 0.03 * Math.sin(Math.PI * u), lerp(PB_DOOR[2] - 0.22, PB_DOOR[2], u)); } // in the doorway as the leaf swings open (it wipes him into view), then one step out onto the landing }
   return anchorAt("pb", id);
 };
 /** Pitbull's rig (units on his card). kp: world -> his HANDS-card units (shot 10: the key grips handed over in world space) */
@@ -93,10 +95,11 @@ export const pbRig = (id: number, t: number, keyGrips?: (who: "pb" | "mayor") =>
   if (id === 6) {
     blend(PHONE_R, mir(PHONE_R), sm(A.phone), 0.03);
     blend(PALMS_R, mir(PALMS_R), sm(A.palms));
-    const T = ticketAt(t), tk = k1(f, [[1114, 0], [1121, 1]]);
-    blend(TICK_R, TICK_L, sm(tk));
+    // the ticket pops into his LEFT palm while BOTH palms are still up (1116-1121); both arms come down together, the left one holding the
+    // ticket at chest height (1120-1127); a chest-height push-toss 1128-1134 (release 1134), the arm drops to the cool pose by 1139
+    const tk = k1(f, [[1120, 0], [1127, 1], [1135, 1], [1139, 0]]);
+    if (tk > 0.001) L = mixA(L, TICK_L, sm(tk), 0.02);
     if (A.toss > 0.001) L = mixA(L, TOSS_L, sm(A.toss), 0.02);
-    void T;
   }
   if (id === 8) blend(TADA_R, mir(TADA_R), sm(A.greet));
   if (id === 9) {
@@ -158,7 +161,7 @@ export const PB_BODY = { PB_HIP, PB_SH, PB_HEAD, SIT_DY };
 // THE WRITER (seated; his hip line WRITER_SEAT; head SIT_HEAD_DY above it)
 // ======================================================================================================================
 const WR_SEAT = 0.5, WR_HEAD = WR_SEAT + SIT_HEAD_DY, WR_SH = WR_HEAD - 0.29, WR_SX = 0.19;
-const DESK_R = ap(-0.29, 0.865, 1.35, 0.55, [-1, -1]), LEAN_R = ap(-0.23, 0.87, 1.3, 0.55, [-1, -1]), CATCH_R = ap(-0.085, 0.95, 1.35, 0.15, [-1, -1]);
+const DESK_R = ap(-0.16, 0.87, 1.25, 0, [-1, -1]), LEAN_R = ap(-0.13, 0.875, 1.3, 0, [-1, -1]), CATCH_R = ap(-0.085, 0.96, 1.4, 0, [-1, -1]);
 export type WrRig = { f: number; hc: P2; tilt: number; hs: number; sh: number; F: WrFace; arms: [ArmD, ArmD]; catchPt: P2 };
 export const wrRig = (id: number, t: number): WrRig => {
   const f = Math.round(t * FPS * 100) / 100, W = writerAt(t), x0 = 300;
@@ -183,7 +186,7 @@ export const wrRig = (id: number, t: number): WrRig => {
   R = mixA(R, CATCH_R, ck, 0.03); L = mixA(L, mir(CATCH_R), ck, 0.03);
   const cy = W.delighted * 0.012 * Math.abs(Math.sin(((f - 1176) / 9) * Math.PI));
   if (cy) { R = { ...R, W: [R.W[0], R.W[1] + cy] }; L = { ...L, W: [L.W[0], L.W[1] + cy] }; }
-  const arms: [ArmD, ArmD] = [solveA(SR, R, x0, 0, 0.25, 0.24, MS_SM, 0.82), solveA(SL, L, x0, 0, 0.25, 0.24, MS_SM, 0.82)];
+  const arms: [ArmD, ArmD] = [solveA(SR, R, x0, 0, 0.16, 0.14, MS_SM, 0.82), solveA(SL, L, x0, 0, 0.16, 0.14, MS_SM, 0.82)];
   const pR = palmPt(arms[0], MS_SM), pL = palmPt(arms[1], MS_SM);
   void id;
   return { f, hc, tilt: -0.07 * W.lookWin + 0.03 * narrow + 0.04 * W.delighted * Math.sin(((f - 1176) / 9) * Math.PI), hs: 1 + 0.04 * lean, sh, F, arms, catchPt: [(pR[0] + pL[0]) / 2, (pR[1] + pL[1]) / 2] };

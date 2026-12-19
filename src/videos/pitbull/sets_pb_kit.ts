@@ -80,7 +80,10 @@ export const storeFront = (w: number, h: number, glow = false) => ctex(`pbStoreF
   g.fillStyle = "#ffffff"; rr(g, bx, by, bw, bh, bh * 0.22); g.fill();
   g.lineWidth = 10; g.strokeStyle = INK; g.stroke();
   g.fillStyle = "#1e58c0"; g.font = `900 ${Math.round(bh * 0.72)}px 'DejaVu Sans', 'Liberation Sans', sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText("STORE", W / 2, by + bh * 0.54);
+  // (fix) no word on the band: a partial "STORE" never shows (the generic blue big-box reads as a store by itself)
+  // a small blue SHOPPING-BAG icon centred on the plate instead (no text, no brand)
+  { const cx = W / 2, cy = by + bh * 0.56, s2 = bh * 0.3; g.lineWidth = Math.max(4, s2 * 0.18); g.strokeStyle = "#1e58c0";
+    g.beginPath(); g.arc(cx, cy - s2 * 0.55, s2 * 0.42, Math.PI, 0); g.stroke(); rr(g, cx - s2 * 0.8, cy - s2 * 0.6, s2 * 1.6, s2 * 1.35, s2 * 0.2); g.fill(); }
 });
 /** a snowy wooden HOUSE front (w x h metres, the wall colour): horizontal clapboards, 2 warm windows with white trim + shutters, a door */
 export const houseFront = (wall: string, w: number, h: number, seed: number, glow = false) => ctex(`pbHouse${glow ? "G" : ""}_${wall}_${w}_${h}_${seed}`, 512, Math.round((512 * h) / w), (g) => {

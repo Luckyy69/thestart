@@ -75,9 +75,10 @@ const storeIcon = (() => {
     const g = cv.getContext("2d")!;
     g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2); g.fillStyle = "#ffffff"; g.fill(); g.lineWidth = 8; g.strokeStyle = P.ink; g.stroke();
     g.fillStyle = P.pin; g.strokeStyle = P.ink; g.lineWidth = 5; g.lineJoin = "round";
-    g.beginPath(); g.roundRect(30, 50, 68, 42, 6); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(26, 52); g.lineTo(64, 30); g.lineTo(102, 52); g.closePath(); g.fillStyle = "#ffd23a"; g.fill(); g.stroke();
-    g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(56, 66, 16, 26, 3); g.fill();
+    // (fix) a chunky SHOPPING BAG (reads as "store" at a glance: never a fork / crown)
+    g.lineWidth = 9; g.strokeStyle = P.ink; g.beginPath(); g.arc(64, 52, 16, Math.PI, 0); g.stroke();
+    g.lineWidth = 5; g.beginPath(); g.roundRect(34, 48, 60, 50, 8); g.fill(); g.stroke();
+    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(64, 72, 7, 0, Math.PI * 2); g.fill();
     t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     return t;
   };
@@ -102,15 +103,15 @@ export class MapProps {
     // THE DOTTED PATH: dots along PATH_LL, little hop arcs
     const way = PATH_LL.map(([lo, la]) => new THREE.Vector3(...mapPt(lo, la)));
     const seg = way.slice(1).map((p, i) => p.distanceTo(way[i])), tot = seg.reduce((a, b) => a + b, 0);
-    const N = 26, HOP = tot / 7, dotMat = new Batch(0.3);
+    const N = 15, HOP = tot / 6, dotMat = new Batch(0.3);
     void dotMat;
     for (let i = 1; i < N; i++) {
       let s = (tot * i) / N, j = 0;
       while (j < seg.length - 1 && s > seg[j]) { s -= seg[j]; j++; }
       const p = way[j].clone().lerp(way[j + 1], Math.min(1, s / seg[j])), d = (tot * i) / N, ph = (d / HOP) % 1;
-      const y = MAP_LAND_Y + 0.25 + 1.1 * Math.sin(Math.PI * ph);
-      const b = new Batch(0.35); b.add(sph(0.2, 0, 0, 0, 1, 1, 1, 16), P.path, "gloss");
-      const g = new THREE.Group(); b.build(g); g.position.set(p.x, y, p.z); this.root.add(g);
+      const y = MAP_LAND_Y + 0.12 + 0.55 * Math.sin(Math.PI * ph);
+      const b = new Batch(0.35); b.add(sph(0.085, 0, 0, 0, 1, 1, 1, 16), P.path, "gloss");
+      const g = new THREE.Group(); b.build(g); g.traverse((o) => { o.castShadow = false; }); g.position.set(p.x, y, p.z); this.root.add(g);
       this.dots.push({ m: g as unknown as THREE.Mesh, p: [p.x, y, p.z], f0: 668 + (36 * i) / N });
     }
     // THE TROPHY
@@ -133,6 +134,7 @@ export class MapProps {
     b.add(teardrop(PIN_R, PIN_C), kodiak ? P.pinKodiak : P.pin, "gloss");
     b.add(sph(PIN_R * 0.5, 0, PIN_C * 0.02, 0, 1, 0.3, 1, 18), P.ink, "matte"); // the round foot shadow nub
     b.build(g);
+    g.traverse((o) => { o.castShadow = false; }); // (fix) no long dark diagonal pin shadows: the round foot nub is the contact shadow
     head.position.set(0, PIN_C, 0); g.add(head);
     if (kodiak) {
       const hb = new Batch(0.35);
@@ -169,7 +171,7 @@ export class MapProps {
       o.g.scale.setScalar(Math.max(1e-3, s) * d);
       face(o);
       o.badge.visible = C.k > 0.002;
-      o.badge.scale.setScalar(Math.max(1e-3, C.k / Math.max(0.3, s)));
+      o.badge.scale.setScalar(Math.max(1e-3, (id === 2 ? 0.8 : 1) * C.k / Math.max(0.3, s)));
       // the count: grows with roll, always ticking a little (never a frozen exact number)
       const n = 120 + C.roll * (1500 + 2600 * hash2(i, 7)) + (f * (0.4 + hash2(i, 9))) % 40;
       o.dyn.set(fmt(n), (g) => drawBadge(g, fmt(n), 0));
@@ -181,11 +183,13 @@ export class MapProps {
     if (ko.g.visible) {
       const fall = id === 4 ? 3.2 * (1 - smooth((f - (WF.kodiak - 7)) / 2)) * (f < WF.kodiak - 4 ? 1 : 0) : 0;
       ko.g.position.set(ko.base[0], ko.base[1] + fall * kd, ko.base[2]);
-      ko.g.scale.setScalar(Math.max(1e-3, sl) * KOD_S * kd);
+      // (fix) the island is the hero of the push-in (768-784: the pin shrinks to ~1/3); THE STORM swells it back (814-834, a spring)
+      const shrink = id === 4 ? 0.62 - 0.24 * smooth((f - 768) / 16) : 0.38 + 0.62 * Math.min(1.08, spring(f, 816, 0.5, 4));
+      ko.g.scale.setScalar(Math.max(1e-3, sl) * KOD_S * kd * shrink);
       face(ko);
       const hot = id === 5 ? smooth((K.counter - 0.5) / 0.4) : 0;
       const pulse = id === 5 ? 0.06 * K.counter * (1 - smooth(beatPh(f) * 3)) + 0.22 * wob(f, WF.off, 1, 5) : 0;
-      const away = 1 - K.win;
+      const away = id === 4 ? 0 : (1 - K.win) * Math.min(1, Math.max(0, (f - 818) / 5)); // (fix) no counter in shot 4 (labels never cover it)
       ko.badge.visible = away > 0.002;
       ko.badge.scale.setScalar(Math.max(1e-3, (1 + pulse) * Math.min(1, away * 1.15)));
       // shot 4: "0" (the gag); shot 5: rockets (the last digits always spin: no frozen count)
@@ -204,7 +208,8 @@ export class MapProps {
     // THE DOTTED PATH
     const pu = pathAt(t).u;
     for (const D of this.dots) {
-      const k = id === 4 ? Math.min(1.15, spring(f, D.f0, 0.6, 2)) : id === 5 ? 1 : 0;
+      // (fix) dainty dots that skip over the sea, gone before the push-in (fade 760-772) and never in the close-ups
+      const k = id === 4 ? Math.min(1.15, spring(f, D.f0, 0.6, 2)) * (1 - smooth((f - 760) / 12)) : 0;
       D.m.visible = pu > 0 && k > 0.002;
       if (D.m.visible) D.m.scale.setScalar(Math.max(1e-3, k) * dk(D.p));
     }

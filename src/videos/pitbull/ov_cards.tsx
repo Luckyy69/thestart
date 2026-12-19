@@ -115,9 +115,8 @@ const Race: React.FC<{ k: number; u: number; f: number }> = ({ k, u, f }) => {
       <rect x={-RC_W / 2 + 16} y={-RC_H / 2 + 16} width={RC_W - 32} height={RC_H - 32} rx={28} fill="none" stroke={P.labelRim} strokeWidth={6} opacity={0.8} />
       {[0, 1, 2].map((i) => bar(i, OTHER(i, u), rowY(i + s[i]), 80, false))}
       {bar(3, kod, ky, kh, true)}
-      <clipPath id="pbRaceKod"><rect x={BAR_X0} y={ky - kh / 2} width={kL} height={kh} rx={kh / 2} /></clipPath>
-      <Word s={KOD_TEXT} x={BAR_X0 + KOD_X} y={ky} cap={KOD_CAP} fill={P.ink} sx={KOD_FIT.sx} />
-      <g clipPath="url(#pbRaceKod)"><Word s={KOD_TEXT} x={BAR_X0 + KOD_X} y={ky} cap={KOD_CAP} fill="#ffffff" sx={KOD_FIT.sx} /></g>
+      {/* (fix) ONE word, white with a fat ink stroke: reads the same over the red bar and the white card (never a split KOD|IAK) */}
+      <Word s={KOD_TEXT} x={BAR_X0 + KOD_X} y={ky} cap={KOD_CAP} fill="#ffffff" stroke={P.ink} sw={12} sx={KOD_FIT.sx} />
     </g>
   );
 };

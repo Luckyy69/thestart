@@ -171,7 +171,7 @@ export class World {
     // ---- cast + effect cards ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const info = { pos: cam.position, right, sun: sunDir };
-    const st: Stage = castAt(id, t, info, s.light);
+    const st: Stage = castAt(id, t, info, id === 11 && f >= 1612 ? "day" : s.light);   // (fix B17) THE LOOP: frame 0's cast light from the glide on
     st.fx.push(...fxAt(id, t, info));
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     let ai = 0;

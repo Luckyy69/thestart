@@ -49,7 +49,9 @@ const stageSky = { c: ["#3a2a4a", "#3a2a4a", "#2e2440", "#262038", "#201a30"], e
 const sunsetSky = { c: ["#ffb050", "#ff8a5a", "#f07088", "#a060a8", "#4a4a98"], e: [0, 3, 9, 22, 55] };
 
 // ---- light presets ----
-const ISLE_SUN = { az: azFor(1, ISLE_SUN_BEARING), el: ISLE_SUN_EL }, ISLE_SET = { az: azFor(1, ISLE_SET_BEARING), el: ISLE_SET_EL + 6 };
+// (fix) the KEY light stands HIGH (short soft shadow pools under things: no long hard light bands / shadow slabs on the snow or the sea);
+// the DISC stays low on the horizon (D_ICY / D_SET)
+const ISLE_SUN = { az: azFor(1, ISLE_SUN_BEARING), el: 34 }, ISLE_SET = { az: azFor(1, ISLE_SET_BEARING), el: 30 };
 const icy = mk(dayP, { ...ISLE_SUN, lit: [1.5, 1.44, 1.36], shade: [0.5, 0.62, 0.92], lift: [0.08, 0.1, 0.14], term: 0.08, lambert: 0.32, sideK: 0.84,
   charTint: [1.0, 0.99, 1.0], sideTint: [0.88, 0.94, 1.08], charShade: 0.9, charGrad: 0.05, sunCol: "#fff0d8", sunI: 3.0, sky: "#bfe2fa", ground: "#8a9ab8", hemiI: 1.0,
   fog: "#d8ecfa", actorShadow: true, bias: -0.0005, normalBias: 0.025 });
