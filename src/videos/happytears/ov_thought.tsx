@@ -29,9 +29,7 @@
 //     rosy cheeks, ALWAYS a closed mouth. Moods: excited (big round sparkly eyes, a wide closed grin, a little bounce), calm (heavy half lids,
 //     a smug lopsided smile, a slow tilt), worry (small eyes, brows up in the middle, a wavy mouth, one round sweat drop, a tiny tremble),
 //     wind-up (determined brows), the brake (eyes squeezed happy arcs after THE BONK).
-//   - THE ARMS (Tongue A3 / Tripback A6): short FAT ink-rimmed tubes (never a thin stick), smooth round mittens at rest / on the can handle;
-//     BOTH hands open into four-lobe palms TOGETHER (wind-up: palms up at shoulder height OUTSIDE the body; the press: palms flat DOWN on
-//     the dome top) and travel out-and-down round the body (a waypoint at its lower sides), never across or near its face.
+//   - (QA pass 2) NO ARMS: the brain is one round body (see the QA PASS 2 note below).
 //   - THE GAUGE: a cream half-dial on a round base, thick blue | green | red zone arcs (the red one swelling + a soft red halo as it
 //     glows), round dot ticks (never bars), the needle a FAT ROUNDED WEDGE (round hub, round tip), a pink drawn HEART hub, a round teal CUP on
 //     the upper-left rim (a plink ring ON 448), round click puffs at the needle tip per RATCHET, round hearts floating up out of the red
@@ -40,6 +38,10 @@
 //     halo) + a ring of round sparkle dots + a soft round ring wave (all ROUND: no spikes).
 //   - THE CAN: a round teal can, a SHORT fat rounded spout (a stubby round cone with a round rose: never a long tube) pointing at the gauge,
 //     a round hoop handle the mitten grips; picked up off the floor 420-428, tipped 433-441 (the spout dips over the cup), set down 460-470.
+// QA PASS 2 (fixes A6 / A7 / B7 / B8 / C7): THE BRAIN HAS NO ARMS any more (no palms, no mittens, nothing near its face). No watering can:
+//   a small round RAIN-CLOUD PUFF floats over the gauge's cup 420-470 and drops ONE BIG round blue drop (it swells under the cloud 433-441,
+//   falls 442-448, "plink" ON 448). THE BONK: the brain CROUCHES (a squash) 564-574, HOPS 574-577 and BONKS the big red BRAKE dome with its
+//   whole round body ON 577 (a squash on top of the dome, held to 586). 450-575: the needle wobbles gently + three sparkle hearts settle.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { thoughtAt, brainAt, gaugeAt, dripAt, brakeAt, ovOp, HY_PAL, THOUGHT_SCR, FPS, cycSin, RATCHETS } from "./story";
@@ -52,9 +54,8 @@ const SHOT = 4, F0 = 320, F1 = 596;
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 const sm = (x: number) => { const u = clamp(x, 0, 1); return u * u * (3 - 2 * u); };
 type Pt = [number, number];
-const mixP = (p: Pt, q: Pt, u: number): Pt => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u];
 /** the cloud: half width A, half height Bh = CLOUD_AR x A */
-const CLOUD_AR = 0.66;
+const CLOUD_AR = 0.56;
 /** the cloud's 12 round lobes on an oval (outer edge = A x Bh) */
 const lobes = (A: number, Bh: number) => Array.from({ length: 12 }, (_, i) => {
   const a = (i / 12) * Math.PI * 2 + 0.13, r = Bh * (0.31 + 0.05 * ((i * 7) % 3));
@@ -72,21 +73,14 @@ const A_MAX = 0.42, A_MIN = 0.22;
 // ---------------- the contents' layout (cloud-local, in units of the brain's half width s) ----------------
 /** the contents' box around the brain centre (x: -1.38 .. 3.52 s, y: -1.16 .. 1.5 s) */
 const CX0 = -1.38, CX1 = 3.52, CY0 = -1.16, CY1 = 1.5;
-/** brain-local anchors (x s): shoulders, rest hands, the wind-up palms, the dome, the gauge, the can */
-const SHOULDER: Pt = [0.6, 0.26], REST: Pt = [0.86, 0.56], WIND: Pt = [1.14, -0.12], LOWWAY: Pt = [1.04, 0.66];
+/** brain-local anchors (x s): the dome, the gauge, the rain cloud */
 /** the dome: its base middle at DOME_Y (its apex ~0.73 s: right under the brain's bottom lobes, well below its mouth) */
-const DOME_Y = 1.28, DOME_R = 0.56, DOME_PRESS_X = 0.24;
+const DOME_Y = 1.28, DOME_R = 0.56;
 const GX = 2.62, GY = 0.7, GR = 0.9;
 /** the cup on the gauge's upper-left rim (150 deg) */
 const CUP: Pt = [GX + Math.cos((150 * Math.PI) / 180) * GR * 1.02, GY - Math.sin((150 * Math.PI) / 180) * GR * 1.02];
-/** the can (size CS): its spout tip (can-local, untilted) + the handle grip; the full tilt (deg, clockwise: the spout dips right) */
-const CS = 0.52, CAN_TILT = 38;
-const SPOUT: Pt = [0.86 * CS, -0.36 * CS], GRIP: Pt = [-0.62 * CS, 0];
-const rot = (p: Pt, deg: number): Pt => { const a = (deg * Math.PI) / 180; return [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)]; };
-/** the can's held centre: its spout tip at full tilt sits 0.18 s above the cup */
-const CAN_HOLD: Pt = (() => { const sp = rot(SPOUT, CAN_TILT); return [CUP[0] - sp[0], CUP[1] - 0.18 - sp[1]]; })();
-/** the can's resting centre on the bubble floor (right of the dome, under the gauge's left) */
-const CAN_REST: Pt = [1.2, 1.14];
+/** THE RAIN-CLOUD PUFF (brain-local): floating right above the cup; DROP_R = the ONE big drop's radius */
+const RAIN: Pt = [CUP[0] - 0.05, CUP[1] - 1.02], DROP_R = 0.34;
 
 type Lay = { x: number; y: number; A: number; Bh: number; s: number; bx: number; by: number; side: number };
 let LAY: Lay | null = null;
@@ -183,38 +177,6 @@ export const thoughtRects = (): Rect[] => {
 // ---------------- THE BRAIN ----------------
 const LOBES: [number, number, number][] = [[-0.46, -0.22, 0.5], [0.0, -0.4, 0.53], [0.46, -0.22, 0.5], [-0.32, 0.22, 0.5], [0.32, 0.22, 0.5]];
 type Mood = { excited: number; calm: number; worry: number; wind: number; relief: number };
-/** an OPEN four-lobe palm (centre 0, 0; size s): a soft oval palm + four EQUAL round finger lobes along its top edge, no thumb (rotate 180
- *  for a palm pressing DOWN: the lobes point down over the dome) */
-const Palm: React.FC<{ s: number }> = ({ s }) => {
-  const pr = { rx: 0.17 * s, ry: 0.11 * s }, fr = 0.06 * s, fx = [-0.105, -0.035, 0.035, 0.105].map((v) => v * s), fy = -0.08 * s, sw = 0.045 * s;
-  return (
-    <g>
-      <ellipse rx={pr.rx} ry={pr.ry} fill={P.brain} stroke={P.thoughtRim} strokeWidth={sw} />
-      {fx.map((x, i) => <circle key={"o" + i} cx={x} cy={fy - Math.abs(x) * 0.25} r={fr} fill={P.brain} stroke={P.thoughtRim} strokeWidth={sw} />)}
-      {fx.map((x, i) => <circle key={"i" + i} cx={x} cy={fy - Math.abs(x) * 0.25} r={fr - sw / 2} fill={P.brain} />)}
-      <ellipse rx={pr.rx - sw / 2} ry={pr.ry - sw / 2} fill={P.brain} />
-      <ellipse cx={0} cy={0.015 * s} rx={pr.rx * 0.55} ry={pr.ry * 0.4} fill={P.brainHi} opacity={0.7} />
-    </g>
-  );
-};
-/** a smooth round mitten (no bumps) */
-const Mitt: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
-  <g>
-    <circle cx={x} cy={y} r={0.14 * s} fill={P.brain} stroke={P.thoughtRim} strokeWidth={0.045 * s} />
-    <ellipse cx={x - 0.04 * s} cy={y - 0.045 * s} rx={0.05 * s} ry={0.03 * s} fill={P.brainHi} opacity={0.8} />
-  </g>
-);
-/** a short FAT round arm (an ink-rimmed soft tube) from the shoulder (ax, ay) to the hand (ex, ey), bowing out to side sd */
-const Arm: React.FC<{ a: Pt; e: Pt; sd: number; s: number }> = ({ a, e, sd, s }) => {
-  const qx = (a[0] + e[0]) / 2 + sd * 0.14 * s, qy = (a[1] + e[1]) / 2 + 0.06 * s;
-  const d = `M${a[0]} ${a[1]} Q${qx} ${qy} ${e[0]} ${e[1]}`;
-  return (
-    <g>
-      <path d={d} fill="none" stroke={P.thoughtRim} strokeWidth={s * 0.25} strokeLinecap="round" />
-      <path d={d} fill="none" stroke={P.brainDk} strokeWidth={s * 0.16} strokeLinecap="round" />
-    </g>
-  );
-};
 /** the brain's body + face + cap (centre 0, 0; half width s) */
 const BrainBody: React.FC<{ s: number; M: Mood; blink: number }> = ({ s, M, blink }) => {
   const col = P.brain, ink = P.ink;
@@ -226,7 +188,7 @@ const BrainBody: React.FC<{ s: number; M: Mood; blink: number }> = ({ s, M, blin
       <ellipse cx={-0.52 * s} cy={-0.42 * s} rx={0.17 * s} ry={0.075 * s} fill={P.brainHi} transform={`rotate(-30 ${-0.52 * s} ${-0.42 * s})`} />
       {/* folds: a wavy centre fissure + curly grooves on the lobes */}
       <path d={`M0 ${-0.74 * s} q${0.07 * s} ${0.08 * s} 0 ${0.16 * s} q${-0.07 * s} ${0.08 * s} 0 ${0.14 * s}`} fill="none" stroke={P.brainDk} strokeWidth={s * 0.065} strokeLinecap="round" />
-      <path d={`M${-0.86 * s} ${0.12 * s} q${0.1 * s} ${-0.13 * s} ${0.22 * s} ${-0.03 * s} M${0.64 * s} ${0.1 * s} q${0.1 * s} ${-0.13 * s} ${0.22 * s} 0 M${-0.36 * s} ${-0.6 * s} q${0.08 * s} ${0.1 * s} ${0.19 * s} ${0.04 * s} M${0.17 * s} ${-0.58 * s} q${0.1 * s} ${-0.06 * s} ${0.2 * s} ${0.05 * s} M${-0.5 * s} ${0.5 * s} q${0.12 * s} ${-0.1 * s} ${0.24 * s} 0 M${0.26 * s} ${0.52 * s} q${0.12 * s} ${-0.1 * s} ${0.22 * s} ${0.02 * s}`} fill="none" stroke={P.brainDk} strokeWidth={s * 0.055} strokeLinecap="round" />
+      <path d={`M${-0.86 * s} ${0.12 * s} q${0.1 * s} ${-0.13 * s} ${0.22 * s} ${-0.03 * s} M${0.64 * s} ${0.1 * s} q${0.1 * s} ${-0.13 * s} ${0.22 * s} 0 M${-0.36 * s} ${-0.6 * s} q${0.08 * s} ${0.1 * s} ${0.19 * s} ${0.04 * s} M${0.17 * s} ${-0.58 * s} q${0.1 * s} ${-0.06 * s} ${0.2 * s} ${0.05 * s}`} fill="none" stroke={P.brainDk} strokeWidth={s * 0.055} strokeLinecap="round" />
       {/* the tiny round BLUE CAP: a soft dome + a round button + a short round front brim */}
       <g transform={`translate(${-0.04 * s} ${-0.84 * s}) rotate(${6 - 8 * M.calm})`}>
         <path d={`M${-0.42 * s} ${0.16 * s} C${-0.44 * s} ${-0.2 * s} ${0.44 * s} ${-0.2 * s} ${0.42 * s} ${0.16 * s} Z`} fill={P.cap} stroke={P.thoughtRim} strokeWidth={s * 0.055} strokeLinejoin="round" />
@@ -328,26 +290,33 @@ const Gauge: React.FC<{ r: number; v: number; red: number; ratchet: number; plin
 /** the round hearts floating up out of the red zone (gauge-local; u 0..1 their rise, k their envelope) */
 const GaugeHearts: React.FC<{ r: number; k: number; u: number }> = ({ r, k, u }) => (
   <g opacity={k}>
-    {[0, 1, 2, 3, 4].map((i) => {
-      const a0 = 0.5 + 0.17 * i, rise = r * (0.15 + 0.95 * ((u * 1.3 + i * 0.19) % 1)), x = Math.sin(a0) * r * 0.86 + Math.sin(u * 9 + i * 2) * r * 0.08, y = -Math.cos(a0) * r * 0.86 - rise;
+    {[0, 1, 2].map((i) => {
+      // (QA B8) three hearts, well apart (never a stacked ribbed blob)
+      const a0 = 0.35 + 0.42 * i, rise = r * (0.1 + 0.55 * u + 0.12 * i), x = Math.sin(a0) * r * 1.0 + Math.sin(u * 5 + i * 2) * r * 0.05, y = -Math.cos(a0) * r * 0.95 - rise;
       return <g key={i} transform={`translate(${x} ${y})`}><path d={heartPath(r * (0.14 + 0.04 * (i % 2)))} fill={P.heart} stroke={P.thoughtRim} strokeWidth={r * 0.03} strokeLinejoin="round" /></g>;
     })}
   </g>
 );
 
-// ---------------- THE WATERING CAN ----------------
-/** the little round WATERING CAN (centre 0, 0; size c; tilt deg clockwise: the spout dips right) */
-const Can: React.FC<{ c: number; tilt: number }> = ({ c, tilt }) => (
-  <g transform={`rotate(${tilt})`}>
-    {/* the short fat spout (a stubby round cone) + its round rose */}
-    <path d={`M${0.3 * c} ${-0.02 * c} L${0.74 * c} ${-0.3 * c} L${0.8 * c} ${-0.2 * c} L${0.4 * c} ${0.16 * c} Z`} fill={P.canDk} stroke={P.thoughtRim} strokeWidth={c * 0.07} strokeLinejoin="round" />
-    <circle cx={SPOUT[0] / CS * c - 0.06 * c} cy={SPOUT[1] / CS * c + 0.08 * c} r={c * 0.13} fill={P.canDk} stroke={P.thoughtRim} strokeWidth={c * 0.06} />
-    {/* the round loop handle on its back (the mitten grips it) */}
-    <path d={`M${-0.3 * c} ${-0.26 * c} C${-0.78 * c} ${-0.3 * c} ${-0.78 * c} ${0.26 * c} ${-0.3 * c} ${0.22 * c}`} fill="none" stroke={P.thoughtRim} strokeWidth={c * 0.19} strokeLinecap="round" />
-    <path d={`M${-0.3 * c} ${-0.26 * c} C${-0.78 * c} ${-0.3 * c} ${-0.78 * c} ${0.26 * c} ${-0.3 * c} ${0.22 * c}`} fill="none" stroke={P.canDk} strokeWidth={c * 0.09} strokeLinecap="round" />
-    {/* the round body */}
-    <rect x={-0.45 * c} y={-0.36 * c} width={0.86 * c} height={0.72 * c} rx={0.3 * c} fill={P.can} stroke={P.thoughtRim} strokeWidth={c * 0.075} />
-    <ellipse cx={-0.18 * c} cy={-0.14 * c} rx={0.1 * c} ry={0.06 * c} fill="#ffffff" opacity={0.7} />
+// ---------------- THE RAIN-CLOUD PUFF ----------------
+/** a small round RAIN-CLOUD PUFF (centre 0, 0; size c): three round white lobes on a flat round base, an ink rim, a soft grey belly */
+const RainCloud: React.FC<{ c: number }> = ({ c }) => {
+  const L: [number, number, number][] = [[-0.42, 0.08, 0.34], [0.0, -0.12, 0.44], [0.44, 0.06, 0.34], [0.0, 0.16, 0.36]];
+  return (
+    <g>
+      {L.map(([x, y, r], i) => <circle key={"s" + i} cx={x * c + 6} cy={y * c + 9} r={r * c} fill={P.thoughtRim} opacity={0.18} />)}
+      {L.map(([x, y, r], i) => <circle key={"o" + i} cx={x * c} cy={y * c} r={r * c} fill="#eef2fa" stroke={P.thoughtRim} strokeWidth={c * 0.09} />)}
+      {L.map(([x, y, r], i) => <circle key={"i" + i} cx={x * c} cy={y * c} r={r * c - c * 0.045} fill="#eef2fa" />)}
+      <ellipse cx={0} cy={0.26 * c} rx={0.6 * c} ry={0.12 * c} fill="#c8d0e4" opacity={0.8} />
+      <ellipse cx={-0.12 * c} cy={-0.26 * c} rx={0.16 * c} ry={0.08 * c} fill="#ffffff" />
+    </g>
+  );
+};
+/** ONE BIG round blue drop (centre = its round belly; radius r) */
+const Drop: React.FC<{ r: number }> = ({ r }) => (
+  <g>
+    <path d={`M0 ${-r * 1.75} C${r * 0.55} ${-r * 0.95} ${r} ${-r * 0.45} ${r} 0 A${r} ${r} 0 1 1 ${-r} 0 C${-r} ${-r * 0.45} ${-r * 0.55} ${-r * 0.95} 0 ${-r * 1.75} Z`} fill={P.tear} stroke={P.thoughtRim} strokeWidth={Math.max(4, r * 0.16)} strokeLinejoin="round" />
+    <ellipse cx={-r * 0.35} cy={-r * 0.15} rx={r * 0.22} ry={r * 0.34} fill="#ffffff" opacity={0.85} />
   </g>
 );
 
@@ -378,28 +347,33 @@ export const Thought: React.FC = () => {
   // (Tripback A7) the pop's x scale never takes the cloud's outline past 0.86 of the frame width (vertical squash-bounce at the budget)
   const kx = snap(Math.min(k, Math.max(1, (0.86 * OW) / (2 * A + 2 * INK_W)))), ky = k;
   const M: Mood = { excited: Bn.excited, calm: Bn.calm, worry: Bn.worry, wind: Bk.wind, relief: f >= 578 && f < 596 ? 1 : 0 };
-  // the brain's body motion: an excited bounce, a calm slow tilt, a worried tremble, a jolt per ratchet, a dip on THE BONK
-  const bob = -Math.abs(cycSin(f, 4)) * 0.05 * s * Bn.excited + 0.05 * s * Bk.bonk + 0.04 * s * Bk.press;
+  // the brain's body motion: an excited bounce, a calm slow tilt, a worried tremble, a jolt per ratchet
+  const bob = -Math.abs(cycSin(f, 4)) * 0.05 * s * Bn.excited;
   const tilt = 3 * Bn.calm * cycSin(f, 1) + 2 * Gg.ratchet + (Bn.worry > 0.3 ? 1.2 * Math.sin(f * 2.1) * Bn.worry : 0);
   const blink = (f >= 352 && f < 355) || (f >= 488 && f < 491) ? 1 : 0;
-  // ---- the hands (brain-local, x s): rest / the can / the wind-up / the press ----
-  const S = (p: Pt): Pt => [p[0] * s, p[1] * s];
-  // the can: resting on the floor, picked up 420-428 (the mitten reaches down to the handle, then lifts), tipped 433-441
-  const grab = sm(Dr.can / 0.35), lift = sm((Dr.can - 0.35) / 0.65);
-  const canC = mixP(CAN_REST, CAN_HOLD, lift), canTilt = CAN_TILT * Dr.tilt;
-  const gripOf = (c: Pt, tl: number): Pt => { const g = rot(GRIP, tl); return [c[0] + g[0], c[1] + g[1]]; };
-  const pathTo = (p: Pt, q: Pt, u: number): Pt => (u < 0.5 ? mixP(p, LOWWAY_OF(p, q), sm(u * 2)) : mixP(LOWWAY_OF(p, q), q, sm(u * 2 - 1)));
-  const hands = ([-1, 1] as const).map((sd) => {
-    const mir = (p: Pt): Pt => [sd * p[0], p[1]];
-    let h = mixP(mir(REST), mir(WIND), Bk.wind);
-    if (sd > 0 && Dr.can > 0) h = mixP(h, gripOf(canC, canTilt), grab);
-    if (Bk.press > 0) h = pathTo(h, [sd * DOME_PRESS_X, DOME_Y - DOME_R * 0.975 * (1 - 0.14 * Bk.press) - 0.05], Bk.press);
-    return h;
-  });
-  const palms = Bk.wind > 0.4 || Bk.press > 0.3;
-  const palmDown = Bk.press > 0.3;
-  // the drop: from the spout tip (at the current tilt) straight down into the cup
-  const spoutNow = (() => { const sp = rot(SPOUT, canTilt); return [canC[0] + sp[0], canC[1] + sp[1]] as Pt; })();
+  // ---- THE BONK (no arms): crouch (a squash) 564-574 -> HOP 574-577 -> lands ON the dome ON 577 (the dome squashes, the brain squashes on
+  // top of it), sits there to 586, back by 592 ----
+  const domeSq = 0.14 * Bk.press + 0.12 * Bk.bonk;
+  const hopU = f >= 574 && f < 577 ? (f - 574) / 3 : -1;
+  const onDome = Bk.press > 0.01 || hopU >= 0;
+  const brainY = bob + (hopU >= 0 ? -0.8 * s * Math.sin(Math.PI * hopU) : 0) + DOME_R * 0.975 * domeSq * s;
+  const bsx = 1 + 0.16 * Bk.wind * (hopU < 0 ? 1 : 0) + 0.26 * Bk.bonk - (hopU >= 0 ? 0.1 * Math.sin(Math.PI * hopU) : 0);
+  const bsy = 1 - 0.22 * Bk.wind * (hopU < 0 ? 1 : 0) - 0.3 * Bk.bonk + (hopU >= 0 ? 0.12 * Math.sin(Math.PI * hopU) : 0);
+  const BOT = 0.72 * s;
+  // ---- THE RAIN-CLOUD DRIP: the puff floats in 420-428 (dripAt.can), the drop swells under it 433-441 (tilt), falls 442-448 (drop) ----
+  const cloudK = Dr.can, cloudBob = Math.sin(f * 0.18) * 0.04 * s;
+  const swell = Dr.tilt > 0 && Dr.drop < 0 && f < 448 ? sm(Dr.tilt) : 0;
+  const dropTop = RAIN[1] + 0.3, dropY = Dr.drop >= 0 ? dropTop + (CUP[1] - DROP_R * 0.6 - dropTop) * Dr.drop * Dr.drop : dropTop;
+  // ---- (450-575) the needle wobbles gently; three sparkle hearts settle down round the gauge 424-480 ----
+  const vW = Gg.v + (f >= 450 && f < 518 ? 0.05 * cycSin(f, 2) : f >= 518 && f < 574 ? 0.025 * cycSin(f, 4) : 0);
+  const settle = f >= 424 && f < 486 ? (f - 424) / 62 : -1;
+  const brain = T.brain > 0.001 ? (
+    <g transform={`scale(${snap(T.brain)})`}>
+      <g transform={`translate(0 ${brainY + BOT}) scale(${bsx} ${bsy}) translate(0 ${-BOT}) rotate(${tilt} 0 ${0.5 * s})`}>
+        <BrainBody s={s} M={M} blink={blink} />
+      </g>
+    </g>
+  ) : null;
   // the ratchet click envelope
   let click = 0;
   for (const r of RATCHETS) if (f >= r && f < r + 6) click = 1 - (f - r) / 6;
@@ -423,49 +397,38 @@ export const Thought: React.FC = () => {
               {/* THE DASHBOARD: the gauge (+ its hearts), the resting can */}
               {T.dash > 0.001 ? (
                 <g transform={`translate(${GX * s} ${GY * s}) scale(${snap(T.dash)})`}>
-                  <Gauge r={GR * s} v={Gg.v} red={Gg.red} ratchet={Gg.ratchet} plink={Dr.plink} click={click} />
+                  <Gauge r={GR * s} v={vW} red={Gg.red} ratchet={Gg.ratchet} plink={Dr.plink} click={click} />
                   {Gg.hearts > 0.01 ? <GaugeHearts r={GR * s} k={Gg.hearts} u={(f - 398) / 26} /> : null}
+                  {settle >= 0 ? [0, 1, 2].map((i) => {
+                    const r0 = GR * s, a = -0.9 + 0.9 * i, x = Math.sin(a) * r0 * 1.12 + Math.sin(f * 0.12 + i * 2) * r0 * 0.06, y = -r0 * (1.25 - 0.85 * sm(settle)) - Math.cos(a) * r0 * 0.25;
+                    const op = Math.min(1, settle * 6, (1 - settle) * 4);
+                    return <g key={"st" + i} transform={`translate(${x} ${y})`} opacity={op}><path d={heartPath(r0 * 0.11)} fill={P.heartHi} stroke={P.thoughtRim} strokeWidth={r0 * 0.025} strokeLinejoin="round" /></g>;
+                  }) : null}
                 </g>
               ) : null}
-              {/* THE BRAIN: the arms behind, the body, then (in front) THE BRAKE DOME + the can + the hands */}
-              {T.brain > 0.001 ? (
-                <g transform={`scale(${snap(T.brain)})`}>
-                  {hands.map((h, i) => <Arm key={"a" + i} a={[(i === 0 ? -1 : 1) * SHOULDER[0] * s, SHOULDER[1] * s + bob]} e={S(h)} sd={i === 0 ? -1 : 1} s={s} />)}
-                  <g transform={`translate(0 ${bob}) rotate(${tilt} 0 ${0.5 * s})`}>
-                    <BrainBody s={s} M={M} blink={blink} />
-                  </g>
-                </g>
-              ) : null}
+              {/* THE BRAIN (no arms) behind THE BRAKE DOME; on THE BONK it hops ON TOP of the dome (drawn in front of it) */}
+              {onDome ? null : brain}
               {T.dash > 0.001 ? (
                 <g transform={`translate(0 ${DOME_Y * s}) scale(${snap(T.dash)})`}>
                   <Brake R={DOME_R * s} press={Bk.press} bonk={Bk.bonk} glow={Bk.glow} />
                   {Bk.bonk > 0.05 || Bk.glow > 0.05 ? (
                     <g opacity={Math.max(Bk.bonk, Bk.glow)}>
                       <ellipse cx={0} cy={-DOME_R * 0.5 * s} rx={DOME_R * s * (1.3 + 0.7 * (1 - Bk.glow))} ry={DOME_R * s * (0.75 + 0.4 * (1 - Bk.glow))} fill="none" stroke={P.sparkle} strokeWidth={8} />
-                      {[-1.35, -0.8, 0.8, 1.35, 0].map((x, i) => <circle key={i} cx={x * DOME_R * s} cy={-DOME_R * s * (i === 4 ? 1.55 : 1.0 + 0.25 * Math.abs(x))} r={DOME_R * s * 0.09 * (0.6 + Bk.glow)} fill={P.sparkle} stroke={P.thoughtRim} strokeWidth={3} />)}
+                      {[-1.35, -0.8, 0.8, 1.35].map((x, i) => <circle key={i} cx={x * DOME_R * s} cy={-DOME_R * s * (1.0 + 0.25 * Math.abs(x))} r={DOME_R * s * 0.09 * (0.6 + Bk.glow)} fill={P.sparkle} stroke={P.thoughtRim} strokeWidth={3} />)}
                     </g>
                   ) : null}
                 </g>
               ) : null}
-              {T.dash > 0.001 ? (
-                <g transform={`translate(${canC[0] * s} ${canC[1] * s}) scale(${snap(T.dash)})`}><Can c={CS * s} tilt={canTilt} /></g>
+              {onDome ? brain : null}
+              {/* THE RAIN-CLOUD PUFF over the cup + THE ONE BIG DROP (swelling under it, then falling into the cup) */}
+              {cloudK > 0.01 && T.dash > 0.001 ? (
+                <g transform={`translate(${RAIN[0] * s} ${RAIN[1] * s + cloudBob}) scale(${snap(cloudK)})`} opacity={Math.min(1, cloudK * 1.5)}><RainCloud c={0.7 * s} /></g>
               ) : null}
-              {T.brain > 0.001 ? (
-                <g transform={`scale(${snap(T.brain)})`}>
-                  {hands.map((h, i) => {
-                    const sd = i === 0 ? -1 : 1, [ex, ey] = S(h);
-                    return palms
-                      ? <g key={"h" + i} transform={`translate(${ex} ${ey}) rotate(${palmDown ? 180 : sd * 14})`}><Palm s={s * 1.2} /></g>
-                      : <Mitt key={"h" + i} x={ex} y={ey} s={s} />;
-                  })}
-                </g>
+              {swell > 0.01 ? (
+                <g transform={`translate(${RAIN[0] * s} ${dropTop * s + cloudBob + DROP_R * s * swell * 0.8}) scale(${swell})`}><Drop r={DROP_R * s} /></g>
               ) : null}
-              {/* THE DRIP: ONE round blue tear drop from the spout into the cup */}
               {Dr.on > 0 && Dr.drop >= 0 ? (
-                <g transform={`translate(${spoutNow[0] * s} ${(spoutNow[1] + (CUP[1] - spoutNow[1]) * Dr.drop * Dr.drop) * s})`}>
-                  <path d={`M0 ${-s * 0.16} C${s * 0.06} ${-s * 0.07} ${s * 0.1} 0 ${s * 0.1} ${s * 0.04} A${s * 0.1} ${s * 0.1} 0 1 1 ${-s * 0.1} ${s * 0.04} C${-s * 0.1} 0 ${-s * 0.06} ${-s * 0.07} 0 ${-s * 0.16} Z`} fill={P.tear} stroke={P.thoughtRim} strokeWidth={3.5} />
-                  <ellipse cx={-s * 0.03} cy={s * 0.03} rx={s * 0.025} ry={s * 0.04} fill="#ffffff" opacity={0.8} />
-                </g>
+                <g transform={`translate(${RAIN[0] * s} ${(dropY + DROP_R * 0.8) * s})`}><Drop r={DROP_R * s} /></g>
               ) : null}
               {/* excited sparkles round the brain (round dots, never spikes) */}
               {Bn.excited > 0.05 ? [[-1.15, -0.85], [0.95, -1.0], [-1.25, 0.1]].map(([x, y], i) => <circle key={"sp" + i} cx={x * s} cy={y * s} r={s * 0.06 * (0.7 + 0.3 * cycSin(f, 4, i * 0.33)) * Bn.excited} fill={P.sparkle} stroke={P.thoughtRim} strokeWidth={3} />) : null}
@@ -476,5 +439,3 @@ export const Thought: React.FC = () => {
     </AbsoluteFill>
   );
 };
-/** the out-and-down waypoint between two hand spots (the hands travel round the body's lower side, never past its face) */
-const LOWWAY_OF = (p: Pt, q: Pt): Pt => { const sd = Math.sign(p[0] + q[0]) || 1; return [sd * LOWWAY[0], Math.max(LOWWAY[1], (p[1] + q[1]) / 2)]; };

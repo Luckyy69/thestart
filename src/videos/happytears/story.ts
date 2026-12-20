@@ -236,7 +236,7 @@ export const SHOTS: ShotDef[] = [
 export const XFADE: Record<number, number> = {};
 /** smooth light turns: [fromLook, toLook, f0, f1, place]. world.ts applies every ramp of the shot IN ORDER (chained). */
 export const LOOK_RAMPS: [Look, Look, number, number, Place][] = [
-  ["golden", "dusk", 272, 292, "yard"],   // "Now the weird part": PAL's clap-on -> the bulbs pop on + the sun sinks behind the canopy -> bright cozy dusk
+  ["golden", "dusk", 270, 285, "yard"],   // "Now the weird part": PAL's clap-on -> the bulbs pop on + the sun sinks behind the canopy -> bright cozy dusk
   ["dusk", "golden", 680, 700, "yard"],   // THE LOOP: the bulbs off, the sun back out from behind the canopy, warm gold floods back = frame 0
 ];
 /** shots that share another shot's (frozen) sun: every shot uses the hook's world bearing (one sun; THE LOOP 5 == 1) */
@@ -352,7 +352,7 @@ export const GRASS_HW = 60, FENCE_Z = -7.5, FENCE_X = 6.5, FENCE_H = 0.75;
 export const KENNEL_C: V3 = [-1.75, 0, -1.7], KENNEL_R = 0.55, KENNEL_H = 1.15;
 export const TREE_C: V3 = [2.0, 0, -10], TREE_CANOPY_Y = 3.6, TREE_R = 2.4, TRUNK_R = 0.36;
 export const BUNT_A: V3 = [-1.75, 1.2, -1.7], BUNT_B: V3 = [1.0, 2.75, -8.4], BUNT_SAG = 0.35;
-export const BULB_N = 8, BULB_R = 0.06;
+export const BULB_N = 8, BULB_R = 0.1;
 export const BOWL_C: V3 = [0.95, 0, -0.55], BOWL_R = 0.16;
 /** the ball toys: [x, z, radius, colour index 0..2] */
 export const BALLS: [number, number, number, number][] = [[-0.95, -0.45, 0.085, 0], [-2.8, -3.6, 0.1, 1], [2.7, -5.2, 0.09, 2], [-0.4, -2.9, 0.075, 2]];
@@ -364,13 +364,16 @@ export const BULBS: V3[] = Array.from({ length: BULB_N }, (_, i) => { const p = 
  *  BEAN's kneeling head) and SINKS down-right BEHIND THE CANOPY at the turn (to SUN_B1 / SUN_EL1 by sunDipAt.k = 1: fully covered by the
  *  leaves); it lives on the far plane SUN_Z. The golden key comes from the same low sun (long warm shadows across the grass toward the lens);
  *  THE DUSK key (the warm bulbs + a lilac-blue sky fill). */
-export const SUN_B0 = 268, SUN_EL0 = 7.5, SUN_B1 = 279.5, SUN_EL1 = 2.5, SUN_Z = -320;
+export const SUN_B0 = 264, SUN_EL0 = 11, SUN_B1 = 279.5, SUN_EL1 = 2.5, SUN_Z = -320;
 export const HY_SUN_BEARING = SUN_B0, HY_SUN_EL = SUN_EL0;
 export const HY_DUSK_BEARING = 215, HY_DUSK_EL = 35;
 /** BEAN's spot (local; his BASE = the grass point between his knees / feet): the yard's centre, every shot (standing 91-104, else kneeling) */
 export const BEAN_SPOT: V3 = [0, GROUND_Y, 0.6];
 /** PAL's spot (local; standing): screen-right of BEAN, a little behind him (a clear gap: never behind BEAN's hips on screen) */
-export const PAL_SPOT: V3 = [1.3, GROUND_Y, -0.15];
+// (QA fix A9 / B9) PAL stands a little further BACK, screen-right of BEAN, so he is WHOLE in every framing of shots 3-5 (the close-ups
+// included: no glide ever sweeps his face across a frame edge); shots 1 + 5 (THE LOOP pair) share PAL_SPOT15
+export const PAL_SPOT: V3 = [0.85, GROUND_Y, -1.6];
+export const PAL_SPOT15: V3 = [0.9, GROUND_Y, -2.8];
 /** BEAN's head centre height when kneeling / standing (above his base) */
 export const KNEEL_HEAD_DY = BEAN_HEAD_Y - KNEEL_DY, STAND_HEAD_DY = BEAN_HEAD_Y;
 /** THE PUPPY (cast draws it exactly): its round BODY radius PUP_R (the centre = puppyAt(t).p), its round HEAD radius PUP_HEAD_R (the head sits
@@ -379,8 +382,10 @@ export const KNEEL_HEAD_DY = BEAN_HEAD_Y - KNEEL_DY, STAND_HEAD_DY = BEAN_HEAD_Y
  *  (snuggled at his screen-right shoulder, its head beside his cheek), PUP_NUZZLE_D (nuzzling his cheek). The run: PUP_START (far
  *  screen-right) -> PUP_MID -> PUP_LEAP0 (in front of BEAN, screen-right) -> the leap into his arms. */
 export const PUP_R = 0.15, PUP_HEAD_R = 0.11, PUP_HEAD_D: [number, number] = [0.1, 0.1], PUP_LEG = 0.06, PUP_RUN_Y = 0.2;
-export const PUP_HELD_D: V3 = [0.36, 0.84, 0.16], PUP_SHOULDER_D: V3 = [0.37, 0.92, 0.06], PUP_NUZZLE_D: V3 = [0.4, 0.94, 0.09];
-export const PUP_START: V3 = [3.2, PUP_RUN_Y, -4.0], PUP_MID: V3 = [2.0, PUP_RUN_Y, -0.8], PUP_LEAP0: V3 = [1.0, PUP_RUN_Y, 1.5];
+// (QA fix: BEAN STANDS the whole video) HELD = against his UPPER CHEST at the front, a touch to his screen-right so its round body never covers
+// his face (ONE round shape: his wrapped arm's mitten hides under it); SHOULDER = a touch higher on the same side; NUZZLE = its head tipped in
+export const PUP_HELD_D: V3 = [0.3, 0.92, 0.14], PUP_SHOULDER_D: V3 = [0.31, 0.935, 0.14], PUP_NUZZLE_D: V3 = [0.29, 0.97, 0.14];
+export const PUP_START: V3 = [3.2, PUP_RUN_Y, -4.0], PUP_MID: V3 = [1.8, PUP_RUN_Y, -1.0], PUP_LEAP0: V3 = [0.8, PUP_RUN_Y, 1.2];
 
 /** the 2D OVERLAYS (fractions of the frame: centre x, y, CAP height as a fraction of the frame height (>= 0.06)): "ZOOM!" (top), "WELL UP"
  *  (top, over the close-up), "HAPPY?!" (bottom, under the chin + the puppy), "WOBBLE" (top), "BALANCE" / "TOO BIG!" / "+ A LITTLE / SAD" /
@@ -406,13 +411,13 @@ export type Sitter = "bean" | "pal";
 export type Who = Sitter | "pup";
 /** a character's card ANCHOR in shot id (world): BEAN = his BASE at BEAN_SPOT (every shot; the card PLANE z stays there), PAL = his BASE at
  *  PAL_SPOT (every shot). (THE PUPPY has its own live anchor: puppyAt(t).p) */
-export const seatAt = (who: Sitter, _id: number): V3 => { const p = who === "pal" ? PAL_SPOT : BEAN_SPOT; return Yd(p[0], p[1], p[2]); };
+export const seatAt = (who: Sitter, id: number): V3 => { const p = who === "pal" ? (id === 1 || id === 5 ? PAL_SPOT15 : PAL_SPOT) : BEAN_SPOT; return Yd(p[0], p[1], p[2]); };
 /** a character's head centre at rest (world): the contract line (fx / lightfx guards; cast headAt is the drawn one). BEAN kneels in every
  *  shot but 2 (standing at its start); the puppy's rest = snuggled at the shoulder (1, 4, 5) / held (3) / at its leap point (2) */
 export const headRestPt = (who: Who, id: number): V3 => {
   if (who === "pup") { const d = id === 3 ? PUP_HELD_D : id === 2 ? null : PUP_SHOULDER_D, b = seatAt("bean", id); const c: V3 = d ? [b[0] + d[0], b[1] + d[1], b[2] + d[2]] : Yd(...PUP_LEAP0); return [c[0] - PUP_HEAD_D[0] * 0.5, c[1] + PUP_HEAD_D[1], c[2] + 0.03]; }
   const s = seatAt(who, id);
-  return [s[0], s[1] + (who === "bean" && id !== 2 ? KNEEL_HEAD_DY : STAND_HEAD_DY), s[2] + 0.04];
+  return [s[0], s[1] + STAND_HEAD_DY, s[2] + 0.04];
 };
 /** BEAN's head centre at rest (kneeling, world) */
 export const beanHeadPt = (): V3 => headRestPt("bean", 1);
@@ -430,7 +435,7 @@ export const sunDiscPt = (t = 0): V3 => {
   return [h[0] + Math.cos(b) * s, h[1] + Math.abs(s) * Math.tan((el * Math.PI) / 180), YARD[2] + SUN_Z];
 };
 /** who is IN a shot (drawn; the faces-guard of the overlays): BEAN + the puppy everywhere, PAL from shot 3 */
-export const inShot = (id: number): Who[] => (id <= 2 ? ["bean", "pup"] : ["bean", "pup", "pal"]);
+export const inShot = (id: number): Who[] => (id === 2 ? ["bean", "pup"] : ["bean", "pup", "pal"]);
 
 // ---------------- story state (pure functions of t = global seconds (f / FPS)) ----------------
 /** one cartoon blink envelope 0..1: closing over c frames up to the peak p, held h frames, reopening over o frames */
@@ -454,14 +459,16 @@ export const pupBlinkAt = (t: number) => { const f = t * FPS; let b = 0; for (co
 /** KNEELING (cast poses BEAN): k (0 = standing .. 1 = kneeling on the grass: the hip / chest / head drop KNEEL_DY, the knees forward, the
  *  shins tucked under, a little squash on landing). Standing only at the start of shot 2 (91-104); he kneels 104-116 to catch the puppy; kneeling
  *  everywhere else (frame 0 too). */
-export const kneelAt = (t: number) => { const f = t * FPS; return { k: shotAt(f).id === 2 ? k1(f, [[104, 0], [116, 1]]) : 1 }; };
+// (QA fix A1) BEAN never kneels any more: he STANDS the whole video (k stays 0; kept for the contract)
+export const kneelAt = (_t: number) => ({ k: 0 });
 /** THE CATCH (shot 2; cast + fx): open (0..1 the WELCOME: both short bent arms OPEN, open four-lobe palms at SHOULDER height splayed outward
  *  104-124), impact (envelope ON "you." 124: the puppy lands against his upper chest: a squash of both + the camera kick + the "fwump"),
  *  squeeze (0..1 the happy squeeze-wince 124-142) */
 export const catchAt = (t: number) => {
   const f = t * FPS;
   if (shotAt(f).id !== 2) return { open: 0, impact: 0, squeeze: 0 };
-  return { open: k1(f, [[102, 0], [108, 1], [121, 1], [126, 0]]), impact: wob(f, 124, 1, 5), squeeze: k1(f, [[124, 0], [127, 1], [136, 1], [142, 0]]) };
+  // (QA fix A4) no welcome pose any more: open stays 0 (BEAN keeps the relaxed rest pose until the hold arm meets THE LEAP)
+  return { open: 0, impact: wob(f, 124, 1, 5), squeeze: k1(f, [[124, 0], [127, 1], [136, 1], [142, 0]]) };
 };
 /** THE PUPPY (cast draws it; fx its dust, overlays its face guard): p (world: its round BODY centre), held / shoulder / nuzzle (0..1 pose
  *  weights: held = against BEAN's upper chest in his wrapped arm, shoulder = snuggled at his screen-right shoulder, nuzzle = its head pressed
@@ -488,6 +495,7 @@ export const puppyAt = (t: number) => {
     else if (f < 386) { const u = (f - 378) / 8; p = mixV(H, S, u, 0.16); held = 1 - smooth(u); shoulder = smooth(u); }
     else if (f >= 518 && f < 568) { const u = f < 526 ? (f - 518) / 8 : f >= 560 ? 1 - (f - 560) / 8 : 1; p = mixV(S, N, u); nuzzle = smooth(u); shoulder = 1 - nuzzle; face = -nuzzle; }
     squash = Math.max(squash, wob(f, 386, 0.2, 4));
+    p = [p[0], p[1] + beanHopAt(t).dy, p[2]];
   }
   const lookUp = id === 3 ? k1(f, [[278, 0], [284, 1], [300, 1], [306, 0]]) : 0;
   const earPop = id === 1 || id === 5 ? k1(w, [[-18, 1], [-8, 0], [-2, 1.15], [6, 1]]) : run > 0 ? 0.6 + 0.4 * Math.sin(Math.PI * 2 * cyc(f, 4)) : 1;
@@ -499,8 +507,8 @@ export const puppyAt = (t: number) => {
 export const holdAt = (t: number) => {
   const f = t * FPS, id = shotAt(f).id;
   const k = id === 2 ? k1(f, [[123, 0], [127, 1]]) : id === 3 ? 1 : id === 4 ? (f < 378 ? 1 : 1 - k1(f, [[378, 0], [384, 1]])) : 0;
-  const pat = id === 3 ? k1(f, [[178, 0], [183, 1], [196, 1], [201, 0]]) : 0;
-  return { k, pat, tap: pat * Math.abs(cycSin(f, 4)) };
+  // (QA fix A2) no pat any more: BEAN just hugs the puppy (the other arm hangs relaxed)
+  return { k, pat: 0, tap: 0 };
 };
 /** THE TEARS (cast: BEAN's eyes): k (0..1 how GLASSY + full the eyes are: big shiny cartoon eyes with a round blue tear POOL brimming on each
  *  lower lid; 0.85 at frame 0), well (0..1 the WELL-UP shimmer while they fill 152-176), stream (0..1 tears streaming: shot 4 400-480 + after
@@ -529,21 +537,27 @@ export const wobbleAt = (t: number) => { const f = t * FPS; return { k: shotAt(f
 export const flailAt = (t: number) => {
   const f = t * FPS;
   if (shotAt(f).id !== 4 || f < 380) return { k: 0, amp: 0, bounce: 0, stop: 0 };
-  return { k: k1(f, [[382, 0], [388, 1], [579, 1], [588, 0]]), amp: k1(f, [[388, 1], [445, 1], [505, 0.55], [525, 0.7], [566, 1]]), bounce: f < 577 ? cycSin(f, 4) : 0, stop: wob(f, 577, 1, 4) };
+  return { k: k1(f, [[382, 0], [388, 1], [577, 1], [577.01, 0]]), amp: k1(f, [[388, 1], [445, 1], [505, 0.55], [525, 0.7], [566, 1]]), bounce: f < 577 ? cycSin(f, 4) : 0, stop: wob(f, 577, 1, 4) };
 };
+/** (QA fix: no arm flail) THE HAPPY HOP: BEAN (hugging the puppy) bounces on his toes with joy 384-577, a hop per flap beat (|flailAt.bounce|),
+ *  and STOPS DEAD ON 577. dy = the lift of BEAN's whole body + the held puppy (m) */
+export const beanHopAt = (t: number) => { const Fl = flailAt(t); return { dy: 0.045 * Fl.k * Fl.amp * Math.abs(Fl.bounce) }; };
 /** THE SUN DIP (sets moves THE SUN DISC (sunDiscPt(t)), lightfx its halo + the rim light): k (0 = the disc LEFT of the canopy .. 1 = fully
  *  BEHIND the canopy: we SEE it slide down-right 270-292, ON "Now" 270; back out 680-698 for THE LOOP) */
-export const sunDipAt = (t: number) => { const f = t * FPS; return { k: f < 270 ? 0 : f < 680 ? k1(f, [[270, 0], [292, 1]]) : 1 - k1(f, [[680, 0], [698, 1]]) }; };
+export const sunDipAt = (t: number) => { const f = t * FPS; return { k: f < 270 ? 0 : f < 680 ? k1(f, [[270, 0], [286, 1]]) : 1 - k1(f, [[680, 0], [698, 1]]) }; };
 /** THE BULBS (sets the glass; lightfx the glows + warm pools): bulbOn(t, i) = bulb i (0 = nearest the kennel) POPS ON at 270 + 2i (PAL's
  *  clap-on: a bright 1.6 flash -> 1 in 3 frames), OFF at 676 + 1.5 (N - 1 - i) (the far ones first); bulbsAt = { k (0..1 overall), twinkle
  *  (a gentle loop-safe warm twinkle) } */
 export const bulbOn = (t: number, i: number) => {
-  const f = t * FPS, a = 270 + 2 * i, b = 676 + 1.5 * (BULB_N - 1 - i);
-  return f < a ? 0 : f < b ? k1(f, [[a, 0], [a + 1, 1.6], [a + 3, 1]]) : 1 - k1(f, [[b, 0], [b + 2, 1]]);
+  // (QA fix B2) ALL the bulbs pop on TOGETHER ON "Now" 270 (a bright flash, fx draws a flash ring round each), off one by one for THE LOOP
+  const f = t * FPS, a = 269, b = 676 + 1.5 * (BULB_N - 1 - i);
+  return f < a ? 0 : f < b ? k1(f, [[a, 0], [a + 1, 1.8], [a + 5, 1]]) : 1 - k1(f, [[b, 0], [b + 2, 1]]);
 };
-export const bulbsAt = (t: number) => { const f = t * FPS; const k = f < 270 ? 0 : f < 676 ? k1(f, [[270, 0], [286, 1]]) : 1 - k1(f, [[676, 0], [688, 1]]); return { k, twinkle: 0.5 * cycSin(f, 3) + 0.5 * cycSin(f, 7, 0.3) }; };
+export const bulbsAt = (t: number) => { const f = t * FPS; const k = f < 269 ? 0 : f < 676 ? k1(f, [[269, 0], [271, 1]]) : 1 - k1(f, [[676, 0], [688, 1]]); return { k, twinkle: 0.5 * cycSin(f, 3) + 0.5 * cycSin(f, 7, 0.3) }; };
 /** DUSK (0 golden .. 1 dusk; = the LOOK_RAMPS 272-292 / 680-700): the sky turns a bright lilac-blue, the hills cool (sets), lightfx + looks follow */
-export const dusk = (t: number) => { const f = t * FPS; return f < 272 ? 0 : f < 680 ? k1(f, [[272, 0], [292, 1]]) : 1 - k1(f, [[680, 0], [700, 1]]); };
+export const dusk = (t: number) => { const f = t * FPS; return f < 270 ? 0 : f < 680 ? k1(f, [[270, 0], [285, 1]]) : 1 - k1(f, [[680, 0], [700, 1]]); };
+/** THE BULB FLASH (fx: a round flash ring round every bulb as they pop on together ON 270): k (envelope), u (the ring's growth 0..1) */
+export const bulbFlashAt = (t: number) => { const f = t * FPS; return f < 269 || f >= 281 ? { k: 0, u: 0 } : { k: k1(f, [[269, 0], [270.5, 1], [274, 0.8], [281, 0]]), u: clamp01((f - 269) / 12) }; };
 /** THE THOUGHT BUBBLE (ov_thought, THOUGHT_SCR; shot 4): k (0..1: pops in 320-326, SETTLED from 326, held to 590, out 590-596), brain (0..1 THE
  *  BRAIN pops in 322-328), dash (0..1 the DASHBOARD pops in 324-330: the round FEELINGS GAUGE + the big round red BRAKE DOME + the little round
  *  watering can) */
@@ -613,13 +627,15 @@ export const sobAt = (t: number) => {
  *  toward each other (never fully overlapping, never fists) and out again: CLAPS 266 + 270, SLOW_CLAPS 584 + 593), slow (0..1 the slow-clap
  *  mode: bigger, slower swings) */
 export const CLAPS = [266, 270], SLOW_CLAPS = [584, 593];
-export const palClapAt = (t: number) => {
+// (QA fix A5) PAL never claps any more (kept for the contract: always 0). He holds a round treat jar + NODS (palNodAt) on those beats.
+export const palClapAt = (_t: number) => ({ k: 0, clap: 0, slow: 0 });
+/** PAL's SLOW DEADPAN NOD (cast: his head dips + comes back up, the lids heavy): one slow nod ON "Now" (262-278, down by 270) + two on the
+ *  slow beats (584, 593); 0..1 */
+export const palNodAt = (t: number) => {
   const f = t * FPS, id = shotAt(f).id;
-  const k = id === 3 ? k1(f, [[258, 0], [264, 1], [274, 1], [282, 0]]) : id === 4 ? k1(f, [[578, 0], [582, 1], [601, 1]]) : 0;
-  let clap = 0;
-  if (id === 3) for (const c of CLAPS) clap = Math.max(clap, lidEnv(f, c, 2, 0, 3));
-  if (id === 4) for (const c of SLOW_CLAPS) clap = Math.max(clap, lidEnv(f, c, 4, 1, 5));
-  return { k, clap: clap * k, slow: id === 4 ? 1 : 0 };
+  if (id === 3) return lidEnv(f, 270, 8, 1, 7);
+  if (id === 4) return Math.max(lidEnv(f, 584, 4, 1, 4), lidEnv(f, 593, 4, 1, 5));
+  return 0;
 };
 /** LOOK INTO THE LENS (cast): 1 in the hook (shot 1: he beams AT the viewer through the tears) + THE QUESTION 601-609 -> held to 708 = frame 0 */
 export const lookCamAt = (t: number) => { const f = t * FPS, id = shotAt(f).id; return id === 1 ? 1 : id === 5 ? k1(f, [[601, 0], [609, 1]]) : 0; };
@@ -656,7 +672,7 @@ export const beanMoodAt = (t: number) => {
  *  606-676), clap (= palClapAt.k). His hands: relaxed at his sides, or the clap pose (never a held item). */
 export const palMoodAt = (t: number) => {
   const f = t * FPS, id = shotAt(f).id, U = id === 3 ? k1(f, [[282, 0], [288, 1], [300, 1], [306, 0]]) : 0, D = id === 4 ? k1(f, [[328, 0], [336, 1], [601, 1]]) : 0;
-  return { smile: Math.max(0, 1 - D - U), lookUp: U, deadpan: D, amused: id === 5 ? k1(f, [[606, 0], [612, 1], [670, 1], [676, 0]]) : 0, clap: palClapAt(t).k };
+  return { smile: Math.max(0, 1 - D - U), lookUp: U, deadpan: D, amused: id === 5 ? k1(f, [[606, 0], [612, 1], [670, 1], [676, 0]]) : 0, clap: 0 };
 };
 /** THE OVERLAY LABELS (ov_labels.tsx; global frame): zoom ("ZOOM!" ZOOM_SCR: from 97, ON "runs" 103, held to 118), wellup ("WELL UP"
  *  WELLUP_SCR: ON "fill" 163, held to 188), happy ("HAPPY?!" HAPPY_SCR: ON 175 (in "anyway."), held to 194), wobble ("WOBBLE" WOBBLE_SCR: ON
@@ -762,31 +778,37 @@ const Yc = (x: number, y: number, z: number): V3 => at(YARD, x, y, z);
 const BZ = BEAN_SPOT[2];
 // C1hook (0-64, 700-708): frame 0 + THE LOOP's landing: TIGHT on BEAN's beaming teary face (kneeling), the puppy's ear patch peeking in at
 // the screen-right edge; the face below HOOK_CLEAR_Y; the camera PUSHES IN 0-36 (C1hookTop -> C1hook)
-const C1hookTop = (f: number) => K(f, Yc(0.14, 1.12, BZ + 2.35), Yc(0.14, 1.17, BZ), 44);
-const C1hook = (f: number) => K(f, Yc(0.14, 1.12, BZ + 2.05), Yc(0.14, 1.17, BZ), 44);
+// (QA fix: BEAN STANDS now) every BEAN framing sits ~0.26 m higher than the kneeling first pass
+const C1hookTop = (f: number) => K(f, Yc(0.14, 1.36, BZ + 2.35), Yc(0.14, 1.36, BZ), 44);
+const C1hook = (f: number) => K(f, Yc(0.14, 1.36, BZ + 2.05), Yc(0.14, 1.36, BZ), 44);
 // C1reveal (84-91): the pull-back: BEAN kneeling with the puppy at his shoulder in the golden yard (the kennel, the bunting, the tree + THE
 // SUN DISC behind)
-const C1reveal = (f: number) => K(f, Yc(-0.75, 1.0, BZ + 3.4), Yc(0.1, 1.25, -0.6), 50);
+const C1reveal = (f: number) => K(f, Yc(0.3, 1.2, 4.1), Yc(0.25, 1.25, -0.6), 50);
 // C2run (91-149): low + wide from the screen-left front: BEAN (standing -> kneeling) + the whole run of the puppy from the far screen-right
 // across the grass to his arms; "ZOOM!" at the top
-const C2run = (f: number) => K(f, Yc(-0.6, 1.3, 4.6), Yc(0.5, 0.95, -0.2), 50);
+const C2run = (f: number) => K(f, Yc(-0.35, 1.25, 4.1), Yc(0.7, 1.0, -0.4), 50);
 // C3tears (149-228): close on BEAN's face + the puppy held at his upper chest (the whole head + the puppy's head in frame); "WELL UP" /
 // "WOBBLE" at the top, "HAPPY?!" at the bottom
-const C3tears = (f: number) => K(f, Yc(-0.12, 1.3, BZ + 2.3), Yc(0.16, 1.35, BZ), 44);
+const C3tears = (f: number) => K(f, Yc(-0.12, 1.4, BZ + 2.3), Yc(0.12, 1.3, BZ), 44);
 // C3yard (250-320): THE TURN's frame: BEAN kneeling with the puppy + PAL standing (screen-right) + the kennel (left) + the bunting + its BULBS
 // + THE TREE canopy + THE SUN DISC just left of it (the cause in frame at 270)
-const C3yard = (f: number) => K(f, Yc(-0.9, 1.25, 5.6), Yc(0.6, 1.5, -3.5), 56);
+// (QA fix B3) pushed in + tilted up: the cast fills the lower half (no empty grass band), the bunting BULBS + THE SUN DISC + the canopy above
+const C3yard = (f: number) => K(f, Yc(0.85, 1.02, 3.85), Yc(0.08, 1.72, -3.0), 50);
 // C4meme (320-601): THE FEELINGS BRAKE: BEAN full-figure kneeling (the puppy, the flail room at shoulder height) + PAL standing screen-right
 // (his deadpan + claps readable) + room ABOVE BEAN for THE THOUGHT BUBBLE; labels at the bottom; the bulbs glowing behind
-const C4meme = (f: number) => K(f, Yc(-0.6, 1.3, 5.6), Yc(0.5, 1.2, -0.2), 52);
+// (QA fix B3 + the 320 jump cut) CONTINUITY across the cut: C4meme opens on exactly C3yard's framing (the cast low, the sky above for THE
+// THOUGHT BUBBLE), then a slow push-in 450-575 keeps the long meme stretch alive (C4memeIn)
+const C4meme = (f: number) => C3yard(f);
+const C4memeIn = (f: number) => K(f, Yc(0.72, 1.05, 3.5), Yc(0.08, 1.7, -3.0), 50);
 // C5ask (601-678): BEAN (head + shoulders + the puppy at his shoulder) looking into the lens, THE COMMENT BUBBLE above, THE CHEVRON below; the
 // bulbs behind
-const C5ask = (f: number) => K(f, Yc(0.14, 1.23, BZ + 2.45), Yc(0.14, 1.14, BZ), 44);
+// (QA fix B9) PAL in the closing shot (behind, screen-right), the headroom above for THE COMMENT BUBBLE kept
+const C5ask = (f: number) => K(f, Yc(0.25, 1.36, 3.4), Yc(0.25, 1.36, 0.3), 44);
 export const CAMS: Record<number, CK[]> = {
   1: [C1hookTop(0), C1hook(36), C1hook(64), C1reveal(84), C1reveal(91)],
   2: [C2run(91), C2run(149)],
   3: [C3tears(149), C3tears(228), C3yard(250), C3yard(320)],
-  4: [C4meme(320), C4meme(601)],
+  4: [C4meme(320), C4meme(450), C4memeIn(575), C4memeIn(601)],
   5: [C5ask(601), C5ask(678), C1hookTop(700), C1hookTop(TOTAL)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). None in the first pass. */

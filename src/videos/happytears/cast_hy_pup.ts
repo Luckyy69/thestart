@@ -10,7 +10,7 @@
 // shoulder, the nuzzle, the ear pop at frame 0.
 import { Pen } from "../bridge/toon";
 import { P2, rgba, local, thru, WHITE, cl01, lerp } from "./cast_kit";
-import { V3, HY_PAL, YARD, FPS, PUP_R, PUP_HEAD_R, PUP_HEAD_D, PUP_LEG, PUP_LEAP0, puppyAt, pupBlinkAt, seatAt, shotAt, k1, smooth, wob, flailAt } from "./story";
+import { V3, HY_PAL, YARD, FPS, PUP_R, PUP_HEAD_R, PUP_HEAD_D, PUP_LEG, PUP_LEAP0, PUP_HELD_D, PUP_SHOULDER_D, PUP_NUZZLE_D, puppyAt, pupBlinkAt, seatAt, shotAt, k1, smooth, wob, flailAt, beanHopAt } from "./story";
 import { Card } from "./fx_cam";
 import { UM } from "./cast_rl_limb";
 import { U, SEAT_SC } from "./cast_hy_bean";
@@ -24,7 +24,8 @@ export const PUP_DZ = 0.5;
  *  shoulder in his wrapped arm (body centre at shoulder height, its head beside his cheek with a clear gap), SHOULDER = perched a touch higher
  *  on the shoulder (the flail), NUZZLE = its head tipped in to touch his cheek's OUTLINE (never over the face). The lead may copy these into
  *  story.ts (PUP_HELD_D / PUP_SHOULDER_D / PUP_NUZZLE_D). */
-export const PUP_HOLD_C: V3 = [0.36, 0.84, 0.16], PUP_SHOULDER_C: V3 = [0.37, 0.92, 0.06], PUP_NUZZLE_C: V3 = [0.4, 0.94, 0.09];
+// (QA fix: BEAN stands; the hold against his UPPER CHEST, a touch to the side) = story's offsets
+export const PUP_HOLD_C: V3 = PUP_HELD_D, PUP_SHOULDER_C: V3 = PUP_SHOULDER_D, PUP_NUZZLE_C: V3 = PUP_NUZZLE_D;
 /** THE LEAP lands ON "you." 124 (story's leap runs 118-126: the cast lands it 2 frames early so THE CATCH reads on the key word) */
 const LEAP_A = 118, LEAP_B = 124;
 export type PupPose = ReturnType<typeof puppyAt> & { tuck: number };
@@ -46,6 +47,8 @@ export const pupPose = (t: number): PupPose => {
     if (f >= 378 && f < 386) { const u = (f - 378) / 8; p = mixV(H, S, u, 0.12); }
     else if (f >= 518 && f < 568) { const u = f < 526 ? (f - 518) / 8 : f >= 560 ? 1 - (f - 560) / 8 : 1; p = mixV(S, N, u); face = -0.8 * smooth(u); }
     else p = held > 0.5 ? H : S;
+    // THE HAPPY HOP: the hugged puppy bounces with BEAN
+    p = [p[0], p[1] + beanHopAt(t).dy, p[2]];
   } else if (id !== 2) p = held > 0.5 ? H : S;
   // tuck: the puppy settled in an arm (the legs tucked under its round body, not dangling)
   const tuck = id === 2 && f < LEAP_B ? 0 : Math.max(held, shoulder * (1 - 0.3 * flailAt(t).k), nuzzle);

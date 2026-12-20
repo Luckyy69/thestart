@@ -22,8 +22,8 @@
 import { Pen, INK, blobPts } from "../bridge/toon";
 import { P2, rgba, local, thru, rrect, WHITE, cl01, lerp, mixP, alpha } from "./cast_kit";
 import {
-  V3, HY_PAL, YARD, FPS, KNEEL_DY, cycSin, Sitter, seatAt, blinkAt, palBlinkAt, beanMoodAt, palMoodAt, kneelAt, catchAt, holdAt, teaAt,
-  tearDrops, wobbleAt, flailAt, sobAt, palClapAt, PUP_R, shotAt, k1,
+  V3, HY_PAL, YARD, FPS, cycSin, Sitter, seatAt, blinkAt, palBlinkAt, beanMoodAt, palMoodAt, catchAt, teaAt,
+  tearDrops, wobbleAt, sobAt, palNodAt, beanHopAt, PUP_R, PUP_HELD_D, shotAt, k1,
 } from "./story";
 import { pupPose } from "./cast_hy_pup";
 import { Card, unitW } from "./fx_cam";
@@ -98,14 +98,18 @@ const curve = (w: number, d: (u: number) => number): Mouth => {
 const dSmile = (u: number) => 3 + 9 * (1 - u * u);
 const dFlat = (u: number) => 6 + 1.5 * u * u;
 const dWavy = (u: number) => 6 + 3 * Math.sin(u * 5);
+/** (QA fix B4) THE CHIN WOBBLE = ONE trembling wavy mouth line (its wave shivers with the tremble phase); no second line */
+const dTremble = (tr: number) => (u: number) => 7 + 3.2 * Math.sin(u * 6 + 1.6 * tr) * (1 - 0.35 * u * u);
 
 
 export type Sit = {
   who: Sitter; id: number; f: number; lt: number; hip: P2; phi: number; hc: P2; tilt: number; hs: number; br: number;
   head: NbHeadS; eyes: [E1, E1]; wide: number; brows: [number, number]; browUp: number; mouth: Mouth; blush: number; gloss: number; sweat: number;
   armR: MArm; armL: MArm; behindR: boolean; puff: number; floor: number; lift: number; liftL: number; shoeA: number; shoeSq: number; stride: number; sq: number;
-  /** BEAN kneeling 0..1 (the legs tuck) */
+  /** (kept for the cache keys) always 0: BEAN stands the whole video */
   kneel: number;
+  /** PAL holds the round treat jar in his screen-right fist */
+  jar: boolean;
   /** THE TEARS: tear = the glassy pools 0..1, well = the well-up shimmer, drops = the rolling cheek drops, plip = THE PLIP drop on the lid
    *  (0..1 swelling 577-580; -1 none), chin = THE CHIN WOBBLE 0..1, tremble = its fast phase */
   tear: number; well: number; drops: { side: number; u: number; a: number }[]; plip: number; chin: number; tremble: number;
@@ -113,15 +117,15 @@ export type Sit = {
 
 export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number): Sit => {
   const f = Math.round(t * FPS * 1000) / 1000, bean = who === "bean";
-  const Bm = beanMoodAt(t), Pm = palMoodAt(t), Kn = kneelAt(t), Ca = catchAt(t), Ho = holdAt(t), Te = teaAt(t), Wo = wobbleAt(t), Fl = flailAt(t), Sb = sobAt(t), Pc = palClapAt(t);
+  const Bm = beanMoodAt(t), Pm = palMoodAt(t), Ca = catchAt(t), Te = teaAt(t), Wo = wobbleAt(t), Sb = sobAt(t), nod = bean ? 0 : palNodAt(t);
   const br = 0.005 * cycSin(f, 1, bean ? 0 : 0.37);
   const phi = 0;
   const seat = seatAt(who, id);
   const base: V3 = [seat[0] - YARD[0], seat[1] - YARD[1], seat[2] - YARD[2]];
-  const kneel = bean ? Kn.k : 0;
-  // THE CATCH: a little squash of the whole bean ON 124; THE HIC: a tiny bob
-  const sq = bean ? -0.12 * Ca.impact : 0;
-  YO = base[1] - KNEEL_DY * kneel + (bean ? 0.01 * Sb.hic : 0);
+  const kneel = 0;
+  // THE CATCH: a little squash of the whole bean ON 124; THE HIC: a tiny bob; THE HAPPY HOP (shot 4: the whole body + the hugged puppy)
+  const sq = bean ? -0.12 * Ca.impact : 0, hop = bean ? beanHopAt(t).dy : 0;
+  YO = base[1] + hop + (bean ? 0.01 * Sb.hic : 0);
   const hip: P2 = [base[0], HIP_Y + YO + br * 0.4];
   const Uy = (x: number, y: number): P2 => U(x, y + YO);
   // ---------------- THE FACE (one feeling per line) ----------------
@@ -145,7 +149,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
     if (Bm.beam > 0.001) { const k = Bm.beam; mouth = k > 0.35 ? { kind: "grin", k: 0.7 * k } : curve(12, dSmile); setEyes({ bot: 0.22 }, k); setBrows([-6, 0], k); }
     if (Bm.joy > 0.001) { const k = Bm.joy; wide = Math.max(wide, 0.85 * k); setEyes({ look: [0.6, 0.15] }, k); setBrows([-14, -6], k); mouth = { kind: "grin", k: 0.6 * k }; blink = 0; }
     if (Bm.squeeze > 0.001) { const k = Bm.squeeze; setEyes({ lid: 0.95, bot: 0.25 }, k); mouth = { kind: "grin", k: 0.8 * k }; blush = lerp(blush, 0.9, k); }
-    if (Bm.wobble > 0.001) { const k = Bm.wobble; setBrows([-14, 2], k); mouth = curve(9, dWavy); headDx += 0.004 * k * Wo.tremble; blink = 0; }
+    if (Bm.wobble > 0.001) { const k = Bm.wobble; setBrows([-14, 2], k); mouth = curve(11, dTremble(Wo.tremble)); headDx += 0.012 * k * Wo.tremble; tilt += 0.035 * k * Wo.tremble; blink = 0; }
     if (Bm.lookUp > 0.001) { const k = Bm.lookUp; setEyes({ lid: 0, wide: 0.6, look: [-0.25, -0.85] }, k); setBrows([-11, -5], k); wide = Math.max(wide, 0.5 * k); headDy -= 0.015 * k; blink = 0; }
     if (Bm.overjoy > 0.001) { const k = Bm.overjoy; wide = Math.max(wide, k); setBrows([-16, -8], k); mouth = { kind: "grin", k }; blink = 0; }
     if (Bm.giggle > 0.001) { const k = Bm.giggle; wide = lerp(wide, 0, k); setEyes({ lid: 0.95, bot: 0.25 }, k); mouth = { kind: "grin", k: 0.9 * k }; tilt += 0.08 * k; blush = lerp(blush, 1, k); }
@@ -155,11 +159,11 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   } else {
     // PAL standing: the warm smile (default), the look up at the bulbs, the deadpan, amused
     if (Pm.lookUp > 0.001) { const k = Pm.lookUp; setEyes({ lid: 0, wide: 0.55, look: [-0.3, -0.85] }, k); setBrows([-10, -4], k); wide = Math.max(wide, 0.5 * k); headDy -= 0.012 * k; blink = 0; }
+    // THE SLOW DEADPAN NOD (palNodAt): the head dips + comes back, the lids heavy
+    if (nod > 0.001) { headDy += 0.024 * nod; setEyes({ lid: 0.55, bot: 0.1 }, nod); }
     if (Pm.deadpan > 0.001) { const k = Pm.deadpan; setEyes({ lid: 0.5, bot: 0.1, look: [-0.7, 0.1] }, k); setBrows([3, 3], k); if (k > 0.4) mouth = curve(9, dFlat); }
     if (Pm.amused > 0.001) { const k = Pm.amused; setEyes({ lid: 0.3, bot: 0.15, look: [-0.6, 0.2] }, k); browUp = Math.max(browUp, 10 * k); mouth = curve(9, dSmile); }
   }
-  // THE CHIN WOBBLE: the head trembles a touch
-  if (bean) headDx += 0.003 * Wo.k * Wo.tremble;
   eyes = eyes.map((e) => ({ ...e, lid: lerp(Math.max(e.lid, blink), 0, sm(wide)) })) as [E1, E1];
   const hb = bodyU(hip, phi, 0, HEAD_UP);
   const hc: P2 = [hb[0] + M(headDx), hb[1] + M(headDy)];
@@ -167,69 +171,39 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   // ---------------- THE ARMS ----------------
   const S3 = (sd: -1 | 1): V3u => J.un(bodyU(hip, phi, sd * SH_X, SH_Y + br * 0.5), M(0.03));
   const SR = S3(-1), SL = S3(1);
-  // REST: both arms hang RELAXED at the SIDES, short + bent + sleeved, a smooth round fist each slightly OUT from the body
-  const ry0 = 0.6, rz = 0.06, rdx = 0.3;
+  // REST: both arms hang RELAXED at the SIDES, short + bent + sleeved, a smooth round fist each OUT from the body, beside the waist (never at
+  // the hip line, never in front of the body)
+  const ry0 = 0.68, rz = 0.06, rdx = 0.33;
   const restR = armTo(J, SR, Uy(hip[0] - rdx, ry0), rz, Math.PI + 0.12, [-0.3, 0.1, -0.95], 0, true);
   const restL = armTo(J, SL, Uy(hip[0] + rdx, ry0), rz, Math.PI - 0.12, [0.3, 0.1, -0.95], 0, true);
-  let armR = restR, armL = restL;
-  /** the OPEN-PALM splay at shoulder height (THE WELCOME / THE FLAIL / PAL's clap): dx = the palms' spread, fy = their height */
-  const splay = (dx: number, fy: number): [MArm, MArm] => [
-    armTo(J, SR, Uy(hip[0] - dx, fy), 0.14, -1.05, [-0.9, 0.35, 0.3], 1), armTo(J, SL, Uy(hip[0] + dx, fy), 0.14, 1.05, [0.9, 0.35, 0.3], 1),
-  ];
+  let armR = restR, armL = restL, behindR = false, jar = false;
   if (bean) {
+    // (QA fixes A2 / A3 / A4 / B1) THE HUG, nothing else: his screen-right (LEFT) arm wraps UNDER the puppy held against his upper chest (the
+    // open mitten hidden under its round body); his other arm always hangs relaxed at his side (no welcome, no pat, no flail). Shot 2: the
+    // arm rises LOW + OUT from his side to the hold spot (chest height, under the shoulder: never near his face) as THE LEAP lands ON 124.
     const pp = pupPose(t).p, px = pp[0] - YARD[0], py = pp[1] - YARD[1], sid = shotAt(f).id;
-    // THE HOLD (cast-side weight; story holdAt.k + the shoulder): his screen-right (LEFT) arm wrapped UNDER the puppy at SHOULDER height,
-    // the mitten hidden under its round body (shot 2 it reaches up to meet THE LEAP so the puppy lands IN the arm ON 124; shots 1 + 5 the
-    // puppy snuggled at the shoulder; shot 4 the arm leaves for THE FLAIL and comes back to the puppy after the stop-dead)
-    const wrapK = sid === 2 ? k1(f, [[119, 0], [123.5, 1]]) : sid === 4 ? (f < 384 || f >= 579 ? 1 : 0) : 1;
+    const hold = sid === 2 ? seatAt("bean", 2) : null;
+    const [hx, hy] = hold ? [hold[0] - YARD[0] + PUP_HELD_D[0], hold[1] - YARD[1] + PUP_HELD_D[1]] : [px, py];
+    const wrapK = sid === 2 ? k1(f, [[120, 0], [124, 1]]) : 1;
     if (wrapK > 0) {
-      const under = armTo(J, SL, U(px - 0.03, py - PUP_R * 0.5), 0.3, Math.PI / 2 + 0.35, [0.7, -0.65, 0.45], 0);
-      // THE PAT (holdAt.pat, shot 3): the SAME arm's open four-lobe palm pats the puppy's back on its OUTER side (never a hand reaching across
-      // BEAN's chest or face)
-      // (overlays QA @186: the pat must stay on the puppy's FAR side, the forearm under BEAN's chin line) the palm pats the outer side of the
-      // puppy's neck/back, the elbow low + out (pole down), so the sleeve rises from below on the outside, nowhere near his face
-      const pat = armTo(J, SL, U(px + PUP_R * 1.15 + 0.04, py - 0.03 + 0.025 * Ho.tap), 0.3, -0.2, [0.85, -0.7, 0.2], 1);
-      const hold = Ho.pat > 0 ? mixArm(J, under, pat, sm(Ho.pat), 0) : under;
-      armL = mixArm(J, armL, hold, sm(wrapK), 0.04);
-    }
-    // THE WELCOME (catchAt.open, before the hold takes the left arm) + THE FLAIL (flailAt: a bouncy flap, frozen ON 577): short bent arms,
-    // OPEN palms at SHOULDER height, splayed outward. In THE FLAIL the screen-right palm flaps just OUTSIDE + under the puppy perched on his
-    // shoulder (never hidden behind it)
-    const fl = 0.03 * Fl.amp * Fl.bounce, [wR, wL] = splay(0.42, 1.05);
-    // (QA: no horizontal forearm at belly height) a raised screen-left arm comes DOWN by way of a low diagonal SIDE pose (the hand out + down
-    // at the side, the arm long + slanted, the palm open) and only then folds into the relaxed rest: never a forearm swinging across the belly
-    const sideR = armTo(J, SR, Uy(hip[0] - 0.5, 0.74), 0.1, Math.PI * 0.72, [-0.8, -0.4, 0.3], 0, true);
-    const lowerR = (up: MArm, u: number) => (u <= 0 ? up : u >= 1 ? restR : u < 0.5 ? mixArm(J, up, sideR, u * 2, 0) : mixArm(J, sideR, restR, u * 2 - 1, 0));
-    const f0 = f;
-    // THE WELCOME: up 102-108 (the plain lifted mix), down 121-126 (by the side pose)
-    if (Ca.open > 0) {
-      armR = f0 < 115 ? mixArm(J, armR, wR, sm(Ca.open), 0.05) : lowerR(wR, 1 - sm(Ca.open));
-      if (wrapK < 1) armL = mixArm(J, armL, wL, sm(Ca.open) * (1 - sm(wrapK)), 0.05);
-    }
-    if (Fl.k > 0) {
-      const fR = armTo(J, SR, Uy(hip[0] - 0.43, 1.06 + fl), 0.14, -1.05 - 2 * fl, [-0.9, 0.35, 0.3], 1);
-      const fL = armTo(J, SL, Uy(hip[0] + 0.56, 0.99 + fl), 0.14, 1.2 + 2 * fl, [0.9, 0.2, 0.35], 1);
-      // the drop after THE STOP DEAD is quick (579-584: the frozen pose holds 577-579, then the arms flop down)
-      const kd = f0 >= 579 ? k1(f0, [[579, 1], [584, 0]]) : Fl.k;
-      armR = f0 >= 579 ? lowerR(fR, 1 - kd) : mixArm(J, armR, fR, sm(Fl.k), 0.05);
-      armL = mixArm(J, armL, fL, f0 >= 579 ? sm(kd) : sm(Fl.k), 0.05);
+      // (card y points DOWN: a +y pole = the elbow hangs low + out at his side; the fist rests behind the puppy's round body, hidden). THE
+      // CATCH (A3): the fist rises straight UP his side from the rest spot (outside the torso, the elbow kept low), never past the shoulder
+      const u = sm(wrapK), r0: P2 = [hip[0] + rdx, ry0], r1: P2 = [hx - 0.02, hy - 0.03 - YO];
+      armL = armTo(J, SL, Uy(lerp(r0[0], r1[0], u), lerp(r0[1], r1[1], u)), lerp(rz, 0.3, u), lerpAng(Math.PI - 0.12, Math.PI / 2 + 0.35, u), [0.45, 0.85, 0.3], 0, true);
     }
   } else {
-    // PAL's CLAP: open palms at shoulder height, splayed OUTWARD, swinging IN toward each other on each clap (never overlapping, never fists)
-    if (Pc.k > 0) {
-      // (QA: never two shapes together at the chest centre) the palms only swing IN to a clear gap (the palms stay OUTSIDE the torso, flanking the shoulders)
-      // the elbows hang DOWN at his sides, the forearms rise, the open palms beside the shoulders (short + bent: never a T-pose tube)
-      const dx = lerp(0.36, 0.27, Pc.clap);
-      const cR = armTo(J, SR, Uy(hip[0] - dx, 0.98), 0.18, -0.55, [-0.45, 0.85, 0.3], 1), cL = armTo(J, SL, Uy(hip[0] + dx, 0.98), 0.18, 0.55, [0.45, 0.85, 0.3], 1);
-      armR = mixArm(J, armR, cR, sm(Pc.k), 0.05); armL = mixArm(J, armL, cL, sm(Pc.k), 0.05);
-    }
+    // (QA fix A5) PAL: no claps. His screen-right fist holds a round TREAT JAR up at his shoulder side (the jar in front of the fist's top),
+    // his other arm relaxed BEHIND his back (only the sleeve's elbow peeks out at his side)
+    armL = armTo(J, SL, Uy(hip[0] + 0.33, 0.93), 0.16, 0.05, [0.8, 0.55, 0.2], 0);
+    armR = armTo(J, SR, Uy(hip[0] - 0.08, 0.66), 0.0, Math.PI, [-0.9, -0.25, -0.35], 0, true);
+    behindR = true; jar = true;
   }
   const tremble = Wo.tremble;
   return {
-    who, id, f, lt, hip, phi, hc, tilt, hs, br, head: h, eyes, wide, brows, browUp, mouth, blush, gloss, sweat, armR, armL, behindR: false, puff,
-    floor: base[1], lift: 0, liftL: 0, shoeA: 0, shoeSq: bean ? 0.3 * Ca.impact : 0, stride: 0, sq, kneel,
+    who, id, f, lt, hip, phi, hc, tilt, hs, br, head: h, eyes, wide, brows, browUp, mouth, blush, gloss, sweat, armR, armL, behindR, puff,
+    floor: base[1] + hop, lift: 0, liftL: 0, shoeA: 0, shoeSq: bean ? 0.3 * Ca.impact : 0, stride: 0, sq, kneel, jar,
     tear: bean ? Te.k : 0, well: bean ? Te.well : 0, drops: bean ? tearDrops(t) : [], plip: bean && Sb.plip >= 0 && Sb.plip < 0.2 ? Sb.plip / 0.2 : -1,
-    chin: bean ? Wo.k : 0, tremble,
+    chin: 0, tremble,
   };
 };
 
@@ -441,67 +415,53 @@ const drawSitBody0 = (p: Pen, s: Sit) => {
       }
     }
     drawMouth(p, s.mouth);
-    // THE CHIN WOBBLE: a little trembling chin arc under the mouth
-    if (s.chin > 0.02) alpha(p, s.chin, () => { p.g.lineCap = "round"; p.stroke(thru([-14, MY + 30 + 2 * s.tremble], [0, MY + 38 - 2 * s.tremble], [14, MY + 30 + 2 * s.tremble], 8), 5); });
     sweatDrops(p, s.sweat);
   }, HEAD_K * s.hs);
   p.ol = olS;
 };
-/** the LEGS (LAP layer): two SHORT CHUNKY trouser legs + ROUND shoes (BEAN denim + white-teal sneakers; PAL brown + round boots). BEAN
- *  KNEELING (s.kneel): the legs fold under him (the visible leg shortens to a tucked knee block on the grass, the round soles peek out behind);
- *  nothing between the legs, never thin tubes */
+/** the LEGS (LAP layer): two SHORT CHUNKY trouser legs + ROUND shoes (BEAN denim + white-teal sneakers; PAL brown + round boots), STANDING
+ *  (QA fix A1: BEAN never kneels, so there are no knee shapes at all); nothing between the legs, never thin tubes */
 const legs = (p: Pen, s: Sit) => {
   const hx = s.hip[0], g = p.g, bn = s.who === "bean"; g.lineCap = "round"; g.lineJoin = "round";
   const [c0, c1] = bn ? [P.shorts, P.shortsDk] : [P.palShorts, "#4a3020"];
-  const kn = s.kneel, kk = sm(cl01((kn - 0.25) / 0.6)), foot = s.floor;
-  // KNEELING (behind everything): the round shoe SOLES peek out behind the knees, turned up (soles toward the lens), at the OUTER sides
-  if (bn && kk > 0.02) for (const sd of [-1, 1] as (-1 | 1)[]) {
-    const sc = U0(hx + sd * 0.2, foot + 0.07);
-    local(p, sc[0], sc[1], sd * 0.5, () => { p.ell(0, 0, M(0.06) * kk, M(0.075) * kk, P.sole, 4.5); p.ell(0, -M(0.012) * kk, M(0.035) * kk, M(0.045) * kk, P.shoe, 0); });
-  }
+  const foot = s.floor;
   for (const sd of [-1, 1] as (-1 | 1)[]) {
     const x = hx + sd * 0.092, top = s.hip[1] - 0.06;
-    // the standing leg: a SHORT CHUNKY trouser block (it sinks away as he kneels: the shins fold under him)
-    if (kk < 0.98) {
-      const yb = lerp(Math.min(top - 0.06, foot + 0.07), top - 0.04, kk);
-      const k0 = U0(x - 0.088, top), k1v = U0(x + 0.088, yb);
-      p.shadedFill(rrect(k0[0], k0[1], k1v[0], k1v[1], 28), c0, c1, s.lt, M(0.09), 0.35); p.poly(rrect(k0[0], k0[1], k1v[0], k1v[1], 28), null, 5);
-    }
-    if (kk > 0.6) continue;
-    // the ROUND shoe (standing, in front; it tucks away (shrinks behind the knee) as he kneels)
-    const sh = 1 - kk / 0.6, sq = s.shoeSq, sc = U0(x + sd * 0.025, foot + 0.05 - 0.015 * sq), rx = M(0.11) * (1 + 0.16 * sq) * sh, ry = M(0.066) * (1 - 0.24 * sq) * sh;
-    if (sh > 0.03) (local(p, sc[0], sc[1], 0, () => {
+    // the standing leg: a SHORT CHUNKY trouser block
+    const yb = Math.min(top - 0.06, foot + 0.07);
+    const k0 = U0(x - 0.088, top), k1v = U0(x + 0.088, yb);
+    p.shadedFill(rrect(k0[0], k0[1], k1v[0], k1v[1], 28), c0, c1, s.lt, M(0.09), 0.35); p.poly(rrect(k0[0], k0[1], k1v[0], k1v[1], 28), null, 5);
+    // the ROUND shoe (in front)
+    const sq = s.shoeSq, sc = U0(x + sd * 0.025, foot + 0.05 - 0.015 * sq), rx = M(0.11) * (1 + 0.16 * sq), ry = M(0.066) * (1 - 0.24 * sq);
+    local(p, sc[0], sc[1], 0, () => {
       p.ell(0, ry * 0.45, rx * 1.02, ry * 0.42, bn ? P.sole : P.palShoe, 4);
       p.ell(0, 0, rx, ry, bn ? P.shoe : P.palShoe, 5);
       p.ell(-rx * 0.35, -ry * 0.42, rx * 0.32, ry * 0.2, rgba(WHITE, 0.45), 0);
-    }));
+    });
   }
   // the top's hem over the leg tops (clip: the torso below its own hip-line band)
   const hy0 = U0(0, s.hip[1] - 0.04)[1];
   p.clip(rrect(U0(hx - 0.6, 0)[0], hy0, U0(hx + 0.6, 0)[0], hy0 + M(1.5), 0), () => torso(p, s));
-  // KNEELING (in front of the hem): the knees come FORWARD: two big round chunky denim knees side by side on the grass (touching: nothing
-  // between them, no gap, no tube), a soft crease + a shine each: the squash pose
-  if (bn && kk > 0.15) {
-    const gk = 0.55 + 0.45 * (kk - 0.15) / 0.85, ky = foot + 0.085 * gk + 0.012 * s.shoeSq, rx = M(0.118) * gk, ry = M(0.094) * (1 - 0.12 * s.shoeSq) * gk;
-    (() => {
-      const kc = (sd: number) => U0(hx + sd * 0.098, ky);
-      // one shared dark under-shape first (fills the seam between the knees: no hole)
-      const m = U0(hx, ky - 0.01); p.ell(m[0], m[1], M(0.12), ry * 0.85, c1, 0);
-      for (const sd of [-1, 1]) {
-        const c = kc(sd);
-        p.shadedFill(blobPts(c[0], c[1], { a: rx, b: ry, nTop: 2.1, nBot: 2.3, egg: -0.05, asym: 0, rot: 0, noise: 0.004, seed: 11 + sd }, 48), c0, c1, s.lt, rx, 0.35);
-        p.poly(blobPts(c[0], c[1], { a: rx, b: ry, nTop: 2.1, nBot: 2.3, egg: -0.05, asym: 0, rot: 0, noise: 0.004, seed: 11 + sd }, 48), null, 5);
-        p.ell(c[0] - rx * 0.3, c[1] - ry * 0.4, rx * 0.32, ry * 0.18, rgba(WHITE, 0.3), 0);
-        p.g.lineCap = "round"; p.stroke(thru([c[0] - rx * 0.35, c[1] + ry * 0.35], [c[0], c[1] + ry * 0.5], [c[0] + rx * 0.35, c[1] + ry * 0.35], 8), 3, rgba(c1, 0.8));
-      }
-    })();
-  }
 };
 export const drawSitLap = (p: Pen, s: Sit) => sqWrap(p, s, () => { const olS = p.ol; p.ol = 5; legs(p, s); p.ol = olS; });
+/** PAL's round TREAT JAR (a squat round glass jar, a round red lid, three round biscuits inside; no words) standing on his fist */
+const treatJar = (p: Pen, A: MArm) => {
+  const k = A.hk, c = palmOf(A), R = M(0.085) * k, cy = c[1] - R * 0.75;
+  local(p, c[0], cy, 0, () => {
+    const body = rrect(-R, -R * 0.9, R, R, R * 0.55);
+    p.poly(body, rgba("#dff4ff", 0.95), 5);
+    for (const [x, y, r] of [[-0.42, 0.45, 0.36], [0.36, 0.5, 0.34], [-0.02, 0.05, 0.34]] as [number, number, number][]) { p.ell(x * R, y * R, r * R, r * R * 0.9, "#c8843a", 3.5); p.dot(x * R - r * R * 0.3, y * R - r * R * 0.3, r * R * 0.22, "#ecb46a"); }
+    p.ell(-R * 0.55, -R * 0.25, R * 0.14, R * 0.38, rgba(WHITE, 0.75), 0);
+    p.poly(rrect(-R * 0.82, -R * 1.22, R * 0.82, -R * 0.78, R * 0.2), "#e8484a", 5);
+    p.ell(-R * 0.3, -R * 1.06, R * 0.22, R * 0.07, rgba(WHITE, 0.5), 0);
+  });
+};
 /** HANDS layer: the sleeves + the mittens */
 export const drawSitHands = (p: Pen, s: Sit) => sqWrap(p, s, () => {
   const olS = p.ol; p.ol = 5;
   sleeve(p, s.armL, s); if (!s.behindR) sleeve(p, s.armR, s);
+  // PAL's round TREAT JAR: drawn first, so his fist sits in FRONT of the jar's lower half (gripping it)
+  if (s.jar) treatJar(p, s.armL);
   mitten(p, s.armL); if (!s.behindR) mitten(p, s.armR);
   p.ol = olS;
 });
@@ -513,6 +473,7 @@ export const lapPts = (s: Sit): P2[] => [U(s.hip[0] - 0.4, s.floor - 0.05 + Math
 export const handPts = (s: Sit): P2[] => {
   const pts: P2[] = [];
   for (const A of [s.armR, s.armL]) pts.push(A.S, A.E, [A.W[0] - M(0.14), A.W[1] - M(0.14)], [A.W[0] + M(0.14), A.W[1] + M(0.14)]);
+  if (s.jar) { const c = palmOf(s.armL); pts.push([c[0] - M(0.16), c[1] - M(0.26)], [c[0] + M(0.16), c[1] + M(0.06)]); }
   return pts.map((q) => sqT(s, q));
 };
 /** (contracts) head-local point -> card units */

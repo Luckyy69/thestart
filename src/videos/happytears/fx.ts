@@ -8,15 +8,15 @@
 //   THE PLIP (shot 4, sobAt.plip 580-592): ONE BIG round cartoon tear drop dropping off BEAN's jaw (screen-left) and falling to the grass;
 //     THE SPLASH ON 592 (sobAt.splash): a round splash crown of droplets + two twinkles; THE HIC ON 588 (sobAt.hic): one small round twinkle
 //     beside his head.
-//   THE CLAP RINGS (shots 3 + 4, palClapAt.clap): a small round white ring + 3 round sparks between PAL's palms on each clap (266, 270 =
-//     THE CLAP-ON; 584, 593 = THE SLOW CLAP).
+//   THE BULB FLASH (shot 3, bulbFlashAt ON 270): a round white flash ring bursting out round EVERY bulb as they pop on together (QA fix B2;
+//     PAL no longer claps, so there are no clap rings).
 // Every fx card sits a little IN FRONT of what it decorates (moved along the camera ray, its on-screen size kept). Rules: nothing pops on one
 // frame; no words; nothing in the watermark corner; nothing over a face; nothing tube- or stick-shaped.
 // LEAD PLACEHOLDER: agent c BUILDS + tunes every effect.
 import { INK, Pen } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, HY_PAL, YARD, GROUND_Y, puppyAt, catchAt, heartsAt, sobAt, palClapAt, inShot } from "./story";
-import { headScr, headAt, handAt } from "./cast";
+import { V3, FPS, HY_PAL, YARD, GROUND_Y, BULB_N, puppyAt, catchAt, heartsAt, sobAt, bulbFlashAt, bulbPt, inShot } from "./story";
+import { headScr, headAt } from "./cast";
 import { camB, ndc, visH } from "./fx_cam";
 import { camOf, F } from "./cast_tn_kit";
 
@@ -130,11 +130,11 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   }
   if (id === 4 && Sb.splash > 0.02) { const H = headAt(id, t, "bean"), u = 1 - Sb.splash; card(`hySplash|${q8(Sb.splash)}`, (p) => splash(p.g, Sb.splash, u), [H[0] - 0.09, gy + 0.06, H[2] + 0.04], 0.3, 0.3, 0.04); }
   if (id === 4 && Sb.hic > 0.02) { const H = headAt(id, t, "bean"), Pt = at(H, -0.3, 0.12, 0.02), k = guard(Pt, 0.1) * Sb.hic; if (k > 0.03) card(`hyHic|${q8(k)}`, (p) => { p.g.save(); p.g.globalAlpha = k; twinkle(p.g, 256, 256, 150); p.g.restore(); }, Pt, 0.1, 0.1, 0.03); }
-  // ---- THE CLAP RINGS (shots 3 + 4) between PAL's palms ----
-  const Pc = palClapAt(t);
-  if (inShot(id).includes("pal") && Pc.clap > 0.05) {
-    const a = handAt(id, t, "R", "pal"), b = handAt(id, t, "L", "pal"), Pt: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], k = guard(Pt, 0.2, 0.9) * Pc.clap;
-    if (k > 0.03) card(`hyClap|${q8(k)}`, (p) => ring(p.g, k, 1 - Pc.clap, 1), Pt, 0.22, 0.22, 0.04);
+  // ---- THE BULB FLASH (shot 3, ON 270): a round flash ring round every bulb as they all pop on together ----
+  const Bf = bulbFlashAt(t);
+  if (id === 3 && Bf.k > 0.02) {
+    const u = Math.round(Bf.u * 12) / 12;
+    for (let i = 0; i < BULB_N; i++) { const Pt = bulbPt(i), k = guard(Pt, 0.9, 1.05) * Bf.k; if (k > 0.03) card(`hyBulbFlash|${i}|${q8(k)}|${u}`, (p) => ring(p.g, k, u, 1), Pt, 0.9, 0.9, 0.05); }
   }
   return out;
 };
