@@ -82,6 +82,7 @@ import { PitbullShort, PITBULL_FRAMES } from "./videos/pitbull/Pitbull";
 import { StepShort, STEP_FRAMES } from "./videos/step/Step";
 import { TongueShort, TONGUE_FRAMES } from "./videos/tongue/Tongue";
 import { TripbackShort, TRIPBACK_FRAMES } from "./videos/tripback/Tripback";
+import { HappytearsShort, HAPPYTEARS_FRAMES } from "./videos/happytears/Happytears";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -215,6 +216,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="StepShort" component={StepShort} durationInFrames={STEP_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TongueShort" component={TongueShort} durationInFrames={TONGUE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TripbackShort" component={TripbackShort} durationInFrames={TRIPBACK_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="HappytearsShort" component={HappytearsShort} durationInFrames={HAPPYTEARS_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };
