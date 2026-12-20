@@ -412,8 +412,8 @@ export class BeachShell {
     for (const h of this.heads) h.color.set("#d8b0c8").lerp(col("#a89ad0"), D);
     this.lanterns.forEach((m, i) => {
       const k = lanternOn(t, i);
-      m.color.set(P.lanternOff).lerp(col("#ffc070"), Math.min(1, k));
-      m.emissive.set("#000000").lerp(col(i % 3 === 1 ? "#ff8a40" : "#ffa030"), Math.min(1, k)).multiplyScalar(1.15 + 0.7 * Math.max(0, k - 1));
+      m.color.set(P.lanternOff).lerp(col("#ffe9a0"), Math.min(1, k));
+      m.emissive.set("#000000").lerp(col(i % 3 === 1 ? "#ff8a40" : "#ffa030"), Math.min(1, k)).multiplyScalar(1.7 + 0.9 * Math.max(0, k - 1));
       this.lanternMesh[i].scale.setScalar(1 + 0.12 * Math.max(0, k - 1));
     });
     for (const G of this.gulls) {

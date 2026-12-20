@@ -17,7 +17,7 @@
 import { INK, Pen } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
 import { cyc } from "./story";
-import { V3, FPS, CN_PAL, PUFF_DY, PUFF_RISE, PUFF_R, CROWD, crowdHeadPt, crowdPuffsAt, shieldAt, goldPuffAt, soundRingsAt, headSnapAt, inShot } from "./story";
+import { V3, FPS, CN_PAL, PUFF_DY, PUFF_RISE, PUFF_R, CROWD, crowdHeadPt, crowdPuffsAt, lanternOn, lanternPt, LANTERN_N, shieldAt, goldPuffAt, soundRingsAt, headSnapAt, inShot } from "./story";
 import { headScr, headAt, earAt } from "./cast";
 import { camB, ndc, visH } from "./fx_cam";
 import { camOf, F } from "./cast_tn_kit";
@@ -113,6 +113,13 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     for (const [hx, hy, hr] of heads) { const dx = Math.abs(x - hx) - (hr * 1.6 + h), dy = Math.max(hy - hr - (y + h), y - h - (hy + hr * 5.5)); k *= cl(Math.max(dx, dy) / 30); }
     return k;
   };
+  // ---- (QA round 2) THE LANTERN HALOS: a soft warm ROUND glow round each globe as it pops on (a bright flash -> a steady warm halo) ----
+  for (let i = 0; i < LANTERN_N; i++) {
+    const on = lanternOn(t, i);
+    if (on < 0.02) continue;
+    const Lp = lanternPt(i), k = Math.min(1, on), w = 0.62 + 0.3 * Math.max(0, on - 1) / 0.7, q = q8(k * (0.85 + 0.15 * Math.max(0, on - 1)));
+    card(`cnLanternHalo|${q}`, (p) => { const g = p.g, gr = g.createRadialGradient(256, 256, 0, 256, 256, 256); gr.addColorStop(0, `rgba(255,240,190,${0.8 * k})`); gr.addColorStop(0.25, `rgba(255,200,110,${0.55 * k})`); gr.addColorStop(0.6, `rgba(255,170,80,${0.18 * k})`); gr.addColorStop(1, "rgba(255,160,70,0)"); g.fillStyle = gr; g.beginPath(); g.arc(256, 256, 256, 0, TAU); g.fill(); }, Lp, w, w, 0.12, { soft: true });
+  }
   // ---- THE CROWD PUFFS (every shot) ----
   const Cp = crowdPuffsAt(t);
   for (const pf of Cp.puffs) {

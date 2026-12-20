@@ -34,7 +34,8 @@ const mk = (base: LightPreset, o: Partial<LightPreset>): LightPreset => ({ ...ba
 // golden: a warm gold horizon -> peach -> a clear warm-blue top
 const goldSky = { c: ["#ffb052", "#ffc47a", "#ffbca0", "#a8b4f0", "#5e88e4"], e: [0, 3.2, 9, 22, 50] };
 // dusk: a bright peach-lilac cozy dusk with a pink-gold horizon (never dark)
-const duskSky = { c: ["#ffb48a", "#f4aab4", "#c8aae4", "#9ca6ec", "#6e84dc"], e: [0, 3.2, 9, 22, 50] };
+// (QA round 2) a clearly COZIER dusk than golden (orange-pink horizon, rose, lilac): reads at once as "the light changed", never dark
+const duskSky = { c: ["#ff9466", "#ff8a9c", "#e08ac8", "#a084dc", "#6f6ccc"], e: [0, 3.2, 9, 22, 50] };
 
 // ---- the keys: pinned to WORLD bearings ----
 export type SunKey = "sun" | "dusk";

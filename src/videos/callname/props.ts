@@ -50,7 +50,8 @@ export class Props {
     });
     const B = new Batch(0.25);
     // THE TOWELS: round, concentric stripes (each ring a hair above the last), flat on the sand
-    const towels: [number, number, number, number, string, string][] = [[-5.3, -6.3, 0.62, 0.8, P.umbA, P.awningB], [4.7, -6.9, 0.56, 0.82, P.umbC, P.umbB]];
+    // (QA round 2) no towels: flat discs on the sand read as thin horizontal streaks at the boardwalk's grazing angle
+    const towels: [number, number, number, number, string, string][] = [];
     for (const [x, z, R, sz, a, b] of towels) {
       [1, 0.78, 0.56, 0.32].forEach((k, j) => B.add(disc(R * k, 0.012, x, SAND_Y + 0.006 + j * 0.004, z, sz), j % 2 ? b : a, "matte"));
     }

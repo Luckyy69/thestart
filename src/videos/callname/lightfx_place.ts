@@ -155,15 +155,15 @@ export class BeachFx extends Base {
     const Lt = lanternsAt(t);
     for (let i = 0; i < LANTERN_N; i++) {
       const lp = VV(lanternPt(i)), on = lanternOn(t, i), tw = 0.94 + 0.06 * Lt.twinkle;
-      this.glows.col(NG + i, C("#ffc060"), 1.0 * on * tw * (1 - cornerK(cam, lp, 0.05)));
+      this.glows.col(NG + i, C("#ffc060"), 1.4 * on * tw * (1 - cornerK(cam, lp, 0.05)));
       // a soft warm pool on the planks below each lantern (popping with it)
-      this.lanternPools[i].set(V(lp.x, BEACH[1] + BEACHD.boardY + 0.006, lp.z + 0.2), 0.6, 0.4, C("#ffb870"), 0.14 * Math.min(1.2, on) * tw);
+      this.lanternPools[i].set(V(lp.x, BEACH[1] + BEACHD.boardY + 0.006, lp.z + 0.2), 0.6, 0.4, C("#ffb870"), 0.24 * Math.min(1.2, on) * tw);
     }
     this.glows.commit(true);
     // the low sun lands on the planks round BEAN (golden): feathered, never a hard patch
     this.sunPool.set(WL(BEAN_SPOT[0] + 0.3, 0.005, BEAN_SPOT[2] - 0.3), 2.6, 0.85, C("#ffc080"), 0.13 * K.pools * (1 - dip) * (0.92 + 0.08 * Math.sin(loopT(f))));
     // THE SUN'S round reflection on the sea (swells as the disc touches the water)
-    this.refl.set(VV(sunReflectPt(t)), 6 + 10 * dip, 2.5 + 3 * dip, C("#ffc070"), (0.12 + 0.18 * dip) * K.sun);
+    this.refl.set(VV(sunReflectPt(t)), 6 + 16 * dip, 2.5 + 5 * dip, C("#ffc070"), (0.12 + 0.18 * dip) * K.sun + 0.35 * dip);
     // the horizon haze: warm gold by day (toward the sun), a soft peach-lilac at dusk
     this.haze.look(C("#ffc890").lerp(C("#d0a0f0"), D), 0.28 * (1 - D) + 0.15 * D, sp.x);
     // THE SNAP FLASH (warm white) + THE GOLD GLOW (gold): from the frame edges (adds light only)

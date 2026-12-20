@@ -354,7 +354,7 @@ export const GROUND_Y = 0;
 export const BOARD_Y = 0, BOARD_Z0 = -3.0, BOARD_Z1 = 12, BOARD_HW = 60;
 export const SAND_Y = -0.42, SEA_Z = -18, SEA_Y = -0.5;
 export const KIOSK_C: V3 = [-2.6, 0, -1.7], KIOSK_R = 0.85, KIOSK_H = 2.5, AWNING_Y = 2.0, AWNING_R = 1.22;
-export const LANTERN_N = 9, LANTERN_R = 0.075;
+export const LANTERN_N = 9, LANTERN_R = 0.1;
 /** lantern i's globe centre (local; i 0 = the screen-RIGHT end of the front arc = the first to switch on): hung under the awning's front edge */
 export const LANTERNS: V3[] = Array.from({ length: LANTERN_N }, (_, i) => {
   const a = ((25 + (130 * i) / (LANTERN_N - 1)) * Math.PI) / 180;
@@ -486,7 +486,7 @@ export const walkAt = (t: number) => {
 export const beanBaseAt = (t: number): V3 => { const s = seatAt("bean", 1); return [s[0] + walkAt(t).dx, s[1], s[2]]; };
 /** PAL (cast): p (world: his live BASE), walk (0..1 walking: short chunky steps), ph (0..1 the stride phase), face (-1 = facing screen-left
  *  toward BEAN .. 0 = the lens). Route: shot 3 PAL_FAR (the wave) || shot 4 PAL_FAR4 (far in the background, standing) -> walks in 470-636 ->
- *  PAL_NEAR (beside BEAN, deadpan) || shot 5 PAL_NEAR -> walks off screen-RIGHT to PAL_EXIT 758-792 (QA A4: beside BEAN, never behind him; out of frame before the loop glide lands; THE LOOP: frame 0 has no PAL). */
+ *  PAL_NEAR (beside BEAN, deadpan) || shot 5 PAL_NEAR -> walks off screen-RIGHT to PAL_EXIT 774-782 (QA A4: beside BEAN, never behind him; out of frame before the loop glide lands; THE LOOP: frame 0 has no PAL). */
 export const palAt = (t: number) => {
   const f = t * FPS, id = shotAt(f).id;
   const mixV = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
@@ -495,8 +495,9 @@ export const palAt = (t: number) => {
     const u = clamp01((f - 470) / 166);
     p = mixV(PAL_FAR4, PAL_NEAR, u); walk = f > 466 && f < 640 ? Math.min(1, (f - 466) / 6, (640 - f) / 6) : 0; face = walk > 0 ? -1 : 0;
   } else if (id === 5) {
-    const u = smooth((f - 758) / 34);
-    p = mixV(PAL_NEAR, PAL_EXIT, u); walk = f > 756 && f < 794 ? Math.min(1, (f - 756) / 4, (794 - f) / 4) : 0; face = walk > 0 ? -1 : 0;
+    // (QA round 2) both faces stay whole until TELL ME has gone (773), then PAL walks off screen-right FAST (774-782, with the push-in)
+    const u = smooth((f - 774) / 8);
+    p = mixV(PAL_NEAR, PAL_EXIT, u); walk = f > 772 && f < 786 ? Math.min(1, (f - 772) / 2, (786 - f) / 3) : 0; face = walk > 0 ? -1 : 0;
   }
   return { p: Bw(p[0], p[1], p[2]), walk, ph: cyc(f, 2), face };
 };
@@ -835,7 +836,7 @@ export const CAMS: Record<number, CK[]> = {
   2: [C2crowd(90), C2crowd(150), C2stroll(172), C2stroll(225)],
   3: [C3far(225), C3far(305), C3snap(322), C3snap(350), C3dusk(378), C3dusk(435)],
   4: [C4meme(435), C4meme(560), C4memeIn(640), C4memeIn(691)],
-  5: [C5ask(691), C5ask(768), C1hookTop(790), C1hookTop(TOTAL)],
+  5: [C5ask(691), C5ask(774), C1hookTop(790), C1hookTop(TOTAL)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). */
 export const RIDE: Record<number, Path[]> = {
