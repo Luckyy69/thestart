@@ -132,7 +132,9 @@ export const tailAt = (f: number): Dot[] => {
 /** the floor (feet line), THE TOWER (x, half width, top), THE PLATFORM (centre x, half width), the fall column x, THE CUSHION (half width,
  *  top), THE WATCH INSET (centre, radius), THE SCIENTISTS' x's; THE MEMORY: THE BRAIN, THE CAMERA, THE STACK x, THE DIAL */
 const GY = 1.22, TW_X = -1.62, TW_R = 0.3, TW_TOP = -0.7, PL_X = -1.24, PL_R = 0.5, VX = -0.95, CU_R = 0.86, CU_T = 0.5;
-const WI_X = 1.0, WI_Y = -0.44, WI_R = 0.72, SC_XS = [0.16, 0.56, 0.96, 1.36, 1.74];
+const WI_X = 1.0, WI_Y = -0.44, WI_R = 0.72, SC_XS = [0.32, 1.0, 1.68];
+/** (QA B6) three scientists, spaced wider than a coat (no overlap), each with its own look (SC_LOOK: the style index; no goggles) */
+const SC_LOOK = [1, 2, 4];
 const BR_X = -1.0, BR_Y = 0.28, CAM_X = 0.02, CAM_Y = -1.0, PH_X = 0.52, DL_X = 1.64, DL_Y = -0.36, DL_R = 0.6;
 /** the in-bubble tags straddle the cloud's TOP rim (mostly above it: the fall + the bounce stay below their bottom edge); "100 FT"'s left
  *  edge keeps right of the fall column (TAG_L), "7? 3? 9?" centres over the inset side (TAG_C) */
@@ -214,8 +216,9 @@ const armOf = (sd: number, air: number, look: number) => {
   const kk = sd > 0 ? look * (1 - air) : 0;
   const sh: PT = [sd * 0.15, -0.47];
   const mix = (a: PT, b: PT, c: PT): PT => [a[0] + (b[0] - a[0]) * air + (c[0] - a[0]) * kk, a[1] + (b[1] - a[1]) * air + (c[1] - a[1]) * kk];
-  const el = mix([sd * 0.21, -0.38], [sd * 0.32, -0.5], [sd * 0.27, -0.36]);
-  const hd = mix([sd * 0.22, -0.27], [sd * 0.42, -0.63], [sd * 0.2, -0.45]);
+  // (QA A3) airborne: SHORT + BENT, the elbow dipping below the shoulder, the hand back up AT shoulder height and out to the side
+  const el = mix([sd * 0.21, -0.38], [sd * 0.27, -0.39], [sd * 0.27, -0.36]);
+  const hd = mix([sd * 0.22, -0.27], [sd * 0.37, -0.5], [sd * 0.2, -0.45]);
   const wr: PT = [el[0] + (hd[0] - el[0]) * 0.72, el[1] + (hd[1] - el[1]) * 0.72];
   return { sh, el, hd, wr, open: air > 0.5 };
 };
@@ -247,7 +250,7 @@ const Volunteer: React.FC<{ x: number; y: number; U: number; sw: number; p: VolP
       {arms.map((a, i) => {
         const sd = i ? 1 : -1;
         return a.open
-          ? <OpenPalm key={i} x={u(a.hd[0] + sd * 0.03)} y={u(a.hd[1] - 0.02)} r={u(0.05)} a={sd > 0 ? -0.9 : Math.PI + 0.9} sw={sw * 0.8} />
+          ? <OpenPalm key={i} x={u(a.hd[0] + sd * 0.05)} y={u(a.hd[1] - 0.01)} r={u(0.075)} a={sd > 0 ? -0.55 : Math.PI + 0.55} sw={sw * 0.8} />
           : <circle key={i} cx={u(a.hd[0])} cy={u(a.hd[1] + 0.02)} r={u(0.055)} fill={SKIN} stroke={P.thoughtRim} strokeWidth={sw * 0.8} />;
       })}
       <circle cx={u(arms[1].wr[0])} cy={u(arms[1].wr[1])} r={u(0.042)} fill={P.watch} stroke={P.thoughtRim} strokeWidth={sw * 0.6} />
@@ -285,12 +288,13 @@ const Volunteer: React.FC<{ x: number; y: number; U: number; sw: number; p: VolP
 // ---------------- THE SCIENTISTS (origin = feet; units u x 0.92) ----------------
 const HAIR = ["#c8c8d0", "#6a3a24", "#2a1c2a", "#f0c860", "#d0602a"];
 const Scientist: React.FC<{ x: number; y: number; U: number; sw: number; i: number; lean: number; shrug: number; dir: number }> = ({ x, y, U, sw, i, lean, shrug, dir }) => {
-  const u = (v: number) => v * U * 0.92;
-  const lift = 0.09 * shrug, sink = 0.045 * shrug;
+  const u = (v: number) => v * U * 1.02;
+  // (QA B5) a BIG shrug: shoulders right up, the head sinking between them
+  const lift = 0.17 * shrug, sink = 0.08 * shrug;
   const tilt = (i % 2 ? 1 : -1) * 18 * shrug + dir * 10 * lean;
   const clip = i === 1 || i === 3;
   const hy = -0.66 + sink;
-  const glasses = i === 0 || i === 3;
+  const glasses = false;
   const ho = 0.215 + 0.025 * shrug;
   const arm = (sd: number) => <Limb key={sd} pts={[[u(sd * 0.13), u(-0.45 - lift)], [u(sd * 0.2), u(-0.36 - lift * 0.5)], [u(sd * ho), u(-0.27)]]} w={u(0.075)} fill={P.coat} sw={sw * 0.8} />;
   const R = P.thoughtRim;
@@ -601,7 +605,7 @@ export const Thought: React.FC = () => {
                   {/* THE SCIENTISTS (on the hill, screen-right) */}
                   {Sc.k > 0.001 ? SC_XS.map((sx, i) => (
                     <g key={i} transform={`translate(${u(sx)} ${u(GY + 0.02)}) scale(${snap(Sc.k)}) translate(${-u(sx)} ${-u(GY + 0.02)})`}>
-                      <Scientist x={u(sx)} y={u(GY + 0.02 - 0.03 * Math.abs(Math.sin(f * 0.3 + i)) * Sc.lean)} U={U} sw={sw} i={i} lean={Sc.lean} shrug={Sc.shrug} dir={scDir(i)} />
+                      <Scientist x={u(sx)} y={u(GY + 0.02 - 0.03 * Math.abs(Math.sin(f * 0.3 + i)) * Sc.lean)} U={U} sw={sw} i={SC_LOOK[i]} lean={Sc.lean} shrug={Sc.shrug} dir={scDir(i)} />
                     </g>
                   )) : null}
                   {/* round wind puffs streaming past the volunteer (above him on the way down, below on the way up) */}

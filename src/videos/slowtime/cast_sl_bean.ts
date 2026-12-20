@@ -21,7 +21,7 @@ import { Pen, INK, blobPts } from "../bridge/toon";
 import { P2, rgba, local, thru, rrect, WHITE, cl01, lerp, mixP, alpha } from "./cast_kit";
 import {
   V3, SL_PAL, PARK, FPS, cycSin, Sitter, seatAt, blinkAt, palBlinkAt, beanMoodAt, palMoodAt, palAt, tossAt, duckAt, sweatAt, slowPh,
-  shotAt, k1, wob,
+  shotAt, k1, wob, lidEnv, slowmoAt, palPopAt,
 } from "./story";
 import { Card, unitW } from "./fx_cam";
 import { UM, solveArm, V3u, mix3u } from "./cast_rl_limb";
@@ -42,8 +42,10 @@ export const seatK = (who: Sitter, id: number, t = -1): Card => {
   // (agent c) the card TURNS to face the shot camera about the character's own base (a 2D cut-out never seen edge-on: no squashed bodies in the
   // oblique long views); the base keeps its card-unit x (U(base)), so every drawn point stays on the live plane through the base
   const b = baseAt(who, id, t), C = camOf(id, F(Math.max(0, t))).C, yaw = Math.atan2(C[0] - b[0], C[2] - b[2]);
-  const K0: Card = { O: [0, PARK[1], 0], S: SEAT_SC, yaw, roll: 0 }, q = unitW(K0, U(b[0] - PARK[0], 0));
-  return { O: [b[0] - q[0], PARK[1], b[2] - q[2]], S: SEAT_SC, yaw, roll: 0 };
+  // (QA) PAL's reveal pop-in scales his card about his feet (palPopAt)
+  const sc = SEAT_SC * (who === "pal" && t >= 0 ? Math.max(0.001, palPopAt(t)) : 1);
+  const K0: Card = { O: [0, PARK[1], 0], S: sc, yaw, roll: 0 }, q = unitW(K0, U(b[0] - PARK[0], 0));
+  return { O: [b[0] - q[0], PARK[1], b[2] - q[2]], S: sc, yaw, roll: 0 };
 };
 /** the layers' depth offsets (m toward the lens): the legs / lap, the hands in front of the chest */
 export const LAP_DZ = 0.12, HAND_DZ = 0.42;
@@ -166,6 +168,11 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
     }
     if (Bm.lookCam > 0.001) { const k = Bm.lookCam; setEyes({ look: [0, 0] }, k); }
     if (Bm.sheepish > 0.001) { const g = Bm.sheepish; wide = lerp(wide, 0, g); setEyes({ bot: 0.14, wide: 0.5 }, g); browUp = Math.max(browUp, 9 * g); blush = lerp(blush, 0.9, g); mouth = g > 0.4 ? { kind: "grin", k: 0.55 * g } : curve(14, dSmile); }
+    // (QA B2) shot 2's slow-mo: the head creeps round toward the ball + the eyes keep swelling (slow, never paused)
+    if (id === 2) { const sk = slowmoAt(t).k, cr = sm(cl01((f - 172) / 56)) * sk; tilt -= 0.09 * cr; headDx += 0.012 * cr; hs *= 1 + 0.05 * cr; }
+    // (QA B5) the meme: a WINCE on THE BOING (eyes squeezed, wobbly mouth, head ducks a touch); a big "HUH?" on NOBODY (brows way up, round "o")
+    if (Bm.wince > 0.001) { const k = Bm.wince; setEyes({ lid: 1 }, cl01(k * 1.4)); mouth = curve(10, dWavy); headDy += 0.012 * k; tilt += 0.05 * k; blink = 0; }
+    if (Bm.huh > 0.001) { const k = Bm.huh; wide = Math.max(wide, 0.8 * k); browUp = Math.max(browUp, 14 * k); setBrows([-14, -8], k); mouth = { kind: "o", k: 0.55 * k }; headDy -= 0.015 * k; tilt -= 0.05 * k; blink = 0; }
     // THE SNAP back to speed (44) / the spring up (243): a quick head JOLT (tilt + a little hop)
     tilt -= 0.07 * Bm.jolt; headDy -= 0.018 * Bm.jolt;
     // (the hovering slow-mo drop replaces the forehead beads: sweat = 0, THE SWEAT DROP = drop)
@@ -175,9 +182,14 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
     if (Pm.grin > 0.001) { mouth = { kind: "grin", k: 0.5 * Pm.grin }; }
     if (Pm.oops > 0.001) { const k = Pm.oops; mouth = curve(10, dWavy); browUp = Math.max(browUp, 10 * k); blush = lerp(blush, 0.8, k); }
     if (Pm.deadpan > 0.001) { const k = Pm.deadpan; setEyes({ lid: 0.5, bot: 0.1, look: [-0.7, 0.1] }, k); setBrows([3, 3], k); if (k > 0.4) mouth = curve(9, dFlat); }
+    if (Pm.up > 0.001) { const k = Pm.up; setEyes({ lid: 0, wide: 0.6, look: [-0.25, -0.85] }, k); browUp = Math.max(browUp, 8 * k); if (k > 0.5) mouth = { kind: "o", k: 0.3 }; headDy -= 0.01 * k; }
+    if (Pm.wince > 0.001) { const k = Pm.wince; setEyes({ lid: 1 }, cl01(k * 1.4)); mouth = curve(10, dWavy); headDy += 0.012 * k; tilt -= 0.05 * k; blink = 0; }
+    if (Pm.huh > 0.001) { const k = Pm.huh; wide = Math.max(wide, 0.8 * k); setEyes({ look: [0, 0] }, k); browUp = Math.max(browUp, 14 * k); mouth = curve(11, dWavy); headDy -= 0.015 * k; tilt += 0.06 * k; blink = 0; }
     if (Pm.amused > 0.001) { const k = Pm.amused; setEyes({ lid: 0.3, bot: 0.15, look: [-0.6, 0.2] }, k); browUp = Math.max(browUp, 10 * k); mouth = curve(9, dSmile); }
   }
   eyes = eyes.map((e) => ({ ...e, lid: lerp(Math.max(e.lid, blink), 0, sm(wide)) })) as [E1, E1];
+  // (QA B2) ONE super-slow blink in shot 2's slow-mo (it closes + opens over ~18 frames: time crawling)
+  if (bean && id === 2) { const sb = lidEnv(f, 204, 7, 2, 9) * slowmoAt(t).k; if (sb > 0.001) eyes = eyes.map((e) => ({ ...e, lid: Math.max(e.lid, sb) })) as [E1, E1]; }
   const hb = bodyU(hip, phi, 0, HEAD_UP);
   const hc: P2 = [hb[0] + M(headDx), hb[1] + M(headDy)];
 
@@ -204,16 +216,19 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
     // the palm tipping up), then straight back DOWN to rest 114-123 (the empty palm is never left raised; it closes late, low at his side).
     // Shot 1: the hand rises smoothly 46-52 (the ball pops onto the palm only once it is up: fx).
     const sid = shotAt(f).id, wd = Tz.wind;
-    const holdP = armTo(J, SR, Uy(hip[0] - 0.38 + 0.02 * wd, 0.97 - 0.05 * wd), 0.12, -1.5 + 0.12 * wd, [-0.9, 0.6, 0.3], 1);
-    const flick = armTo(J, SR, Uy(hip[0] - 0.36, 1.03), 0.14, -1.15, [-0.9, 0.6, 0.3], 1);
+    // (QA A2) the palm sits at SHOULDER height (the ball's centre ~ his shoulder line), held OUT to the side, well away from his face; the
+    // flick pushes it FORWARD + OUT toward BEAN with the palm staying FLAT (fingers never curl round the ball, never tipping up at the cheek)
+    // (the elbow pole points DOWN + out: a clear waiter's bend under the palm, never a straight sideways arm)
+    const holdP = armTo(J, SR, Uy(hip[0] - 0.47 + 0.02 * wd, 0.86), 0.14, -1.5 + 0.05 * wd, [-0.45, -0.75, 0.5], 1);
+    const flick = armTo(J, SR, Uy(hip[0] - 0.56, 0.88), 0.22, -1.45, [-0.45, -0.75, 0.5], 1);
     if (sid === 1) {
       const hold = k1(f, [[46, 0], [52, 1]]);
-      if (hold > 0.001) { armR = mixArm(J, restR, holdP, sm(hold)); waveBig = 1.15; }
+      if (hold > 0.001) { armR = mixArm(J, restR, holdP, sm(hold)); waveBig = 1.35; }
     } else if (sid === 2 && f < 124) {
       // 102-112 hold (+ the wind dip) | 112-114 THE FLICK (the palm tips up under the ball) | 114-123 the empty hand drops straight back down
       const fk = k1(f, [[112, 0], [114, 1]]), down = k1(f, [[114, 0], [123, 1]]);
       armR = f < 112 ? holdP : down <= 0.001 ? mixArm(J, holdP, flick, sm(fk), 0.01) : mixArm(J, flick, restR, sm(down), 0);
-      waveBig = 1.15;
+      waveBig = 1.35;
     }
   }
   if (bean && Bm.wrist > 0.001) {

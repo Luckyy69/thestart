@@ -18,7 +18,7 @@ import { INK, Pen } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
 import {
   V3, FPS, SL_PAL, BALL_R, BALL_HAND, ballAt, clockAt, clockPt, petalsAt, mindBlownAt, bushPt, beanHeadPt, inShot, slowmoAt, slowPh, shotAt, wrapF,
-  hookSide, integ, k1, wob, ballFacePt, BONK_F, TOTAL, BUSHES,
+  hookSide, integ, k1, wob, ballFacePt, BONK_F, TOTAL, BUSHES, palPopAt,
 } from "./story";
 import { headScr, headAt, handAt } from "./cast";
 import { camB, ndc, visH } from "./fx_cam";
@@ -81,7 +81,7 @@ export const hookBallAt = (w: number): { on: number; p: V3; spin: number } | nul
 /** the nestle point in THE BUSH (half in its front-top surface, so it reads as stuck in the leaves, never swallowed whole) */
 const nestPt = (): V3 => { const b = bushPt(0), r = BUSHES[0][2]; return [b[0] + 0.1 * r, b[1] + 0.42 * r, b[2] + 0.74 * r]; };
 /** PAL's palm top (the ball resting ON the open flat palm) */
-const palmBall = (id: number, t: number): V3 => add3(handAt(id, t, "R", "pal"), [0.0, BALL_R + 0.035, 0]);
+const palmBall = (id: number, t: number): V3 => add3(handAt(id, t, "R", "pal"), [0.0, BALL_R + 0.015, 0]);
 /** THE BALL as drawn: [centre, opacity, spin, size k, mode] (mode 0 palm, 1 flying, 2 bush, 3 grass) */
 type BallD = { p: V3; on: number; spin: number; sc: number; where: number; v: V3 };
 const ballD = (id: number, t: number): BallD | null => {
@@ -89,7 +89,7 @@ const ballD = (id: number, t: number): BallD | null => {
   if (id === 1 && f >= 48) {
     // (story ballAt's hook branch returns "off" for shot 1 >= 48, so its palm branch is never reached: drawn here) THE BALL pops onto PAL's
     // palm once his hand is up (50-55)
-    const sc = Math.min(1, k1(f, [[50, 0], [53, 1.12], [55, 1]]));
+    const sc = palPopAt(t);
     return sc < 0.02 ? null : { p: palmBall(id, t), on: 1, spin: 0, sc, where: 0, v: [0, 0, 0] };
   }
   if (hookSide(f)) {
@@ -101,7 +101,7 @@ const ballD = (id: number, t: number): BallD | null => {
   if (B.on < 0.02) return null;
   if (B.where === 0) {
     // ON the palm: shot 1 pops onto the palm once his hand is up (50-54), shot 2 rides the wind dip
-    const sc = id === 1 ? Math.min(1, k1(f, [[50, 0], [53, 1.12], [55, 1]])) : 1;
+    const sc = id === 1 ? palPopAt(t) : 1;
     if (sc < 0.02) return null;
     return { p: palmBall(id, t), on: 1, spin: 0, sc, where: 0, v: [0, 0, 0] };
   }
@@ -242,7 +242,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   if (Ck.k > 0.02 && (id === 1 || id === 2 || id === 4)) {
     const kk = Ck.k, pop = 1 + 0.12 * Math.sin(Math.PI * cl(kk)) * (kk < 1 ? 1 : 0);
     // (the hook: lifted a touch so the round face shows above + beside his big head, still under the hook band)
-    const Pt = id === 1 || hk ? add3(clockPt(), [0.0, 0.06, 0]) : clockPt(), wd = (id === 1 || hk ? 0.68 : 0.62) * (0.55 + 0.45 * sm(kk)) * pop, turn = Ck.turn + 0.012 * Ck.tick;
+    const Pt = id === 1 || hk ? add3(clockPt(), [0.0, 0.06, 0]) : add3(clockPt(), [-0.25, 0.22, 0]), wd = (id === 1 || hk ? 0.68 : 0.8) * (0.55 + 0.45 * sm(kk)) * pop, turn = Ck.turn + 0.012 * Ck.tick;
     card(`slClock|${q8(kk)}|${Math.round(turn * 480)}`, (p) => withAlpha(p.g, sm(kk), (h) => clockDraw(h, turn)), Pt, wd, wd, -0.05);
   }
   // ---- THE HANGING PETALS + LEAVES (almost frozen in the air, turning slowly; spread round BEAN in the slow-mo frames) ----
@@ -251,11 +251,13 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     const wide = id === 2, n = wide ? 14 : 11, sx = wide ? 2.4 : 1.25, sy = wide ? 1.5 : 0.95, Hc = beanHeadPt();
     for (let i = 0; i < n; i++) {
       const hx = hsh(i, 1), hy = hsh(i, 2), hz = hsh(i, 3);
-      const x = Hc[0] - sx * 0.5 + sx * hx + (wide ? -0.35 : 0.05) + 0.0009 * ph * (0.6 + hz), y = Hc[1] - sy * 0.55 + sy * hy - 0.0006 * ph * (0.5 + hx), z = Hc[2] + 0.18 + 0.45 * hz;
+      // (QA B2) shot 2: the petals visibly DRIFT (a slow crawl in the slow-mo, not frozen)
+      const dk = wide ? 0.022 : 0.0009, dky = wide ? 0.012 : 0.0006;
+      const x = Hc[0] - sx * 0.5 + sx * hx + (wide ? -0.35 - 0.4 : 0.05) + dk * ph * (0.6 + hz), y = Hc[1] - sy * 0.55 + sy * hy + (wide ? 0.25 : 0) - dky * ph * (0.5 + hx), z = Hc[2] + 0.18 + 0.45 * hz;
       // (shot 2: a few drift nearer the lens for depth: bigger on screen)
       const zz = wide ? z + (i % 3 === 0 ? 0.9 : 0.25) : z;
       const Pt: V3 = [x, y + 0.012 * Math.sin(ph * 0.05 + i), zz], sz = (wide ? 0.12 : 0.075) * (0.8 + 0.4 * hsh(i, 4));
-      const k = Pe.k * guard(Pt, sz, 1.0), rot = i * 1.3 + 0.012 * ph * (i % 2 ? 1 : -1), kind = i % 4 === 0 ? 0 : i % 4 === 2 ? 2 : 1;
+      const k = Pe.k * guard(Pt, sz, 1.0), rot = i * 1.3 + (wide ? 0.06 : 0.012) * ph * (i % 2 ? 1 : -1), kind = i % 4 === 0 ? 0 : i % 4 === 2 ? 2 : 1;
       if (k > 0.03) card(`slPetal|${kind}|${q8(k)}|${Math.round(rot * 12)}`, (p) => withAlpha(p.g, k, (h) => petal(h, kind, rot)), Pt, sz, sz, 0.02, { cw: 128, ch: 128 });
     }
   }

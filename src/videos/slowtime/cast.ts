@@ -9,7 +9,7 @@
 //     chunky, nothing between them; NO open mouth interior.
 // CONTRACTS (fx / lightfx / overlays read these): headAt, mouthPt, handAt, headScr, beanAt, castAt, Who.
 import { Stage, CamInfo, prepStage } from "../bridge/cast";
-import { V3, Who, seatAt, inShot } from "./story";
+import { V3, Who, seatAt, inShot, palPopAt } from "./story";
 import { camB, unitW, ndc, visH, nearer } from "./fx_cam";
 import { UM } from "./cast_rl_limb";
 import { F, fkey, camOf, lightOf, windowed, bbOf } from "./cast_tn_kit";
@@ -42,7 +42,7 @@ export const headScr = (id: number, t: number, who: Who = "bean"): [number, numb
 export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "golden"): Stage => {
   prepStage(light, cam);
   const out: Stage = { places: [], fx: [] }, lt = lightOf(cam), f = F(t), B = camOf(id, f, cam), C = B.C;
-  for (const who of (["pal", "bean"] as Sitter[]).filter((w) => inShot(id).includes(w))) {
+  for (const who of (["pal", "bean"] as Sitter[]).filter((w) => inShot(id).includes(w) && (w !== "pal" || palPopAt(t) > 0.02))) {
     const s = sitAt(who, id, t, C, lt), K = seatK(who, id, t);
     const kB = fkey({ pz: s.pz, hc: s.hc, tilt: s.tilt, yaw: s.yaw, hs: s.hs, br: s.br, eyes: s.eyes, w: s.wide, brows: s.brows, bu: s.browUp, phi: s.phi, mouth: s.mouth, blush: s.blush, gl: s.gloss, sq: s.sq, hip: s.hip, lt });
     const kL = fkey({ pz: s.pz, hip: s.hip, fl: s.floor, li: s.lift, lL: s.liftL, ss: s.shoeSq, br: s.br, sq: s.sq, phi: s.phi, lt });

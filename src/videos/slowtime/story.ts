@@ -387,7 +387,8 @@ export const LAWN_Y = 0, LAWN_FLAT_R = 7;
 export const PATH_W = 1.3;
 export const PATH_PTS: [number, number][] = [[-30, -6.5], [-14, -4.2], [-6, -2.9], [0, -2.6], [6, -3.2], [12, -4.6], [30, -8]];
 /** the round bushes [x, z, r]: [0] = THE BUSH the ball bonks into (just behind BEAN on the screen-left, inside C2slow) */
-export const BUSHES: [number, number, number][] = [[-1.35, 0.5, 0.5], [4.6, -1.6, 0.6], [-3.6, -2.0, 0.55], [1.7, -5.0, 0.7], [-6.6, -3.4, 0.62], [7.2, -0.6, 0.5], [-9.5, -1.2, 0.7]];
+// (QA B3) THE BUSH moved in nearer BEAN (screen-left, a touch behind him) so it sits WHOLE in C2slow and the bonk lands on screen
+export const BUSHES: [number, number, number][] = [[-0.9, 0.2, 0.4], [4.6, -1.6, 0.6], [-3.6, -2.0, 0.55], [1.7, -5.0, 0.7], [-6.6, -3.4, 0.62], [7.2, -0.6, 0.5], [-9.5, -1.2, 0.7]];
 export const BUSH_HIT: V3 = [BUSHES[0][0], BUSHES[0][2] * 0.95, BUSHES[0][1]];
 export const FLOWER_BEDS: [number, number, number][] = [[2.6, -2.9, 0.75], [-2.3, -4.6, 0.9], [5.6, -5.0, 0.8], [-5.4, -0.6, 0.6]];
 export const POND_C: V3 = [-5.5, 0, -10], POND_R = 2.8;
@@ -406,6 +407,9 @@ export const BEAN_SPOT: V3 = [0, GROUND_Y, 1.0];
  *  (shots 3-4: screen-right, a clear gap, a touch behind: never behind his hips) */
 export const PAL_TOSS: V3 = [2.6, GROUND_Y, 0.95];
 export const PAL_NEAR: V3 = [1.0, GROUND_Y, 0.6];
+/** (QA B1) PAL's spot in shot 2 (THE TOSS two-shot): screen-right of BEAN and NEARER the lens, so the low C2toss reads both big (depth
+ *  instead of width) */
+export const PAL_THROW: V3 = [1.7, GROUND_Y, 2.7];
 /** head centre height above the base (standing) */
 export const STAND_HEAD_DY = BEAN_HEAD_Y;
 /** THE BALL (fx draws it: ONE big round soft red-and-white ball (two round red patches + a white band), BALL_R radius). The toss path: from
@@ -413,8 +417,8 @@ export const STAND_HEAD_DY = BEAN_HEAD_Y;
  *  over where his head was and down into THE BUSH (BUSH_HIT). The hook path: HOOK_BALL (approach from the screen-right front -> beside his
  *  screen-right cheek -> zipping past behind his ear). Its rest spot in shot 4: on the grass at PAL's feet (BALL_REST). */
 export const BALL_R = 0.12;
-export const BALL_HAND: V3 = [PAL_TOSS[0] - 0.3, 1.12, PAL_TOSS[2] + 0.04];
-export const BALL_ARC = 0.32;
+export const BALL_HAND: V3 = [PAL_THROW[0] - 0.5, 1.0, PAL_THROW[2] + 0.04];
+export const BALL_ARC = 0.12;
 export const HOOK_BALL: V3[] = [[0.74, 1.37, 1.42], [0.37, 1.36, 1.18], [0.31, 1.35, 1.12], [0.1, 1.41, 0.74], [-0.8, 1.45, 0.42]];
 export const BALL_REST: V3 = [1.25, 0.11, 1.05];
 /** THE CLOCK FACE (fx; the slow-mo's signature: a big round cartoon clock face floating BEHIND BEAN's head (CLOCK_DZ behind his head, CLOCK_R
@@ -446,13 +450,13 @@ const Pw = (x: number, y: number, z: number): V3 => at(PARK, x, y, z);
 export type Sitter = "bean" | "pal";
 export type Who = Sitter;
 /** a character's card-plane ANCHOR in shot id (world): BEAN = BEAN_SPOT (every shot), PAL = PAL_TOSS (shots 1-2) / PAL_NEAR (shots 3-4) */
-export const seatAt = (who: Sitter, id: number): V3 => { const p = who === "pal" ? (id >= 3 ? PAL_NEAR : PAL_TOSS) : BEAN_SPOT; return Pw(p[0], p[1], p[2]); };
+export const seatAt = (who: Sitter, id: number): V3 => { const p = who === "pal" ? (id >= 3 ? PAL_NEAR : id === 2 ? PAL_THROW : PAL_TOSS) : BEAN_SPOT; return Pw(p[0], p[1], p[2]); };
 /** a character's head centre at rest (world): the contract line (fx / lightfx guards; cast headAt is the drawn one) */
 export const headRestPt = (who: Who, id: number): V3 => { const s = seatAt(who, id); return [s[0], s[1] + STAND_HEAD_DY, s[2] + 0.04]; };
 /** BEAN's head centre at rest (world, BEAN_SPOT) */
 export const beanHeadPt = (): V3 => headRestPt("bean", 1);
 /** the ball's target just in front of BEAN's face (world) */
-export const ballFacePt = (): V3 => { const h = beanHeadPt(); return [h[0] + 0.08, h[1] + 0.02, h[2] + 0.26]; };
+export const ballFacePt = (): V3 => { const h = beanHeadPt(); return [h[0] + 0.36, h[1] + 0.0, h[2] + 0.3]; };
 /** the clock face's centre behind BEAN's head (world) */
 export const clockPt = (): V3 => { const h = beanHeadPt(); return [h[0] + CLOCK_DX, h[1] + CLOCK_DY, h[2] + CLOCK_DZ]; };
 /** bush i's centre (world, the middle of its round cluster) / flower bed i / tree i's crown centre */
@@ -533,6 +537,8 @@ export const duckAt = (t: number) => {
 };
 /** BONK_F: the ball bonks softly into THE BUSH (fx: round leaf puffs; sets: bushWobble; ov_fx: the warm edge flash) */
 export const BONK_F = 241;
+/** piecewise-LINEAR keys (no stop at a key: a constant speed per segment) */
+const plin = (f: number, K: number[][]) => { if (f <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (f <= K[i][0]) return K[i - 1][1] + ((K[i][1] - K[i - 1][1]) * (f - K[i - 1][0])) / (K[i][0] - K[i - 1][0]); return K[K.length - 1][1]; };
 /** THE BALL (fx; ONE big round soft red-and-white ball): on (0..1 drawn), p (world centre), r (radius m), spin (rad: its roll, slowed in the
  *  slow-mo), u (0..1.6 the toss path parameter: 0 = in PAL's hand, 1 = in front of BEAN's face, 1.6 = in THE BUSH), slow (= slowmoAt.k),
  *  trail (0..1 the round MOTION PUFFS behind it: hanging + stretched apart in the slow-mo, never streaks), where (0 = held in PAL's palm, 1 =
@@ -559,8 +565,9 @@ export const ballAt = (t: number) => {
   }
   if (id === 2) {
     if (f < 112) return { ...off, on: 1, p: H, where: 0 };
-    const rate = (g: number) => slowmoAt(g / FPS).rate;
-    let u = integ((g) => 0.0125 * rate(g), 112, Math.min(f, 229));
+    // (QA B1 / B2) a quick POP off the palm on 112, the rush at his face (u 0.80 by 150), braking into the slow-mo, then a visible CRAWL
+    // (u 0.86 -> 0.98 = ~1 ball width over 168-229) to beside his cheek
+    let u = plin(Math.min(f, 229), [[112, 0], [115, 0.1], [150, 0.8], [168, 0.86], [229, 0.98]]);
     if (f > 229) u += integ((g) => 0.07 * smooth((g - 229) / 2), 229, f);
     const bonk = wob(f, BONK_F, 1, 5);
     if (u >= 1.6 || f >= BONK_F) return { ...off, on: 1, p: Bh, u: 1.6, where: 2, bonk, spin: 0 };
@@ -578,7 +585,7 @@ export const clockAt = (t: number) => {
   const f = t * FPS, s = slowmoAt(t).k, hk = hookSide(f), w = hk ? wrapF(f) : f;
   let tick = 0;
   for (const c of CLOCK_TICKS) if ((hk && c < 100) || (!hk && c > 100)) tick = Math.max(tick, wob(w, c, 1, 4));
-  return { k: s, turn: 0.1 + slowPh(t) * 0.0025, tick };
+  return { k: s, turn: 0.1 + slowPh(t) * 0.009, tick };
 };
 /** THE HANGING PETALS + LEAVES (fx: small round petals (pink / white) + round leaves drifting across the frame, almost FROZEN in the slow-mo,
  *  turning slowly): k (0..1 drawn: with the slow-mo, faded in a touch earlier), ph (= slowPh: their drift clock; drift speed x 1 frame of
@@ -595,16 +602,21 @@ export const sweatAt = (t: number) => {
 /** PAL (cast): p (world: his base), face (-1 = toward BEAN (screen-left) .. 0 = the lens); he stands still in every shot (no walks) */
 /** PAL_EXIT: (cam pass) after TELL ME exits PAL scoots off to the screen-right 734-746 (PAL_NEAR -> PAL_TOSS, his frame-0 spot: the loop
  *  seam 761 -> 0 matches exactly; his face crosses the frame edge in ~3 frames), quick chunky steps (walk) */
-export const PAL_EXIT: [number, number] = [734, 746];
+export const PAL_EXIT: [number, number] = [722, 729];
 export const palAt = (t: number) => {
   const f = t * FPS, id = shotAt(f).id;
   if (id === 4 && f >= PAL_EXIT[0]) {
-    const u = smooth((f - PAL_EXIT[0]) / (PAL_EXIT[1] - PAL_EXIT[0])), a = Pw(...PAL_NEAR), b = Pw(...PAL_TOSS);
+    // (QA A1) an EASE-IN scoot while C4ask still holds (the loop glide only eases out of 730): he is fast by the time his face meets the edge
+    // (crossing it in ~1-2 frames, ~726-727) and fully out before the loop glide starts (730)
+    const x = clamp01((f - PAL_EXIT[0]) / (PAL_EXIT[1] - PAL_EXIT[0])), u = x * x * x, a = Pw(...PAL_NEAR), b = Pw(...PAL_TOSS);
     return { p: [a[0] + (b[0] - a[0]) * u, a[1], a[2] + (b[2] - a[2]) * u] as V3, walk: f < PAL_EXIT[1] ? 1 : 0, ph: cyc(f, 4), face: 0 };
   }
   return { p: seatAt("pal", id), walk: 0, ph: cyc(f, 2), face: id <= 2 ? -1 : 0 };
 };
 /** PAL's head centre (world, live) */
+/** (QA) PAL's POP-IN in the reveal: he stays hidden (scale 0) while the pull-back glide would cut his face at the right edge, then pops up
+ *  from his feet with a springy overshoot 61-67 (ball on palm, face already whole in frame); 1 everywhere else */
+export const palPopAt = (t: number) => { const f = t * FPS; return shotAt(f).id === 1 ? k1(f, [[61, 0], [64, 1.12], [67, 1]]) : 1; };
 export const palHeadPt = (t: number): V3 => { const p = palAt(t).p; return [p[0], p[1] + STAND_HEAD_DY, p[2] + 0.04]; };
 /** THE CLOUD (sets: a big soft ROUND cumulus; lightfx: its SILVER RIM glow + the sun's halo dimming): k (0..1 how much of the sun disc it
  *  covers), dx (deg: its centre's offset from the sun, -CLOUD_IN = parked to the left .. 0 = right over the disc), dy (deg up), rim (0..1 the
@@ -753,6 +765,9 @@ export const beanMoodAt = (t: number) => {
     blown: mindBlownAt(t).k,
     sheepish: id === 4 ? k1(f, [[670, 0], [677, 1], [728, 1], [740, 0]]) : 0,
     lookCam: lookCamAt(t),
+    // (QA B5) the meme's reactions: a wince on THE BOING (350), a big "huh?" face on NOBODY (508)
+    wince: id === 3 ? k1(f, [[347, 0], [350, 1], [358, 1], [365, 0]]) : 0,
+    huh: id === 3 ? k1(f, [[503, 0], [508, 1], [528, 1], [536, 0]]) : 0,
   };
 };
 /** PAL's face moods (cast): grin (the happy "catch!" grin: the reveal + the toss), oops (0..1 a sheepish "oops" grin after the bonk 241-259),
@@ -760,7 +775,9 @@ export const beanMoodAt = (t: number) => {
  *  eyes toward BEAN = -1, the lens = 0) */
 export const palMoodAt = (t: number) => {
   const f = t * FPS, id = shotAt(f).id, D = id === 3 ? k1(f, [[296, 0], [304, 1]]) : 0;
-  return { grin: id <= 2 ? 1 - k1(f, [[241, 0], [245, 1]]) * (id === 2 ? 1 : 0) : 0, oops: id === 2 ? k1(f, [[243, 0], [248, 1]]) : 0, deadpan: D, amused: id === 4 ? k1(f, [[672, 0], [680, 1], [728, 1], [740, 0]]) : 0, lookAt: id <= 2 ? -1 : id === 3 ? -0.8 : 0 };
+  const up = id === 3 ? k1(f, [[300, 0], [308, 1], [496, 1], [503, 0]]) : 0, wince = id === 3 ? k1(f, [[347, 0], [350, 1], [358, 1], [365, 0]]) : 0, huh = id === 3 ? k1(f, [[503, 0], [508, 1], [528, 1], [536, 0]]) : 0;
+  // (QA B5) PAL watches the bubble (up 300-503), winces on THE BOING, a big "huh?" on NOBODY, deadpan only after it
+  return { up, wince, huh, grin: id <= 2 ? 1 - k1(f, [[241, 0], [245, 1]]) * (id === 2 ? 1 : 0) : 0, oops: id === 2 ? k1(f, [[243, 0], [248, 1]]) : 0, deadpan: D * (1 - up) * (1 - huh), amused: id === 4 ? k1(f, [[672, 0], [680, 1], [728, 1], [740, 0]]) : 0, lookAt: id <= 2 ? -1 : id === 3 ? -0.8 : 0 };
 };
 /** THE OVERLAY LABELS (global frame): scary ("SCARY!" SCARY_SCR: from 64 (C1reveal lands), ON "scary" 69, held to 96), incoming ("INCOMING!"
  *  INCOMING_SCR: ON "flies" 116, held to 148), slowmo ("SLOW MO" SLOWMO_SCR: from 172 (C2slow lands 170), ON "slow" 195, held to 226), ft
@@ -887,10 +904,13 @@ const C1reveal = (f: number) => K(f, Pc(0.77, 1.45, 8.4), Pc(1.3, 1.2, 0.8), 44)
 // (cam pass) the pull-back's middle (54): BEAN's head whole on the screen-left, the sun still left of the hook lines
 const C1mid = (f: number) => K(f, Pc(0.3, 1.43, 5.4), Pc(0.61, 1.35, 0.9), 44);
 // C2toss (102-150): THE TOSS two-shot: PAL (screen-right) + BEAN (screen-left) whole, the ball's arc between them; "INCOMING!" top
-const C2toss = (f: number) => K(f, Pc(1.3, 1.3, 9.0), Pc(1.3, 1.1, 0.8), 40);
+// (QA B1) a LOW, closer setup (clearly not C1reveal): PAL near the lens screen-right, BEAN deeper screen-left, both whole, the sun left
+const C2toss = (f: number) => K(f, Pc(0.2, 0.95, 8.0), Pc(0.95, 1.1, 1.5), 47);
 // C2slow (170-259): THE SLOW-MO: BEAN mid-shot (head to knees: room for THE DUCK's squash), the ball closing from screen-right, THE BUSH behind
 // him on the screen-left (the bonk 241), the clock face behind his head; "SLOW MO" top
-const C2slow = (f: number) => K(f, Pc(0.3, 1.25, 4.6), Pc(-0.2, 1.05, 0.9), 48);
+// (QA B2-B4) turned a touch screen-right + level: BEAN centre-right, the ball crawling in on the right, THE BUSH whole on the left, the sun
+// disc upper-left under "SLOW MO", the clock ring up-left round his head
+const C2slow = (f: number) => K(f, Pc(-0.5, 1.2, 4.7), Pc(-0.17, 1.17, 0.91), 50);
 // C3turn (259-288): THE TURN's frame (low angle): BEAN + PAL (beside him) + THE SUN DISC over the skyline + THE CLOUD drifting over it (the
 // cause in frame at 259)
 // (cam pass) head-height camera looking along the sun's bearing: the sun + THE CLOUD sit in the open sky gap above both heads (y ~.16-.43),
