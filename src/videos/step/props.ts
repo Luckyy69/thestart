@@ -32,8 +32,8 @@ export class Props {
     this.root.add(this.stairs); this.stairs.position.set(...STAIRS);
     const B = new Batch(0.25), wx = (WALL_X0 + WALL_X1) / 2;
     // pots on the parapet top (stepping down with it) + by the house wall on the steps
-    for (const [z, s] of [[2.6, 1], [-0.9, 2], [-2.6, 3], [-4.3, 4]] as [number, number][]) pot(B, wx, floorY(z) + WALL_H, z, 0.11, s);
-    for (const [z, s] of [[-1.4, 5], [-3.1, 6], [-5.3, 7]] as [number, number][]) pot(B, SP_X0 + 0.25, floorY(z), z, 0.14, s);
+    for (const [z, s, r] of [[6.0, 1, 0.11], [-0.9, 2, 0.12], [-2.6, 3, 0.1], [-4.3, 4, 0.12], [-6.4, 10, 0.11], [-8.7, 11, 0.12], [-11.2, 12, 0.11]] as [number, number, number][]) pot(B, wx, floorY(z) + WALL_H, z, r, s);
+    for (const [z, s, r] of [[-1.4, 5, 0.14], [-3.1, 6, 0.12], [-5.3, 7, 0.14], [-7.6, 13, 0.13], [-10.1, 14, 0.14]] as [number, number, number][]) pot(B, SP_X0 + 0.25, floorY(z), z, r, s);
     // two round topiary planters on the landing against the house wall
     for (const [z, s] of [[1.4, 8], [3.2, 9]] as [number, number][]) { pot(B, HOUSE_X + 0.3, 0, z, 0.2, s); B.add(sph(0.3, HOUSE_X + 0.3, 0.62, z, 1, 1, 1, 20), P.foliage, "soft"); }
     B.build(this.stairs);

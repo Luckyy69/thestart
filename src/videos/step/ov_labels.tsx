@@ -14,30 +14,28 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import {
-  labelsAt, ovOp, SP_PAL, JOLT_SCR, NOTHING_SCR, LURCH_SCR, BADUM_SCR, PREBUILT_SCR, WRONG_SCR, GUESS_SCR, THOUGHT_SCR, FPS, HOOK_OUT, HOOK_BOTTOM,
+  labelsAt, ovOp, SP_PAL, JOLT_SCR, NOTHING_SCR, LURCH_SCR, BADUM_SCR, PREBUILT_SCR, WRONG_SCR, GUESS_SCR, FPS, HOOK_OUT, HOOK_BOTTOM,
 } from "./story";
-import { OW, OH, OM, MIN_CAP, MIN_SX, textW, fsForCap, fitLine, snap, Word, solve, facesOver, CAP_BAND, Rect } from "./ov_kit";
+import { OW, OH, OM, MIN_CAP, MIN_SX, textW, fsForCap, fitLine, snap, Word, solve, facesOver, bodiesOver, CAP_BAND, Rect } from "./ov_kit";
+import { thoughtRects } from "./ov_thought";
 
 const P = SP_PAL;
 const INK_W = 11;
 type Icon = "bolt" | "ring" | "arrow" | "heart" | "hat" | "cross" | "quest";
 type Spec = {
   key: string; text: string; scr: [number, number, number]; win: [number, number]; tag: string; ink: string; rim: string; icon?: Icon; pill?: string;
-  soft?: () => Rect[];
+  hard?: () => Rect[];
 };
-/** THE THOUGHT BUBBLE's screen box (shot 4): a SOFT obstacle */
-const thoughtRect = (): Rect[] => {
-  const x = THOUGHT_SCR[0] * OW, y = THOUGHT_SCR[1] * OH, r = THOUGHT_SCR[2] * OW;
-  return [{ x0: x - r * 1.1, x1: x + r * 1.1, y0: y - r * 1.1, y1: y + r * 1.4 }];
-};
+/** THE THOUGHT BUBBLE (shot 4, ov_thought's own solved layout): a HARD obstacle (a label never covers the bubble) */
+const thoughtRect = (): Rect[] => thoughtRects();
 const SPECS: Spec[] = [
-  { key: "jolt", text: "JOLT!", scr: JOLT_SCR, win: [70, 105], tag: P.joltTag, ink: P.joltInk, rim: P.labelBg, icon: "bolt" },
+  { key: "jolt", text: "JOLT!", scr: JOLT_SCR, win: [75, 105], tag: P.joltTag, ink: P.joltInk, rim: P.labelBg, icon: "bolt" },
   { key: "nothing", text: "NOTHING", scr: NOTHING_SCR, win: [150, 173], tag: P.nothingTag, ink: P.nothingInk, rim: P.labelRim, icon: "ring" },
   { key: "lurch", text: "LURCH", scr: LURCH_SCR, win: [186, 216], tag: P.lurchTag, ink: P.lurchInk, rim: P.labelBg, icon: "arrow" },
-  { key: "badum", text: "BA-DUM!", scr: BADUM_SCR, win: [216, 254], tag: P.badumTag, ink: P.badumInk, rim: P.labelBg, icon: "heart" },
-  { key: "prebuilt", text: "PRE-BUILT", scr: PREBUILT_SCR, win: [344, 378], tag: P.preTag, ink: P.preInk, rim: P.labelBg, icon: "hat", soft: thoughtRect },
-  { key: "wrong", text: "WRONG!", scr: WRONG_SCR, win: [469, 498], tag: P.wrongTag, ink: P.wrongInk, rim: P.labelBg, icon: "cross" },
-  { key: "guess", text: "A GUESS", scr: GUESS_SCR, win: [512, 539], tag: P.guessTag, ink: P.guessInk, rim: P.labelRim, icon: "quest" },
+  { key: "badum", text: "BA-DUM!", scr: BADUM_SCR, win: [216, 246], tag: P.badumTag, ink: P.badumInk, rim: P.labelBg, icon: "heart" },
+  { key: "prebuilt", text: "PRE-BUILT", scr: PREBUILT_SCR, win: [344, 378], tag: P.preTag, ink: P.preInk, rim: P.labelBg, icon: "hat", hard: thoughtRect },
+  { key: "wrong", text: "WRONG!", scr: WRONG_SCR, win: [469, 498], tag: P.wrongTag, ink: P.wrongInk, rim: P.labelBg, icon: "cross", hard: thoughtRect },
+  { key: "guess", text: "A GUESS", scr: GUESS_SCR, win: [512, 539], tag: P.guessTag, ink: P.guessInk, rim: P.labelRim, icon: "quest", hard: thoughtRect },
 ];
 const PADX = 0.3, PADY = 0.32, LINE = 1.32;
 /** the icon sticker: radius SR x cap, its centre SI x its radius in from the tag's top-right corner (so it overhangs by (1 - SI) x radius) */
@@ -62,10 +60,11 @@ const geoAt = (S: Spec, wish: number): Geo => {
   return { cap, sx: fit.sx, tw: fit.w, bw, bh, sr, ph, pw, ovR, ovT, ovB, hw: (bw + ovR) / 2 + INK_W, hh: (bh + ovT + ovB) / 2 + INK_W };
 };
 const layCalc = (S: Spec) => {
-  // hard: every face over the label's whole window, the caption band, the hook band while it is up; soft: the prop the beat is about
   const faces = facesOver(S.win[0], S.win[1]);
   const hook: Rect[] = S.win[0] < HOOK_OUT ? [{ x0: 0, x1: OW, y0: 0, y1: HOOK_BOTTOM * OH + 12 }] : [];
-  const hard = [...faces, CAP_BAND, ...hook], soft = S.soft ? S.soft() : [];
+  // hard: the faces, the captions, the hook, the thought bubble (shot 4); soft: the bodies (torso, hands, feet: kept clear when the framing
+  // allows, never at the cost of a face)
+  const hard = [...faces, CAP_BAND, ...hook, ...(S.hard ? S.hard() : [])], soft = bodiesOver(S.win[0], S.win[1]);
   const wish = Math.max(MIN_CAP + 1.5, S.scr[2] * OH), cx = S.scr[0] * OW, cy = S.scr[1] * OH;
   const caps: number[] = [];
   for (let c = wish; c > MIN_CAP + 1.5; c -= 6) caps.push(c);
@@ -82,7 +81,7 @@ const layCalc = (S: Spec) => {
     }
   }
   const G = geoAt(S, MIN_CAP + 1.5);
-  const p = solve(S.key, cx, cy, G.hw, G.hh, hard, { up: 0.9, w: [...faces.map(() => 40), 1, ...hook.map(() => 8)] });
+  const p = solve(S.key, cx, cy, G.hw, G.hh, hard, { up: 0.9, w: [...faces.map(() => 40), 1, ...hook.map(() => 8), ...hard.slice(faces.length + 1 + hook.length).map(() => 20)] });
   return { G, x: p.x - G.ovR / 2, y: p.y + (G.ovT - G.ovB) / 2 };
 };
 const LAY = new Map<string, ReturnType<typeof layCalc>>();

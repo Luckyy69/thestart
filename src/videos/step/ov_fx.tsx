@@ -7,9 +7,9 @@
 //     "BA-DUM!" (BADUM_SCR is above it: the heart sits just over the head).
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { joltAt, heartAt, ovOp, SP_PAL, FPS, shotAt } from "./story";
+import { joltAt, heartAt, ovOp, SP_PAL, FPS, shotAt, WF } from "./story";
 import { headScr } from "./cast";
-import { OW, OH, snap } from "./ov_kit";
+import { OW, OH, snap, TOP_Y, WM_X } from "./ov_kit";
 
 const P = SP_PAL;
 const INK_W = 10;
@@ -21,8 +21,19 @@ export const ScreenFx: React.FC = () => {
   const flash = J.flash;
   let heart: React.ReactNode = null;
   if (H.k > 0.001 && shotAt(f).id === 3) {
-    const [x0, y0, r0] = headScr(3, t, "bean"), x = x0 * 0.75, r = r0 * 0.75, y = y0 * 0.75 - r * (1.9 + 0.5 * H.rise);
-    const s = Math.max(48, Math.min(110, r * 0.75)) * (1 + 0.16 * H.beat), k = snap(H.k);
+    const [x0, y0, r0] = headScr(3, t, "bean");
+    let x = x0 * 0.75;
+    const r = r0 * 0.75;
+    let y = y0 * 0.75 - r * (1.9 + 0.5 * H.rise);
+    const s = Math.max(48, Math.min(100, r * 0.75)) * (1 + 0.16 * H.beat), k = snap(H.k);
+    // (watermark) ONE decision for the whole hold (from the head on "heart" 222, so the heart never jumps): a heart that would rise into the
+    // top band caps its rise just under the band when it still clears the hair, else slides right of the watermark corner
+    const [, yK, rK0] = headScr(3, WF.heart / FPS, "bean"), rK = rK0 * 0.75, sMax = Math.max(48, Math.min(100, rK * 0.75)) * 1.16;
+    const yMin = TOP_Y * OH + sMax * 1.05;
+    if (yK * 0.75 - rK * 2.4 - sMax * 1.2 < TOP_Y * OH) {
+      if (yK * 0.75 - rK * 1.2 - sMax * 0.7 >= yMin) y = Math.max(y, yMin);
+      else x = Math.max(x, WM_X * OW + sMax * 2.1);
+    }
     heart = (
       <g transform={`translate(${x} ${y}) scale(${k})`} opacity={ovOp(H.k)}>
         {H.ticks > 0.05 ? [-1, 1].map((sd) => (

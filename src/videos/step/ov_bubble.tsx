@@ -9,16 +9,42 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { bubbleAt, arrowAt, ovOp, SP_PAL, BUBBLE_SCR, TELL_SCR, FPS } from "./story";
-import { OW, OH, OM, MIN_CAP, fitLine, snap, Word, solve, facesOver, faceOf, CAP_BAND, textW, fsForCap } from "./ov_kit";
+import { OW, OH, OM, MIN_CAP, fitLine, snap, Word, solve, facesOver, faceOf, bodiesOver, CAP_BAND, textW, fsForCap } from "./ov_kit";
 
 const P = SP_PAL;
 const INK_W = 11;
-/** the drawn SHOE-PRINT icon (centre 0, 0; half length s): a round sole oval + a round heel pad + 4 round toe dots */
+/** the drawn SHOE-PRINT icon (centre 0, 0; half length s): ONE sneaker sole seen from below (a wide round toe box, a narrow arch, a round
+ *  heel; a split between the sole + the heel), with fat rounded tread bars, plus a smaller faded print behind it (a walking trail) */
+const solePath = (s: number) => {
+  const q = (x: number, y: number) => `${(x * s).toFixed(1)} ${(y * s).toFixed(1)}`;
+  return `M${q(0, -1)} C${q(0.4, -1)} ${q(0.5, -0.62)} ${q(0.44, -0.3)} C${q(0.4, -0.08)} ${q(0.26, 0.02)} ${q(0.24, 0.16)} L${q(-0.3, 0.16)} C${q(-0.34, 0.0)} ${q(-0.46, -0.16)} ${q(-0.46, -0.4)} C${q(-0.46, -0.76)} ${q(-0.32, -1)} ${q(0, -1)} Z`;
+};
+const heelPath = (s: number) => {
+  const q = (x: number, y: number) => `${(x * s).toFixed(1)} ${(y * s).toFixed(1)}`;
+  return `M${q(-0.28, 0.32)} L${q(0.26, 0.32)} C${q(0.3, 0.62)} ${q(0.22, 1)} ${q(-0.01, 1)} C${q(-0.24, 1)} ${q(-0.32, 0.62)} ${q(-0.28, 0.32)} Z`;
+};
+const Print: React.FC<{ s: number; fill: string; ink: string; tread: boolean }> = ({ s, fill, ink, tread }) => {
+  const sw = Math.max(3, s * 0.08);
+  return (
+    <g>
+      <path d={solePath(s)} fill={fill} stroke={ink} strokeWidth={sw} strokeLinejoin="round" />
+      <path d={heelPath(s)} fill={fill} stroke={ink} strokeWidth={sw} strokeLinejoin="round" />
+      {tread ? (
+        <g stroke="#ffffff" strokeWidth={s * 0.09} strokeLinecap="round" opacity={0.75}>
+          <path d={`M${-0.24 * s} ${-0.72 * s} L${0.22 * s} ${-0.72 * s}`} />
+          <path d={`M${-0.3 * s} ${-0.46 * s} L${0.26 * s} ${-0.46 * s}`} />
+          <path d={`M${-0.24 * s} ${-0.2 * s} L${0.18 * s} ${-0.2 * s}`} />
+          <path d={`M${-0.14 * s} ${0.56 * s} L${0.12 * s} ${0.56 * s}`} />
+          <path d={`M${-0.14 * s} ${0.78 * s} L${0.12 * s} ${0.78 * s}`} />
+        </g>
+      ) : null}
+    </g>
+  );
+};
 const PrintIcon: React.FC<{ s: number }> = ({ s }) => (
-  <g transform="rotate(-14)">
-    <ellipse cx={0} cy={-s * 0.18} rx={s * 0.42} ry={s * 0.5} fill={P.printIcon} stroke={P.bubbleInk} strokeWidth={Math.max(3, s * 0.07)} />
-    <ellipse cx={0} cy={s * 0.62} rx={s * 0.3} ry={s * 0.28} fill={P.printIcon} stroke={P.bubbleInk} strokeWidth={Math.max(3, s * 0.07)} />
-    <ellipse cx={-s * 0.14} cy={-s * 0.36} rx={s * 0.1} ry={s * 0.16} fill="#ffffff" opacity={0.55} />
+  <g>
+    <g transform={`translate(${-s * 0.42} ${s * 0.3}) rotate(-8) scale(0.62)`} opacity={0.45}><Print s={s} fill={P.printIcon} ink={P.bubbleInk} tread={false} /></g>
+    <g transform={`translate(${s * 0.2} ${-s * 0.06}) rotate(14)`}><Print s={s} fill={P.printIcon} ink={P.bubbleInk} tread /></g>
   </g>
 );
 /** the chevron's fat rounded down "V" in its round disc (radius dr) */
@@ -46,18 +72,21 @@ const lay = (): Lay => {
     let c = cap;
   while (c > MIN_CAP + 1.5 && fitLine(Q_LONG, c, room - (PADL + PADR) * (c - cap)).sx < 0.9) c -= 1;
   const fit = fitLine(Q_LONG, c, room - (PADL + PADR) * (c - cap));
-  const bw = fit.w + (PADL + PADR) * c, bh = c * (1.8 + Q_LINE);
+  const bw = fit.w + (PADL + PADR) * c, bh = c * (1.5 + Q_LINE);
   const faces = facesOver(546, 617), hard = [...faces, CAP_BAND], w = [...faces.map(() => 40), 1];
   const top = SY * es + SR * es - bh / 2 > 0 ? SY * es + SR * es - bh / 2 : 0, bot = 56;
   const hw = (bw + over) / 2 + INK_W, hh = (bh + top + bot) / 2 + INK_W;
-  const pb = solve("bubble", BUBBLE_SCR[0] * OW + over / 2, BUBBLE_SCR[1] * OH + (bot - top) / 2, hw, hh, hard, { up: 0.6, w, m: 6 });
+  const bx0 = BUBBLE_SCR[0] * OW + over / 2, by0 = BUBBLE_SCR[1] * OH + (bot - top) / 2, bodies = bodiesOver(546, 617);
+  const pq = solve("bubble|body", bx0, by0, hw, hh, [...hard, ...bodies], { up: 0.6, m: 6, quiet: true });
+  const pb = pq.ok ? pq : solve("bubble", bx0, by0, hw, hh, hard, { up: 0.6, w, m: 6 });
   const bx = clamp(pb.x, 0.07 * OW + hw, 0.93 * OW - hw) - over / 2, by = pb.y - (bot - top) / 2;
   // "TELL ME" (a yellow tag) + the round chevron disc on its RIGHT (bobbing down; the tag stays still)
   const tc = Math.max(MIN_CAP + 1.5, TELL_SCR[2] * OH), dr = tc * 0.74, GAP = 22, BOB = 28;
   const tf = fitLine("TELL ME", tc, Math.min(OW - 2 * OM, 0.86 * OW) - tc * 0.9 - GAP - 2 * dr - 2 * INK_W);
   const tagW = tf.w + tc * 0.9, tw2 = tagW + GAP + 2 * dr, th = Math.max(tc * 1.6, 2 * dr + BOB);
   const bubR = { x0: bx - bw / 2, x1: bx + bw / 2 + over, y0: by - bh / 2 - top, y1: by + bh / 2 + bot };
-  const pt = solve("tell", TELL_SCR[0] * OW, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hard, bubR], { down: 0.8, w: [...w, 40] });
+  const tq = solve("tell|body", TELL_SCR[0] * OW, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hard, bubR, ...bodies], { down: 0.8, quiet: true });
+  const pt = tq.ok ? { ...tq } : { ...solve("tell", TELL_SCR[0] * OW, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hard, bubR], { down: 0.8, w: [...w, 40] }) };
   pt.x = clamp(pt.x, 0.07 * OW + tw2 / 2 + INK_W, 0.93 * OW - tw2 / 2 - INK_W);
   // the tail points AT BEAN's head: down when the bubble sits above it (the plan), up when a tight framing pushed it below
   const hd = faceOf("bean", 546, 617), up = by > hd[1];

@@ -12,21 +12,52 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { thoughtAt, brainAt, ghostStepAt, ovOp, SP_PAL, THOUGHT_SCR, FPS, cycSin } from "./story";
-import { OW, OH, snap, solve, facesOver, faceOf, CAP_BAND } from "./ov_kit";
+import { OW, OH, snap, solve, facesOver, faceOf, bodiesOver, CAP_BAND, WM_RECT, Rect } from "./ov_kit";
 
 const P = SP_PAL;
 const INK_W = 11;
+/** the bubble step's dashed outline: a deep blueprint blue (white would vanish on the white cloud) */
+const BP_INK = "#2a86d4";
 /** the cloud's lobes (centre 0, 0; radius R): n round lobes on an ellipse */
 const lobes = (R: number, n = 9) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return { x: Math.cos(a) * R * 0.78, y: Math.sin(a) * R * 0.6, r: R * (0.34 + 0.06 * ((i * 7) % 3)) }; });
-type Lay = { x: number; y: number; R: number; tail: [number, number][] };
+type Lay = { x: number; y: number; R: number; tail: [number, number, number][] };
 let LAY: Lay | null = null;
-const lay = (): Lay => {
+/** the cloud's half sizes for radius R (the lobes reach ~1.24 R across, ~1.06 R down; + the ink + the drop shadow) */
+const halfOf = (R: number) => ({ hw: R * 1.24 + INK_W + 8, hh: R * 1.06 + INK_W + 14 });
+/** THE BUBBLE's layout (once; static on the hold): the BIGGEST cloud (THOUGHT_SCR radius down to 0.12 of the width) that sits fully clear of
+ *  every face AND every body (BEAN's torso / hands / feet, PAL) over 323-534, with its bottom no lower than BEAN's chin (above or beside his
+ *  head: never on his body), clear of the watermark corner + the caption band; then (a very tight framing) clear of the faces only. */
+export const thoughtLay = (): Lay => {
   if (LAY) return LAY;
-  const R = THOUGHT_SCR[2] * OW, faces = facesOver(323, 534), hd = faceOf("bean", 323, 534);
-  const p = solve("thought", THOUGHT_SCR[0] * OW, THOUGHT_SCR[1] * OH, R * 1.15 + INK_W, R * 0.95 + INK_W, [...faces, CAP_BAND], { up: 0.6, w: [...faces.map(() => 40), 1] });
-  const tail: [number, number][] = [0.25, 0.55, 0.8].map((u) => [p.x + (hd[0] - p.x) * u, p.y + R * 0.7 + (hd[1] - hd[2] * 1.3 - p.y - R * 0.7) * u]);
-  LAY = { x: p.x, y: p.y, R, tail };
+  const A = 323, B = 534, faces = facesOver(A, B), bodies = bodiesOver(A, B), hd = faceOf("bean", A, B);
+  const cx = THOUGHT_SCR[0] * OW, cy = THOUGHT_SCR[1] * OH, maxY = hd[1] + hd[2] * 1.1;
+  const ladder: number[] = [];
+  for (let r = THOUGHT_SCR[2]; r >= 0.12 - 1e-6; r -= 0.01) ladder.push(r * OW);
+  let pick: { x: number; y: number; R: number } | null = null;
+  for (const obs of [[...faces, ...bodies, CAP_BAND, WM_RECT], [...faces, CAP_BAND, WM_RECT]]) {
+    for (const R of ladder) {
+      const { hw, hh } = halfOf(R), p = solve(`thought|${obs.length}|${R.toFixed(0)}`, cx, cy, hw, hh, obs, { up: 0.5, quiet: true, top: 0.035, maxY, m: 16 });
+      if (p.ok) { pick = { x: p.x, y: p.y, R }; break; }
+    }
+    if (pick) break;
+  }
+  if (!pick) {
+    const R = 0.12 * OW, { hw, hh } = halfOf(R);
+    const p = solve("thought|fallback", cx, cy, hw, hh, [...faces, CAP_BAND, WM_RECT], { up: 0.5, top: 0.035, w: [...faces.map(() => 40), 1, 8] });
+    pick = { x: p.x, y: p.y, R };
+  }
+  const { x, y, R } = pick;
+  // the tail: 3 shrinking dots from the cloud's rim (toward BEAN's head) to just off his head's top corner
+  const hx = hd[0] + Math.sign(x - hd[0] || 1) * hd[2] * 0.95, hy = hd[1] - hd[2] * 1.05;
+  const ang = Math.atan2(hy - y, hx - x), sx = x + Math.cos(ang) * R * 1.12, sy = y + Math.sin(ang) * R * 0.95;
+  const tail: [number, number, number][] = [[0.22, 0, 26], [0.55, 1, 18], [0.86, 2, 11]].map(([u, , r]) => [sx + (hx - sx) * u, sy + (hy - sy) * u, r * Math.max(0.8, R / (0.18 * OW))]);
+  LAY = { x, y, R, tail };
   return LAY;
+};
+/** the bubble's screen box (ov_labels keeps every shot-4 label off it) */
+export const thoughtRects = (): Rect[] => {
+  const L = thoughtLay(), { hw, hh } = halfOf(L.R);
+  return [{ x0: L.x - hw, x1: L.x + hw, y0: L.y - hh, y1: L.y + hh }, ...L.tail.map(([x, y, r]) => ({ x0: x - r - 6, x1: x + r + 6, y0: y - r - 6, y1: y + r + 6 }))];
 };
 const LOBES: [number, number, number][] = [[-0.45, -0.2, 0.5], [0.0, -0.38, 0.52], [0.45, -0.2, 0.5], [-0.3, 0.22, 0.5], [0.3, 0.22, 0.5]];
 /** the cute brain in a tiny round hard hat with a fat round blueprint scroll (centre 0, 0; half width s) */
@@ -63,11 +94,12 @@ const Brain: React.FC<{ s: number; proud: number; worry: number; shrug: number; 
         : <g key={"e" + sd}>{worry > 0.05 ? <circle cx={sd * 0.26 * s} cy={0.02 * s} r={eyeR * 1.9} fill="#ffffff" stroke={P.ink} strokeWidth={s * 0.035} /> : null}<circle cx={sd * 0.26 * s} cy={0.02 * s} r={eyeR} fill={P.ink} /></g>)}
       {/* a tiny CLOSED mouth: a smile, flat when worried */}
       <path d={`M${-0.12 * s} ${0.3 * s} q${0.12 * s} ${(0.1 - 0.12 * worry) * s} ${0.24 * s} 0`} fill="none" stroke={P.ink} strokeWidth={s * 0.06} strokeLinecap="round" />
-      {/* the FAT ROUND blueprint scroll, hugged low across the brain's front (a short fat roll with round ends) */}
-      <g transform={`translate(${0.1 * s} ${(0.62 + 0.08 * shrug) * s}) rotate(${-8 + 10 * shrug})`}>
-        <rect x={-0.42 * s} y={-0.15 * s} width={0.84 * s} height={0.3 * s} rx={0.15 * s} fill={P.scroll} stroke={P.thoughtRim} strokeWidth={s * 0.05} />
-        <ellipse cx={0.42 * s} cy={0} rx={0.08 * s} ry={0.15 * s} fill={P.scrollDk} stroke={P.thoughtRim} strokeWidth={s * 0.04} />
-        <path d={`M${-0.3 * s} ${-0.04 * s} L${0.25 * s} ${-0.04 * s} M${-0.3 * s} ${0.05 * s} L${0.1 * s} ${0.05 * s}`} stroke="#ffffff" strokeWidth={s * 0.03} strokeLinecap="round" opacity={0.8} />
+      {/* the FAT ROUND blueprint scroll, hugged under the chin: a short fat roll (round ends) with a SPIRAL end (rolled paper, never a tube) */}
+      <g transform={`translate(${0.02 * s} ${(0.78 + 0.06 * shrug) * s}) rotate(${-5 + 8 * shrug})`}>
+        <rect x={-0.34 * s} y={-0.2 * s} width={0.62 * s} height={0.4 * s} rx={0.2 * s} fill={P.scroll} stroke={P.thoughtRim} strokeWidth={s * 0.05} />
+        <path d={`M${-0.2 * s} ${-0.06 * s} L${0.12 * s} ${-0.06 * s} M${-0.2 * s} ${0.06 * s} L${0.02 * s} ${0.06 * s}`} stroke="#ffffff" strokeWidth={s * 0.04} strokeLinecap="round" opacity={0.85} />
+        <circle cx={0.28 * s} cy={0} r={0.2 * s} fill={P.scrollDk} stroke={P.thoughtRim} strokeWidth={s * 0.05} />
+        <path d={`M${0.28 * s} ${0} m${-0.04 * s} 0 a${0.05 * s} ${0.05 * s} 0 1 1 ${0.09 * s} ${0.02 * s} a${0.1 * s} ${0.1 * s} 0 1 1 ${-0.17 * s} ${0.04 * s}`} fill="none" stroke="#ffffff" strokeWidth={s * 0.035} strokeLinecap="round" opacity={0.9} />
       </g>
     </g>
   );
@@ -83,9 +115,14 @@ const BlueStep: React.FC<{ w: number; build: number; vis: number; shim: number }
   return (
     <g opacity={vis}>
       <ellipse cx={0} cy={h * 0.7} rx={w * 0.62} ry={h * 0.5} fill={P.ghost} opacity={0.18 + 0.06 * shim} />
-      {pieces.map((k, i) => k > 0.001 ? <rect key={i} x={-w / 2 + (i * w) / 4} y={-top} width={w / 4} height={top + h} fill={P.ghost} opacity={0.55 * k} /> : null)}
-      {pieces[3] > 0.5 ? <path d={`M${-w / 2} 0 L${w / 2} 0 M${-w / 4} ${-top} L${-w / 4} ${h} M0 ${-top} L0 ${h} M${w / 4} ${-top} L${w / 4} ${h}`} stroke={P.ghostGrid} strokeWidth={3} opacity={0.7} /> : null}
-      <rect x={-w / 2} y={-top} width={w} height={top + h} rx={10} fill="none" stroke={P.ghostLine} strokeWidth={9} strokeDasharray={`22 14`} strokeLinecap="round" pathLength={per} strokeDashoffset={0} opacity={out} />
+      {pieces.map((k, i) => k > 0.001 ? (
+        <g key={i} opacity={k}>
+          <rect x={-w / 2 + (i * w) / 4} y={-top} width={w / 4} height={top} fill={P.ghost} opacity={0.5} />
+          <rect x={-w / 2 + (i * w) / 4} y={0} width={w / 4} height={h} fill={P.ghost} opacity={0.9} />
+        </g>
+      ) : null)}
+      {pieces[3] > 0.5 ? <path d={`M${-w / 2} 0 L${w / 2} 0 M${-w / 4} ${-top} L${-w / 4} ${h} M0 ${-top} L0 ${h} M${w / 4} ${-top} L${w / 4} ${h}`} stroke={BP_INK} strokeWidth={3} opacity={0.45} /> : null}
+      <rect x={-w / 2} y={-top} width={w} height={top + h} rx={10} fill="none" stroke={BP_INK} strokeWidth={8} strokeDasharray={`20 13`} strokeLinecap="round" pathLength={per} strokeDashoffset={0} opacity={out} />
       <rect x={-w / 2} y={-top} width={w} height={top + h} rx={10} fill="none" stroke={P.ghost} strokeWidth={4} opacity={out} />
     </g>
   );
@@ -95,27 +132,27 @@ export const Thought: React.FC = () => {
   const f = useCurrentFrame(), t = f / FPS;
   const T = thoughtAt(t), Bn = brainAt(t), G = ghostStepAt(t);
   if (T.k <= 0.001) return null;
-  const L = lay(), k = snap(T.k);
+  const L = thoughtLay(), k = snap(T.k);
   // the bubble's step blinks out WITH the real one (ghostStepAt.blink 464-470) and stays gone
   const vis = f < 464 ? 1 : Math.max(0, 1 - G.blink) * (f < 470 ? 1 : 0);
   const shim = 0.5 + 0.5 * cycSin(f, 3);
-  const sx = -L.R * 0.36, sy = L.R * 0.18, bx = L.R * 0.32, by = -L.R * 0.02;
+  const sx = -L.R * 0.42, sy = L.R * 0.24, bx = L.R * 0.4, by = -L.R * 0.06;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <svg width="100%" height="100%" viewBox={`0 0 ${OW} ${OH}`} style={{ position: "absolute", left: 0, top: 0 }}>
         <g opacity={ovOp(T.k)}>
-          {L.tail.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={(24 - 6 * i) * Math.min(1, k)} fill={P.thought} stroke={P.thoughtRim} strokeWidth={INK_W - 3} />)}
+          {L.tail.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r * Math.min(1, k)} fill={P.thought} stroke={P.thoughtRim} strokeWidth={INK_W - 3 - i} />)}
           <g transform={`translate(${L.x} ${L.y}) scale(${k})`}>
             {lobes(L.R).map((l, i) => <circle key={"s" + i} cx={l.x + 8} cy={l.y + 14} r={l.r} fill={P.thoughtRim} opacity={0.25} />)}
             {lobes(L.R).map((l, i) => <circle key={"o" + i} cx={l.x} cy={l.y} r={l.r} fill={P.thought} stroke={P.thoughtRim} strokeWidth={INK_W} />)}
             <ellipse rx={L.R * 0.86} ry={L.R * 0.62} fill={P.thought} />
             {lobes(L.R).map((l, i) => <circle key={"i" + i} cx={l.x} cy={l.y} r={l.r - INK_W / 2} fill={P.thought} />)}
             <g transform={`translate(${sx} ${sy})`}>
-              <BlueStep w={L.R * 0.78} build={T.build} vis={vis} shim={shim} />
+              <BlueStep w={L.R * 0.86} build={T.build} vis={vis} shim={shim} />
               {T.tink > 0.02 ? <path d={twinkle(L.R * 0.3, -L.R * 0.12, 16 + 20 * T.tink)} fill={P.ghostHi} stroke={P.ghost} strokeWidth={3} opacity={T.tink} /> : null}
               {T.done > 0.02 ? [[-0.42, -0.3], [0.1, -0.4], [0.46, -0.22]].map(([x, y], i) => <path key={i} d={twinkle(x * L.R, y * L.R, 14 + 16 * T.done)} fill={P.ghostHi} stroke={P.ghost} strokeWidth={3} opacity={T.done} />) : null}
             </g>
-            {T.brain > 0.001 ? <g transform={`translate(${bx} ${by}) scale(${snap(T.brain)})`}><Brain s={L.R * 0.34} proud={Bn.proud} worry={Bn.worry} shrug={Bn.shrug} tap={Bn.build > 0 && Bn.build < 1 ? T.tink : 0} /></g> : null}
+            {T.brain > 0.001 ? <g transform={`translate(${bx} ${by}) scale(${snap(T.brain)})`}><Brain s={L.R * 0.42} proud={Bn.proud} worry={Bn.worry} shrug={Bn.shrug} tap={Bn.build > 0 && Bn.build < 1 ? T.tink : 0} /></g> : null}
           </g>
         </g>
       </svg>

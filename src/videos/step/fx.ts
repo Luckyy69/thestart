@@ -15,7 +15,7 @@
 // LEAD PLACEHOLDER: agent c BUILDS + tunes every effect.
 import { INK, Pen } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, SP_PAL, GHOST_W, joltAt, slamAt, lurchAt, ghostStepAt, plopAt, ghostPt, inShot } from "./story";
+import { V3, FPS, SP_PAL, GHOST_W, RISE, STAIRS, joltAt, slamAt, lurchAt, ghostStepAt, plopAt, stepAt, seatAt, inShot } from "./story";
 import { headScr, headAt, shoeAt } from "./cast";
 import { camB, ndc, visH } from "./fx_cam";
 import { camOf, F } from "./cast_tn_kit";
@@ -51,12 +51,27 @@ const cloud = (g0: G, puffs: [number, number, number][], fill: string, hi: strin
 };
 
 /** a ROUND zig-zag JOLT BURST ring (canvas 512): n rounded star points round a hollow centre (the character shows through) */
-const burst = (g: G, k: number, u: number) => {
-  const n = 12, R0 = 170 + 40 * u, R1 = 230 + 30 * u;
+const burst = (g: G, k: number, u: number, ph: number) => {
+  const n = 12, R0 = 168 + 36 * u, R1 = 222 + 26 * u, rot = ph * 0.06;
+  const pt = (i: number): [number, number] => { const a = (i / (n * 2)) * TAU + rot, r = i % 2 ? R0 : R1; return [256 + Math.cos(a) * r, 256 + Math.sin(a) * r]; };
   g.save(); g.globalAlpha = cl(k); g.lineJoin = "round"; g.lineCap = "round";
+  // a soft warm glow band under the zig-zag (reads at phone size against the sky)
+  g.strokeStyle = "rgba(255,226,92,0.28)"; g.lineWidth = 70; g.beginPath(); g.arc(256, 256, (R0 + R1) / 2, 0, TAU); g.stroke();
   g.beginPath();
-  for (let i = 0; i <= n * 2; i++) { const a = (i / (n * 2)) * TAU, r = i % 2 ? R0 : R1; g.lineTo(256 + Math.cos(a) * r, 256 + Math.sin(a) * r); }
-  g.strokeStyle = INK; g.lineWidth = 34; g.stroke(); g.strokeStyle = P.jolt; g.lineWidth = 20; g.stroke(); g.strokeStyle = P.joltHi; g.lineWidth = 6; g.stroke();
+  for (let i = 0; i <= n * 2; i++) { const [x, y] = pt(i); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+  g.closePath();
+  g.strokeStyle = INK; g.lineWidth = 40; g.stroke(); g.strokeStyle = P.jolt; g.lineWidth = 26; g.stroke(); g.strokeStyle = P.joltHi; g.lineWidth = 8; g.stroke();
+  // round sparks just beyond every other point (dots, never spikes)
+  for (let i = 0; i < n * 2; i += 4) { const a = (i / (n * 2)) * TAU + rot, r = R1 + 26 + 10 * u; const x = 256 + Math.cos(a) * r, y = 256 + Math.sin(a) * r; g.fillStyle = INK; g.beginPath(); g.arc(x, y, 13, 0, TAU); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fill(); }
+  g.restore();
+};
+/** curved round-capped LURCH arcs (canvas 512): two ")" motion arcs (mirrored by sd), never straight sticks */
+const arcs = (g: G, k: number, sd: number) => {
+  g.save(); g.globalAlpha = cl(k); g.lineCap = "round";
+  for (const [r, a] of [[150, 0.55], [210, 0.48]]) {
+    g.beginPath(); if (sd > 0) g.arc(96, 256, r, -a, a); else g.arc(416, 256, r, Math.PI - a, Math.PI + a);
+    g.strokeStyle = INK; g.lineWidth = 30; g.stroke(); g.strokeStyle = "#ffffff"; g.lineWidth = 15; g.stroke();
+  }
   g.restore();
 };
 /** short round-capped SPEED TICKS (canvas 512): n vertical dashes above the falling shoe */
@@ -68,15 +83,32 @@ const ticks = (g: G, k: number, n = 4) => {
 /** a round SHOCK RING (canvas 512), u = its growth */
 const shock = (g: G, k: number, u: number) => { g.save(); g.globalAlpha = cl(k); g.strokeStyle = "#ffffff"; g.lineWidth = 18; g.beginPath(); g.ellipse(256, 256, 120 + 110 * u, (120 + 110 * u) * 0.35, 0, 0, TAU); g.stroke(); g.restore(); };
 /** THE BLUEPRINT STEP (canvas 1024 x 512): a translucent cyan slab seen from the front-top, a fat dashed outline, faint grid lines */
-const ghostSlab = (g: G, k: number, sh: number) => {
-  const top = [[170, 150], [854, 150], [944, 260], [80, 260]], front = [[80, 260], [944, 260], [944, 360], [80, 360]];
+/** THE BLUEPRINT STEP (canvas 1024 x 512, card GHOST_CW x GHOST_CW / 2): a flat wide translucent cyan slab seen from the front-top: the top
+ *  face (y 120..270, its centre GHOST_TOP_V) + the front face (270..420), a fat dashed outline, faint grid lines, a soft cyan glow.
+ *  a = overall alpha (with the flicker), b = the build (the dashed outline first, then the fill) */
+const GHOST_CW = GHOST_W * 0.95, GHOST_TOP_V = 195;
+const ghostSlab = (g: G, a: number, b: number, sh: number) => {
+  const top = [[140, 120], [884, 120], [944, 270], [80, 270]], front = [[80, 270], [944, 270], [944, 420], [80, 420]];
   const path = (pts: number[][]) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
-  g.save(); g.globalAlpha = cl(k);
-  g.fillStyle = "rgba(106,232,255,0.42)"; path(top); g.fill(); g.fillStyle = "rgba(106,232,255,0.3)"; path(front); g.fill();
-  g.strokeStyle = `rgba(191,244,255,${0.35 + 0.15 * sh})`; g.lineWidth = 4;
-  for (let i = 1; i < 6; i++) { const u = i / 6; g.beginPath(); g.moveTo(170 + 684 * u, 150); g.lineTo(80 + 864 * u, 260); g.stroke(); }
-  g.setLineDash([34, 22]); g.lineCap = "round";
-  for (const pts of [top, front]) { path(pts); g.strokeStyle = INK; g.lineWidth = 16; g.stroke(); path(pts); g.strokeStyle = P.ghostLine; g.lineWidth = 9; g.stroke(); }
+  const lineK = cl(b * 2.2), fillK = cl((b - 0.4) / 0.6);
+  g.save(); g.globalAlpha = cl(a); g.lineJoin = "round";
+  if (fillK > 0.01) {
+    g.save(); g.globalAlpha = cl(a) * fillK;
+    g.shadowColor = "rgba(120,236,255,0.9)"; g.shadowBlur = 40;
+    g.fillStyle = `rgba(118,236,255,${0.46 + 0.06 * sh})`; path(top); g.fill();
+    g.fillStyle = "rgba(80,206,240,0.36)"; path(front); g.fill();
+    g.shadowBlur = 0;
+    g.strokeStyle = `rgba(214,250,255,${0.4 + 0.15 * sh})`; g.lineWidth = 5;
+    for (let i = 1; i < 6; i++) { const u = i / 6; g.beginPath(); g.moveTo(140 + 744 * u, 120); g.lineTo(80 + 864 * u, 270); g.stroke(); g.beginPath(); g.moveTo(80 + 864 * u, 270); g.lineTo(80 + 864 * u, 420); g.stroke(); }
+    g.beginPath(); g.moveTo(110, 195); g.lineTo(914, 195); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.35)"; path([[170, 132], [520, 132], [480, 170], [150, 170]]); g.fill();
+    g.restore();
+  }
+  if (lineK > 0.01) {
+    g.globalAlpha = cl(a) * lineK;
+    g.setLineDash([46, 26]); g.lineCap = "round"; g.lineDashOffset = -sh * 12;
+    for (const pts of [front, top]) { path(pts); g.strokeStyle = INK; g.lineWidth = 22; g.stroke(); path(pts); g.strokeStyle = P.ghostLine; g.lineWidth = 12; g.stroke(); }
+  }
   g.restore();
 };
 
@@ -100,21 +132,30 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   };
   // ---- THE JOLT BURST (shot 1) round BEAN (centred on his chest: the hollow centre leaves the face clear) ----
   const Jo = joltAt(t);
-  if (id === 1 && Jo.burst > 0.02) { const H = headAt(id, t, "bean"), u = cl((f - 76) / 20); card(`spJolt|${q8(Jo.burst)}|${q8(u)}`, (p) => burst(p.g, Jo.burst, u), at(H, 0, -0.35, -0.05), 1.5, 1.5, 0.02); }
+  if (id === 1 && Jo.burst > 0.02) { const H = headAt(id, t, "bean"), u = cl((f - 76) / 20), ph = Math.floor(f / 2) % 2, sc = 1 + 0.03 * Jo.zap; card(`spJolt|${q8(Jo.burst)}|${q8(u)}|${ph}|${q8(sc)}`, (p) => burst(p.g, Jo.burst, u, ph), at(H, 0, -0.3, -0.05), 1.45 * sc, 1.45 * sc, 0.02); }
   // ---- THE SLAM (shot 2): speed ticks, the shock ring, the dust puffs at the front shoe ----
   const Sl = slamAt(t);
   if (id === 2) {
     const sp = shoeAt(id, t, "R");
     if (Sl.speed > 0.02) card(`spTicks|${q8(Sl.speed)}`, (p) => ticks(p.g, Sl.speed), at(sp, 0, 0.16, 0.02), 0.22, 0.22, 0.03);
-    if (Sl.impact > 0.02) card(`spShock|${q8(Sl.impact)}`, (p) => shock(p.g, Sl.impact, 1 - Sl.impact), at(sp, 0, 0.01, 0.03), 0.4, 0.4, 0.03);
-    if (Sl.dust > 0.02) { const u = cl((f - 141) / 29); for (const sd of [-1, 1]) card(`spDust|${sd}|${q8(Sl.dust)}|${q8(u)}`, (p) => cloud(p.g, [[256, 290, 120], [180, 320, 80], [330, 320, 80]], P.dust, "#ffffff", 10, Sl.dust, P.dustShade), at(sp, sd * (0.1 + 0.12 * u), 0.04 + 0.03 * u, 0.04), 0.14 * (0.8 + 0.5 * u), 0.14 * (0.8 + 0.5 * u), 0.04); }
+    if (Sl.impact > 0.02) card(`spShock|${q8(Sl.impact)}`, (p) => shock(p.g, Sl.impact, 1 - Sl.impact), at(sp, 0, 0.0, 0.03), 0.42, 0.42, 0.03);
+    // ROUND dust puffs rolling out from under the shoe both ways (+ a small one rising behind), growing + softening as they go
+    if (Sl.dust > 0.02) { const u = cl((f - 141) / 29); for (const [sd, dy, sz] of [[-1, 0.03, 1], [1, 0.03, 1], [-0.35, 0.09, 0.7], [0.4, 0.1, 0.6]] as [number, number, number][]) { const w = 0.17 * sz * (0.75 + 0.55 * u); card(`spDust|${sd}|${q8(Sl.dust)}|${q8(u)}`, (p) => cloud(p.g, [[256, 290, 120], [175, 322, 82], [337, 322, 82]], P.dust, "#ffffff", 10, Sl.dust, P.dustShade), at(sp, sd * (0.1 + 0.16 * u), dy + 0.04 * u, 0.05), w, w, 0.05); } }
   }
   // ---- THE LURCH TICKS (shot 3): short motion arcs beside his shoulders ----
   const Lu = lurchAt(t);
-  if (id === 3 && Lu.k > 0.05) { const H = headAt(id, t, "bean"); for (const sd of [-1, 1]) { const Pt = at(H, sd * 0.42, -0.2, 0.02), k = guard(Pt, 0.18) * Lu.k; if (k > 0.03) card(`spLurch|${sd}|${q8(k)}`, (p) => ticks(p.g, k, 2), Pt, 0.18, 0.18, 0.03); } }
+  // (curved ")" arcs beside the HEAD, outside the flailing mittens' reach: never straight sticks near a hand)
+  if (id === 3 && Lu.k > 0.05) { const H = headAt(id, t, "bean"); for (const sd of [-1, 1]) { const Pt = at(H, sd * 0.4, 0.04, 0.02), k = guard(Pt, 0.2, 0.9) * Lu.k; if (k > 0.03) card(`spLurch|${sd}|${q8(k)}`, (p) => arcs(p.g, k, sd), Pt, 0.2, 0.2, 0.03); } }
   // ---- THE GHOST STEP (shot 4): the blueprint slab on the landing ----
   const Gs = ghostStepAt(t);
-  if (id === 4 && Gs.on > 0.02) card(`spGhost|${q8(Gs.on)}|${Math.round(Gs.shimmer * 4)}`, (p) => ghostSlab(p.g, Gs.on, Gs.shimmer), at(ghostPt(), 0, -0.02, 0), GHOST_W * 1.2, GHOST_W * 0.6, 0.02, { cw: 1024, ch: 512 });
+  // fitted UNDER BEAN's shoes on his card plane: the top face's centre at (his base x, RISE); in FRONT of his legs while he stands behind it
+  // (380-412: the standing shoe seen through the cyan), BEHIND his shoes once he stands on it (crossfade 412-420 as the back foot comes up)
+  if (id === 4 && Gs.on > 0.02) {
+    const bx = stepAt(t).p[0], z = seatAt("bean", 4)[2], hC = GHOST_CW / 2, oy = ((256 - GHOST_TOP_V) / 512) * hC;
+    const Pt: V3 = [bx + 0.01, STAIRS[1] + RISE - oy, z], u = cl((f - 412) / 8), sh = Math.round(Gs.shimmer * 4) / 4, bk = Math.round(Gs.k * 16) / 16;
+    if (u < 0.99) card(`spGhostF|${q8(Gs.on * (1 - u))}|${q8(bk)}|${sh}`, (p) => ghostSlab(p.g, Gs.on * (1 - u), bk, sh), Pt, GHOST_CW, hC, 0.2, { cw: 1024, ch: 512 });
+    if (u > 0.01) card(`spGhostB|${q8(Gs.on * u)}|${q8(bk)}|${sh}`, (p) => ghostSlab(p.g, Gs.on * u, bk, sh), Pt, GHOST_CW, hC, 0.06, { cw: 1024, ch: 512 });
+  }
   // ---- THE PLOP DUST (shot 4) ----
   const Pl = plopAt(t);
   if (id === 4 && Pl.dust > 0.02) { const u = cl((f - 499) / 21); for (const side of ["R", "L"] as const) { const sp = shoeAt(id, t, side); card(`spPlop|${side}|${q8(Pl.dust)}|${q8(u)}`, (p) => cloud(p.g, [[256, 290, 120], [180, 320, 80], [330, 320, 80]], P.dust, "#ffffff", 10, Pl.dust, P.dustShade), at(sp, (side === "R" ? -1 : 1) * (0.08 + 0.1 * u), 0.03 + 0.03 * u, 0.04), 0.16 * (0.8 + 0.4 * u), 0.16 * (0.8 + 0.4 * u), 0.04); } }

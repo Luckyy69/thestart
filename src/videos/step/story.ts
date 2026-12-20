@@ -349,13 +349,13 @@ export const LANTERN_N = LANTERNS.length, LANTERN_R = 0.11;
  *  slam, the lurch, the heart), WALL_HUG = beside the parapet (the hug: forearms on its top), MEME_FROM = the landing in front of THE GHOST
  *  STEP (shot 4), ON_GHOST = standing on the ghost step's top (y = RISE), PLOPPED = back on the landing after the plop */
 export const BEAN_TOP: V3 = [-0.05, GROUND_Y, 0.15];
-export const BEAN_WALL: V3 = [1.0, GROUND_Y, 0.4];
+export const BEAN_WALL: V3 = [1.0, GROUND_Y, 0.15];   // (cam pass) z = BEAN_TOP z: shots 3 + 5 draw BEAN on the SAME card plane -> 647 == 0
 export const BEAN_MEME: V3 = [-0.1, GROUND_Y, 0.55];
 export const GHOST_C: V3 = [-0.1, RISE, 1.15], GHOST_W = 1.0;
 export const BEAN_ON_GHOST: V3 = [-0.1, RISE, 1.1];
 export const BEAN_PLOPPED: V3 = [-0.1, GROUND_Y, 1.1];
 /** PAL's seat (local): the sitting point on the parapet top (the hip line rests on it), screen-right of BEAN's wall spot, a little toward the lens */
-export const PAL_SEAT: V3 = [1.63, WALL_H, 1.3];
+export const PAL_SEAT: V3 = [1.63, WALL_H, 0.5];   // (cam pass) z 1.3 -> 0.5: right beside BEAN's wall spot, so C3wall / C4meme hold BEAN + PAL + the sun
 /** a seated character's head centre above its seat point (the seated kit: hip 0.06 + 0.74 + ...); a standing one's head above its base */
 export const SIT_HEAD_DY = 0.85, STAND_HEAD_DY = BEAN_HEAD_Y;
 /** PAL's ROUND SNACK (cast draws it in his mittens at CHEST height: a round bun / cookie disc, SNACK_R radius) */
@@ -629,10 +629,10 @@ export const palMoodAt = (t: number) => {
 export const labelsAt = (t: number) => {
   const f = t * FPS;
   return {
-    jolt: f < 112 ? labelFrom(f, 70, WF.jolt, 100) : 0,
+    jolt: f < 112 ? labelFrom(f, 72, WF.jolt, 100) : 0,
     nothing: f >= 112 && f < 174 ? labelAt(f, WF.nothing, 168) : 0,
     lurch: f >= 174 && f < 232 ? labelFrom(f, 186, WF.lurches, 211) : 0,
-    badum: f >= 174 && f < 323 ? labelAt(f, WF.heart, 248) : 0,
+    badum: f >= 174 && f < 323 ? labelAt(f, WF.heart, 240) : 0,
     prebuilt: f >= 323 && f < 540 ? labelAt(f, WF.built, 372) : 0,
     wrong: f >= 323 && f < 540 ? labelAt(f, WF.wrong, 492) : 0,
     guess: f >= 323 && f < 540 ? labelAt(f, WF.guess, 534) : 0,
@@ -722,30 +722,30 @@ const BX = BEAN_TOP[0];
 // C1hook (0-54, 642-648): frame 0 + THE LOOP's landing: a low front three-quarter on BEAN at the top of the stairs (face + the dropping
 // front shoe + the stairs falling away behind him + THE SUN DISC over the ridge), every face, the shoe + the disc below HOOK_CLEAR_Y; the
 // camera DIPS with him 0-36 (C1hookTop -> C1hook)
-const C1hookTop = (f: number) => K(f, Sp(BX + 0.45, 1.28, 2.0), Sp(BX + 0.02, 0.98, -1.0), 54);
-const C1hook = (f: number) => K(f, Sp(BX + 0.42, 1.02, 1.9), Sp(BX + 0.02, 0.78, -1.0), 54);
+const C1hookTop = (f: number) => K(f, Sp(0.5, 1.3, 2.9), Sp(-1.0, 1.3, -5), 54);
+const C1hook = (f: number) => K(f, Sp(0.5, 1.2, 2.8), Sp(-1.0, 1.2, -5), 54);
 // C1jolt (68-112): the medium: BEAN whole at the top of the stairs (room round him for THE JOLT BURST), the steps dropping away behind, the
 // sea + ridge + sun; "JOLT!" at the top
-const C1jolt = (f: number) => K(f, Sp(BX + 0.2, 1.2, 2.9), Sp(BX, 0.82, -1.0), 46);
+const C1jolt = (f: number) => K(f, Sp(0.5, 1.28, 3.9), Sp(-0.9, 1.05, -5), 50);
 // C2shoe (112-174): THE SHOE close-up: low, at the landing's edge: the front shoe big, hovering then slamming onto the paving, the steps
 // dropping away below/behind it, the sun low in the background (a soft bokeh); "NOTHING" at the top
 const C2shoe = (f: number) => K(f, Sp(BX + 0.32, 0.3, 1.1), Sp(BX - 0.02, 0.1, 0.1), 44);
 // C3lurch (174-232): the medium-full: BEAN whole (THE LURCH's squash / stretch + the flail need room), THE HEART ICON room above his head,
 // "LURCH" / "BA-DUM!" at the top
-const C3lurch = (f: number) => K(f, Sp(BX + 0.15, 1.15, 3.1), Sp(BX + 0.05, 0.9, -1.0), 46);
+const C3lurch = (f: number) => K(f, Sp(0.45, 1.45, 4.6), Sp(-0.8, 0.9, -5), 50);
 // C3wall (252-323): THE TURN's frame: BEAN hugging the parapet + PAL on it (screen-right), the house-wall LANTERNS (screen-left, high), THE
 // SUN DISC over the ridge beyond the parapet
-const C3wall = (f: number) => K(f, Sp(-0.55, 1.45, 3.5), Sp(0.75, 1.05, -1.5), 50);
+const C3wall = (f: number) => K(f, Sp(0.7, 2.0, 6.0), Sp(0.7, 1.6, -6), 50);
 // C4meme (323-540): THE GHOST STEP: BEAN full-figure on the landing + THE GHOST STEP in front of him (toward the lens) + PAL on the parapet
 // (screen-right, his head-turn readable) + room ABOVE BEAN for THE THOUGHT BUBBLE; labels at the bottom; the lanterns glowing
-const C4meme = (f: number) => K(f, Sp(-0.35, 1.4, 3.9), Sp(0.3, 0.95, -0.5), 52);
+const C4meme = (f: number) => K(f, Sp(-1.4, 1.3, 6.25), Sp(0.75, 1.25, -1.5), 56);
 // C5ask (540-622): BEAN at the parapet looking into the lens (upper body + forearms on the wall top), THE COMMENT BUBBLE above his head, THE
 // CHEVRON below; PAL beside; the lanterns behind
-const C5ask = (f: number) => K(f, Sp(0.7, 1.4, 2.7), Sp(1.05, 1.15, -0.5), 48);
+const C5ask = (f: number) => K(f, Sp(1.4, 2.4, 5.25), Sp(1.15, 1.3, -3), 48);
 export const CAMS: Record<number, CK[]> = {
   1: [C1hookTop(0), C1hook(36), C1hook(54), C1jolt(68), C1jolt(112)],
   2: [C2shoe(112), C2shoe(174)],
-  3: [C3lurch(174), C3lurch(232), C3wall(252), C3wall(323)],
+  3: [C3lurch(174), C3lurch(244), C3wall(264), C3wall(323)],
   4: [C4meme(323), C4meme(540)],
   5: [C5ask(540), C5ask(622), C1hookTop(642), C1hookTop(TOTAL)],
 };

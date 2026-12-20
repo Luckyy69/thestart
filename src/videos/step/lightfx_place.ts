@@ -11,9 +11,9 @@
 import * as THREE from "three";
 import { LookDef } from "./looks";
 import type { FK } from "./lightfx";
-import { STAIRS, LOOP_N, BEAN_TOP, LANTERN_N, cycSin, cyc, smooth, lanternOn, lanternPt, lanternsAt, dusk, sunDiscPt, sunDipAt } from "./story";
+import { STAIRS, LOOP_N, BEAN_TOP, LANTERN_N, cycSin, cyc, smooth, lanternOn, lanternPt, lanternsAt, dusk, sunDiscPt, sunDipAt, joltAt, floorY } from "./story";
 import { STAIRSD } from "./sets_layout";
-import { Glows, Pool } from "./lightfx_kit";
+import { Glows, Pool, WallWash } from "./lightfx_kit";
 import { NOINK } from "../bridge/ink";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -40,7 +40,7 @@ class Base {
 const mrng = (seed: number) => { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 /** n round additive specks seeded in a world box (c +- hw); each drifts on whole-cycle sines of a phase the caller passes (loop-safe when
  *  the phase is cyc()-based), twinkles softly, fades near the lens + far away; only ever ADDS light (never a dark speck). */
-class MoteField {
+export class MoteField {
   mesh: THREE.Mesh; mat: THREE.ShaderMaterial;
   constructor(parent: THREE.Object3D, c: THREE.Vector3, hw: THREE.Vector3, n: number, seed: number, size = 0.011) {
     const q = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry();
@@ -76,32 +76,99 @@ class MoteField {
   }
 }
 
+/** a soft additive HORIZON HAZE band (a vertical plane in front of the ridge): strongest just above the sea line + toward the sun,
+ *  feathered top + bottom + sides (never a hard edge); veils the ridge foot + the far sea */
+class HorizonHaze {
+  mesh: THREE.Mesh; mat: THREE.ShaderMaterial;
+  constructor(parent: THREE.Object3D, z: number, y0: number, h: number, w: number) {
+    this.mat = new THREE.ShaderMaterial({
+      uniforms: { uC: { value: new THREE.Color() }, uK: { value: 0 }, uSx: { value: 0 } },
+      vertexShader: `varying vec3 vW; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `uniform vec3 uC; uniform float uK; uniform float uSx; varying vec3 vW; varying vec2 vUv;
+        void main(){
+          float v = vUv.y, a = exp(-pow((v - 0.22) / 0.2, 2.0)) * smoothstep(0.0, 0.08, v);
+          float side = 0.45 + 0.55 * exp(-pow((vW.x - uSx) / 160.0, 2.0));
+          a *= side * smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+          gl_FragColor = vec4(uC * a * uK, 1.0); }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    });
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), this.mat);
+    this.mesh.position.set(0, y0 + h / 2, z); this.mesh.layers.set(NOINK); this.mesh.frustumCulled = false; this.mesh.renderOrder = 2; parent.add(this.mesh);
+  }
+  look(col: THREE.Color, k: number, sx: number) { (this.mat.uniforms.uC.value as THREE.Color).copy(col); this.mat.uniforms.uK.value = k; this.mat.uniforms.uSx.value = sx; this.mesh.visible = k > 0.003; }
+}
+/** THE "IN THE DARK" FLASH, world side (joltAt.flash 84-104): a camera-locked ADDITIVE cool-blue glow rising from the frame edges (the
+ *  centre untouched). It only ever ADDS light: the frame never darkens, never goes black (ov_fx draws the blue vignette on top). */
+class EdgeFlash {
+  mesh: THREE.Mesh; mat: THREE.ShaderMaterial;
+  constructor(parent: THREE.Object3D) {
+    this.mat = new THREE.ShaderMaterial({
+      uniforms: { uC: { value: new THREE.Color() }, uK: { value: 0 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 uC; uniform float uK; varying vec2 vUv;
+        void main(){ vec2 q = (vUv - 0.5) * vec2(1.0, 1.25); float r = length(q) * 2.0; float a = smoothstep(0.45, 1.25, r);
+          gl_FragColor = vec4(uC * a * uK, 1.0); }`,
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false,
+    });
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.mat);
+    this.mesh.layers.set(NOINK); this.mesh.frustumCulled = false; this.mesh.renderOrder = 60; parent.add(this.mesh);
+  }
+  set(cam: THREE.PerspectiveCamera, col: THREE.Color, k: number) {
+    this.mesh.visible = k > 0.003;
+    if (!this.mesh.visible) return;
+    const d = Math.max(cam.near * 4, 0.2), hh = 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), ww = hh * cam.aspect;
+    const p = this.mesh.parent!, fw = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+    this.mesh.position.copy(cam.position).addScaledVector(fw, d).sub(p.getWorldPosition(new THREE.Vector3()));
+    this.mesh.quaternion.copy(cam.quaternion); this.mesh.scale.set(ww * 1.02, hh * 1.02, 1);
+    (this.mat.uniforms.uC.value as THREE.Color).copy(col); this.mat.uniforms.uK.value = k;
+  }
+}
+
 const NG = 3;
 // ============================================================================ THE STAIRWAY
 export class StairsFx extends Base {
-  private glows: Glows; private sunPool = new Pool(this.root); private wallPool = new Pool(this.root); private motes: MoteField;
+  private glows: Glows; private sunPool = new Pool(this.root); private motes: MoteField;
+  private lampPools: Pool[] = []; private lampWash: WallWash[] = [];
+  private haze: HorizonHaze; private flash: EdgeFlash;
   constructor() {
     super();
     const s = V(...sunDiscPt(0));
     this.glows = new Glows(this.root, [
-      { p: s.clone(), s: 16, bias: 0 }, { p: s.clone(), s: 60, bias: 0 },                        // 0, 1 THE SUN (core + halo: follow sunDiscPt(t))
-      { p: WL(0, -2, STAIRSD.endZ * 0.5), s: 30, bias: 0 },                                        // 2 the warm sea haze
-      ...Array.from({ length: LANTERN_N }, (_, i) => ({ p: V(...lanternPt(i)), s: 0.7, bias: 0.15 })), // NG.. the lanterns
+      { p: s.clone(), s: 22, bias: 0 }, { p: s.clone(), s: 75, bias: 0 },                        // 0, 1 THE SUN (core bloom + halo: follow sunDiscPt(t))
+      { p: WL(0, -6, -40), s: 46, bias: 0 },                                                       // 2 the warm sea haze below the steps
+      ...Array.from({ length: LANTERN_N }, (_, i) => ({ p: V(...lanternPt(i)), s: 0.75, bias: 0.15 })), // NG.. the lanterns
     ], 0.5, true);
     this.motes = new MoteField(this.root, WL(0.2, 1.3, 0.2), V(2.0, 0.9, 1.8), 50, 11, 0.01);
+    for (let i = 0; i < LANTERN_N; i++) {
+      const L = lanternPt(i);
+      this.lampPools.push(new Pool(this.root));
+      this.lampWash.push(new WallWash(this.root, V(STAIRS[0] + STAIRSD.houseX, L[1], L[2]), V(0, 0, -1), V(0, 1, 0), 0.05, 0.05, 0.75, 0.008));
+    }
+    this.haze = new HorizonHaze(this.root, STAIRS[2] + STAIRSD.ridgeZ + 40, STAIRS[1] + STAIRSD.seaY - 3, 30, 1400);
+    this.flash = new EdgeFlash(this.root);
   }
   update(_id: number, _t: number, f: number, cam: THREE.PerspectiveCamera, _sun: THREE.Vector3, _look: LookDef, K: FK) {
     this.root.visible = true;
     const t = f / 30, sp = V(...sunDiscPt(t)), ck = 1 - cornerK(cam, sp, 0.15), D = dusk(t), up = 1 - sunDipAt(t).k;
     this.glows.pos(0, sp); this.glows.pos(1, sp);
-    this.glows.col(0, C("#ffe0a0"), 0.5 * up * ck); this.glows.col(1, C("#ffa864"), 0.3 * K.halo * (0.3 + 0.7 * up) * ck * (1 - 0.4 * hookW(f)));
-    this.glows.col(2, C("#ffb870").lerp(C("#7a8ae8"), D), (0.08 * K.haze * (1 - D) + 0.05 * D) * (1 - 0.5 * hookW(f)));
+    this.glows.col(0, C("#ffe8b0"), 0.55 * up * ck); this.glows.col(1, C("#ffa864"), 0.32 * K.halo * (0.25 + 0.75 * up) * ck * (1 - 0.35 * hookW(f)));
+    this.glows.col(2, C("#ffb870").lerp(C("#7a8ae8"), D), (0.07 * K.haze * (1 - D) + 0.04 * D) * (1 - 0.5 * hookW(f)));
     const Lt = lanternsAt(t);
-    for (let i = 0; i < LANTERN_N; i++) { const lp = V(...lanternPt(i)); this.glows.col(NG + i, C("#ffc060"), 1.1 * lanternOn(t, i) * (0.94 + 0.06 * Lt.flicker) * (1 - cornerK(cam, lp, 0.05))); }
+    for (let i = 0; i < LANTERN_N; i++) {
+      const lp = V(...lanternPt(i)), on = lanternOn(t, i), fl = 0.94 + 0.06 * Lt.flicker;
+      this.glows.col(NG + i, C("#ffb850"), 1.05 * on * fl * (1 - cornerK(cam, lp, 0.05)));
+      // a warm round wash on the wall round the lantern + a soft warm pool on the floor below it (popping with it)
+      this.lampWash[i].look(C("#ffb060"), 0.5 * Math.min(1.3, on) * fl);
+      const z = lp.z - STAIRS[2], fy = floorY(z);
+      this.lampPools[i].set(WL(STAIRSD.houseX + 0.75, fy + 0.006, z), 0.85, 0.5, C("#ffb870"), 0.2 * Math.min(1.2, on) * fl);
+    }
     this.glows.commit(true);
-    // the low sun lands on the landing up toward the lens (golden); a warm wash under the near lanterns (dusk): feathered, never a hard patch
+    // the low sun lands on the landing up toward the lens (golden): feathered, never a hard patch
     this.sunPool.set(WL(BEAN_TOP[0] + 0.3, 0.005, 1.2), 2.6, 2.4, C("#ffc080"), 0.13 * K.pools * up * (0.92 + 0.08 * Math.sin(loopT(f))));
-    this.wallPool.set(WL(STAIRSD.houseX + 0.9, 0.006, 0.9), 1.4, 2.4, C("#ffd090"), 0.18 * K.lanterns * Lt.k);
+    // the horizon haze: warm gold by day (toward the sun), a soft lilac at dusk
+    this.haze.look(C("#ffc890").lerp(C("#a8a0f0"), D), 0.42 * (1 - D) + 0.22 * D, sp.x);
+    // the "in the dark?" flash: a cool-blue glow from the frame edges (adds light only)
+    this.flash.set(cam, C("#4a78ff"), 0.32 * joltAt(t).flash);
     // motes (loop-safe phase: 5 slow drifts per loop): warm gold in "golden", pale in "dusk"
     this.motes.look(C(K.lanterns > 0.5 ? "#ffe8c8" : "#ffd890"), 0.5 * K.motes, cyc(f, 1 / 5));
   }

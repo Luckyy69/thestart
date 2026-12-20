@@ -76,6 +76,6 @@ const D_SUN: Discs = { sunDisc: 0, discAz: azFor(1, SP_SUN_BEARING), discEl: 4 }
 const L = (P: LightPreset, sky: LookDef["sky"], sat: number, near: number, far: number, bounce: C3, discs: Discs, shadowMin = 8, cardGain = 1.03): LookDef =>
   ({ light: P, sky, fog: [P.fog, near, far], sat, bounce, sunAz: P.az, sunEl: P.el, ...discs, near: 0.03, shadowMin, cardGain });
 export const LOOKS: Record<Look, LookDef> = {
-  golden: L(golden, goldSky, 1.1, 9, 72, [0.14, 0.1, 0.06], D_SUN, 6),
-  dusk: L(duskL, duskSky, 1.12, 9, 80, [0.12, 0.09, 0.1], D_SUN, 6),
+  golden: L(golden, goldSky, 1.1, 30, 330, [0.14, 0.1, 0.06], D_SUN, 6),
+  dusk: L(duskL, duskSky, 1.12, 30, 360, [0.12, 0.09, 0.1], D_SUN, 6),
 };

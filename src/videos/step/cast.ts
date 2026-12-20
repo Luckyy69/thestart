@@ -12,7 +12,7 @@ import { camB, unitW, ndc, visH, nearer } from "./fx_cam";
 import { UM } from "./cast_rl_limb";
 import { F, fkey, camOf, lightOf, windowed, bbOf } from "./cast_tn_kit";
 import {
-  seatK, lapDz, HAND_DZ, sitAt, drawSitBody, drawSitLap, drawSitHands, bodyPts, lapPts, handPts, palmOf, headPt, NOSE_HY, MOUTH_HY, Sitter, U,
+  seatK, lapDz, HAND_DZ, sitAt, drawSitBody, drawSitLap, drawSitHands, bodyPts, lapPts, handPts, palmOf, headPt, NOSE_HY, MOUTH_HY, Sitter, U, sqT,
 } from "./cast_sp_bean";
 
 export type { Who };
@@ -35,8 +35,9 @@ export const handAt = (id: number, t: number, side: "R" | "L" = "R", who: Sitter
 /** (fx: THE SLAM's dust + shock ring, THE PLOP's dust) BEAN's shoe sole centre (world, on the LAP layer): R = the front RIGHT (screen-left)
  *  shoe (THE MISSING STEP's), L = the LEFT */
 export const shoeAt = (id: number, t: number, side: "R" | "L" = "R"): V3 => {
-  const s = stateAt(id, t), K = nearer(seatK("bean", id), camOf(id, F(t)).C, lapDz("bean", id));
-  return unitW(K, U(s.hip[0] + (side === "R" ? -0.085 : 0.085), s.floor + (side === "R" ? s.lift : 0)));
+  const s = stateAt(id, t), K = nearer(seatK("bean", id), camOf(id, F(t)).C, lapDz("bean", id)), li = side === "R" ? s.lift : s.liftL;
+  const lk = Math.min(1, Math.abs(li) / 0.21), sd = side === "R" ? -1 : 1;
+  return unitW(K, sqT(s, U(s.hip[0] + sd * (0.117 + 0.025 * lk), s.floor + li)));
 };
 /** (fx / overlays: THE HEART ICON above the head, THE THOUGHT BUBBLE's tail) a head's centre + radius on screen: [x, y, r] in 1440 x 2560 px
  *  for the shot camera */
@@ -50,9 +51,9 @@ export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "gold
   const out: Stage = { places: [], fx: [] }, lt = lightOf(cam), f = F(t), B = camOf(id, f, cam), C = B.C;
   for (const who of (["pal", "bean"] as Sitter[]).filter((w) => inShot(id).includes(w))) {
     const s = sitAt(who, id, t, C, lt), K = seatK(who, id);
-    const kB = fkey({ pf: s.puff, hc: s.hc, tilt: s.tilt, hs: s.hs, br: s.br, eyes: s.eyes, w: s.wide, brows: s.brows, bu: s.browUp, phi: s.phi, mouth: s.mouth, blush: s.blush, sw: s.sweat, lt });
-    const kL = fkey({ hip: s.hip, fl: s.floor, li: s.lift, st: s.stride, lt });
-    const kH = fkey({ armR: s.armR, armL: s.armL, sn: s.snack, lt });
+    const kB = fkey({ sq: s.sq, pf: s.puff, hc: s.hc, tilt: s.tilt, hs: s.hs, br: s.br, eyes: s.eyes, w: s.wide, brows: s.brows, bu: s.browUp, phi: s.phi, mouth: s.mouth, blush: s.blush, sw: s.sweat, lt });
+    const kL = fkey({ sa: s.shoeA, ss: s.shoeSq, hip: s.hip, fl: s.floor, li: s.lift, lL: s.liftL, st: s.stride, br: s.br, sq: s.sq, phi: s.phi, lt });
+    const kH = fkey({ armR: s.armR, armL: s.armL, sn: s.snack, sq: s.sq, lt });
     windowed(out.places, B, `spBody|${who}|${id}|${kB}`, K, bbOf(bodyPts(s), 0.06 * UM), (p) => drawSitBody(p, s), { shadow: false, cap: 2048 });
     windowed(out.places, B, `spLap|${who}|${id}|${kL}`, nearer(K, C, lapDz(who, id)), bbOf(lapPts(s), 0.04 * UM), (p) => drawSitLap(p, s), { shadow: false, cap: 1600 });
     windowed(out.places, B, `spHands|${who}|${id}|${kH}`, nearer(K, C, HAND_DZ), bbOf(handPts(s), 0.04 * UM), (p) => drawSitHands(p, s), { shadow: false, cap: 2048 });

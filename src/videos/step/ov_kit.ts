@@ -96,6 +96,29 @@ export const facesOver = (a: number, b: number, step = 2): Rect[] => {
   FACES.set(key, out);
   return out;
 };
+/** the watermark corner as an obstacle (top-left), for solve(..., { top }) callers */
+export const WM_RECT: Rect = { x0: 0, x1: WM_X * OW, y0: 0, y1: TOP_Y * OH };
+const BODIES = new Map<string, Rect[]>();
+/** the BODIES below the faces over frames [a, b] (a SOFT obstacle: labels / bubbles prefer not to sit on a torso or hands; never a hard
+ *  rule, a tight framing falls back to the faces only). Per character: x = head x +- 1.35 r, y = chin .. head y + 5.5 r. */
+export const bodiesOver = (a: number, b: number, step = 4): Rect[] => {
+  const key = `${a}|${b}|${step}`;
+  const hit = BODIES.get(key);
+  if (hit) return hit;
+  const id = shotAt(a).id, by = new Map<string, Rect>();
+  for (let f = a; f <= b; f += step) {
+    for (const w of inShot(id)) {
+      const [x, y, r] = headScr(id, f / FPS, w).map((v) => v * 0.75);
+      if (!isFinite(x + y + r) || r <= 0 || r > OW * 0.45 || x < -OW * 0.3 || x > OW * 1.3 || y < -OH * 0.3 || y > OH * 1.3) continue;
+      const R: Rect = { x0: x - r * 1.35, x1: x + r * 1.35, y0: y + r * 0.9, y1: Math.min(OH, y + r * 5.5) };
+      const o = by.get(w);
+      by.set(w, o ? { x0: Math.min(o.x0, R.x0), x1: Math.max(o.x1, R.x1), y0: Math.min(o.y0, R.y0), y1: Math.max(o.y1, R.y1) } : R);
+    }
+  }
+  const out = [...by.values()];
+  BODIES.set(key, out);
+  return out;
+};
 /** one face's box (unioned over [a, b]) */
 export const faceOf = (who: Who, a: number, b: number): [number, number, number] => {
   const id = shotAt(a).id, n = Math.max(1, Math.floor((b - a) / 2));
@@ -109,16 +132,19 @@ export const capsOver = (a: number, b: number) => b >= CAP_OFF[1] || a < CAP_OFF
 const SOLVED = new Map<string, { x: number; y: number; ok: boolean }>();
 /** the nearest clear centre for a box (half sizes hw, hh) wanted at (cx, cy): clear of every obstacle (margin m), on screen below the
  *  watermark band (and below minY / above maxY); cost = |dy| x (up/down weight) + |dx| x 1.6. Memoised on `key` (one per label hold). */
-export const solve = (key: string, cx: number, cy: number, hw: number, hh: number, obs: Rect[], o: { minY?: number; maxY?: number; m?: number; up?: number; down?: number; xw?: number; quiet?: boolean; w?: number[] } = {}) => {
+export const solve = (key: string, cx: number, cy: number, hw: number, hh: number, obs: Rect[], o: { minY?: number; maxY?: number; m?: number; up?: number; down?: number; xw?: number; quiet?: boolean; w?: number[]; top?: number } = {}) => {
   const hit = SOLVED.get(key);
   if (hit) return hit;
   const m = o.m ?? 14, up = o.up ?? 1, down = o.down ?? 1, xw = o.xw ?? 1.6;
-  const yLo = Math.max(TOP_Y * OH + hh, (o.minY ?? 0) + hh), yHi = Math.min(OH - OM - hh, (o.maxY ?? OH) - hh);
+  // o.top: a lower top limit (fraction) for callers that pass WM_RECT as an obstacle instead (the watermark only owns the LEFT corner)
+  const yLo = Math.max((o.top ?? TOP_Y) * OH + hh, (o.minY ?? 0) + hh), yHi = Math.min(OH - OM - hh, (o.maxY ?? OH) - hh);
   let xLo = OM + hw, xHi = OW - OM - hw;
   if (xLo > xHi) xLo = xHi = OW / 2;
   const c0 = { x: clamp(cx, xLo, xHi), y: clamp(cy, yLo, yHi) };
   const cands: { x: number; y: number; c: number }[] = [];
   const DX = [0]; for (let a = 20; a <= OW / 2; a += 20) DX.push(-a, a);
+  // + the two edge-hugging x's (a box that only just fits beside a face must not fall between two grid steps)
+  DX.push(xLo - clamp(cx, xLo, xHi), xHi - clamp(cx, xLo, xHi));
   for (let dy = -OH; dy <= OH; dy += 6) for (const dx of DX) {
     const y = c0.y + dy, x = c0.x + dx;
     if (y < yLo || y > yHi || x < xLo || x > xHi) continue;
