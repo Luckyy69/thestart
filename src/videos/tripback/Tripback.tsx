@@ -22,7 +22,7 @@ import { InkPass, noInkFallback } from "../bridge/ink";
 import { LensBlur, GrainEffect } from "../bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../bridge/grade";
 import { Kit } from "../bridge/build";
-import { TOTAL, SHOTS, CUTS, CAP_OFF, HOOK_LINES, HOOK_OUT, HOOK_TOP, HOOK_PULSE, HOOK_SIZE, HOOK_WORD_GAP, layersAt, dofAt } from "./story";
+import { TOTAL, SHOTS, CUTS, CAP_OFF, HOOK_LINES, HOOK_OUT, HOOK_TOP, HOOK_PULSE, HOOK_SIZE, HOOK_WORD_GAP, HOOK_MAXW, layersAt, dofAt } from "./story";
 import { WORDS } from "./words";
 import { Labels } from "./ov_labels";
 import { Thought } from "./ov_thought";
@@ -154,7 +154,7 @@ export const TripbackShort: React.FC = () => {
       {P.noOverlays ? null : <Labels />}
       {P.noOverlays ? null : <Thought />}
       {P.noOverlays ? null : <Bubble />}
-      {P.noHook ? null : <HookText lines={HOOK_LINES} out={HOOK_OUT} top={HOOK_TOP} size={HOOK_SIZE} wordGap={HOOK_WORD_GAP} pulseAt={HOOK_PULSE} pulseBounce />}
+      {P.noHook ? null : <HookText lines={HOOK_LINES} out={HOOK_OUT} top={HOOK_TOP} size={HOOK_SIZE} maxW={HOOK_MAXW} wordGap={HOOK_WORD_GAP} pulseAt={HOOK_PULSE} pulseBounce />}
       {P.noCaptions || !capsOn(f) ? null : <Captions words={CAP_WORDS} y={capY(f)} strong={capStrong(f)} />}
       {P.noWatermark ? null : <Watermark />}
     </AbsoluteFill>

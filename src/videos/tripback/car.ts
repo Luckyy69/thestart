@@ -83,7 +83,9 @@ export class Car {
     // ---- the SEATS: round red cushions + round backrests ----
     for (const S of [SEAT_BEAN, SEAT_PAL]) {
       B.add(sph(0.24, X(S[0]), S[1] + 0.06, S[2] + 0.02, 1, 0.38, 1, 24), P.seatRed, "soft");
-      B.add(sph(0.26, X(S[0]), S[1] + 0.34, S[2] - 0.25, 0.95, 1.15, 0.36, 24), P.seatRed, "soft");
+      // (QA A3) a LOW, round BOLSTER backrest, deep (never a thin plate: seen edge-on from the high shot-3 cams that read as a tall upright
+      // red pill beside BEAN's belly), its top well below the rim
+      B.add(sph(0.22, X(S[0]), S[1] + 0.14, S[2] - 0.24, 1.1, 0.45, 0.75, 24), P.seatRed, "soft");
     }
     // ---- the DASH (a soft round hump across the front of the cockpit) + THE FAT ROUND STEERING WHEEL on its FAT ROUND HUB ----
     B.add(sph(1, 0, R0 - 0.05, WHEEL_C[2] + 0.22, HW * 0.84, 0.1, 0.15, 32), P.carDk, "paint");

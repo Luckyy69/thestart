@@ -183,16 +183,25 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   const dirOf = (q: V3, d: V3): P2 => { const a = J.pr(at(q)), b = J.pr(at([q[0] + d[0], q[1] + d[1], q[2] + d[2]])), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
   /** the mitten angle whose fingers point along card direction v */
   const angOf2 = (v: P2) => Math.atan2(v[0], -v[1]);
-  // the DOOR arm (the character's outer arm: BEAN's LEFT, PAL's RIGHT): the elbow out on the round rim, the forearm along the door top and the
-  // hand an OPEN relaxed four-lobe palm draped OVER the outside of the door (fingers hanging down + out): it sits LOWER + further OUT than the
-  // wheel fist and is never a second round fist at the chest
-  const side = bean ? -1 : 1, rimX = side * (CAR_W / 2 - 0.02);
+  // the DOOR arm (the character's outer arm: BEAN's LEFT, PAL's RIGHT): (QA A3) it RESTS BENT ON THE DOOR TOP: the elbow out + back on the
+  // round rim, the forearm lying FORWARD ALONG the rim and the open relaxed four-lobe palm resting ON the rim (its fingers forward, drooping a
+  // touch over the outer edge), at rim / chest height: never hanging down the outside of the door, never a long tube
+  const side = bean ? -1 : 1, rimX = side * (CAR_W / 2 - 0.13);
+  // which card side is OUTWARD for this camera (1 = card +x): a continuous blend through the side-on views (no shoulder swap pop)
+  const kOut = (() => { const q: V3 = [L[0], 0.95, L[2]], a = J.pr(at(q)), b = J.pr(at([q[0] + side * 0.3, q[1], q[2]])); return sm(cl01(0.5 + (b[0] - a[0]) / M(0.3) / 0.7)); })();
+  const oxs = 2 * kOut - 1, Sout = mix3u(SR, SL, kOut), Sin = mix3u(SL, SR, kOut);
   const doorArm = (S: V3u) => {
-    // the wrist ON the outer edge of the rim a little behind the seat front, the open palm hanging DOWN outside the door (its top at the rim,
-    // well under the wheel fist's height + well out to the side)
-    const out = dirOf([rimX, DOOR_Y, L[2] + 0.04], [side * 0.2, 0, 0]), a = angOf2([out[0] * 0.3, 1]);
-    const Wq = at([rimX + side * 0.05, DOOR_Y - 0.08, L[2] + 0.04]);
-    return solve(J, S, Wq, [side * 0.3, 0.85, 0.2], a, 0.8);
+    const q: V3 = [rimX, DOOR_Y + 0.08, L[2] + 0.17], Wq = at(q);
+    const e0 = at([L[0], 0.95, L[2]]), e1 = at([L[0] + side * 0.5, 0.6, L[2] - 0.45]), pole = nrm([e1[0] - e0[0], e1[1] - e0[1], e1[2] - e0[2]]);
+    // the fingers: forward along the rim + a little out / down over its edge; never up (no raised mitten), the side-out fallback when the
+    // forward step points into the lens
+    const a0 = J.pr(Wq), a1 = J.pr(at([q[0] + side * 0.02, q[1] - 0.02, q[2] + 0.16])), ov = dirOf(q, [side * 0.2, -0.03, 0]);
+    let vx = a1[0] - a0[0], vy = a1[1] - a0[1];
+    const l = Math.hypot(vx, vy), ko = cl01(l / M(0.08));
+    vx = l > 1e-6 ? (vx / l) * ko + ov[0] * (1 - ko) : ov[0]; vy = l > 1e-6 ? (vy / l) * ko + ov[1] * (1 - ko) : ov[1];
+    let n = Math.hypot(vx, vy) || 1; vx /= n; vy /= n;
+    if (vy < 0.12) { vy = 0.12; vx = Math.abs(vx) < 1e-3 ? oxs : vx; n = Math.hypot(vx, vy); vx /= n; vy /= n; }
+    return solve(J, S, Wq, pole, angOf2([vx, vy]), 0.75);
   };
   let armR: MArm, armL: MArm, snack: Snack = null;
   if (bean) {
@@ -206,25 +215,26 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
     const f0 = J.pr(top), f1 = J.pr(at([topL[0], topL[1], topL[2] + 0.25])), fl = Math.hypot(f1[0] - f0[0], f1[1] - f0[1]) || 1;
     const fwk = cl01(fl / M(0.2)), a = angOf2([((f1[0] - f0[0]) / fl) * 0.8 * fwk, 0.75]);
     const r = rotH([0, -MC * 0.8], a), hk = J.k(top[2]), Tp = J.pr(top);
-    armR = solve(J, SR, J.un([Tp[0] - hk * r[0], Tp[1] - hk * r[1]], top[2]), pole, a, 0);
-    armL = doorArm(SL);
+    armR = solve(J, Sin, J.un([Tp[0] - hk * r[0], Tp[1] - hk * r[1]], top[2]), pole, a, 0);
+    armL = doorArm(Sout);
   } else {
-    armR = doorArm(SR);
-    // PAL's ROUND SNACK in his INNER (left) fist, held up at his SHOULDER side (just outside the shoulder, below the chin, never in front of his
-    // face, never across toward BEAN); ON the bite (534) his head dips to it, the snack rises only a little (the hand never reaches the face)
-    const inw = dirOf([L[0], 1.0, L[2]], [-0.2, 0, 0]), sx = inw[0] >= 0 ? 1 : -1, z = 0.16, kk = J.k(M(z));
-    const fc = Uy(hip[0] + sx * 0.16, 0.92 + 0.03 * Sn.bite);
-    const snackArm = armTo(J, SL, fc, z, sx * -0.35, [sx * 0.55, 0.8, 0.3]);
-    const restL = armTo(J, SL, Uy(hip[0] + sx * 0.3, 0.55), 0.0, Math.PI - sx * 0.12, [sx * 0.6, 0.2, -0.6], 0, true);
-    // (QA: no hand ever transits past the belly) PAL HOLDS the snack through the WHOLE of shot 4 (from the hard cut 284 to the cut 615: never
-    // seen lifting it); everywhere else the inner arm rests at his side, drawn on the BODY layer so the car's wall hides that hand
-    armL = snackOn ? snackArm : restL;
-    if (snackOn) { const pc = palmOf(armL); snack = { c: [pc[0] + sx * M(0.005) * kk, pc[1] - M(0.06) * kk], k: kk, bite: Sn.bite, unwrap: Sn.unwrap, crinkle: Sn.crinkle }; }
+    // (QA A-watch) PAL's ROUND SNACK in his OUTER (door-side) fist, held up at his OUTER SHOULDER (the elbow out on the door rim, the fist just
+    // outside + under the shoulder, below the chin): far from BEAN's wheel fist, never two round shapes side by side mid-chest. ON the bite
+    // (534) his head dips to it, the snack rises only a little (the hand never reaches the face). The inner arm rests at his side, hidden.
+    const z = 0.16, kk = J.k(M(z));
+    const fc = Uy(hip[0] + oxs * 0.27, 0.93 + 0.03 * Sn.bite);
+    const snackArm = armTo(J, Sout, fc, z, oxs * 0.3, [oxs * 0.6, 0.75, 0.3]);
+    const restL = armTo(J, Sin, Uy(hip[0] - oxs * 0.3, 0.55), 0.0, Math.PI + oxs * 0.12, [-oxs * 0.6, 0.2, -0.6], 0, true);
+    // PAL HOLDS the snack through the WHOLE of shot 4 (from the hard cut 284 to the cut 615: never seen lifting it); everywhere else his
+    // door arm rests on the rim
+    armR = snackOn ? snackArm : doorArm(Sout);
+    armL = restL;
+    if (snackOn) { const pc = palmOf(armR); snack = { c: [pc[0] + oxs * M(0.005) * kk, pc[1] - M(0.06) * kk], k: kk, bite: Sn.bite, unwrap: Sn.unwrap, crinkle: Sn.crinkle }; }
   }
   // (layering) an arm whose hand lies well BEHIND the body plane (a far door, the wheel seen from behind) is drawn UNDER the torso
   // (the DOOR arm has its own card at the door's true depth: never "behind"-swapped)
   const door: "R" | "L" = bean ? "L" : "R";
-  const behindR = door !== "R" && armR.W3[2] < -M(0.12), behindL = door !== "L" && (armL.W3[2] < -M(0.12) || (!bean && !snackOn));
+  const behindR = door !== "R" && armR.W3[2] < -M(0.12), behindL = door !== "L" && (armL.W3[2] < -M(0.12) || !bean);
   return { who, id, f, lt, hip, phi, hc, tilt, hs, br, head: h, eyes, wide, brows, browUp, mouth, blush, gloss, sweat, armR, armL, behindR, behindL, door, snack, puff, floor: base[1], sq, wind, wdir, joy };
 };
 

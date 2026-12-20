@@ -37,6 +37,12 @@ export const headScr = (id: number, t: number, who: Who = "bean"): [number, numb
   return [(x + 1) * 720, (1 - y) * 1280, r];
 };
 
+/** (overlays: THE THOUGHT BUBBLE's tail keeps off THE MAILBOX) a world point + radius (m) on screen: [x, y, r] in 1440 x 2560 px for the
+ *  shot camera (r <= 0 when the point is at / behind the lens) */
+export const worldScr = (id: number, t: number, P: V3, rad: number): [number, number, number] => {
+  const B = camB(id, Math.max(0, F(t))), [x, y, d] = ndc(B, P);
+  return d > 0.3 ? [(x + 1) * 720, (1 - y) * 1280, (rad / visH(B, d)) * 2560] : [0, 0, 0];
+};
 export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "golden"): Stage => {
   prepStage(light, cam);
   const out: Stage = { places: [], fx: [] }, lt = lightOf(cam), f = F(t), B = camOf(id, f, cam), C = B.C;

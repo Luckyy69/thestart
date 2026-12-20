@@ -97,7 +97,11 @@ export const FARM: V3 = [0, 0, 0];
 /** THE HOOK TEXT (lead overlay, Tripback.tsx -> common/HookText): the lines ("*WORD*" = the yellow key word), visible from frame 0 (fully),
  *  easing out to gone at HOOK_OUT; its top edge at HOOK_TOP, its bottom edge ~HOOK_BOTTOM. Every face, the car + the sun disc sit below
  *  HOOK_CLEAR_Y while it shows (C1hook). SHORTER punches on "shorter" 36 (HOOK_PULSE, the bounce peaks ON 36). */
-export const HOOK_LINES = ["THE TRIP HOME", "IS *SHORTER*"];
+// (QA A1 / B1) "IS" + THREE plain spaces (kept: the hook spans are white-space: pre) before the key word: the bounce punch (x1.18
+// about SHORTER's centre grows it ~0.5 em each side incl. its stroke) never closes the gap into "ISSHORTER"
+export const HOOK_LINES = ["THE TRIP HOME", "IS   *SHORTER*"];
+/** (QA A1) the widest hook line incl. its stroke as a fraction of the width: 0.78 x the 1.08 punch-in settle on frame 0 = 0.84 <= 0.86 */
+export const HOOK_MAXW = 0.78;
 export const HOOK_OUT = 75, HOOK_TOP = 0.125, HOOK_BOTTOM = 0.29, HOOK_CLEAR_Y = 0.33, HOOK_SIZE = 124, HOOK_WORD_GAP = 0.2;
 export const HOOK_PULSE = [WF.shorter - 2];
 /** the pauses (frames, [a, b)): THE BREATH "by." -> "Now" (192-235: the car cruises on, the cloud is coming; the cover starts ON 236);
@@ -352,7 +356,7 @@ export const roadDist = (x: number, z: number) => { let d = 1e9; for (const r of
 export const HOME_S = 0, BEND_S = 116, ROCK_S = BEND_S + 7.2, ARR_S = 8, ZIP_D = 50, UTURN_S = ARR_S + ZIP_D + (9 * 57) / 30;
 export const HOME_C: V3 = [-12.5, GROUND_Y, 0.5], HOME_R = 3.4;
 export const DRIVE_C: V3 = [-5.6, GROUND_Y, 0.6], DRIVE_R = 3.4;
-export const MAILBOX_P: V3 = [-2.3, 1.0, 5.2];
+export const MAILBOX_P: V3 = [-4.6, 0.85, 5.3];
 export const PARK_P: V3 = [-5.3, GROUND_Y, -2.0], PARK_YAW = 2.02;
 /** THE ARRIVAL's waypoints round the round driveway (world; heading yaw): in at the entrance (beside THE MAILBOX) heading west, up the
  *  driveway's far (west) side heading north, then the stop at PARK facing out (north-east, toward the road) */
@@ -748,13 +752,18 @@ export type Cam = { pos: V3; look: V3; fov: number; roll: number };
 /** a camera key: frame, position, look point, fov, roll, vd (log-distance velocity per frame at this key); rp / rl = pos / look are CAR-LOCAL
  *  (x right, y up, z forward: evaluated with the car's pose at the CURRENT frame, so a riding key moves with the car; a glide between a world
  *  key and a riding key blends both evaluated at the same frame) */
-export type CK = { f: number; pos: V3; look: V3; fov: number; roll?: number; vd?: number; rp?: boolean; rl?: boolean };
-const K = (f: number, pos: V3, look: V3, fov: number, o: { roll?: number; vd?: number; rp?: boolean; rl?: boolean } = {}): CK => ({ f, pos, look, fov, ...o });
+export type CK = { f: number; pos: V3; look: V3; fov: number; roll?: number; vd?: number; rp?: boolean; rl?: boolean; lw?: number; lookW?: V3 };
+const K = (f: number, pos: V3, look: V3, fov: number, o: { roll?: number; vd?: number; rp?: boolean; rl?: boolean; lw?: number; lookW?: V3 } = {}): CK => ({ f, pos, look, fov, ...o });
 const mix3 = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const len = (a: V3) => Math.hypot(a[0], a[1], a[2]);
 /** a key resolved to WORLD at frame f */
-const res = (k: CK, f: number): CK => (k.rp || k.rl ? { ...k, pos: k.rp ? carW(f / FPS, k.pos) : k.pos, look: k.rl ? carW(f / FPS, k.look) : k.look } : k);
+const res = (k: CK, f: number): CK => {
+  if (!k.rp && !k.rl) return k;
+  const look = k.rl ? carW(f / FPS, k.look) : k.look;
+  // (fix) lw + lookW: a PARTLY riding look (lw of the car-local look + the rest of the world point lookW): the camera follows the car loosely
+  return { ...k, pos: k.rp ? carW(f / FPS, k.pos) : k.pos, look: k.rl && k.lw !== undefined && k.lookW ? mix3(k.lookW, look, k.lw) : look };
+};
 // RULE 2: every move lands before its key word. feels shorter 28-36 (frame 0 = the roadside whoosh-by: a pan with the car 0-24, the glide
 // 24-46 onto the riding camera C1ride, riding STILL 46-63) || same road / distance / speed 63-130 (C2bend STILL 63-155) || flies by 169-179,
 // now the weird part 235-254 (C3ride riding STILL 155-284: the car side-on, THE SUN DISC + THE CLOUD in frame) || the meme 284-615 (C4meme
@@ -766,13 +775,16 @@ const C5_TURN = 4;
 // C1hook (0, 739): the LOW ROADSIDE camera just past S0 on the OUT lane's verge, looking back down the road at the car coming (the car + THE
 // SUN DISC below HOOK_CLEAR_Y); the look follows the car (rl) as it whooshes past ON 7
 const H0 = roadPt(S0 + 2.2), HR = rightOf(roadYaw(S0 + 2.2));
-const C1hook = (f: number) => K(f, Fm(H0[0] - FARM[0] + HR[0] * 4.4, 3.6, H0[2] - FARM[2] + HR[2] * 4.4), [0, 1.7, 0.4], 50, { rl: true });
+const C1hook = (f: number) => K(f, Fm(H0[0] - FARM[0] + HR[0] * 3.2, 4.2, H0[2] - FARM[2] + HR[2] * 3.2), [0, 1.4, 0.4], 50, { rl: true });
 // C1high (22): the camera has lifted + caught up behind-right ABOVE the car (both heads clear, PAL's lower + nearer), so the glide to the
 // front never passes the flat side-on view where PAL hides BEAN
-const C1high = (f: number) => K(f, [2.2, 3.4, -1.6], [-0.1, 1.1, 0.4], 50, { rp: true, rl: true });
+const C1high = (f: number) => K(f, [2.6, 3.9, 0.0], [-0.1, 0.8, 0.3], 50, { rp: true, rl: true });
+// C1top (29): high AHEAD on PAL's side, still looking down at the car (the house stays above the frame top while the view swings past
+// the west), then it settles down onto C1ride
+const C1top = (f: number) => K(f, [1.4, 3.5, 3.0], [0.0, 0.7, 0.2], 50, { rp: true, rl: true });
 // C1ride (36-63): riding AHEAD of the car, a touch to PAL's side: both faces over the round bonnet, the road + the fields behind (THE SUN
 // DISC off frame to the right, never in the hook band)
-const C1ride = (f: number) => K(f, [1.0, 1.45, 3.7], [-0.12, 1.12, -0.1], 46, { rp: true, rl: true });
+const C1ride = (f: number) => K(f, [1.0, 1.5, 3.7], [0.0, 1.12, -0.1], 46, { rp: true, rl: true });
 // C2bend (63-155): HIGH behind THE ARROW ROCK looking back down the road (south-south-west): the rock loop near the bottom, THE S-BEND in the
 // middle, THE WINDMILL on its hill above the far fields; the labels on the sky at the top
 const C2bend = (f: number) => K(f, Fm(-6, 7, -133), Fm(-11.84, 7.0, -113.88), 60);
@@ -781,16 +793,21 @@ const C2bend = (f: number) => K(f, Fm(-6, 7, -133), Fm(-11.84, 7.0, -113.88), 60
 // a little ahead, looking back across the car to the west: both faces (PAL's up beside BEAN's), the whole round car, THE SUN DISC low
 // over the hills on the left (it drifts toward the centre as the road bends; THE CLOUD drifts over it 236-252, in frame)
 const C3ride = (f: number) => K(f, [1.5, 1.45, 3.4], [-0.15, 1.25, 0], 50, { rp: true, rl: true });
-const C3sun = (f: number) => K(f, [-2.4, 3.6, 0], [0, 2.53, 0], 84, { rp: true, rl: true });
+// (QA A2) a touch BEHIND the seats + aimed higher: THE SUN DISC + THE CLOUD sit lower + further right, clear of the watermark corner
+const C3sun = (f: number, lz = 0.25) => K(f, [-2.4, 3.6, -1.0], [0.1, 2.5, lz], 84, { rp: true, rl: true });
+// C3over (209): the swing's midpoint, high over the bonnet (the turn spreads evenly over 192-226: no whip)
+const C3over = (f: number) => K(f, [-1.8, 4.6, -0.4], [0.0, 0.6, -0.1], 70, { rp: true, rl: true });
 // C4meme (284-470): riding FRONT three-quarter (ahead, on PAL's side): both faces from the chest up over the round bonnet, the head tops at
 // ~0.5 H or lower so THE THOUGHT BUBBLE + CLOCK_SCR sit clear above; labels at the bottom (until 470; then the glide home)
 const C4L: V3 = [1.1, 1.75, 4.6], C4T: V3 = [-0.15, 1.62, -0.1];
 const C4meme = (f: number) => K(f, C4L, C4T, 42, { rp: true, rl: true });
-// C4arr (498-512): the glide home lands on a world camera above the driveway's road side, NE of the drive: the car whooshes past it (well
-// clear of the lens), swings in, THE MAILBOX boings ON 508 with the car in frame; C4zip keeps the look ON the car during THE ZIP
-const C4zip = (f: number) => K(f, Fm(6.5, 3.4, -10.5), [0, 0.9, 0], 56, { rl: true });
-const C4arr = (f: number) => K(f, Fm(6.5, 3.4, -10.5), Fm(-2.59, 0.9, 0.15), 60);
-// C4home (532-615): the SAME framing as C4meme in the parked car's frame at HOME (world-fixed): the same head positions under THE BUBBLE
+// C4arr (505-516): (QA A4 / B5) C4meme RIDES on through THE ZIP and glides 486-505 onto a HIGHER, wider RIDING camera (car-local: ahead
+// on PAL's side, 4.6 m up, above every roof): it rides the whole swing into the drive, so the heads keep their side-by-side spacing (never
+// stacked, BEAN's wheel fist never near PAL's face) while the world swings round below; its look leans 10 % toward THE MAILBOX (lw), so
+// the mailbox crosses the frame ABOVE the heads 505-509 and boings in frame ON 508;
+// the car parks 516, then the glide 516-528 onto C4home
+const C4arr = (f: number) => K(f, [1.5, 4.6, 4], [-0.5, 2, -1], 64, { rp: true, rl: true, lw: 0.9, lookW: [MAILBOX_P[0], 1.0, MAILBOX_P[2]] });
+// C4home (528-615): the SAME framing as C4meme in the parked car's frame at HOME (world-fixed): the same head positions under THE BUBBLE
 const C4home = (f: number) => K(f, parkW(C4L), parkW(C4T), 42);
 // C5ask (615-700): in front of the parked car at HOME: BEAN looking into the lens, THE COMMENT BUBBLE above, THE CHEVRON below; turned a
 // little NORTH so THE SUN DISC + sky show beside the roof
@@ -798,15 +815,21 @@ const C5P = parkW([1.75, 1.55, 3.9]), C5T0 = parkW([0, 1.2, -0.1]);
 const C5T: V3 = (() => { const d = sub(C5T0, C5P), th = (C5_TURN * Math.PI) / 180; return [C5P[0] + d[0] * Math.cos(th) - d[2] * Math.sin(th), C5T0[1], C5P[2] + d[0] * Math.sin(th) + d[2] * Math.cos(th)]; })();
 const C5ask = (f: number) => K(f, C5P, C5T, 52);
 export const CAMS: Record<number, CK[]> = {
-  1: [C1hook(0), C1hook(10), C1high(22), C1ride(36), C1ride(63)],
+  1: [C1hook(0), C1hook(10), C1high(21), C1top(29), C1ride(36), C1ride(63)],
   2: [C2bend(63), C2bend(155)],
-  3: [C3ride(155), C3ride(192), C3sun(226), C3sun(284)],
-  4: [C4meme(284), C4meme(470), C4zip(497), C4arr(504), C4arr(508), C4home(528), C4home(615)],
+  3: [C3ride(155), C3ride(192), C3over(209), C3sun(226, -0.1), C3sun(284, -0.6)],
+  4: [C4meme(284), C4meme(486), C4arr(505), C4arr(516), C4home(528), C4home(615)],
   5: [C5ask(615), C5ask(700), C1hook(739)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). None in the first pass. */
 export type Path = { k: CK[]; rest: [boolean, boolean] };
-export const RIDE: Record<number, Path[]> = {};
+export const RIDE: Record<number, Path[]> = {
+  // (QA B11) shot 1: ONE continuous eased flight 10 -> 36 (roadside -> high over PAL's side -> ahead): no 90-degree whip at 30-33, the house
+  // never crosses the watermark corner
+  1: [{ k: [C1hook(10), C1high(21), C1top(29), C1ride(36)], rest: [true, true] }],
+  // (QA B4) shot 3's swing round the nose: one eased flight through a high midpoint
+  3: [{ k: [C3ride(192), C3over(209), C3sun(226, -0.1)], rest: [true, true] }],
+};
 /** camera shakes: [frame, amplitude] (the whoosh-by 7 (small), THE ARRIVAL's stop 516). Never at the loop seam. */
 const KICKS: [number, number][] = [[7, 0.00025], [516, 0.0004]];
 

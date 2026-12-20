@@ -38,12 +38,14 @@
 //     The minute hand ticks clockAt.tick; the "no change" shake rotates the whole clock (clockAt.shake).
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { thoughtAt, brainAt, meterAt, clockAt, braceAt, ovOp, TB_PAL, THOUGHT_SCR, CLOCK_SCR, FPS, RATCHETS } from "./story";
+import { thoughtAt, brainAt, meterAt, clockAt, braceAt, ovOp, TB_PAL, THOUGHT_SCR, CLOCK_SCR, FPS, RATCHETS, MAILBOX_P } from "./story";
+import { headScr, worldScr } from "./cast";
 import { OW, OH, OM, snap, facesOver, faceOf, bodiesOver, CAP_BAND, Rect, Word, fitLine, hits, MIN_CAP } from "./ov_kit";
 
 const P = TB_PAL;
 const INK_W = 11;
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+const smooth01 = (u: number) => { const v = clamp(u, 0, 1); return v * v * (3 - 2 * v); };
 /** the cloud: half width A, half height Bh = CLOUD_AR x A */
 const CLOUD_AR = 0.66;
 /** the cloud's 12 round lobes on an oval (outer edge = A x Bh) */
@@ -54,7 +56,8 @@ const lobes = (A: number, Bh: number) => Array.from({ length: 12 }, (_, i) => {
 // ---------------- the dial tags (pills on the cloud's top rim) ----------------
 const TAG_CAP = MIN_CAP + 0.6, TAG_PAD = 0.42, TAG_H = 1.55;
 const tagGeo = (s: string) => {
-  const room = 0.86 * OW - 2 * TAG_PAD * TAG_CAP - 2 * INK_W, fit = fitLine(s, TAG_CAP, room);
+  // sized at the pop PEAK (the Tag pop overshoots to 1.04): the pill incl. its ink <= 0.86 of the width even then
+  const room = (0.86 * OW) / 1.04 - 2 * TAG_PAD * TAG_CAP - 2 * INK_W, fit = fitLine(s, TAG_CAP, room);
   return { sx: fit.sx, tw: fit.w, w: fit.w + 2 * TAG_PAD * TAG_CAP, h: TAG_H * TAG_CAP };
 };
 const TAGS = { quick: tagGeo("QUICK?"), long: tagGeo("LONG DRIVE") };
@@ -98,7 +101,7 @@ export const thoughtLay = (): Lay => {
     const Bh = A * CLOUD_AR, ext = INK_W + 4;
     let best: { x: number; y: number; c: number } | null = null;
     for (let y = top + Bh; y <= Math.min(maxY, CAP_BAND.y0) - Bh; y += 6) {
-      for (let x = OM + A; x <= OW - OM - A; x += 10) {
+      for (let x = 0.06 * OW + A + INK_W; x <= 0.94 * OW - A - INK_W; x += 10) {
         const pl = pillAt(x, y, Bh, topRim);
         if (pl.y0 < top || pl.y1 > CAP_BAND.y0) continue;
         if (ovalHits(x, y, A, Bh + 8, WMP, ext + 6) || hits(pl, WMP, 6)) continue;
@@ -297,7 +300,7 @@ const mixHex = (a: string, b: string, u: number) => {
 const needlePath = (len: number, w0: number, w1: number, a: number, bend: number) => {
   const tip = [Math.sin(a) * len, -Math.cos(a) * len], nx = Math.cos(a), ny = Math.sin(a);
   // the limp sag: the mid control point drops (screen down) + the tip falls a little
-  const sag = bend * len * 0.32, tx = tip[0], ty = tip[1] + sag * 0.9;
+  const sag = bend * len * 0.62, tx = tip[0] - Math.sign(tip[0] || 1) * sag * 0.25, ty = tip[1] + sag * 1.15;
   const mx = tip[0] * 0.5, my = tip[1] * 0.5 + sag;
   const dx = tx - mx, dy = ty - my, dl = Math.hypot(dx, dy) || 1, px = -dy / dl, py = dx / dl;
   return `M${nx * w0} ${ny * w0} Q${mx + nx * (w0 + w1) * 0.5} ${my + ny * (w0 + w1) * 0.5} ${tx + px * w1} ${ty + py * w1} A${w1} ${w1} 0 1 0 ${tx - px * w1} ${ty - py * w1} Q${mx - nx * (w0 + w1) * 0.5} ${my - ny * (w0 + w1) * 0.5} ${-nx * w0} ${-ny * w0} A${w0} ${w0} 0 1 1 ${nx * w0} ${ny * w0} Z`;
@@ -374,6 +377,31 @@ const Clock: React.FC<{ k: number; tick: number; shake: number }> = ({ k, tick, 
   );
 };
 
+/** THE TAIL, re-aimed EVERY frame from the LIVE heads (the cam glides under the static cloud): 3 shrinking dots from the cloud's rim toward
+ *  just off BEAN's head's top corner; a dot that would touch ANY face (BEAN's or PAL's, + a margin) is never drawn there: the tail is
+ *  shortened toward the cloud until every dot is clear (dots still touching a face at the shortest length are dropped). Falls back to the
+ *  static layout tail when the head is off screen / behind the lens. */
+const liveTail = (L: Lay, t: number, k: number): [number, number, number][] => {
+  const head = (w: "bean" | "pal") => headScr(4, t, w).map((v) => v * 0.75) as [number, number, number];
+  const hb = head("bean"), hp = head("pal");
+  const ok = (h: [number, number, number]) => isFinite(h[0] + h[1] + h[2]) && h[2] > 0 && h[2] < OW * 0.45;
+  if (!ok(hb)) return L.tail;
+  const { x, y, A, Bh } = L, a = A * Math.min(1, k), b = Bh * Math.min(1, k);
+  const hx = hb[0] + Math.sign(x - hb[0] || 1) * hb[2] * 0.7, hy = hb[1] - hb[2] * 1.25;
+  const ang = Math.atan2((hy - y) / b, (hx - x) / a);
+  const sx = x + Math.cos(ang) * a * 0.98, sy = y + Math.sin(ang) * b * 0.98;
+  const sz = Math.max(0.8, A / (0.3 * OW));
+  const faces = [hb, hp].filter(ok);
+  // a face's keep-out: the head's round + its hair/ears (wider than tall above, down to the chin)
+  // ... and THE MAILBOX (the arrival swing: it boings in frame ON 508; the dots never sit on it)
+  const mbx = worldScr(4, t, [MAILBOX_P[0], 0.75, MAILBOX_P[2]], 0.75).map((v) => v * 0.75) as [number, number, number];
+  if (mbx[2] > 0 && mbx[2] < OW * 0.4) faces.push(mbx);
+  const onFace = (px: number, py: number, r: number) => faces.some(([fx, fy, fr]) => ((px - fx) / (fr * 1.35 + r + 12)) ** 2 + ((py - fy) / (fr * 1.45 + r + 12)) ** 2 < 1);
+  const dots = (len: number) => ([[0.18, 30], [0.5, 20], [0.8, 12]] as const).map(([u, r]) => [sx + (hx - sx) * u * len, sy + (hy - sy) * u * len, r * sz] as [number, number, number]);
+  for (let len = 1; len >= 0.35; len -= 0.05) { const d = dots(len); if (!d.some(([px, py, r]) => onFace(px, py, r))) return d; }
+  return dots(0.35).filter(([px, py, r]) => !onFace(px, py, r));
+};
+
 // ---------------- the dial tag pill ----------------
 const Tag: React.FC<{ text: string; geo: ReturnType<typeof tagGeo>; k: number; exiting: boolean; col: string; nubX: number; x: number; y: number; up: boolean }> = ({ text, geo, k, exiting, col, nubX, x, y, up }) => {
   if (k <= 0.001) return null;
@@ -419,10 +447,19 @@ export const Thought: React.FC = () => {
     let p = sd < 0 ? rim(145) : rim(-35);
     p = mixP(p, sd < 0 ? rim(162) : rim(-62), Bn.brace);
     if (sd > 0) p = mixP(p, [dx + tip[0] + 0.02 * s, dy + tip[1] - 0.02 * s], Bn.crank);
-    p = mixP(p, sd < 0 ? [bx - 1.3 * s, by - 0.12 * s + lift] : [bx + 1.12 * s, by - 0.42 * s + lift], Bn.shrug);
+    // THE SHRUG (symmetric): phase a (shrug 0..0.45) the left mitten slips LOW behind the body to its left side (hidden, never across the
+    // face) to its low left side while the right one lets go of the dial to the matching low right side; phase b (0.45..1) BOTH rise up
+    // together, mirror-symmetric, to the same height (palms open together)
+    if (Bn.shrug > 0) {
+      const ea = smooth01(Bn.shrug / 0.45), eb = smooth01((Bn.shrug - 0.45) / 0.55), yUp = by - 0.4 * s + lift;
+      if (sd < 0) { const low: [number, number] = [bx + (0.71 - 2.03 * ea) * s, by + (0.62 - 0.32 * ea) * s + lift]; p = mixP(mixP(p, low, Math.min(1, ea * 3)), [bx - 1.32 * s, yUp], eb); }
+      else p = mixP(mixP(p, [bx + 1.32 * s, by + 0.3 * s + lift], ea), [bx + 1.32 * s, yUp], eb);
+    }
     return [p[0] + (Bn.brace > 0.3 ? sh * 0.6 : 0), p[1]];
   };
-  const palmK = clamp((Bn.shrug - 0.35) / 0.3, 0, 1);
+  const palmK = clamp((Bn.shrug - 0.45) / 0.2, 0, 1);
+  /** the left mitten is behind the body while it slips across (phase a) */
+  const leftBehind = Bn.shrug > 0.02 && Bn.shrug < 0.45;
   // the ratchet click puffs at the needle tip (round, never ticks)
   let click = 0, clickF = 0;
   for (const r of RATCHETS) if (f >= r && f < r + 6) { click = 1 - (f - r) / 6; clickF = r; }
@@ -434,7 +471,7 @@ export const Thought: React.FC = () => {
       <svg width="100%" height="100%" viewBox={`0 0 ${OW} ${OH}`} style={{ position: "absolute", left: 0, top: 0 }}>
         {T.k > 0.001 ? (
           <g opacity={ovOp(T.k)}>
-            {L.tail.map(([x, y, r], i) => <g key={i}><circle cx={x + 5} cy={y + 8} r={r * Math.min(1, k)} fill={P.thoughtRim} opacity={0.22} /><circle cx={x} cy={y} r={r * Math.min(1, k)} fill={P.thought} stroke={P.thoughtRim} strokeWidth={INK_W - 2 - i * 2} /></g>)}
+            {liveTail(L, t, k).map(([x, y, r], i) => <g key={i}><circle cx={x + 5} cy={y + 8} r={r * Math.min(1, k)} fill={P.thoughtRim} opacity={0.22} /><circle cx={x} cy={y} r={r * Math.min(1, k)} fill={P.thought} stroke={P.thoughtRim} strokeWidth={INK_W - 2 - i * 2} /></g>)}
             <g transform={`translate(${L.x} ${L.y}) scale(${k})`}>
               {lb.map((l, i) => <circle key={"s" + i} cx={l.x + 9} cy={l.y + 15} r={l.r} fill={P.thoughtRim} opacity={0.22} />)}
               {lb.map((l, i) => <circle key={"o" + i} cx={l.x} cy={l.y} r={l.r} fill={P.thought} stroke={P.thoughtRim} strokeWidth={INK_W} />)}
@@ -445,6 +482,7 @@ export const Thought: React.FC = () => {
                 <g transform={`translate(${sh} 0) scale(${snap(T.brain)})`}>
                   {/* the left arm behind the body, the body, the right arm behind the dial, the dial, then the hands on top */}
                   {arm(-1)}
+                  {leftBehind ? (() => { const [ex, ey] = hand(-1); return <Mitt key="hL" x={ex} y={ey} s={s} />; })() : null}
                   <g transform={`translate(0 ${lift}) rotate(${rot} ${pvX} ${pvY}) translate(${bx} ${by})`}>
                     <BrainBody s={s} B={Bn} />
                     {sweat ? [-1, 1].map((sd) => <path key={"sw" + sd} d={`M${sd * 0.9 * s} ${-0.66 * s} q${sd * 0.08 * s} ${0.13 * s} 0 ${0.19 * s} q${-sd * 0.08 * s} ${-0.06 * s} 0 ${-0.19 * s} Z`} fill={P.sweat} stroke={P.thoughtRim} strokeWidth={4} opacity={Math.min(1, (Bn.brace - 0.3) * 3)} />) : null}
@@ -452,7 +490,7 @@ export const Thought: React.FC = () => {
                   {arm(1)}
                   <g transform={`translate(${dx} ${dy})`}><Dial rd={rd} ang={ang} droop={Mt.droop} ratchet={ratchet} /></g>
                   {click > 0 ? [0, 1, 2].map((i) => { const a = ang + (i - 1) * 0.7, q = rd * (0.12 + 0.18 * (1 - click)); return <circle key={"ck" + i + clickF} cx={dx + tip[0] + Math.sin(a) * q} cy={dy + tip[1] - Math.cos(a) * q} r={rd * 0.05 * (0.4 + click)} fill="#ffffff" stroke={P.thoughtRim} strokeWidth={3} opacity={click} />; }) : null}
-                  {[-1, 1].map((sd) => {
+                  {[-1, 1].filter((sd) => !(sd < 0 && leftBehind)).map((sd) => {
                     const [ex, ey] = hand(sd);
                     return palmK > 0.5
                       ? <g key={"h" + sd} transform={`translate(${ex} ${ey}) rotate(${sd * 12})`}><Palm s={s * 1.15} /></g>

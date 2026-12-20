@@ -44,6 +44,7 @@ const Chevron: React.FC<{ dr: number }> = ({ dr }) => (
 // layout (memoised once: static on the hold). The bubble = the rounded box (bw x bh) + the car sticker overhanging its top-right corner
 // (centre (bw / 2 - SX * es, -bh / 2 - SY * es), radius SR * es) + the tail dots below.
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+const TELL_PEAK = 1.1;
 const SX = 0.66, SY = 0.46, SR = 1.35, PADL = 0.42, PADR = 0.66;
 const Q_LINES = ["NOTICED", "THIS?"], Q_LONG = "NOTICED", Q_LINE = 1.3;
 type Lay = { dx: number; bob: number; up: boolean; tailX: number; cap: number; sx: number; tw: number; bw: number; bh: number; es: number; bx: number; by: number; tc: number; tsx: number; ttw: number; tx: number; ty: number; dr: number };
@@ -67,7 +68,8 @@ const lay = (): Lay => {
   const bx = clamp(pb.x, 0.07 * OW + hw, 0.93 * OW - hw) - over / 2, by = pb.y - (bot - top) / 2;
   // "TELL ME" (a yellow tag) + the round chevron disc on its RIGHT (bobbing down; the tag stays still)
   const tc = Math.max(MIN_CAP + 1.5, TELL_SCR[2] * OH), dr = tc * 0.74, GAP = 22, BOB = 28;
-  const tf = fitLine("TELL ME", tc, Math.min(OW - 2 * OM, 0.86 * OW) - tc * 0.9 - GAP - 2 * dr - 2 * INK_W);
+  // sized at the pop PEAK (labelFrom overshoots to 1.1): tag + chevron incl. ink <= 0.86 of the width even then
+  const tf = fitLine("TELL ME", tc, Math.min(OW - 2 * OM, 0.86 * OW) / TELL_PEAK - tc * 0.9 - GAP - 2 * dr - 2 * INK_W);
   const tagW = tf.w + tc * 0.9, tw2 = tagW + GAP + 2 * dr, th = Math.max(tc * 1.6, 2 * dr + BOB);
   const bubR = { x0: bx - bw / 2, x1: bx + bw / 2 + over, y0: by - bh / 2 - top, y1: by + bh / 2 + bot };
   const tq = solve("tell|body", TELL_SCR[0] * OW, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hard, bubR, ...bodies], { down: 0.8, quiet: true });
@@ -115,7 +117,7 @@ export const Bubble: React.FC = () => {
           </g>
         ) : null}
         {A.k > 0.001 ? (
-          <g transform={`translate(${tx} ${ty}) scale(${snap(Math.min(A.k, Math.max(1, Math.min((tx - 0.04 * OW) / (L.ttw / 2 + tc * 0.45 + INK_W), (0.96 * OW - tx) / (L.dx + dr + INK_W)))))})`} opacity={ovOp(A.k)}>
+          <g transform={`translate(${tx} ${ty}) scale(${snap(Math.min(A.k, Math.max(1, Math.min((tx - 0.07 * OW) / (L.ttw / 2 + tc * 0.45 + INK_W), (0.93 * OW - tx) / (L.dx + dr + INK_W)))))})`} opacity={ovOp(A.k)}>
             <rect x={-L.ttw / 2 - tc * 0.45 + 8} y={-tc * 0.8 + 12} width={L.ttw + tc * 0.9} height={tc * 1.6} rx={tc * 0.8} fill={P.bubbleInk} opacity={0.28} />
             <rect x={-L.ttw / 2 - tc * 0.45} y={-tc * 0.8} width={L.ttw + tc * 0.9} height={tc * 1.6} rx={tc * 0.8} fill={P.chevron} stroke={P.chevronInk} strokeWidth={INK_W} />
             <Word s="TELL ME" x={-L.ttw / 2} y={0} cap={tc} fill={P.chevronInk} sx={L.tsx} />

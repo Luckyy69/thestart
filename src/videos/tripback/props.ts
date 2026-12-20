@@ -238,11 +238,12 @@ export class Props {
     const by = MAILBOX_P[1] - this.mail.position.y, top = by - 0.26;
     const M = new Batch(0.25);
     // a fat squat WOODEN barrel (warm brown + two darker hoops: reads apart from the blue box)
-    M.add(lathe([[0, 0], [0.22, 0], [0.26, top * 0.25], [0.275, top * 0.5], [0.26, top * 0.75], [0.22, top], [0, top]], 32), BARREL, "matte");
-    M.add(ringY(0.262, 0.026, 0, top * 0.22, 0, 32, 8), BARREL_DK, "paint");
-    M.add(ringY(0.262, 0.026, 0, top * 0.78, 0, 32, 8), BARREL_DK, "paint");
-    M.add(sph(0.3, -0.26, 0.18, -0.28, 1, 0.8, 1, 14), P.treeB, "soft");
-    M.add(sph(0.22, 0.18, 0.14, -0.32, 1, 0.8, 1, 12), P.treeA, "soft");
+    // (QA B9) a FAT round barrel: wider than the box drum is long (never a stump or a post)
+    M.add(lathe([[0, 0], [0.34, 0], [0.4, top * 0.25], [0.42, top * 0.5], [0.4, top * 0.75], [0.34, top], [0, top]], 32), BARREL, "matte");
+    M.add(ringY(0.4, 0.03, 0, top * 0.22, 0, 32, 8), BARREL_DK, "paint");
+    M.add(ringY(0.4, 0.03, 0, top * 0.78, 0, 32, 8), BARREL_DK, "paint");
+    M.add(sph(0.3, -0.34, 0.18, -0.4, 1, 0.8, 1, 14), P.treeB, "soft");
+    M.add(sph(0.22, 0.26, 0.14, -0.44, 1, 0.8, 1, 12), P.treeA, "soft");
     M.build(this.mail);
     // the box on a spring at the barrel's top: a drum lying along x (the road side +x), a rounded back dome, a round door facing the road
     this.box.position.set(0, top, 0); this.mail.add(this.box);
@@ -258,8 +259,9 @@ export class Props {
     // THE FLAG: a short fat rounded arm + a round red disc, pivoting on the box's -z side (down = lying back along the box)
     this.flag.position.set(-0.04, cyb, -br - 0.03); this.box.add(this.flag);
     const F = new Batch(0.25);
-    F.add(T(new THREE.CapsuleGeometry(0.035, 0.2, 4, 10), 0, 0.12, 0), P.flag, "paint");
-    F.add(T(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 24), 0, 0.3, 0, Math.PI / 2, 0, 0), P.flag, "paint");
+    // (QA B9) a SHORT FAT rounded arm (no thin stalk) + a big round disc
+    F.add(T(new THREE.CapsuleGeometry(0.06, 0.1, 4, 12), 0, 0.09, 0), P.flag, "paint");
+    F.add(T(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 24), 0, 0.26, 0, Math.PI / 2, 0, 0), P.flag, "paint");
     F.add(sph(0.045, 0, 0, 0, 1, 1, 0.8, 10), P.mailboxDk, "paint");
     F.build(this.flag);
   }

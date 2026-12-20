@@ -151,7 +151,8 @@ const Tag: React.FC<{ S: Spec; k: number }> = ({ S, k }) => {
   const x0 = -bw / 2, y0 = -bh / 2, rx = Math.min(bh / 2, 0.62 * cap);
   // (QA B5) the overshoot never pushes the tag (+ sticker) past 4 % from either edge; (QA B4) the exit fades (ovOp): never a speck
   const xc = L.x + G.ovR / 2, half = (bw + G.ovR) / 2 + INK_W;
-  const sc = snap(Math.min(k, Math.max(1, Math.min(xc - 0.04 * OW, 0.96 * OW - xc) / half)));
+  // (fix) ... and never pushes it past 0.07 / 0.93 of the width nor down into the caption band (YOUR GUESS sits just above the captions)
+  const sc = snap(Math.min(k, Math.max(1, Math.min(Math.min(xc - 0.07 * OW, 0.93 * OW - xc) / half, (CAP_BAND.y0 - 6 - L.y) / (bh / 2 + INK_W + 13)))));
   return (
     <g transform={`translate(${L.x} ${L.y}) scale(${sc})`} opacity={ovOp(k)}>
       <rect x={x0 + 9} y={y0 + 13} width={bw} height={bh} rx={rx} fill={P.labelInk} opacity={0.3} />
