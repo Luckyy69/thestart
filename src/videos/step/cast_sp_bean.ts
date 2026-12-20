@@ -71,8 +71,9 @@ const solve = (J: Proj, S3: V3u, Wt: V3u, pole: V3u, a: number, flat: number): M
 /** the palm centre (card units) */
 export const palmOf = (A: MArm): P2 => { const r = rotH([0, -MC], A.a); return [A.W[0] + A.hk * r[0], A.W[1] + A.hk * r[1]]; };
 /** an arm whose PALM CENTRE lands on card point Pc at depth z (m toward the lens), mitten angle a; never below chest height */
-const armTo = (J: Proj, S3: V3u, Pc: P2, z: number, a: number, pole: V3u, flat = 0): MArm => {
-  const Pq: P2 = [Pc[0], Math.min(Pc[1], U(0, CHEST_MIN + YO - CHEST_PAL)[1])];
+const armTo = (J: Proj, S3: V3u, Pc: P2, z: number, a: number, pole: V3u, flat = 0, low = false): MArm => {
+  // (low = the relaxed REST pose only: a smooth fist hanging at the SIDE, out from the body, may sit under chest height)
+  const Pq: P2 = low ? Pc : [Pc[0], Math.min(Pc[1], U(0, CHEST_MIN + YO - CHEST_PAL)[1])];
   const hk = J.k(M(z)), r = rotH([0, -MC], a);
   return solve(J, S3, J.un([Pq[0] - hk * r[0], Pq[1] - hk * r[1]], M(z)), pole, a, flat);
 };
@@ -111,7 +112,7 @@ const dWavy = (u: number) => 6 + 3 * Math.sin(u * 5);
 export type Sit = {
   who: Sitter; id: number; f: number; lt: number; hip: P2; phi: number; hc: P2; tilt: number; hs: number; br: number;
   head: NbHeadS; eyes: [E1, E1]; wide: number; brows: [number, number]; browUp: number; mouth: Mouth; blush: number; gloss: number; sweat: number;
-  armR: MArm; armL: MArm; snack: Snack; puff: number; floor: number; lift: number; liftL: number; shoeA: number; shoeSq: number; stride: number; sq: number;
+  armR: MArm; armL: MArm; behindR: boolean; snack: Snack; puff: number; floor: number; lift: number; liftL: number; shoeA: number; shoeSq: number; stride: number; sq: number;
 };
 
 export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number): Sit => {
@@ -123,9 +124,10 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   // BEAN stands on stepAt(t).p's floor (his live x; the card plane stays the shot's rest z); PAL sits on the parapet top
   const base: V3 = bean ? [St.p[0] - STAIRS[0], St.p[1] - STAIRS[1], St.p[2] - STAIRS[2]] : [seat[0] - STAIRS[0], seat[1] - STAIRS[1], seat[2] - STAIRS[2]];
   // the squash / stretch of the whole bean (THE LURCH + THE PLOP): the WHOLE drawing is scaled about the feet (sqT / sqWrap)
-  const sq = bean ? Lu.sq - 0.16 * Pl.impact : 0;
+  const sq = bean ? Lu.sq - 0.26 * Pl.impact : 0;   // (QA B4) a bigger PLOP squash
   // THE MISSING STEP's body DIP (the front shoe dropping into nothing pulls the body down + forward a touch)
-  const dip = bean ? 0.03 * Ms.lean * Ms.drop : 0;
+  // (QA A6) the foot falling PAST the landing edge pulls the body down with it (the back knee gives): the hip sinks ~half the drop
+  const dip = bean ? 0.03 * Ms.lean * Ms.drop + 0.5 * Math.max(0, -Ms.lift) : 0;
   YO = bean ? base[1] + HIP_Y - 0.56 - dip : base[1] + 0.06 - HIP_Y; CHEST_PAL = bean ? 0 : 0.05;
   const hip: P2 = [base[0] + (bean ? 0.012 * Jo.k * Jo.jit : 0), HIP_Y + YO + br * 0.4];
   /** a card point at world x, at height y ABOVE BEAN's hip line (shifted by YO) */
@@ -157,7 +159,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
     if (Bm.curious > 0.001) { const k = Bm.curious; setEyes({ lid: 0.05, wide: 0.5, look: [-0.3, -0.85] }, k); setBrows([-7, -1], k); browUp = 8 * k; }
     if (Bm.smug > 0.001) { const k = Bm.smug; setEyes({ lid: 0.55, bot: 0.15, look: [0.2, 0] }, k); browUp = Math.max(browUp, 12 * k); mouth = { kind: "grin", k: 0.5 * k }; tilt -= 0.06 * k; headDy -= 0.01 * k; }
     if (Bm.panic > 0.001) { const k = Bm.panic; wide = Math.max(wide, k); setBrows([-16, -8], k); mouth = curve(7, dWavy); tilt += Wo.ang; blink = 0; }
-    if (Bm.freeze > 0.001) { const k = Bm.freeze; wide = Math.max(wide, k); setEyes({ look: [0, 0] }, k); sweat = Math.max(sweat, k); blink = 0; }
+    if (Bm.freeze > 0.001) { const k = Bm.freeze; wide = Math.max(wide, k); setEyes({ look: [0, 0] }, k); setBrows([-14, -8], k); mouth = curve(7, dWavy); sweat = Math.max(sweat, k); blink = 0; }
     if (Bm.dazed > 0.001) { const k = Bm.dazed; setEyes({ lid: 0.6, bot: 0.1 }, k); mouth = curve(9, dWavy); }
     if (Bm.stare > 0.001) { const k = Bm.stare; setEyes({ lid: 0.45, bot: 0.15, look: [-0.3, -0.8] }, k); setBrows([4, 2], k); mouth = curve(9, dFlat); }
     if (Bm.lookCam > 0.001) { const k = Bm.lookCam; setEyes({ look: [0, 0] }, k); }
@@ -180,46 +182,56 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   // ---------------- THE ARMS ----------------
   const S3 = (sd: -1 | 1): V3u => J.un(bodyU(hip, phi, sd * SH_X, SH_Y + br * 0.5), M(0.03));
   const SR = S3(-1), SL = S3(1);
-  const PR: V3u = [-0.4, 0.85, 0.3], PL: V3u = [0.4, 0.85, 0.3];
-  // REST: ONE merged clasp at MID-CHEST (well under the chin): the two smooth round mittens side by side, tips inward
-  const ry0 = 0.9, rz = bean ? 0.24 : 0.2, rdx = 0.026;
-  const restR = armTo(J, SR, Uy(hip[0] - rdx, ry0), rz, 1.5, PR), restL = armTo(J, SL, Uy(hip[0] + rdx, ry0), rz + 0.01, -1.5, PL);
-  let armR = restR, armL = restL;
+  // (QA A1) REST: both arms hang RELAXED at the SIDES, short + bent + sleeved, a smooth round fist each slightly OUT from the body (never at
+  // the chest, never on the hips, never side by side), the fists turned down-outward; the elbows bend outward-forward a touch
+  const ry0 = 0.6, rz = 0.06, rdx = 0.3;
+  const restR = armTo(J, SR, Uy(hip[0] - rdx, ry0), rz, Math.PI + 0.12, [-0.3, 0.1, -0.95], 0, true);
+  const restL = armTo(J, SL, Uy(hip[0] + rdx, ry0), rz, Math.PI - 0.12, [0.3, 0.1, -0.95], 0, true);
+  let armR = restR, armL = restL, behindR = false;
   let snack: Snack = null;
   if (bean) {
     // THE FLAIL (THE LURCH + THE WOBBLE): OPEN palms at SHOULDER height, splayed OUTWARD (the forearms leaning out ~45 deg, never upright
     // bars), short bent sleeves, the elbows out to the sides; a small loop-safe flap so they read as flailing (both arms, mirrored)
     const fl = 0.025 * cycSin(f, 6), fy = 0.98 + fl;
     const fR = armTo(J, SR, Uy(hip[0] - 0.5, fy), 0.14, -1.05, [-0.9, 0.35, 0.3], 1), fL = armTo(J, SL, Uy(hip[0] + 0.5, fy), 0.14, 1.05, [0.9, 0.35, 0.3], 1);
-    // THE WALL HUG: both forearms resting ON the parapet's chest-high top (screen-right of him), smooth fists side by side on the wall top
-    const wy = WALL_TOP - YO + 0.05, wx = STAIRS_WALL_X - 0.02;
-    const wR = armTo(J, SR, Uy(wx - 0.2, wy), 0.22, 1.5, [-0.2, 0.9, 0.5], 0), wL = armTo(J, SL, Uy(wx - 0.04, wy), 0.26, 1.5, [0.3, 0.9, 0.4], 0);
+    // (QA A2) THE WALL HUG: BEAN stands right against the parapet; his NEAR (screen-right) arm, short + bent (the elbow toward the lens, never
+    // down at the belly), rests ONE smooth fist ON TOP of the chest-high coping, lying along it AWAY from him; the far arm stays relaxed at
+    // his side. No forearm sticks out sideways, nothing at belly height.
+    const wy = WALL_TOP - YO + 0.055, wx = STAIRS_WALL_X + 0.07;
+    const wL = armTo(J, SL, Uy(wx, wy), 0.34, Math.PI / 2, [0.55, 0.8, 0.1], 0);
     const hk = sm(Wh.k);
-    if (hk > 0) { armR = mixArm(J, armR, wR, hk); armL = mixArm(J, armL, wL, hk); }
+    if (hk > 0) armL = mixArm(J, armL, wL, hk, 0.06);
     const fk = sm(cl01(Math.max(Lu.flail, Wo.k / 0.6)));   // (THE FREEZE holds wobbleAt.k at 0.6: the FULL splayed pose, never a half-blend)
     // the flail transit runs in PALM space: the mittens swing OUTWARD first, then up (x eases out, y eases in), the elbows held out by the
     // flail's own pole the whole way (never an upright forearm bar in an in-between), opening early / closing late
     if (fk > 0 && fk < 1) {
       const swing = (A: MArm, Bf: MArm, S: V3u, pole: V3u) => {
-        const pa = palmOf(A), pb = palmOf(Bf), ux = fk, uy = fk;
-        const za = A === restR || A === restL ? rz : 0.2, zb = 0.14;
-        return armTo(J, S, [lerp(pa[0], pb[0], ux), lerp(pa[1], pb[1], uy)], lerp(za, zb, fk), lerp(A.a, Bf.a, fk), pole, lerp(A.flat, Bf.flat, sm(cl01(fk * 2.5))));
+        // (QA A1) from the hanging REST the palm swings OUT first (x eases out), then UP (y eases in); the elbow keeps the rest pose's
+        // back-pointing pole early (it never juts out beside the waist: no hand-on-hip silhouette in any in-between)
+        const pa = palmOf(A), pb = palmOf(Bf), ux = 1 - (1 - fk) * (1 - fk), uy = fk * fk;
+        const za = A === restR || A === restL ? rz : 0.2, zb = 0.14, sd = pole[0] < 0 ? -1 : 1;
+        const pl = mix3u([sd * 0.3, 0.1, -0.95], pole, sm(fk));
+        return armTo(J, S, [lerp(pa[0], pb[0], ux), lerp(pa[1], pb[1], uy)], lerp(za, zb, fk), lerpAng(A.a, Bf.a, fk), pl, lerp(A.flat, Bf.flat, sm(cl01(fk * 2.5))), true);
       };
       armR = swing(armR, fR, SR, [-0.55, 0.8, 0.35]); armL = swing(armL, fL, SL, [0.55, 0.8, 0.35]);
     } else if (fk >= 1) { armR = fR; armL = fL; }
   } else {
-    // PAL's ROUND SNACK between his mittens at chest height (never below it)
-    const z = 0.2, kk = J.k(M(z)), c = Uy(hip[0], 0.9);
-    armR = armTo(J, SR, [c[0] - M(SNACK_R) * kk - M(0.01), c[1]], z + 0.01, 0.75, [-0.42, 0.8, 0.35]);
-    armL = armTo(J, SL, [c[0] + M(SNACK_R) * kk + M(0.01), c[1]], z + 0.01, -0.75, [0.42, 0.8, 0.35]);
-    snack = { c, k: kk, bite: Pt.crunch };
+    // (QA A1) PAL holds his ROUND SNACK in ONE smooth fist out at his SHOULDER side (screen-right), the snack in front of the fist; his other
+    // arm rests behind his back (drawn behind the torso: no second mitten anywhere near the chest)
+    const z = 0.2, kk = J.k(M(z)), fc = Uy(hip[0] + 0.28, 0.84);
+    armL = armTo(J, SL, fc, z, -1.3, [0.55, 0.75, 0.4]);
+    const pc = palmOf(armL);
+    snack = { c: [pc[0] - M(0.025) * kk, pc[1] - M(0.045) * kk], k: kk, bite: Pt.crunch };
+    armR = armTo(J, SR, Uy(hip[0] - 0.13, 0.62), -0.08, Math.PI, [-0.12, 0.1, -1], 0, true);
+    behindR = true;
   }
   // the feet: shots 1-2 = THE MISSING STEP (missAt, front RIGHT shoe); shot 4 = the foot lift onto THE GHOST STEP (380-388), the step up
   // (408-426: the front foot plants on the slab first, the back foot follows), legs dangling a touch in THE FREEZE-HANG
   let lift = bean ? Ms.lift : 0, liftL = 0;
   if (bean && f >= 376 && f < 500) {
     const by = base[1];
-    const absR = k1(f, [[378, 0], [386, RISE + 0.09], [404, RISE + 0.09], [408, RISE + 0.07], [414, RISE], [470, RISE]]);
+    // (QA B3) the front shoe hovers only a touch above the slab, then plants ON its top face (412) before the back foot follows
+    const absR = k1(f, [[378, 0], [386, RISE + 0.045], [402, RISE + 0.045], [409, RISE], [470, RISE]]);
     const absL = k1(f, [[412, 0], [418, RISE + 0.09], [424, RISE + 0.01], [426, RISE]]);
     lift = f < 470 ? absR - by : 0; liftL = f < 470 ? absL - by : 0;
     if (f >= 470 && f < 494) { const dg = 0.03 * Wo.freeze + 0.02 * Wo.k; lift = dg * (0.6 + 0.4 * Math.sin(f * 0.9)); liftL = dg * (0.6 - 0.4 * Math.sin(f * 0.9)); }
@@ -227,7 +239,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   const stride = bean ? St.walk * Math.sin(2 * Math.PI * St.ph) : 0;
   // THE SLAM's shoe: a nervous hover WOBBLE over the drop (112-128) + a round SQUASH ON "down" 141 (+ a smaller one ON THE PLOP 499)
   const Sl = slamAt(t), shoeA = bean ? Sl.wobble * 0.16 * Math.sin(f * 1.25) : 0, shoeSq = bean ? Math.max(Sl.impact, 0.6 * Pl.impact) : 0;
-  return { shoeA, shoeSq, who, id, f, lt, hip, phi, hc, tilt, hs, br, head: h, eyes, wide, brows, browUp, mouth, blush, gloss, sweat, armR, armL, snack, puff, floor: base[1], lift, liftL, stride, sq };
+  return { shoeA, shoeSq, who, id, f, lt, hip, phi, hc, tilt, hs, br, head: h, eyes, wide, brows, browUp, mouth, blush, gloss, sweat, armR, armL, behindR, snack, puff, floor: base[1], lift, liftL, stride, sq };
 };
 
 
@@ -353,6 +365,8 @@ const sqWrap = (p: Pen, s: Sit, fn: () => void) => {
 export const drawSitBody = (p: Pen, s: Sit) => sqWrap(p, s, () => drawSitBody0(p, s));
 const drawSitBody0 = (p: Pen, s: Sit) => {
   const olS = p.ol; p.ol = 5;
+  // (QA A1) an arm resting BEHIND the back: its sleeve drawn under the torso (only the elbow peeks out at the side), no mitten
+  if (s.behindR) sleeve(p, s.armR, s);
   torso(p, s);
   rlHead(p, s.head, s.hc, 0, s.tilt, 0, 0, HEAD_K * s.hs);
   local(p, s.hc[0], s.hc[1], s.tilt, () => {
@@ -398,8 +412,7 @@ const legs = (p: Pen, s: Sit) => {
   if (s.who === "pal") {
     const pts: P2[] = thru(U0(hx - 0.2, hy + 0.1), U0(hx - 0.22, hy), U0(hx - 0.2, hy - 0.06), 10).concat(thru(U0(hx + 0.2, hy - 0.06), U0(hx + 0.22, hy), U0(hx + 0.2, hy + 0.1), 10));
     p.shadedFill(pts, P.palShorts, "#3a4a2a", s.lt, M(0.2), 0.35); p.inkRing(pts, 5, 6, 0.4);
-    // short CHUNKY shins hanging over the wall's edge (wide, short, round-cornered) + round shoes; a small gap between them, nothing in it
-    for (const sd of [-1, 1]) { const x = hx + sd * 0.1; p.poly(rrect(U0(x - 0.082, 0)[0], U0(0, hy - 0.02)[1], U0(x + 0.082, 0)[0], U0(0, hy - 0.26)[1], 24), P.palShorts, 5); p.ell(U0(x + sd * 0.015, 0)[0], U0(0, hy - 0.28)[1], M(0.092), M(0.058), P.palShoe, 5); p.ell(U0(x - 0.02, 0)[0], U0(0, hy - 0.295)[1], M(0.03), M(0.014), rgba(WHITE, 0.4), 0); }
+    // (QA A2) no shins / shoes: they hang inside the parapet block anyway, and their edge peeked past its inner face as a thin dark stick
     return;
   }
   // BEAN: two SHORT CHUNKY navy trouser legs (each ~0.17 m wide, ~0.3 m visible under the knit) + ROUND red sneakers; the knit's lower
@@ -438,9 +451,9 @@ const drawSnack = (p: Pen, S: NonNullable<Snack>) => {
 /** HANDS layer: the sleeves, PAL's snack (under the mittens), the mittens */
 export const drawSitHands = (p: Pen, s: Sit) => sqWrap(p, s, () => {
   const olS = p.ol; p.ol = 5;
-  sleeve(p, s.armL, s); sleeve(p, s.armR, s);
+  sleeve(p, s.armL, s); if (!s.behindR) sleeve(p, s.armR, s);
+  mitten(p, s.armL); if (!s.behindR) mitten(p, s.armR);
   if (s.snack) drawSnack(p, s.snack);
-  mitten(p, s.armL); mitten(p, s.armR);
   p.ol = olS;
 });
 export const bodyPts = (s: Sit): P2[] => {

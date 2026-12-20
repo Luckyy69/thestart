@@ -331,6 +331,13 @@ export const HOUSE_X = -1.55, WALL_X0 = 1.45, WALL_X1 = 1.8, WALL_H = 0.9;
 export const SEA_Y = -14, RIDGE_Z = -260, RIDGE_EL = 2.2;
 /** the floor height (local y) at local z: the landing (z >= 0) or the step whose tread covers z */
 export const floorY = (z: number) => (z >= 0 ? GROUND_Y : GROUND_Y - Math.min(STAIR_N, Math.ceil(-z / TREAD)) * RISE);
+/** (QA A6) THE FRONT FLIGHT: the landing ends at FRONT_Z (toward the lens) on its house-wall side (x < FLIGHT_X1) and a second flight drops
+ *  toward the lens there; its FIRST drop is a DOUBLE riser (FRONT_DROP1 = 2 x RISE): BEAN steps off the edge expecting a normal step (THE
+ *  PHANTOM top at PHANTOM_Y = -RISE, fx draws it dashed in the shoe close-up) and his foot falls further, onto the real tread at -FRONT_DROP1.
+ *  The parapet side (x >= FLIGHT_X1) stays a level terrace to SP_FRONT_Z (the wall hug, PAL's seat). */
+export const FRONT_Z = 1.78, FLIGHT_X1 = 0.62, FRONT_DROP1 = 2 * RISE, FRONT_N = 16, PHANTOM_Y = -RISE;
+/** the floor height (local y) at local (x, z): floorY, or the front flight's tread (x < FLIGHT_X1, z > FRONT_Z) */
+export const floorAt = (x: number, z: number) => (z > FRONT_Z && x < FLIGHT_X1 ? GROUND_Y - FRONT_DROP1 - (Math.min(FRONT_N, Math.ceil((z - FRONT_Z) / TREAD)) - 1) * RISE : floorY(z));
 /** THE SUN (WORLD bearings, deg; 270 = from -z = down the stairs): the golden key (low + warm, long shadows up the steps toward the lens),
  *  SUN_DIP = how far (deg) THE SUN DISC sinks at the turn (from SP_SUN_EL to fully behind the ridge) + THE DUSK key (the warm lanterns on the
  *  house wall + a cool blue sky fill) */
@@ -344,18 +351,24 @@ export const LANTERNS: V3[] = [
   [HOUSE_X + 0.16, 2.05 + floorY(-5.5), -5.5],
   [HOUSE_X + 0.16, 2.05 + floorY(-8.1), -8.1],
 ];
-export const LANTERN_N = LANTERNS.length, LANTERN_R = 0.11;
+export const LANTERN_N = LANTERNS.length, LANTERN_R = 0.13;
 /** BEAN's spots (local; his BASE = the floor point between his feet): TOP = the top landing just past the top step (the hook, the jolt, the
  *  slam, the lurch, the heart), WALL_HUG = beside the parapet (the hug: forearms on its top), MEME_FROM = the landing in front of THE GHOST
  *  STEP (shot 4), ON_GHOST = standing on the ghost step's top (y = RISE), PLOPPED = back on the landing after the plop */
-export const BEAN_TOP: V3 = [-0.05, GROUND_Y, 0.15];
-export const BEAN_WALL: V3 = [1.0, GROUND_Y, 0.15];   // (cam pass) z = BEAN_TOP z: shots 3 + 5 draw BEAN on the SAME card plane -> 647 == 0
+// (QA A6) TOP = right at the landing's FRONT edge (FRONT_Z: his LAP layer sits just past the nosing, so the front shoe can drop over it)
+export const BEAN_TOP: V3 = [-0.05, GROUND_Y, FRONT_Z - 0.04];
+// (QA A2) WALL = right against the parapet (one short bent arm reaches the coping); z = BEAN_TOP z: shots 3 + 5 draw BEAN on the SAME card
+// plane -> 647 == 0
+export const BEAN_WALL: V3 = [1.21, GROUND_Y, FRONT_Z - 0.04];
 export const BEAN_MEME: V3 = [-0.1, GROUND_Y, 0.55];
 export const GHOST_C: V3 = [-0.1, RISE, 1.15], GHOST_W = 1.0;
 export const BEAN_ON_GHOST: V3 = [-0.1, RISE, 1.1];
 export const BEAN_PLOPPED: V3 = [-0.1, GROUND_Y, 1.1];
 /** PAL's seat (local): the sitting point on the parapet top (the hip line rests on it), screen-right of BEAN's wall spot, a little toward the lens */
-export const PAL_SEAT: V3 = [1.63, WALL_H, 0.5];   // (cam pass) z 1.3 -> 0.5: right beside BEAN's wall spot, so C3wall / C4meme hold BEAN + PAL + the sun
+// (QA A2) shots 3 + 5: PAL sits well TOWARD THE LENS along the coping from BEAN's wall spot, so on screen he is beside BEAN with a clear gap
+// (never behind / in front of anyone's hips); shot 4 (C4meme) keeps the old seat beside the ghost step's landing
+export const PAL_SEAT: V3 = [1.63, WALL_H, 3.5];
+export const PAL_MEME: V3 = [1.63, WALL_H, 0.5];
 /** a seated character's head centre above its seat point (the seated kit: hip 0.06 + 0.74 + ...); a standing one's head above its base */
 export const SIT_HEAD_DY = 0.85, STAND_HEAD_DY = BEAN_HEAD_Y;
 /** PAL's ROUND SNACK (cast draws it in his mittens at CHEST height: a round bun / cookie disc, SNACK_R radius) */
@@ -386,7 +399,7 @@ export type Who = Sitter;
  *  4 MEME_FROM, 5 WALL_HUG; his live base is stepAt(t).p, the card PLANE z stays the anchor's per shot); PAL = his SEAT point on the
  *  parapet top (every shot) */
 export const seatAt = (who: Sitter, id: number): V3 => {
-  const p = who === "pal" ? PAL_SEAT : id === 4 ? BEAN_MEME : id === 5 ? BEAN_WALL : BEAN_TOP;
+  const p = who === "pal" ? (id === 4 ? PAL_MEME : PAL_SEAT) : id === 4 ? BEAN_MEME : id === 5 ? BEAN_WALL : BEAN_TOP;
   return St(p[0], p[1], p[2]);
 };
 /** a character's head centre at rest (world): the contract line (fx / lightfx guards; cast headAt is the drawn one) */
@@ -450,14 +463,19 @@ export const stepAt = (t: number) => {
  *  "down" 141), drop (0..1 how far past the expected step it has fallen: the body's DIP + the wide eyes read it), lean (0..1 the body's
  *  forward lean while the foot is up). Shots 1-2 + the loop tail only (0 elsewhere). */
 export const missAt = (t: number) => {
+  // (QA A6) the front shoe goes OVER the landing's front edge and DROPS: raised over the edge 636-642 (loop-wrapped), ON frame 0 already
+  // sinking toward the landing level (motion from frame 0), "that isn't there" 30-56: it passes the landing level and falls past it (fastest
+  // 34-42: never static), then HANGS at the PHANTOM step's height (PHANTOM_Y: where a normal step would be) through the jolt + the shoe
+  // close-up hover 112-128, then SLAMS 128-141 (accelerating) onto the REAL tread FRONT_DROP1 below the landing = IMPACT ON "down" 141, and
+  // stays there to the cut 174. lift = the front shoe's sole height relative to the landing (negative = below it).
   const f = t * FPS, w = wrapF(f);
   let lift = 0;
-  if (w >= -12 && w < -5) lift = k1(w, [[-12, 0], [-5, 0.21]]);
-  else if (w >= -5 && w < 47) lift = 0.21 - (0.15 * (1 - Math.exp(-(w + 5) / 12))) / (1 - Math.exp(-52 / 12));
-  else if (w >= 47 && w < 128) lift = 0.06 - 0.006 * smooth((w - 47) / 81);
-  else if (w >= 128 && w < 141) { const u = (w - 128) / 13; lift = 0.054 * (1 - u * u); }
-  const drop = w >= -5 && w < 174 ? clamp01((0.21 - lift) / 0.21) : 0;
-  return { lift, drop, lean: w >= -12 && w < 145 ? k1(w, [[-12, 0], [-5, 1], [141, 1], [145, 0]]) : 0 };
+  if (w >= -12 && w < -6) lift = k1(w, [[-12, 0], [-6, 0.16]]);
+  else if (w >= -6 && w < 128) lift = k1(w, [[-6, 0.16], [30, 0.03], [44, -0.13], [58, PHANTOM_Y], [128, PHANTOM_Y - 0.008]]);
+  else if (w >= 128 && w < 141) { const u = (w - 128) / 13, a = PHANTOM_Y - 0.008; lift = a + (-FRONT_DROP1 - a) * u * u; }
+  else if (w >= 141 && w < 174) lift = -FRONT_DROP1;
+  const drop = w >= -6 && w < 174 ? clamp01((0.16 - lift) / (0.16 + FRONT_DROP1)) : 0;
+  return { lift, drop, lean: w >= -12 && w < 174 ? k1(w, [[-12, 0], [-6, 1], [141, 1], [150, 0.5]]) : 0 };
 };
 /** THE JOLT (shot 1): k (0..1 BEAN's ZAP 74-100: hair up, eyes huge, the whole body jitters (cycSin(f, SHIVER_MULT)) 76-92), zap (envelope ON
  *  "jolt" 76: fx = a ROUND zig-zag JOLT BURST round him (rounded star points, never spikes at the hips) 76-96), burst (0..1 the burst ring's
@@ -466,7 +484,7 @@ export const missAt = (t: number) => {
 export const joltAt = (t: number) => {
   const f = t * FPS;
   if (f < 70 || f >= 112) return { k: 0, zap: 0, burst: 0, flash: 0, jit: 0 };
-  return { k: k1(f, [[74, 0], [76, 1], [92, 1], [100, 0]]), zap: wob(f, 76, 1, 6), burst: k1(f, [[75, 0], [78, 1], [92, 1], [96, 0]]), flash: k1(f, [[84, 0], [91, 1], [96, 1], [104, 0]]), jit: cycSin(f, SHIVER_MULT) };
+  return { k: k1(f, [[74, 0], [76, 1], [92, 1], [100, 0]]), zap: wob(f, 76, 1, 6), burst: k1(f, [[73, 0], [76, 1], [92, 1], [96, 0]]), flash: k1(f, [[84, 0], [91, 1], [96, 1], [104, 0]]), jit: cycSin(f, SHIVER_MULT) };
 };
 /** THE SLAM (shot 2, the shoe close-up): k (0..1 the shoe's fall 128-141: = 1 - missAt.lift / 0.054), impact (envelope ON "down" 141: the
  *  shoe SQUASH, the camera kick, a round shock ring), dust (0..1 ROUND dust puffs rolling out from under the shoe 141-170), speed (0..1 the
@@ -596,11 +614,12 @@ export const arrowAt = (t: number) => { const f = t * FPS; return { k: f >= 540 
 export const beanMoodAt = (t: number) => {
   const f = t * FPS, id = shotAt(f).id, w = wrapF(f);
   return {
-    wide: id === 1 || id === 5 ? k1(w, [[-10, 0], [-2, 1], [54, 1], [66, 0]]) : 0,
+    // (QA B2) shocked, never smiling, from the drop through the jolt + the dark + the shoe close-up (the oof takes over 138-164)
+    wide: id === 1 || id === 5 ? k1(w, [[-10, 0], [-2, 1]]) : id === 2 ? (f < 150 ? k1(f, [[136, 1], [142, 0]]) : k1(f, [[160, 0], [166, 1]])) : 0,
     jolt: joltAt(t).k,
     oof: id === 2 ? k1(f, [[138, 0], [142, 1], [156, 1], [164, 0]]) : 0,
     lurch: lurchAt(t).k,
-    startled: id === 3 ? k1(f, [[214, 0], [218, 1], [232, 1], [238, 0]]) : 0,
+    startled: id === 3 ? k1(f, [[174, 1], [252, 1], [258, 0]]) : 0,
     puff: wallHugAt(t).puff,
     lookUp: id === 3 ? k1(f, [[294, 0], [299, 1], [314, 1], [320, 0]]) : 0,
     curious: id === 4 ? k1(f, [[326, 0], [332, 1], [374, 1], [382, 0]]) : 0,
@@ -722,32 +741,40 @@ const BX = BEAN_TOP[0];
 // C1hook (0-54, 642-648): frame 0 + THE LOOP's landing: a low front three-quarter on BEAN at the top of the stairs (face + the dropping
 // front shoe + the stairs falling away behind him + THE SUN DISC over the ridge), every face, the shoe + the disc below HOOK_CLEAR_Y; the
 // camera DIPS with him 0-36 (C1hookTop -> C1hook)
-const C1hookTop = (f: number) => K(f, Sp(0.5, 1.3, 2.9), Sp(-1.0, 1.3, -5), 54);
-const C1hook = (f: number) => K(f, Sp(0.5, 1.2, 2.8), Sp(-1.0, 1.2, -5), 54);
+// (QA A6) BEAN now stands at the landing's FRONT edge (BEAN_TOP z = FRONT_Z - 0.08): the cameras sit lower + further so the edge, the double
+// riser and the front flight dropping toward the lens read under his feet
+const FZ = BEAN_TOP[2] - 0.15;
+const C1hookTop = (f: number) => K(f, Sp(0.6, 1.3, 3.9 + FZ), Sp(-0.95, 0.68, -5.6 + FZ), 54);
+const C1hook = (f: number) => K(f, Sp(0.6, 1.2, 3.8 + FZ), Sp(-0.95, 0.53, -5.7 + FZ), 54);
 // C1jolt (68-112): the medium: BEAN whole at the top of the stairs (room round him for THE JOLT BURST), the steps dropping away behind, the
 // sea + ridge + sun; "JOLT!" at the top
-const C1jolt = (f: number) => K(f, Sp(0.5, 1.28, 3.9), Sp(-0.9, 1.05, -5), 50);
+const C1jolt = (f: number) => K(f, Sp(0.5, 1.2, 3.9 + FZ), Sp(-0.9, 0.85, -5 + FZ), 50);
 // C2shoe (112-174): THE SHOE close-up: low, at the landing's edge: the front shoe big, hovering then slamming onto the paving, the steps
 // dropping away below/behind it, the sun low in the background (a soft bokeh); "NOTHING" at the top
-const C2shoe = (f: number) => K(f, Sp(BX + 0.32, 0.3, 1.1), Sp(BX - 0.02, 0.1, 0.1), 44);
+// (QA A6) low + in front of the edge: the landing's nosing across the frame, the dashed PHANTOM step (where a normal step would be) under the
+// hovering shoe, the real tread FRONT_DROP1 below it
+const C2shoe = (f: number) => K(f, Sp(BX + 0.5, 0.2, FRONT_Z + 1.55), Sp(BX - 0.14, -0.14, FRONT_Z - 0.05), 40);
 // C3lurch (174-232): the medium-full: BEAN whole (THE LURCH's squash / stretch + the flail need room), THE HEART ICON room above his head,
 // "LURCH" / "BA-DUM!" at the top
-const C3lurch = (f: number) => K(f, Sp(0.45, 1.45, 4.6), Sp(-0.8, 0.9, -5), 50);
+const C3lurch = (f: number) => K(f, Sp(0.45, 1.45, 4.6 + FZ), Sp(-0.8, 0.9, -5 + FZ), 50);
 // C3wall (252-323): THE TURN's frame: BEAN hugging the parapet + PAL on it (screen-right), the house-wall LANTERNS (screen-left, high), THE
 // SUN DISC over the ridge beyond the parapet
-const C3wall = (f: number) => K(f, Sp(0.7, 2.0, 6.0), Sp(0.7, 1.6, -6), 50);
+// (QA A2) from the house-wall side so BEAN (at the parapet) and PAL (on the coping, toward the lens) sit side by side with a clear gap
+const C3wall = (f: number) => K(f, Sp(-0.6, 1.95, 9.2), Sp(1.64, 1.0, -4), 60);
 // C4meme (323-540): THE GHOST STEP: BEAN full-figure on the landing + THE GHOST STEP in front of him (toward the lens) + PAL on the parapet
 // (screen-right, his head-turn readable) + room ABOVE BEAN for THE THOUGHT BUBBLE; labels at the bottom; the lanterns glowing
 const C4meme = (f: number) => K(f, Sp(-1.4, 1.3, 6.25), Sp(0.75, 1.25, -1.5), 56);
 // C5ask (540-622): BEAN at the parapet looking into the lens (upper body + forearms on the wall top), THE COMMENT BUBBLE above his head, THE
 // CHEVRON below; PAL beside; the lanterns behind
-const C5ask = (f: number) => K(f, Sp(1.4, 2.4, 5.25), Sp(1.15, 1.3, -3), 48);
+const C5ask = (f: number) => K(f, Sp(-0.9, 1.75, 10.0), Sp(3.45, 1.45, -3), 30);
+// (QA A5) THE LOOP starts with a QUICK pan left off PAL (he leaves the frame in ~2 frames, never lingering half-cut), then glides to C1hookTop
+const C5pan = (f: number) => K(f, Sp(-0.9, 1.75, 10.0), Sp(0.66, 1.4, -3), 32);
 export const CAMS: Record<number, CK[]> = {
   1: [C1hookTop(0), C1hook(36), C1hook(54), C1jolt(68), C1jolt(112)],
   2: [C2shoe(112), C2shoe(174)],
-  3: [C3lurch(174), C3lurch(244), C3wall(264), C3wall(323)],
+  3: [C3lurch(174), C3lurch(239), C3wall(250), C3wall(323)],
   4: [C4meme(323), C4meme(540)],
-  5: [C5ask(540), C5ask(622), C1hookTop(642), C1hookTop(TOTAL)],
+  5: [C5ask(540), C5ask(620), C5pan(627), C1hookTop(642), C1hookTop(TOTAL)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). None in the first pass. */
 export const RIDE: Record<number, Path[]> = {};

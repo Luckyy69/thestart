@@ -53,7 +53,7 @@ export const ScreenFx: React.FC = () => {
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       {flash > 0.001 ? (
-        <AbsoluteFill style={{ background: `radial-gradient(ellipse 62% 48% at 50% 48%, rgba(58,106,255,0) 30%, rgba(40,80,220,${0.55 * flash}) 75%, rgba(30,60,200,${0.8 * flash}) 100%)` }} />
+        <AbsoluteFill style={{ background: `radial-gradient(ellipse 78% 62% at 50% 47%, rgba(20,34,110,0) 56%, rgba(22,38,120,${0.38 * flash}) 82%, rgba(14,24,90,${0.66 * flash}) 100%)` }} />
       ) : null}
       {heart ? <svg width="100%" height="100%" viewBox={`0 0 ${OW} ${OH}`} style={{ position: "absolute", left: 0, top: 0 }}>{heart}</svg> : null}
     </AbsoluteFill>

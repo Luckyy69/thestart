@@ -17,7 +17,7 @@
 //                 DUSK (story dusk(t)): sea + ridge cool to a bright BLUE, the town windows glow warm.
 // The flower pots + planters are props'; the characters cast's; THE GHOST STEP + dust + bursts fx's; glows + pools + haze lightfx's.
 import * as THREE from "three";
-import { STAIRS, SP_PAL, STAIR_N, LANTERN_N, RIDGE_EL, floorY, dusk, lanternOn, sunDiscPt, sunDipAt, beanHeadPt } from "./story";
+import { STAIRS, SP_PAL, STAIR_N, LANTERN_N, RIDGE_EL, floorY, floorAt, FRONT_Z, FLIGHT_X1, FRONT_N, HOUSE_X, dusk, lanternOn, sunDiscPt, sunDipAt, beanHeadPt } from "./story";
 import { STAIRSD, inWatermark } from "./sets_layout";
 import { hm, rep2 } from "./sets_mat";
 import { Bat, TRS } from "./sets_kit";
@@ -175,7 +175,16 @@ export class StairsShell {
     const nose = hm("spNose", { color: "#f4e4c8", vertexColors: true });
     // ---- THE LANDING (one slab) + THE STEPS (solid blocks reaching well below the view) + a ROUND NOSING on every edge ----
     const sx0 = H.x0 - 0.2, sx1 = H.x1 + 0.4;
-    B.box(tread, sx0, -3, 0, sx1, H.groundY, H.frontZ);
+    // (QA A6) the landing slab ends at FRONT_Z on the house-wall side (x < FLIGHT_X1); the parapet side stays a level TERRACE to frontZ
+    B.box(tread, sx0, -3, 0, sx1, H.groundY, FRONT_Z);
+    B.box(tread, FLIGHT_X1, -3, FRONT_Z - 0.01, sx1, H.groundY, H.frontZ + 3);
+    // THE FRONT FLIGHT (toward the lens): the first drop a DOUBLE riser, then normal steps; a round nosing on every edge + along the terrace side
+    for (let i = 1; i <= FRONT_N; i++) {
+      const za = FRONT_Z + (i - 1) * T, y = floorAt(0, za + T * 0.5), yUp = i === 1 ? H.groundY : floorAt(0, za - T * 0.5), r = 0.045;
+      B.box(tread, sx0, y - 3, za, FLIGHT_X1, y, za + T, i % 2 ? "#f4ece2" : "#ffffff");
+      B.add(new THREE.CylinderGeometry(r, r, FLIGHT_X1 - sx0, 14, 1), nose, TRS((sx0 + FLIGHT_X1) / 2, yUp - r, za + r * 0.15, 0, 0, Math.PI / 2), i % 2 ? "#ffffff" : "#fff6ea");
+    }
+    { const r = 0.045, L = H.frontZ + 3 - FRONT_Z; B.add(new THREE.CylinderGeometry(r, r, L, 14, 1), nose, TRS(FLIGHT_X1 - r * 0.15, H.groundY - r, FRONT_Z + L / 2, 0, Math.PI / 2, 0), "#ffffff"); }
     for (let i = 1; i <= STAIR_N; i++) { const y = floorY(-(i - 0.5) * T); B.box(tread, sx0, y - 3, -i * T, sx1, y, -(i - 1) * T, i % 2 ? "#f4ece2" : "#ffffff"); }
     for (let i = 0; i <= STAIR_N; i++) {
       const y = i === 0 ? H.groundY : floorY(-(i - 0.5) * T), z = -i * T, r = 0.045;
@@ -192,12 +201,12 @@ export class StairsShell {
     const leafM = hm("spLeaf", { color: "#ffffff", vertexColors: true });
     const r = rng(77);
     segs.forEach(([za, zb, hTop], si) => {
-      const base = floorY(Math.min(zb + 0.01, 0)) - 0.6, top = floorY(Math.min(za - 0.01, 0)) + hTop, wm = za - zb, hmm = top - base;
+      const base = (si === 0 ? floorAt(HOUSE_X + 0.1, za - 0.01) : floorY(Math.min(zb + 0.01, 0))) - 0.6, top = floorY(Math.min(za - 0.01, 0)) + hTop, wm = za - zb, hmm = top - base;
       const wins: number[][] = [], doors: number[][] = [], boxes: [number, number, number][] = [];
-      const floorAt = (u: number) => floorY(Math.min(za - u, 0)) - base;
+      const floorAtU = (u: number) => (si === 0 ? floorAt(HOUSE_X + 0.1, za - u) : floorY(Math.min(za - u, 0))) - base;
       const nW = Math.max(1, Math.floor(wm / 2.0));
       for (let k = 0; k < nW; k++) {
-        const u = (wm * (k + 0.5)) / nW, f0 = floorAt(u);
+        const u = (wm * (k + 0.5)) / nW, f0 = floorAtU(u);
         const isDoor = (si === 0 && k === 2) || (si === 2 && k === 0) || (si === 4 && k === 0);
         if (isDoor) doors.push([u - 0.45, f0, 0.9, 2.0]);
         for (const vUp of isDoor ? [2.75] : [1.25, 3.0]) {

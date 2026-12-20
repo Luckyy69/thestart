@@ -63,24 +63,30 @@ const LOBES: [number, number, number][] = [[-0.45, -0.2, 0.5], [0.0, -0.38, 0.52
 /** the cute brain in a tiny round hard hat with a fat round blueprint scroll (centre 0, 0; half width s) */
 const Brain: React.FC<{ s: number; proud: number; worry: number; shrug: number; tap: number }> = ({ s, proud, worry, shrug, tap }) => {
   const arm = (sd: number) => {
-    // short round arms: resting on the scroll, or UP (shrug) with round open mitten palms at shoulder height
-    const ax = sd * 0.62 * s, ay = 0.2 * s, ex = ax + sd * (0.2 + 0.1 * shrug) * s, ey = ay - (0.05 + 0.4 * shrug) * s - (sd > 0 ? 0.06 * tap * s : 0);
+    // (QA B5) short round arms: down at its sides (building: one taps), or THE SHRUG: both elbows bent out + down, both round open palms
+    // turned UP out beside the head (a symmetric "dunno", never a lone raised mitten)
+    const ax = sd * 0.62 * s, ay = 0.25 * s, ex = ax + sd * (0.22 + 0.42 * shrug) * s, ey = ay + (0.12 - 0.3 * shrug) * s - (sd > 0 ? 0.06 * tap * s : 0);
+    const cx = ax + sd * (0.14 + 0.2 * shrug) * s, cy = ay + (0.1 + 0.3 * shrug) * s;
     return (
       <g key={"a" + sd}>
-        <path d={`M${ax} ${ay} Q${ax + sd * 0.12 * s} ${ay - 0.02 * s} ${ex} ${ey}`} fill="none" stroke={P.thoughtRim} strokeWidth={s * 0.2} strokeLinecap="round" />
-        <path d={`M${ax} ${ay} Q${ax + sd * 0.12 * s} ${ay - 0.02 * s} ${ex} ${ey}`} fill="none" stroke={P.brainDk} strokeWidth={s * 0.13} strokeLinecap="round" />
-        <circle cx={ex} cy={ey} r={0.12 * s} fill={P.brain} stroke={P.thoughtRim} strokeWidth={s * 0.04} />
+        <path d={`M${ax} ${ay} Q${cx} ${cy} ${ex} ${ey}`} fill="none" stroke={P.thoughtRim} strokeWidth={s * 0.2} strokeLinecap="round" />
+        <path d={`M${ax} ${ay} Q${cx} ${cy} ${ex} ${ey}`} fill="none" stroke={P.brainDk} strokeWidth={s * 0.13} strokeLinecap="round" />
+        {/* a round mitten; in THE SHRUG an open palm turned UP (a wide flat oval: a "dunno" palm, never a fist) */}
+        <ellipse cx={ex} cy={ey - 0.02 * shrug * s} rx={(0.12 + 0.05 * shrug) * s} ry={(0.12 - 0.05 * shrug) * s} fill={P.brain} stroke={P.thoughtRim} strokeWidth={s * 0.04} />
       </g>
     );
   };
   const eyeR = 0.07 * s * (1 + 0.7 * worry);
   return (
-    <g transform={`rotate(${-6 * proud + 4 * shrug})`}>
+    <g transform={`rotate(${-6 * proud + 9 * shrug}) translate(0 ${-0.1 * shrug * s})`}>
       {[-1, 1].map(arm)}
       {LOBES.map(([x, y, r], i) => <circle key={i} cx={x * s} cy={y * s} r={r * s} fill={P.brain} stroke={P.thoughtRim} strokeWidth={INK_W * 0.8} />)}
       {LOBES.map(([x, y, r], i) => <circle key={"f" + i} cx={x * s} cy={y * s} r={r * s - INK_W * 0.4} fill={P.brain} />)}
       <ellipse cx={-0.5 * s} cy={-0.35 * s} rx={0.16 * s} ry={0.07 * s} fill={P.brainHi} transform={`rotate(-30 ${-0.5 * s} ${-0.35 * s})`} />
       <path d={`M${-0.62 * s} ${-0.1 * s} q${0.15 * s} ${-0.15 * s} ${0.3 * s} 0 M${0.38 * s} ${-0.12 * s} q${0.12 * s} ${0.1 * s} ${0.24 * s} 0`} fill="none" stroke={P.brainDk} strokeWidth={s * 0.07} strokeLinecap="round" />
+      {/* (QA B5) brain folds: a wavy centre fissure between the hemispheres + curly grooves on every lobe */}
+      <path d={`M0 ${-0.6 * s} q${0.07 * s} ${0.07 * s} 0 ${0.14 * s} q${-0.07 * s} ${0.07 * s} 0 ${0.14 * s}`} fill="none" stroke={P.brainDk} strokeWidth={s * 0.07} strokeLinecap="round" />
+      <path d={`M${-0.82 * s} ${0.2 * s} q${0.1 * s} ${-0.12 * s} ${0.2 * s} ${-0.02 * s} M${0.62 * s} ${0.22 * s} q${0.1 * s} ${-0.12 * s} ${0.2 * s} 0 M${-0.5 * s} ${0.52 * s} q${0.12 * s} ${-0.1 * s} ${0.24 * s} 0 M${0.28 * s} ${0.54 * s} q${0.12 * s} ${-0.1 * s} ${0.22 * s} ${0.02 * s} M${-0.3 * s} ${-0.5 * s} q${0.08 * s} ${0.1 * s} ${0.18 * s} ${0.04 * s} M${0.16 * s} ${-0.48 * s} q${0.1 * s} ${-0.04 * s} ${0.18 * s} ${0.06 * s}`} fill="none" stroke={P.brainDk} strokeWidth={s * 0.06} strokeLinecap="round" />
       {/* the tiny round HARD HAT: a dome + a round brim + a centre ridge */}
       <g transform={`translate(0 ${-0.78 * s})`}>
         <ellipse cx={0} cy={0.16 * s} rx={0.56 * s} ry={0.12 * s} fill={P.hardHatDk} stroke={P.thoughtRim} strokeWidth={s * 0.05} />
@@ -92,15 +98,12 @@ const Brain: React.FC<{ s: number; proud: number; worry: number; shrug: number; 
       {[-1, 1].map((sd) => proud > 0.5 && worry < 0.5
         ? <path key={"e" + sd} d={`M${sd * 0.26 * s - 0.09 * s} ${0.04 * s} q${0.09 * s} ${-0.09 * s} ${0.18 * s} 0`} fill="none" stroke={P.ink} strokeWidth={s * 0.06} strokeLinecap="round" />
         : <g key={"e" + sd}>{worry > 0.05 ? <circle cx={sd * 0.26 * s} cy={0.02 * s} r={eyeR * 1.9} fill="#ffffff" stroke={P.ink} strokeWidth={s * 0.035} /> : null}<circle cx={sd * 0.26 * s} cy={0.02 * s} r={eyeR} fill={P.ink} /></g>)}
-      {/* a tiny CLOSED mouth: a smile, flat when worried */}
-      <path d={`M${-0.12 * s} ${0.3 * s} q${0.12 * s} ${(0.1 - 0.12 * worry) * s} ${0.24 * s} 0`} fill="none" stroke={P.ink} strokeWidth={s * 0.06} strokeLinecap="round" />
-      {/* the FAT ROUND blueprint scroll, hugged under the chin: a short fat roll (round ends) with a SPIRAL end (rolled paper, never a tube) */}
-      <g transform={`translate(${0.02 * s} ${(0.78 + 0.06 * shrug) * s}) rotate(${-5 + 8 * shrug})`}>
-        <rect x={-0.34 * s} y={-0.2 * s} width={0.62 * s} height={0.4 * s} rx={0.2 * s} fill={P.scroll} stroke={P.thoughtRim} strokeWidth={s * 0.05} />
-        <path d={`M${-0.2 * s} ${-0.06 * s} L${0.12 * s} ${-0.06 * s} M${-0.2 * s} ${0.06 * s} L${0.02 * s} ${0.06 * s}`} stroke="#ffffff" strokeWidth={s * 0.04} strokeLinecap="round" opacity={0.85} />
-        <circle cx={0.28 * s} cy={0} r={0.2 * s} fill={P.scrollDk} stroke={P.thoughtRim} strokeWidth={s * 0.05} />
-        <path d={`M${0.28 * s} ${0} m${-0.04 * s} 0 a${0.05 * s} ${0.05 * s} 0 1 1 ${0.09 * s} ${0.02 * s} a${0.1 * s} ${0.1 * s} 0 1 1 ${-0.17 * s} ${0.04 * s}`} fill="none" stroke="#ffffff" strokeWidth={s * 0.035} strokeLinecap="round" opacity={0.9} />
-      </g>
+      {/* a tiny CLOSED mouth: a smile, flat when worried, a lopsided wavy "dunno" in the shrug; raised brows in the shrug */}
+      {shrug > 0.3
+        ? <path d={`M${-0.14 * s} ${0.3 * s} q${0.07 * s} ${-0.06 * s} ${0.14 * s} 0 q${0.07 * s} ${0.06 * s} ${0.14 * s} ${-0.03 * s}`} fill="none" stroke={P.ink} strokeWidth={s * 0.06} strokeLinecap="round" />
+        : <path d={`M${-0.12 * s} ${0.3 * s} q${0.12 * s} ${(0.1 - 0.12 * worry) * s} ${0.24 * s} 0`} fill="none" stroke={P.ink} strokeWidth={s * 0.06} strokeLinecap="round" />}
+      {shrug > 0.3 ? [-1, 1].map((sd) => <path key={"b" + sd} d={`M${sd * 0.36 * s} ${-0.2 * s} q${-sd * 0.1 * s} ${-0.08 * s} ${-sd * 0.2 * s} ${-0.02 * s}`} fill="none" stroke={P.ink} strokeWidth={s * 0.05} strokeLinecap="round" opacity={Math.min(1, (shrug - 0.3) * 3)} />) : null}
+      {/* (QA B5) no scroll under the chin any more (it read as a pacifier) */}
     </g>
   );
 };

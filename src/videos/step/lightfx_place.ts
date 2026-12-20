@@ -11,7 +11,7 @@
 import * as THREE from "three";
 import { LookDef } from "./looks";
 import type { FK } from "./lightfx";
-import { STAIRS, LOOP_N, BEAN_TOP, LANTERN_N, cycSin, cyc, smooth, lanternOn, lanternPt, lanternsAt, dusk, sunDiscPt, sunDipAt, joltAt, floorY } from "./story";
+import { STAIRS, LOOP_N, BEAN_TOP, LANTERN_N, cycSin, cyc, smooth, lanternOn, lanternPt, lanternsAt, dusk, sunDiscPt, sunDipAt, joltAt, floorAt } from "./story";
 import { STAIRSD } from "./sets_layout";
 import { Glows, Pool, WallWash } from "./lightfx_kit";
 import { NOINK } from "../bridge/ink";
@@ -159,16 +159,16 @@ export class StairsFx extends Base {
       this.glows.col(NG + i, C("#ffb850"), 1.05 * on * fl * (1 - cornerK(cam, lp, 0.05)));
       // a warm round wash on the wall round the lantern + a soft warm pool on the floor below it (popping with it)
       this.lampWash[i].look(C("#ffb060"), 0.5 * Math.min(1.3, on) * fl);
-      const z = lp.z - STAIRS[2], fy = floorY(z);
+      const z = lp.z - STAIRS[2], fy = floorAt(STAIRSD.houseX + 0.75, z);
       this.lampPools[i].set(WL(STAIRSD.houseX + 0.75, fy + 0.006, z), 0.85, 0.5, C("#ffb870"), 0.2 * Math.min(1.2, on) * fl);
     }
     this.glows.commit(true);
     // the low sun lands on the landing up toward the lens (golden): feathered, never a hard patch
-    this.sunPool.set(WL(BEAN_TOP[0] + 0.3, 0.005, 1.2), 2.6, 2.4, C("#ffc080"), 0.13 * K.pools * up * (0.92 + 0.08 * Math.sin(loopT(f))));
+    this.sunPool.set(WL(BEAN_TOP[0] + 0.3, 0.005, 0.85), 2.6, 0.85, C("#ffc080"), 0.13 * K.pools * up * (0.92 + 0.08 * Math.sin(loopT(f))));
     // the horizon haze: warm gold by day (toward the sun), a soft lilac at dusk
     this.haze.look(C("#ffc890").lerp(C("#a8a0f0"), D), 0.42 * (1 - D) + 0.22 * D, sp.x);
     // the "in the dark?" flash: a cool-blue glow from the frame edges (adds light only)
-    this.flash.set(cam, C("#4a78ff"), 0.32 * joltAt(t).flash);
+    this.flash.set(cam, C("#4a78ff"), 0.06 * joltAt(t).flash);
     // motes (loop-safe phase: 5 slow drifts per loop): warm gold in "golden", pale in "dusk"
     this.motes.look(C(K.lanterns > 0.5 ? "#ffe8c8" : "#ffd890"), 0.5 * K.motes, cyc(f, 1 / 5));
   }
