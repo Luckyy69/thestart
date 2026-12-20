@@ -105,6 +105,8 @@ const curve = (w: number, d: (u: number) => number): Mouth => {
 const dSmile = (u: number) => 3 + 9 * (1 - u * u);
 const dFlat = (u: number) => 6 + 1.5 * u * u;
 const dWavy = (u: number) => 6 + 3 * Math.sin(u * 5);
+/** (QA B2) the calm, content little smile (blissfully not listening) */
+const dCalm = (u: number) => 4 + 6 * (1 - u * u);
 
 
 export type Sit = {
@@ -113,6 +115,8 @@ export type Sit = {
   armR: MArm; armL: MArm; floor: number; lift: number; liftL: number; shoeSq: number; sq: number;
   /** BEAN's EARS: ear = the warm glow 0..1, gold = the gold glow 0..1, wig = THE TWITCH (-1..1); PAL's sun hat */
   ear: number; gold: number; wig: number; hat: boolean;
+  /** PAL's waving palm scale (QA A2: the open four-lobe palm reads at far size) */
+  waveBig: number;
   /** the card plane z (world) */
   pz: number;
 };
@@ -149,7 +153,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   const setBrows = (b: [number, number], k: number) => { brows = [lerp(brows[0], b[0], k), lerp(brows[1], b[1], k)]; };
   let blink = bean ? blinkAt(t).any : palBlinkAt(t);
   if (bean) {
-    if (Bm.calm > 0.001) { const k = Bm.calm; setEyes({ lid: 0.45, bot: 0.12, look: [0, 0.1] }, k); mouth = curve(10, dFlat); }
+    if (Bm.calm > 0.001) { const k = Bm.calm; setEyes({ lid: 0.95, bot: 0.12, look: [0, 0.1] }, cl01((k - 0.5) / 0.12)); if (k > 0.4) mouth = curve(11, dCalm); tilt += 0.035 * k * Wk.k * Math.sin(Math.PI * Wk.ph * 2); }
     if (Bm.twitch > 0.001) { const k = Bm.twitch; setBrows([-6, -2], k); }
     if (Bm.look > 0.001) { const k = Bm.look; setEyes({ lid: 0, look: [0.85, 0] }, k); }
     if (Bm.wide > 0.001) { const k = Bm.wide; wide = Math.max(wide, 0.8 * k); setBrows([-12, -6], k); blink = 0; }
@@ -160,7 +164,8 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
     if (Bm.lookCam > 0.001) { const k = Bm.lookCam; setEyes({ look: [0, 0] }, k); }
     if (Bm.sheepish > 0.001) { const g = Bm.sheepish; setEyes({ bot: 0.14, wide: 0.5 }, g); browUp = Math.max(browUp, 9 * g); blush = lerp(blush, 0.9, g); mouth = g > 0.4 ? { kind: "grin", k: 0.55 * g } : curve(14, dSmile); }
     // THE SNAP: the head card TURNS to the screen-right (yaw) + a tiny jolt
-    yaw = 0.55 * Hs.k; headDx += 0.02 * Hs.k; tilt -= 0.04 * Hs.snap;
+    yaw = 1.0 * Hs.k; headDx += 0.035 * Hs.k; tilt -= 0.1 * Hs.snap + 0.04 * Hs.k;
+    if (Hs.k > 0.001) setEyes({ look: [0.9, 0] }, cl01(Hs.k));
     if (Hs.k > 0.05) blink = 0;
   } else {
     setEyes({ look: [Pm.lookAt * 0.7, 0.1] }, 1);
@@ -180,16 +185,19 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   const ry0 = 0.68, rz = 0.06, rdx = 0.33, sw = 0.025 * wk * step;
   const restR = armTo(J, SR, Uy(hip[0] - rdx, ry0 + sw), rz, Math.PI + 0.12, [-0.3, 0.1, -0.95], 0, true);
   const restL = armTo(J, SL, Uy(hip[0] + rdx, ry0 - sw), rz, Math.PI - 0.12, [0.3, 0.1, -0.95], 0, true);
-  let armL = restL;
+  let armL = restL, waveBig = 1;
   if (!bean && Wv.k > 0.001) {
     // THE WAVE: his screen-right arm short + bent, an OPEN four-lobe palm at SHOULDER height splayed outward, rocking gently
-    const wave = armTo(J, SL, Uy(hip[0] + 0.36 + 0.02 * Wv.rock, 1.08), 0.12, 0.3 + 0.22 * Wv.rock, [0.8, 0.5, 0.2], 1);
-    armL = mixArm(J, restL, wave, sm(Wv.k));
+    // (QA A2) the wrist stays CLOSE to the shoulder (a clearly bent elbow out + down, never a straight sideways tube), the palm centre at
+    // shoulder height (below the hat brim), splayed ~35 deg outward, rocking side to side; the hand is open from the first frame of the blend
+    const wave = armTo(J, SL, Uy(hip[0] + 0.3 + 0.025 * Wv.rock, 1.0), 0.12, 0.6 + 0.28 * Wv.rock, [0.9, 0.7, 0.3], 1);
+    // (QA A2) the arm POPS between rest and the wave (no in-between: a blended frame showed a sideways arm with the hand pointing outward)
+    if (Wv.k >= 0.5) { armL = wave; waveBig = 1.6; }
   }
   const lift = 0.035 * wk * Math.max(0, step), liftL = 0.035 * wk * Math.max(0, -step);
   return {
     who, id, f, lt, hip, phi, hc, tilt, yaw, hs, br, head: h, eyes, wide, brows, browUp, mouth, blush, gloss, sweat, armR: restR, armL,
-    floor: base[1] + bob, lift, liftL, shoeSq: 0, sq,
+    floor: base[1] + bob, lift, liftL, shoeSq: 0, sq, waveBig,
     ear: bean ? Eg.k : 0, gold: bean ? Eg.gold : 0, wig: bean ? Eg.wiggle : 0, hat: !bean, pz: seat[2],
   };
 };
@@ -272,7 +280,7 @@ export const drawMitt = (p: Pen, W: P2, a: number, k: number, fl: number, w0 = M
     p.poly(S.pts, null, 4.6);
   }, k);
 };
-const mitten = (p: Pen, A: MArm) => drawMitt(p, A.W, A.a, A.hk, A.flat);
+const mitten = (p: Pen, A: MArm, sc = 1) => drawMitt(p, A.W, A.a, A.hk * sc, A.flat);
 /** a soft DOT EYE (head-local, centred on the eye): lid 0 open .. 1 shut, look shifts the dot, bot a small lower squint */
 const dotEye = (p: Pen, e: E1, gloss: number, r0 = 15) => {
   const lid = cl01(e.lid), rx = r0 + 3 * cl01(e.wide ?? 0), ry = r0 * 1.33 + 3 * cl01(e.wide ?? 0), lk = e.look ?? [0, 0];
@@ -326,7 +334,7 @@ const drawSitBody0 = (p: Pen, s: Sit) => {
   // THE SNAP's head turn: the skull stays (the kit's own yawed head draws a second set of eyes), the FACE rides round it: every feature slides
   // toward the screen-right on the sphere + the eye spacing foreshortens (a real head turn, not a slide of the whole head)
   rlHead(p, s.head, s.hc, 0, s.tilt, 0, 0, HEAD_K * s.hs);
-  const fyw = 0.8 * s.yaw, fxo = Math.sin(fyw) * 0.42 * B_A, ex = Math.cos(fyw);
+  const fyw = 0.8 * s.yaw, fxo = Math.sin(fyw) * 0.52 * B_A, ex = Math.cos(fyw);
   local(p, s.hc[0], s.hc[1], s.tilt, () => {
     if (s.hat) {
       // PAL's round straw SUN HAT: a wide round brim + a round crown + a blue band (no logo)
@@ -362,14 +370,24 @@ const drawSitBody0 = (p: Pen, s: Sit) => {
  *  STANDING / short chunky steps; nothing between the legs, never thin tubes */
 const legs = (p: Pen, s: Sit) => {
   const hx = s.hip[0], g = p.g, bn = s.who === "bean"; g.lineCap = "round"; g.lineJoin = "round";
-  const [c0, c1] = bn ? [P.shorts, P.shortsDk] : [P.palShorts, "#4a3020"];
-  const foot = s.floor;
+  const c0 = bn ? P.shorts : P.palShorts;
+  const foot = s.floor, top = s.hip[1] - 0.06, hem = top - 0.29;
+  // (QA A1) the two short chunky SKIN legs first (straight sides, below the hem), then ONE straight-sided shorts block over both: a flat colour,
+  // a flat hem, only a short centre seam (never two round lobes side by side at crotch height)
   for (const sd of [-1, 1] as (-1 | 1)[]) {
-    const x = hx + sd * 0.092, top = s.hip[1] - 0.06;
-    // the standing leg: a SHORT CHUNKY trouser block
-    const fy = foot + (sd < 0 ? s.lift : s.liftL), yb = Math.min(top - 0.06, fy + 0.07);
-    const k0 = U0(x - 0.088, top), k1v = U0(x + 0.088, yb);
-    p.shadedFill(rrect(k0[0], k0[1], k1v[0], k1v[1], 28), c0, c1, s.lt, M(0.09), 0.35); p.poly(rrect(k0[0], k0[1], k1v[0], k1v[1], 28), null, 5);
+    const x = hx + sd * 0.092, fy = foot + (sd < 0 ? s.lift : s.liftL), yb = Math.min(hem - 0.02, fy + 0.07);
+    const k0 = U0(x - 0.07, hem + 0.04), k1v = U0(x + 0.07, yb);
+    p.poly(rrect(k0[0], k0[1], k1v[0], k1v[1], 10), SKIN_B, 5);
+  }
+  {
+    const a = U0(hx - 0.19, top), b = U0(hx + 0.19, hem), n0 = U0(hx, hem + 0.06), nc = U0(hx, hem);
+    const pts: P2[] = [...rrect(a[0], a[1], b[0], b[1], 10)];
+    p.poly(pts, c0, 5);
+    // a short centre seam up from the hem
+    p.g.lineCap = "round"; p.stroke([[nc[0], b[1]], [nc[0], n0[1]]], 4.5);
+  }
+  for (const sd of [-1, 1] as (-1 | 1)[]) {
+    const x = hx + sd * 0.092, fy = foot + (sd < 0 ? s.lift : s.liftL);
     // the ROUND shoe (in front)
     const sq = s.shoeSq, sc = U0(x + sd * 0.025, fy + 0.05 - 0.015 * sq), rx = M(0.11) * (1 + 0.16 * sq), ry = M(0.066) * (1 - 0.24 * sq);
     local(p, sc[0], sc[1], 0, () => {
@@ -387,7 +405,7 @@ export const drawSitLap = (p: Pen, s: Sit) => sqWrap(p, s, () => { const olS = p
 export const drawSitHands = (p: Pen, s: Sit) => sqWrap(p, s, () => {
   const olS = p.ol; p.ol = 5;
   sleeve(p, s.armL, s); sleeve(p, s.armR, s);
-  mitten(p, s.armL); mitten(p, s.armR);
+  mitten(p, s.armL, s.waveBig); mitten(p, s.armR);
   p.ol = olS;
 });
 export const bodyPts = (s: Sit): P2[] => {

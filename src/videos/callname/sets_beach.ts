@@ -316,7 +316,8 @@ export class BeachShell {
     // ---------------- THE UMBRELLAS (striped domes + scalloped rims, short white poles in round sand mounds)
     const UMB = [[P.umbA, "#ffffff"], [P.umbB, "#ff8a3a"], [P.umbC, "#ffffff"], [P.umbD, "#fff4b0"]];
     for (const [x, z, r, c] of UMBRELLAS) {
-      const yb = sandH(x, z), cy = yb + H.umbY - 0.22;
+      // (QA A6) the canopy sits LOW on the sand (a short pole hidden under the rim + the mound): never a thin post at anyone's hip line
+      const yb = sandH(x, z), cy = yb + 0.42;
       B.add(canopyGeo(r, 0.55, 8, col(UMB[c][0]), col(UMB[c][1])), M("Umb"), TRS(x, cy, z, x * 0.7));
       B.sph(M("Umb"), TRS(x, cy + capH(r, 0.55) + 0.05, z, 0, 0, 0, 0.07), 10, "#ffffff");
       B.cyl(M("Umb"), 0.04, 0.04, cy - yb, 8, TRS(x, yb + (cy - yb) / 2, z), P.umbW);

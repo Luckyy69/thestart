@@ -31,7 +31,7 @@ type Spec = {
 /** THE THOUGHT BUBBLE (shot 4, ov_thought's own solved layout): a HARD obstacle (a label never covers the bubble) */
 const thoughtRect = (): Rect[] => thoughtRects();
 const SPECS: Spec[] = [
-  { key: "roaring", text: "ROARING", scr: ROARING_SCR, win: [101, 131], tag: P.roarTag, ink: P.roarInk, rim: P.labelBg, icon: "puffs" },
+  { key: "roaring", text: "ROARING", scr: ROARING_SCR, win: [101, 127], tag: P.roarTag, ink: P.roarInk, rim: P.labelBg, icon: "puffs" },
   { key: "voices", text: "100 VOICES", scr: VOICES_SCR, win: [128, 169], tag: P.voicesTag, ink: P.voicesInk, rim: P.labelBg, icon: "puffs" },
   { key: "notlisten", text: "NOT\nLISTENING", scr: NOTLISTEN_SCR, win: [174, 217], tag: P.notTag, ink: P.notInk, rim: P.labelBg, icon: "shield" },
   { key: "bean", text: "BEAN!", scr: BEAN_SCR, win: [244, 281], tag: P.beanTag, ink: P.beanInk, rim: P.labelBg, icon: "crown" },

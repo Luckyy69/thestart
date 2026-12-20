@@ -4,7 +4,7 @@
 // drawn with textLength = the table width (a box always fits its word), the shared name-tag boxes (the stamp keeps clear of them), a hash.
 import React from "react";
 import { headScr } from "./cast";
-import { shotAt, inShot, FPS, CAP_OFF, Who, V3 } from "./story";
+import { shotAt, inShot, FPS, CAP_OFF, Who, V3, CROWD, crowdHeadPt } from "./story";
 import { camB, ndc, visH } from "./fx_cam";
 
 export const OV_FONT = "'Inter Display', 'Inter', 'Arial Black', sans-serif";
@@ -91,6 +91,19 @@ export const facesOver = (a: number, b: number, step = 2): Rect[] => {
       const o = by.get(w);
       by.set(w, o ? { x0: Math.min(o.x0, R.x0), x1: Math.max(o.x1, R.x1), y0: Math.min(o.y0, R.y0), y1: Math.max(o.y1, R.y1) } : R);
     }
+  }
+  // (QA A5) THE CROWD's faces too: a label never covers a crowd face either
+  for (let f = a; f <= b; f += step * 3) {
+    const B = camB(id, f);
+    CROWD.forEach((_, i) => {
+      const [nx, ny, d] = ndc(B, crowdHeadPt(i));
+      if (d < 0.3) return;
+      const x = (nx + 1) * 540, y = (1 - ny) * 960, r = (0.2 / visH(B, d)) * 1920;
+      if (x < -r || x > OW + r || y < -r || y > OH + r || r > OW * 0.45) return;
+      const R: Rect = { x0: x - r * FACE_SIDE - FACE_M, x1: x + r * FACE_SIDE + FACE_M, y0: y - r * FACE_UP - FACE_M, y1: y + r * FACE_DN + FACE_M };
+      const k = `crowd${i}`, o = by.get(k);
+      by.set(k, o ? { x0: Math.min(o.x0, R.x0), x1: Math.max(o.x1, R.x1), y0: Math.min(o.y0, R.y0), y1: Math.max(o.y1, R.y1) } : R);
+    });
   }
   const out = [...by.values()];
   FACES.set(key, out);

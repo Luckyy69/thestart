@@ -362,17 +362,20 @@ export const LANTERNS: V3[] = Array.from({ length: LANTERN_N }, (_, i) => {
 });
 /** the beach umbrellas: [x, z, canopy radius, colour index 0..3] (on the sand, the canopy centre UMB_Y above the sand) */
 export const UMB_Y = 1.75;
-export const UMBRELLAS: [number, number, number, number][] = [[-6.5, -7.5, 1.1, 0], [-5, -10, 1.2, 1], [3.6, -8.2, 1.05, 2], [8.5, -10.5, 1.2, 3], [-10, -11, 1.15, 2], [14, -11, 1.1, 0]];
+export const UMBRELLAS: [number, number, number, number][] = [[-6.5, -7.5, 1.1, 0], [-5, -10, 1.2, 1], [7.0, -9.0, 1.05, 2], [8.5, -10.5, 1.2, 3], [-10, -11, 1.15, 2], [14, -11, 1.1, 0]];
 /** the beach balls on the sand: [x, z, radius, colour index 0..2] (props) */
 export const BALLS: [number, number, number, number][] = [[-4.4, -4.6, 0.16, 0], [1.8, -5.6, 0.14, 1], [6.2, -4.2, 0.17, 2]];
 /** THE CROWD (sets draws them; fx their speech puffs): [x, z, height scale, colour index 0..5, sun hat 0/1, facing -1 = screen-left .. 1]
  *  (local, standing on the deck). Kept clear of BEAN (|x| > 1.2 in front of z -4), of PAL's spots + his shot-4 walk (PAL_FAR4 -> PAL_NEAR),
  *  of every lens and of the kiosk. Their heads at crowdHeadPt(i). */
+// (QA A4 / A5 / B3 / B6) re-spaced (+6 more beach-goers, the C2crowd lens now close over the kiosk-side crowd) with a projection check of every key camera: nobody stands behind BEAN's / PAL's body
+// or another's hips, PAL's shot-3 spot + his shot-4 walk lane + his shot-5 exit lane are clear; the C2crowd frame holds most of them
 export const CROWD: [number, number, number, number, number, number][] = [
-  [-3.4, -0.5, 1.0, 0, 1, 1], [-4.9, -2.1, 0.95, 1, 0, 1], [-2.0, -3.8, 1.04, 2, 0, -1], [-6.4, 0.9, 1.0, 3, 1, 1], [3.1, -2.6, 0.97, 4, 0, -1],
-  [2.3, -1.6, 1.03, 5, 1, -1], [4.3, -1.9, 0.93, 0, 0, 1], [5.6, -1.6, 1.0, 1, 1, -1], [6.1, -2.4, 0.98, 2, 0, 1], [8.6, -1.4, 1.02, 3, 1, -1],
-  [9.4, 0.4, 0.95, 4, 0, 1], [-8.2, -1.0, 1.0, 5, 1, 1], [3.9, -4.6, 1.0, 0, 1, -1], [-3.0, -5.2, 0.96, 1, 0, 1], [11.0, -2.6, 1.0, 2, 1, -1],
-  [-10.4, 0.2, 1.02, 3, 0, 1], [6.9, 1.6, 0.97, 4, 1, -1], [-5.6, -3.9, 1.0, 5, 1, -1],
+  [-12, -2.8, 1, 0, 1, 1], [-5.6, -0.6, 0.95, 1, 0, 1], [-4, -2.6, 1.04, 2, 0, -1], [-5.6, 2.5, 1, 3, 1, 1], [-9.5, -2.6, 0.97, 4, 0, -1],
+  [9.4, 1.4, 1.03, 5, 1, -1], [5.8, 1.6, 0.93, 0, 0, 1], [11.8, 0.6, 1, 1, 1, -1], [10.8, 1.2, 0.98, 2, 0, 1], [13.2, 0.6, 1.02, 3, 1, -1],
+  [11.4, 0.8, 0.95, 4, 0, 1], [-6.2, 1.4, 1, 5, 1, 1], [-7, -1.2, 1, 0, 1, -1], [-5, -2.8, 0.96, 1, 0, 1], [13, 0.4, 1, 2, 1, -1],
+  [-6, 0.2, 1.02, 3, 0, 1], [6.9, 1.6, 0.97, 4, 1, -1], [-6, -2.7, 1, 5, 1, -1], [-3.2, 0.6, 0.98, 0, 0, 1], [8.4, 1.2, 1, 1, 1, -1],
+  [10.4, 1, 0.96, 2, 1, 1], [-2.4, 0.6, 1.02, 3, 0, -1], [16.5, 0.2, 0.95, 4, 1, 1], [15, 1.4, 1, 5, 0, 1],
 ];
 export const CROWD_HEAD_Y = 1.25;
 /** THE SUN (WORLD bearings, deg; 270 = from -z = out over the sea): THE SUN DISC starts LOW over the sea a little LEFT of centre (SUN_B0 /
@@ -392,14 +395,14 @@ export const BEAN_SPOT: V3 = [0, GROUND_Y, 1.0];
 export const PAL_FAR: V3 = [7.2, GROUND_Y, -0.6];
 export const PAL_FAR4: V3 = [2.6, GROUND_Y, -6.0];
 export const PAL_NEAR: V3 = [0.95, GROUND_Y, 0.5];
-export const PAL_EXIT: V3 = [-0.21, GROUND_Y, -3.2];
+export const PAL_EXIT: V3 = [3.6, GROUND_Y, 0.4];
 /** head centre height above the base (standing) */
 export const STAND_HEAD_DY = BEAN_HEAD_Y;
 /** THE GOLD CROWNED PUFF (fx draws it: ONE bright gold round speech puff with a little round-pointed crown, sparkles; GOLD_R its radius):
  *  shot 3's WEAVE from PAL's mouth through the crowd over their heads to BEAN's screen-right ear (GOLD_PATH: world points, PAL's mouth +
  *  BEAN's ear are prepended / appended live by goldPuffAt); the hook's approach starts GOLD_HOOK_IN from the ear (in front, screen-right). */
 export const GOLD_R = 0.09;
-export const GOLD_PATH: V3[] = [[6.0, 1.85, -1.0], [5.0, 1.55, -0.05], [3.9, 1.95, -1.3], [2.6, 1.6, -0.2], [1.3, 1.75, 0.6]];
+export const GOLD_PATH: V3[] = [[6.2, 2.0, -1.0], [5.0, 1.55, -0.05], [3.9, 1.95, -1.3], [2.6, 1.6, -0.2], [1.3, 1.75, 0.6]];
 export const GOLD_HOOK_IN: V3 = [0.75, 0.2, 0.3];
 /** the blank grey crowd SPEECH PUFFS (fx): radius PUFF_R (a soft round bubble with a little round tail nub, NO squiggles, NO text), born
  *  PUFF_DY above a head and rising PUFF_RISE over its life */
@@ -483,7 +486,7 @@ export const walkAt = (t: number) => {
 export const beanBaseAt = (t: number): V3 => { const s = seatAt("bean", 1); return [s[0] + walkAt(t).dx, s[1], s[2]]; };
 /** PAL (cast): p (world: his live BASE), walk (0..1 walking: short chunky steps), ph (0..1 the stride phase), face (-1 = facing screen-left
  *  toward BEAN .. 0 = the lens). Route: shot 3 PAL_FAR (the wave) || shot 4 PAL_FAR4 (far in the background, standing) -> walks in 470-636 ->
- *  PAL_NEAR (beside BEAN, deadpan) || shot 5 PAL_NEAR -> walks BACK + screen-left to PAL_EXIT 758-792, ending small far behind BEAN, wholly inside his head/body silhouette on the C1hookTop line (never his hips; THE LOOP: frame 0 has no PAL). */
+ *  PAL_NEAR (beside BEAN, deadpan) || shot 5 PAL_NEAR -> walks off screen-RIGHT to PAL_EXIT 758-792 (QA A4: beside BEAN, never behind him; out of frame before the loop glide lands; THE LOOP: frame 0 has no PAL). */
 export const palAt = (t: number) => {
   const f = t * FPS, id = shotAt(f).id;
   const mixV = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
@@ -505,7 +508,8 @@ export const palHeadPt = (t: number): V3 => { const p = palAt(t).p; return [p[0]
 export const palWaveAt = (t: number) => {
   const f = t * FPS;
   if (shotAt(f).id !== 3) return { k: 0, rock: 0, call: 0 };
-  return { k: k1(f, [[236, 0], [244, 1], [298, 1], [308, 0]]), rock: cycSin(f, 3), call: k1(f, [[247, 0], [250, 1], [258, 1], [262, 0]]) };
+  // (QA A2) a QUICK raise + lower (2 frames each): no lingering sideways in-between
+  return { k: k1(f, [[236, 0], [238, 1], [300, 1], [302, 0]]), rock: cycSin(f, 3), call: k1(f, [[247, 0], [250, 1], [258, 1], [262, 0]]) };
 };
 /** THE GOLD CROWNED PUFF (fx; ONE bright gold round speech puff with a small round-pointed crown + sparkles, NO text): on (0..1 drawn: pops in
  *  at the launch, pops OUT into the ear), p (world centre), s (radius m), spin (rad: a little wobble-roll), trail (0..1 the sparkle trail),
@@ -525,7 +529,7 @@ export const goldPuffAt = (t: number) => {
   if (id === 3) {
     const pop = wob(f, 324, 1, 5);
     if (f < 250 || f >= 324) return { ...off, pop };
-    const m = palHeadPt(t), P: V3[] = [[m[0] - 0.1, m[1] - 0.02, m[2] + 0.06], ...GOLD_PATH.map((q) => Bw(q[0], q[1], q[2])), ear];
+    const m = palHeadPt(t), P: V3[] = [[m[0] - 0.12, m[1] + 0.45, m[2] + 0.06], ...GOLD_PATH.map((q) => Bw(q[0], q[1], q[2])), ear];
     const u = clamp01((f - 250) / 74), e = u < 0.5 ? 2 * u * u * 0.8 + u * 0.2 : 1 - (2 * (1 - u) * (1 - u) * 0.8 + (1 - u) * 0.2);
     return { on: Math.min(1, (f - 250) / 4, (324 - f) / 2), p: along3(P, e), s: GOLD_R * (1 + 0.15 * Math.sin(Math.PI * u)), spin: 0.3 * Math.sin(f * 0.35), trail: 1, pop };
   }
@@ -542,10 +546,11 @@ export const crowdPuffsAt = (t: number) => {
   const swirl = hookSide(f) ? k1(w, [[-26, 0], [-2, 1], [40, 1], [70, 0.25]]) : 0;
   const puffs: { i: number; u: number; s: number }[] = [];
   for (let i = 0; i < CROWD.length; i++) {
-    const n = k > 1.2 ? 2 : 1;
+    // (QA B3) the ROAR reads: two puffs per voice in shot 2, three at "a hundred voices"
+    const n = k > 1.2 ? 3 : id === 2 ? 2 : 1;
     for (let j = 0; j < n; j++) {
       if (hash2(i, 3) > k) continue;
-      const u = (cyc(f, 1) + hash2(i, 7) + j * 0.5) % 1;
+      const u = (cyc(f, 1) + hash2(i, 7) + j / n) % 1;
       puffs.push({ i, u, s: (0.85 + 0.3 * hash2(i, 11)) * (1 - 0.6 * hush) });
     }
   }
@@ -708,7 +713,7 @@ export const palMoodAt = (t: number) => {
 export const labelsAt = (t: number) => {
   const f = t * FPS;
   return {
-    roaring: f >= 90 && f < 225 ? labelAt(f, WF.roaring, 126) : 0,
+    roaring: f >= 90 && f < 225 ? labelAt(f, WF.roaring, 122) : 0,
     voices: f >= 90 && f < 225 ? labelAt(f, WF.hundred, 164) : 0,
     notlisten: f >= 90 && f < 225 ? labelFrom(f, 174, WF.listening, 212) : 0,
     bean: f >= 225 && f < 435 ? labelAt(f, WF.your2, 276) : 0,
@@ -808,17 +813,17 @@ const C1hook = (f: number) => K(f, Bc(0.12, 1.36, BZ + 2.05), Bc(0.12, 1.36, BZ)
 // C1reveal (82-90): the pull-back: BEAN on the golden boardwalk, the crowd chatting behind, the kiosk, the sea + THE SUN DISC
 const C1reveal = (f: number) => K(f, Bc(0.4, 1.35, 5.0), Bc(0.2, 1.25, -1.0), 50);
 // C2crowd (90-150): (cam pass) far wide + high from the boardwalk's screen-left end: the whole crowd + its puffs read, BEAN small mid-right; "ROARING" / "100 VOICES" top
-const C2crowd = (f: number) => K(f, Bc(-11, 3.0, 4.0), Bc(3.0, 0.9, -1.5), 50);
+const C2crowd = (f: number) => K(f, Bc(-11, 3.4, 4.0), Bc(3.0, 0.7, -1.5), 40);
 // C2stroll (172-225): BEAN mid-shot strolling (head + shoulders + room round his head for THE SHIELD + the bouncing puffs); "NOT / LISTENING" top
 const C2stroll = (f: number) => K(f, Bc(-0.15, 1.42, 3.7), Bc(-0.15, 1.36, 0.6), 46);
 // C3far (225-305): (cam pass) the long view down the boardwalk: BEAN whole (foreground, head ~x .35) + the crowd + PAL whole far away on the
 // screen-right (head ~x .76, the waving hand inside .85); "BEAN!" near PAL; RIDE[3] swings 305-322 to C3snap with BEAN kept in frame
 const C3far = (f: number) => K(f, Bc(-4.9, 1.65, 3.5), Bc(3.5, 1.2, -0.4), 40);
 // C3snap (322-350): close on BEAN (the whole head + the shoulders, room on the screen-right for the whip + the whoosh puffs); "SNAP!" top
-const C3snap = (f: number) => K(f, Bc(0.2, 1.38, BZ + 2.1), Bc(0.15, 1.33, BZ), 44);
+const C3snap = (f: number) => K(f, Bc(0.2, 1.38, BZ + 2.1), Bc(0.15, 1.33, BZ), 48);
 // C3dusk (378-435): THE TURN's frame: BEAN + the kiosk (screen-left) with its LANTERN string + the sea + THE SUN DISC touching the horizon (the
 // cause in frame at 394)
-const C3dusk = (f: number) => K(f, Bc(0.8, 1.35, 5.2), Bc(-1.2, 1.7, -3.0), 50);
+const C3dusk = (f: number) => K(f, Bc(1.3, 1.35, 5.2), Bc(-1.2, 1.65, -3.0), 50);
 // C4meme (435-640): THE SORTER: BEAN (head to knees) low in frame + the room ABOVE him for THE THOUGHT BUBBLE; PAL walks in from far in the
 // background (screen-right) to beside him; labels at the bottom; the lanterns glowing behind
 const C4meme = (f: number) => K(f, Bc(0.45, 1.1, 6.4), Bc(0.45, 1.3, 0.5), 50);
@@ -835,11 +840,12 @@ export const CAMS: Record<number, CK[]> = {
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). */
 export const RIDE: Record<number, Path[]> = {
   // (cam pass) THE SNAP swing C3far -> C3snap through a mid key whose look stays on BEAN (the plain glide swung his face out of frame ~310-320)
-  3: [{ k: [C3far(305), K(313, Bc(-2.3, 1.5, 3.9), Bc(0.5, 1.27, 0.6), 42), C3snap(322)], rest: [true, true] }],
+  // (QA A4b) the mid key looks along -z past BEAN (the sea behind him, not the crowd)
+  3: [{ k: [C3far(305), K(313, Bc(-1.2, 1.5, 3.8), Bc(0.2, 1.3, 0.6), 44), C3snap(322)], rest: [true, true] }],
 };
 /** camera shakes: [frame, amplitude] (the gold puff lands 324, THE SNAP 331 (the big one), THE BONK 546, THE VIP STAMP 657). Never at the
  *  loop. */
-const KICKS: [number, number][] = [[324, 0.0002], [331, 0.0005], [546, 0.0002], [657, 0.0003]];
+const KICKS: [number, number][] = [[324, 0.0002], [331, 0.02], [546, 0.0002], [657, 0.0003]];
 
 const camKey = (ks: CK[], f: number): Cam => {
   if (f <= ks[0].f) return { pos: ks[0].pos, look: ks[0].look, fov: ks[0].fov, roll: ks[0].roll ?? 0 };

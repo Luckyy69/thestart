@@ -17,7 +17,7 @@
 import { INK, Pen } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
 import { cyc } from "./story";
-import { V3, FPS, CN_PAL, PUFF_DY, PUFF_RISE, PUFF_R, crowdHeadPt, crowdPuffsAt, shieldAt, goldPuffAt, soundRingsAt, headSnapAt, inShot } from "./story";
+import { V3, FPS, CN_PAL, PUFF_DY, PUFF_RISE, PUFF_R, CROWD, crowdHeadPt, crowdPuffsAt, shieldAt, goldPuffAt, soundRingsAt, headSnapAt, inShot } from "./story";
 import { headScr, headAt, earAt } from "./cast";
 import { camB, ndc, visH } from "./fx_cam";
 import { camOf, F } from "./cast_tn_kit";
@@ -96,11 +96,21 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   // ---- THE SCREEN GUARD: an fx item fades (never pops) as it nears a FACE or the watermark corner ----
   const B = camB(id, Math.max(0, f));
   const heads = inShot(id).map((w) => headScr(id, t, w));
-  const guard = (Pt: V3, size: number, faceK = 1.05, faces = true) => {
+  // (QA) THE CROWD's faces too: a speech puff never covers a crowd face (its own speaker's head excepted)
+  const crowdHeads = CROWD.map((_, i): [number, number, number] => { const [nx, ny, d] = ndc(B, crowdHeadPt(i)); return d < 0.3 ? [-1e5, -1e5, 0] : [(nx + 1) * 720, (1 - ny) * 1280, (0.2 / visH(B, d)) * 2560]; });
+  const guard = (Pt: V3, size: number, faceK = 1.05, faces = true, own = -1) => {
     const [nx, ny, d] = ndc(B, Pt), x = (nx + 1) * 720, y = (1 - ny) * 1280, h = (size / 2 / visH(B, d)) * 2560;
     let k = 1;
     if (faces) for (const [hx, hy, hr] of heads) { const gap = Math.hypot(x - hx, y - hy) - (hr * faceK + h * 0.8); k *= cl(gap / 40); }
+    if (faces) crowdHeads.forEach(([hx, hy, hr], i) => { if (i !== own) { const gap = Math.hypot(x - hx, y - hy) - (hr * faceK + h * 0.8); k *= cl(gap / 40); } });
     k *= cl(Math.max(x - h - 600, 140 - (y + h), y - h - 350) / 40);
+    return k;
+  };
+  // (QA) a crowd puff never sits in front of BEAN's / PAL's body either (it fades as it nears their silhouette)
+  const bodyGuard = (Pt: V3, size: number) => {
+    const [nx, ny, d] = ndc(B, Pt), x = (nx + 1) * 720, y = (1 - ny) * 1280, h = (size / 2 / visH(B, d)) * 2560;
+    let k = 1;
+    for (const [hx, hy, hr] of heads) { const dx = Math.abs(x - hx) - (hr * 1.6 + h), dy = Math.max(hy - hr - (y + h), y - h - (hy + hr * 5.5)); k *= cl(Math.max(dx, dy) / 30); }
     return k;
   };
   // ---- THE CROWD PUFFS (every shot) ----
@@ -108,7 +118,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   for (const pf of Cp.puffs) {
     // (agent c) the puffs read as SPEECH at phone size: PUFF_SC x the contract radius, born just clear of the speaker's head
     const Hh = crowdHeadPt(pf.i), w = 2 * PUFF_R * PUFF_SC * pf.s * (0.7 + 0.3 * Math.min(1, pf.u * 4)), Pt: V3 = [Hh[0] + 0.06, Hh[1] + PUFF_DY + w * 0.35 + PUFF_RISE * pf.u, Hh[2]];
-    const k = guard(Pt, w) * Math.min(1, pf.u * 6, (1 - pf.u) * 4);
+    const k = guard(Pt, w, 1.05, true, pf.i) * bodyGuard(Pt, w) * Math.min(1, pf.u * 6, (1 - pf.u) * 4);
     if (k > 0.03) card(`cnPuff|${q8(k)}`, (p) => speechPuff(p.g, k, P.puff, P.puffDk, P.puffHi), Pt, w, w, 0.05, { cw: 256, ch: 256 });
   }
   // ---- THE HOOK SWIRL: a few blank grey puffs circling past BEAN's head (loop-safe: cyc phase), fading near his face ----
@@ -143,7 +153,7 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
   const Hs = headSnapAt(t);
   if (id === 3 && Hs.whoosh > 0.02) {
     const H = headAt(id, t, "bean"), u = 1 - Hs.whoosh;
-    for (let i = 0; i < 4; i++) { const sz = 0.17 - 0.025 * i, Pt = at(H, -0.26 - 0.2 * u - 0.1 * i, 0.24 + 0.05 * i - 0.06 * u, -0.02), k = guard(Pt, sz, 0.9) * Hs.whoosh; if (k > 0.03) card(`cnWhoosh|${i}|${q8(k)}`, (p) => cloud(p.g, [[256, 256, 150], [180, 300, 90], [330, 300, 80]], P.whoosh, "#ffffff", 12, k), Pt, sz, sz, 0.03); }
+    for (let i = 0; i < 3; i++) { const sz = 0.19 - 0.03 * i, Pt = at(H, -0.2 - 0.1 * u - 0.13 * i, 0.27 + 0.05 * i - 0.04 * u, 0.06), k = Math.max(0.8, guard(Pt, sz, 0.6)) * Hs.whoosh; if (k > 0.03) card(`cnWhoosh|${i}|${q8(k)}`, (p) => cloud(p.g, [[256, 256, 150], [180, 300, 90], [330, 300, 80]], P.whoosh, "#ffffff", 12, k), Pt, sz, sz, 0.03); }
   }
   return out;
 };
