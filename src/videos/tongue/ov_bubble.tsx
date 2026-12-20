@@ -35,10 +35,12 @@ const Chevron: React.FC<{ dr: number }> = ({ dr }) => (
 // by the widest line "WHAT WORD"), the drawn speech-dots icon INLINE after "LOSE?" (no corner overhang), the box (bw x bh) + its outline +
 // its drop shadow (straight down) inside x 0.07 .. 0.93 of the frame (<= 0.86 of the width), the tail dots below toward BEAN's head.
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
-const Q_LINES = ["WHAT WORD", "DID YOU", "LOSE?"], Q_LINE = 1.2, PADX = 0.2, PADY = 0.3, ICON_GAP = 0.22, ICON_D = 1.2, TAIL = 76, SH_Y = 16;
+const Q_LINES = ["WHAT WORD", "DID YOU", "LOSE?"], Q_LINE = 1.2, PADX = 0.16, PADY = 0.3, ICON_GAP = 0.22, ICON_D = 1.2, TAIL = 76, SH_Y = 16;
 const Q_LONG = Q_LINES.reduce((a, b) => (textW(b, 1) > textW(a, 1) ? b : a));
 /** the bubble's outer width budget (px): 0.86 of the frame minus the outline */
-const BUDGET = 0.86 * OW - INK_W;
+const BUDGET = 0.85 * OW - INK_W;
+/** (QA A5) the bubble's top edge (incl. the rim) never above BUB_TOP of the frame height: clear of the watermark band at every frame */
+const BUB_TOP = 0.165;
 type Lay = { bob: number; up: boolean; tailX: number; cap: number; sx: number; bw: number; bh: number; bx: number; by: number; tc: number; tsx: number; ttw: number; tx: number; ty: number; dr: number; dx: number };
 let LAY: Lay | null = null;
 const lay = (): Lay => {
@@ -53,17 +55,18 @@ const lay = (): Lay => {
   const faces = facesOver(590, 661), hard = [...faces, CAP_BAND], w = [...faces.map(() => 40), 1];
   const hw = bw / 2 + INK_W / 2, hh = (bh + SH_Y) / 2 + INK_W;
   const bx0 = BUBBLE_SCR[0] * OW, by0 = BUBBLE_SCR[1] * OH + SH_Y / 2, bodies = bodiesOver(590, 661);
-  const pq = solve("bubble|body", bx0, by0, hw, hh, [...hard, ...bodies], { up: 0.6, m: 6, quiet: true });
-  const pb = pq.ok ? pq : solve("bubble", bx0, by0, hw, hh, hard, { up: 0.6, w, m: 6 });
-  const bx = clamp(pb.x, 0.07 * OW + hw, 0.93 * OW - hw), by = pb.y - SH_Y / 2;
+  const topY = BUB_TOP * OH, cMin = topY + bh / 2 + INK_W / 2;
+  const pq = solve("bubble|body", bx0, Math.max(by0, cMin + SH_Y / 2), hw, hh, [...hard, ...bodies], { up: 0.6, m: 6, quiet: true, minY: topY });
+  const pb = pq.ok ? pq : solve("bubble", bx0, Math.max(by0, cMin + SH_Y / 2), hw, hh, hard, { up: 0.6, w, m: 6, minY: topY });
+  const bx = clamp(pb.x, 0.075 * OW + hw, 0.925 * OW - hw), by = Math.max(cMin, pb.y - SH_Y / 2);
   // "TELL ME" (a yellow tag) + the round chevron disc on its RIGHT (bobbing down; the tag stays still)
   const tc = Math.max(MIN_CAP + 1.5, TELL_SCR[2] * OH), dr = tc * 0.74, GAP = 22, BOB = 28;
-  const tf = fitLine("TELL ME", tc, Math.min(OW - 2 * OM, 0.86 * OW) - tc * 0.9 - GAP - 2 * dr - 2 * INK_W);
+  const tf = fitLine("TELL ME", tc, Math.min(OW - 2 * OM, 0.85 * OW) - tc * 0.9 - GAP - 2 * dr - 2 * INK_W);
   const tagW = tf.w + tc * 0.9, tw2 = tagW + GAP + 2 * dr, th = Math.max(tc * 1.6, 2 * dr + BOB);
   const bubR = { x0: bx - bw / 2, x1: bx + bw / 2, y0: by - bh / 2, y1: by + bh / 2 + TAIL };
   const tq = solve("tell|body", TELL_SCR[0] * OW, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hard, bubR, ...bodies], { down: 0.8, quiet: true });
   const pt = tq.ok ? { ...tq } : { ...solve("tell", TELL_SCR[0] * OW, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hard, bubR], { down: 0.8, w: [...w, 40] }) };
-  pt.x = clamp(pt.x, 0.07 * OW + tw2 / 2 + INK_W, 0.93 * OW - tw2 / 2 - INK_W);
+  pt.x = clamp(pt.x, 0.075 * OW + tw2 / 2 + INK_W, 0.925 * OW - tw2 / 2 - INK_W);
   // the tail points AT BEAN's head: down when the bubble sits above it (the plan), up when a tight framing pushed it below
   const hd = faceOf("bean", 590, 661), up = by > hd[1];
   const tailX = clamp(hd[0] - bx, -bw * 0.3, bw * 0.3);
@@ -79,7 +82,9 @@ export const Bubble: React.FC = () => {
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <svg width="100%" height="100%" viewBox={`0 0 ${OW} ${OH}`} style={{ position: "absolute", left: 0, top: 0 }}>
         {k > 0.001 ? (
-          <g transform={`translate(${bx} ${by}) scale(${snap(Math.min(k, Math.max(1, Math.min(bx - 0.04 * OW, 0.96 * OW - bx) / (bw / 2 + INK_W / 2))))})`} opacity={ovOp(k)}>
+          // (QA A5) the pop is a VERTICAL squash-bounce when the bubble is at its width budget: sx never takes the outline past 0.85 of the width,
+          // sy never lifts its top above BUB_TOP
+          <g transform={`translate(${bx} ${by}) scale(${snap(Math.min(k, Math.max(1, (0.85 * OW) / (bw + INK_W))))} ${snap(Math.min(k, Math.max(1, (by - BUB_TOP * OH) / (bh / 2 + INK_W / 2))))})`} opacity={ovOp(k)}>
             {/* the soft drop shadow (straight down: it never widens the bubble) */}
             <rect x={-bw / 2} y={-bh / 2 + SH_Y} width={bw} height={bh} rx={cap * 0.5} fill={P.bubbleInk} opacity={0.28} />
             {/* the tail: a round nub + two dots toward BEAN's head (below the bubble, or above it when a tight framing put it under his face) */}
@@ -109,7 +114,8 @@ export const Bubble: React.FC = () => {
           </g>
         ) : null}
         {A.k > 0.001 ? (
-          <g transform={`translate(${tx} ${ty}) scale(${snap(Math.min(A.k, Math.max(1, Math.min((tx - 0.04 * OW) / (L.ttw / 2 + tc * 0.45 + INK_W), (0.96 * OW - tx) / (L.dx + dr + INK_W)))))})`} opacity={ovOp(A.k)}>
+          // (QA A5) the tag + chevron's PEAK width <= 0.85 of the frame (x squash capped; the y bounce stays)
+          <g transform={`translate(${tx} ${ty}) scale(${snap(Math.min(A.k, Math.max(1, Math.min((tx - 0.075 * OW) / (L.ttw / 2 + tc * 0.45 + INK_W), (0.925 * OW - tx) / (L.dx + dr + INK_W), (0.85 * OW) / (L.ttw / 2 + tc * 0.45 + L.dx + dr + 2 * INK_W)))))} ${snap(A.k)})`} opacity={ovOp(A.k)}>
             <rect x={-L.ttw / 2 - tc * 0.45 + 8} y={-tc * 0.8 + 12} width={L.ttw + tc * 0.9} height={tc * 1.6} rx={tc * 0.8} fill={P.bubbleInk} opacity={0.28} />
             <rect x={-L.ttw / 2 - tc * 0.45} y={-tc * 0.8} width={L.ttw + tc * 0.9} height={tc * 1.6} rx={tc * 0.8} fill={P.chevron} stroke={P.chevronInk} strokeWidth={INK_W} />
             <Word s="TELL ME" x={-L.ttw / 2} y={0} cap={tc} fill={P.chevronInk} sx={L.tsx} />

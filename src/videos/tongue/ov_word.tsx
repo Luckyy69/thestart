@@ -30,6 +30,8 @@ const LCAP = Math.max(MIN_CAP + 1.5, Math.min(LETTER_SCR[2], 0.066) * OH);
 const PITCH = 1.0, BW = 3 * PITCH + 1.0, BH = 1.55;
 /** the slot centres (x cap, from the pill centre): the "B" slot, dash 1, dash 2 */
 const SLOT = [-PITCH, 0, PITCH];
+/** the spring's peak scale of "BUTTON!" (story popAt.word keys: 1.18) */
+const WORD_PEAK = 1.18;
 
 /** THE GLOW BUBBLE's centre (px @1080 x 1920) at frame f: above BEAN's head (its hair + strain puffs clear), a touch toward screen-centre,
  *  raised by `reach`; while the hook text shows its top stays below HOOK_CLEAR_Y (eased off 60-80) */
@@ -45,6 +47,12 @@ const bubbleC = (f: number, reach: number): [number, number] => {
 };
 /** the glow bubble's box at the pop (185) incl. the puffs' first spread (ov_labels keeps "GONE!" off it) */
 export const goneRect = () => { const [x, y] = bubbleC(WF.gone - 1, 1), bw = BW * LCAP, bh = BH * LCAP; return { x0: x - bw * 0.62, x1: x + bw * 0.62, y0: y - bh * 0.7, y1: y + bh * 0.7 }; };
+/** the glow bubble's box (+ the syllable dots under it) over frames [a, b] (ov_labels keeps "2 SYLLABLES" off it: QA B5) */
+export const letterRect = (a: number, b: number) => {
+  const bw = BW * LCAP, bh = BH * LCAP; let r = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+  for (let f = a; f <= b; f += 3) { const [x, y] = bubbleC(f, letterBubbleAt(f / FPS).reach); r = { x0: Math.min(r.x0, x - bw * 0.62), x1: Math.max(r.x1, x + bw * 0.62), y0: Math.min(r.y0, y - bh * 0.7), y1: Math.max(r.y1, y + bh / 2 + LCAP * 0.75) }; }
+  return r;
+};
 /** THE WORD BUBBLE "BUTTON!" layout (once): clear of both faces over its hold, over BEAN's head */
 type WLay = { x: number; y: number; wc: number; sx: number; tw: number; bw: number; bh: number; hx: number; hy: number };
 let WL: WLay | null = null;
@@ -52,13 +60,16 @@ export const wordLay = (): WLay => {
   if (WL) return WL;
   // the cap: WORD_SCR's, but small enough that the bubble (text squeezed >= 0.92 + 0.45 cap pads each side + the outline) stays inside 0.86 of
   // the width (QA: at the wish cap "BUTTON!" was wider than the frame)
-  const em = textW("BUTTON!", fsForCap(1));
-  const wc = Math.max(MIN_CAP + 1.5, Math.min(WORD_SCR[2] * OH, (0.86 * OW - INK_W) / (em * 0.92 + 0.9)));
-  const fit = fitLine("BUTTON!", wc, 0.86 * OW - INK_W - wc * 0.9), bw = fit.w + wc * 0.9, bh = wc * 1.6;
+  // (QA A5) the width is budgeted for the PEAK of the spring (popAt.word overshoots to WORD_PEAK): bubble + rim <= 0.85 of the width at
+  // every frame, so "BUTTON!" never clips
+  const em = textW("BUTTON!", fsForCap(1)), maxW = (0.85 * OW) / WORD_PEAK - INK_W;
+  const wc = Math.max(MIN_CAP + 1.5, Math.min(WORD_SCR[2] * OH, maxW / (em * 0.92 + 0.9)));
+  const fit = fitLine("BUTTON!", wc, maxW - wc * 0.9), bw = fit.w + wc * 0.9, bh = wc * 1.6;
   const [hx, hy, hr] = faceOf("bean", WF.pops, 585), faces = facesOver(557, 585);
   const want = hy - hr * 1.6 - bh / 2 - 60;
   const p = solve("word|button", clamp(hx + (OW / 2 - hx) * 0.4, 0.07 * OW + bw / 2, 0.93 * OW - bw / 2), Math.min(WORD_SCR[1] * OH, want), bw / 2 + INK_W + 20, bh / 2 + INK_W + 40, [...faces, CAP_BAND], { up: 0.7, w: [...faces.map(() => 40), 1] });
-  WL = { x: clamp(p.x, 0.07 * OW + bw / 2 + INK_W, 0.93 * OW - bw / 2 - INK_W), y: p.y, wc, sx: fit.sx, tw: fit.w, bw, bh, hx, hy: hy - hr };
+  const hp = (bw / 2 + INK_W / 2) * WORD_PEAK;
+  WL = { x: clamp(p.x, 0.075 * OW + hp, 0.925 * OW - hp), y: p.y, wc, sx: fit.sx, tw: fit.w, bw, bh, hx, hy: hy - hr };
   return WL;
 };
 /** a soft round twinkle (radius r) */
@@ -80,8 +91,9 @@ export const Words: React.FC = () => {
     const smudge = Lb.b < 1 ? (1 - Lb.b) * (0.5 + 0.3 * (0.5 + 0.5 * cycSin(f, 6))) : 0;
     items.push(
       <g key="lb" transform={`translate(${x} ${y}) scale(${k})`} opacity={ovOp(Lb.k)}>
-        <ellipse rx={bw * 0.66 * gl} ry={bh * 0.95 * gl} fill={P.letterGlow} opacity={0.5 + 0.3 * fl} filter="url(#tgGlow)" />
-        <rect x={-bw / 2 + 6} y={-bh / 2 + 12} width={bw} height={bh} rx={bh / 2} fill={P.ink} opacity={0.22} />
+        {/* (QA B9) the glow stays up + around the pill (it never spills a murky wash onto the hair below), the drop shadow is light + short */}
+        <ellipse cy={-bh * 0.12} rx={bw * 0.66 * gl} ry={bh * 0.7 * gl} fill={P.letterGlow} opacity={0.42 + 0.25 * fl} filter="url(#tgGlow)" />
+        <rect x={-bw / 2 + 5} y={-bh / 2 + 7} width={bw} height={bh} rx={bh / 2} fill={P.ink} opacity={0.12} />
         <rect x={-bw / 2} y={-bh / 2} width={bw} height={bh} rx={bh / 2} fill={P.letterBg} stroke={P.ink} strokeWidth={INK_W} />
         <rect x={-bw / 2 + 14} y={-bh / 2 + 12} width={bw - 28} height={bh * 0.3} rx={bh * 0.15} fill="#ffffff" opacity={0.7} />
         {smudge > 0.01 ? (
@@ -133,7 +145,7 @@ export const Words: React.FC = () => {
     const tx = clamp(W.hx - x, -ww * 0.3, ww * 0.3), below = W.hy > y;
     items.push(
       <g key="w" transform={`translate(${x} ${y}) scale(${k})`} opacity={ovOp(Po.word)}>
-        {Po.k > 0.05 ? Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * TAU, d = ww * (0.5 + 0.22 * (1 - Po.k)); return <circle key={i} cx={Math.cos(a) * d} cy={Math.sin(a) * d * 0.5} r={wc * 0.15 * Po.k} fill={[P.shapeA, P.shapeB, P.shapeC][i % 3]} stroke={P.ink} strokeWidth={4} />; }) : null}
+        {Po.k > 0.05 ? Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * TAU, d = ww * (0.44 + 0.1 * (1 - Po.k)); return <circle key={i} cx={Math.cos(a) * d} cy={Math.sin(a) * d * 0.5} r={wc * 0.15 * Po.k} fill={[P.shapeA, P.shapeB, P.shapeC][i % 3]} stroke={P.ink} strokeWidth={4} />; }) : null}
         <rect x={-ww / 2} y={-wh / 2 + 14} width={ww} height={wh} rx={wh * 0.4} fill={P.ink} opacity={0.28} />
         <path d={below ? `M${tx - wc * 0.3} ${wh / 2 - 6} L${tx * 1.15} ${wh / 2 + wc * 0.55} L${tx + wc * 0.3} ${wh / 2 - 6} Z` : `M${tx - wc * 0.3} ${-wh / 2 + 6} L${tx * 1.15} ${-wh / 2 - wc * 0.55} L${tx + wc * 0.3} ${-wh / 2 + 6} Z`} fill={P.wordBg} stroke={P.wordRim} strokeWidth={INK_W} strokeLinejoin="round" />
         <rect x={-ww / 2} y={-wh / 2} width={ww} height={wh} rx={wh * 0.4} fill={P.wordBg} stroke={P.wordRim} strokeWidth={INK_W} />

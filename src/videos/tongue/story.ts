@@ -375,7 +375,7 @@ export const CHAIR_C: V3 = [-0.35, GROUND_Y, 0.55], SEAT_H = 0.46, ARM_H = 0.66,
 export const PLANT_C: V3 = [-1.55, GROUND_Y, 0.95];
 /** THE SLEEPY CAT (props: a round ginger loaf-cat curled on the top of the left shelves: round ears, a round tail curled round it; one eye
  *  opens ON "ceiling" 281) */
-export const CAT_PT: V3 = [-2.05, SHELF_H, -1.3];
+export const CAT_PT: V3 = [-1.3, SHELF_H, BACK_Z + 0.25];   // (QA B4) on the BACK shelves' top: in the C2ceil frame (props shows it only while the lens is up: 256-302)
 /** the characters' spots (local): BEAN's SEAT point (his hip line on the armchair seat; his card plane z), PAL's BASE (the floor point between
  *  his feet: standing by the window, screen-right, deeper in the room, a clear gap from BEAN + the chair) */
 export const BEAN_SEAT: V3 = [CHAIR_C[0], SEAT_H, CHAIR_C[2] + 0.12];
@@ -570,7 +570,8 @@ export const searchAt = (t: number) => {
 export const giveUpAt = (t: number) => {
   const f = t * FPS;
   if (f < 505 || f >= 586) return { k: 0, sq: 0, look: 0 };
-  return { k: k1(f, [[524, 0], [532, 1], [556, 1], [559, 0]]), sq: keys(f, [[526, 0], [532, -0.12], [537, 0.02], [541, 0]])[0], look: k1(f, [[538, 0], [546, 1], [555, 1], [559, 0]]) };
+  // (QA B6) the slump squash HOLDS (a big relaxed sink) to ~550, easing back only as the balloon returns
+  return { k: k1(f, [[524, 0], [532, 1], [556, 1], [559, 0]]), sq: keys(f, [[526, 0], [532, -0.12], [535, -0.085], [550, -0.085], [556, -0.03], [558, 0]])[0], look: k1(f, [[538, 0], [546, 1], [555, 1], [559, 0]]) };
 };
 /** THE BRAIN LIBRARIAN (ov_thought: inside the thought bubble; a round pink-orange brain blob with folds, tiny round READING GLASSES, short
  *  round arms with four-lobe palms, at its round-topped wooden CARD DRAWER): k (= thoughtAt.brain), riffle (0..1 riffling through the drawer
@@ -753,8 +754,11 @@ export const BN_PAL = TG_PAL;
 // ---------------- camera (FIRST PASS: rough; the CAM PASS frames against the merged sets / cast; every key word lands on a still camera) ------
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
 /** a camera key: frame, position, look point, fov, roll, vd (log-distance velocity per frame at this key) */
-export type CK = { f: number; pos: V3; look: V3; fov: number; roll?: number; vd?: number };
-const K = (f: number, pos: V3, look: V3, fov: number, o: { roll?: number; vd?: number } = {}): CK => ({ f, pos, look, fov, ...o });
+export type CK = { f: number; pos: V3; look: V3; fov: number; roll?: number; vd?: number; ez?: number; ec?: number };
+const K = (f: number, pos: V3, look: V3, fov: number, o: { roll?: number; vd?: number; ez?: number; ec?: number } = {}): CK => ({ f, pos, look, fov, ...o });
+/** (QA A1) a WHIP ease for the segment INTO a key with `ez`: a steep normalised tanh step centred on u = ec (the head crosses the frame edge
+ *  in ~1-2 frames there; slow + settled at both ends) */
+const whip = (u: number, k: number, c: number) => { const s = (x: number) => Math.tanh(k * (x - c)); return (s(u) - s(0)) / (s(1) - s(0)); };
 const mix3 = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const len = (a: V3) => Math.hypot(a[0], a[1], a[2]);
@@ -779,9 +783,11 @@ const C1duel = (f: number) => K(f, Sp(0.0, 1.5, 4.4), Sp(0.0, 1.45, -1.0), 48);
 // C2face (220-248): THE SCRUNCH close-up: BEAN's whole head big (strain puffs room above it); "SCRUNCH" top
 const C2face = (f: number) => K(f, Sp(BX + 0.05, HY + 0.08, BZ + 2.0), Sp(BX, HY + 0.08, BZ), 36);
 // C2ceil (266-294): what he stares at: THE CEILING (beams, the round CEILING ROSE) + the top of the left shelves with THE SLEEPY CAT
-const C2ceil = (f: number) => K(f, Sp(BX - 0.25, HY + 0.1, BZ + 2.0), Sp(-1.6, 2.85, -1.0), 44);
+// (QA A1 / B4) the tilt is VERTICAL: the lens stays at BEAN's x and only pitches up (his head leaves / re-enters through the BOTTOM edge, never
+// the side), framing the CEILING ROSE (upper right) + THE SLEEPY CAT on the back shelves' top (lower left, moved closer + bigger: CAT_PT)
+const C2ceil = (f: number, o: { ez?: number; ec?: number } = {}) => K(f, Sp(BX + 0.05, HY + 0.12, BZ + 2.0), Sp(BX + 0.2, HY + 0.12 + 3.23, BZ - 3.6), 46, o);
 // C2blank (310-340): BEAN's BLANK face (a little wider than C2face: room for THE LONE MOTE drifting down past him); "NOTHING" bottom
-const C2blank = (f: number) => K(f, Sp(BX + 0.05, HY + 0.07, BZ + 2.2), Sp(BX, HY + 0.04, BZ), 38);
+const C2blank = (f: number, o: { ez?: number; ec?: number } = {}) => K(f, Sp(BX + 0.05, HY + 0.07, BZ + 2.2), Sp(BX, HY + 0.04, BZ), 38, o);
 // C3room (340-399): THE TURN's frame: BEAN in the armchair + PAL + THE WINDOW (the sun sliding behind the rooftops) + THE READING LAMP
 // (screen-right, on the low bookcase) + the two PENDANTS, in ONE frame
 const C3room = (f: number) => K(f, Sp(0.15, 1.45, 4.8), Sp(0.2, 1.5, -1.5), 50);
@@ -791,9 +797,11 @@ const C3meme = (f: number) => K(f, Sp(0.65, 1.55, 4.6), Sp(0.0, 1.6, -1.0), 54);
 // C4ask (586-664): BEAN looking into the lens (chest-up in the armchair), THE COMMENT BUBBLE above, THE CHEVRON below; PAL fully in frame
 // (screen-right, deeper), the lamps glowing behind
 const C4ask = (f: number) => K(f, Sp(-0.1, 1.2, 3.4), Sp(-0.1, 1.65, -0.5), 50);
+/** the C2 whip tilts: steepness + where (0..1 of the glide) the head crosses the bottom edge */
+const WHIP_K = 20, WHIP_UP = 8 / 18, WHIP_DN = 8 / 16;   // (the head is mid-exit on ONE frame only: 256 up, 302 down)
 export const CAMS: Record<number, CK[]> = {
   1: [C1hookTop(0), C1hook(40), C1hook(62), C1duel(86), C1duel(220)],
-  2: [C2face(220), C2face(248), C2ceil(266), C2ceil(294), C2blank(310), C2blank(340)],
+  2: [C2face(220), C2face(248), C2ceil(266, { ez: WHIP_K, ec: WHIP_UP }), C2ceil(294), C2blank(310, { ez: WHIP_K, ec: WHIP_DN }), C2blank(340)],
   3: [C3room(340), C3room(399), C3meme(411), C3meme(586)],
   4: [C4ask(586), C4ask(664), C1hookTop(688), C1hookTop(TOTAL)],
 };
@@ -808,7 +816,9 @@ const camKey = (ks: CK[], f: number): Cam => {
   while (i < ks.length - 2 && f >= ks[i + 1].f) i++;
   const A = ks[i], Bk2 = ks[Math.min(i + 1, ks.length - 1)];
   if (f >= Bk2.f) return { pos: Bk2.pos, look: Bk2.look, fov: Bk2.fov, roll: Bk2.roll ?? 0 };
-  const Tn = Bk2.f - A.f, u = (f - A.f) / Tn, g = glide(u);
+  const Tn = Bk2.f - A.f, u = (f - A.f) / Tn, g = Bk2.ez ? whip(u, Bk2.ez, Bk2.ec ?? 0.5) : glide(u);
+  // (QA A1) a WHIP tilt from a near-fixed lens position: position + look point both follow the whip ease (no orbit, no distance drift)
+  if (Bk2.ez) return { pos: mix3(A.pos, Bk2.pos, g), look: mix3(A.look, Bk2.look, g), fov: A.fov + (Bk2.fov - A.fov) * g, roll: (A.roll ?? 0) + ((Bk2.roll ?? 0) - (A.roll ?? 0)) * g };
   const look = mix3(A.look, Bk2.look, g);
   const dA = sub(A.pos, A.look), dB = sub(Bk2.pos, Bk2.look), lA = len(dA), lB = len(dB);
   const dir = mix3(dA.map((v) => v / lA) as V3, dB.map((v) => v / lB) as V3, g), dl = len(dir);

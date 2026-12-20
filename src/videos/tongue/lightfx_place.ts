@@ -89,7 +89,7 @@ export class ShopFx extends Base {
     this.glows = new Glows(this.root, [
       { p: s.clone(), s: 9, bias: 0 }, { p: s.clone(), s: 22, bias: 0 },                            // 0, 1 THE SUN (core bloom + halo: follow sunDiscPt(t))
       { p: w.clone().add(V(0, 0.05, 0.05)), s: 2.0, bias: 0 },                                      // 2 the window glow (warm -> cool blue at dusk)
-      ...Array.from({ length: LAMP_N }, (_, i) => ({ p: V(...lampPt(i)), s: 0.6, bias: 0.12 })),     // NG.. the lamps
+      ...Array.from({ length: LAMP_N }, (_, i) => ({ p: V(...lampPt(i)).add(i === 0 ? V(0, -0.12, 0.12) : V(0, 0, 0)), s: i === 0 ? 0.75 : 0.6, bias: 0.12 })),     // NG.. the lamps (QA B2: the reading lamp's under its rim)
     ], 0.5, true);
     // the motes drift in the window light between the window and the armchair (a box over the rug)
     this.motes = new MoteField(this.root, WL(0.1, 1.6, -0.6), V(1.2, 0.9, 1.4), 60, 17, 0.008);
@@ -110,7 +110,8 @@ export class ShopFx extends Base {
     this.glows.col(2, C("#ffc880").lerp(C("#7a8ae8"), D), 0.07 * K.haze * (1 - D) + 0.06 * D);
     const Lt = lampsAt(t);
     for (let i = 0; i < LAMP_N; i++) {
-      const lp = V(...lampPt(i)), on = lampOn(t, i), fl = 0.94 + 0.06 * Lt.flicker;
+      // (QA B2) the reading lamp's bloom sits UNDER its shade rim, in front of the dome (its centre is inside the shade: depth-tested away)
+      const lp = V(...lampPt(i)).add(i === 0 ? V(0, -0.12, 0.12) : V(0, 0, 0)), on = lampOn(t, i), fl = 0.94 + 0.06 * Lt.flicker;
       this.glows.col(NG + i, C(i === 0 ? "#ffd070" : "#ffb850"), 1.0 * on * fl * (1 - cornerK(cam, lp, 0.05)));
       // a soft warm pool below each lamp (the reading lamp: on the low bookcase top; the pendants: on the rug / floor)
       const py = i === 0 ? H.lowH + 0.006 : 0.006;

@@ -45,6 +45,8 @@ export class Props {
   private cat = new THREE.Group();
   private catEyeShut: THREE.Object3D;
   private catEyeOpen: THREE.Object3D;
+  private lampLit = new THREE.Group();
+  private lampShade: THREE.MeshBasicMaterial;
   constructor() {
     this.root.add(this.shop); this.shop.position.set(...SHOP);
     const B = new Batch(0.25);
@@ -128,32 +130,48 @@ export class Props {
     C.add(sph(0.045, hx, hy - 0.035, hz + 0.085, 1.3, 0.8, 0.6, 14), P.catBelly, "soft");
     C.add(sph(0.016, hx, hy - 0.012, hz + 0.118, 1.3, 0.9, 0.8, 8), "#ff8a9a", "paint");
     // the right eye: always a closed arc
-    C.add(T(new THREE.TorusGeometry(0.028, 0.008, 6, 14, Math.PI), hx + 0.042, hy + 0.02, hz + 0.095, Math.PI, 0, 0), P.ink, "paint");
+    C.add(T(new THREE.TorusGeometry(0.026, 0.0065, 6, 14, Math.PI), hx + 0.042, hy + 0.024, hz + 0.095, Math.PI, 0, 0), P.ink, "paint");
     C.build(this.cat);
     // the left eye: a closed arc <-> an OPEN round eye (ceilingAt.cat)
     const inkM = hotMat(P.ink, 1), whiteM = hotMat("#ffffff", 1);
-    this.catEyeShut = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.008, 6, 14, Math.PI).rotateZ(Math.PI), inkM);
-    this.catEyeShut.position.set(hx - 0.042, hy + 0.02, hz + 0.095);
+    this.catEyeShut = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0065, 6, 14, Math.PI).rotateZ(Math.PI), inkM);
+    this.catEyeShut.position.set(hx - 0.042, hy + 0.024, hz + 0.095);
+    // (QA A4) a CUTE open eye: a white round sclera with a thin ink rim, a SMALLER dark pupil looking at the lens, a BIG white highlight
     const open = new THREE.Group();
-    open.add(new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10).scale(1, 1.15, 0.4), inkM));
-    const sh = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 6), whiteM); sh.position.set(0.01, 0.012, 0.012); open.add(sh);
+    open.add(new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 12).scale(1, 1.1, 0.35), inkM));
+    const scl = new THREE.Mesh(new THREE.SphereGeometry(0.029, 16, 12).scale(1, 1.1, 0.35), whiteM); scl.position.set(0, 0, 0.004); open.add(scl);
+    const pup = new THREE.Mesh(new THREE.SphereGeometry(0.016, 14, 10).scale(1, 1.15, 0.35), hotMat("#3a2418", 1)); pup.position.set(0.003, -0.003, 0.009); open.add(pup);
+    const sh = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 10, 8).scale(1, 1, 0.4), whiteM); sh.position.set(0.008, 0.007, 0.013); open.add(sh);
     open.position.set(hx - 0.042, hy + 0.022, hz + 0.095);
     this.catEyeOpen = open;
     this.cat.add(this.catEyeShut, this.catEyeOpen);
     this.cat.position.set(kx, ky, kz);
-    this.cat.rotation.y = 0.63;
+    this.cat.rotation.y = 0.22;   // (QA B4) turned toward the C2ceil lens (below, front-right)
     this.shop.add(this.cat);
     // ---- the lamp GLASS: off-cream -> warm by lampOn (unlit, blooms a touch when on) ----
     const g0 = hotMat(P.globeOff, 1); this.glass.push(g0);
     this.shop.add(new THREE.Mesh(sph(0.15, L0[0], L0[1] - 0.075, L0[2], 1.2, 0.3, 1.2, 24), g0));
+    // (QA B2) THE READING LAMP visibly LIGHTS ON 379: its green glass dome glows (a lit shell over the shade) + a bright round bulb peeks
+    // under the rim (both hidden while off)
+    this.lampShade = hotMat("#9af0b0", 1);
+    const shell = new THREE.Mesh(lathe([[0.205, -0.05], [0.195, -0.01], [0.155, 0.052], [0.093, 0.093], [0.02, 0.104], [0, 0.104]], 40), this.lampShade);
+    shell.position.set(L0[0], L0[1] - 0.06, L0[2]);
+    const bulb = new THREE.Mesh(sph(0.06, L0[0], L0[1] - 0.115, L0[2] + 0.02, 1.15, 0.7, 1.15, 20), hotMat("#fff6c8", 1.6));
+    this.lampLit.add(shell, bulb); this.lampLit.visible = false; this.shop.add(this.lampLit);
     for (const L of [LAMPS[1], LAMPS[2]]) { const g = hotMat(P.globeOff, 1); this.glass.push(g); this.shop.add(new THREE.Mesh(sph(LAMP_R, L[0], L[1], L[2], 1, 1, 1, 28), g)); }
   }
   update(id: number, t: number, f: number, _cam?: THREE.Camera) {
     this.shop.visible = SHOTS[id - 1].place === "shop";
+    { const f0 = t * FPS, k = f0 >= 379 && f0 < 660 ? Math.max(1, lampOn(t, 0)) : lampOn(t, 0);
+      // (QA B2) lit ON the tap frame 379
+      this.lampLit.visible = k > 0.01; this.lampShade.color.set("#5ac882").lerp(new THREE.Color("#b8ffc8"), Math.min(1, k)).multiplyScalar(0.9 + 0.35 * k); }
     this.glass.forEach((m, i) => { const k = lampOn(t, i); m.color.set(P.globeOff).lerp(new THREE.Color(P.globeOn), Math.min(1, k)).multiplyScalar(1 + 0.6 * k); });
     // the cat: a slow loop-safe breathing swell; ONE eye opens on "ceiling"
-    const br = 1 + 0.035 * cycSin(f);
-    this.cat.scale.set(1 + 0.01 * (br - 1), br, 1);
+    // (the ceiling stare's cat: only while the lens is UP (from the whip-up frame 256 to the whip-down frame 302): never in the C2face / C2blank
+    // corner (the watermark), never in the wide shots)
+    this.cat.visible = id === 2 && f >= 256 && f <= 302;
+    const br = 1 + 0.035 * cycSin(f), CS = 2.0;   // (QA B4) a BIGGER cat: it carries the "ceiling" beat
+    this.cat.scale.set(CS * (1 + 0.01 * (br - 1)), CS * br, CS);
     const c = ceilingAt(f / FPS).cat;
     this.catEyeShut.visible = c < 0.5;
     this.catEyeShut.scale.set(1, Math.max(0.01, 1 - 2 * c), 1);

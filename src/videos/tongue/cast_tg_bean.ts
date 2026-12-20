@@ -81,6 +81,8 @@ const armTo = (J: Proj, S3: V3u, Pc: P2, z: number, a: number, pole: V3u, flat =
   const hk = J.k(M(z)), r = rotH([0, -MC], a);
   return solve(J, S3, J.un([Pq[0] - hk * r[0], Pq[1] - hk * r[1]], M(z)), pole, a, flat);
 };
+/** (QA A6) PAL's hidden free arm: the elbow points DOWN + back (it projects inside his torso, never up past the shoulder like a raised tube) */
+const PAL_BACK: V3u = [0.1, 0.85, -0.5];
 const nrm = (v: V3u): V3u => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 const FWD = 0.6;
 /** blend two arm poses (IK re-solved, the mitten angle on the SHORTEST path, the transit LIFTED, the elbow swinging toward the lens) */
@@ -98,13 +100,14 @@ const mixArm = (J: Proj, a: MArm, b: MArm, u: number, lift = 0.03): MArm => {
 /** (step's QA A1 transit) a hanging REST arm -> a raised pose, run in PALM space: the mitten swings OUT first (x eases out), then UP (y eases
  *  in), the elbow keeping the rest pose's back-pointing pole early (never jutting out beside the waist: no hand-on-hip silhouette in any
  *  in-between), opening early (a raised hand is always an open palm) / closing late on the way back */
-const swing = (J: Proj, A: MArm, Bf: MArm, S: V3u, u: number, za: number, zb: number, pole: V3u): MArm => {
+const swing = (J: Proj, A: MArm, Bf: MArm, S: V3u, u: number, za: number, zb: number, pole: V3u, p0?: V3u): MArm => {
   if (u <= 0) return A;
   if (u >= 1) return Bf;
   const pa = palmOf(A), pb = palmOf(Bf), ux = 1 - (1 - u) * (1 - u), uy = u * u, sd = pole[0] < 0 ? -1 : 1;
-  const pl = mix3u([sd * 0.3, 0.1, -0.95], pole, sm(u));
+  const pl = mix3u(p0 ?? [sd * 0.3, 0.1, -0.95], pole, sm(u));
   const fl = Bf.flat > A.flat ? lerp(A.flat, Bf.flat, sm(cl01(u * 2.5))) : lerp(A.flat, Bf.flat, sm(cl01(u * 2.5 - 1.5)));
-  return armTo(J, S, [lerp(pa[0], pb[0], ux), lerp(pa[1], pb[1], uy)], lerp(za, zb, u), lerpAng(A.a, Bf.a, u), pl, fl, true);
+  // (QA B7) the mitten turns to its target angle EARLY (an opening palm faces up + out while it rises: never two sideways fist profiles mid-way)
+  return armTo(J, S, [lerp(pa[0], pb[0], ux), lerp(pa[1], pb[1], uy)], lerp(za, zb, u), lerpAng(A.a, Bf.a, sm(cl01(u * 1.7))), pl, fl, true);
 };
 
 // ---------------- PAL's QUIZ CARD (held item) ----------------
@@ -128,6 +131,8 @@ export type Sit = {
   who: Sitter; id: number; f: number; lt: number; hip: P2; phi: number; hc: P2; tilt: number; hs: number; br: number;
   head: NbHeadS; eyes: [E1, E1]; wide: number; brows: [number, number]; browUp: number; mouth: Mouth; blush: number; gloss: number; sweat: number;
   armR: MArm; armL: MArm; card: QuizCard; puff: number; floor: number; sq: number; lg: SitLeg[] | null;
+  /** (QA A6) PAL's free LEFT arm is drawn BEHIND the torso (hanging relaxed behind his back) while its palm is inside his silhouette */
+  backL: boolean;
 };
 /** BEAN's seated leg (card units, projected camera-exact): the hip-line top, the KNEE (toward the lens), the ankle, the shoe + their depth
  *  scales */
@@ -196,40 +201,49 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   // ---------------- THE ARMS ----------------
   const S3 = (sd: -1 | 1): V3u => J.un(bodyU(hip, phi, sd * SH_X, SH_Y + br * 0.5), M(0.03));
   const SR = S3(-1), SL = S3(1);
-  let armR: MArm, armL: MArm, card: QuizCard = null;
+  let armR: MArm, armL: MArm, card: QuizCard = null, backL = false;
   if (bean) {
     // REST (seated): both forearms resting ON the armchair's fat round arms, a smooth fist each at the armrest front, OUT at his sides (never
     // in the lap, never side by side at the chest); THE SLUMP flops them a touch wider + lower
-    const ax = CHAIR_C[0] - SHOP[0], ay = ARM_H + 0.06 - 0.02 * Gu.k - YO, dx = ARM_DX - 0.04 + 0.04 * Gu.k;
-    const restR = armTo(J, SR, Uy(ax - dx, ay), 0.1, Math.PI + 0.35, [-0.4, 0.2, -0.9], 0, true);
-    const restL = armTo(J, SL, Uy(ax + dx, ay), 0.1, Math.PI - 0.35, [0.4, 0.2, -0.9], 0, true);
+    // (QA B1) the fists are PLANTED on top of the armrest rolls near their fronts (a real 3D point on the roll, projected camera-exact), the
+    // elbows bent back + out along the roll: short bent forearms resting ON the armrests (never a straight diagonal sleeve, never hovering)
+    const ax = CHAIR_C[0] - SHOP[0], ay = ARM_H + 0.045 - 0.015 * Gu.k, dx = ARM_DX - 0.07 + 0.03 * Gu.k, rz = 0.2;
+    const onRoll = (x: number): P2 => { const q = U(x, ay); return J.pr([q[0], q[1], M(rz)]); };
+    const restR = armTo(J, SR, onRoll(ax - dx), rz, Math.PI + 0.15, [-0.8, 0.1, -0.6], 0, true);
+    const restL = armTo(J, SL, onRoll(ax + dx), rz, Math.PI - 0.15, [0.8, 0.1, -0.6], 0, true);
     armR = restR; armL = restL;
     // THE DELIGHT (THE POP jolt): OPEN palms at SHOULDER height, splayed OUTWARD (the forearms leaning out, never upright bars), short bent
     // sleeves, the elbows out; a small loop-safe wiggle
     const fl = 0.02 * cycSin(f, 6), fy = 1.03 + fl;
-    const fR = armTo(J, SR, Uy(hip[0] - 0.45, fy), 0.14, -1.0, [-0.9, 0.35, 0.3], 1), fL = armTo(J, SL, Uy(hip[0] + 0.34, fy + 0.03), 0.14, 0.95, [0.9, 0.35, 0.3], 1);   // (the PAL side a touch narrower: clear of PAL's card + body)
+    const fR = armTo(J, SR, Uy(hip[0] - 0.45, fy), 0.14, -1.15, [-0.9, 0.35, 0.3], 1), fL = armTo(J, SL, Uy(hip[0] + 0.34, fy + 0.03), 0.14, 1.1, [0.9, 0.35, 0.3], 1);   // (the PAL side a touch narrower: clear of PAL's card + body)
     const fk = sm(cl01(Po.jolt * (1 - Bm.lookCam)));
     // (step QA A1) the transit runs in PALM space: out first, then up (never an upright forearm bar, never a hand passing the face)
-    if (fk > 0) { armR = swing(J, restR, fR, SR, fk, 0.1, 0.14, [-0.9, 0.35, 0.3]); armL = swing(J, restL, fL, SL, fk, 0.1, 0.14, [0.9, 0.35, 0.3]); }
+    if (fk > 0) { armR = swing(J, restR, fR, SR, fk, rz, 0.14, [-0.9, 0.35, 0.3]); armL = swing(J, restL, fL, SL, fk, rz, 0.14, [0.9, 0.35, 0.3]); }
   } else {
     // PAL standing: the QUIZ CARD in ONE smooth fist (his RIGHT, screen-left) OUT at his shoulder side toward BEAN, well clear of his face:
     // the fist at upper-chest height (up) or chest height (down: never below), the card standing on it beside (never over) the face
-    const up = sm(Pc.up), cy = lerp(0.87, 1.0, up) + 0.005 * Pc.wag, z = 0.2, kk = J.k(M(z));
-    // (lowered = the deadpan + the ask: the card comes IN to the front of his chest, standing low on the fist, under his chin: clear of
-    // BEAN's delight palm)
-    armR = armTo(J, SR, Uy(hip[0] - lerp(0.19, 0.44, up), cy), z, lerp(-0.1, -0.3, up), [-0.6, 0.55, 0.5]);
-    const pc = palmOf(armR);
-    card = { c: [pc[0] - M(lerp(0.075, 0.06, up)) * kk, pc[1] - M(lerp(0.07, 0.1, up)) * kk], k: kk, a: -0.08 * up + 0.02 * Pc.wag };
+    const up = sm(Pc.up), cy = lerp(0.9, 1.0, up) + 0.005 * Pc.wag, z = 0.2, kk = J.k(M(z));
+    // (QA A2) the GRIP: a SIDEWAYS smooth fist (fingers pointing at the card's centre, screen-left) clamped on the card's RIGHT SIDE EDGE; the
+    // card is drawn IN FRONT of the mitten (drawSitHands), so only the heel + the cuff show beside the card edge: never an upright oval.
+    // (lowered = the deadpan + the ask: the card comes in to the front of his chest-left, the grip still sideways on its edge)
+    const ca = -0.06 * up + 0.02 * Pc.wag;
+    armR = armTo(J, SR, Uy(hip[0] - lerp(0.1, 0.38, up), cy), z, -Math.PI / 2 + ca, [-0.6, 0.55, 0.5]);
+    const pc = palmOf(armR), off = rotH([-M(CARD_W / 2 - 0.035) * kk, -M(0.005) * kk], ca);
+    card = { c: [pc[0] + off[0], pc[1] + off[1]], k: kk, a: ca };
     // the free LEFT (screen-right) arm: relaxed at his side (a smooth fist slightly out from the body); THE LAMP TAP = an OPEN palm at CHEST
     // height laid ON the lamp's round button AS SEEN FROM THE LENS (the button projected onto PAL's own card plane), the hand kept ON / in
     // front of his card plane (never reaching behind it), a little press toward the button ON 379
-    const restL = armTo(J, SL, Uy(hip[0] + 0.27, 0.62), 0.06, Math.PI - 0.12, [0.3, 0.1, -0.95], 0, true);
+    // (QA A6) REST = the free arm hangs relaxed BEHIND his back (the hand hidden behind the torso at chest height, the elbow back: drawn
+    // behind the torso), never at the hip. THE TAP = it swings OUT of the silhouette at chest height and arcs UP onto the lamp button with an
+    // OPEN four-lobe palm (chest height or above all the way: never a low swing)
+    const restL = armTo(J, SL, Uy(hip[0] + 0.08, 0.92), -0.1, Math.PI - 0.1, PAL_BACK, 0, true);
     const bs = J.pr(J.w3([SHOP[0] + LAMP_BTN[0], SHOP[1] + LAMP_BTN[1], SHOP[2] + LAMP_BTN[2]]));
     const tz = 0.06, press = 0.012 * Pt.tap;
-    const tgt: P2 = [bs[0] + M(0.03), Math.min(bs[1] + M(0.03 + press), U(0, CHEST_MIN + YO + 0.02)[1])];
-    const tapL = armTo(J, SL, tgt, tz, 1.45, [0.75, 0.45, 0.25], 1);
+    const tgt: P2 = [bs[0] - M(0.01), Math.min(bs[1] + M(press) - M(0.01), U(0, CHEST_MIN + YO + 0.06)[1])];
+    const tapL = armTo(J, SL, tgt, tz, 0.75, [0.75, 0.45, 0.25], 1);   // (the open palm faces the lamp, fingers up-out: its four lobes read)
     const lk = sm(Pt.lamp);
-    armL = lk <= 0 ? restL : lk >= 1 ? tapL : swing(J, restL, tapL, SL, lk, 0.06, tz, [0.75, 0.45, 0.25]);
+    armL = lk <= 0 ? restL : lk >= 1 ? tapL : swing(J, restL, tapL, SL, lk, -0.1, tz, [0.75, 0.45, 0.25], PAL_BACK);
+    backL = palmOf(armL)[0] < U(hip[0] + 0.2, 0)[0];
   }
   // BEAN's SEATED LEGS: the thighs run forward over the seat cushion to the KNEES (KNEE_D toward the lens), the chunky shins drop down the
   // cushion front to the floor, the round shoes rest on the boards in front of the armchair (all projected camera-exact onto his card)
@@ -241,7 +255,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
       return { sd, top: U(x, hip[1] - 0.02), knee: P3(x + sd * 0.01, ky, KNEE_D), ank: P3(x + sd * 0.015, fl + 0.1, KNEE_D + 0.02), shoe: P3(x + sd * 0.03, fl + 0.055, KNEE_D + 0.06), kk: J.k(M(KNEE_D)), ka: J.k(M(KNEE_D + 0.02)), ks: J.k(M(KNEE_D + 0.06)) };
     });
   }
-  return { who, id, f, lt, hip, phi, hc, tilt, hs, br, head: h, eyes, wide, brows, browUp, mouth, blush, gloss, sweat, armR, armL, card, puff, floor: sit ? GROUND_Y : base[1], sq, lg };
+  return { who, id, f, lt, hip, phi, hc, tilt, hs, br, head: h, eyes, wide, brows, browUp, mouth, blush, gloss, sweat, armR, armL, card, puff, floor: sit ? GROUND_Y : base[1], sq, lg, backL };
 };
 
 
@@ -281,7 +295,7 @@ const torso = (p: Pen, s: Sit) => {
   if (s.who === "bean") { const cl = bodyU(s.hip, s.phi, 0, 0.5); p.poly(rrect(cl[0] - M(0.08), cl[1] - M(0.02), cl[0] + M(0.08), cl[1] + M(0.025), 12), P.collar, 4.5); }
 };
 const SLV_W = M(0.09);
-const sleeve = (p: Pen, A: MArm, s: Sit) => {
+const sleeve = (p: Pen, A: MArm, s: Sit, cuff = true) => {
   const [c0, c1] = shirt(s), S = A.S, E = A.E, W = A.W, g = p.g; g.lineCap = "round"; g.lineJoin = "round";
   const path = Math.hypot(E[0] - mixP(S, W, 0.5)[0], E[1] - mixP(S, W, 0.5)[1]) < 1 ? [S, E, W] : thru(S, E, W, 14);
   const k = (A.hk + 1) / 2;
@@ -289,6 +303,7 @@ const sleeve = (p: Pen, A: MArm, s: Sit) => {
   p.stroke(path.slice(Math.floor(path.length * 0.5)).map(([x, y]) => [x + 3, y + 5] as P2), SLV_W * 0.26, rgba(c1, 0.4));
   // (QA A1 / A3) the cuff follows the MITTEN's own axis (the wrist bends inside the sleeve), a short band tucked right under the heel and no
   // wider than it: never a separate upright bar beside the hand, never a side bump that could read as a thumb
+  if (!cuff) return;
   const u: P2 = [-Math.sin(A.a), Math.cos(A.a)], n: P2 = [-u[1], u[0]], cw = Math.min(SLV_W * 0.5, MW * 0.95) * A.hk, L = M(0.024) * A.hk;
   const W2: P2 = [W[0] - u[0] * M(0.004) * A.hk, W[1] - u[1] * M(0.004) * A.hk], c: P2 = [W2[0] + u[0] * L, W2[1] + u[1] * L];
   p.stroke([W, c], SLV_W * k * 0.9 + 10, INK); p.stroke([W, c], SLV_W * k * 0.9, c0);
@@ -298,8 +313,9 @@ const sleeve = (p: Pen, A: MArm, s: Sit) => {
  *  lobe, no crease, nothing protruding); fl 1 = an OPEN PALM whose flat top carries FOUR EQUAL finger lobes (all at the same height: the
  *  outer ones never lower, so no lobe can read as a thumb or a lone digit). Every in-between keeps the four lobes equal + symmetric. */
 export const mittShape = (w0: number, l0: number, c0: number, fl: number, n = 72): { pts: P2[]; w: number; l: number; cy: number; dips: P2[] } => {
-  const f = cl01(fl), w = w0 * (1 + 0.3 * f), l = l0 * (1 + 0.7 * f), cy = -c0 * (1 + 0.62 * f);
-  const ex = 2 + 3.2 * f, lob = l * 0.17 * sm(cl01((f - 0.15) / 0.6)), pts: P2[] = [];
+  // (QA B7) the open palm is WIDER with DEEPER, equal finger lobes (it must read as an open hand at phone size, never as a knuckled fist)
+  const f = cl01(fl), w = w0 * (1 + 0.42 * f), l = l0 * (1 + 0.8 * f), cy = -c0 * (1 + 0.68 * f);
+  const ex = 2 + 3.2 * f, lob = l * 0.27 * sm(cl01((f - 0.15) / 0.6)), pts: P2[] = [];
   for (let i = 0; i <= n; i++) {
     const ux = 1 - (2 * i) / n, prof = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(ux), ex)), 1 / ex);
     const dip = lob * Math.pow(1 - Math.abs(Math.sin(2 * Math.PI * (ux + 1))), 3.2) * (Math.abs(ux) < 0.9 ? 1 : 0);
@@ -321,7 +337,7 @@ export const drawMitt = (p: Pen, W: P2, a: number, k: number, fl: number, w0 = M
     p.poly(S.pts, null, 4.6);
   }, k);
 };
-const mitten = (p: Pen, A: MArm) => drawMitt(p, A.W, A.a, A.hk, A.flat);
+const mitten = (p: Pen, A: MArm) => drawMitt(p, A.W, A.a, A.hk * (1 + 0.15 * cl01(A.flat)), A.flat);
 /** a soft DOT EYE (head-local, centred on the eye): lid 0 open .. 1 shut, look shifts the dot, bot a small lower squint */
 const dotEye = (p: Pen, e: E1, gloss: number, r0 = 15) => {
   const lid = cl01(e.lid), rx = r0 + 3 * cl01(e.wide ?? 0), ry = r0 * 1.33 + 3 * cl01(e.wide ?? 0), lk = e.look ?? [0, 0];
@@ -367,6 +383,9 @@ const sqWrap = (p: Pen, s: Sit, fn: () => void) => {
 export const drawSitBody = (p: Pen, s: Sit) => sqWrap(p, s, () => drawSitBody0(p, s));
 const drawSitBody0 = (p: Pen, s: Sit) => {
   const olS = p.ol; p.ol = 5;
+  // (QA A6) PAL's free arm hanging BEHIND his back: drawn before (= behind) the torso
+  // (only the sleeve: the hand is hidden behind his back, so no pale mitten edge can peek out beside the torso)
+  if (s.backL) sleeve(p, s.armL, s, false);
   // (the torso first)
   torso(p, s);
   rlHead(p, s.head, s.hc, 0, s.tilt, 0, 0, HEAD_K * s.hs);
@@ -481,9 +500,12 @@ const drawCard = (p: Pen, Q: NonNullable<QuizCard>) => {
 /** HANDS layer: the sleeves, PAL's quiz card (under the mittens), the mittens */
 export const drawSitHands = (p: Pen, s: Sit) => sqWrap(p, s, () => {
   const olS = p.ol; p.ol = 5;
-  sleeve(p, s.armL, s); sleeve(p, s.armR, s);
+  if (!s.backL) sleeve(p, s.armL, s);
+  sleeve(p, s.armR, s);
+  if (!s.backL) mitten(p, s.armL);
+  mitten(p, s.armR);
+  // (QA A2) the card IN FRONT of the gripping mitten (only its heel + cuff peek out beside the card's side edge)
   if (s.card) drawCard(p, s.card);
-  mitten(p, s.armL); mitten(p, s.armR);
   p.ol = olS;
 });
 export const bodyPts = (s: Sit): P2[] => {

@@ -69,14 +69,20 @@ const LOBES: [number, number, number][] = [[-0.45, -0.2, 0.5], [0.0, -0.38, 0.52
 /** the cute brain librarian with round reading glasses (centre 0, 0; half width s) */
 const Brain: React.FC<{ s: number; proud: number; worry: number; frantic: number; slump: number; f: number }> = ({ s, proud, worry, frantic, slump, f }) => {
   const arm = (sd: number) => {
-    // short round arms: down at its sides, or rummaging (frantic: a quick loop-safe alternating dig toward the drawer, screen-left)
+    // (QA A3) SHORT FAT ROUND arms kept HIGH on the brain's upper sides (never a thin stick at its belly): a stubby round sleeve blob + a
+    // round FOUR-LOBE open palm. Frantic = a quick loop-safe alternating flap (up / out, still high), proud = the card side lifted.
     const dig = frantic * (0.5 + 0.5 * cycSin(f, 10, sd > 0 ? 0 : 0.5));
-    const ax = sd * 0.62 * s, ay = 0.25 * s, ex = ax + sd * 0.25 * s - 0.35 * frantic * s, ey = ay + (0.18 + 0.18 * dig) * s;
+    const ax = sd * 0.86 * s, ay = -0.08 * s, ang = sd * (0.85 + 0.3 * dig + 0.2 * proud * (sd < 0 ? 1 : 0)), L = 0.24 * s;
+    const hx = ax + Math.sin(ang) * L, hy = ay - Math.cos(ang) * L - 0.05 * s * dig;
+    const deg = (ang * 180) / Math.PI, pr = 0.13 * s;
     return (
       <g key={"a" + sd}>
-        <path d={`M${ax} ${ay} Q${ax + sd * 0.12 * s} ${ay + 0.12 * s} ${ex} ${ey}`} fill="none" stroke={P.thoughtRim} strokeWidth={s * 0.2} strokeLinecap="round" />
-        <path d={`M${ax} ${ay} Q${ax + sd * 0.12 * s} ${ay + 0.12 * s} ${ex} ${ey}`} fill="none" stroke={P.brainDk} strokeWidth={s * 0.13} strokeLinecap="round" />
-        <circle cx={ex} cy={ey} r={0.12 * s} fill={P.brain} stroke={P.thoughtRim} strokeWidth={s * 0.04} />
+        <ellipse cx={(ax + hx) / 2} cy={(ay + hy) / 2} rx={0.13 * s} ry={0.17 * s} transform={`rotate(${deg} ${(ax + hx) / 2} ${(ay + hy) / 2})`} fill={P.brainDk} stroke={P.thoughtRim} strokeWidth={s * 0.045} />
+        <g transform={`translate(${hx} ${hy}) rotate(${deg})`}>
+          {[-1.5, -0.5, 0.5, 1.5].map((i) => <circle key={i} cx={i * pr * 0.48} cy={-pr * 0.95} r={pr * 0.3} fill={P.brain} stroke={P.thoughtRim} strokeWidth={s * 0.035} />)}
+          <ellipse cx={0} cy={-pr * 0.35} rx={pr * 0.98} ry={pr * 0.8} fill={P.brain} stroke={P.thoughtRim} strokeWidth={s * 0.04} />
+          {[-1.5, -0.5, 0.5, 1.5].map((i) => <circle key={"m" + i} cx={i * pr * 0.48} cy={-pr * 0.92} r={pr * 0.3 - s * 0.02} fill={P.brain} />)}
+        </g>
       </g>
     );
   };
@@ -144,15 +150,16 @@ export const Thought: React.FC = () => {
   // inside the bubble (local, R = radius): the drawer screen-left, the brain screen-right, the card held up between, the sound slot beside
   // (built: the contents fill the cloud so the meme reads at phone size)
   const R = L.R, dx = -R * 0.46, dy = R * 0.3, bx = R * 0.42, by = R * 0.08;
-  const cx = lerpN(dx, -R * 0.06, Cd.lift), cy = lerpN(dy - R * 0.22, -R * 0.46, Cd.lift), sx = R * 0.56, sy = -R * 0.56;
+  const cx = lerpN(dx, -R * 0.06, Cd.lift), cy = lerpN(dy - R * 0.22, -R * 0.46, Cd.lift), sx = R * 0.62, sy = -R * 0.72;
   // the sound balloon: in its slot (local) until "lost", then free on screen toward the window; back from the window to over BEAN's head
-  const slotScr: [number, number] = [L.x + sx, L.y + sy], rB = R * 0.2;
+  const slotScr: [number, number] = [L.x + sx, L.y + sy], rB = R * 0.34;   // (QA B3) about 1.7 x bigger: the empty balloon reads
   let ball: React.ReactNode = null;
   if (Sb.k > 0.001 && (Sb.away > 0 || Sb.back > 0)) {
     const W = scr(id, f, windowPt());
     let x: number, y: number, sc: number;
-    if (f < 541) { const u = Sb.away; x = lerpN(slotScr[0], W[0], u); y = lerpN(slotScr[1], W[1], u) - Math.sin(Math.PI * u) * R * 0.5; sc = 1 - 0.45 * u; }
-    else { const Wd = wordLay(), u = Sb.back; x = lerpN(W[0], Wd.x, u); y = lerpN(W[1], Wd.y, u) - Math.sin(Math.PI * u) * R * 0.3; sc = 0.55 + 0.65 * u; }
+    // (QA B3) it floats clearly UP out of the bubble first (a balloon), then drifts off over to the window, shrinking into the distance
+    if (f < 541) { const u = Sb.away, c: [number, number] = [slotScr[0] + R * 0.55, slotScr[1] - R * 1.1], q = (a: number, b: number, m: number) => (1 - u) * (1 - u) * a + 2 * u * (1 - u) * m + u * u * b; x = q(slotScr[0], W[0], c[0]); y = q(slotScr[1], W[1] - R * 0.2, c[1]); sc = 1 - 0.6 * u * u; }
+    else { const Wd = wordLay(), u = Sb.back; x = lerpN(W[0], Wd.x, u); y = lerpN(W[1], Wd.y, u) - Math.sin(Math.PI * u) * R * 0.3; sc = 0.4 + 0.5 * u; }
     const bob = 6 * cycSin(f, 3);
     ball = <g transform={`translate(${x} ${y + bob}) scale(${sc})`} opacity={Sb.k}><SoundBalloon r={rB} /></g>;
   }

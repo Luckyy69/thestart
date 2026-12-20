@@ -44,9 +44,9 @@ export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "gold
   const out: Stage = { places: [], fx: [] }, lt = lightOf(cam), f = F(t), B = camOf(id, f, cam), C = B.C;
   for (const who of (["pal", "bean"] as Sitter[]).filter((w) => inShot(id).includes(w))) {
     const s = sitAt(who, id, t, C, lt), K = seatK(who, id);
-    const kB = fkey({ sq: s.sq, pf: s.puff, hc: s.hc, tilt: s.tilt, hs: s.hs, br: s.br, eyes: s.eyes, w: s.wide, brows: s.brows, bu: s.browUp, phi: s.phi, mouth: s.mouth, blush: s.blush, sw: s.sweat, lt });
+    const kB = fkey({ sq: s.sq, pf: s.puff, hc: s.hc, tilt: s.tilt, hs: s.hs, br: s.br, eyes: s.eyes, w: s.wide, brows: s.brows, bu: s.browUp, phi: s.phi, mouth: s.mouth, blush: s.blush, sw: s.sweat, bl: s.backL ? s.armL : 0, lt });
     const kL = fkey({ hip: s.hip, fl: s.floor, br: s.br, sq: s.sq, phi: s.phi, lg: s.lg, lt });
-    const kH = fkey({ armR: s.armR, armL: s.armL, cd: s.card, sq: s.sq, lt });
+    const kH = fkey({ armR: s.armR, armL: s.armL, bl: s.backL, cd: s.card, sq: s.sq, lt });
     windowed(out.places, B, `tgBody|${who}|${id}|${kB}`, K, bbOf(bodyPts(s), 0.06 * UM), (p) => drawSitBody(p, s), { shadow: false, cap: 2048 });
     windowed(out.places, B, `tgLap|${who}|${id}|${kL}`, nearer(K, C, lapDz(who, id)), bbOf(lapPts(s), 0.04 * UM), (p) => drawSitLap(p, s), { shadow: false, cap: 1600 });
     windowed(out.places, B, `tgHands|${who}|${id}|${kH}`, nearer(K, C, HAND_DZ), bbOf(handPts(s), 0.04 * UM), (p) => drawSitHands(p, s), { shadow: false, cap: 2048 });

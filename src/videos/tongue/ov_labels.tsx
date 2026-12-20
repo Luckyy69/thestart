@@ -7,7 +7,7 @@
 //   "NOTHING"     (NOTHING_SCR; from 311, ON "Nothing" 316, held to 334) white + an empty DASHED ring sticker
 //   "MEANING"     (MEANING_SCR; ON "meaning" 435, held to 456) blue + a round four-hole BUTTON sticker; BELOW (THE THOUGHT BUBBLE is up top)
 //   "NO SOUND"    (NOSOUND_SCR; ON "sound" 481, held to 500) red + an EMPTY speech-dots balloon sticker
-//   "GIVE UP"     (GIVEUP_SCR; ON "give" 532, held to 550) cream + a drooping round white flag sticker
+//   "GIVE UP"     (GIVEUP_SCR; ON "give" 532, held to 550) cream + a round SLEEPY FACE sticker (QA B8: no flag, no pole)
 //   "POP!"        (POP_SCR; ON "pops" 558, held to 578) yellow + a round-pointed starburst sticker
 // (THE "B _ _" GLOW BUBBLE, the syllable dots + "BUTTON!" = ov_word.tsx.)
 // Rules: every word's CAP >= 6 % of the frame height (MIN_CAP); spelling EXACT; never over a face / the hook band / the watermark corner;
@@ -20,11 +20,11 @@ import {
 } from "./story";
 import { OW, OH, OM, MIN_CAP, MIN_SX, textW, fsForCap, fitLine, snap, Word, solve, facesOver, bodiesOver, CAP_BAND, Rect } from "./ov_kit";
 import { thoughtRects } from "./ov_thought";
-import { goneRect } from "./ov_word";
+import { goneRect, letterRect } from "./ov_word";
 
 const P = TG_PAL;
 const INK_W = 11;
-type Icon = "dots" | "puff" | "squeeze" | "ring" | "button" | "balloon" | "flag" | "burst";
+type Icon = "dots" | "puff" | "squeeze" | "ring" | "button" | "balloon" | "sleepy" | "burst";
 type Spec = {
   key: string; text: string; scr: [number, number, number]; win: [number, number]; tag: string; ink: string; rim: string; icon?: Icon; pill?: string;
   hard?: () => Rect[];
@@ -35,13 +35,13 @@ type Spec = {
 const thoughtRect = (): Rect[] => thoughtRects();
 const SPECS: Spec[] = [
   // (QA: "2 SYLLABLES" is ~1.2 x the width budget at the 6 % cap on one line: stacked "2" + the two-dots icon / "SYLLABLES")
-  { key: "syll", text: "2\nSYLLABLES", scr: SYLL_SCR, win: [148, 177], tag: P.syllTag, ink: P.syllInk, rim: P.labelBg, icon: "dots", inline: true },
+  { key: "syll", text: "2\nSYLLABLES", scr: SYLL_SCR, win: [142, 177], tag: P.syllTag, ink: P.syllInk, rim: P.labelBg, icon: "dots", inline: true, hard: () => [letterRect(142, 177)] },
   { key: "gone", text: "GONE!", scr: GONE_SCR, win: [186, 215], tag: P.goneTag, ink: P.goneInk, rim: P.labelBg, icon: "puff", hard: () => [goneRect()] },
   { key: "scrunch", text: "SCRUNCH", scr: SCRUNCH_SCR, win: [222, 257], tag: P.scrunchTag, ink: P.scrunchInk, rim: P.labelBg, icon: "squeeze" },
   { key: "nothing", text: "NOTHING", scr: NOTHING_SCR, win: [311, 339], tag: P.nothingTag, ink: P.nothingInk, rim: P.labelRim, icon: "ring" },
   { key: "meaning", text: "MEANING", scr: MEANING_SCR, win: [435, 461], tag: P.meaningTag, ink: P.meaningInk, rim: P.labelBg, icon: "button", hard: thoughtRect },
   { key: "nosound", text: "NO SOUND", scr: NOSOUND_SCR, win: [481, 505], tag: P.nosoundTag, ink: P.nosoundInk, rim: P.labelBg, icon: "balloon", hard: thoughtRect },
-  { key: "giveup", text: "GIVE UP", scr: GIVEUP_SCR, win: [532, 555], tag: P.giveupTag, ink: P.giveupInk, rim: P.labelRim, icon: "flag", hard: thoughtRect },
+  { key: "giveup", text: "GIVE UP", scr: GIVEUP_SCR, win: [532, 555], tag: P.giveupTag, ink: P.giveupInk, rim: P.labelRim, icon: "sleepy", hard: thoughtRect },
   { key: "pop", text: "POP!", scr: POP_SCR, win: [558, 583], tag: P.popTag, ink: P.popInk, rim: P.labelBg, icon: "burst" },
 ];
 const PADX = 0.3, PADY = 0.32, LINE = 1.32;
@@ -134,11 +134,13 @@ const Sticker: React.FC<{ icon: Icon; r: number }> = ({ icon, r }) => {
           {[-1, 0, 1].map((i) => <circle key={i} cx={i * r * 0.2} cy={-r * 0.1} r={r * 0.06} fill="none" stroke={P.blank} strokeWidth={r * 0.04} />)}
         </g>
       ) : null}
-      {icon === "flag" ? (
+      {icon === "sleepy" ? (
         <g>
-          <circle cx={-r * 0.32} cy={r * 0.45} r={r * 0.1} fill={ink} />
-          <path d={`M${-r * 0.32} ${r * 0.4} Q${-r * 0.36} ${-r * 0.1} ${-r * 0.3} ${-r * 0.5}`} fill="none" stroke={ink} strokeWidth={r * 0.1} strokeLinecap="round" />
-          <path d={`M${-r * 0.3} ${-r * 0.5} Q${r * 0.15} ${-r * 0.42} ${r * 0.35} ${-r * 0.05} Q${r * 0.05} ${-r * 0.12} ${-r * 0.32} ${-r * 0.1} Z`} fill="#ffffff" stroke={ink} strokeWidth={sw * 0.6} strokeLinejoin="round" />
+          {/* (QA B8) a round SLEEPY FACE: a soft yellow disc, two droopy closed arcs, a small sighing round mouth, a rosy cheek pair (no pole, no flag) */}
+          <circle r={r * 0.62} fill="#ffd86a" stroke={ink} strokeWidth={sw * 0.8} />
+          {[-1, 1].map((sd) => <path key={sd} d={`M${sd * r * 0.3 - r * 0.13} ${-r * 0.06} Q${sd * r * 0.3} ${r * 0.06} ${sd * r * 0.3 + r * 0.13} ${-r * 0.06}`} fill="none" stroke={ink} strokeWidth={r * 0.09} strokeLinecap="round" />)}
+          <ellipse cx={0} cy={r * 0.28} rx={r * 0.09} ry={r * 0.07} fill={ink} />
+          {[-1, 1].map((sd) => <ellipse key={"c" + sd} cx={sd * r * 0.4} cy={r * 0.16} rx={r * 0.1} ry={r * 0.06} fill="#ff8a9a" opacity={0.7} />)}
         </g>
       ) : null}
       {icon === "burst" ? (
@@ -156,7 +158,9 @@ const Tag: React.FC<{ S: Spec; k: number }> = ({ S, k }) => {
   const x0 = -bw / 2, y0 = -bh / 2, rx = Math.min(bh / 2, 0.62 * cap);
   // (QA B5) the overshoot never pushes the tag (+ sticker) past 4 % from either edge; (QA B4) the exit fades (ovOp): never a speck
   const xc = L.x + G.ovR / 2, half = (bw + G.ovR) / 2 + INK_W;
-  const sc = snap(Math.min(k, Math.max(1, Math.min(xc - 0.04 * OW, 0.96 * OW - xc) / half)));
+  // (QA A5) the PEAK of the pop is budgeted too: (tag + sticker + rim) x scale <= 0.85 of the frame width at every frame (the overshoot is
+  // capped for a wide tag; a narrow one keeps its full bounce), and never closer than 7 % to an edge
+  const sc = snap(Math.min(k, Math.max(1, Math.min(Math.min(xc - 0.07 * OW, 0.93 * OW - xc) / half, (0.85 * OW) / (2 * half)))));
   return (
     <g transform={`translate(${L.x} ${L.y}) scale(${sc})`} opacity={ovOp(k)}>
       <rect x={x0 + 9} y={y0 + 13} width={bw} height={bh} rx={rx} fill={P.labelInk} opacity={0.3} />
