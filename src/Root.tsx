@@ -85,6 +85,7 @@ import { TripbackShort, TRIPBACK_FRAMES } from "./videos/tripback/Tripback";
 import { HappytearsShort, HAPPYTEARS_FRAMES } from "./videos/happytears/Happytears";
 import { CallnameShort, CALLNAME_FRAMES } from "./videos/callname/Callname";
 import { SlowtimeShort, SLOWTIME_FRAMES } from "./videos/slowtime/Slowtime";
+import { RainsmellShort, RAINSMELL_FRAMES } from "./videos/rainsmell/Rainsmell";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -221,6 +222,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="HappytearsShort" component={HappytearsShort} durationInFrames={HAPPYTEARS_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CallnameShort" component={CallnameShort} durationInFrames={CALLNAME_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="SlowtimeShort" component={SlowtimeShort} durationInFrames={SLOWTIME_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="RainsmellShort" component={RainsmellShort} durationInFrames={RAINSMELL_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };
