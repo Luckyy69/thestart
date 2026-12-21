@@ -116,9 +116,9 @@ export class KitchenFx extends Base {
     this.glows = new Glows(this.root, [
       { p: o.clone(), s: 1, bias: 0 }, { p: o.clone(), s: 1, bias: 0 },               // 0, 1 THE SUN (a hot core bloom + a warm halo; behind the wall: only through the window)
       { p: WL(WINDOW_C[0], WINDOW_C[1], WINDOW_C[2] - 0.9), s: 2.2, bias: 0 },       // 2 the warm sky glow filling the round window
-      { p: WL(LAMP_C[0], LAMP_C[1] - 0.02, LAMP_C[2]), s: 1.5, bias: 0.14 },         // 3 THE LAMP's bloom under the dome
+      { p: WL(LAMP_C[0], LAMP_C[1] - 0.02, LAMP_C[2]), s: 3.2, bias: 0.14 },         // 3 THE LAMP's bloom under the dome
       { p: WL(WINDOW_C[0], WINDOW_C[1] - 0.05, WINDOW_C[2] + 0.03), s: WINDOW_R * 5.2, bias: 0 }, // 4 the sunlit wall round the window (a soft warm wash)
-      { p: WL(LAMP_C[0], LAMP_C[1] - 0.3, LAMP_C[2] + 0.2), s: 3.2, bias: 0 },       // 5 THE LAMP's soft room glow (cozy air under the dome)
+      { p: WL(LAMP_C[0], LAMP_C[1] - 0.35, LAMP_C[2] + 0.2), s: 4.2, bias: 0 },       // 5 THE LAMP's soft room glow (cozy air under the dome)
     ], 0.5, true);
     this.motes = new MoteField(this.root, WL(-0.5, 1.4, -0.1), V(1.1, 0.6, 0.6), 44, 17, 0.008);
     this.flash = new EdgeFlash(this.root);
@@ -130,14 +130,14 @@ export class KitchenFx extends Base {
     this.glows.pos(0, sp, s.r * 8); this.glows.pos(1, sp, s.r * 26);
     this.glows.col(0, C("#fff0c8"), 0.6 * sk); this.glows.col(1, C("#ffb070"), 0.4 * K.halo * sk * (1 - 0.3 * hookW(f)));
     this.glows.col(2, C("#ffc890"), 0.14 * K.haze * (1 - D));
-    this.glows.col(3, C("#ffd890"), 1.5 * Lm * br);
+    this.glows.col(3, C("#ffd890"), 3.0 * Lm * br);
     this.glows.col(4, C("#ffbe80"), 0.1 * K.haze * (1 - D) * (1 - 0.5 * hookW(f)));
-    this.glows.col(5, C("#ffc888"), 0.32 * K.lamp * Lm * br);
+    this.glows.col(5, C("#ffc888"), 0.75 * Math.max(K.lamp, 0.85) * Lm * br);
     this.glows.commit(true);
     // the warm sun patch on the floor (where the window light lands) + THE LAMP's round pools on the counter + floor
     this.sunPool.set(WL(-0.1, 0.006, 1.9), 1.5, 1.1, C("#ffc080"), 0.1 * K.pools * (1 - dip) * (0.92 + 0.08 * Math.sin(loopT(f))));
-    this.lampPool.set(WL(LAMP_C[0] + 0.15, 0.006, 0.6), 2.0, 1.5, C("#ffd890"), 0.3 * K.lamp * Lm);
-    this.lampTop.set(WL(LAMP_C[0], COUNTER_Y + 0.004, (LAMP_C[2] + COUNTER_Z1) / 2 - 0.1), 0.9, 0.38, C("#ffe0a0"), 0.35 * K.lamp * Lm);
+    this.lampPool.set(WL(LAMP_C[0] + 0.15, 0.006, 0.6), 2.0, 1.5, C("#ffd890"), 0.65 * Math.max(K.lamp, 0.85) * Lm);
+    this.lampTop.set(WL(LAMP_C[0], COUNTER_Y + 0.004, (LAMP_C[2] + COUNTER_Z1) / 2 - 0.1), 0.9, 0.38, C("#ffe0a0"), 0.7 * Math.max(K.lamp, 0.85) * Lm);
     const G = glowAt(t);
     this.flash.set(cam, G.gold > G.flash ? C("#ffcf5a") : C("#e8fff0"), 0.06 * Math.max(G.flash, G.gold));
     this.motes.look(C(D > 0.5 ? "#ffe8c0" : "#ffd890"), 0.5 * K.motes, cyc(f, 1 / 5));

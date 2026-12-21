@@ -412,7 +412,9 @@ export const WASHER_DOOR: V3 = [-1.05, 0.4, COUNTER_Z1 + 0.01], WASHER_DOOR_R = 
 export const WASHER_DIAL: V3 = [0.1, 0.74, 0.035];
 /** (QA B10) the lamp sits centre-right over the counter (clear of the top-left watermark corner in the two-shots) */
 export const LAMP_C: V3 = [0.62, 2.32, -0.42], LAMP_R = 0.17;
-export const SWITCH_C: V3 = [JAMB_X - 0.015, 0.98, 0.1], SWITCH_R = 0.065;
+/** (QA r2) THE SWITCH: a round plate FACING THE LENS (+z) on a small mount block that sticks out of the jamb wall, right beside PAL's
+ *  shoulder side at chest height (SWITCH_C = the plate's front face centre; the block spans SWITCH_C x - SWITCH_R .. JAMB_X) */
+export const SWITCH_C: V3 = [JAMB_X - 0.1, 1.0, 0.16], SWITCH_R = 0.09;
 /** OUTSIDE: the street-side ground height, THE CAR (base centre; nose-in toward +z, its front at CAR_C z + CAR_L / 2), its face point, the
  *  curb line, THE HOUSE across the street (base centre, width, wall height; a round roof up to ~HOUSE_TOP) + its face point */
 export const OUT_Y = 0.45;
@@ -435,7 +437,7 @@ export const BEAN_ASK: V3 = [0.06, GROUND_Y, 0.35];
 export const PAL_ASK: V3 = [0.98, GROUND_Y, 0.12];
 /** PAL's spot (local; beside BEAN on the screen-right by the doorway jamb + the switch, a clear gap: the outlet shows between them): shots 3,
  *  4. PAL_OUT = out through the doorway beyond the screen-right edge (THE LOOP's exit, PAL_EXIT) */
-export const PAL_SPOT: V3 = [0.95, GROUND_Y, 0.12];
+export const PAL_SPOT: V3 = [0.86, GROUND_Y, 0.12];
 export const PAL_OUT: V3 = [2.3, GROUND_Y, 0.12];
 /** head centre height above the base (standing) */
 export const STAND_HEAD_DY = BEAN_HEAD_Y;
@@ -860,13 +862,13 @@ const C1outlet = (f: number) => K(f, Pc(OC[0] + 0.25, OC[1] + 0.11, OC[2] + 1.28
 // C1bean (18-36): THE WHIP lands on BEAN's face (head + shoulders, the outlet off the screen-right behind him); THE DOUBLE TAKE
 const C1bean = (f: number) => K(f, Pc(-0.5, 1.5, BZ + 3.5), Pc(-0.18, 1.38, BZ + 0.04), 34);
 // C1reveal (46-73): BEAN whole in the sunrise kitchen + THE OUTLET beside him (its ring), the window + the sun, the toaster, the washer
-const C1reveal = (f: number) => K(f, Pc(-1.0, 1.35, 4.5), Pc(0.1, 1.18, -0.4), 36);
+const C1reveal = (f: number) => K(f, Pc(-1.0, 1.4, 4.5), Pc(0.1, 1.3, -0.4), 36);
 // C2window (73-110): BEAN at the window (BEAN_WIN) + THE CAR's smiling face through the round window, the sun above its roof; "SMILING!" top
 const C2window = (f: number) => K(f, Pc(-1.3, 1.9, 3.1), Pc(-0.74, 1.25, -1.0), 50);
 // C2toast (124-204): BEAN (BEAN_WIN) + the counter: THE TOASTER + THE PLATE in clear view on his screen-right; "SHOCKED!" top
 const C2toast = (f: number) => K(f, Pc(-0.6, 1.15, 4.6), Pc(-0.31, 1.03, -0.1), 31);
 // C3turn (204-222): the wide kitchen: the window + its sun (left), THE LAMP (top), BEAN centre, PAL at the jamb + the switch (right)
-const C3turn = (f: number) => K(f, Pc(-0.3, 1.0, 5.2), Pc(0.08, 1.36, -0.6), 56);
+const C3turn = (f: number) => K(f, Pc(-0.2, 1.0, 5.2), Pc(0.18, 1.36, -0.6), 56);
 // C3meme (238-444): BEAN + PAL (head to knees) low in frame + THE FACE DETECTOR's room ABOVE them; labels bottom
 const C3meme = (f: number) => K(f, Pc(0.35, 1.45, 5.5), Pc(0.35, 1.71, 0.3), 50);
 const C3memeIn = (f: number) => K(f, Pc(0.35, 1.44, 5.05), Pc(0.35, 1.70, 0.25), 50);
@@ -928,7 +930,8 @@ const WHIPS: [number, number, number][] = [[73, -0.2, 0], [204, -0.2, 0], [569, 
 const WHIP_OUT = 5, WHIP_IN = 8;
 const whipOff = (f: number): [number, number] => {
   for (const [c, a, sx] of WHIPS) {
-    if (f >= c - WHIP_OUT && f < c) { const u = (f - (c - WHIP_OUT) + 1) / WHIP_OUT; return [-a * u * u * sx, -a * u * u]; }
+    // (QA r2) no outgoing tilt at 73 (it slid BEAN's head off the bottom edge): that cut leaves on a short push-in instead (camAt)
+    if (c !== 73 && f >= c - WHIP_OUT && f < c) { const u = (f - (c - WHIP_OUT) + 1) / WHIP_OUT; return [-a * u * u * sx, -a * u * u]; }
     if (f >= c && f < c + WHIP_IN) { const u = 1 - (f - c) / WHIP_IN; return [-a * u * u * u * sx, -a * u * u * u]; }
   }
   return [0, 0];
@@ -937,6 +940,7 @@ const whipOff = (f: number): [number, number] => {
 export const camAt = (id: number, f: number): Cam => {
   const b = camBase(id, f);
   const c: Cam = { pos: b.pos, look: b.look, fov: b.fov, roll: b.roll };
+  if (f >= 67 && f < 73) c.fov = b.fov * (1 - 0.1 * Math.pow((f - 66) / 6, 2));
   const [wx, wy] = whipOff(f);
   if (wx || wy) {
     const v = sub(c.look, c.pos), dist = len(v), r: V3 = [-v[2] / Math.hypot(v[0], v[2]), 0, v[0] / Math.hypot(v[0], v[2])];

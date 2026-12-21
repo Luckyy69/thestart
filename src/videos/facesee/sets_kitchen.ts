@@ -185,7 +185,10 @@ export class KitchenShell {
 
     // ================================================================ THE SWITCH plate (+ its button group below: it squashes in)
     const [sx, sy, sz] = H.switch, sr = H.switchR;
-    B.cyl(M("Switch"), sr, sr, 0.022, 32, TRS(sx - 0.011, sy, sz, 0, 0, Math.PI / 2), P.switchPlate);
+    // (QA r2) a mount block out of the jamb wall, the round plate on its lens-facing (+z) front
+    const bx0 = sx - sr - 0.02, bw = H.jambX - bx0;
+    B.rbox(M("Switch"), bw, 2 * sr + 0.05, 0.08, 0.02, TRS(bx0 + bw / 2, sy, sz - 0.022 - 0.04), "#d49a64", 2);
+    B.cyl(M("Switch"), sr, sr, 0.022, 32, TRS(sx, sy, sz - 0.011, 0, Math.PI / 2, 0), P.switchPlate);
 
     // ================================================================ OUTSIDE: the street (apron, curbs, road, far sidewalk, lawn), hedges, trees
     const oy = H.outY;
@@ -280,7 +283,7 @@ export class KitchenShell {
     const core = new THREE.Mesh(new THREE.SphereGeometry(lr * 0.55, 20, 10), this.lampIn); core.position.set(lpx, lpy + (cy - lpy) * 0.4, lpz); core.layers.set(NOINK); R.add(core);
     // THE SWITCH button
     const b = new THREE.Mesh(new THREE.CylinderGeometry(sr * 0.56, sr * 0.6, 0.03, 32), hm("fcBtn", { color: P.switchBtn }));
-    b.rotation.z = Math.PI / 2; this.btn.add(b); this.btn.position.set(sx - 0.03, sy, sz); R.add(this.btn);
+    b.rotation.x = Math.PI / 2; this.btn.add(b); this.btn.position.set(sx, sy, sz + 0.012); R.add(this.btn);
 
     // ================================================================ soft round sunrise clouds (far, NOINK) + THE SUNRISE DISC (camera-facing, NOINK)
     this.cloudMat = um("fcCloud", { map: cloudTex(), transparent: true, depthWrite: false, fog: false, color: "#ffffff" });
@@ -296,8 +299,8 @@ export class KitchenShell {
     // THE LAMP: plain warm glass -> a glowing warm dome (+ a hot inner core)
     this.lampMat.color.set(P.lampGlass).lerp(new THREE.Color("#ffe2a0"), Lm.on).multiplyScalar(0.92 + 0.75 * Lm.on);
     this.lampIn.opacity = 0.8 * Lm.on;
-    this.btn.position.x = H.switch[0] - 0.03 + 0.014 * Pp.tap;
-    this.btn.scale.set(1, 1 - 0.08 * Pp.tap, 1 - 0.08 * Pp.tap);
+    this.btn.position.z = H.switch[2] + 0.012 - 0.014 * Pp.tap;
+    this.btn.scale.set(1 - 0.08 * Pp.tap, 1 - 0.08 * Pp.tap, 1);
     // THE CAR: the happy hop + the headlight glint
     this.car.position.y = H.outY + 0.035 * Math.max(0, Cr.bounce);
     this.glintMat.opacity = Cr.glint;

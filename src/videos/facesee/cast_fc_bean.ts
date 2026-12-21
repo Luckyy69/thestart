@@ -228,7 +228,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
       // fingers toward the jamb (flat against the plate, turning via the down-right side: never up beside the face), pressing in on the tap
       const k = Pp.k, e = sm(k), ea = sm(cl01(k * 1.25)), fl = sm(cl01(k / 0.06));
       const sw = switchPt(), q = J.w3([sw[0], Math.min(sw[1], base[1] + HIP_Y + SH_Y + PRESS_CAP), sw[2]]), zs = q[2] / UM + 0.035;
-      const pr = palmOf(restL), P0: P2 = [pr[0], pr[1]], P1: P2 = [q[0] - M(0.006) + M(0.012) * Pp.tap, q[1]];
+      const pr = palmOf(restL), P0: P2 = [pr[0], pr[1]], P1: P2 = [q[0] - M(0.035), q[1] + M(0.012) * Pp.tap];
       // the palm travels UP close beside the body (pulled 0.06 m in toward the body mid-way: the elbow keeps a clear bend)
       const Pc: P2 = [lerp(P0[0], P1[0], e) - M(0.06) * Math.sin(Math.PI * e), lerp(P0[1], P1[1], sm(cl01(e * 1.1)))];
       const a = lerpAng(Math.PI - 0.06, 1.25, ea), pole = mix3u([0.22, 0.35, -0.91], [0.4, 1, -0.1], sm(cl01(e * 2)));
