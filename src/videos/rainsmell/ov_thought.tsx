@@ -268,22 +268,23 @@ const Dial: React.FC<{ r: number; v: number; glow: number; sw: number; f: number
 /** BEAN's BIG NOSE: a round peach face patch (blissfully closed eyes, rosy cheeks, a soft smile) around his round red cartoon ball nose (a
  *  shine, two round nostrils that FLARE), wiggling on the proud sniff (the nose reads as a NOSE: it sits in a face) */
 const BigNose: React.FC<{ r: number; flare: number; wig: number; sw: number; joy: number }> = ({ r, flare, wig, sw, joy }) => {
-  const nr = r * 0.52, ny = r * 0.12;
+  // (QA fix B3) BEAN's head in SIDE PROFILE facing the shark (screen-right): a round peach head, a round red ball nose poking out front (a
+  // shine, NO nostrils: never a pig snout), a closed blissful eye arc, a rosy cheek, a small closed smile, his brown hair cap; the nose
+  // bumps forward on the sniff (flare) and the head tilts nose-up on the proud sniff (wig)
+  const nr = r * 0.27, nx = r * 0.86 + nr * 0.25 * flare, ny = -r * 0.02;
   return (
-    <g>
-      <circle cx={5} cy={9} r={r} fill={P.thoughtRim} opacity={0.22} />
-      <circle r={r} fill="#ffe2c8" stroke={P.thoughtRim} strokeWidth={sw} />
-      <path d={`M${-r * 0.62} ${-r * 0.62} Q${-r * 0.2} ${-r * 1.12} ${r * 0.42} ${-r * 0.86} Q${r * 0.1} ${-r * 0.7} ${-r * 0.1} ${-r * 0.58} Q${-r * 0.36} ${-r * 0.5} ${-r * 0.62} ${-r * 0.62} Z`} fill="#6a3a1e" stroke={P.thoughtRim} strokeWidth={sw * 0.6} strokeLinejoin="round" />
-      {[-1, 1].map((sd) => <path key={sd} d={`M${sd * r * 0.38 - r * 0.15} ${-r * 0.26} Q${sd * r * 0.38} ${-r * (0.36 + 0.06 * joy)} ${sd * r * 0.38 + r * 0.15} ${-r * 0.26}`} fill="none" stroke={P.thoughtRim} strokeWidth={sw * 0.65} strokeLinecap="round" />)}
-      {[-1, 1].map((sd) => <ellipse key={sd} cx={sd * r * 0.6} cy={r * 0.2} rx={r * 0.16} ry={r * 0.1} fill={P.cheek} opacity={0.85} />)}
-      <path d={`M${-r * 0.2} ${r * 0.62} Q0 ${r * (0.74 + 0.06 * joy)} ${r * 0.2} ${r * 0.62}`} fill="none" stroke={P.thoughtRim} strokeWidth={sw * 0.6} strokeLinecap="round" />
-      <g transform={`translate(0 ${ny}) rotate(${wig * 7}) scale(${1 + 0.05 * flare})`}>
-        <ellipse cx={3} cy={6} rx={nr} ry={nr * 0.92} fill={P.thoughtRim} opacity={0.25} />
-        <ellipse rx={nr} ry={nr * 0.92} fill={P.noseBig} stroke={P.thoughtRim} strokeWidth={sw * 0.85} />
-        <ellipse cx={0} cy={nr * 0.42} rx={nr * 0.72} ry={nr * 0.36} fill={P.noseBigDk} opacity={0.4} />
-        <ellipse cx={-nr * 0.36} cy={-nr * 0.38} rx={nr * 0.3} ry={nr * 0.19} fill="#ffffff" opacity={0.88} transform={`rotate(-28 ${-nr * 0.36} ${-nr * 0.38})`} />
-        {[-1, 1].map((sd) => <ellipse key={sd} cx={sd * nr * 0.32} cy={nr * 0.5} rx={nr * (0.13 + 0.07 * flare)} ry={nr * (0.09 + 0.05 * flare)} fill={P.noseBigDk} stroke={P.thoughtRim} strokeWidth={sw * 0.45} />)}
-      </g>
+    <g transform={`rotate(${-6 - wig * 4})`}>
+      <circle cx={5} cy={9} r={r * 0.9} fill={P.thoughtRim} opacity={0.22} />
+      <circle cx={-r * 0.08} cy={0} r={r * 0.9 + sw} fill={P.thoughtRim} />
+      <circle cx={nx} cy={ny} r={nr + sw * 0.85} fill={P.thoughtRim} />
+      <circle cx={-r * 0.08} cy={0} r={r * 0.9} fill="#ffe2c8" />
+      <path d={`M${-r * 0.96} ${r * 0.1} A${r * 0.9} ${r * 0.9} 0 0 1 ${r * 0.5} ${-r * 0.72} Q${r * 0.1} ${-r * 0.5} ${-r * 0.3} ${-r * 0.42} Q${-r * 0.55} ${-r * 0.2} ${-r * 0.96} ${r * 0.1} Z`} fill="#6a3a1e" stroke={P.thoughtRim} strokeWidth={sw * 0.6} strokeLinejoin="round" />
+      <circle cx={-r * 0.36} cy={r * 0.08} r={r * 0.17} fill="#ffd2b0" stroke={P.thoughtRim} strokeWidth={sw * 0.55} />
+      <path d={`M${r * 0.3} ${-r * 0.2} Q${r * 0.45} ${-r * (0.3 + 0.05 * joy)} ${r * 0.6} ${-r * 0.2}`} fill="none" stroke={P.thoughtRim} strokeWidth={sw * 0.65} strokeLinecap="round" />
+      <ellipse cx={r * 0.42} cy={r * 0.2} rx={r * 0.15} ry={r * 0.1} fill={P.cheek} opacity={0.85} />
+      <path d={`M${r * 0.5} ${r * 0.48} Q${r * 0.62} ${r * (0.56 + 0.05 * joy)} ${r * 0.74} ${r * 0.44}`} fill="none" stroke={P.thoughtRim} strokeWidth={sw * 0.6} strokeLinecap="round" />
+      <circle cx={nx} cy={ny} r={nr} fill={P.noseBig} />
+      <ellipse cx={nx - nr * 0.3} cy={ny - nr * 0.35} rx={nr * 0.3} ry={nr * 0.2} fill="#ffffff" opacity={0.88} transform={`rotate(-28 ${nx - nr * 0.3} ${ny - nr * 0.35})`} />
     </g>
   );
 };
@@ -465,9 +466,12 @@ export const Thought: React.FC = () => {
                       const r = 0.16 + 0.06 * hs(i, 53);
                       return (
                         <g key={i} opacity={Bu.k} transform={`translate(${u(x)} ${u(y)}) scale(${back(a / 5)})`}>
-                          <circle r={u(r)} fill="url(#rnThBub)" stroke={P.thoughtRim} strokeWidth={sw * 0.55} />
-                          <circle cx={u(r * 0.15)} cy={u(r * 0.2)} r={u(r * 0.35)} fill={P.smell} opacity={0.9} />
-                          <circle cx={-u(r * 0.38)} cy={-u(r * 0.38)} r={u(r * 0.22)} fill="#ffffff" />
+                          {/* (QA fix B2) a glossy SOAP BUBBLE: see-through, a pale-blue rim with a pink-teal sheen, a curved white glint + a dot */}
+                          <circle r={u(r)} fill="#dff3ff" fillOpacity={0.22} stroke="#5aa8e0" strokeWidth={sw * 0.5} />
+                          <circle r={u(r * 0.86)} fill="none" stroke="#ffffff" strokeWidth={sw * 0.35} opacity={0.55} />
+                          <path d={`M${u(r * 0.62)} ${u(r * 0.5)} A${u(r * 0.8)} ${u(r * 0.8)} 0 0 1 ${-u(r * 0.5)} ${u(r * 0.62)}`} fill="none" stroke="#ff9ad8" strokeWidth={sw * 0.4} strokeLinecap="round" opacity={0.6} />
+                          <path d={`M${-u(r * 0.62)} ${-u(r * 0.12)} A${u(r * 0.64)} ${u(r * 0.64)} 0 0 1 ${-u(r * 0.12)} ${-u(r * 0.62)}`} fill="none" stroke="#ffffff" strokeWidth={sw * 0.75} strokeLinecap="round" />
+                          <circle cx={u(r * 0.38)} cy={u(r * 0.3)} r={u(r * 0.1)} fill="#ffffff" opacity={0.9} />
                         </g>
                       );
                     }
@@ -496,7 +500,7 @@ export const Thought: React.FC = () => {
                   {Array.from({ length: 4 }, (_, i) => <circle key={"b" + i} cx={u(0.5 + i * 0.5)} cy={u(1.35 + 0.1 * (i % 2))} r={u(0.05)} fill={P.waterHi} />)}
                   {/* the nose side (+ its scent swirls on the proud sniff) */}
                   <g transform={`translate(${-u(cl.xs)} ${u(cl.y)}) scale(${snap(Me.k)})`}>
-                    {Sn.up > 0.01 ? [0, 1, 2].map((j) => { const q = ((f * 0.045 + j / 3) % 1); return <Swirl key={j} x={u(cl.s * (-1.25 + 0.95 * q))} y={u(cl.s * (0.95 - 0.7 * q))} r={u(cl.s * 0.2 * (1 - 0.5 * q))} rot={f * 8 + j * 90} op={Sn.up * Math.sin(q * Math.PI)} sw={sw * 0.5} />; }) : null}
+                    {Sn.up > 0.01 ? [0, 1, 2].map((j) => { const q = ((f * 0.045 + j / 3) % 1); return <Swirl key={j} x={u(cl.s * (1.75 - 0.6 * q))} y={u(cl.s * (-0.55 + 0.42 * q))} r={u(cl.s * 0.2 * (1 - 0.5 * q))} rot={f * 8 + j * 90} op={Sn.up * Math.sin(q * Math.PI)} sw={sw * 0.5} />; }) : null}
                     <BigNose r={u(cl.s * 0.98)} flare={Sn.up > 0.01 ? Sn.flare : 0} wig={Sn.up > 0.01 ? Sn.wig : 0} sw={sw} joy={Me.max} />
                   </g>
                   <g transform={`translate(${-u(cl.xd)} ${u(cl.y + cl.dy)}) scale(${snap(Me.k)})`}><Dial r={u(cl.s * 0.92)} v={Me.bean} glow={Me.max} sw={sw} f={f} id="rnDialB" /></g>
@@ -507,14 +511,12 @@ export const Thought: React.FC = () => {
             </g>
             <ellipse rx={A * 0.965} ry={Bh * 0.955} fill="none" stroke={P.thoughtRim} strokeWidth={INK_W * 0.6} opacity={0.5} />
             <ellipse cx={-A * 0.55} cy={-Bh * 0.62} rx={A * 0.16} ry={Bh * 0.07} fill="#ffffff" opacity={0.55} transform={`rotate(-28 ${-A * 0.55} ${-Bh * 0.62})`} />
-            <InTag text="SPLASH!" k={Lb.splash} tag={P.splashTag} ink={P.splashInk} />
-            <InTag text="BUBBLES!" k={Lb.bubbles} tag={P.bubblesTag} ink={P.bubblesInk} />
             {/* THE GIANT DROP + THE SPLASH are drawn OVER the "SPLASH!" tag (still inside the lens): the drop never hides behind it */}
             {showSoil && (Dr.k > 0.001 || Dr.splash > 0.01) ? (
               <g clipPath="url(#rnThClip)">
                   {/* THE GIANT DROP (falls like a cannonball) */}
                   {Dr.k > 0.001 ? (() => {
-                    const R = 0.4, cy = SURF - R + (Dr.y * (-1.5 - (SURF - R))), st = Math.max(0, Dr.sq), wobl = f < 458 ? 0.05 * Math.sin((f - 452) * 1.4) : 0;
+                    const R = 0.52, cy = SURF - R + (Dr.y * (-1.62 - (SURF - R))), st = Math.max(0, Dr.sq), wobl = f < 458 ? 0.05 * Math.sin((f - 452) * 1.4) : 0;
                     return (
                       <g>
                         {Dr.y < 0.95 ? [1, 2, 3].map((j) => <circle key={j} cx={u(0.02 * j)} cy={u(cy - R * 1.6 - j * 0.2)} r={u(0.07 - 0.015 * j)} fill={P.bigDrop} stroke={P.thoughtRim} strokeWidth={sw * 0.35} opacity={0.8 - 0.2 * j} />) : null}
@@ -534,6 +536,7 @@ export const Thought: React.FC = () => {
                     const crown = clamp(1.4 - q, 0, 1);
                     return (
                       <g>
+                        {f - SPLASH_F < 3 ? <ellipse cx={0} cy={u(SURF - 0.1)} rx={u(0.7 + 0.45 * (f - SPLASH_F))} ry={u(0.32 + 0.18 * (f - SPLASH_F))} fill="none" stroke="#ffffff" strokeWidth={sw * (2.2 - 0.6 * (f - SPLASH_F))} opacity={1 - 0.3 * (f - SPLASH_F)} /> : null}
                         <ellipse cx={0} cy={u(SURF)} rx={u(0.5 + 1.0 * Math.min(1, q))} ry={u(0.11 + 0.08 * Math.min(1, q))} fill="none" stroke={P.splashRing} strokeWidth={sw * 1.4 * e} opacity={e} />
                         {crown > 0.01 ? (
                           <g opacity={crown}>
@@ -554,6 +557,10 @@ export const Thought: React.FC = () => {
                   })() : null}
               </g>
             ) : null}
+            {/* (QA fix A4) the in-bubble tags are drawn OVER the giant drop + its splash: the drop emerges from under "SPLASH!" and never
+                covers a letter */}
+            <InTag text="SPLASH!" k={Lb.splash} tag={P.splashTag} ink={P.splashInk} />
+            <InTag text="BUBBLES!" k={Lb.bubbles} tag={P.bubblesTag} ink={P.bubblesInk} />
           </g>
         </g>
       </svg>

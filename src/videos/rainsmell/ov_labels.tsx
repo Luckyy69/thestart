@@ -55,7 +55,7 @@ const thoughtRect = (): Rect[] => thoughtRects();
 const SPECS: Spec[] = [
   { key: "storm", text: "STORM!", scr: STORM_SCR, win: [100, 145], tag: P.stormTag, ink: P.stormInk, rim: P.labelBg, icon: "storm" },
   { key: "sniff", text: "SNIFF", scr: SNIFF_SCR, win: [156, 195], tag: P.sniffTag, ink: P.sniffInk, rim: P.labelBg, icon: "nose" },
-  { key: "know", text: "I KNOW!", scr: KNOW_SCR, win: [193, 241], tag: P.knowTag, ink: P.knowInk, rim: P.labelBg, icon: "sparkle" },
+  { key: "know", text: "I KNOW!", scr: KNOW_SCR, win: [196, 241], tag: P.knowTag, ink: P.knowInk, rim: P.labelBg, icon: "sparkle" },
   { key: "notrain", text: "NOT THE\nRAIN", scr: NOTRAIN_SCR, win: [336, 377], tag: P.notTag, ink: P.notInk, rim: P.labelBg, icon: "drop" },
   { key: "bacteria", text: "BACTERIA!", scr: BACTERIA_SCR, win: [402, 451], tag: P.bacTag, ink: P.bacInk, rim: P.labelBg, icon: "bac", hard: thoughtRect },
   // (architect) "BETTER THAN / A SHARK": stacked on two lines, its NOSE + DIAL stickers INSIDE the tag beside "A SHARK" (nothing overhangs
@@ -118,7 +118,7 @@ const layCalc = (S: Spec) => {
     }
   }
   const G = geoAt(S, MIN_CAP + 0.4);
-  const p = solve(S.key, cx, cy, G.hw, G.hh, hard, { up: 0.9, w: [...faces.map(() => 40), 1, ...hook.map(() => 8), ...prior.map(() => 400), ...sun.map(() => 30), ...extra.map(() => 20)] });
+  const p = solve(S.key, cx, cy, G.hw, G.hh, hard, { up: 0.9, w: [...faces.map(() => 40), 300, ...hook.map(() => 8), ...prior.map(() => 400), ...sun.map(() => 30), ...extra.map(() => 20)] });
   return { G, x: p.x - G.ovR / 2, y: p.y + (G.ovT - G.ovB) / 2 };
 };
 const LAY = new Map<string, ReturnType<typeof layCalc>>();
@@ -155,11 +155,16 @@ const Sticker: React.FC<{ icon: Icon; r: number; flat?: boolean }> = ({ icon, r,
         </g>
       ) : null}
       {icon === "nose" ? (
-        <g stroke={ink} strokeWidth={sw}>
-          <circle cx={-r * 0.12} cy={r * 0.08} r={r * 0.36} fill={P.noseBig} />
-          <ellipse cx={-r * 0.24} cy={-r * 0.06} rx={r * 0.1} ry={r * 0.06} fill="#ffffff" stroke="none" />
-          <circle cx={r * 0.42} cy={-r * 0.3} r={r * 0.18} fill={P.scent} />
-          <circle cx={r * 0.44} cy={-r * 0.32} r={r * 0.07} fill={P.scentDk} stroke="none" />
+        // (QA fix B3) a cute SIDE-PROFILE head (facing right) with a round red ball nose + golden scent puffs flowing into it (no nostrils)
+        <g>
+          <circle cx={-r * 0.2} cy={r * 0.1} r={r * 0.42 + sw} fill={ink} />
+          <circle cx={r * 0.24} cy={r * 0.06} r={r * 0.15 + sw} fill={ink} />
+          <circle cx={-r * 0.2} cy={r * 0.1} r={r * 0.42} fill="#ffe2c8" />
+          <path d={`M${-r * 0.62} ${r * 0.14} A${r * 0.42} ${r * 0.42} 0 0 1 ${r * 0.06} ${-r * 0.26} Q${-r * 0.2} ${-r * 0.16} ${-r * 0.62} ${r * 0.14} Z`} fill="#6a3a1e" />
+          <path d={`M${-r * 0.02} ${-r * 0.02} Q${r * 0.06} ${-r * 0.08} ${r * 0.12} ${-r * 0.02}`} fill="none" stroke={ink} strokeWidth={sw * 0.7} strokeLinecap="round" />
+          <circle cx={r * 0.24} cy={r * 0.06} r={r * 0.15} fill={P.noseBig} />
+          <circle cx={r * 0.2} cy={r * 0.01} r={r * 0.05} fill="#ffffff" />
+          {[[0.62, -0.3, 0.13], [0.5, -0.12, 0.09]].map(([x, y, rr], i) => <circle key={i} cx={x * r} cy={y * r} r={rr * r} fill={P.scent} stroke={P.scentDk} strokeWidth={sw * 0.6} />)}
         </g>
       ) : null}
       {icon === "sparkle" ? (

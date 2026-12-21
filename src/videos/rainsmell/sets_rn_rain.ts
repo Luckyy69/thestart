@@ -46,16 +46,20 @@ export class RainField {
     this.mat = new THREE.ShaderMaterial({
       uniforms: { uF: { value: 0 }, uK: { value: 0 }, uH: { value: 5.2 }, uSize: { value: 0.062 }, uFace0: { value: new THREE.Vector4(0, -99, 0, 0) }, uFace1: { value: new THREE.Vector4(0, -99, 0, 0) }, uFill: { value: new THREE.Color(P.rain) }, uRim: { value: new THREE.Color("#5a78c8") } },
       vertexShader: /* glsl */ `attribute vec4 iS; attribute vec4 iD; uniform float uF; uniform float uK; uniform float uH; uniform float uSize; uniform vec4 uFace0; uniform vec4 uFace1; varying vec2 vQ; varying float vA;
-        // (cam pass) THE FACE GUARD: a drop between the lens and a face reads as a TEAR: every drop inside a cone from the lens to a face
-        // (radius w at the face, shrinking toward the lens, so its screen footprint stays a face-sized disc), and up to 0.35 m behind the
-        // face, is not drawn (drops beside, above + well behind the cast still fall; the head + hat splashes are fx's)
-        float faceHide(vec3 p, vec4 F){
+        // (QA fix A1) THE BODY GUARD: no drop is ever drawn IN FRONT OF a character (it would read as a wet patch on the shorts / belly or as a
+        // tear): in the lens's view space, a drop that lies inside the character's on-screen silhouette capsule (from the shoes to above the hat,
+        // + a margin) and is not at least 0.6 m BEHIND that character is not drawn. F = the head centre (world), F.w > 0 = on.
+        float bodyHide(vec3 p, vec4 F, float s){
           if (F.w <= 0.0) return 1.0;
-          vec3 a = F.xyz - cameraPosition; float L = length(a); vec3 n = a / L;
-          float t = dot(p - cameraPosition, n);
-          if (t > L + 0.35) return 1.0;
-          float d = length(p - cameraPosition - n * t), R = F.w * max(0.0, min(t, L)) / L;
-          return smoothstep(R, R * 1.25 + 0.01, d);
+          vec3 v = (viewMatrix * vec4(p, 1.0)).xyz;
+          vec3 h = (viewMatrix * vec4(F.xyz + vec3(0.0, 0.3, 0.0), 1.0)).xyz, b = (viewMatrix * vec4(F.x, -0.1, F.z, 1.0)).xyz;
+          float dz = -h.z;
+          if (dz < 0.05 || -v.z > dz + 0.6) return 1.0;
+          if (-v.z < 0.05) return 0.0;
+          vec2 q = v.xy / -v.z, A = h.xy / -h.z, B = b.xy / -b.z, ab = B - A;
+          float t = clamp(dot(q - A, ab) / dot(ab, ab), 0.0, 1.0);
+          float d = length(q - (A + ab * t)), R = (0.5 + s * 1.5) / dz + 0.01;
+          return smoothstep(R, R * 1.15, d);
         }
         void main(){
           ${BILL}
@@ -63,11 +67,16 @@ export class RainField {
           float y = uH - mod(uF * 0.14 * iD.x + iS.z * uH, uH);
           vec3 p = vec3(iS.x, y, iS.y);
           float dist = length(cameraPosition - p);
-          float s = uSize * iD.y * max(1.0, dist * 0.09);
-          vA = faceHide(p, uFace0) * faceHide(p, uFace1) * on * smoothstep(0.7, 1.4, dist) * (1.0 - smoothstep(13.0, 18.0, dist)) * smoothstep(0.0, 0.15, y);
+          // (QA fix A2) the size is capped near the lens (no giant blurred drop) and nothing is drawn closer than 1.6 m
+          float s = min(uSize * iD.y * max(1.0, dist * 0.09), 0.018 * dist);
+          vA = bodyHide(p, uFace0, s) * bodyHide(p, uFace1, s) * on * smoothstep(1.6, 2.6, dist) * (1.0 - smoothstep(13.0, 18.0, dist)) * smoothstep(0.0, 0.15, y);
           vQ = position.xy * 2.0;
           vec3 w = p + (right * position.x * s + up * position.y * s * 1.45);
           gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+          // (QA fix A2) the watermark corner (top-left) stays clear of drops
+          vec4 c0 = projectionMatrix * viewMatrix * vec4(p, 1.0);
+          vec2 nd = c0.xy / max(c0.w, 1e-4);
+          if (nd.x < -0.3 && nd.y > 0.72) vA = 0.0;
           if (vA < 0.002) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
         }`,
       fragmentShader: `uniform vec3 uFill; uniform vec3 uRim; varying vec2 vQ; varying float vA; ${DROP_FS}

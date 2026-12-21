@@ -26,7 +26,7 @@ import {
   palMove,
 } from "./story";
 import { Card, unitW } from "./fx_cam";
-import { UM, solveArm, V3u } from "./cast_rl_limb";
+import { UM, ik3, L_UP, L_FORE, V3u } from "./cast_rl_limb";
 import { rlHead, HEAD_K } from "./cast_rl_bean";
 import { headDefaultsNB, NbHeadS, EYE_X, EYE_Y, NOSE_Y, NOSE_RX, NOSE_RY, NZ } from "./cast_nb";
 import { B_A, SKIN_B } from "./cast_bean";
@@ -81,10 +81,11 @@ const CHEST_MIN = 0.86;
 let YO = 0;
 
 // ---------------- the mitten arm (3D IK at exact lengths, projected) ----------------
-const MW = M(0.04), ML = M(0.05), MC = M(0.048);
+const MW = M(0.04), ML = M(0.05), MC = M(0.048), ARM_K = 0.8;
 export type MArm = { S3: V3u; E3: V3u; W3: V3u; pole: V3u; a: number; flat: number; S: P2; E: P2; W: P2; hk: number };
 const solve = (J: Proj, S3: V3u, Wt: V3u, pole: V3u, a: number, flat: number): MArm => {
-  const [E, W] = solveArm(S3, Wt, pole);
+  // (QA fix B7) the arms are ~20 % SHORTER than the kit's (short chunky cartoon arms with a clear elbow bend; the mittens rest at the belly side)
+  const [E, W] = ik3(S3, Wt, L_UP * ARM_K, L_FORE * ARM_K, pole);
   return { S3, E3: E, W3: Wt, pole, a, flat, S: J.pr(S3), E: J.pr(E), W: J.pr(W), hk: J.k(W[2]) };
 };
 /** the palm centre (card units) */
@@ -157,7 +158,8 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   let blink = bean ? blinkAt(t).any : palBlinkAt(t);
   if (bean) {
     if (Bm.dreamy > 0.001) { const k = Bm.dreamy; setEyes({ lid: 0.45, bot: 0.12 }, k); mouth = curve(13, dSmile); blush = lerp(blush, 0.7, k); }
-    if (Bm.up > 0.001) { const k = Bm.up; setEyes({ lid: 0, wide: 0.6, look: [0.35, -0.85] }, k); headDy -= 0.012 * k; tilt -= 0.04 * k; }
+    // (QA fix B5) LOOKING UP at the storm / the first drops: big round eyes with the pupils high, brows up, the head lifted + tilted back
+    if (Bm.up > 0.001) { const k = Bm.up; setEyes({ lid: 0, wide: 0.6, look: [0.3, -1] }, k); wide = Math.max(wide, 0.75 * k); browUp = Math.max(browUp, 10 * k); setBrows([-8, -4], k); headDy -= 0.025 * k; tilt -= 0.07 * k; }
     if (Bm.delight > 0.001) { const k = Bm.delight; browUp = Math.max(browUp, 9 * k); mouth = { kind: "grin", k: 0.55 * k }; }
     if (Bm.smug > 0.001) {
       // I KNOW: half-lidded, a closed SIDE smirk, one brow up, the head tilted back a touch
@@ -179,7 +181,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   } else {
     setEyes({ look: [Pm.lookAt * 0.7, 0.1] }, 1);
     if (Pm.deadpan > 0.001) { const k = Pm.deadpan; setEyes({ lid: 0.5, bot: 0.1 }, k); setBrows([3, 3], k); if (k > 0.4) mouth = curve(9, dFlat); }
-    if (Pm.up > 0.001) { const k = Pm.up; setEyes({ lid: 0.2, look: [-0.2, -0.85] }, k); headDy -= 0.01 * k; }
+    if (Pm.up > 0.001) { const k = Pm.up; setEyes({ lid: 0, look: [-0.2, -1] }, k); wide = Math.max(wide, 0.7 * k); browUp = Math.max(browUp, 8 * k); setBrows([-8, -4], k); headDy -= 0.022 * k; tilt += 0.06 * k; }
     if (Pm.watch > 0.001) { const k = Pm.watch; setEyes({ lid: 0.35, look: [0, -0.8] }, k); headDy -= 0.008 * k; }
     if (Pm.impressed > 0.001) { const k = Pm.impressed; setEyes({ lid: 0, wide: 0.6 }, k); browUp = Math.max(browUp, 12 * k); setBrows([-10, -6], k); mouth = curve(10, dSmile); }
     if (Pm.sniff > 0.001) { const k = Pm.sniff; setEyes({ lid: 1 }, cl01(k * 1.5)); blink = 0; headDy -= 0.008 * k; }
@@ -197,7 +199,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   const SR = S3(-1), SL = S3(1);
   // REST: both arms hang RELAXED at the SIDES, short + bent + sleeved, a smooth round fist each OUT from the body, beside the waist (a small
   // counter-swing while walking)
-  const ry0 = 0.68, rz = 0.06, rdx = 0.33, sw = 0.025 * wk * step;
+  const ry0 = 0.8, rz = 0.1, rdx = 0.36, sw = 0.025 * wk * step;
   const restR = armTo(J, SR, Uy(hip[0] - rdx, ry0 + sw), rz, Math.PI + 0.12, [-0.3, 0.1, -0.95], 0, true);
   const restL = armTo(J, SL, Uy(hip[0] + rdx, ry0 - sw), rz, Math.PI - 0.12, [0.3, 0.1, -0.95], 0, true);
   const armL = restL, armR = restR, waveBig = 1;

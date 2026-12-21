@@ -578,7 +578,9 @@ export const palMove = (t: number) => {
     return { on: true, dx: 0.42 * e, walk: f < PAL_IN + 9 ? 1 - u * 0.6 : 0, ph: 2.2 * (1 - e) , sq: -0.07 * Math.exp(-(f - PAL_IN) / 2.2) * Math.cos((f - PAL_IN) * 0.9), look: 0 };
   }
   if (id === 4 && f >= PAL_EXIT[0]) {
-    if (f >= PAL_GO) return { on: false, dx: 2.4, walk: 0, ph: 0, sq: 0, look: 1 };
+    // (QA fix B6) he SLIDES out to the screen-right 764-768 (accelerating steps: his face crosses the frame edge in 2 frames), never vanishes
+    if (f > PAL_EXIT[1]) return { on: false, dx: 2.4, walk: 0, ph: 0, sq: 0, look: 1 };
+    if (f >= PAL_GO) { const g = f - PAL_GO; return { on: true, dx: 0.06 + 0.16 * g + 0.055 * g * g, walk: 1, ph: 0.6 * g, sq: 0.03, look: 1 }; }
     const u = (f - PAL_EXIT[0]) / (PAL_GO - PAL_EXIT[0]);
     // the wind-up: a small squash + a lean of the weight toward the exit, eyes already gone to the screen-right
     return { on: true, dx: 0.06 * u * u, walk: 0, ph: 0, sq: -0.06 * Math.sin(Math.PI * Math.min(1, u * 1.2)), look: Math.min(1, u * 2) };
@@ -717,7 +719,7 @@ export const labelsAt = (t: number) => {
     know: f >= 100 && f < 270 ? labelFrom(f, 197, WF.know, 236) : 0,
     notrain: f >= 270 && f < 695 ? labelFrom(f, 338, WF.isnt, 372) : 0,
     bacteria: f >= 270 && f < 695 ? labelAt(f, WF.bacteria, 446) : 0,
-    splash: f >= 270 && f < 695 ? labelFrom(f, 466, WF.smack, 500) : 0,
+    splash: f >= 270 && f < 695 ? labelFrom(f, 469, WF.smack, 500) : 0,
     bubbles: f >= 270 && f < 695 ? labelFrom(f, 546, WF.bubbles, 572) : 0,
     shark: f >= 270 && f < 695 ? labelAt(f, WF.better, 684) : 0,
   };
@@ -760,7 +762,7 @@ export const RN_PAL = {
   palShirt: "#fff2dc", palShirtDk: "#d8c4a4", overall: "#5aa85a", overallDk: "#2f7a3a", hat: "#f4d488", hatDk: "#c8a050", hatBand: "#e8604a",
   palHair: "#7a4a2a", palHairDk: "#4a2a18", palShoe: "#8a5a3a", oMouth: "#4a1a2a",
   // FX
-  scent: "#d8f08a", scentDk: "#8ac04a", scentHi: "#fff8c8", drop: "#9fd8ff", dropHi: "#ffffff", dropRing: "#c8ecff", sparkle: "#fff6c8",
+  scent: "#ffe7a6", scentDk: "#d8a548", scentHi: "#fffbee", drop: "#9fd8ff", dropHi: "#ffffff", dropRing: "#c8ecff", sparkle: "#fff6c8",
   // THE MEME
   thought: "#ffffff", thoughtRim: "#241726", lens: "#e8f6ff",
   soilA: "#a8703e", soilB: "#8a5a32", soilC: "#6e4428", soilTop: "#c89a62", soilDamp: "#5a3a24", pebble: "#c8b8a8", pocket: "#4a2e1e",
@@ -785,7 +787,7 @@ export const RN_PAL = {
   labelBg: "#fff4dc", labelInk: "#2a1c3a", labelRim: "#ffd23a", stormTag: "#6a62a8", stormInk: "#ffffff", sniffTag: "#8ac04a", sniffInk: "#ffffff",
   knowTag: "#ffd23a", knowInk: "#2a1c3a", notTag: "#ff6a5a", notInk: "#ffffff", bacTag: "#3fae5a", bacInk: "#ffffff", splashTag: "#3a9ae8", splashInk: "#ffffff",
   bubblesTag: "#7ad0f0", bubblesInk: "#2a1c3a", sharkTag: "#ff8a3a", sharkInk: "#ffffff",
-  bubbleBg: "#ffffff", bubbleInk: "#241726", bubbleRim: "#241726", dropIcon: "#7ac8ff", swirlIcon: "#d8f08a", chevron: "#ffd23a", chevronInk: "#241726",
+  bubbleBg: "#ffffff", bubbleInk: "#241726", bubbleRim: "#241726", dropIcon: "#7ac8ff", swirlIcon: "#ffe08a", chevron: "#ffd23a", chevronInk: "#241726",
 };
 
 // ---------------- camera (FIRST PASS: rough; the CAM PASS frames against the merged sets / cast; every key word lands on a still camera) ------
@@ -877,10 +879,27 @@ export const camBase = (id: number, f: number): Cam => {
   const Q = (RIDE[id] ?? []).find((q) => f >= q.k[0].f && f <= q.k[q.k.length - 1].f);
   return Q ? camPathAt(Q, f) : camKey(CAMS[id], f);
 };
-/** the story camera at (id, f): camBase + the kicks (world.ts applies cam.rotateZ(roll)) */
+/** (QA fix B4) THE WHIP TILTS across the cuts 100 / 270 / 695: the outgoing shot whips DOWN over its last WHIP_OUT frames (accelerating), the
+ *  incoming shot arrives still whipping down from above (the sky) and settles in WHIP_IN frames (one continuous motivated move: down from the storm sky, from
+ *  the sun, from the rain onto the cast; faces only ever pushed LOWER in frame, clear of the top labels); [cut, strength (fraction of the look distance), sideways share] */
+const WHIPS: [number, number, number][] = [[100, -0.2, 0.2], [270, -0.2, -0.2], [695, -0.16, 0.12]];
+const WHIP_OUT = 5, WHIP_IN = 8;
+const whipOff = (f: number): [number, number] => {
+  for (const [c, a, sx] of WHIPS) {
+    if (f >= c - WHIP_OUT && f < c) { const u = (f - (c - WHIP_OUT) + 1) / WHIP_OUT; return [a * u * u * sx, a * u * u]; }
+    if (f >= c && f < c + WHIP_IN) { const u = 1 - (f - c) / WHIP_IN; return [-a * u * u * u * sx, -a * u * u * u]; }
+  }
+  return [0, 0];
+};
+/** the story camera at (id, f): camBase + the cut whips + the kicks (world.ts applies cam.rotateZ(roll)) */
 export const camAt = (id: number, f: number): Cam => {
   const b = camBase(id, f);
   const c: Cam = { pos: b.pos, look: b.look, fov: b.fov, roll: b.roll };
+  const [wx, wy] = whipOff(f);
+  if (wx || wy) {
+    const v = sub(c.look, c.pos), dist = len(v), r: V3 = [-v[2] / Math.hypot(v[0], v[2]), 0, v[0] / Math.hypot(v[0], v[2])];
+    c.look = [c.look[0] + r[0] * wx * dist, c.look[1] + wy * dist, c.look[2] + r[2] * wx * dist];
+  }
   for (const [kf, a] of KICKS) {
     const d = f - kf;
     if (d >= 0 && d < 10) {
