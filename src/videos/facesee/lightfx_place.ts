@@ -130,14 +130,14 @@ export class KitchenFx extends Base {
     this.glows.pos(0, sp, s.r * 8); this.glows.pos(1, sp, s.r * 26);
     this.glows.col(0, C("#fff0c8"), 0.6 * sk); this.glows.col(1, C("#ffb070"), 0.4 * K.halo * sk * (1 - 0.3 * hookW(f)));
     this.glows.col(2, C("#ffc890"), 0.14 * K.haze * (1 - D));
-    this.glows.col(3, C("#ffd890"), 0.8 * Lm * br);
+    this.glows.col(3, C("#ffd890"), 1.5 * Lm * br);
     this.glows.col(4, C("#ffbe80"), 0.1 * K.haze * (1 - D) * (1 - 0.5 * hookW(f)));
-    this.glows.col(5, C("#ffc888"), 0.1 * K.lamp * Lm * br);
+    this.glows.col(5, C("#ffc888"), 0.32 * K.lamp * Lm * br);
     this.glows.commit(true);
     // the warm sun patch on the floor (where the window light lands) + THE LAMP's round pools on the counter + floor
     this.sunPool.set(WL(-0.1, 0.006, 1.9), 1.5, 1.1, C("#ffc080"), 0.1 * K.pools * (1 - dip) * (0.92 + 0.08 * Math.sin(loopT(f))));
-    this.lampPool.set(WL(LAMP_C[0] + 0.15, 0.006, 0.6), 2.0, 1.5, C("#ffd890"), 0.12 * K.lamp * Lm);
-    this.lampTop.set(WL(LAMP_C[0], COUNTER_Y + 0.004, (LAMP_C[2] + COUNTER_Z1) / 2 - 0.1), 0.9, 0.38, C("#ffe0a0"), 0.14 * K.lamp * Lm);
+    this.lampPool.set(WL(LAMP_C[0] + 0.15, 0.006, 0.6), 2.0, 1.5, C("#ffd890"), 0.3 * K.lamp * Lm);
+    this.lampTop.set(WL(LAMP_C[0], COUNTER_Y + 0.004, (LAMP_C[2] + COUNTER_Z1) / 2 - 0.1), 0.9, 0.38, C("#ffe0a0"), 0.35 * K.lamp * Lm);
     const G = glowAt(t);
     this.flash.set(cam, G.gold > G.flash ? C("#ffcf5a") : C("#e8fff0"), 0.06 * Math.max(G.flash, G.gold));
     this.motes.look(C(D > 0.5 ? "#ffe8c0" : "#ffd890"), 0.5 * K.motes, cyc(f, 1 / 5));

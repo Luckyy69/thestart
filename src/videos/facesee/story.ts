@@ -127,7 +127,7 @@ export const KITCHEN: V3 = [0, 0, 0];
  *  easing out to gone at HOOK_OUT; its top edge at HOOK_TOP, its bottom edge ~HOOK_BOTTOM. The outlet face (C1outlet) + BEAN's face (C1bean)
  *  sit below HOOK_CLEAR_Y while it shows. FACES punches on "face" 18 (HOOK_PULSE, the bounce peaks ON 18). */
 export const HOOK_LINES = ["YOUR BRAIN", "SEES", "*FACES*"];
-export const HOOK_OUT = 75, HOOK_TOP = 0.125, HOOK_BOTTOM = 0.33, HOOK_CLEAR_Y = 0.36, HOOK_SIZE = 124, HOOK_WORD_GAP = 0.2;
+export const HOOK_OUT = 66, HOOK_TOP = 0.125, HOOK_BOTTOM = 0.33, HOOK_CLEAR_Y = 0.36, HOOK_SIZE = 124, HOOK_WORD_GAP = 0.2;
 export const HOOK_PULSE = [WF.face - 2];
 /** the pauses (frames, [a, b)): THE BREATH "shocked!" -> "Now" (162-204: BEAN's slow look into the lens; the cut 204), PAUSE1 "face..." ->
  *  "in" (the double take lands), PAUSE2 "outlet?" -> "Your" (the reveal holds; the cut 73), PAUSE3 "you." -> "Your" (the glide to the
@@ -258,7 +258,7 @@ export const LOOK_RAMPS: [Look, Look, number, number, Place][] = [
 ];
 /** shots that share another shot's (frozen) sun: every shot uses the hook's world bearing (one sun; THE LOOP 4 == 1) */
 export const SUN_FROM: Record<number, number> = { 2: 1, 3: 1, 4: 1 };
-export const CUTS = [73, 204, 569];
+export const CUTS = [73, 204, 569, 646];
 export const shotAt = (f: number) => { for (const s of SHOTS) if (f >= s.a && f < s.b) return s; return SHOTS[SHOTS.length - 1]; };
 export const shotStart = (id: number) => SHOTS[id - 1].a / FPS;
 export const inPlace = (id: number, p: Place) => SHOTS[id - 1].place === p;
@@ -400,7 +400,7 @@ export const TOASTER_SIZE: V3 = [0.3, 0.21, 0.17];
 export const TOAST_SLOT_Y = COUNTER_Y + 0.21;
 /** THE TOAST (a soft rounded slice, TOAST_W x TOAST_H, a golden crust; its face = two round burn marks + one round "o" burn mark, facing the
  *  lens once it stands on the plate) */
-export const TOAST_W = 0.11, TOAST_H = 0.12;
+export const TOAST_W = 0.13, TOAST_H = 0.14;
 export const PLATE_C: V3 = [0.27, COUNTER_Y, -0.62], PLATE_R = 0.11;
 export const OUTLET_C: V3 = [0.52, 1.12, BACK_Z + 0.01], OUTLET_R = 0.075;
 /** the outlet's holes (outlet-local metres: x right, y up): the two round EYE holes (+-x, y, r) + the round "o" MOUTH hole (y, r) */
@@ -410,8 +410,9 @@ export const OUTLET_EYE: V3 = [0.024, 0.018, 0.011], OUTLET_MOUTH: [number, numb
 export const WASHER_C: V3 = [-1.05, 0, -0.69];
 export const WASHER_DOOR: V3 = [-1.05, 0.4, COUNTER_Z1 + 0.01], WASHER_DOOR_R = 0.19;
 export const WASHER_DIAL: V3 = [0.1, 0.74, 0.035];
-export const LAMP_C: V3 = [0.1, 2.32, -0.55], LAMP_R = 0.17;
-export const SWITCH_C: V3 = [JAMB_X - 0.015, 1.24, 0.1], SWITCH_R = 0.065;
+/** (QA B10) the lamp sits centre-right over the counter (clear of the top-left watermark corner in the two-shots) */
+export const LAMP_C: V3 = [0.62, 2.32, -0.42], LAMP_R = 0.17;
+export const SWITCH_C: V3 = [JAMB_X - 0.015, 0.98, 0.1], SWITCH_R = 0.065;
 /** OUTSIDE: the street-side ground height, THE CAR (base centre; nose-in toward +z, its front at CAR_C z + CAR_L / 2), its face point, the
  *  curb line, THE HOUSE across the street (base centre, width, wall height; a round roof up to ~HOUSE_TOP) + its face point */
 export const OUT_Y = 0.45;
@@ -428,7 +429,10 @@ export const FC_SUN_BEARING = 268, FC_SUN_EL = 9;
 export const FC_LAMP_BEARING = 280, FC_LAMP_EL = 62;
 /** BEAN's spot (local; his BASE = the floor point between his feet): shots 1, 3, 4. BEAN_WIN: shot 2 (by the window + the toaster) */
 export const BEAN_SPOT: V3 = [-0.25, GROUND_Y, 0.35];
-export const BEAN_WIN: V3 = [-1.35, GROUND_Y, 0.2];
+export const BEAN_WIN: V3 = [-0.5, GROUND_Y, 0.18];
+/** (QA B2) shot 4 (C4ask, the tighter two-shot): BEAN + PAL a touch closer together round the outlet (a cheat on the cut 569) */
+export const BEAN_ASK: V3 = [0.06, GROUND_Y, 0.35];
+export const PAL_ASK: V3 = [0.98, GROUND_Y, 0.12];
 /** PAL's spot (local; beside BEAN on the screen-right by the doorway jamb + the switch, a clear gap: the outlet shows between them): shots 3,
  *  4. PAL_OUT = out through the doorway beyond the screen-right edge (THE LOOP's exit, PAL_EXIT) */
 export const PAL_SPOT: V3 = [0.95, GROUND_Y, 0.12];
@@ -438,7 +442,7 @@ export const STAND_HEAD_DY = BEAN_HEAD_Y;
 /** the object faces (rings, notices, the meme thumbnails, the mustaches) */
 export type Obj = "outlet" | "car" | "toast" | "washer" | "house";
 /** a face's soft ring radius (m) round its face point (faceAt) */
-export const FACE_R: Record<Obj, number> = { outlet: 0.11, car: 0.78, toast: 0.1, washer: 0.36, house: 1.5 };
+export const FACE_R: Record<Obj, number> = { outlet: 0.11, car: 0.6, toast: 0.12, washer: 0.36, house: 1.5 };
 
 /** the 2D OVERLAYS (fractions of the frame: centre x, y, CAP height as a fraction of the frame height (>= 0.06)): "OUTLET?" (BOTTOM: the hook
  *  text is up top until 75), "SMILING!" / "SHOCKED!" (top), "MOOD: / SHOCKED" + "GUYS!" (bottom: THE FACE DETECTOR is up top), THE THOUGHT
@@ -460,7 +464,7 @@ const Pw = (x: number, y: number, z: number): V3 => at(KITCHEN, x, y, z);
 export type Sitter = "bean" | "pal";
 export type Who = Sitter;
 /** a character's card-plane ANCHOR in shot id (world): BEAN = BEAN_SPOT (shot 2: BEAN_WIN), PAL = PAL_SPOT */
-export const seatAt = (who: Sitter, id: number): V3 => { const p = who === "pal" ? PAL_SPOT : id === 2 ? BEAN_WIN : BEAN_SPOT; return Pw(p[0], p[1], p[2]); };
+export const seatAt = (who: Sitter, id: number): V3 => { const p = who === "pal" ? (id === 4 ? PAL_ASK : PAL_SPOT) : id === 2 ? BEAN_WIN : id === 4 ? BEAN_ASK : BEAN_SPOT; return Pw(p[0], p[1], p[2]); };
 /** a character's head centre at rest (world): the contract line (fx / lightfx guards; cast headAt is the drawn one) */
 export const headRestPt = (who: Who, id: number): V3 => { const s = seatAt(who, id); return [s[0], s[1] + STAND_HEAD_DY, s[2] + 0.04]; };
 /** BEAN's head centre at rest (world, BEAN_SPOT) */
@@ -603,15 +607,14 @@ export const PAL_EXIT: [number, number] = [636, 644];
  *  right of his spot, on = drawn at all, sq = wind-up squash, look = eyes to the screen-right. Hidden in shots 1 + 2 (he is first seen on
  *  the cut 204, already at the switch). */
 export const PAL_GO = PAL_EXIT[0] + 4;
+/** (QA A3 / A4 / B9 / B10) THE LOOP is a HARD CUT from C4ask to a slightly wide outlet close-up that pushes in to C1outletTop (662): no
+ *  face ever slides through a frame edge, nobody exits, nothing floats at the jamb */
+export const LOOP_CUT = 646;
 export const palMove = (t: number) => {
   const f = t * FPS, id = shotAt(f).id;
   if (id <= 2) return { on: false, dx: 2.4, walk: 0, ph: 0, sq: 0, look: 0 };
-  if (id === 4 && f >= PAL_EXIT[0]) {
-    if (f > PAL_EXIT[1]) return { on: false, dx: 2.4, walk: 0, ph: 0, sq: 0, look: 1 };
-    if (f >= PAL_GO) { const g = f - PAL_GO; return { on: true, dx: 0.06 + 0.16 * g + 0.055 * g * g, walk: 1, ph: 0.6 * g, sq: 0.03, look: 1 }; }
-    const u = (f - PAL_EXIT[0]) / (PAL_GO - PAL_EXIT[0]);
-    return { on: true, dx: 0.06 * u * u, walk: 0, ph: 0, sq: -0.06 * Math.sin(Math.PI * Math.min(1, u * 1.2)), look: Math.min(1, u * 2) };
-  }
+  // (QA A3 / A4) no exit slide: PAL stays whole in C4ask until THE LOOP CUT (LOOP_CUT) takes the camera to the outlet close-up
+  if (id === 4 && f >= LOOP_CUT) return { on: false, dx: 0, walk: 0, ph: 0, sq: 0, look: 0 };
   return { on: true, dx: 0, walk: 0, ph: 0, sq: 0, look: 0 };
 };
 /** PAL's live spot + walk / face / look (palMove's dx on his seat) */
@@ -688,7 +691,7 @@ export const moodAt = (t: number) => {
 export const MUSTACHE_F: Record<"outlet" | "car" | "toast" | "washer", number> = { outlet: 524, car: 531, toast: 538, washer: WF.guys };
 export const mustacheAt = (t: number, which: "outlet" | "car" | "toast" | "washer" | "real") => {
   const f = t * FPS;
-  if (which === "real") return shotAt(f).id !== 4 || f >= 646 ? 0 : f < 640 ? (f < 570 ? 0 : keys(f, [[570, 0], [572, 1.25], [574, 0.92], [576, 1]])[0]) : popOut(f, 640, 646);
+  if (which === "real") return shotAt(f).id !== 4 || f >= 658 ? 0 : f < 652 ? (f < 570 ? 0 : keys(f, [[570, 0], [572, 1.25], [574, 0.92], [576, 1]])[0]) : popOut(f, 652, 658);
   const m = MUSTACHE_F[which];
   return f < m - 3 || f >= 567 ? 0 : keys(f, [[m - 3, 0], [m - 1, 1.25], [m + 1, 0.92], [m + 3, 1]])[0];
 };
@@ -855,29 +858,34 @@ const OC = OUTLET_C, BZ = BEAN_SPOT[2];
 const C1outletTop = (f: number) => K(f, Pc(OC[0] + 0.3, OC[1] + 0.12, OC[2] + 1.5), Pc(OC[0] + 0.02, OC[1] + 0.12, OC[2]), 30);
 const C1outlet = (f: number) => K(f, Pc(OC[0] + 0.25, OC[1] + 0.11, OC[2] + 1.28), Pc(OC[0] + 0.02, OC[1] + 0.11, OC[2]), 30);
 // C1bean (18-36): THE WHIP lands on BEAN's face (head + shoulders, the outlet off the screen-right behind him); THE DOUBLE TAKE
-const C1bean = (f: number) => K(f, Pc(0.75, 1.45, BZ + 3.5), Pc(-0.15, 1.38, BZ + 0.04), 34);
+const C1bean = (f: number) => K(f, Pc(-0.5, 1.5, BZ + 3.5), Pc(-0.18, 1.38, BZ + 0.04), 34);
 // C1reveal (46-73): BEAN whole in the sunrise kitchen + THE OUTLET beside him (its ring), the window + the sun, the toaster, the washer
-const C1reveal = (f: number) => K(f, Pc(0.0, 1.3, 4.5), Pc(-0.2, 1.05, -0.4), 44);
+const C1reveal = (f: number) => K(f, Pc(-1.0, 1.35, 4.5), Pc(0.1, 1.18, -0.4), 36);
 // C2window (73-110): BEAN at the window (BEAN_WIN) + THE CAR's smiling face through the round window, the sun above its roof; "SMILING!" top
-const C2window = (f: number) => K(f, Pc(-0.45, 1.85, 3.3), Pc(-1.1, 1.15, -1.0), 50);
+const C2window = (f: number) => K(f, Pc(-1.3, 1.9, 3.1), Pc(-0.74, 1.25, -1.0), 50);
 // C2toast (124-204): BEAN (BEAN_WIN) + the counter: THE TOASTER + THE PLATE in clear view on his screen-right; "SHOCKED!" top
-const C2toast = (f: number) => K(f, Pc(-0.6, 1.5, 4.9), Pc(-0.62, 1.02, -0.4), 46);
+const C2toast = (f: number) => K(f, Pc(-0.6, 1.15, 4.6), Pc(-0.31, 1.03, -0.1), 31);
 // C3turn (204-222): the wide kitchen: the window + its sun (left), THE LAMP (top), BEAN centre, PAL at the jamb + the switch (right)
-const C3turn = (f: number) => K(f, Pc(-0.9, 1.0, 5.2), Pc(0.26, 1.45, -0.6), 53);
+const C3turn = (f: number) => K(f, Pc(-0.3, 1.0, 5.2), Pc(0.08, 1.36, -0.6), 56);
 // C3meme (238-444): BEAN + PAL (head to knees) low in frame + THE FACE DETECTOR's room ABOVE them; labels bottom
 const C3meme = (f: number) => K(f, Pc(0.35, 1.45, 5.5), Pc(0.35, 1.71, 0.3), 50);
-const C3memeIn = (f: number) => K(f, Pc(0.35, 1.42, 4.7), Pc(0.35, 1.70, 0.2), 50);
+const C3memeIn = (f: number) => K(f, Pc(0.35, 1.44, 5.05), Pc(0.35, 1.70, 0.25), 50);
 // C4ask (569-644): BEAN + PAL (both faces whole, mid-frame) into the lens, THE OUTLET (+ its tiny mustache) in the gap between them, THE
 // COMMENT BUBBLE above the faces, "TELL ME" below them
-const C4ask = (f: number) => K(f, Pc(0.44, 1.33, 13.3), Pc(0.44, 1.24, 0.0), 16.8);
+const C4ask = (f: number) => K(f, Pc(0.52, 1.33, 13.3), Pc(0.52, 1.3, 0.0), 13.6);
+// THE LOOP CUT (646): a slightly wide outlet close-up (nobody in frame) that pushes in to C1outletTop by 662
+const C1outletWide = (f: number) => K(f, Pc(OC[0] + 0.42, OC[1] + 0.1, OC[2] + 2.05), Pc(OC[0] + 0.02, OC[1] + 0.06, OC[2]), 26);
 export const CAMS: Record<number, CK[]> = {
   1: [C1outletTop(0), C1outlet(10), C1bean(18), C1bean(36), C1reveal(46), C1reveal(73)],
   2: [C2window(73), C2window(110), C2toast(124), C2toast(204)],
   3: [C3turn(204), C3turn(222), C3meme(238), C3meme(444), C3memeIn(470), C3memeIn(569)],
-  4: [C4ask(569), C4ask(644), C1outletTop(662), C1outletTop(TOTAL)],
+  4: [C4ask(569), C4ask(LOOP_CUT), C1outletWide(LOOP_CUT), C1outletTop(662), C1outletTop(TOTAL)],
 };
 /** per shot: RIDEs (continuous flights through several keys; used inside [first key, last key]). None in the first pass. */
-export const RIDE: Record<number, Path[]> = {};
+const mid3 = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+/** THE WHIP-PAN 10-18 rides through a pulled-back mid key (QA A3-rule): BEAN's face enters small + whole, never sliced at the frame edge. */
+const C1whip = (f: number): CK => { const a = C1outlet(10), b = C1bean(18), m = mid3(a.pos, b.pos, 0.45); return K(f, [m[0], m[1], m[2] + 2.6], mid3(a.look, b.look, 0.6), 44); };
+export const RIDE: Record<number, Path[]> = { 1: [{ k: [C1outlet(10), C1whip(13), C1bean(18)], rest: [true, true] }] };
 /** camera shakes: [frame, amplitude] ("FACE!" 283, "GUYS!" 544). Never at the loop. */
 const KICKS: [number, number][] = [[WF.faces, 0.0004], [WF.guys, 0.0005]];
 
@@ -920,7 +928,7 @@ const WHIPS: [number, number, number][] = [[73, -0.2, 0], [204, -0.2, 0], [569, 
 const WHIP_OUT = 5, WHIP_IN = 8;
 const whipOff = (f: number): [number, number] => {
   for (const [c, a, sx] of WHIPS) {
-    if (f >= c - WHIP_OUT && f < c) { const u = (f - (c - WHIP_OUT) + 1) / WHIP_OUT; return [a * u * u * sx, a * u * u]; }
+    if (f >= c - WHIP_OUT && f < c) { const u = (f - (c - WHIP_OUT) + 1) / WHIP_OUT; return [-a * u * u * sx, -a * u * u]; }
     if (f >= c && f < c + WHIP_IN) { const u = 1 - (f - c) / WHIP_IN; return [-a * u * u * u * sx, -a * u * u * u]; }
   }
   return [0, 0];
@@ -947,7 +955,7 @@ export const camAt = (id: number, f: number): Cam => {
 };
 // mild lens blur only (the street + the house soften): [frame, cInf], linearly blended between keys (no pops); equal at THE LOOP's ends
 // (669 == 0); steps only on the cuts.
-const DOFK: [number, number][] = [[0, 0.045], [10, 0.045], [18, 0.04], [46, 0.035], [72, 0.035], [73, 0.03], [203, 0.03], [204, 0.025], [568, 0.025], [569, 0.035], [644, 0.035], [662, 0.045], [TOTAL, 0.045]];
+const DOFK: [number, number][] = [[0, 0.045], [10, 0.045], [18, 0.04], [46, 0.035], [72, 0.035], [73, 0.03], [203, 0.03], [204, 0.025], [568, 0.025], [569, 0.035], [645, 0.035], [646, 0.045], [TOTAL, 0.045]];
 export const dofAt = (f: number): { cInf: number; focus?: (f: number) => V3 } => {
   let i = 0;
   while (i < DOFK.length - 1 && f >= DOFK[i + 1][0]) i++;

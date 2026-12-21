@@ -153,20 +153,22 @@ export class Props {
     // (a warm chestnut, lighter than the dark holes so the eyes + mouth stay readable round it; slim, sitting in the gap between them. It
     // lives on the NOINK layer: at C4ask's size the ink lines of the holes + its own outline merged into one dark blob; a thin dark-brown
     // shell behind it is its own soft outline instead)
-    const E = new Batch(0.34), SC = "#6e3a1c", SH = "#b06a3a", SO = "#2e1810";
+    // (QA B5) a BIG clear light HANDLEBAR: two wide flat lobes pinched thin at the middle (no centre blob), each outer end sweeping up into a
+    // round tip well outside the eye holes; ~1.6x the old sticker, a light chestnut, sitting in the gap between the eye holes + the mouth hole
+    const E = new Batch(0.34), SC = "#9a5a2a", SH = "#e0aa72", SO = "#4a2614";
     const stacheParts = (k: number, dz: number, col: string, hi: boolean) => {
       for (const s of [-1, 1]) {
-        E.add(T(sph(0.016 * k, 0, 0, 0, 1.3, 0.74, 0.45, 18), s * 0.019, -0.001, dz, 0, 0, s * 0.2), col, "soft");
-        E.add(sph(0.0078 * k, s * 0.04, 0.0058, dz, 1, 1, 0.5, 12), col, "soft");
-        if (hi) E.add(sph(0.0048, s * 0.018, 0.004, 0.0068, 1.7, 0.55, 0.4, 10), SH, "soft");
+        E.add(T(sph(0.024 * k, 0, 0, 0, 1.35, 0.36, 0.4, 20), s * 0.026, 0, dz, 0, 0, s * 0.16), col, "soft");
+        E.add(T(sph(0.012 * k, 0, 0, 0, 1.3, 0.6, 0.45, 14), s * 0.052, 0.0055, dz, 0, 0, s * 0.85), col, "soft");
+        E.add(sph(0.0068 * k, s * 0.061, 0.0135, dz, 1, 1, 0.5, 12), col, "soft");
+        if (hi) E.add(T(sph(0.0085, 0, 0, 0, 1.8, 0.4, 0.4, 10), s * 0.024, 0.003, 0.009, 0, 0, s * 0.16), SH, "soft");
       }
-      E.add(sph(0.0075 * k, 0, -0.0008, 0.001 + dz, 1, 0.85, 0.5, 12), col, "soft");
     };
     stacheParts(1.16, -0.003, SO, false);
     stacheParts(1, 0, SC, true);
     E.build(this.stache, false);
     this.stache.traverse((o) => o.layers.set(NOINK));
-    this.stache.position.set(0, (OUTLET_EYE[1] - OUTLET_EYE[2] + OUTLET_MOUTH[0] + OUTLET_MOUTH[1]) / 2 - 0.001, DOME + 0.004);
+    this.stache.position.set(0, (OUTLET_EYE[1] - OUTLET_EYE[2] + OUTLET_MOUTH[0] + OUTLET_MOUTH[1]) / 2 - 0.003, DOME + 0.004);
     this.outlet.add(this.stache);
     this.outlet.position.set(OUTLET_C[0], OUTLET_C[1], OUTLET_C[2]); this.root.add(this.outlet);
   }

@@ -193,3 +193,15 @@ export const worldRect = (P: V3, r: number, a: number, b: number, step = 4): Rec
   }
   return R ? [R] : [];
 };
+
+/** (QA A5) THE HANDLEBAR MUSTACHE outline (one closed SVG path, unit r = ~half its width, y down, centred on 0): two wide flat lobes
+ *  pinched thin at the middle (no centre blob), their outer ends curling UP into round tips. Shared by the meme stickers + the GUYS! icon. */
+export const stacheD = (r: number) => {
+  const R = (x: number, y: number) => `${(x * r).toFixed(2)} ${(y * r).toFixed(2)}`, L = (x: number, y: number) => R(-x, y);
+  return `M${R(0, -0.1)} C${R(0.2, -0.24)} ${R(0.55, -0.24)} ${R(0.74, -0.12)} C${R(0.84, -0.06)} ${R(0.9, -0.14)} ${R(0.92, -0.24)} `
+    + `C${R(0.94, -0.34)} ${R(1.06, -0.36)} ${R(1.07, -0.25)} C${R(1.08, -0.08)} ${R(0.92, 0.12)} ${R(0.6, 0.18)} C${R(0.36, 0.22)} ${R(0.14, 0.16)} ${R(0, 0.06)} `
+    + `C${L(0.14, 0.16)} ${L(0.36, 0.22)} ${L(0.6, 0.18)} C${L(0.92, 0.12)} ${L(1.08, -0.08)} ${L(1.07, -0.25)} C${L(1.06, -0.36)} ${L(0.94, -0.34)} ${L(0.92, -0.24)} `
+    + `C${L(0.9, -0.14)} ${L(0.84, -0.06)} ${L(0.74, -0.12)} C${L(0.55, -0.24)} ${L(0.2, -0.24)} ${R(0, -0.1)} Z`;
+};
+/** the mustache colours: a warm mid-brown (never near-black) + a tan shine */
+export const STACHE_COL = "#8a4a24", STACHE_HI = "#d29a62";

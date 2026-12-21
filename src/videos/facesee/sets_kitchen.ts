@@ -294,8 +294,8 @@ export class KitchenShell {
   update(_id: number, t: number, _f: number, cam?: THREE.Camera) {
     const Lm = lampAt(t), Pp = palPressAt(t), Cr = carAt(t), D = dusk(t);
     // THE LAMP: plain warm glass -> a glowing warm dome (+ a hot inner core)
-    this.lampMat.color.set(P.lampGlass).lerp(new THREE.Color("#ffe2a0"), Lm.on).multiplyScalar(0.92 + 0.42 * Lm.on);
-    this.lampIn.opacity = 0.55 * Lm.on;
+    this.lampMat.color.set(P.lampGlass).lerp(new THREE.Color("#ffe2a0"), Lm.on).multiplyScalar(0.92 + 0.75 * Lm.on);
+    this.lampIn.opacity = 0.8 * Lm.on;
     this.btn.position.x = H.switch[0] - 0.03 + 0.014 * Pp.tap;
     this.btn.scale.set(1, 1 - 0.08 * Pp.tap, 1 - 0.08 * Pp.tap);
     // THE CAR: the happy hop + the headlight glint

@@ -22,7 +22,7 @@ import {
   labelsAt, ovOp, FC_PAL, shotAt, sunDiscPt, SUN_R_DEG, OUTLET_SCR, SMILING_SCR, SHOCKED_SCR, MOOD_SCR, GUYS_SCR, FPS, HOOK_OUT, HOOK_BOTTOM,
   faceAt, FACE_R, TOAST_LAND_F, Obj,
 } from "./story";
-import { OW, OH, OM, MIN_CAP, MIN_SX, textW, fsForCap, snap, Word, solve, facesOver, bodiesOver, CAP_BAND, Rect, worldRect } from "./ov_kit";
+import { OW, OH, OM, MIN_CAP, MIN_SX, textW, fsForCap, snap, Word, solve, facesOver, bodiesOver, CAP_BAND, Rect, worldRect, stacheD, STACHE_COL, STACHE_HI } from "./ov_kit";
 import { thoughtRects } from "./ov_thought";
 import { camB, ndc } from "./fx_cam";
 
@@ -169,10 +169,9 @@ const Sticker: React.FC<{ icon: Icon; r: number; flat?: boolean }> = ({ icon, r,
         </g>
       ) : null}
       {icon === "stache" ? (
-        <g stroke={ink} strokeWidth={sw * 0.8}>
-          <ellipse cx={-r * 0.26} cy={0} rx={r * 0.32} ry={r * 0.17} fill={P.stache} transform={`rotate(12 ${-r * 0.26} 0)`} />
-          <ellipse cx={r * 0.26} cy={0} rx={r * 0.32} ry={r * 0.17} fill={P.stache} transform={`rotate(-12 ${r * 0.26} 0)`} />
-          <ellipse cx={-r * 0.32} cy={-r * 0.05} rx={r * 0.1} ry={r * 0.04} fill={P.stacheHi} stroke="none" />
+        <g>
+          <path d={stacheD(r * 0.62)} transform={`translate(0 ${r * 0.06})`} fill={STACHE_COL} stroke={ink} strokeWidth={sw * 0.8} strokeLinejoin="round" />
+          {[-1, 1].map((s) => <ellipse key={s} cx={s * 0.25 * r} cy={0} rx={r * 0.13} ry={r * 0.035} fill={STACHE_HI} />)}
         </g>
       ) : null}
     </g>

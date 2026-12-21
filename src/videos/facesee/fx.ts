@@ -7,15 +7,13 @@
 //     white inner rim + four tiny round corner dots (round only: never brackets, never lines); feathered; never over BEAN's / PAL's face.
 //   THE "!" POPS (noticeAt.bang): a round white bubble with a chunky rounded "!" (a rounded bar + a round dot, drawn: no font) popping above
 //     BEAN's head on each double-take SNAP (27, 93, 137), out after snap + 14.
-//   THE SLIPPER PUFFS (agent c): round dust puffs left behind by PAL's exit slide (PAL_GO 640-656).
 // Every fx card sits a little IN FRONT of what it decorates (moved along the camera ray, its on-screen size kept). Rules: nothing pops on one
 // frame; no words; nothing in the watermark corner; nothing over a face; nothing tube- or stick-shaped. Every fading fx card is a SOFT (see-
 // through) card, so nothing pops when it fades. Sizes are in world / screen-relative units (visH).
 import { INK, Pen } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, FC_PAL, FACE_R, Obj, faceRingAt, faceAt, noticeAt, NOTICES, shotAt, HOOK_OUT, HOOK_CLEAR_Y } from "./story";
+import { V3, FPS, FC_PAL, FACE_R, Obj, faceRingAt, faceAt, noticeAt, NOTICES, shotAt, HOOK_OUT, HOOK_CLEAR_Y, palPressAt, switchPt } from "./story";
 import { headScr, headLocalW, castOn } from "./cast";
-import { baseAt, PAL_GO } from "./cast_fc_bean";
 import { B_A } from "./cast_bean";
 import { camB, ndc, visH } from "./fx_cam";
 import { camOf, F } from "./cast_tn_kit";
@@ -58,12 +56,12 @@ const hsh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 
 /** a FACE-DETECT RING (canvas 256): a soft mint glow halo, a mint ring with an ink rim + a white inner rim, four tiny round dots at the
  *  diagonals (round only); pulse brightens it */
 const ring = (g: G, a: number, pulse: number) => withAlpha(g, a, (h) => {
-  const gl = h.createRadialGradient(128, 128, 84, 128, 128, 126); gl.addColorStop(0, "rgba(200,255,208,0)"); gl.addColorStop(0.5, `rgba(200,255,208,${0.35 + 0.4 * pulse})`); gl.addColorStop(1, "rgba(200,255,208,0)");
-  h.fillStyle = gl; h.beginPath(); h.arc(128, 128, 126, 0, TAU); h.fill();
-  h.lineWidth = 22; h.strokeStyle = INK; h.beginPath(); h.arc(128, 128, 100, 0, TAU); h.stroke();
-  h.lineWidth = 14; h.strokeStyle = P.ring; h.beginPath(); h.arc(128, 128, 100, 0, TAU); h.stroke();
-  h.lineWidth = 4; h.strokeStyle = pulse > 0.3 ? P.ringHi : P.ringGlow; h.beginPath(); h.arc(128, 128, 94, 0, TAU); h.stroke();
-  for (let i = 0; i < 4; i++) { const an = Math.PI / 4 + (i * TAU) / 4; disc(h, 128 + Math.cos(an) * 116, 128 + Math.sin(an) * 116, 7, P.ring, 4); }
+  // (QA B6) a ROUND GLOWING ring (no ink rim: never a thin dark wire): a wide soft white-mint glow halo, a fat mint band, a bright inner rim
+  const gl = h.createRadialGradient(128, 128, 70, 128, 128, 127); gl.addColorStop(0, "rgba(255,255,255,0)"); gl.addColorStop(0.5, `rgba(235,255,238,${0.6 + 0.3 * pulse})`); gl.addColorStop(1, "rgba(235,255,238,0)");
+  h.fillStyle = gl; h.beginPath(); h.arc(128, 128, 127, 0, TAU); h.fill();
+  h.lineWidth = 30; h.strokeStyle = "rgba(255,255,255,0.75)"; h.beginPath(); h.arc(128, 128, 99, 0, TAU); h.stroke();
+  h.lineWidth = 22; h.strokeStyle = P.ring; h.beginPath(); h.arc(128, 128, 99, 0, TAU); h.stroke();
+  h.lineWidth = 6; h.strokeStyle = pulse > 0.3 ? P.ringHi : P.ringGlow; h.beginPath(); h.arc(128, 128, 92, 0, TAU); h.stroke();
 });
 /** THE "!" POP (canvas 256): a round white bubble (ink rim), a chunky rounded "!" (a round-capped bar + a round dot) in warm yellow */
 const bang = (g: G, a: number) => withAlpha(g, a, (h) => {
@@ -106,7 +104,12 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
     const R = faceRingAt(t, w);
     if (R.k < 0.02) continue;
     const Pt = faceAt(w, t), sz = 2 * FACE_R[w] * R.s * (1 + 0.06 * R.pulse), k = R.k * guard(Pt, sz * 0.3), pq = Math.round(R.pulse * 8) / 8;
-    if (k > 0.03) card(`fcRing|${w}|${q8(k)}|${pq}`, (p) => ring(p.g, k, pq), Pt, sz, sz, 0.04, { cw: 256, ch: 256 });
+    if (k > 0.03) card(`fcRing|${w}|${q8(k)}|${pq}`, (p) => ring(p.g, k, pq), Pt, sz, sz, w === "car" ? 2.3 : 0.04, { cw: 256, ch: 256 });
+  }
+  // ---- (QA A1 / B1) THE CLICK: a soft round glow ring swelling off the round switch the moment PAL's palm presses it (209-217) ----
+  if (id === 3 && f >= 209 && f < 217 && palPressAt(t).k > 0.5) {
+    const age = f - 209, Pt = switchPt(), sz = 0.2 * (0.75 + 0.1 * age), k = (age < 1 ? 0.6 : 1) * (1 - sm((age - 3) / 5)) * guard(Pt, sz * 0.3);
+    if (k > 0.03) card(`fcClick|${q8(k)}`, (p) => ring(p.g, k, 0.5), Pt, sz, sz, 0.5, { cw: 256, ch: 256 });
   }
   // ---- THE "!" POP above BEAN's head (screen-right of the crown, fully OUTSIDE the head outline) on each double-take snap ----
   // (agent c) its SPOT is chosen ONCE per notice (at the settle, snap + 4: it never jumps mid-pop): above the crown on the object's side,
@@ -142,17 +145,6 @@ export const fxAt = (id: number, t: number, cam: CamInfo): FxPlace[] => {
       const Pt = headLocalW(id, t, "bean", [-dir * B_A * (1.42 + 0.1 * ai + 0.06 * i), B_A * (-0.45 + 0.48 * i)]);
       const sz = V * (0.028 - 0.005 * i) * (0.6 + 0.5 * sm(ai / 3)), k = (1 - sm((ai - 2) / 5)) * cl((ai + 1) / 2) * guard(Pt, sz);
       if (k > 0.03) card(`fcWhoosh|${q8(k)}|${i}`, (p) => dust(p.g, k, 3 + i), Pt, sz * 1.2, sz, 0.25, { cw: 256, ch: 256 });
-    }
-  }
-  // ---- THE SLIPPER PUFFS left behind by PAL's exit slide (shot 4) ----
-  if (id === 4 && f >= PAL_GO && f < PAL_GO + 18) {
-    for (const [sf, ox] of [[PAL_GO, 0], [PAL_GO + 2, 0.08]] as [number, number][]) {
-      const age = f - sf;
-      if (age < 0 || age > 16) continue;
-      const b = baseAt("pal", id, (PAL_GO - 1) / FPS), V = vh(b);
-      const Pt: V3 = [b[0] + ox + 0.01 * age, b[1] + 0.1 + 0.012 * age, b[2] + 0.12];
-      const sz = 0.11 * V * (0.55 + 0.6 * sm(age / 9)), k = (1 - sm((age - 5) / 11)) * cl((age + 1) / 2) * guard(Pt, sz);
-      if (k > 0.03) card(`fcPuff|${q8(k)}|${sf % 7}`, (p) => dust(p.g, k, sf % 7), Pt, sz * 1.3, sz, 0.02, { cw: 256, ch: 256 });
     }
   }
   return out;

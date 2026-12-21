@@ -187,7 +187,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
     }
     if (Bm.o > 0.001) { const k = Bm.o; wide = Math.max(wide, 0.5 * k); browUp = Math.max(browUp, 10 * k); mouth = { kind: "o", k: 0.5 * k }; }
     if (Bm.lookCam > 0.001) { const k = Bm.lookCam; setEyes({ look: [0, 0] }, k); }
-    if (Bm.grin > 0.001) { const g = Bm.grin; setEyes({ lid: 0.25, bot: 0.22, wide: 0.5 }, g); wide = wide * (1 - g); browUp = Math.max(browUp, 8 * g); blush = lerp(blush, 0.9, g); mouth = { kind: "grin", k: 0.8 * g }; }
+    if (Bm.grin > 0.001) { const g = Bm.grin; setEyes({ lid: 0, bot: 0.3, wide: 0.5 }, g); wide = wide * (1 - g); browUp = browUp * (1 - g); setBrows([-9, -7], g); blush = lerp(blush, 0.9, g); mouth = { kind: "grin", k: 0.8 * g }; }
     sweat = 0;
   } else {
     setEyes({ look: [Pm.lookAt * 0.7, 0.1] }, 1);
@@ -197,7 +197,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
     if (Pm.up > 0.001) { const k = Pm.up; setEyes({ lid: 0.1, look: [-0.2, -1] }, k); browUp = Math.max(browUp, 6 * k); headDy -= 0.018 * k; tilt += 0.05 * k; }
     if (Pm.glance > 0.001) { const k = Pm.glance; setEyes({ lid: 0.5, look: [-1, 0.05] }, k); setBrows([4, 4], k); }
     // (agent c) THE GRIN at the mustaches: the deadpan cracks: happy squinty eyes, one brow up, a wide closed grin, rosy cheeks
-    if (Pm.grin > 0.001) { const k = Pm.grin; setEyes({ lid: 0.34, bot: 0.3, look: [0, 0] }, k); setBrows([-2, -4], k); browUp = Math.max(browUp, 10 * k); blush = lerp(blush, 0.95, k); mouth = { kind: "grin", k: 0.75 * k }; tilt -= 0.03 * k; }
+    if (Pm.grin > 0.001) { const k = Pm.grin; setEyes({ lid: 0, bot: 0.3, look: [0, 0] }, k); setBrows([-9, -7], k); browUp = browUp * (1 - k); blush = lerp(blush, 0.95, k); mouth = { kind: "grin", k: 0.75 * k }; }
     // the exit wind-up: eyes slide to the screen-right (where he is about to slide), a tiny determined flat mouth
     if (Mv.look > 0.001) { const k = Mv.look; setEyes({ lid: 0.15, look: [0.95, 0] }, k); setBrows([-4, 2], k); if (k > 0.5) mouth = curve(8, dFlat); }
   }
@@ -210,9 +210,9 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   const SR = S3(-1), SL = S3(1);
   // REST: both arms hang RELAXED at the SIDES, short + bent + sleeved, a smooth round fist each OUT from the body, beside the waist (a small
   // counter-swing while walking)
-  const ry0 = 0.8, rz = 0.1, rdx = 0.36, sw = 0.025 * wk * step;
-  const restR = armTo(J, SR, Uy(hip[0] - rdx, ry0 + sw), rz, Math.PI + 0.12, [-0.3, 0.1, -0.95], 0, true);
-  const restL = armTo(J, SL, Uy(hip[0] + rdx, ry0 - sw), rz, Math.PI - 0.12, [0.3, 0.1, -0.95], 0, true);
+  const ry0 = 0.77, rz = 0.1, rdx = 0.3, sw = 0.025 * wk * step;
+  const restR = armTo(J, SR, Uy(hip[0] - rdx, ry0 + sw), rz, Math.PI + 0.06, [-0.22, 0.35, -0.91], 0, true);
+  const restL = armTo(J, SL, Uy(hip[0] + rdx, ry0 - sw), rz, Math.PI - 0.06, [0.22, 0.35, -0.91], 0, true);
   let armL = restL, palmBig = 1;
   const armR = restR, waveBig = 1;
   // (agent c) PAL's SWITCH PRESS (palPressAt.k 204-222): his screen-right arm (the one nearer the jamb) rises SHORT + BENT (the elbow down +
@@ -223,15 +223,18 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   if (!bean) {
     const Pp = palPressAt(t);
     if (Pp.k > 0.001) {
-      const k = Pp.k, e = sm(k), ea = sm(cl01(k * 1.35)), fl = sm(cl01((k - 0.04) / 0.42));
+      // (QA A1) a FLAT OPEN PALM from the first frames (never a knuckled fist), the elbow bent DOWN + out (a clear V under the arm: never a
+      // straight sideways arm, never raised beside the head), the palm centre ON the round switch (SWITCH_C at PAL's shoulder height), the
+      // fingers toward the jamb (flat against the plate, turning via the down-right side: never up beside the face), pressing in on the tap
+      const k = Pp.k, e = sm(k), ea = sm(cl01(k * 1.25)), fl = sm(cl01(k / 0.06));
       const sw = switchPt(), q = J.w3([sw[0], Math.min(sw[1], base[1] + HIP_Y + SH_Y + PRESS_CAP), sw[2]]), zs = q[2] / UM + 0.035;
-      const pr = palmOf(restL), P0: P2 = [pr[0], pr[1]], P1: P2 = [q[0] - M(0.004) + M(0.012) * Pp.tap, q[1]];
-      // the palm travels UP close beside the body (tucked a touch in mid-way: the elbow keeps a clear bend, never a straight sideways arm)
-      const Pc: P2 = [lerp(P0[0], P1[0], e) - M(0.035) * Math.sin(Math.PI * e), lerp(P0[1], P1[1], sm(cl01(e * 1.15)))];
-      const a = lerpAng(Math.PI - 0.12, 0.95, ea), pole = mix3u([0.3, 0.1, -0.95], [0.35, 1, -0.15], sm(cl01(e * 2)));
+      const pr = palmOf(restL), P0: P2 = [pr[0], pr[1]], P1: P2 = [q[0] - M(0.006) + M(0.012) * Pp.tap, q[1]];
+      // the palm travels UP close beside the body (pulled 0.06 m in toward the body mid-way: the elbow keeps a clear bend)
+      const Pc: P2 = [lerp(P0[0], P1[0], e) - M(0.06) * Math.sin(Math.PI * e), lerp(P0[1], P1[1], sm(cl01(e * 1.1)))];
+      const a = lerpAng(Math.PI - 0.06, 1.25, ea), pole = mix3u([0.22, 0.35, -0.91], [0.4, 1, -0.1], sm(cl01(e * 2)));
       armL = armTo(J, SL, Pc, lerp(rz, zs, e), a, pole, fl, true);
-      // the open palm a touch bigger (the four lobes read at phone size), squashing flat onto the plate on the tap
-      palmBig = 1 + 0.18 * fl - 0.05 * Pp.tap;
+      // the open palm ~1.35x (the four lobes read at phone size), squashing flat onto the plate on the tap
+      palmBig = 1 + 0.35 * fl - 0.06 * Pp.tap;
     }
   }
   const lift = 0.035 * wk * Math.max(0, step), liftL = 0.035 * wk * Math.max(0, -step);

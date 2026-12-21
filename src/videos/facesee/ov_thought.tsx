@@ -26,7 +26,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import {
   thoughtAt, brainAt, radarAt, stopwatchAt, moodAt, mustacheAt, labelsAt, ovOp, FC_PAL, THOUGHT_SCR, FPS, FACE_ORDER, FACE_IN, MOOD_F, MUSTACHE_F, Mood, Obj,
 } from "./story";
-import { OW, OH, snap, facesOver, faceOf, bodiesOver, CAP_BAND, Rect, hits, Word, textW, fsForCap, MIN_CAP } from "./ov_kit";
+import { OW, OH, snap, facesOver, faceOf, bodiesOver, CAP_BAND, Rect, hits, Word, textW, fsForCap, MIN_CAP, stacheD, STACHE_COL, STACHE_HI } from "./ov_kit";
 import { headScr } from "./cast";
 
 const P = FC_PAL;
@@ -137,7 +137,7 @@ const InTag: React.FC<{ text: string; k: number; tag: string; ink: string }> = (
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 const ease = (u: number) => { const v = clamp(u, 0, 1); return v * v * (3 - 2 * v); };
 /** where the mustache sits on each screen face (y in face radii: between the eyes and the mouth) */
-const STACHE_Y: Record<string, number> = { outlet: 0.03, car: 0.12, toast: 0.04, washer: -0.24 };
+const STACHE_Y: Record<string, number> = { outlet: 0.065, car: 0.22, toast: 0.05, washer: -0.36 };
 /** a round thumbnail of an object's REAL face (no painted-on cartoon faces: the parts ARE the face) */
 const FaceThumb: React.FC<{ w: Obj; r: number; sw: number }> = ({ w, r, sw }) => {
   const ink = P.thoughtRim;
@@ -196,17 +196,12 @@ const MoodSticker: React.FC<{ m: Mood; r: number; sw: number }> = ({ m, r, sw })
     </g>
   );
 };
-/** a round, cute two-lobed MUSTACHE sticker (width ~2 r): puffy lobes, curled round tips, a soft shine */
+/** (QA A5) a clear light HANDLEBAR MUSTACHE sticker (half width ~1.07 r): two wide flat lobes pinched at the middle (no centre blob), the
+ *  outer ends curling up into round tips, a warm mid-brown with a tan shine on each lobe */
 const Stache: React.FC<{ r: number; sw: number }> = ({ r, sw }) => (
-  <g stroke={P.thoughtRim} strokeWidth={sw * 0.55} strokeLinejoin="round">
-    {[-1, 1].map((s) => (
-      <g key={s}>
-        <circle cx={s * 0.86 * r} cy={-0.2 * r} r={0.2 * r} fill={P.stache} />
-        <ellipse cx={s * 0.44 * r} cy={0} rx={0.5 * r} ry={0.28 * r} fill={P.stache} transform={`rotate(${s * -14} ${s * 0.44 * r} 0)`} />
-      </g>
-    ))}
-    <circle cx={0} cy={0.02 * r} r={0.17 * r} fill={P.stache} />
-    {[-1, 1].map((s) => <ellipse key={`h${s}`} cx={s * 0.46 * r} cy={-0.1 * r} rx={0.2 * r} ry={0.07 * r} fill={P.stacheHi} stroke="none" transform={`rotate(${s * -14} ${s * 0.46 * r} ${-0.1 * r})`} />)}
+  <g>
+    <path d={stacheD(r)} fill={STACHE_COL} stroke={P.thoughtRim} strokeWidth={sw * 0.5} strokeLinejoin="round" />
+    {[-1, 1].map((s) => <ellipse key={s} cx={s * 0.4 * r} cy={-0.1 * r} rx={0.22 * r} ry={0.05 * r} fill={STACHE_HI} opacity={0.85} transform={`rotate(${s * 8} ${s * 0.4 * r} ${-0.1 * r})`} />)}
   </g>
 );
 /** THE BRAIN (armless): a round cute pink-orange brain (two puffy hemispheres of round lobes, a soft centre groove, round folds), a tiny
@@ -364,8 +359,8 @@ export const Thought: React.FC = () => {
                         <FaceThumb w={w} r={r} sw={sw * 0.75} />
                         {st >= 0 && st <= 1 ? <circle r={r * (1.05 + 0.55 * st)} fill="none" stroke={P.watch} strokeWidth={sw * 1.3 * (1 - st)} opacity={1 - st} /> : null}
                         {st >= 0 && st <= 1 ? [0, 1, 2, 3, 4, 5].map((q) => <circle key={q} cx={Math.cos(q * 1.047 + 0.3) * r * (1.0 + 0.6 * st)} cy={Math.sin(q * 1.047 + 0.3) * r * (1.0 + 0.6 * st)} r={r * 0.09 * (1 - st)} fill={P.watch} />) : null}
-                        {ms > 0.01 ? <g transform={`translate(0 ${r * STACHE_Y[w]}) scale(${ms} ${ms * (1 - 0.3 * (ms - 1))})`}><Stache r={r * 0.6} sw={sw} /></g> : null}
-                        {mp > 0.01 ? <g transform={`translate(${r * 0.82} ${-r * 0.82}) scale(${mp})`}><MoodSticker m={Md.mood(i)} r={r * 0.5} sw={sw * 0.6} /></g> : null}
+                        {ms > 0.01 ? <g transform={`translate(0 ${r * STACHE_Y[w]}) scale(${ms} ${ms * (1 - 0.3 * (ms - 1))})`}><Stache r={r * 0.5} sw={sw} /></g> : null}
+                        {mp > 0.01 ? <g transform={`translate(${r * 0.82} ${-r * 0.82}) scale(${mp})`}><MoodSticker m={Md.mood(i)} r={r * 0.68} sw={sw * 0.6} /></g> : null}
                       </g>
                     </g>
                   );
