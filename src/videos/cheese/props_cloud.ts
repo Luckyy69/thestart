@@ -55,6 +55,6 @@ export class ThoughtCloud {
       g.translate(640, 420); g.scale(pop * 1.14, pop * 1.14); DRAW[S.pic](g, live); g.restore();
     });
     // the puffs: one under the cloud, one small, one at the crown of his head (small + apart: the word behind them stays readable)
-    const a = C.clone().addScaledVector(up, -S.h * 0.47).addScaledVector(ri, 0.3 * (S.to[0] - C.x)), z = new THREE.Vector3(...S.to), small = S.w < 0.7; this.puffs.forEach((p, i) => { p.position.lerpVectors(a, z, [0.1, 0.42, 0.72][i]); p.quaternion.copy(cam.quaternion); p.scale.setScalar(S.w * S.k * [0.105, 0.075, 0.05][i] * (small ? 0.92 : 1)); if (this.hid(f, i, p.position, S.w)) p.visible = false; });
+    const a = C.clone().addScaledVector(up, -S.h * 0.47).addScaledVector(ri, 0.3 * (S.to[0] - C.x)), z = new THREE.Vector3(...S.to), small = S.w < 0.7; this.puffs.forEach((p, i) => { p.position.lerpVectors(a, z, [0.1, 0.42, 0.72][i]); p.quaternion.copy(cam.quaternion); p.scale.setScalar(S.w * S.k * [0.105, 0.075, 0.05][i] * (small ? 0.92 : 1)); if (this.hid(f, i, p.position, S.w) || (i > 0 && f >= BEAT.laugh && f < BEAT.loopCut)) p.visible = false; });
   }
 }

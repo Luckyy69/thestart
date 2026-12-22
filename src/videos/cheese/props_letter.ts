@@ -58,7 +58,7 @@ export class CheeseLetter {
   private get(ch: Ch, stage: number) { const k = ch + stage; let e = this.v.get(k); if (!e) { e = { b: mesh(letterGeo(ch, stage), this.mat), f: isN(ch) ? null : sheet(ch, cheeseTex(ch, stage), FZ, 2) }; if (e.f) { freshBasic(e.f.material as THREE.MeshBasicMaterial, this.u); this.g.add(e.f); } this.g.add(e.b); this.v.set(k, e); } return e; }
   set(S: LState) {
     this.g.visible = S.on; if (!S.on) return; const e = this.get(S.ch, S.stage); this.v.forEach((o) => { o.b.visible = o === e; if (o.f) o.f.visible = o === e; }); this.u.value = lossOf(S.fresh);
-    this.g.position.set(...S.p); this.g.rotation.set(0, S.ry, S.rz, "ZXY"); this.g.scale.set(LET_W * S.sx * (isN(S.ch) ? 0.82 : 1), LET_H * S.sy * (isN(S.ch) ? 0.66 : 1), LET_W);   // (the lumps are LOW and broad, with air between neighbours: they can be counted, none is a column)
+    this.g.position.set(...S.p); this.g.rotation.set(0, S.ry, S.rz, "ZXY"); this.g.scale.set(LET_W * S.sx * (isN(S.ch) ? 0.86 : 1), LET_H * S.sy * (isN(S.ch) ? 0.72 : 1), LET_W);   // (the lumps are LOW and broad, with air between neighbours: they can be counted, none is a column)
   }
 }
 /** THE FACES (cave): big close-set eyes on the top stroke, the mouth right under them on the spine; H wears one eye per post */

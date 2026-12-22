@@ -192,7 +192,7 @@ export const drawSitBody = (p: Pen, s: Sit) => sqWrap(p, s, () => { const olS = 
  *  a turn-up round each leg, two slanted pocket lines at the outer sides, a soft pressed fold down each leg (it starts well below the hips); no middle line, no bare ankles; then the ROUND shoes in front */
 const legs = (p: Pen, s: Sit) => {
   const hx = s.hip[0], g = p.g, bn = s.who === "bean", c0 = COS[s.cos][2], c1 = COS[s.cos][3], fy = s.floor, top = s.hip[1] + HEM + 0.09, yb = fy + 0.05, yc = fy + 0.112, ys = fy + 0.272, OW = 0.198; g.lineCap = "round"; g.lineJoin = "round";
-  const Q = (x: number, y: number): P2 => U0(hx + x, y), arc: P2[] = [Q(0.046, yb), Q(0.036, ys - 0.045), ...thru(Q(0.031, ys - 0.018), Q(0, ys + 0.016), Q(-0.031, ys - 0.018), 12), Q(-0.036, ys - 0.045), Q(-0.046, yb)];
+  const Q = (x: number, y: number): P2 => U0(hx + x, y), arc: P2[] = [Q(0.062, yb), Q(0.0225, ys - 0.022), ...thru(Q(0.018, ys - 0.01), Q(0, ys + 0.002), Q(-0.018, ys - 0.01), 10), Q(-0.0225, ys - 0.022), Q(-0.062, yb)];   // (a wide open wedge between two straight legs, blunt at its top)
   const tr: P2[] = [Q(-OW + 0.012, top), Q(OW - 0.012, top), Q(OW, top - 0.02), Q(OW, yb), ...arc, Q(-OW, yb), Q(-OW, top - 0.02)];
   p.poly(tr, c0, 0);
   p.clip(tr, () => {
@@ -200,13 +200,13 @@ const legs = (p: Pen, s: Sit) => {
     // (the inner side of each leg turns away from the light; the fold on its front: a soft lit line beside a soft dark one)
     const y0 = Q(0, fy + 0.4)[1], y1 = Q(0, yc)[1], fade = (c: string, al: number) => { const v = g.createLinearGradient(0, y0, 0, y1); v.addColorStop(0, rgba(c, 0)); v.addColorStop(0.45, rgba(c, al)); v.addColorStop(1, rgba(c, al)); return v; };
     for (const sd of [-1, 1]) { const x = Q(sd * 0.118, 0)[0]; g.strokeStyle = fade(c1, 0.85); g.lineWidth = M(0.02); g.beginPath(); g.moveTo(x + 5, y0); g.lineTo(x + 5, y1); g.stroke(); g.strokeStyle = fade("#ffffff", 0.2); g.lineWidth = M(0.011); g.beginPath(); g.moveTo(x - 3, y0); g.lineTo(x - 3, y1); g.stroke(); }
-    { const x = Q(-0.036, 0)[0]; g.fillStyle = fade(c1, 0.75); g.fillRect(x - M(0.026), y0, M(0.03), y1 - y0); }
+    { const x = Q(-0.03, 0)[0]; g.fillStyle = fade(c1, 0.75); g.fillRect(x - M(0.026), y0, M(0.03), y1 - y0); }
     const hs = Q(0, s.hip[1] + HEM)[1], v = g.createLinearGradient(0, hs, 0, hs + M(0.07)); v.addColorStop(0, "rgba(20,12,50,0.5)"); v.addColorStop(1, "rgba(20,12,50,0)"); g.fillStyle = v; g.fillRect(a[0], hs - 4, W, M(0.075));
     for (const sd of [-1, 1]) p.stroke([Q(sd * 0.142, s.hip[1] + HEM - 0.03), Q(sd * 0.186, s.hip[1] + HEM - 0.125)], 4, rgba(INK, 0.7));   // (the pockets)
   });
   p.poly(tr, null, 5);
   for (const sd of [-1, 1] as (-1 | 1)[]) {   // the turn-ups
-    const a = Q(sd < 0 ? -OW - 0.008 : 0.032, yc), b = Q(sd < 0 ? -0.032 : OW + 0.008, yb), q = rrect(a[0], a[1], b[0], b[1], 9); p.poly(q, c0, 0); p.clip(q, () => { p.poly(rrect(a[0], a[1], b[0], b[1], 0), rgba("#ffffff", 0.2), 0); p.ell((a[0] + b[0]) / 2, b[1] + M(0.004), b[0] - a[0], M(0.022), rgba(c1, 0.7), 0); }); p.poly(q, null, 4.6);
+    const a = Q(sd < 0 ? -OW - 0.008 : 0.036, yc), b = Q(sd < 0 ? -0.036 : OW + 0.008, yb), q = rrect(a[0], a[1], b[0], b[1], 9); p.poly(q, c0, 0); p.clip(q, () => { p.poly(rrect(a[0], a[1], b[0], b[1], 0), rgba("#ffffff", 0.2), 0); p.ell((a[0] + b[0]) / 2, b[1] + M(0.004), b[0] - a[0], M(0.022), rgba(c1, 0.7), 0); }); p.poly(q, null, 4.6);
   }
   for (const sd of [-1, 1] as (-1 | 1)[]) {   // the ROUND shoes
     const sq = s.shoeSq, sc = Q(sd * 0.124, fy + 0.05 - 0.013 * sq), rx = M(0.112) * (1 + 0.16 * sq), ry = M(0.064) * (1 - 0.24 * sq);

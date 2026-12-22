@@ -103,7 +103,7 @@ export const BEAN_C: V3 = at(CAVE, 0, 0, 0), BEAN_C2: V3 = at(CAVE, -0.02, 0, 0)
 /** THE FIVE CELLS: the top of each crystal step (world, base centre) + the cube's size */
 export const CELL_S = 0.5;
 /** (per framing: a cell that would be cut by the frame edge is left out) */
-const CELL_OFF: Record<number, number[]> = { 246: [4], 501: [0, 3, 4] };
+const CELL_OFF: Record<number, number[]> = { 246: [4], 501: [0, 1, 3, 4], 601: [0, 4] };
 export const cellOn = (i: number, f: number) => !CELL_OFF[cutAt(f)[0]]?.includes(i);
 export const CELL_P: V3[] = [at(CAVE, -1.08, 0.94, -2.1), at(CAVE, -0.8, 1.92, -2.75), at(CAVE, 0, 2.5, -3.25), at(CAVE, 0.8, 1.92, -2.75), at(CAVE, 1.08, 0.94, -2.1)];
 /** THE GROUND height (world) of the valley's ledge: meadow -> the letters' bank -> the edge; the right shoulder carries the dairy hut */
@@ -158,7 +158,7 @@ export const goatFat = (f: number) => (round2(f) ? 0.62 + (0.38 * (6 - lettersLe
 export const HOPS: [number, number, number, number][] = [[WF.cheese, 9, 0.34, 0], [WF.cheese2, 8, 0.27, 0.2], [WF.cheese3, 7, 0.2, 0.45], [WF.cheese4, 7, 0.13, 0.7], [WF.cheese5, 9, 0.07, 1], [WF.cheese7, 9, 0.32, 0], [WF.again3, 8, 0.3, 0]];
 export type LState = { on: boolean; ch: Ch; stage: number; fresh: number; p: V3; sx: number; sy: number; rz: number; ry: number; air: number };
 /** a letter turns into its nonsense twin (and back): a SWING to the side, at most 46 deg, never edge-on, never mirrored; the swap (g = 3) hides in a deep crouch, then it springs up */
-const SWING = (g: number, n: number) => (g <= 0 || g > n + 9 ? 0 : g < n ? 0.8 * Math.sin((g / n) * Math.PI) * (1 - 0.25 * (g / n)) : -0.16 * Math.sin(((g - n) / 9) * Math.PI));
+const SWING = (g: number, n: number) => (g <= 0 || g > n + 9 ? 0 : g < 3 ? 0.75 * smooth(g / 3) : g < n ? 0.75 * Math.pow(1 - (g - 3) / (n - 3), 2.4) : -0.14 * Math.sin(((g - n) / 9) * Math.PI));
 const flip = (g: number) => (g < 0.4 || g > 7 ? 0 : g < 3 ? -0.3 * smooth((g - 0.4) / 2) : k1(g, [[3, -0.3], [5, 0.16], [7, 0]]));
 /** THE ONE POSE FUNCTION of the valley's letters: p = the BASE centre (world) */
 export const letterAt = (q: Letter, f0: number): LState => {
@@ -193,11 +193,11 @@ export const wordAt = (i: number, f: number): WState => {
     const fly = (a: number, b: number, e: number, o: number, side: number, hang: number) => { const j = side < 0 ? 5 - i : i, g = f - j * 0.9; if (g < a || f >= o + 3) return; const u = clamp01((g - a) / (b - a)), v = clamp01((f - j * 0.5 - e) / (o - e)),   // (j: the letter at the FRONT of the flight leads, in and out: they never run into each other)
       w = 1 - Math.pow(1 - u, 2.4); d = [side * 3.4 * (1 - w) - side * 3.6 * v * v, hang + 0.6 * Math.sin(u * Math.PI) * (1 - u) + 0.5 * v + 0.035 * Math.sin(f * 0.24 + i), -1.6 * (1 - w) * 0]; sq = jolt(g, b, 0.16) + 0.1 * Math.sin(u * Math.PI); rz = -side * 0.3 * (1 - w); };
     if (f < 416) fly(BEAT.fly0, BEAT.hit1 - 2, 399, 407.5, -1, 0); else if (f < 443) { fly(411, 421, 431.5, 440, 1, -0.04); F.mk = 0.6; }   // (both flights end OUTSIDE the frame: 410 and 442)
-    else if (f >= BEAT.silence) { const g = f - BEAT.silence - i * 0.25, u = clamp01(g / 4), b = f - BEAT.bump; d = [0.9 * (1 - u) * (1 - u) + (b >= 0 ? 0.2 * (1 - Math.exp(-b / 4)) * 1 : 0), 0.025 * Math.sin(f * 0.2 + i), 0]; sq = b >= 0 ? jolt(b - i * 0.4, 0, 0.12) : 0; F.mk = k1(f, [[487, 0.8], [496, 0], [506, -0.35]]); F.o = win(f, 490, 499, 2, 3) * 0.8; F.look = [k1(f, [[491, 0], [494, -0.9], [498, -0.9], [502, 0.8], [506, 0.8], [510, 0]]), k1(f, [[491, 0], [494, -0.5], [506, -0.4], [510, 0.05]])]; F.lid = Math.max(lidEnv(f, 500), lidEnv(f, 513, 2, 1, 2)); }
+    else if (f >= BEAT.silence) { const g = f - BEAT.silence - i * 0.25, u = clamp01(g / 4), b = f - BEAT.bump; d = [0.9 * (1 - u) * (1 - u) + (b >= 0 ? 0.2 * (1 - Math.exp(-b / 4)) * 1 : 0), 0.025 * Math.sin(f * 0.2 + i), 0]; sq = b >= 0 ? jolt(b - i * 0.4, 0, 0.12) : 0; F.mk = k1(f, [[487, 0.8], [496, 0], [506, -0.35]]); F.o = win(f, 490, 499, 2, 3) * 0.8; F.look = [k1(f, [[491, 0], [494, -0.9], [498, -0.9], [502, 0.8], [506, 0.8], [510, 0]]), k1(f, [[491, 0], [494, -0.5], [506, -0.4], [510, 0.05]])]; F.lid = Math.max(lidEnv(f, 499), lidEnv(f, 508 + (i ? 1 : 0), 1, 0, 1)); }
   } else if (id === 7) { d = [0, 0.05 + 0.12 * Math.abs(Math.sin((f - 708) * 0.4 + i * 0.3)), 0]; }
   if (!d) return off; if (id === 3 && f >= 501 && f < 518) { F.eye = 1.16; if (i > 1) d = [(d as V3)[0] + 0.5, (d as V3)[1], (d as V3)[2]]; }   // (THE CLOSE-UP: C and H alone, huddled, the biggest eyes of the film)
   const D = d as V3; F.lid = Math.max(F.lid, lidEnv(f, 392 + i, 1, 1, 1), lidEnv(f, 429 + i, 1, 1, 1));
-  const K = f >= 501 && f < 518 ? 1 : f >= 485 && f < 501 ? 0.9 : 0.86, dx = f >= 485 && f < 501 ? -0.12 : 0, up = id === 7 ? 0.06 : f < 416 ? 0.02 : 0;   // (per framing: the outer cells stay visible, the last E stays whole)
+  const K = f >= 501 && f < 518 ? 1 : f >= 485 && f < 501 ? 0.9 : 0.86, dx = f >= 485 && f < 501 ? -0.12 : 0, up = id === 7 ? 0.06 : f < 379 ? -0.2 : f < 416 ? 0.01 : 0;   // (per framing: the outer cells stay visible, the last E stays whole)
   return { on: true, p: at(WORD_C, (x + D[0]) * K + dx, D[1] * K + up, D[2] + 0.12 * L.xs[i] * L.xs[i] * WORD_H), h: WORD_H * K, sx: 1 - 0.6 * sq, sy: 1 + sq, rz, ry: F.eye > 1 ? (i ? -0.16 : 0.16) : 0, ...F };
 };
 /** THE CELLS (0..4 = left to right; 2 = the top one, the LAST to sleep). Each arrival [frame, strength 0..1]; OUT = the frame each one stops answering (dims, shuts its eyes) */
@@ -401,40 +401,40 @@ const FB = (B: V3) => (f: number, p: V3, w: number, fy: number, fov: number, bx:
 };
 const FL = FB([0, BANK_Y, BANK_Z]), FC = FB(CELL_P[2]);
 /** THE HOOK MOVE spans the loop seam: the same two keys, 840 frames apart */
-const HK0 = (f: number) => FL(f, VA(-0.02), 1.26, 0.76, 50, 0.455, 0.596), HK1 = (f: number) => FL(f, VA(0.02), 1.16, 0.762, 50, 0.48, 0.592, { ease: "push" });
+const HK0 = (f: number) => FL(f, VA(-0.02), 1.26, 0.774, 50, 0.455, 0.59), HK1 = (f: number) => FL(f, VA(0.02), 1.16, 0.776, 50, 0.48, 0.587, { ease: "push" });
 /** THE PUSH INTO THE EMPTY CLOUD (229-246) ends inside it */
 export const PUSH: [number, number] = [229, 246];
 export const CAMS: Record<number, CK[]> = {
   // (captions sit at y .78, always BETWEEN chin and mittens: on the sweater of one, on the open meadow between two; with the white coat (333-466, 601-657) the cast stands higher and the caption lies on the dark
   //  trousers. The word hangs clear ABOVE the hair, the cloud above the word)
   1: [HK0(-9), HK1(31),
-    FL(31, VA(0.4), 1.18, 0.765, 56, 0.52, 0.596, { roll: -0.02 }), FL(45, VA(0.4), 1.13, 0.768, 56, 0.48, 0.592),
-    FL(45, VA(0), 1.2, 0.768, 64, 0.4, 0.596, { roll: 0.03 }), FL(58, VA(0), 1.15, 0.77, 64, 0.43, 0.592),
+    FL(31, VA(0.4), 1.18, 0.778, 56, 0.52, 0.591, { roll: -0.02 }), FL(45, VA(0.4), 1.13, 0.782, 56, 0.48, 0.588),
+    FL(45, VA(0), 1.2, 0.776, 64, 0.4, 0.591, { roll: 0.03 }), FL(58, VA(0), 1.15, 0.778, 64, 0.43, 0.588),
     FL(58, VA(0.2), 1.13, 0.645, 56, 0.54, 0.455), FL(72, VA(0.2), 1.07, 0.645, 56, 0.5, 0.452),
     FL(72, VA(-0.02), 1.5, 0.676, 64, 0.4, 0.475, { roll: -0.02 }), FL(101, VA(0), 1.4, 0.668, 64, 0.44, 0.47, { roll: 0.03, ease: "push" })],
   2: [FL(101, VA(0.38), 1.18, 0.645, 58, 0.49, 0.455), FL(122, VA(0.38), 1.15, 0.645, 58, 0.48, 0.455),
     FL(122, VA(0.39), 1.55, 0.672, 66, 0.4, 0.475), FL(150, VA(0.39), 1.51, 0.672, 66, 0.42, 0.475),
     FL(150, VA(0.39), 1.5, 0.68, 60, 0.41, 0.475, { roll: 0.03 }), FL(164, VA(0.39), 1.45, 0.682, 60, 0.4, 0.475, { ease: "push" }),
     FL(164, VA(0.02), 1.5, 0.655, 54, 0.42, 0.47), FL(183, VA(0.02), 1.46, 0.655, 54, 0.44, 0.47),
-    FR(183, ROCK_F, 1.0, 0.58, 50, -5, { hy: 0.46, cy: 0.85 }), FR(205, ROCK_F, 0.92, 0.58, 50, -3, { hy: 0.46, cy: 0.85, ease: "push" }),
+    FR(183, ROCK_F, 1.0, 0.6, 50, -4, { hy: 0.46, cy: 1.02 }), FR(205, ROCK_F, 0.93, 0.6, 50, -2, { hy: 0.46, cy: 1.02, ease: "push" }),
     FL(205, VA(-0.06), 1.5, 0.655, 60, 0.5, 0.485), FL(229, VA(-0.05), 1.46, 0.655, 60, 0.52, 0.485)],
-  3: [FR(246, at(LETTER_C, -0.31, 0, 0), 2.1, 0.56, 46, -3, { hy: 0.42, cy: 0.9 }), FR(260, at(LETTER_C, -0.33, 0, 0), 1.92, 0.52, 46, 2, { hy: 0.42, cy: 0.8, ease: "in" }), FR(285, at(LETTER_C, -0.33, 0, 0), 1.82, 0.52, 46, 4, { hy: 0.42, cy: 0.8, ease: "push" }),
+  3: [FR(246, at(LETTER_C, -0.31, 0, 0), 2.1, 0.56, 46, -3, { hy: 0.42, cy: 0.9 }), FR(260, at(LETTER_C, -0.33, 0, 0), 1.92, 0.52, 46, 2, { hy: 0.42, cy: 0.8, ease: "in" }), FR(285, at(LETTER_C, -0.33, 0, 0), 1.86, 0.52, 46, 1, { hy: 0.42, cy: 0.8, ease: "push" }),
     FR(285, CV(0, -2.6), 3.05, 0.36, 44, 7, { hy: 1.98, cy: 2.2 }), FR(309, CV(0, -2.6), 2.84, 0.35, 44, 1, { hy: 1.98, cy: 2.2 }),
     FR(309, CV(-0.4, -2.9), 1.62, 0.5, 40, -10, { hy: 2.46, cy: 2.65 }), FR(333, CV(-0.4, -2.9), 1.5, 0.5, 40, -7, { hy: 2.46, cy: 2.65, ease: "push" }),
     FC(333, CV(-0.14), 1.52, 0.482, 62, 0.55, 0.165), FC(357, CV(-0.14), 1.47, 0.476, 62, 0.52, 0.165),
     FC(357, CV(0), 1.17, 0.418, 66, 0.52, 0.125), FC(379, CV(0), 1.14, 0.412, 66, 0.5, 0.125),
-    FC(379, CV(-0.03), 1.5, 0.496, 66, 0.5, 0.145), FC(416, CV(-0.03), 1.45, 0.492, 66, 0.5, 0.145, { ease: "push" }),
+    FC(379, CV(-0.03), 1.5, 0.496, 66, 0.5, 0.17), FC(416, CV(-0.03), 1.45, 0.492, 66, 0.5, 0.17, { ease: "push" }),
     FR(416, CV(0, -2.5), 3.0, 0.46, 50, -9, { hy: 1.9, cy: 2.1 }), FR(443, CV(0, -2.5), 2.95, 0.46, 50, -5, { hy: 1.9, cy: 2.1 }),
     FC(443, CV(0.02), 1.26, 0.436, 66, 0.52, 0.13), FC(466, CV(0.02), 1.18, 0.42, 66, 0.5, 0.125, { ease: "push" }),
     FR(466, CELL_P[2], 1.3, 0.5, 40, 6, { hy: 0.24, cy: 0.35 }), FR(485, CELL_P[2], 1.18, 0.5, 40, 3, { hy: 0.24, cy: 0.35, ease: "push" }),
     FR(485, CV(0, -1.25), 2.3, 0.54, 56, 5, { hy: 1.7, cy: 1.9 }), FR(501, CV(0, -1.25), 2.25, 0.54, 56, 2, { hy: 1.7, cy: 1.9 }),
     FR(501, CV(-0.42, -1.25), 0.84, 0.43, 46, -6, { hy: 1.76, cy: 1.66 }), FR(518, CV(-0.42, -1.25), 0.76, 0.43, 46, -3, { hy: 1.76, cy: 1.66, ease: "push" })],
   4: [FL(518, VA(0), 1.52, 0.665, 58, 0.5, 0.485), FL(541, VA(0), 1.48, 0.665, 58, 0.52, 0.485),
-    FL(541, VA(0.39), 1.54, 0.668, 60, 0.42, 0.48, { roll: -0.02 }), FL(572, VA(0.39), 1.5, 0.668, 60, 0.44, 0.48),
-    FL(572, VA(0.39), 1.54, 0.672, 72, 0.52, 0.52, { roll: 0.02 }), FL(601, VA(0.39), 1.5, 0.672, 72, 0.5, 0.52, { ease: "push" })],
+    FL(541, VA(0.39), 1.54, 0.678, 60, 0.42, 0.48, { roll: -0.02 }), FL(572, VA(0.39), 1.5, 0.678, 60, 0.44, 0.48),
+    FL(572, VA(0.39), 1.54, 0.68, 72, 0.52, 0.52, { roll: 0.02 }), FL(601, VA(0.39), 1.5, 0.68, 72, 0.5, 0.52, { ease: "push" })],
   5: [FR(601, CV(0.37), 1.62, 0.5, 66, 7, { cy: 1.42 }), FR(657, CV(0.37), 1.55, 0.495, 66, 5, { cy: 1.42, ease: "push" })],
-  6: [FL(657, VA(0.39), 1.52, 0.655, 46, 0.46, 0.485), FL(667, VA(0.39), 1.5, 0.655, 46, 0.47, 0.485),
-    FL(667, VA(0.39), 1.68, 0.66, 60, 0.36, 0.5), FL(694, VA(0.39), 1.56, 0.66, 60, 0.38, 0.5, { ease: "push" }),
+  6: [FL(657, VA(0.39), 1.52, 0.682, 46, 0.46, 0.485), FL(667, VA(0.39), 1.5, 0.682, 46, 0.47, 0.485),
+    FL(667, VA(0.39), 1.68, 0.69, 60, 0.36, 0.5), FL(694, VA(0.39), 1.56, 0.69, 60, 0.38, 0.5, { ease: "push" }),
     FL(694, VA(0.02), 1.22, 0.672, 60, 0.45, 0.477), FL(708, VA(0.02), 1.18, 0.672, 60, 0.48, 0.477)],
   7: [FR(708, CV(0, -2.5), 3.05, 0.46, 48, 7, { hy: 2.0, cy: 2.1 }), FR(724, CV(0, -2.5), 2.8, 0.46, 48, 2, { hy: 2.0, cy: 2.1 })],
   8: [FL(724, VA(0.39), 1.56, 0.676, 66, 0.5, 0.478), FL(740, VA(0.39), 1.52, 0.676, 66, 0.49, 0.478),
