@@ -7,5 +7,5 @@ import { ThoughtCloud } from "./props_cloud";
 import { LETTERS, letterAt, wordAt } from "./story";
 export class Props {
   root = new THREE.Group(); private L = LETTERS.map((q) => new CheeseLetter(this.root, q)); private W = ([..."CHEESE"] as Ch[]).map((c) => new WordLetter(this.root, c)); private N = new NoiseSet(this.root); private C = new ThoughtCloud(this.root);
-  update(_id: number, _t: number, f: number, cam: THREE.PerspectiveCamera) { this.L.forEach((l) => l.set(letterAt(l.q, f))); this.W.forEach((w, i) => w.set(wordAt(i, f), f)); this.N.update(f); this.C.update(f, cam); }
+  update(_id: number, _t: number, f: number, cam: THREE.PerspectiveCamera) { this.L.forEach((l) => l.set(letterAt(l.q, f))); this.W.forEach((w, i) => w.set(wordAt(i, f))); this.N.update(f); this.C.update(f, cam); }
 }

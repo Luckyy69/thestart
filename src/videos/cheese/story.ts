@@ -96,10 +96,10 @@ export const HEAD_Y = 1.28;
 /** THE LETTERS' line on the bank: LET_W = one unit of glyph width, LET_H = the height, BANK_Z behind the cast, BANK_Y above the meadow */
 export const LET_W = 0.66, LET_H = 0.96, BANK_Z = -6.2, BANK_Y = 0.78;
 /** the goat's two flat boulders (solid, broad): FRONT beside BEAN, BACK in the gap behind BEAN + PAL (two-shots: it looks out between them; 800: it has the middle for itself) */
-export const ROCK_F: V3 = [-0.43, 0.62, -0.75], ROCK_B: V3 = [0.27, 0.8, -1.6];
-export const BEAN_V: V3 = [0.205, 0, 0], BEAN_2: V3 = [0, 0, 0], PAL_2: V3 = [0.68, 0, -0.02];
+export const ROCK_F: V3 = [-0.43, 0.62, -0.75], ROCK_B: V3 = [0.36, 0.74, -1.6];
+export const BEAN_V: V3 = [0.205, 0, 0], BEAN_2: V3 = [0, 0, 0], PAL_2: V3 = [0.74, 0, -0.02];
 /** CAVE: BEAN + PAL on the flat crystal floor, the broad dais of the proud golden letter (the goat always stands ON it: D beside the letter, C at its left end, M in the gap of the two-shot), the word's hovering line */
-export const BEAN_C: V3 = at(CAVE, 0, 0, 0), BEAN_C2: V3 = at(CAVE, -0.02, 0, 0), PAL_C2: V3 = at(CAVE, 0.66, 0, -0.02), DAIS: V3 = at(CAVE, 0.08, 0.62, -1.05), GOAT_C: V3 = at(DAIS, -0.72, 0, 0.12), LETTER_C: V3 = at(DAIS, 0.12, 0, 0), WORD_C: V3 = at(CAVE, 0, 1.58, -1.25);
+export const BEAN_C: V3 = at(CAVE, 0, 0, 0), BEAN_C2: V3 = at(CAVE, -0.02, 0, 0), PAL_C2: V3 = at(CAVE, 0.72, 0, -0.02), DAIS: V3 = at(CAVE, 0.08, 0.62, -1.05), GOAT_C: V3 = at(DAIS, -0.8, 0, 0.12), LETTER_C: V3 = at(DAIS, 0.12, 0, 0), WORD_C: V3 = at(CAVE, 0, 1.58, -1.25);
 /** THE FIVE CELLS: the top of each crystal step (world, base centre) + the cube's size */
 export const CELL_S = 0.5;
 export const CELL_P: V3[] = [at(CAVE, -1.08, 0.94, -2.1), at(CAVE, -0.8, 1.92, -2.75), at(CAVE, 0, 2.5, -3.25), at(CAVE, 0.8, 1.92, -2.75), at(CAVE, 1.08, 0.94, -2.1)];
@@ -133,7 +133,7 @@ export const PICS: [number, Pic][] = [[-10, "wedge"], ...REPS.slice(1).map((r): 
 export const picAt = (f: number): { pic: Pic; since: number } => { let p = PICS[0]; for (const q of PICS) if (f >= q[0]) p = q; return { pic: p[1], since: f - p[0] }; };
 /** WHERE THE CLOUD HANGS per framing: [cut, x, y (its centre on screen, 0..1), w (its width / the frame width), ref frame (the camera whose screen this is)] ; no row = no cloud. It is a WORLD
  *  object (cloudAt): placed once per framing, CLOUD_DZ behind BEAN, so heads always stand in front of it */
-const CLOUD: Record<number, [number, number, number]> = { 0: [0.68, 0.4, 0.37], 31: [0.34, 0.4, 0.37], 45: [0.66, 0.4, 0.38], 58: [0.5, 0.268, 0.74], 72: [0.56, 0.272, 0.74], 101: [0.52, 0.255, 0.62], 164: [0.54, 0.27, 0.74], 205: [0.53, 0.275, 0.76], 518: [0.57, 0.27, 0.6], 694: [0.56, 0.272, 0.76], 800: [0.5, 0.265, 0.62], 831: [0.68, 0.4, 0.37] };
+const CLOUD: Record<number, [number, number, number]> = { 0: [0.745, 0.392, 0.37], 31: [0.29, 0.39, 0.37], 45: [0.725, 0.392, 0.38], 58: [0.52, 0.236, 0.58], 72: [0.62, 0.25, 0.6], 101: [0.36, 0.24, 0.54], 164: [0.6, 0.235, 0.58], 205: [0.42, 0.245, 0.58], 518: [0.6, 0.238, 0.56], 694: [0.58, 0.246, 0.64], 800: [0.5, 0.245, 0.6], 831: [0.745, 0.392, 0.37] };
 export const CLOUD_DZ = 0.75, CLOUD_AR = 0.62;
 /** THE LETTERS (valley): C H E E S E on the bank, a soft arc; eaten = the frame it is gone for good; bites = the frames of stage 1, 2, 3 (ALL ON CUTS: the goat is never seen biting, nothing blinks) */
 const LAY = wordLay("CHEESE");
@@ -171,7 +171,7 @@ export const wordAt = (i: number, f: number): WState => {
   const off: WState = { on: false, p: [0, -50, 0], h: 1, sx: 1, sy: 1, rz: 0, ry: 0, lid: 0, look: [0, 0], mk: 1, o: 0 }, id = shotAt(f).id;
   if (id === 3 && f < BEAT.science) {
     if (i) return off; const g = f - BEAT.shine, sq = jolt(f, 252, 0.1) + (g > -4 && g < 0 ? -0.12 * smooth((g + 4) / 3) : 0) + (g >= 0 && g < 6 ? 0.12 * Math.sin((g / 6) * Math.PI) : 0) + jolt(f, BEAT.shine + 6, 0.12);
-    return { ...off, on: true, p: at(LETTER_C, 0, g >= 0 && g < 6 ? 0.12 * Math.sin((g / 6) * Math.PI) : 0, 0), h: 0.86, sx: 1 - 0.6 * sq, sy: 1 + sq, rz: 0.05 * Math.sin(f * 0.11), ry: k1(f, [[246, -0.4], [258, 0]]), lid: lidEnv(f, 274), look: [k1(f, [[262, 0], [268, 0.5], [276, -0.4], [282, 0]]), 0], mk: 1 };
+    return { ...off, on: true, p: at(LETTER_C, 0.1, g >= 0 && g < 6 ? 0.12 * Math.sin((g / 6) * Math.PI) : 0, 0), h: 0.774, sx: 1 - 0.6 * sq, sy: 1 + sq, rz: 0.05 * Math.sin(f * 0.11), ry: k1(f, [[246, -0.4], [258, 0]]), lid: lidEnv(f, 274), look: [k1(f, [[262, 0], [268, 0.5], [276, -0.4], [282, 0]]), 0], mk: 1 };
   }
   const L = wordLay("CHEESE"), x = L.xs[i] * WORD_H; let d: V3 | null = null, sq = 0, rz = 0; const F = { lid: 0, look: [0, 0.1] as [number, number], mk: 1, o: 0 };
   if (id === 3) {
@@ -181,7 +181,8 @@ export const wordAt = (i: number, f: number): WState => {
     else if (f >= BEAT.silence) { const g = f - BEAT.silence - i * 0.25, u = clamp01(g / 4), b = f - BEAT.bump; d = [0.9 * (1 - u) * (1 - u) + (b >= 0 ? 0.2 * (1 - Math.exp(-b / 4)) * 1 : 0), 0.025 * Math.sin(f * 0.2 + i), 0]; sq = b >= 0 ? jolt(b - i * 0.4, 0, 0.12) : 0; F.mk = k1(f, [[487, 0.8], [496, 0], [506, -0.35]]); F.o = win(f, 490, 499, 2, 3) * 0.8; F.look = [k1(f, [[491, 0], [494, -0.9], [498, -0.9], [502, 0.8], [506, 0.8], [510, 0]]), k1(f, [[491, 0], [494, -0.5], [506, -0.4], [510, 0.05]])]; F.lid = Math.max(lidEnv(f, 500), lidEnv(f, 513, 2, 1, 2)); }
   } else if (id === 7) { d = [0, 0.05 + 0.12 * Math.abs(Math.sin((f - 708) * 0.4 + i * 0.3)), 0]; }
   if (!d) return off; const D = d as V3; F.lid = Math.max(F.lid, lidEnv(f, 392 + i, 1, 1, 1), lidEnv(f, 429 + i, 1, 1, 1));
-  return { on: true, p: at(WORD_C, x + D[0], D[1], D[2] + 0.12 * L.xs[i] * L.xs[i] * WORD_H), h: WORD_H, sx: 1 - 0.6 * sq, sy: 1 + sq, rz, ry: 0, ...F };
+  const K = f >= 501 && f < 518 ? 1 : f >= 485 && f < 501 ? 0.9 : 0.86, dx = f >= 485 && f < 501 ? -0.12 : 0, up = id === 7 ? 0.06 : f < 416 ? 0.13 : 0;   // (per framing: the outer cells stay visible, the last E stays whole)
+  return { on: true, p: at(WORD_C, (x + D[0]) * K + dx, D[1] * K + up, D[2] + 0.12 * L.xs[i] * L.xs[i] * WORD_H), h: WORD_H * K, sx: 1 - 0.6 * sq, sy: 1 + sq, rz, ry: 0, ...F };
 };
 /** THE CELLS (0..4 = left to right; 2 = the top one, the LAST to sleep). Each arrival [frame, strength 0..1]; OUT = the frame each one stops answering (dims, shuts its eyes) */
 export const CELL_HITS: [number, number][] = [[BEAT.hit1, 1], [WF.again, 0.95], [BEAT.hit2 + 1, 0.55], [WF.again2 + 5, 0.4], [BEAT.wake, 1], [WF.cheese8, 1]];
@@ -296,14 +297,14 @@ const breakAct = (who: "bean" | "pal", f: number): Pose => {
   const g = f - BEAT.back; o.mouth = g < 4 ? "o" : "grin"; o.mk = g < 4 ? 0.5 : 1; o.wide = k1(g, [[0, 0.4], [3, 1], [10, 0.6]]); o.brow = k1(g, [[0, 4], [3, 17], [12, 9]]); o.look = [0, k1(g, [[0, -0.6], [8, -0.9], [12, -0.4]])]; o.pitch = -0.3; hop(o, f, 697, 0.13, 9, 3, 0.15); o.blush = 0.9; o.tilt = k1(g, [[0, 0], [6, 0.07], [12, -0.04]]); return o;
 };
 const endAct = (who: "bean" | "pal", f: number): Pose => {
-  const bean = who === "bean", lau = f >= BEAT.laugh, o = P0(lau ? (bean ? [-0.13, 0, 0] : [0.81, 0, 0]) : bean ? BEAN_2 : PAL_2, bean ? "alp" : "day"), s = bean ? 1 : -1, L = bean ? 0 : 1.6;
+  const bean = who === "bean", lau = f >= BEAT.laugh, o = P0(lau ? (bean ? [-0.1, 0, 0] : [0.78, 0, 0]) : bean ? BEAN_2 : PAL_2, bean ? "alp" : "day"), s = bean ? 1 : -1, L = bean ? 0 : 1.6;
   const T = (x: number) => mv(x, 0.4 * s, [[741 + L, 5, 0], [756 + L, 5, 0.35 * s], [764 + L, 5, 0], [784 + L, 5, 0.32 * s], [792 + L, 5, 0], [800 + L, 5, 0.5 * s], [806 + L, 6, 0.62 * s], [819 + L, 5, 0.3 * s], [825 + L, 4, 0]]); o.turn = T(f); o.look = [lead(T, f), k1(f, [[776, 0.03], [780, 0.8], [787, 0.8], [790, 0.03], [799, 0.03], [802, -0.7], [806, -0.6], [810, 0.45], [817, 0.4], [820, 0.03]])];
   o.mouth = f < 806 ? "grin" : f < 820 ? "o" : "smile"; o.mk = f < 806 ? 1 : f < 820 ? 0.4 : 0.6; for (const a of [726, 746, 765, 777]) hop(o, f, a + L, 0.09, 8, 4, 0.13); o.happy = Math.max(win(f, 727 + L, 737 + L), win(f, 747 + L, 755 + L), win(f, 801, 806)); o.brow = k1(f, [[724, 8], [742, 4], [750, 10], [762, 4], [768, 9], [780, 5], [800, 8], [808, 16], [822, 4]]); o.wide = win(f, 806, 826, 3, 4) * 0.9;
   o.tilt = s * k1(f, [[724, 0.02], [732, 0.07], [745, -0.03], [757, 0.06], [770, -0.06], [784, 0.05], [800, 0], [811, -0.09], [822, 0.03]]); o.bend = s * k1(f, [[724, 0], [734, -0.03], [748, 0.02], [764, -0.02], [780, 0.02], [811, -0.03], [824, 0]]); o.sq += jolt(f, 807 + L, 0.09); o.blush = 0.95; o.pitch = k1(f, [[776, 0], [781, 0.45], [788, 0], [808, 0], [811, 0.3], [820, 0]]); return o;
 };
 /** where THE GOAT stands per framing: F = the front boulder, B = the back boulder, L = on the letters' bank, C = the cave's slab; X = not in this framing. Never closer than half a mitten to anybody */
-const GSPOT: Record<string, V3> = { F: ROCK_F, B: ROCK_B, L: [2.04, BANK_Y, BANK_Z + 0.35], C: GOAT_C, D: at(DAIS, -0.52, 0, 0.05), M: at(DAIS, 0.17, 0, 0) };
-const GCUT: Record<number, string> = { 0: "F", 31: "L", 45: "F", 58: "X", 72: "F", 101: "L", 122: "B", 150: "B", 164: "F", 183: "F", 205: "F", 246: "D", 285: "X", 309: "X", 333: "C", 357: "C", 379: "C", 416: "X", 443: "X", 466: "X", 485: "X", 501: "X", 518: "F", 541: "B", 572: "B", 601: "M", 657: "B", 667: "B", 694: "F", 708: "X", 724: "B", 740: "B", 776: "B", 800: "B", 831: "F" };
+const GSPOT: Record<string, V3> = { F: ROCK_F, B: ROCK_B, L: [2.04, BANK_Y, BANK_Z + 0.35], C: GOAT_C, D: at(DAIS, -0.56, 0, 0.05), Z: at(ROCK_B, -0.02, 0, 0), V: at(ROCK_B, -0.13, 0, 0), Y: at(ROCK_B, -0.05, 0, 0), W: at(ROCK_B, -0.04, 0, 0), M: at(DAIS, 0.2, 0, 0) };
+const GCUT: Record<number, string> = { 0: "F", 31: "L", 45: "F", 58: "X", 72: "F", 101: "L", 122: "B", 150: "B", 164: "F", 183: "F", 205: "F", 246: "D", 285: "X", 309: "X", 333: "C", 357: "X", 379: "C", 416: "X", 443: "X", 466: "X", 485: "X", 501: "X", 518: "F", 541: "B", 572: "B", 601: "M", 657: "B", 667: "B", 694: "F", 708: "X", 724: "V", 740: "W", 776: "Y", 800: "Z", 831: "F" };
 export const goatSpot = (f: number): V3 | null => { const k = GCUT[cutAt(f)[0]]; return k === "X" ? null : GSPOT[k]; };
 const goatAct = (f0: number): Pose => {
   const P = goatSpot(f0); if (!P) return OFF; const w = clockOf(f0), f = f0 >= BEAT.loopCut ? w : f0, o = P0(P, "goat"), T = (g: number) => mv(g, 0.12, [[14, 6, 0.4], [26, 5, 0], [50, 6, -0.4], [75, 7, 0.4], [92, 6, 0], [104, 6, 0.4], [118, 5, 0], [130, 6, 0.45], [146, 5, 0], [172, 6, 0.4], [184, 6, 0.15], [196, 6, 0], [212, 6, 0.45], [226, 6, 0], [250, 7, 0.5], [280, 6, 0], [340, 6, 0.4], [352, 6, 0], [368, 6, -0.4], [382, 6, 0.4], [404, 6, 0], [526, 6, 0.5], [546, 6, 0], [575, 5, 0.5], [588, 7, -0.4], [606, 6, 0.35], [636, 6, 0], [672, 8, 0], [698, 5, 0.4], [729, 6, 0], [752, 6, 0.4], [766, 6, 0], [786, 6, 0.4], [798, 3, 0.1], [806, 6, 0], [820, 4, 0]]);
@@ -339,8 +340,8 @@ export const seatAt = (who: Who, id: number): V3 => { const c = id === 3 || id =
 
 // ---------------- labels + ending ----------------
 /** THE LABEL (601-650): SEMANTIC settles on its word 616, SATIATION on 634; y = its centre, cap = the cap height (fractions of the height) */
-export const LABEL_SCR: [number, number, number] = [0.5, 0.215, 0.066], BUBBLE_SCR: [number, number, number] = [0.5, 0.215, 0.065], TELL_SCR: [number, number, number] = [0.5, 0.82, 0.06];
-export const labelAt = (t: number) => { const f = t * FPS; return { plate: labelFrom(f, BEAT.label + 1, 609, BEAT.labelOut), a: labelFrom(f, WF.semantic - 5, WF.semantic + 1, BEAT.labelOut), b: labelFrom(f, WF.satiation - 5, WF.satiation + 1, BEAT.labelOut) }; };
+export const LABEL_SCR: [number, number, number] = [0.5, 0.205, 0.066], BUBBLE_SCR: [number, number, number] = [0.5, 0.215, 0.065], TELL_SCR: [number, number, number] = [0.5, 0.377, 0.0605];
+export const labelAt = (t: number) => { const f = t * FPS; return { plate: labelFrom(f, WF.semantic - 9, WF.semantic - 1, BEAT.labelOut), a: labelFrom(f, WF.semantic - 5, WF.semantic + 1, BEAT.labelOut), b: labelFrom(f, WF.satiation - 5, WF.satiation + 1, BEAT.labelOut) }; };
 export const bubbleAt = (t: number) => labelFrom(t * FPS, 743, WF.happened, 793);
 export const arrowAt = (t: number) => { const f = t * FPS; return { k: labelFrom(f, 776, WF.tell + 5, 793), bob: f > 782 && f < 798 ? Math.abs(Math.sin(((f - 782) / BEAT_P) * Math.PI)) : 0 }; };
 
@@ -382,44 +383,45 @@ const FB = (B: V3) => (f: number, p: V3, w: number, fy: number, fov: number, bx:
 };
 const FL = FB([0, BANK_Y, BANK_Z]), FC = FB(CELL_P[2]);
 /** THE HOOK MOVE spans the loop seam: the same two keys, 840 frames apart */
-const HK0 = (f: number) => FL(f, VA(-0.05), 1.24, 0.71, 50, 0.46, 0.592), HK1 = (f: number) => FL(f, VA(-0.02), 1.13, 0.71, 50, 0.5, 0.592, { ease: "push" });
+const HK0 = (f: number) => FL(f, VA(-0.02), 1.26, 0.745, 50, 0.455, 0.604), HK1 = (f: number) => FL(f, VA(0.02), 1.16, 0.745, 50, 0.48, 0.6, { ease: "push" });
 /** THE PUSH INTO THE EMPTY CLOUD (229-246) ends inside it */
 export const PUSH: [number, number] = [229, 246];
 export const CAMS: Record<number, CK[]> = {
+  // (captions sit at y .78: every face stands at about .60 = chin above .75; the word hangs clear ABOVE the hair, the cloud above the word)
   1: [HK0(-9), HK1(31),
-    FL(31, VA(0.39), 1.16, 0.72, 56, 0.5, 0.595, { roll: -0.02 }), FL(45, VA(0.39), 1.12, 0.72, 56, 0.45, 0.595),
-    FL(45, VA(0), 1.18, 0.75, 64, 0.42, 0.6, { roll: 0.03 }), FL(58, VA(0), 1.13, 0.75, 64, 0.46, 0.6),
-    FL(58, VA(0.2), 1.1, 0.67, 44, 0.54, 0.54), FL(72, VA(0.2), 1.04, 0.67, 44, 0.5, 0.54),
-    FL(72, VA(-0.05), 1.52, 0.71, 64, 0.42, 0.55, { roll: -0.02 }), FL(101, VA(-0.02), 1.38, 0.7, 64, 0.47, 0.55, { roll: 0.03, ease: "push" })],
-  2: [FL(101, VA(0.17), 1.18, 0.64, 50, 0.42, 0.5), FL(122, VA(0.17), 1.14, 0.64, 50, 0.45, 0.5),
-    FL(122, VA(0.34), 1.53, 0.71, 66, 0.46, 0.55), FL(150, VA(0.34), 1.5, 0.71, 66, 0.5, 0.55),
-    FL(150, VA(0.34), 1.42, 0.75, 60, 0.56, 0.575, { roll: 0.03 }), FL(164, VA(0.34), 1.33, 0.75, 60, 0.54, 0.575, { ease: "push" }),
-    FL(164, VA(0), 1.52, 0.67, 46, 0.5, 0.54), FL(183, VA(0), 1.48, 0.67, 46, 0.52, 0.54),
-    FR(183, ROCK_F, 1.0, 0.62, 50, -9, { hy: 0.46, cy: 0.85 }), FR(205, ROCK_F, 0.9, 0.62, 50, -6, { hy: 0.46, cy: 0.85, ease: "push" }),
-    FL(205, VA(-0.02), 1.52, 0.71, 60, 0.45, 0.56), FL(229, VA(0), 1.48, 0.71, 60, 0.48, 0.56)],
-  3: [FR(246, at(LETTER_C, -0.26, 0, 0), 2.05, 0.6, 46, -12, { hy: 0.45, cy: 0.9 }), FR(260, at(LETTER_C, -0.28, 0, 0), 1.62, 0.57, 46, -5, { hy: 0.45, cy: 0.8, ease: "in" }), FR(285, at(LETTER_C, -0.28, 0, 0), 1.52, 0.57, 46, 0, { hy: 0.45, cy: 0.8, ease: "push" }),
-    FR(285, CV(0, -2.6), 3.05, 0.5, 44, 8, { hy: 1.98, cy: 2.2 }), FR(309, CV(0, -2.6), 2.95, 0.5, 44, 5, { hy: 1.98, cy: 2.2 }),
-    FR(309, CV(-0.4, -2.9), 1.62, 0.52, 40, -10, { hy: 2.46, cy: 2.65 }), FR(333, CV(-0.4, -2.9), 1.5, 0.52, 40, -7, { hy: 2.46, cy: 2.65, ease: "push" }),
-    FC(333, CV(-0.12), 1.46, 0.72, 62, 0.55, 0.32), FC(357, CV(-0.12), 1.42, 0.72, 62, 0.52, 0.32),
-    FR(357, CV(0), 1.15, 0.6, 46, 14, { cy: 1.35 }), FR(379, CV(0), 1.1, 0.6, 46, 10, { cy: 1.35 }),
-    FC(379, CV(0), 1.33, 0.76, 66, 0.5, 0.27), FC(416, CV(0), 1.28, 0.76, 66, 0.5, 0.27, { ease: "push" }),
-    FR(416, CV(0, -2.5), 3.0, 0.53, 50, -9, { hy: 2.0, cy: 1.9 }), FR(443, CV(0, -2.5), 2.95, 0.53, 50, -5, { hy: 2.0, cy: 1.9 }),
-    FR(443, CV(0, -2.6), 2.8, 0.5, 40, 0, { hy: 1.98, cy: 2.35 }), FR(466, CV(0, -2.6), 2.6, 0.5, 40, 0, { hy: 2.0, cy: 2.35, ease: "push" }),
-    FR(466, CELL_P[2], 1.3, 0.55, 40, 6, { hy: 0.24, cy: 0.35 }), FR(485, CELL_P[2], 1.18, 0.55, 40, 3, { hy: 0.24, cy: 0.35, ease: "push" }),
-    FR(485, CV(0, -1.25), 2.3, 0.62, 56, 5, { hy: 1.7, cy: 1.9 }), FR(501, CV(0, -1.25), 2.25, 0.62, 56, 2, { hy: 1.7, cy: 1.9 }),
-    FR(501, CV(0.08, -1.25), 2.12, 0.58, 56, -26, { hy: 1.7, cy: 1.62 }), FR(518, CV(0.06, -1.25), 2.0, 0.58, 56, -30, { hy: 1.7, cy: 1.62, ease: "push" })],
-  4: [FL(518, VA(-0.04), 1.55, 0.71, 58, 0.5, 0.55), FL(541, VA(-0.04), 1.5, 0.71, 58, 0.52, 0.55),
-    FL(541, VA(0.34), 1.48, 0.73, 60, 0.42, 0.565, { roll: -0.02 }), FL(572, VA(0.34), 1.42, 0.73, 60, 0.46, 0.565),
-    FL(572, VA(0.34), 1.49, 0.79, 72, 0.52, 0.575, { roll: 0.02 }), FL(601, VA(0.34), 1.45, 0.79, 72, 0.5, 0.575, { ease: "push" })],
-  5: [FR(601, CV(0.32), 1.57, 0.62, 58, 6, { cy: 1.7 }), FR(657, CV(0.32), 1.47, 0.62, 58, 0, { cy: 1.65, ease: "push" })],
-  6: [FL(657, VA(0.34), 1.42, 0.6, 46, 0.46, 0.5), FL(667, VA(0.34), 1.38, 0.6, 46, 0.48, 0.5),
-    FL(667, VA(0.34), 2.5, 0.8, 66, 0.44, 0.665), FL(694, VA(0.34), 2.25, 0.8, 66, 0.47, 0.665, { ease: "push" }),
-    FL(694, VA(0), 1.22, 0.69, 50, 0.46, 0.555), FL(708, VA(0), 1.16, 0.69, 50, 0.48, 0.555)],
-  7: [FR(708, CV(0, -2.5), 3.05, 0.52, 48, 7, { hy: 2.0, cy: 1.9 }), FR(724, CV(0, -2.5), 2.8, 0.52, 48, 2, { hy: 2.0, cy: 1.9 })],
-  8: [FL(724, VA(0.34), 1.53, 0.74, 66, 0.56, 0.57), FL(740, VA(0.34), 1.52, 0.74, 66, 0.53, 0.57),
-    FL(740, VA(0.34), 1.45, 0.63, 50, 0.46, 0.53), FL(776, VA(0.34), 1.4, 0.63, 50, 0.48, 0.53),
-    FL(776, VA(0.34), 1.33, 0.6, 44, 0.56, 0.52, { roll: 0.015 }), FL(800, VA(0.34), 1.3, 0.6, 44, 0.54, 0.52),
-    FL(800, VA(0.34), 1.56, 0.6, 54, 0.4, 0.52), FL(831, VA(0.34), 1.5, 0.6, 54, 0.42, 0.52, { ease: "push" }),
+    FL(31, VA(0.4), 1.18, 0.75, 56, 0.52, 0.608, { roll: -0.02 }), FL(45, VA(0.4), 1.13, 0.75, 56, 0.48, 0.604),
+    FL(45, VA(0), 1.2, 0.755, 64, 0.4, 0.606, { roll: 0.03 }), FL(58, VA(0), 1.15, 0.755, 64, 0.43, 0.604),
+    FL(58, VA(0.2), 1.13, 0.625, 56, 0.54, 0.473), FL(72, VA(0.2), 1.07, 0.625, 56, 0.5, 0.473),
+    FL(72, VA(-0.02), 1.52, 0.61, 64, 0.4, 0.475, { roll: -0.02 }), FL(101, VA(0), 1.4, 0.605, 64, 0.44, 0.475, { roll: 0.03, ease: "push" })],
+  2: [FL(101, VA(0.38), 1.18, 0.6, 58, 0.49, 0.455), FL(122, VA(0.38), 1.15, 0.6, 58, 0.48, 0.455),
+    FL(122, VA(0.37), 1.55, 0.61, 66, 0.4, 0.475), FL(150, VA(0.37), 1.51, 0.61, 66, 0.42, 0.475),
+    FL(150, VA(0.37), 1.46, 0.63, 60, 0.41, 0.475, { roll: 0.03 }), FL(164, VA(0.37), 1.4, 0.63, 60, 0.4, 0.475, { ease: "push" }),
+    FL(164, VA(0.02), 1.52, 0.6, 54, 0.42, 0.465), FL(183, VA(0.02), 1.48, 0.6, 54, 0.44, 0.465),
+    FR(183, ROCK_F, 1.0, 0.58, 50, -5, { hy: 0.46, cy: 0.85 }), FR(205, ROCK_F, 0.92, 0.58, 50, -3, { hy: 0.46, cy: 0.85, ease: "push" }),
+    FL(205, VA(-0.06), 1.53, 0.62, 60, 0.5, 0.48), FL(229, VA(-0.05), 1.49, 0.62, 60, 0.52, 0.48)],
+  3: [FR(246, at(LETTER_C, -0.31, 0, 0), 2.15, 0.56, 46, -12, { hy: 0.42, cy: 0.9 }), FR(260, at(LETTER_C, -0.33, 0, 0), 1.95, 0.52, 46, -4, { hy: 0.42, cy: 0.8, ease: "in" }), FR(285, at(LETTER_C, -0.33, 0, 0), 1.84, 0.52, 46, -1, { hy: 0.42, cy: 0.8, ease: "push" }),
+    FR(285, CV(0, -2.6), 3.05, 0.36, 44, 8, { hy: 1.98, cy: 2.2 }), FR(309, CV(0, -2.6), 2.78, 0.35, 44, 3, { hy: 1.98, cy: 2.2 }),
+    FR(309, CV(-0.4, -2.9), 1.62, 0.5, 40, -10, { hy: 2.46, cy: 2.65 }), FR(333, CV(-0.4, -2.9), 1.5, 0.5, 40, -7, { hy: 2.46, cy: 2.65, ease: "push" }),
+    FC(333, CV(-0.14), 1.52, 0.655, 62, 0.55, 0.25), FC(357, CV(-0.14), 1.46, 0.655, 62, 0.52, 0.25),
+    FR(357, CV(0), 1.16, 0.58, 66, 2, { cy: 1.55 }), FR(379, CV(0), 1.12, 0.58, 66, 0, { cy: 1.55 }),
+    FC(379, CV(-0.03), 1.38, 0.68, 66, 0.5, 0.215), FC(416, CV(-0.03), 1.32, 0.68, 66, 0.5, 0.215, { ease: "push" }),
+    FR(416, CV(0, -2.5), 3.0, 0.46, 50, -9, { hy: 1.9, cy: 2.1 }), FR(443, CV(0, -2.5), 2.95, 0.46, 50, -5, { hy: 1.9, cy: 2.1 }),
+    FR(443, CV(0, -2.6), 3.0, 0.45, 40, 0, { hy: 1.98, cy: 2.35 }), FR(466, CV(0, -2.6), 2.78, 0.45, 40, 0, { hy: 2.0, cy: 2.35, ease: "push" }),
+    FR(466, CELL_P[2], 1.3, 0.5, 40, 6, { hy: 0.24, cy: 0.35 }), FR(485, CELL_P[2], 1.18, 0.5, 40, 3, { hy: 0.24, cy: 0.35, ease: "push" }),
+    FR(485, CV(0, -1.25), 2.3, 0.54, 56, 5, { hy: 1.7, cy: 1.9 }), FR(501, CV(0, -1.25), 2.25, 0.54, 56, 2, { hy: 1.7, cy: 1.9 }),
+    FR(501, CV(-0.02, -1.25), 2.6, 0.5, 64, -13, { hy: 1.75, cy: 1.62 }), FR(518, CV(-0.02, -1.25), 2.46, 0.5, 64, -16, { hy: 1.75, cy: 1.62, ease: "push" })],
+  4: [FL(518, VA(0), 1.54, 0.62, 58, 0.5, 0.48), FL(541, VA(0), 1.5, 0.62, 58, 0.52, 0.48),
+    FL(541, VA(0.37), 1.5, 0.61, 60, 0.42, 0.48, { roll: -0.02 }), FL(572, VA(0.37), 1.45, 0.61, 60, 0.44, 0.48),
+    FL(572, VA(0.37), 1.5, 0.66, 72, 0.52, 0.52, { roll: 0.02 }), FL(601, VA(0.37), 1.46, 0.66, 72, 0.5, 0.52, { ease: "push" })],
+  5: [FR(601, CV(0.35), 1.58, 0.59, 66, 5, { cy: 1.7 }), FR(657, CV(0.35), 1.5, 0.59, 66, 0, { cy: 1.65, ease: "push" })],
+  6: [FL(657, VA(0.37), 1.44, 0.58, 46, 0.46, 0.46), FL(667, VA(0.37), 1.42, 0.58, 46, 0.47, 0.46),
+    FL(667, VA(0.37), 2.4, 0.715, 60, 0.36, 0.525), FL(694, VA(0.37), 2.15, 0.71, 60, 0.38, 0.525, { ease: "push" }),
+    FL(694, VA(0.02), 1.22, 0.63, 60, 0.41, 0.4757), FL(708, VA(0.02), 1.18, 0.63, 60, 0.48, 0.487)],
+  7: [FR(708, CV(0, -2.5), 3.05, 0.46, 48, 7, { hy: 2.0, cy: 2.1 }), FR(724, CV(0, -2.5), 2.8, 0.46, 48, 2, { hy: 2.0, cy: 2.1 })],
+  8: [FL(724, VA(0.37), 1.54, 0.62, 66, 0.6, 0.48), FL(740, VA(0.37), 1.5, 0.62, 66, 0.58, 0.48),
+    FL(740, VA(0.37), 1.44, 0.63, 52, 0.45, 0.465), FL(776, VA(0.37), 1.41, 0.63, 52, 0.46, 0.465),
+    FL(776, VA(0.37), 1.4, 0.69, 56, 0.47, 0.54, { roll: 0.015 }), FL(800, VA(0.37), 1.38, 0.69, 56, 0.45, 0.54),
+    FL(800, VA(0.34), 1.56, 0.58, 54, 0.37, 0.5), FL(831, VA(0.34), 1.5, 0.58, 54, 0.37, 0.5, { ease: "push" }),
     HK0(BEAT.loopCut), HK1(TOTAL + 31)],
 };
 /** TRAVEL, LAND: every move starts fast out of its cut, brakes softly and stands by frame ~13; only a hair of drift is left, so the key word falls on a still camera */

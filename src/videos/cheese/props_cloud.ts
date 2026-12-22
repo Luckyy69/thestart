@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { NOINK } from "../bridge/ink";
 import { Dyn, canvasTex } from "./props_kit";
-import { CE_PAL as P, cloudAt, camAt, PUSH, smooth } from "./story";
+import { CE_PAL as P, cloudAt, camAt, cutAt, shotAt, letterAt, LETTERS, LET_H, BANK_Z, BEAT, PUSH, smooth } from "./story";
 import { DRAW, LIVE } from "./props_pics";
 const W = 1280, H = 800, SS = 1.4;   // (design units; SS = canvas px per unit)
 const LOBES: [number, number, number][] = [[232, 462, 172], [392, 300, 186], [648, 236, 214], [902, 304, 192], [1062, 470, 164], [902, 584, 176], [650, 612, 178], [398, 588, 180]], CORE: [number, number, number, number] = [320, 270, 640, 350];
@@ -32,6 +32,13 @@ export class ThoughtCloud {
     const t = canvasTex("cePuff", 256, 256, (g) => { const c = (x: number, y: number, r: number, f: string | CanvasGradient) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }; c(128, 128, 122, P.ink); const q = g.createRadialGradient(108, 96, 20, 128, 128, 108); q.addColorStop(0, "#ffffff"); q.addColorStop(0.62, "#fbfaff"); q.addColorStop(1, P.cloudDk); c(128, 128, 103, q); });
     this.puffs = [0, 1, 2].map(() => { const p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, alphaToCoverage: true, fog: false })); p.layers.set(NOINK); p.frustumCulled = false; p.renderOrder = 3; parent.add(p); return p; });
   }
+  private H = new Map<string, boolean>();
+  /** a puff that would lie over the letters is left out (decided once per framing: no flicker) */
+  private hid(f: number, i: number, q: THREE.Vector3, w: number): boolean {
+    const [a, b] = cutAt(f), a1 = a >= BEAT.loopCut ? 0 : a, key = `${a1}|${i}`; let v = this.H.get(key); if (v !== undefined) return v;
+    const f1 = a1 === 0 ? 20 : Math.round((a + b) / 2), C = camAt(shotAt(f1).id, f1).pos, L = LETTERS.map((l) => letterAt(l, f1)).filter((s) => s.on), k = (BANK_Z - C[2]) / (q.z - C[2]), x = C[0] + (q.x - C[0]) * k, y = C[1] + (q.y - C[1]) * k, r = 0.045 * w * Math.abs(k);
+    v = L.some((s) => Math.abs(x - s.p[0]) < 0.34 + r && y > s.p[1] - r && y < s.p[1] + LET_H + r); this.H.set(key, v); return v;
+  }
   update(f: number, cam: THREE.PerspectiveCamera) {
     const S = cloudAt(f), push = f >= PUSH[0] && f < PUSH[1]; this.m.visible = S.on; this.inn.visible = S.on && push; this.puffs.forEach((p) => { p.visible = S.on && !push; }); if (!S.on) return;
     const up = new THREE.Vector3(...S.up), ri = new THREE.Vector3(...S.right), n = ri.clone().cross(up), C = new THREE.Vector3(...S.c), w = S.w * S.k * (W / (W - 180)), h = w * (H / W);
@@ -48,6 +55,6 @@ export class ThoughtCloud {
       g.translate(640, 420); g.scale(pop * 1.14, pop * 1.14); DRAW[S.pic](g, live); g.restore();
     });
     // the puffs: one under the cloud, one small, one at the crown of his head (small + apart: the word behind them stays readable)
-    const a = C.clone().addScaledVector(up, -S.h * 0.47).addScaledVector(ri, 0.3 * (S.to[0] - C.x)), z = new THREE.Vector3(...S.to), small = S.w < 0.7; this.puffs.forEach((p, i) => { p.position.lerpVectors(a, z, [0.1, 0.42, 0.72][i]); p.quaternion.copy(cam.quaternion); p.scale.setScalar(S.w * S.k * [0.105, 0.075, 0.05][i] * (small ? 0.92 : 1)); });
+    const a = C.clone().addScaledVector(up, -S.h * 0.47).addScaledVector(ri, 0.3 * (S.to[0] - C.x)), z = new THREE.Vector3(...S.to), small = S.w < 0.7; this.puffs.forEach((p, i) => { p.position.lerpVectors(a, z, [0.1, 0.42, 0.72][i]); p.quaternion.copy(cam.quaternion); p.scale.setScalar(S.w * S.k * [0.105, 0.075, 0.05][i] * (small ? 0.92 : 1)); if (this.hid(f, i, p.position, S.w)) p.visible = false; });
   }
 }

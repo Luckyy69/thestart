@@ -78,13 +78,8 @@ const lay = (): Lay => {
   const tf = fitLine("TELL ME", tc, BUDGET - tc * 0.9 - GAP - 2 * dr - 2 * INK_W);
   const tagW = tf.w + tc * 0.9, tw2 = tagW + GAP + 2 * dr, th = Math.max(tc * 1.6, 2 * dr + BOB);
   const bubR = { x0: bx - bw / 2, x1: bx + bw / 2 + over, y0: by - bh / 2 - top, y1: by + bh / 2 + bot };
-  // "TELL ME" (agent b): the LOW band between the chins and the caption band, over the two bodies (soft: a two-shot leaves no body-free
-  // lane 0.8 of the frame wide), never on a face or the comment bubble; centred under the gap between the two heads
-  const hb = faceOf("bean", T0, E1), hp = faceOf("pal", T0, E1), tcx = isFinite(hb[0] + hp[0]) ? (hb[0] + hp[0]) / 2 : TELL_SCR[0] * OW;
-  const tq = solve("tell|body", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR, ...bodiesT], { minY: TELL_MIN, down: 0.8, quiet: true });
-  const pt = tq.ok ? { ...tq } : { ...solve("tell", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR], { minY: TELL_MIN, down: 0.8, w: [...wT, 40] }) };
-  pt.y = Math.min(pt.y, 0.868 * OH);   // (never down on the caption)
-  pt.x = clamp(pt.x, 0.075 * OW + tw2 / 2 + INK_W, 0.925 * OW - tw2 / 2 - INK_W);
+  // "TELL ME" stands in the SKY right under the bubble (never on a body, never at waist height); the chevron points down
+  const pt = { x: TELL_SCR[0] * OW, y: TELL_SCR[1] * OH };
   // the tail points AT BEAN's head: down when the bubble sits above it (the plan), up when a tight framing pushed it below (its x is
   // re-aimed live per frame: tailXAt)
   const hd = faceOf("bean", B0, E1), up = by > hd[1];

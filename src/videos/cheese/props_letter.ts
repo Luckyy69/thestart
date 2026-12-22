@@ -1,14 +1,14 @@
 // OWNER: agent b (props). THE LETTERS: our own chunky shapes (glyphs.ts outlines, with the goat's real bites cut out) -> a round-bevelled extrusion like a slab of real cheese: warm gold body, amber rind around it, deep square-ish dents,
 //   a glossy light on every stroke, a crumbly cream-coloured crumb where the goat has been.
 //   CheeseLetter = one valley letter (the letter + its faceted nonsense twin, props_shapes), posed by story letterAt; `fresh` takes the colour out in five clear steps.
-//   WordLetter   = one letter of the golden word in the cave, with a friendly face, posed by story wordAt (+ the small local re-fit wordFit).
+//   WordLetter   = one letter of the golden word in the cave, with a friendly face, posed by story wordAt.
 import * as THREE from "three";
 import { NOINK } from "../bridge/ink";
 import { Ch, GLYPH_W, BITE_AT, DENTS, Q2, biteOutline } from "./glyphs";
 import { extrude, merge, mesh, Dyn, canvasTex, cl01, hsh } from "./props_kit";
 import { candy, freshBasic, freshCandy, pillow } from "./props_candy";
 import { lumpGeo } from "./props_shapes";
-import { CE_PAL as P, Letter, LState, WState, WORD_C, LETTER_C, LET_W, LET_H, V3 } from "./story";
+import { CE_PAL as P, Letter, LState, WState, LET_W, LET_H } from "./story";
 export const DEPTH = 0.36, BEV = 0.07;
 const GEO = new Map<string, THREE.BufferGeometry>(), isN = (c: Ch) => c[0] === "N";
 const BODY = new THREE.Color("#ffd02c"), EDGE = new THREE.Color("#ffe066"), RIND = new THREE.Color("#f59a16"), CRUMB = new THREE.Color("#fff0b4");
@@ -74,16 +74,10 @@ export const drawFace = (g: CanvasRenderingContext2D, c: Ch, F: Pick<WState, "li
     if (lid > 0.04 || worry > 0.02) { const yl = YY - r * 1.05 + 2 * r * lid, a = YY - r * 1.05 + 2 * r * Math.max(lid, 0.02) + worry * r * (sd > 0 ? -0.25 : 0.62), b = yl + worry * r * (sd > 0 ? 0.62 : -0.25); g.fillStyle = lidCol; g.beginPath(); g.moveTo(X - r * 1.2, YY - r * 1.6); g.lineTo(X + r * 1.2, YY - r * 1.6); g.lineTo(X + r * 1.2, b); g.lineTo(X - r * 1.2, a); g.closePath(); g.fill(); g.lineWidth = r * 0.2; g.beginPath(); g.moveTo(X - r * 1.2, a); g.lineTo(X + r * 1.2, b); g.stroke(); } g.restore(); });
   const w = 0.066 * k; g.lineWidth = 0.027 * k; if (F.o > 0.15) disc(mx, my + 0.01 * k, 0.03 * k * (0.6 + F.o), 0.036 * k * (0.6 + F.o), P.oMouth); else { g.beginPath(); g.moveTo(mx - w, my - 0.018 * k * F.mk); g.quadraticCurveTo(mx, my + 0.062 * k * F.mk, mx + w, my - 0.018 * k * F.mk); g.stroke(); }
 };
-/** THE LOCAL RE-FIT of the cave word (story wordAt stays the pose): 246-333 the one C a little smaller + further right (clear air to the goat); 366-443 + 708-724 the word a little smaller + higher (the two outer cells stay visible); 485-501 a little smaller + left (the last E stays whole in the frame after the bump); 501-518 unchanged */
-export const wordFit = (S: WState, f: number): { p: V3; h: number } => {
-  if (f < 333) return { p: [LETTER_C[0] + (S.p[0] - LETTER_C[0]) + 0.1, S.p[1], S.p[2]], h: S.h * 0.9 };
-  if (f >= 501 && f < 518) return { p: S.p, h: S.h }; if (f >= 485 && f < 501) return { p: [WORD_C[0] + (S.p[0] - WORD_C[0]) * 0.9 - 0.12, S.p[1], S.p[2]], h: S.h * 0.9 }; const k = 0.86, up = f < 416 ? 0.13 : f < 443 ? 0 : 0.06;
-  return { p: [WORD_C[0] + (S.p[0] - WORD_C[0]) * k, WORD_C[1] + (S.p[1] - WORD_C[1]) * k + up, S.p[2]], h: S.h * k };
-};
 export class WordLetter {
   g = new THREE.Group(); private dyn: Dyn;
   constructor(parent: THREE.Object3D, public ch: Ch) { this.dyn = new Dyn(Math.round(768 * GLYPH_W[ch]), 768); this.g.add(mesh(letterGeo(ch), candy(0.42, 0.6, 0.7, "W")), sheet(ch, cheeseTex(ch, 0, false), FZ - 0.002, 2), sheet(ch, this.dyn.tex, FZ, 3)); parent.add(this.g); }
-  set(S: WState, f: number) {
-    this.g.visible = S.on; if (!S.on) return; const Q = wordFit(S, f); this.g.position.set(...Q.p); this.g.rotation.set(0, S.ry, S.rz, "ZXY"); this.g.scale.set(Q.h * S.sx, Q.h * S.sy, Q.h); const q = (v: number) => Math.round(v * 24) / 24, F = { lid: q(S.lid), look: [q(S.look[0]), q(S.look[1])] as [number, number], mk: q(S.mk), o: q(S.o) }; this.dyn.set(JSON.stringify(F), (g) => drawFace(g, this.ch, F, 768));
+  set(S: WState) {
+    this.g.visible = S.on; if (!S.on) return; const Q = S; this.g.position.set(...Q.p); this.g.rotation.set(0, S.ry, S.rz, "ZXY"); this.g.scale.set(Q.h * S.sx, Q.h * S.sy, Q.h); const q = (v: number) => Math.round(v * 24) / 24, F = { lid: q(S.lid), look: [q(S.look[0]), q(S.look[1])] as [number, number], mk: q(S.mk), o: q(S.o) }; this.dyn.set(JSON.stringify(F), (g) => drawFace(g, this.ch, F, 768));
   }
 }
