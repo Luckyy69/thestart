@@ -6,16 +6,16 @@ import { Bat, TRS } from "./sets_kit";
 import { rbox, sph, extrude } from "./props_kit";
 import { hm, heightGrid, vn } from "./sets_mat";
 import { ramp, tree, blossom, sunflower, farHen, mixH, tuft, clover, bush, clump } from "./sets_egkit";
-import { landMat, groundMat, PATH_F, Blob } from "./sets_ground";
-import { groundAt, SUNFLOWERS, FLOCK, flockOn, PUMPKINS, FARM_CLUMPS, HILL_CLUMPS, PATH } from "./sets_layout";
+import { landMat, groundMat, Blob } from "./sets_ground";
+import { groundAt, SUNFLOWERS, FLOCK, flockOn, PUMPKINS, FARM_CLUMPS, HILL_CLUMPS } from "./sets_layout";
 import { BALE_C, BALE_SIZE, BARN_C, HILL, HEN_HILL, EG_PAL as P, hash2, smooth, cycSin } from "./story";
 const G = groundAt;
 const range = (a: number, b: number, s: (x: number) => number) => { const o = [a]; while (o[o.length - 1] < b) o.push(Math.min(b, o[o.length - 1] + s(o[o.length - 1]))); return o; };
 /** a big soft hay bale: a round-cornered block, two red bands, painted straw (never outlined), loose straw at the foot */
 export const bale = (b: Bat, fb: Bat, m: THREE.Material, fm: THREE.Material, x: number, y: number, z: number, w: number, h: number, d: number, ry = 0) => {
   b.add(ramp(rbox(w, h, d, 0.12, 6), TRS(x, y + h / 2, z, ry), P.baleDk, P.bale), m); const M = TRS(x, y + h / 2, z, ry), A = (q: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(M, q);
-  for (const u of [-0.29, 0.29]) b.add(rbox(0.07, h + 0.03, d + 0.03, 0.03, 4), m, A(TRS(u * w, 0, 0)), "#e2553a");
-  for (let i = 0; i < 46; i++) { const top = i % 3 === 0, u = (hash2(i, 1) - 0.5) * 0.84; if (Math.abs(Math.abs(u) - 0.29) < 0.085) continue; const q = sph(0.05, 0, 0, 0, 1.5 + hash2(i, 7), 0.24, 0.16, 8); fb.add(q, fm, A(top ? TRS(u * w, h / 2 - 0.001, (hash2(i, 2) - 0.5) * d * 0.76, (hash2(i, 3) - 0.5) * 1.6) : TRS(u * w, (hash2(i, 2) - 0.5) * h * 0.74, d / 2 - 0.001, 0, 0, (hash2(i, 3) - 0.5) * 0.7)), i % 2 ? "#ffe79a" : "#d98f2c"); }
+  for (const u of [-0.29, 0.29]) fb.add(ramp(rbox(0.2, h + 0.012, d + 0.012, 0.1, 5), A(TRS(u * w, 0, 0)), "#cf7f1e", "#f2ae30"), fm);   // (two broad flat bands, tone on tone, never outlined: nothing stick-like)
+  for (let i = 0; i < 46; i++) { const top = i % 3 === 0, u = (hash2(i, 1) - 0.5) * 0.84; if (Math.abs(Math.abs(u) - 0.29) < 0.13) continue; const q = sph(0.05, 0, 0, 0, 1.5 + hash2(i, 7), 0.24, 0.16, 8); fb.add(q, fm, A(top ? TRS(u * w, h / 2 - 0.001, (hash2(i, 2) - 0.5) * d * 0.76, (hash2(i, 3) - 0.5) * 1.6) : TRS(u * w, (hash2(i, 2) - 0.5) * h * 0.74, d / 2 - 0.001, 0, 0, (hash2(i, 3) - 0.5) * 0.7)), i % 2 ? "#ffe79a" : "#d98f2c"); }
 };
 const barn = (b: Bat, m: THREE.Material, x: number, y: number, z: number, s: number, ry: number) => {
   const M = TRS(x, y, z, ry, 0, 0, s), A = (q: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(M, q), W = 5.2, H = 3.4, D = 5, F = D / 2;
@@ -60,26 +60,24 @@ export class FarmShell {
     const bb = new Bat(); barn(bb, m, BARN_C[0], G(BARN_C[0], BARN_C[2]) - 0.3, BARN_C[2], 1.25, 0.32); bb.build(this.barn, true); this.root.add(this.barn); barn(b, m, -21, G(-21, -30) - 0.3, -30, 0.8, 0.5);
     fence(b, m, -7.5, -2.0, -3.6, -3.1); fence(b, m, 4.3, -2.6, 8.5, -1.8); fence(b, m, 5.4, -10.8, 11.5, -12.5); fence(b, m, -13, -12.5, -9.6, -12);
     for (const [x, z, h, s, r] of SUNFLOWERS) sunflower(b, m, x, G(x, z) - 0.05, z, h, s, r);
-    for (const [x, z, s] of [[-11, -14, 2.1], [4.6, -20, 2.0], [23, -18, 2.6], [-15, -24, 2.8], [2.0, -27, 2.4], [28, -30, 2.4], [-1, -35, 2.7], [-22, -18, 2.6], [28, -20, 2.7], [-9, -40, 3], [9, -42, 3], [38, -34, 3.2], [47, -58, 3.0], [14.5, -50, 2.6], [-24, -38, 3.2], [8.4, -24, 1.9]] as number[][]) tree(b, m, x, z, s, P.tree, P.treeHi, hash2(x, z) > 0.55 ? "#ffd0e0" : undefined, fb, fm, "#9a5436", G(x, z) - 0.15);
+    for (const [x, z, s] of [[-11, -14, 2.1], [4.2, -25, 2.0], [23, -18, 2.6], [-15, -24, 2.8], [-0.5, -28, 2.4], [28, -30, 2.4], [-1, -35, 2.7], [-22, -18, 2.6], [28, -20, 2.7], [-9, -40, 3], [9, -42, 3], [38, -34, 3.2], [47, -58, 3.0], [13.5, -50, 2.6], [-24, -38, 3.2], [6.5, -34, 1.9]] as number[][]) tree(b, m, x, z, s, P.tree, P.treeHi, hash2(x, z) > 0.55 ? "#ffd0e0" : undefined, fb, fm, "#9a5436", G(x, z) - 0.15);
     for (const [x, z, s] of PUMPKINS) pumpkin(b, m, x, z, s);
     // ---- the crest: low round bushes behind the letters' feet, a broken line of grass along the edge, flower clumps, clover, pebbles by the path
     for (const [x, z, s, c] of [[-3.95, -8.3, 1.1, 1], [-1.05, -8.9, 0.75, 0], [1.05, -8.9, 0.8, 2], [3.75, -8.5, 0.95, 1], [5.2, -8.6, 1.3, 0], [-5.6, -9.4, 1.4, 3]] as number[][]) bush(b, m, x, G(x, z) - 0.08, z, s, "#2f9a58", "#9be055", FC[c], fb, fm);
     for (let i = 0; i < 34; i++) { const x = -4.4 + 8.8 * ((i + 0.7 * hash2(i, 61)) / 34), z = -6.1 - 0.35 * hash2(i, 62); if (hash2(i, 63) < 0.3) continue; tuft(fb, fm, x, G(x, z), z, 0.17 + 0.13 * hash2(i, 64), i, 5); }
-    const pathX = (q: number[], z: number) => q[0] + q[1] * Math.sin((z + 1.4) * q[2]);
     FARM_CLUMPS.forEach(([x, z, c, n], i) => clump(b, m, fb, fm, G, x, z, FC[c], n, i + 1, 1.05)); HILL_CLUMPS.forEach(([x, z, c, n], i) => clump(b, m, fb, fm, G, HILL[0] + x, HILL[2] + z, ["#fff2ff", "#ff86c0", "#ffd86a", "#b8a0ff"][c], n, i + 31, 1, "#2a7f74", "#93e08a"));
-    for (let i = 0; i < 150; i++) { const hill = i % 5 > 2, lx = (hash2(i, 71) - 0.5) * 9, lz = -1.9 - 4.1 * hash2(i, 72), x = hill ? HILL[0] + lx : lx, z = hill ? HILL[2] + lz : lz; if (Math.abs(lx - pathX(hill ? PATH.hill : PATH.farm, lz)) < 0.62) continue; if (i % 3) clover(fb, fm, x, G(x, z), z, 0.8 + 0.5 * hash2(i, 73), i); else tuft(fb, fm, x, G(x, z), z, 0.14 + 0.1 * hash2(i, 74), i + 200, 4, hill ? "#2a7f74" : P.grassLo, hill ? "#93e08a" : P.grassHi); }
-    for (let i = 0; i < 26; i++) { const hill = i % 2 === 1, lz = -1.7 - 4.0 * hash2(i, 81), sd = hash2(i, 82) > 0.5 ? 1 : -1, lx = pathX(hill ? PATH.hill : PATH.farm, lz) + sd * (0.44 + 0.02 * lz + 0.1 * hash2(i, 83)), x = hill ? HILL[0] + lx : lx, z = hill ? HILL[2] + lz : lz, r = 0.035 + 0.06 * hash2(i, 84) ** 2; b.add(ramp(sph(r, 0, 0, 0, 1.3, 0.75, 1, 14), TRS(x, G(x, z) + r * 0.3, z, i), hill ? "#7a68b8" : "#b98a78", hill ? "#cdb8f4" : "#ffe6cc"), m); }
+    for (let i = 0; i < 150; i++) { const hill = i % 5 > 2, lx = (hash2(i, 71) - 0.5) * 9, lz = -1.9 - 4.1 * hash2(i, 72), x = hill ? HILL[0] + lx : lx, z = hill ? HILL[2] + lz : lz; if (i % 3) clover(fb, fm, x, G(x, z), z, 0.8 + 0.5 * hash2(i, 73), i); else tuft(fb, fm, x, G(x, z), z, 0.14 + 0.1 * hash2(i, 74), i + 200, 4, hill ? "#2a7f74" : P.grassLo, hill ? "#93e08a" : P.grassHi); }
     for (let i = 0; i < 26; i++) { const x = (hash2(i, 31) - 0.5) * 6, z = 1.2 - 2.6 * hash2(i, 32); if (Math.hypot(x - 0.2, z) < 1.1) continue; const r = 0.04 + 0.05 * hash2(i, 33); b.add(ramp(sph(r, 0, 0, 0, 1.4, 0.7, 1, 12), TRS(x, 0.01, z, i), "#b8764a", "#ffdca6"), m); }
     // the crest of the hill gets its own grass line
     for (let i = 0; i < 30; i++) { const x = -4.2 + 8.6 * ((i + 0.7 * hash2(i, 91)) / 30), z = -6.1 - 0.3 * hash2(i, 92); if (hash2(i, 93) < 0.35) continue; tuft(fb, fm, HILL[0] + x, G(HILL[0] + x, HILL[2] + z), HILL[2] + z, 0.16 + 0.12 * hash2(i, 94), i + 77, 5, "#2a7f74", "#93e08a"); }
     // the meadow under the flight: round bushes with blossoms, big flower clumps, a few bales (low: the small THE stays visible from the yard)
     for (let i = 0; i < 96; i++) { const x = 4 + 32 * hash2(i, 51), z = -10.5 - 30 * hash2(i, 52), y = G(x, z), s = 0.75 + 0.75 * hash2(i, 53), off = Math.abs(x * 44 + z * 30) / 53.3; if (Math.hypot(x - HILL[0], z - HILL[2]) < 10.5 || off < 2.6) continue; if (i % 3) bush(b, m, x, y - 0.1, z, s, i % 2 ? P.tree : "#2f9a58", i % 2 ? P.treeHi : P.grassHi, FC[i % 4], fb, fm); else clump(b, m, fb, fm, G, x, z, FC[(i >> 1) % 4], 8, i, 2.3); }
-    for (const [x, z, r] of [[14.5, -15.5, 0.4], [8.5, -19.5, -0.5], [24.5, -27.5, 0.2], [17.5, -33, 0.8]]) bale(b, fb, m, fm, x, G(x, z) - 0.05, z, 1.9, 1.1, 1.3, r);
+    // ... and on up to the hill: flowers + bushes on both sides of the last approach
+    for (const [x, z, s, c] of [[25, -33.5, 0.9, 1], [34.5, -33, 1.1, 2], [36.5, -36.5, 1.2, 3], [26.2, -37, 0.8, 2], [33.4, -37.5, 0.75, 0], [28.2, -29.5, 1.0, 1], [32, -30, 1.0, 3]] as number[][]) { bush(b, m, x, G(x, z) - 0.1, z, s, "#2a7f74", "#93e08a", FC[c], fb, fm); clump(b, m, fb, fm, G, x + 1.2, z - 1.1, FC[(c + 1) % 4], 8, Math.round(x * 7), 2.0); clump(b, m, fb, fm, G, x - 1.3, z + 0.6, FC[(c + 2) % 4], 7, Math.round(x * 5), 1.8); }
     b.build(this.root, true); fb.build(this.root, false, NOINK);
     // ---- the flock: each hen her own mesh (a slow peck + sway; hidden where she would touch a head)
     FLOCK.forEach(([x, z, s, c, r]) => { const g = new THREE.Group(), q = new Bat(); farHen(q, m, 0, 0, 0, s, ["#fff4e4", "#f2a45a", "#e0704a"][c], r); q.build(g, true); g.position.set(x, G(x, z) - 0.02, z); this.root.add(g); this.flock.push(g); });
   }
   update(f: number) {
-    const q = f >= 721 && f < 808 ? PATH.end : PATH.farm; PATH_F.value.set(q[0], q[1], q[2], q[3]);
     this.flock.forEach((g, i) => { g.visible = flockOn(i, f); const k = Math.max(0, cycSin(f, 0.5, hash2(i, 5))); g.rotation.z = (i % 2 ? 1 : -1) * 0.05 * cycSin(f, 1, hash2(i, 6)); g.rotation.x = 0.22 * k * k * k; }); }
 }

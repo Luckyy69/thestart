@@ -10,6 +10,7 @@ import { camB, ndc, visH } from "./fx_cam";
 import { castOn, headScr, headR, headAt } from "./cast";
 type G = CanvasRenderingContext2D;
 const disc = (g: G, x: number, y: number, r: number, c: string, lw = 0) => { if (lw) { g.fillStyle = INK; g.beginPath(); g.arc(x, y, r + lw, 0, 7); g.fill(); } g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+const at3 = (p: V3): V3 => [p[0], p[1], p[2] - 0.1];
 const SK = { farm: ["#ffecc8", "#e0ac78", "#fff8e6"], hill: [P.puffVio, "#a98cdc", "#f4ecff"], school: [P.puffChalk, "#a8d8c0", "#ffffff"] } as const;
 /** three puff clouds, each a few fused ROUND lobes with one clean outline, a soft shade and a bright top */
 const LOBES: [number, number, number][][] = [[[64, 64, 50]], [[46, 74, 33], [80, 72, 35], [62, 50, 38]], [[42, 68, 30], [66, 56, 38], [90, 76, 27], [62, 82, 30]]];
@@ -26,7 +27,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     if (w0 < 0.01 || out.length >= 140) return; const [nx, ny, d] = ndc(B, Pt); if (d < 0.2) return; const x = (nx + 1) * 720, y = (1 - ny) * 1280, px = 2560 / visH(B, d); let r = (w0 / 2) * px;
     if (x + r < -20 || x - r > 1460 || y - r > 2580 || y + r < -20) return;
     r = Math.min(r, Math.hypot(Math.max(0, x - 0.46 * 1440), Math.max(0, y - 0.135 * 2560)));
-    for (const h of men) if (Pt[2] > h.z - 0.12) r = Math.min(r, Math.hypot(x - h.x, y - h.y) - h.r * 1.34, Math.hypot(Math.max(0, Math.abs(x - h.x) - 0.36 * h.m), Math.max(0, h.y - y, y - h.y - 1.34 * h.m)));
+    for (const h of men) { r = Math.min(r, Math.max(0, Math.hypot(x - h.x, y - h.y) - h.r * 1.3)); if (Pt[2] > h.z - 0.12) r = Math.min(r, Math.hypot(x - h.x, y - h.y) - h.r * 1.34, Math.hypot(Math.max(0, Math.abs(x - h.x) - 0.36 * h.m), Math.max(0, h.y - y, y - h.y - 1.34 * h.m))); }   // (behind a head too: no white caps)
     if (r < 3) return; const w = (2 * r) / px;
     out.push({ key: `pf|${place}|${v}`, cw: 256, ch: 256, draw: (p) => { p.g.save(); p.g.scale(2, 2); puff(p.g, place, v); p.g.restore(); }, x: Pt[0], y: Pt[1], z: Pt[2], w, h: w, soft: false });
   };
@@ -46,15 +47,15 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     if (L.id === "theH") { roll(L.p, L.w * 2.9, 2.1, g, i, 9, 0.7); roll(L.p, L.w * 1.6, 1.3, g - 2, i + 40, 4, 1.1); }   // THE SLAM: one wide double bank under the whole word
     else if (L.id === "theT" || L.id === "theE") return;
     else if (L.kind === "letter") roll(L.p, L.w, 0.85 + 0.45 * K, g, i, Math.round(4 + 2 * K), 0.55);
-    else if (L.id === "lastEgg") roll(L.p, L.w * 0.7, 0.2, g, i, 4, 0.02);
+    else if (L.id === "lastEgg") roll(at3(L.p), 0.34, 0.7, g, i, 5, 0);
     else if (L.kind === "egg") roll(L.p, L.w * 0.8, 0.36 + 0.1 * K, g, i, 4, 0.3);
     else if (L.kind === "chalk") roll([L.p[0], L.p[1] + 0.02, L.p[2]], L.w, 0.24, g, i, K > 0.3 ? 3 : 0, 0.04, true);
     else roll([L.p[0], L.p[1], L.p[2]], L.w * 0.9, 0.42, g, i, 1, 0.3);
   });
   // THE FALL: the biggest dust of the film: two deep banks when it all lets go, a huge roll under each giant, a round cloud under the heavy small ones
   if (id === 4 && f >= BEAT.fall && f < SHOTS[3].b) {
-    const T = LANDS.find((L) => L.id === "theH") as (typeof LANDS)[number]; roll(T.p, 3.4, 2.3, f - BEAT.apart, 310, 8, 0.5);
-    const bs = fallNow().bounces; bs.filter((b) => b.h > 1 && b.v > 2.5).slice(0, 9).forEach((b, i) => roll(b.p, b.h * 0.8, b.h > 2 ? 1.5 : 0.85, f - b.f, 330 + i, b.h > 2 ? 8 : 5, 0.3));
+    const T = LANDS.find((L) => L.id === "theH") as (typeof LANDS)[number]; roll(T.p, 3.4, 1.9, f - 705, 310, 6, 0.5);
+    const bs = fallNow().bounces; bs.filter((b) => b.h > 1 && b.v > 2.5).slice(0, 9).forEach((b, i) => roll(b.p, b.h * 0.8, b.v < 5 ? 0.4 : b.h > 2 ? 1.05 : 0.6, f - b.f, 330 + i, b.v < 5 ? 2 : b.h > 2 ? 4 : 3, 0.3));
     bs.filter((b) => b.h <= 1 && b.v > 5).slice(0, 44).forEach((b, i) => { if (i % 2 === 0) roll(b.p, b.h * 0.6, 0.8, f - b.f, 200 + i, 2, 0.1); });
   }
   return out;

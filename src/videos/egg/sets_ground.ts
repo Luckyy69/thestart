@@ -43,12 +43,12 @@ float gpath( vec2 p, vec4 q, float w ){ float u = p.y; float cx = q.x + q.y * si
   vec2 pw = p + 0.9 * vec2( gn( p * 0.9 + 5.0 ), gn( p * 0.8 + 40.0 ) ); vec2 d1 = gdab( pw, vec2( 0.17, 0.34 ), 0.19, 0.5, px / 0.2 ), d2 = gdab( pw.xy + 0.35 * vec2( gn( p * 2.1 ), gn( p * 1.9 + 8.0 ) ) + 5.3, vec2( 0.23, 0.42 ), 0.17, 0.4, px / 0.25 ); g = mix( g, g * 1.2 + uHi * 0.12, d1.x * 0.7 * fine ); g = mix( g, g * 0.72, d2.x * 0.7 * fine );
   // flower carpets: round dots in round islands (the meadow under the flight; thin on the stages)
   float away = smoothstep( 8.0, 12.0, length( p ) ) * smoothstep( 9.0, 13.0, length( hp ) ), fl = smoothstep( 0.6, 0.64, gn( p * 0.23 + 57.0 ) * 0.75 + gn( p * 0.9 ) * 0.25 ) * away; vec2 fd = gdab( pw + 2.1, vec2( 0.36 ), 0.24, 0.72, px / 0.36 ); float fc = gn( p * 0.12 + 11.0 ); vec3 fC = fc < 0.4 ? uF0 : fc < 0.52 ? uF1 : fc < 0.64 ? uF2 : uF3; g = mix( g, fC, fl * mix( 0.22, fd.x * ( 0.75 + 0.25 * fd.y ), mid ) );
-  // the worn yard + the path up the knoll, the long path over the meadow, the hill's path
+  // the worn yard + the path up the knoll
   float wob = 0.42 * ( gn( p * 1.5 + 3.0 ) - 0.5 ) + 0.12 * ( gn( p * 5.0 ) - 0.5 );
   float yard = max( abs( p.x + 0.3 * sin( p.y * 1.4 ) ) - 3.3, - ( p.y + 1.62 + 0.3 * sin( p.x * 1.7 ) ) );
   float pf = gpath( p, uPF, 0.42 + 0.02 * p.y ), ph = gpath( hp, uPH, 0.42 + 0.02 * hp.y );
-  vec2 q0 = p - vec2( 3.0, -11.0 ), ax = normalize( vec2( 24.0, -28.0 ) ); float al = dot( q0, ax ), la = dot( q0, vec2( -ax.y, ax.x ) ), pm = max( abs( la - 2.6 * sin( al * 0.21 ) ) - 0.75, max( -al, al - 26.0 ) );
-  float hy = length( ( hp - vec2( 0.2, 0.6 ) ) / vec2( 2.3, 1.35 ) ) * 1.35 - 1.35, sd = min( min( yard, pf ), min( min( ph, hy ), pm ) ) + wob, ed = 0.012 + px;
+  
+  float hy = length( ( hp - vec2( 0.2, 0.6 ) ) / vec2( 2.3, 1.35 ) ) * 1.35 - 1.35, sd = min( min( yard, pf ), min( ph, hy ) ) + wob, ed = 0.012 + px;
   float in_ = 1.0 - smoothstep( - ed, ed, sd ); g *= 1.0 - 0.3 * ( 1.0 - smoothstep( 0.0, 0.16 + ed, sd ) ) * ( 1.0 - in_ );
   vec3 s = mix( uSandDk, uSand, smoothstep( 0.3, 0.3 + e * 2.0, n2 ) ); s = mix( s, uSandHi, 0.75 * smoothstep( 0.62 - e, 0.62 + e, n2 ) ); s = mix( s, uSandDk, 0.75 * ( 1.0 - smoothstep( 0.06, 0.11 + ed, - sd ) ) );
   vec2 s1 = gdab( p + 1.3, vec2( 0.2, 0.17 ), 0.13, 0.32, px / 0.18 ); s = mix( s, s1.y > 0.5 ? uSandHi : uSandDk, s1.x * 0.8 * fine ); g = mix( g, s, in_ );
@@ -60,5 +60,5 @@ float gpath( vec2 p, vec4 q, float w ){ float u = p.y; float cx = q.x + q.y * si
   g = mix( g, g * vec3( 0.42, 0.4, 0.62 ), k * 0.8 ); diffuseColor.rgb = g;
 }`);
   };
-  m.customProgramCacheKey = () => "egGround4"; void P; return m;
+  m.customProgramCacheKey = () => "egGround5"; void P; return m;
 };

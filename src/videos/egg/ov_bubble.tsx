@@ -84,6 +84,7 @@ const lay = (): Lay => {
   const hb = faceOf("bean", T0, E1), hp = faceOf("pal", T0, E1), tcx = isFinite(hb[0] + hp[0]) ? (hb[0] + hp[0]) / 2 : TELL_SCR[0] * OW;
   const tq = solve("tell|body", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR, ...bodiesT], { minY: TELL_MIN, down: 0.8, quiet: true });
   const pt = tq.ok ? { ...tq } : { ...solve("tell", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR], { minY: TELL_MIN, down: 0.8, w: [...wT, 40] }) };
+  pt.y = Math.min(pt.y, 0.868 * OH);   // (never down on the caption)
   pt.x = clamp(pt.x, 0.075 * OW + tw2 / 2 + INK_W, 0.925 * OW - tw2 / 2 - INK_W);
   // the tail points AT BEAN's head: down when the bubble sits above it (the plan), up when a tight framing pushed it below (its x is
   // re-aimed live per frame: tailXAt)

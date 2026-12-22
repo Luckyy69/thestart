@@ -19,7 +19,7 @@ export const henUp = (s: HenS, x: number, y: number): P2 => { const k = cl01((y 
 const outline = (s: HenS, e = 0): P2[] => {
   const pts: P2[] = [], pf = s.o.puffed;
   for (let i = 0; i < 120; i++) {
-    const a = (i / 120) * Math.PI * 2, y = CY + (B + e) * Math.sin(a), sc = 1 + pf * 0.075 * Math.abs(Math.sin(i * 0.52)) * (Math.sin(a) < 0.75 ? 1 : 0.3), u = (y - 0.475) / 0.055, ch = 0.042 * s.o.cheek * Math.exp(-u * u) * Math.sign(Math.cos(a));
+    const a = (i / 120) * Math.PI * 2, y = CY + (B + e) * Math.sin(a), sc = 1 + pf * (0.03 + 0.045 * Math.sin((i / 120) * Math.PI * 11) ** 2) * (Math.sin(a) < 0.75 ? 1 : 0.3), u = (y - 0.475) / 0.055, ch = 0.042 * s.o.cheek * Math.exp(-u * u) * Math.sign(Math.cos(a));
     pts.push(henUp(s, (half(y) + e) * Math.cos(a) * sc + ch + 0.02 * s.o.turn * cl01((y - 0.3) / 0.3), y));
   }
   return pts;
@@ -72,7 +72,7 @@ export const drawHen = (p: Pen, s: HenS, rimC = "#ffd89a") => {
      sx = (u: number) => Math.max(0.5, Math.cos(Math.asin(u) + 0.95 * T) / Math.cos(Math.asin(u))), fy = HEN_FACE + 0.03 - 0.03 * o.pitch + o.neck;
   const hc = U(0, 0.4); g.translate(hc[0] + M(0.3 * o.bend), hc[1]); g.rotate(o.tilt * 0.8); g.translate(-hc[0], -hc[1]);
   for (const sd of [-1, 1]) { const c = U(fx(sd * 0.68, 0.135), fy - 0.062); p.ell(c[0], c[1], M(0.026) * sx(sd * 0.68), M(0.018), rgba("#ff7d90", 0.55), 0);
-    if (o.cheek > 0.05) { const k = sx(sd * 0.68), x = c[0] + sd * M(0.012); glow(p, x, c[1], M(0.05), "#ff7a8a", 0.55 * o.cheek); p.stroke(thru([x - sd * M(0.026) * k, c[1] - M(0.028)], [x - sd * M(0.042) * k, c[1]], [x - sd * M(0.026) * k, c[1] + M(0.028)], 8), 5, rgba("#b0705a", 0.9 * o.cheek)); } }
+    if (o.cheek > 0.05) { const x = c[0] + sd * M(0.012); glow(p, x, c[1], M(0.05), "#ff7a8a", 0.55 * o.cheek); } }
   for (const [sd, lid] of [[-1, o.lidL], [1, o.lidR]] as [number, number][]) { const c = U(fx(sd * 0.42), fy); local(p, c[0], c[1], 0, () => eye(p, o, lid, 0, "#f2c9a8"), HEAD_K * 0.86 * sx(sd * 0.42), HEAD_K * 0.86);
     const bv = o.brow + (sd < 0 ? o.bL : o.bR), by = c[1] - M(0.075 + 0.0011 * bv), cr = (bv < -2 ? -bv * M(0.0012) : 0) - o.worry * M(0.0009); p.stroke(thru([c[0] - M(0.028) * sx(sd * 0.42), by + (sd > 0 ? cr : 0)], [c[0], by - M(0.01) + cr / 2], [c[0] + M(0.028) * sx(sd * 0.42), by + (sd < 0 ? cr : 0)], 8), 8, "#b0705a"); }
   // the small closed beak: a soft rounded diamond with its line

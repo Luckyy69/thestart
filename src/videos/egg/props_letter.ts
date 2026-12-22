@@ -1,11 +1,11 @@
 // OWNER: agent b (props). THE LETTERS: our own chunky pillowy shapes (glyphs.ts outlines -> a round-bevelled extrusion), glossy, each with a living face painted on its own strokes.
-//   Letter3D = one big letter (EGG, the giant THE): posed from an IState; THE DRAIN washes its colour + face per vertex (the round wave, story drainR) while a smooth blank lump swells out of it.
+//   Letter3D = one big letter (EGG, the giant THE): posed from an IState; THE DRAIN washes its colour + face per vertex (the round wave, story drainR) while it sinks into a low pale pillow of itself.
 //   CopySet  = the 26 small THEs (78 letters) as three instanced meshes + their faces.
 import * as THREE from "three";
 import { NOINK } from "../bridge/ink";
 import { Ch, GLYPH_W, FACE_AT, outline } from "./glyphs";
 import { extrude, merge, mesh, Dyn, canvasTex, cl01, sm } from "./props_kit";
-import { candy, pillow, glossTex, sheet, rub, rubKey, rubAt, RUB0, Rub, LUMPS, lumpGeo, traceMesh, traceK } from "./props_candy";
+import { candy, pillow, glossTex, sheet, rub, rubKey, rubAt, RUB0, Rub, LUMPS, slump } from "./props_candy";
 import { EG_PAL as P, IState, LFace, DRAIN_C, drainR, k1 } from "./story";
 export const DEPTH = 0.36, BEV = 0.075;
 const GEO = new Map<Ch, THREE.BufferGeometry>();
@@ -33,26 +33,23 @@ const v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), cA = new THREE.Color()
 /** the turned G's side-eye: it looks away, peeks back once per word, looks away again */
 const sulk = (f: number) => k1(f, [[116, 0.9], [125, 0.9], [128, -0.7], [133, -0.7], [139, 0.9], [148, 0.9], [151, -0.7], [156, -0.7], [161, 0.85], [170, 0.85], [173, -0.6], [180, -0.6]]);
 export class Letter3D {
-  g = new THREE.Group(); private body: THREE.Mesh; private face: THREE.Mesh; private gloss: THREE.Mesh; private back: THREE.Mesh | null = null; private dyn: Dyn; private dynB: Dyn | null = null; private P0: Float32Array; private lump: THREE.Mesh | null = null; private trace: THREE.Mesh | null = null; private state = ""; private flat: { m: THREE.Mesh; p: Float32Array }[] = []; private lid: string; private rubber = RUB0;
-  /** id = the farm letter (E, G1, G2): it bends (rubAt), drains into its lump and has a face on its back; without id = a plain letter (THE) */
+  g = new THREE.Group(); private body: THREE.Mesh; private face: THREE.Mesh; private gloss: THREE.Mesh; private back: THREE.Mesh | null = null; private dyn: Dyn; private dynB: Dyn | null = null; private P0: Float32Array; private state = ""; private flat: { m: THREE.Mesh; p: Float32Array }[] = []; private lid: string; private rubber = RUB0;
+  /** id = the farm letter (E, G1, G2): it bends (rubAt), sinks into a pale pillow of itself and has a face on its back; without id = a plain letter (THE) */
   constructor(parent: THREE.Object3D, public ch: Ch, public h: number, public col: string, public id = "") {
     const geo = letterGeo(ch).clone(), n = geo.getAttribute("position").count, W = Math.round(960 * GLYPH_W[ch]); this.P0 = (geo.getAttribute("position").array as Float32Array).slice(); geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); this.lid = "#" + new THREE.Color(col).multiplyScalar(0.8).getHexString();
     this.body = mesh(geo, candy()); this.dyn = new Dyn(W, 960); this.face = sheet(ch, this.dyn.tex, FZ, 3); this.gloss = sheet(ch, glossTex(ch), FZ - 0.002, 2); this.g.add(this.body, this.gloss, this.face); const S = [this.face, this.gloss];
-    if (id) { this.dynB = new Dyn(W, 960); this.back = sheet(ch, this.dynB.tex, FZ, 3, true); S.push(this.back); const L = LUMPS[id]; this.lump = mesh(lumpGeo(L), candy(0.2, 0.3, 0.16)); this.trace = traceMesh(ch, L, col); this.g.add(this.back, this.lump, this.trace); }
+    if (id) { this.dynB = new Dyn(W, 960); this.back = sheet(ch, this.dynB.tex, FZ, 3, true); S.push(this.back); this.g.add(this.back); }
     this.flat = S.map((m) => ({ m, p: (m.geometry.getAttribute("position").array as Float32Array).slice() })); parent.add(this.g);
   }
   /** f = the frame (the wave), drain = is the drain live here */
   set(S: IState, f: number, drain: boolean) {
     this.g.visible = S.on; if (!S.on) return; this.g.matrixAutoUpdate = true; const h = this.h * S.s, b = drain && this.id ? S.blank : 0, L = this.id ? LUMPS[this.id] : null, R0: Rub = this.id && !S.fall ? rubAt(this.id, f) : RUB0;
     this.g.position.set(...S.p); this.g.rotation.set(S.rx, S.ry, S.rz, "ZXY"); this.g.scale.set(h * S.sx, h * S.sy, h * (S.sx + S.sy) / 2);
-    // the tipped lump rolls over its own FOOT EDGE (never sinks into the knoll)
-    if (L && b > 0.9 && S.rz > 0.02) { const w = 0.5 * L.w * (1 + L.sag) * h, a = Math.min(S.rz, 1.5); this.g.position.x -= w * (1 - Math.cos(a)); this.g.position.y += w * Math.sin(a) * 0.86; }
-    this.g.updateMatrixWorld(); const swell = sm((b - 0.25) / 0.75);
-    if (this.lump && this.trace) { const q = 0.4 + 0.6 * swell; for (const m of [this.lump, this.trace]) { m.visible = swell > 0.02; m.scale.setScalar(q); m.position.y = 0.42 * (1 - q); m.rotation.y = S.ry > 1.5 ? Math.PI : 0; } const k = swell * traceK(f); this.trace.visible = k > 0.01; (this.trace.material as THREE.MeshBasicMaterial).opacity = 0.62 * k; }
-    this.body.visible = b < 0.995; const rk = rubKey(R0), key = b <= 0 ? "full" + rk : `d${f}`;
-    if (key !== this.state) { this.state = key; this.rubber = R0; const pa = this.body.geometry.getAttribute("position") as THREE.BufferAttribute, ca = this.body.geometry.getAttribute("color") as THREE.BufferAttribute, R = drainR(f), W2 = GLYPH_W[this.ch] / 2, m = this.g.matrixWorld; cA.set(this.col); cB.set(L ? L.col : "#fff");
+    this.g.updateMatrixWorld();
+    const rk = rubKey(R0), key = b <= 0 ? "full" + rk : `d${f}`;
+    if (key !== this.state) { this.state = key; this.rubber = R0; const pa = this.body.geometry.getAttribute("position") as THREE.BufferAttribute, ca = this.body.geometry.getAttribute("color") as THREE.BufferAttribute, R = drainR(f), m = this.g.matrixWorld; cA.set(this.col); cB.set(L ? L.col : "#fff");
       for (let i = 0; i < pa.count; i++) { const x = this.P0[i * 3], y = this.P0[i * 3 + 1], z = this.P0[i * 3 + 2]; let k = 0; if (b > 0) { v3.set(x, y, z).applyMatrix4(m); k = sm((R - Math.hypot(v3.x - DRAIN_C[0], v3.y - DRAIN_C[1])) / 1.9 + 0.12); }
-        rub(R0, x, y, z, v4); if (L && k > 0) { const q = sm(k * 1.1 - 0.1) * sm(b * 1.6 - 0.2), u = y; v3.set((x / W2) * L.w * 0.34 * (S.ry > 1.5 ? -1 : 1) + L.lean * u * u * 0.6, L.h * (0.09 + 0.74 * u), z * 0.55); if (S.ry > 1.5) { v3.x = -v3.x; } v4.lerp(v3, q); } pa.setXYZ(i, v4.x, v4.y, v4.z);
+        rub(R0, x, y, z, v4); if (L && k > 0) { slump(L, x, y, z, v3); v4.lerp(v3, sm(k * 1.15 - 0.15)); } pa.setXYZ(i, v4.x, v4.y, v4.z);
         const top = 0.84 + 0.24 * y; ca.setXYZ(i, (cA.r + (cB.r - cA.r) * k) * top, (cA.g + (cB.g - cA.g) * k) * top, (cA.b + (cB.b - cA.b) * k) * top); }
       pa.needsUpdate = ca.needsUpdate = true; for (const { m: q, p } of this.flat) { const a = q.geometry.getAttribute("position") as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { rub(R0, p[i * 3], p[i * 3 + 1], p[i * 3 + 2], v4); a.setXYZ(i, v4.x, v4.y, v4.z); } a.needsUpdate = true; } }
     const F = S.face, fk = F.k * (1 - sm(b * 2)), q = (v: number) => Math.round(v * 16) / 16; this.gloss.visible = b < 0.4; (this.gloss.material as THREE.MeshBasicMaterial).opacity = 1 - sm(b * 2.5);
@@ -76,7 +73,7 @@ export class CopySet {
     for (const c of ["T", "H", "E"] as Ch[]) {
       const g = letterGeo(c).clone(), p = g.getAttribute("position"), nn = g.getAttribute("normal"), a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) a.fill(0.86 + 0.22 * p.getY(i), i * 3, i * 3 + 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3));
       const b = new THREE.InstancedMesh(g, candy(ink ? 0.26 : 0.46, 0.4), max); b.castShadow = b.receiveShadow = ink; b.setColorAt(0, new THREE.Color("#fff")); const S: THREE.InstancedMesh[] = [b];
-      const tex = canvasTex(`egCopyFace${c}${ink}`, Math.round(384 * GLYPH_W[c]), 384, (q) => drawFace(q, c, { lid: 0, look: [0, ink ? 0 : 0.2], mk: 0.8, o: ink ? 0.7 : 0, k: 1 }, 384)); for (const [t, d, o] of [[glossTex(c), 0.002, 4], [tex, 0, 5]] as [THREE.Texture, number, number][]) { const F = facePlane(c, t), m = new THREE.InstancedMesh(F.g, F.m, max); m.position.z = -d; m.layers.set(NOINK); m.renderOrder = o; S.push(m); }
+      const tex = canvasTex(`egCopyFace${c}${ink}`, Math.round(384 * GLYPH_W[c]), 384, (q) => drawFace(q, c, { lid: 0, look: [0, ink ? 0 : 0.2], mk: 0.8, o: ink ? 0.7 : 0, k: 1 }, 384)); for (const [t, d, o] of (ink ? [[glossTex(c), 0.002, 4], [tex, 0, 5]] : []) as [THREE.Texture, number, number][]) { const F = facePlane(c, t), m = new THREE.InstancedMesh(F.g, F.m, max); m.position.z = -d; m.layers.set(NOINK); m.renderOrder = o; S.push(m); }
       if (!ink) { b.layers.set(NOINK); const hg = g.clone(), hp = hg.getAttribute("position"); for (let i = 0; i < hp.count; i++) hp.setXYZ(i, p.getX(i) + 0.034 * nn.getX(i), p.getY(i) + 0.034 * nn.getY(i), p.getZ(i) * 0.7); const m = new THREE.InstancedMesh(hg, new THREE.MeshBasicMaterial({ color: "#2a1030", side: THREE.BackSide, fog: false }), max); m.layers.set(NOINK); S.push(m); }
       for (const m of S) { m.frustumCulled = false; parent.add(m); } this.sets[c] = S;
     }

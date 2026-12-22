@@ -112,8 +112,8 @@ const BOUNDS = [...new Set([...SHOTS.slice(1).map((s) => s.a), ...CAP_Y.slice(1)
 const CAP_WORDS = WORDS.map((w) => {
   const c = BOUNDS.find((k) => Math.abs(w.s * 30 - k) < 1.5);
   return { ...w, w: w.w.replace(/["“”]/g, ""), s: c !== undefined ? c / 30 + 0.0299 : w.s };
-}).map((w) => {
-  let e = w.e;
+}).filter((w) => w.w !== "27").map((w) => {   // (the badge says 27)
+  let e = w.e; if (w.w === "off!") e = 306 / 30 - 0.501; if (w.w === "below!") e = 783 / 30 - 0.501; if (w.w === "after") e = 649 / 30 - 0.501;   // (nothing over the silent beats)
   for (const B of BOUNDS) if (w.s < B / 30 - 0.005 && w.e <= B / 30 && e + 0.5 > B / 30) e = Math.min(e, B / 30 - 0.501);
   return { ...w, e };
 });
