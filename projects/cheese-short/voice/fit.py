@@ -5,7 +5,7 @@ O=json.loads(re.search(r'WORDS: .*?= (\[.*?\]);',t).group(1)); SR=48000
 T=[]
 for k in (1,2):
     r=wave.open(f'take{k}.wav'); T.append((json.load(open(f'take{k}.json')),np.frombuffer(r.readframes(r.getnframes()),np.int16).astype(float)))
-ends=[i for i,w in enumerate(O) if w['w'][-1] in '.!?' ]
+ends=[i for i,w in enumerate(O) if w['w'][-1] in '.!?,' ]
 P=[];s=0
 for e in ends: P.append((s,e));s=e+1
 L=1344000; out=np.zeros(L); W=[]
@@ -14,7 +14,7 @@ def fit(N,i,j):
     return f,max(abs(o0+(N[q]['s']-n0)/f-O[q]['s'])*30 for q in range(i,j+1))
 for i,j in P:
     c=[fit(N,i,j) for N,_ in T]; k=min((0,1),key=lambda k:abs(math.log(c[k][0]))*10+c[k][1]*.35); N,a=T[k]; f,err=c[k]
-    n0,n1=N[i]['s'],N[j]['e'];o0=O[i]['s']; f=max(.88,min(1.13,f))
+    n0,n1=N[i]['s'],N[j]['e'];o0=O[i]['s']; f=max(.86,min(1.16,f))
     pre=min(.05,(n0-N[i-1]['e'])/2) if i else 0; post=min(.6,len(a)/SR-n1) if j+1>=len(N) else min(.12,(N[j+1]['s']-n1)/2)
     x=a[int((n0-pre)*SR):int((n1+post)*SR)]
     y=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-f','s16le','-ar','48000','-ac','1','-i','-','-af',f'atempo={f:.5f}','-f','s16le','-'],input=x.astype(np.int16).tobytes(),capture_output=True,check=True).stdout,np.int16).astype(float).copy()
