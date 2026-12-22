@@ -47,14 +47,16 @@ export const TREES = T0, BUSHES = B0, FAR = F0, FERNS = R0;
  *  watermark corner. y < -.4 = a low leafy cushion on the ground in the foreground instead */
 const BOUGH: Record<number, [number, number, number, number, string][]> = {
   135: [[1.12, 0.98, 6, 0.42, "#e0222e"], [-1.3, 0.42, 7, 0.42, "#ffb01c"]], 185: [[1.15, 1.0, 6.5, 0.45, "#c01c50"]],
-  268: [[1.2, 0.95, 7, 0.55, "#ff7a18"], [-1.35, 0.5, 8, 0.5, "#c01c50"]], 308: [[1.2, 0.9, 7, 0.55, "#ffb01c"]], 327: [[1.02, 0.8, 6, 0.95, "#ff8a16"], [-1.22, 0.4, 7, 1.0, "#e0222e"], [0.2, 1.2, 8, 0.8, "#c01c50"]],
+  268: [[1.2, 0.95, 7, 0.55, "#ff7a18"], [-1.35, 0.5, 8, 0.5, "#c01c50"]], 308: [[1.2, 0.9, 7, 0.55, "#ffb01c"]], 327: [],
   475: [[1.3, 0.75, 7, 0.45, "#e0222e"], [-1.4, 0.35, 8, 0.5, "#ff8a16"]],
-  457: [[1.2, 0.98, 7, 0.45, "#c01c50"], [-1.35, 0.5, 8, 0.5, "#ff7a18"]], 512: [[1.25, 0.95, 8, 0.45, "#e0222e"], [-1.35, 0.5, 8, 0.55, "#ff8a16"]], 546: [[1.25, 0.95, 9, 0.5, "#ff8a16"], [-1.35, 0.46, 9, 0.6, "#c01c50"]],
-  581: [[1.25, 0.8, 7, 0.4, "#e0222e"], [-1.35, 0.45, 7, 0.4, "#c01c50"]], 613: [[1.3, 0.35, 8, 0.7, "#e0222e"], [-1.4, 0.2, 9, 0.8, "#ff8a16"]], 647: [], 788: [[1.15, 0.98, 6.5, 0.5, "#e0222e"], [-1.32, 0.46, 7.5, 0.5, "#ff8a16"]],
+  457: [[1.2, 0.98, 7, 0.45, "#c01c50"]], 512: [[1.25, 0.95, 8, 0.45, "#e0222e"]], 546: [],
+  581: [[1.25, 0.8, 7, 0.4, "#e0222e"], [-1.35, 0.45, 7, 0.4, "#c01c50"]], 613: [[1.3, 0.35, 8, 0.7, "#e0222e"], [-1.4, 0.2, 9, 0.8, "#ff8a16"]], 647: [], 788: [[1.15, 0.98, 6.5, 0.5, "#e0222e"]],
 };
 export const BOUGHS: (Item & { seg: number })[] = SEGS.flatMap((s) => (BOUGH[s.a] ?? []).map(([nx, ny, d, q, c], i) => { const B = camB(0, (s.a + s.b) / 2), p = fromNdc(B, nx, ny, d); if (ny < -0.4) { let k = d; for (let n = 0; n < 60 && fromNdc(B, nx, ny, k)[1] > terrAt(fromNdc(B, nx, ny, k)[0], fromNdc(B, nx, ny, k)[2]) + 0.1; n++) k += 0.1; const w = fromNdc(B, nx, ny, k); p[0] = w[0]; p[1] = w[1]; p[2] = w[2]; } return { x: p[0], y: p[1], z: p[2], s: q, ry: Math.atan2(B.C[0] - p[0], B.C[2] - p[2]) + 0.3 * i, c, seg: s.a }; }));
 /** THE COLOSSI of the scale shock (327): only in that shot: two trees as big as houses, their crowns meeting over the two of them, more behind */
-export const COLOSSI: Item[] = [[-10.6, -13, 3.7, "#ff5a2a"], [11.4, -15, 3.9, "#ffc01e"], [-20, -26, 5.2, "#ffa51c"], [21, -30, 5.4, "#e6342c"], [1.5, -42, 5.0, "#d83a6a"]].map(([x, z, s, c], i) => ({ x: DEEP[0] + (x as number), y: terrAt(DEEP[0] + (x as number), DEEP[2] + (z as number)) - 0.1, z: DEEP[2] + (z as number), s: s as number, ry: 1.3 * i + 0.4, c: c as string }));
+export const COLOSSI: Item[] = [[-7.6, -13, 4.6, "#ff5a2a"], [8.4, -16, 5.2, "#ffc01e"], [-20, -26, 5.2, "#ffa51c"], [21, -30, 5.4, "#e6342c"], [1.5, -42, 5.0, "#d83a6a"]].map(([x, z, s, c], i) => ({ x: DEEP[0] + (x as number), y: terrAt(DEEP[0] + (x as number), DEEP[2] + (z as number)) - 0.1, z: DEEP[2] + (z as number), s: s as number, ry: 1.3 * i + 0.4, c: c as string }));
+/** the crowns of the colossi: the two big ones are wide cloud banks piled up from many round crowns (scalloped edges, never one smooth bulge) */
+export const PILES_UP: Item[] = COLOSSI.flatMap((q, n) => n > 1 ? [q] : [[-5.4, 0, -0.5, 2.1], [-1.9, -0.3, 1.4, 2.2], [1.9, -0.2, 1.5, 2.1], [5.4, 0.1, -0.4, 2.0], [-3.7, 2.5, 0, 2.1], [0, 2.7, 0.7, 2.2], [3.7, 2.4, 0, 2.0], [-1.8, 4.9, -0.8, 1.9], [1.9, 4.8, -0.8, 1.9]].map(([x, y, z, k], i) => ({ x: q.x + x, y: q.y + CROWN_Y * (q.s - k) + 0.7 + y, z: q.z + z, s: k, ry: 1.9 * i + n, c: (n ? ["#ffc01e", "#ffa51c", "#ffb01c"] : ["#e6342c", "#ff5a2a", "#d8262f"])[(i * 2 + (i > 3 ? 1 : 0)) % 3] })));
 /** moss cushions over the stump's rim (not on the walkers' + BEAN's side) */
 export const MOSS: Item[] = Array.from({ length: 19 }, (_, i) => { const a = 0.2 + i * 0.331 + 0.15 * hash2(i, 1); return { a, i }; }).filter(({ a }) => !(Math.sin(a) > 0.8 || (Math.sin(a) > -0.3 && Math.cos(a) > 0.2))).map(({ a, i }) => ({ x: STUMP_P[0] + Math.cos(a) * 0.63, y: 0.42, z: STUMP_P[2] + Math.sin(a) * 0.48, s: 0.17 + 0.1 * hash2(i, 2), ry: a * 3, c: ["#8fd048", "#4fae58", "#b8dc4a", "#2f9a80"][i % 4] }));
 /** the red flowers of THE MOUTH */
@@ -66,7 +68,7 @@ type P3 = V3; const segD = (p: P3, a: P3, b: P3): [number, number] => { const d 
 export type Vis = { trees: Set<number>; near: Set<number>; bushes: Set<number>; ferns: Set<number>; tint: Map<number, string> };
 const memo = new Map<number, Vis>();
 /** single crowns that would sit on a head like a hat when he ducks (segment -> tree / bush) */
-const HATS: Record<number, ["T" | "B", number][]> = { 268: [["T", 483], ["B", 563]], 308: [["B", 512], ["B", 513], ["B", 514]], 362: [["T", 483]], 381: [["T", 483]], 788: [["T", 695]] };
+const HATS: Record<number, ["T" | "B", number][]> = { 268: [["T", 483], ["B", 563]], 308: [["B", 512], ["B", 513], ["B", 514]], 362: [["T", 483]], 381: [["T", 483]], 546: [["T", 139]], 788: [["T", 695]], 327: [["B", 504], ["B", 534], ["B", 541], ["T", 496], ["T", 497]] };
 /** what stands in the picture for the whole shot segment that holds frame f: trees (near = the fine model), bushes, ferns. Hidden: everything between the lens and the hero, on the lens, right
  *  behind his head, or out of view */
 export const visAt = (f0: number): Vis => {

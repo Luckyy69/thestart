@@ -44,6 +44,7 @@ const strut = (o: Act, who: Who, f: number, big = 1) => {
   const hit = Math.exp(-(g.u * BEAT_P) / w.rate / 1.5) * smooth(((g.u * BEAT_P) / w.rate + 0.35) / 1.1), up = Math.sin(Math.PI * g.u);
   if (!(clock(f) > 62 && clock(f) < 87)) o.sq *= 0.66;   // (bouncy, not bobbing out of the picture)
   o.hop += 0.018 * a * up; o.hip += 0.026 * a * sw; o.bend -= 0.075 * a * sw; o.tilt -= 0.04 * a * sw; o.turn += 0.05 * a * sw; o.sq -= 0.03 * a * hit; o.pitch += 0.28 * a * hit - 0.12 * a * up; o.neck += 0.012 * a * up - 0.012 * a * hit; o.shrug += 0.012 * a * hit;
+  for (const [a, b] of w.leaps ?? []) { const g = clock(f), pre = smooth((g - a + 3) / 2) * (1 - smooth((g - a) / 1.4)); o.sq -= 0.1 * pre; o.bend += 0.05 * pre; if (g > a && g < b) o.lean += 0.12 * L.air; }
   o.hop += 0.1 * L.air; o.sq += 0.07 * L.air + (L.land < 14 ? jolt(L.land, 0, 0.11, 2.6) : 0); if (L.out && w.leaps) o.on = clock(f) < w.leaps[w.leaps.length - 1][1] + 0.5;
 };
 /** the lean the VIEWER sees (body + lens roll) stays under ~15 degrees */
@@ -54,6 +55,7 @@ const beanHook = (o: Act, w: number) => {
   // cock-sure: chest out, one brow, the smile grows; he shuts his eyes and gets even prouder
   o.bend += mv(w, -0.02, [[17, 7, -0.05], [31, 6, 0.02], [44, 8, -0.035], [60, 5, 0]]); o.neck += 0.02 * win(w, 18, 66, 6, 3); o.bR += 9 * win(w, 5, 18, 4, 3) + 8 * win(w, 39, 56, 4, 5); o.bL += 7 * win(w, 26, 38, 3, 4);
   Object.assign(o, two(w, [[-9, 0.01, 0.005, 0.01, 0.005], [18, 0.01, 0, 0.01, 0], [24, 0.028, 0.02, 0.028, 0.02], [60, 0.024, 0.015, 0.024, 0.015], [65, 0, 0, 0, 0], [68, 0.07, 0.085, 0.07, 0.085], [76, 0.05, 0.05, 0.05, 0.05], [84, 0.02, 0.01, 0.02, 0.01]]));
+  if (w < 31) { o.lean *= 0.4; o.bend *= 0.45; o.hip *= 0.4; o.swing *= 0.3; }   // (small sway: free air to the owl on every frame)
   o.hugL = w < 31 ? 0.9 : 0;   // (his arm keeps clear of the owl right behind him)
   // "can't!": he runs right into it: folds, everything flies, freezes ... one eye opens, slides over, back
   if (w >= 66) { o.bend += mv(w, 0, [[66, 4, -0.07, 0.2, 0.3], [77, 6, 0.045, 0.1, 0.1], [83, 4, 0]]); o.neck -= 0.02 * win(w, 65.5, 76, 1, 6); o.worry = 9 * win(w, 68, 80, 2, 4); o.cheek = 0.7 * win(w, 68, 78, 2, 3); if (w >= 68 && w < 77) { o.mouth = "purse"; o.mk = 0.4; } if (w >= 77) { o.lidR = w < 78 ? 1 : k1(w, [[78, 0.5], [80, 0]]); o.bR += 13 * smooth((w - 77) / 3); o.bL -= 7 * smooth((w - 77) / 3); } }
@@ -82,7 +84,7 @@ const beanDeep = (o: Act, f: number) => {
 /** beside the owl he has caught exactly HER look: lids, tilt, brows, blinks */
 const beanWatch = (o: Act, f: number) => {
   const q = owlLook(f), b = f >= 546; o.lidL = q.l; o.lidR = q.r; o.tilt = 0.85 * q.tilt; o.brow = -4; o.bL = q.bL * 0.8; o.bR = q.bR * 0.8; o.wide = 0; o.happy = 0; o.mouth = "flat"; o.mk = b ? 0.7 : 0.4; o.blush = 0.25; o.hugR = 1; o.hugL = 0.6;
-  o.turn = b ? mv(f, 0.45, [[555, 16, 0.12, 0.02, 0.03], [570, 7, 0.38, 0.05, 0.05]]) : mv(f, -0.5, [[519, 11, 0, 0.02, 0.03], [530, 6, 0.42, 0.04, 0.04], [538, 6, -0.42, 0.05, 0.05]]); o.look = [cl(1.7 * (b ? mv(f + 2, 0.45, [[555, 16, 0.12, 0.02, 0.03], [570, 7, 0.38, 0.05, 0.05]]) : mv(f + 2, -0.5, [[519, 11, 0, 0.02, 0.03], [530, 6, 0.42, 0.04, 0.04], [538, 6, -0.42, 0.05, 0.05]])), -1, 1), 0.12];
+  o.turn = b ? mv(f, 0.45, [[555, 16, 0.12, 0.02, 0.03], [570, 7, 0.38, 0.05, 0.05]]) : mv(f, -0.5, [[526, 11, -0.4, 0.02, 0.03]]); o.look = [cl(1.7 * (b ? mv(f + 2, 0.45, [[555, 16, 0.12, 0.02, 0.03], [570, 7, 0.38, 0.05, 0.05]]) : mv(f + 2, -0.5, [[526, 11, -0.4, 0.02, 0.03]])), -1, 1), 0.12];
   const sigh = win(f, 540, 552, 4, 1) * (b ? 0 : 1) + win(f, 570, 590, 6, 1); o.shrug = -0.012 - 0.022 * sigh; o.sq = -0.02 - 0.03 * sigh - (b ? 0.02 : 0); o.bend = b ? -0.03 : 0.02; o.cheek = 0.55 * win(f, 534, 541, 4, 2) + 0.55 * win(f, 564, 571, 4, 2); o.neck = -0.01;
 };
 const beanEnd = (o: Act, f: number) => {
@@ -107,8 +109,8 @@ const palDeep = (o: Act, f: number) => {
 const palCloud = (o: Act, f: number) => {
   if (f < 475) { o.bL += 9 * win(f, 460, 474, 3, 3); o.aR = [0.015, 0.01]; o.aL = [0.015, 0.01]; }
   else if (f < 512) { o.happy = Math.max(o.happy, win(f, 494, 507, 3, 3)); o.bend += 0.02 * Math.sin((f - 475) * 0.17); }
-  else if (f < 546) { o.turn = 0.32; o.look = [0.3, -0.3]; o.happy = win(f, 522, 535, 3, 3); o.hugR = 0.5; o.hugL = 1; }
-  else if (f < 581) { o.turn = -0.4; o.look = [-0.5, -0.2]; o.happy = win(f, 561, 576, 3, 3); o.hugR = o.hugL = 0.5; }
+  else if (f < 546) { const k = 1 - 0.65 * smooth((f - 530) / 6); o.lean *= k; o.bend *= k; o.hip *= k; o.tilt *= k; o.turn = 0.32; o.look = [0.3, -0.3]; o.happy = win(f, 522, 535, 3, 3); o.hugR = 0.5; o.hugL = 1; }
+  else if (f < 581) { o.turn = 0.05; o.look = [0.1, -0.15]; o.happy = win(f, 561, 576, 3, 3); o.hugR = o.hugL = 0.5; }
   else if (f < 613) { o.neck += 0.02 * smooth((f - 588) / 8); o.bL += 9 * win(f, 584, 598, 4, 4); o.bR += 12 * win(f, 599, 613, 4, 1); o.bend += mv(f, 0, [[590, 8, -0.05], [602, 7, 0.03]]); o.aR = [0.02, 0.02]; o.aL = [0.02, 0.02]; }
   else if (f < 647) { o.bR += 9 * win(f, 630, 646, 4, 2); o.worry = 6 * win(f, 632, 648, 4, 1); }   // (a first hair of doubt: gone at once)
   else { o.bL += 10 * win(f, 650, 660, 3, 3); o.bR += 10 * win(f, 661, 672, 3, 3); o.wide = Math.max(o.wide, 0.4 * win(f, 648, 676, 4, 4)); if (f >= 660 && f < 674) { o.mouth = "half"; o.mk = 0.8; } }
@@ -140,7 +142,7 @@ export const owlLook = (f: number) => {
   return { l: Math.max(v[0], b), r: Math.max(v[1], b), tilt: v[2], bL: v[3], bR: v[4], bags: v[5], droop: v[6], ruff: v[7], sink: v[8] };
 };
 const owlTurn = (f: number) => (f < 87 ? mv(f, -0.5, [[3, 20, 0.5, 0.02, 0.03]]) : f < 185 ? mv(f, 0.42, [[171, 8, 0.5, 0.02, 0.03]]) : f < 229 ? mv(f, 0.5, [[190, 1, 0.5], [211, 10, 0.12, 0.02, 0.03]]) : f < 268 ? 0
-  : f < 546 ? mv(f, -0.55, [[520, 14, 0.45, 0.01, 0.03], [540, 7, 0.4, 0.02, 0.03]]) : f < 581 ? mv(f, 0.5, [[554, 20, -0.32, 0.01, 0.03]]) : f < 788 ? mv(f, 0.35, [[731, 7, 0.02, 0.02, 0.03], [749, 7, 0.4, 0.02, 0.03], [765, 7, 0, 0.02, 0.03]]) : mv(f, 0.35, [[789, 5, 0.6, 0.02, 0.03], [798, 8, 0, 0.02, 0.03], [803, 6, -0.45, 0.02, 0.03], [810, 5, 0, 0.02, 0.04]]));
+  : f < 546 ? mv(f, -0.55, [[522, 12, 0.42, 0.01, 0.03]]) : f < 581 ? mv(f, 0.5, [[554, 20, -0.32, 0.01, 0.03]]) : f < 788 ? mv(f, 0.35, [[731, 7, 0.02, 0.02, 0.03], [749, 7, 0.4, 0.02, 0.03], [765, 7, 0, 0.02, 0.03]]) : mv(f, 0.35, [[789, 5, 0.6, 0.02, 0.03], [798, 8, 0, 0.02, 0.03], [803, 6, -0.45, 0.02, 0.03], [810, 5, 0, 0.02, 0.04]]));
 const owl = (o: Act, f: number) => {
   const q = owlLook(f); o.lidL = q.l; o.lidR = q.r; o.tilt = q.tilt; o.brow = 0; o.bL = q.bL; o.bR = q.bR; o.bags = q.bags; o.droop = q.droop; o.ruff = q.ruff; o.neck = -q.sink; o.turn = owlTurn(f); o.look = [cl(1.8 * owlTurn(f + 2.5), -1, 1), 0.08]; o.sq = -0.8 * q.sink;
   if (f >= 185 && f < 229) o.look = [k1(f, [[205, 0.95], [211, 0.1]]), 0.08];

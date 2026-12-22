@@ -39,7 +39,7 @@ export const BEAT = {
   eyesShut: WF.eyes, hookB: 31, bump: WF.cant, oneEye: 77, driftCut: WF.you2, drift1: WF.drift, drift2: WF.drift2, popCut: WF.end, pop: WF.up, popLand: WF.back, tada: WF.where, sameOwl: WF.started, silent0: 185, lookOwl: 187,
   owlBlink: 196, lookTrail: 208, lookUs: 219, turn: WF.now, owlSpin0: 232, owlSpin1: 241, lift: 238, vista: 262, cutDeep: WF.scientists, deepCut: WF.deep, giant: WF.huge, sunCut: WF.with, sun: WF.sun, straightCut: WF.out, fineCut: WF.fine,
   cloudCut: WF.then, cloud0: WF.clouds, cloud1: WF.came, ringCut: WF.came, crossCut: WF.they2, cross: WF.own, pass1Cut: WF.again, pass1: 527, pass2Cut: WF.again2, pass2: 563, closeCut: WF.never, silent1: WF.noticed, noSun: WF.no, noMark: WF.landmark,
-  rise0: WF.and6, circle: WF.circle, wink: 712, cutEnd: WF.has, bubble: WF.happened, tellCut: 757, tell: WF.tell, lastCut: 788, exit0: 789, exit1: 798, back0: 800, back1: 814, owlUs: 811, loopCut: 817, end: TOTAL,
+  rise0: 664, circle: WF.circle, wink: 712, cutEnd: WF.has, bubble: WF.happened, tellCut: 757, tell: WF.tell, lastCut: 788, exit0: 789, exit1: 798, back0: 800, back1: 814, owlUs: 811, loopCut: 817, end: TOTAL,
 } as const;
 
 export type Look = "gold" | "sun" | "cloud" | "glow";
@@ -128,7 +128,9 @@ export type Who = "bean" | "pal" | "owl";
 /** one march: who walks frames [a, b) on which path, from s0 (m) at frame a, v (m / frame), rate = steps per beat. Feet land ON the beat grid (frame k * BEAT_P / rate); even k = the
  *  screen-left foot. A walk with a < 0 belongs to the hook and also runs in the run-up after THE LOOP cut (817). leaps = [from, to, metres]: one quick bouncy extra leap along the path (PAL
  *  never creeps over the edge of the frame: he is in / out within 4 frames) */
-export type Walk = { id: string; who: "bean" | "pal"; a: number; b: number; path: PathK; s0: number; v: number; rate: number; leaps?: [number, number, number][] };
+export type Walk = { id: string; who: "bean" | "pal"; a: number; b: number; path: PathK; s0: number; v: number; rate: number; leaps?: [number, number, number][]; vs?: [number, number][] };
+/** where PAL stands before he walks off (m on the ring) */
+const PAL_LAST = 0.83;
 export const WALKS: Walk[] = [
   { id: "hook", who: "bean", a: -9, b: 68, path: "ring", s0: -0.72, v: 0.0415, rate: 1 },
   { id: "drift1", who: "bean", a: 87, b: 112, path: "ring", s0: phiS(146), v: 0.045, rate: 1 },
@@ -139,24 +141,26 @@ export const WALKS: Walk[] = [
   { id: "shade", who: "pal", a: 431, b: 457, path: "line", s0: -0.8, v: 0.05, rate: 1 },
   { id: "mist", who: "pal", a: 457, b: 475, path: "ring", s0: phiS(52), v: 0.045, rate: 1 },
   { id: "cross", who: "pal", a: 475, b: 512, path: "cross", s0: -1.1, v: 0.047, rate: 1 },
-  { id: "pass1", who: "pal", a: 512, b: 546, path: "ring", s0: -2.13, v: 0.075, rate: 2, leaps: [[516.5, 520.5, 1.38], [532.8, 538, 1.45]] },
-  { id: "pass2", who: "pal", a: 546, b: 581, path: "ring", s0: -1.97, v: 0.022, rate: 1, leaps: [[551.5, 555.5, 1.13]] },
+  { id: "pass1", who: "pal", a: 512, b: 546, path: "ring", s0: -1.98, v: 0.13, rate: 2, vs: [[512, 0.13], [527, 0.13], [536, 0.006]] },
+  { id: "pass2", who: "pal", a: 546, b: 581, path: "ring", s0: -1.85, v: 0.022, rate: 1 },
   { id: "proud", who: "pal", a: 581, b: 613, path: "ring", s0: phiS(70), v: 0.045, rate: 1 },
   { id: "lone", who: "pal", a: 613, b: 647, path: "ring", s0: phiS(262), v: 0.04, rate: 1 },
   { id: "around", who: "pal", a: 647, b: 722, path: "ring", s0: phiS(270), v: 0.04, rate: 1 },
-  { id: "exit", who: "pal", a: 789, b: 799, path: "ring", s0: 0.86, v: 0.05, rate: 2, leaps: [[790.5, 794.5, 1.5]] },
-  { id: "return", who: "pal", a: 800, b: 814, path: "ring", s0: -2.38, v: 0.006, rate: 2, leaps: [[803.5, 807, 1.36]] },
+  { id: "exit", who: "pal", a: 789, b: 800, path: "ring", s0: PAL_LAST, v: 0.12, rate: 2, vs: [[789, 0.05], [791, 0.1]] },
+  { id: "return", who: "pal", a: 800, b: 814, path: "ring", s0: -1.96, v: 0.1, rate: 2, vs: [[800, 0.1], [808, 0.1], [812, 0.01]] },
 ];
 const clockOf = (f: number) => (f >= BEAT.loopCut ? f - TOTAL : f);
 export const walkOf = (who: Who, f0: number): Walk | null => { const f = clockOf(f0); return WALKS.find((w) => w.who === who && f >= w.a && f < w.b) ?? null; };
 /** metres at frame f WITHOUT the leaps: a march surges: fast while a foot is in the air, nearly still as it lands (no sliding feet); softer in the quick double-time steps (no shaking) */
-export const bodyS = (w: Walk, f0: number) => { const f = Math.min(w.b, Math.max(w.a, clockOf(f0))), P = BEAT_P / w.rate, K = (0.75 / (2 * Math.PI)) * P, z = (2 * Math.PI) / P; return w.s0 + w.v * (f - w.a - (w.rate > 1 ? 0.3 : 1) * K * Math.sin(z * f) + K * Math.sin(z * w.a)); };
+/** a walk with vs = [frame, m / frame] keys changes its pace smoothly (PAL slows down to marching on the spot): its pace + its metres since w.a */
+const paceAt = (w: Walk, f: number): number => k1(f, w.vs as [number, number][]), runAt = (w: Walk, f: number) => { let m = 0; const F = [w.a, ...(w.vs as [number, number][]).map((q) => q[0]).filter((x) => x > w.a && x < f), f]; for (let i = 1; i < F.length; i++) for (let j = 0; j < 8; j++) m += (paceAt(w, F[i - 1] + ((F[i] - F[i - 1]) * (j + 0.5)) / 8) * (F[i] - F[i - 1])) / 8; return f < w.a ? (f - w.a) * paceAt(w, w.a) : m; };
+export const bodyS = (w: Walk, f0: number) => { if (w.vs) { const f = Math.min(w.b, Math.max(w.a, clockOf(f0))), P = BEAT_P / w.rate; return w.s0 + runAt(w, f) - 0.3 * paceAt(w, f) * (0.75 / (2 * Math.PI)) * P * Math.sin((2 * Math.PI * f) / P); } const f = Math.min(w.b, Math.max(w.a, clockOf(f0))), P = BEAT_P / w.rate, K = (0.75 / (2 * Math.PI)) * P, z = (2 * Math.PI) / P; return w.s0 + w.v * (f - w.a - (w.rate > 1 ? 0.3 : 1) * K * Math.sin(z * f) + K * Math.sin(z * w.a)); };
 /** the leaps at clock f: m = metres so far, air = 0..1 height, land = frames since the last landing, out = this leap leaves the frame */
 export const leapOf = (w: Walk, f: number) => { let m = 0, air = 0, land = 99, out = 0; for (const [a, b, d] of w.leaps ?? []) { const u = clamp01((f - a) / (b - a)); m += d * smooth(0.12 + 0.88 * u) * (u > 0 ? 1 : 0); if (f > a && f < b) air = Math.sin(Math.PI * u); if (f >= b) land = Math.min(land, f - b); if (f >= b - 2 && d > 1.4) out = 1; } return { m, air, land, out }; };
 /** metres walked, incl. the leaps */
 export const walkS = (w: Walk, f0: number) => bodyS(w, f0) + leapOf(w, clockOf(f0)).m;
 /** the planted place of step k (m, without leaps): half a stride ahead of the body at its landing */
-export const plantS = (w: Walk, k: number) => { const P = BEAT_P / w.rate; return w.s0 + w.v * (k * P - w.a + (0.75 / (2 * Math.PI)) * P * Math.sin((2 * Math.PI * w.a) / P)) + 0.5 * w.v * P; };
+export const plantS = (w: Walk, k: number) => { const P = BEAT_P / w.rate; if (w.vs) return w.s0 + runAt(w, k * P) + 0.5 * paceAt(w, (k + 0.5) * P) * P; return w.s0 + w.v * (k * P - w.a + (0.75 / (2 * Math.PI)) * P * Math.sin((2 * Math.PI * w.a) / P)) + 0.5 * w.v * P; };
 /** THE STEPS (every foot that lands, exactly as it is drawn): frame, who, foot (0 = screen-left, 1 = right), place, kick; leap = the landing of a bouncy leap (both feet, louder) */
 export type Step = { f: number; k: number; who: "bean" | "pal"; foot: number; p: V3; walk: string; kick: number; leap?: boolean };
 export const STEPS: Step[] = WALKS.flatMap((w) => {
@@ -295,18 +299,18 @@ const cloudPal = (f: number): Pose => {
   return o;
 };
 /** BEAN the scientist beside the owl: the same tired look as she has */
-export const BEAN_WATCH: V3 = [0.5, 0, -0.92];
-const watchBean = (f: number): Pose => { const o = P0(BEAN_WATCH, "labcoat"), b = f >= 546; o.turn = b ? mv(f, 0.05, [[554, 6, 0.4], [566, 9, 0.02, 0.05, 0.05]]) : mv(f, -0.55, [[526, 10, 0.1, 0.05, 0.05], [534, 6, 0]]); o.look = [Math.max(-1, Math.min(1, 1.8 * o.turn)), 0.05]; o.mouth = "flat"; o.mk = 0.4; shut(o, b ? 0.55 : 0.4); o.brow = b ? -3 : 0; o.blush = 0.3; o.sq = b ? -0.05 : -0.02; o.shrug = -0.01; o.tilt = b ? 0.08 * smooth((f - 552) / 10) : k1(f, [[512, -0.04], [530, 0.04]]); return o; };
+export const BEAN_WATCH: V3 = [0.95, 0, -1.0], BEAN_WATCH2: V3 = [0.142, 0, 0.23];
+const watchBean = (f: number): Pose => { const b = f >= 546, o = P0(b ? BEAN_WATCH2 : BEAN_WATCH, "labcoat"); o.turn = b ? mv(f, 0.05, [[554, 6, 0.4], [566, 9, 0.02, 0.05, 0.05]]) : mv(f, -0.55, [[526, 10, 0.1, 0.05, 0.05], [534, 6, 0]]); o.look = [Math.max(-1, Math.min(1, 1.8 * o.turn)), 0.05]; o.mouth = "flat"; o.mk = 0.4; shut(o, b ? 0.55 : 0.4); o.brow = b ? -3 : 0; o.blush = 0.3; o.sq = b ? -0.05 : -0.02; o.shrug = -0.01; o.tilt = b ? 0.08 * smooth((f - 552) / 10) : k1(f, [[512, -0.04], [530, 0.04]]); return o; };
 /** THE ENDING + the last laugh */
-export const BEAN_END: V3 = [0.29, 0, 0.2], PAL_END: V3 = [0.93, 0, 0.1], BEAN_LAST: V3 = [0.23, 0, -0.08];
+export const BEAN_END: V3 = [0.27, 0, 0.2], PAL_END: V3 = [0.99, 0, 0.1], PAL_NEAR: V3 = [1.03, 0, 0.2], BEAN_LAST: V3 = [0.23, 0, -0.08];
 const endBean = (f: number): Pose => {
   const o = P0(f < BEAT.lastCut ? BEAN_END : BEAN_LAST, "forest"), T = (x: number) => mv(x, 0.3, [[727, 5, 0], [745, 5, 0.32], [751, 5, 0], [768, 5, 0.3], [777, 5, 0], [790, 6, 0.6], [801, 6, 0.1], [805, 6, -0.6]]); o.turn = T(f); o.look = [lead(T, f), k1(f, [[758, 0.03], [763, 0.75], [769, 0.75], [772, 0.03]])];
   o.mouth = f < 788 ? "grin" : f < 800 ? "smile" : f < 806 ? "o" : "flat"; o.mk = f < 788 ? 1 : 0.4; hop(o, f, 727, 0.1, 8, 4, 0.14); hop(o, f, 752, 0.07, 8, 3, 0.12); o.happy = Math.max(win(f, 730, 739), win(f, 758, 765)); o.brow = k1(f, [[722, 4], [733, 10], [746, 5], [760, 10], [786, 4], [799, 4], [806, 14]]); o.wide = 0.8 * win(f, 803, 822, 3, 3); o.tilt = k1(f, [[722, 0.02], [734, 0.08], [748, -0.04], [760, -0.07], [772, 0.06], [784, 0], [806, -0.07]]); o.pitch = k1(f, [[757, -0.1], [763, 0.5], [770, 0]]); o.blush = 0.95; return o;
 };
 const endPal = (f: number): Pose => {
-  const o = P0(PAL_END, "day"); if (f < BEAT.lastCut) { const T = (x: number) => mv(x, -0.35, [[729, 5, 0], [746, 5, -0.32], [753, 5, 0], [770, 5, -0.3], [778, 5, 0]]); o.turn = T(f); o.look = [lead(T, f), k1(f, [[759, 0.03], [764, 0.75], [770, 0.75], [773, 0.03]])]; o.mouth = "grin"; o.mk = 1; hop(o, f, 729, 0.1, 8, 4, 0.14); hop(o, f, 754, 0.07, 7, 3, 0.12); o.happy = Math.max(win(f, 732, 741), win(f, 760, 767)); o.brow = k1(f, [[722, 5], [734, 10], [748, 5], [762, 10]]); o.tilt = -k1(f, [[722, 0.02], [735, 0.08], [748, 0], [761, -0.06], [772, 0.05]]); o.pitch = k1(f, [[758, -0.1], [764, 0.5], [771, 0]]); o.blush = 0.95; return o; }
+  const o = P0(f >= BEAT.tellCut ? PAL_NEAR : PAL_END, "day"); if (f < BEAT.lastCut) { const T = (x: number) => mv(x, -0.35, [[729, 5, 0], [746, 5, -0.32], [753, 5, 0], [770, 5, -0.3], [778, 5, 0]]); o.turn = T(f); o.look = [lead(T, f), k1(f, [[759, 0.03], [764, 0.75], [770, 0.75], [773, 0.03]])]; o.mouth = "grin"; o.mk = 1; hop(o, f, 729, 0.1, 8, 4, 0.14); hop(o, f, 754, 0.07, 7, 3, 0.12); o.happy = Math.max(win(f, 732, 741), win(f, 760, 767)); o.brow = k1(f, [[722, 5], [734, 10], [748, 5], [762, 10]]); o.tilt = -k1(f, [[722, 0.02], [735, 0.08], [748, 0], [761, -0.06], [772, 0.05]]); o.pitch = k1(f, [[758, -0.1], [764, 0.5], [771, 0]]); o.blush = 0.95; return o; }
   // off to the right, a beat, and in again from the LEFT, prouder than ever; he settles with a small hop
-  o.mouth = "grin"; o.mk = 1; o.brow = 12; o.blush = 0.95; if (f < 789) { o.p = pathAt("ring", 0.86).p; o.turn = 0.4; o.sq = -0.06; return o; } if (f < 814) { if (!march(o, f, 1.1)) return OFF; o.turn = 0.55; o.lean += 0.05; o.look = [0.9, -0.1]; return o; }
+  o.mouth = "grin"; o.mk = 1; o.brow = 12; o.blush = 0.95; if (f < 789) { o.p = pathAt("ring", PAL_LAST).p; o.turn = 0.4; o.sq = -0.06; return o; } if (f < 814) { if (!march(o, f, 1.1)) return OFF; o.turn = 0.55; o.lean += 0.05; o.look = [0.9, -0.1]; return o; }
   o.p = pathAt("ring", walkS(WALKS.find((w) => w.id === "return") as Walk, 813.99)).p; o.sq = jolt(f, 814, 0.08); o.turn = 0.3; o.happy = 1; return o;
 };
 /** THE OWL: deadpan; every pass makes her a little more tired. She never leaves her stump */
@@ -363,7 +367,7 @@ const G = (w: number, fy: number, fov: number, yaw: number, o: Partial<FR> = {})
 const O: V3 = [0, 0, -0.4];
 export const SEGS: Seg[] = [
   // ---- 1 THE HOOK (-9 .. 87): the push-in is under way on frame 0 (the run-up 817-826 is the same move)
-  { a: -9, b: 31, at: "bean", rel: true, ease: "push", K: [[-9, G(1.3, 0.645, 36, -37, { cy: 0.95, dx: 0.284 })], [31, G(1.18, 0.62, 36, -14, { cy: 0.85, dx: 0.12 })]] },
+  { a: -9, b: 31, at: "bean", rel: true, ease: "push", K: [[-9, G(1.5, 0.645, 36, -14, { cy: 0.95, dx: 0.35 })], [31, G(1.32, 0.63, 36, 0, { cy: 0.85, dx: 0.2 })]] },
   { a: 31, b: 87, at: "bean", rel: true, K: [[31, G(1.13, 0.62, 44, 38, { cy: 0.75, roll: 0.03 })], [60, G(1.08, 0.62, 44, 14, { cy: 0.9, roll: -0.01 })], [67, G(1.1, 0.61, 44, 9, { cy: 1.2 })], [76, G(1.02, 0.56, 44, 4, { cy: 1.4 })], [87, G(0.98, 0.55, 44, 0, { cy: 1.42 })]] },
   // ---- 2 DRIFT: the lens hangs lower / higher and tips over with him, more each time
   { a: 87, b: 112, at: "bean", rel: true, ease: "push", K: [[87, G(1.42, 0.7, 46, 80, { cy: 1.6, roll: 0 })], [92, G(1.42, 0.7, 46, 74, { cy: 1.7, roll: 0.02 })], [101, G(1.36, 0.7, 46, 54, { cy: 2.0, roll: 0.15 })], [112, G(1.34, 0.69, 46, 44, { cy: 2.1, roll: 0.12 })]] },
@@ -378,7 +382,7 @@ export const SEGS: Seg[] = [
   { a: 268, b: 308, at: DEEP, K: [[268, G(1.5, 0.68, 46, -22, { cy: 1.2, dx: -0.045 })], [308, G(1.44, 0.7, 46, -14, { cy: 1.2, dx: 0.01 })]] },
   { a: 308, b: 327, at: DEEP, K: [[308, G(1.5, 0.725, 50, 24, { cy: 1.95, roll: 0.02, dx: 0.01 })], [327, G(1.44, 0.71, 50, 30, { cy: 2.0, dx: 0.02 })]] },
   // THE SCALE SHOCK: the lens drops back + down: two dots under giants
-  { a: 327, b: 362, at: DEEP, K: [[327, G(1.7, 0.72, 64, 6, { cy: 0.8 })], [339, G(4.4, 0.83, 74, 0, { cy: 0.55 })], [362, G(4.0, 0.82, 74, -3, { cy: 0.55 })]] },
+  { a: 327, b: 362, at: DEEP, K: [[327, G(1.7, 0.72, 64, 6, { cy: 0.8 })], [339, G(3.0, 0.8, 74, 0, { cy: 0.55 })], [362, G(3.25, 0.8, 74, -4, { cy: 0.55 })]] },
   { a: 362, b: 381, at: [DEEP[0] - 0.2, DEEP[1], DEEP[2]], K: [[362, G(1.32, 0.7, 52, -8, { cy: 1.2, dx: 0.2 })], [381, G(1.24, 0.7, 52, -11, { cy: 1.2, dx: 0.18 })]] },
   { a: 381, b: 407, at: "pal", K: [[381, G(1.5, 0.71, 52, 8, { cy: 1.25, dx: 0.1 })], [407, G(1.46, 0.71, 52, 2, { cy: 1.25, dx: 0.2 })]] },
   { a: 407, b: 431, at: "pal", rel: true, ease: "push", K: [[407, G(1.22, 0.62, 40, -34, { cy: 0.8 })], [431, G(1.08, 0.61, 40, -24, { cy: 0.85 })]] },
@@ -387,15 +391,16 @@ export const SEGS: Seg[] = [
   { a: 457, b: 475, at: "pal", rel: true, ease: "push", K: [[457, G(1.28, 0.65, 42, 20, { cy: 1.0 })], [475, G(1.16, 0.64, 42, 10, { cy: 1.0 })]] },
   // THE CROSSING, from low over the glowing dots
   { a: 475, b: 512, at: pathAt("cross", 0).p, ease: "push", K: [[475, G(1.2, 0.36, 50, 44, { cy: 0.85, dx: 0.07 })], [512, G(1.6, 0.35, 50, 36, { cy: 0.8, dx: -0.02 })]] },
-  { a: 512, b: 546, at: O, ease: "push", K: [[512, G(1.74, 0.5, 46, 42, { cy: 1.05, dx: 0.17 })], [546, G(1.66, 0.5, 46, 37, { cy: 1.05, dx: 0.18 })]] },
-  { a: 546, b: 581, at: [0.04, 0, -0.85], ease: "push", K: [[546, G(1.58, 0.53, 50, 176, { cy: 2.0 })], [581, G(1.44, 0.53, 50, 183, { cy: 1.9 })]] },
+  { a: 512, b: 546, at: O, ease: "push", K: [[512, G(2.22, 0.5, 46, 5, { cy: 1.6, dx: 0.09 })], [524, G(2.19, 0.5, 46, 7, { cy: 1.6, dx: 0.1 })], [537, G(1.95, 0.5, 46, 22, { cy: 1.6, dx: 0.42 })], [546, G(1.92, 0.5, 46, 23, { cy: 1.6, dx: 0.42 })]] },
+  { a: 546, b: 581, at: [-0.045, 0, -0.256], ease: "push", K: [[546, G(1.74, 0.52, 50, 95, { cy: 1.8 })], [581, G(1.66, 0.52, 50, 95, { cy: 1.7 })]] },
   { a: 581, b: 613, at: "pal", rel: true, ease: "push", K: [[581, G(1.06, 0.58, 36, 14, { cy: 1.15 })], [613, G(0.88, 0.54, 36, 4, { cy: 1.2 })]] },
-  { a: 613, b: 647, at: "pal", rel: true, K: [[613, G(1.56, 0.77, 66, -18, { cy: 0.5 })], [647, G(1.54, 0.77, 66, -20, { cy: 0.45 })]] },
+  { a: 613, b: 647, at: "pal", rel: true, K: [[613, G(1.56, 0.77, 66, -18, { cy: 0.5 })], [647, G(1.44, 0.79, 66, -20, { cy: 0.45 })]] },
   { a: 647, b: 664, at: "pal", ease: "push", K: [[647, G(1.36, 0.7, 52, 150, { cy: 1.6 })], [664, G(1.38, 0.74, 52, 104, { cy: 1.9 })]] },   // (then THE RISE)
   // ---- 5 THE END
-  { a: 722, b: 757, at: O, K: [[722, G(2.1, 0.545, 48, 5, { cy: 1.75, dx: 0.3 })], [757, G(2.06, 0.545, 48, 1, { cy: 1.75, dx: 0.3 })]] },
-  { a: 757, b: 788, at: O, K: [[757, G(2.12, 0.54, 54, 5, { cy: 0.75, dx: 0.335, roll: -0.015 })], [788, G(2.08, 0.54, 54, 3, { cy: 0.75, dx: 0.34 })]] },
-  { a: 788, b: 817, at: O, K: [[788, G(1.96, 0.5, 42, 2, { cy: 1.15, dx: 0.3 })], [799, G(1.86, 0.5, 42, 0, { cy: 1.15, dx: 0.04 })], [805, G(1.98, 0.5, 42, -1, { cy: 1.15, dx: -0.37 })], [817, G(1.96, 0.5, 42, -2, { cy: 1.15, dx: -0.38 })]] },
+  { a: 722, b: 757, at: O, K: [[722, G(2.16, 0.545, 48, 5, { cy: 1.75, dx: 0.33 })], [757, G(2.12, 0.545, 48, 1, { cy: 1.75, dx: 0.33 })]] },
+  // a real close-up of the two (the owl is out of the picture), TELL ME below the chests
+  { a: 757, b: 788, at: [0.645, 0, 0.2], K: [[757, G(1.42, 0.57, 40, -20, { cy: 1.25 })], [788, G(1.36, 0.57, 40, -21, { cy: 1.25 })]] },
+  { a: 788, b: 817, at: O, K: [[788, G(2.1, 0.5, 42, 2, { cy: 1.15, dx: 0.4 })], [795, G(2.08, 0.5, 42, 1, { cy: 1.15, dx: 0.39 })], [804, G(2.09, 0.5, 42, -1, { cy: 1.15, dx: -0.43 })], [809, G(2.08, 0.5, 42, -1.4, { cy: 1.15, dx: -0.42 })], [817, G(2.04, 0.5, 42, -2, { cy: 1.15, dx: -0.36 })]] },
 ];
 const mix3 = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -428,12 +433,16 @@ const spline = (K: number[][], u: number): number[] => {
 export const RISE: [number, number] = [664, 701], TOP = { look: [0, 1.6, -13.2] as V3, yaw: 0, pitch: 83, dist: 78, fov: 40 };
 const riseG = (f: number) => { const x = clamp01((f - RISE[0]) / (RISE[1] - RISE[0])); return x * x * x * (x * (6 * x - 15) + 10); };
 /** seen from high above a standing card would be a sliver: 0 = it stands .. 1 = it lies back and faces the lens (pt = how steeply the lens looks down, rad) */
-export const layK = (f: number, pt: number) => (f >= RISE[0] && f < BEAT.cutEnd ? smooth((pt - 0.4) / 0.5) : 0);
+export const layK = (f: number, pt: number) => (f >= RISE[0] && f < BEAT.cutEnd ? smooth((pt - 0.22) / 0.4) : 0);
+/** the flower bed of the mouth is closed while the lens climbs, and blooms from the middle outwards once the face lies level: 0..1 along the arc (u = |place on the arc| 0..1) */
+export const bedAt = (f: number, u: number) => (f < 647 || f >= BEAT.cutEnd ? 1 : smooth((f - 692.5 - 6 * u) / 3));
+/** seen from high above he gets smaller and is gone before the lens stands steep (675-682) */
+export const palK = (f: number) => (f < 675 || f >= BEAT.cutEnd ? 1 : 1 - smooth((f - 675) / 7));
 const camAir = (f: number): Cam | null => {
   if (f >= BEAT.lift && f < 268) { const A = segCam(segAt(BEAT.lift - 1), BEAT.lift), u = 1 - Math.pow(1 - (f - BEAT.lift) / (268 - BEAT.lift), 1.7); return { pos: spline([[0, ...A.pos], ...RIDE], smooth(u * 0.5) * 0.4 + u * 0.8) as V3, look: spline([[0, ...A.look], ...AIMS], smooth(u * 0.5) * 0.4 + u * 0.8) as V3, fov: A.fov + 16 * smooth(u), roll: 0 }; }
   if (f >= RISE[0] && f < BEAT.cutEnd) {
     const A = segCam(segAt(RISE[0] - 1), RISE[0]), d = sub(A.pos, A.look), L0 = len(d), y0 = Math.atan2(d[0], d[2]) / RAD, p0 = Math.asin(d[1] / L0) / RAD, g = riseG(f);
-    const e = (a: number, b: number, k = 1) => a + (b - a) * Math.pow(g, k), yaw = e(y0, TOP.yaw) * RAD, pt = e(p0, TOP.pitch, 0.8) * RAD, D = Math.exp(e(Math.log(L0), Math.log(TOP.dist))), l = mix3(A.look, TOP.look, clamp01((D - L0) / (TOP.dist - L0))); return { pos: [l[0] + Math.sin(yaw) * Math.cos(pt) * D, l[1] + Math.sin(pt) * D, l[2] + Math.cos(yaw) * Math.cos(pt) * D], look: l, fov: e(A.fov, TOP.fov), roll: 0 };
+    const e = (a: number, b: number, k = 1) => a + (b - a) * Math.pow(g, k), yaw = e(y0, TOP.yaw, 0.62) * RAD, pt = e(p0, TOP.pitch, 0.8) * RAD, D = Math.exp(e(Math.log(L0), Math.log(TOP.dist))), l = mix3(A.look, TOP.look, Math.pow(clamp01((D - L0) / (TOP.dist - L0)), 0.8)); return { pos: [l[0] + Math.sin(yaw) * Math.cos(pt) * D, l[1] + Math.sin(pt) * D, l[2] + Math.cos(yaw) * Math.cos(pt) * D], look: l, fov: e(A.fov, TOP.fov), roll: 0 };
   }
   return null;
 };

@@ -1,7 +1,6 @@
 // OWNER: agent c (cast + fx). Every EFFECT card, pure functions of (id, t) off THE TABLE (story WALKS, as cast_lo_act really draws them) so picture = sound:
 //   STEP + LANDING PUFFS: small round puffs that roll out from under a landed foot or a hop (warm dust in the sun, blue-violet in the mist).
 // GUARDS: nothing in front of a person ever crosses a FACE or a BODY; nothing enters THE WATERMARK box. Round only; every card is a hard cut-out that SHRINKS away (never a fade).
-import { INK } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
 import { V3, FPS, LO_PAL as P, BEAT, at, airAt, mistAt, hash2, smooth, wrapF, hookSide, Who } from "./story";
 import { F } from "./cast_lo_kit";
@@ -13,9 +12,9 @@ const HOPS: [number, Who, number][] = [[BEAT.popLand, "bean", 1.5], [278, "bean"
 type G = CanvasRenderingContext2D;
 const disc = (g: G, x: number, y: number, r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 const LOBES: [number, number, number][][] = [[[64, 64, 50]], [[46, 74, 33], [80, 72, 35], [62, 50, 38]]];
+/** a low, soft roll of dust: no ink, no hard edge (never a ball) */
 const puff = (g: G, mist: boolean, v: number) => {
-  const L = LOBES[v], c = mist ? [P.puffMist, P.puffMistDk] : [P.puff, P.puffDk]; for (const [x, y, r] of L) disc(g, x, y, r + 3.6, INK); for (const [x, y, r] of L) disc(g, x, y, r, c[1]);
-  g.save(); g.beginPath(); for (const [x, y, r] of L) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } g.clip(); for (const [x, y, r] of L) disc(g, x - 5, y - 13, r * 0.97, c[0]); g.restore();
+  const c = mist ? "196,188,236" : "236,196,140"; for (const [x, y, r] of LOBES[v]) { const q = g.createRadialGradient(x, y, 0, x, y, r * 1.2); q.addColorStop(0, `rgba(${c},0.62)`); q.addColorStop(0.45, `rgba(${c},0.42)`); q.addColorStop(1, `rgba(${c},0)`); disc(g, x, y, r * 1.2, q as unknown as string); }
 };
 export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   const out: FxPlace[] = [], f = t * FPS, B = camB(id, Math.max(0, F(t))), mist = mistAt(f) > 0.5, w = hookSide(f) ? wrapF(f) : f; if (airAt(f) > 0.35) return out;
@@ -23,7 +22,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   const pf = (Pt: V3, w0: number, v: number) => {
     const [nx, ny, d] = ndc(B, Pt); if (d < 0.3 || w0 < 0.01) return; const x = (nx + 1) * 720, y = (1 - ny) * 1280, px = 2560 / visH(B, d); let r = (w0 / 2) * px; if (x + r < -20 || x - r > 1460 || y - r > 2580) return;
     r = Math.min(r, Math.hypot(Math.max(0, x - 0.46 * 1440), Math.max(0, y - 0.135 * 2560))); for (const h of men) r = Math.min(r, Math.hypot(x - h.x, y - h.y) - h.r * 1.34); if (r < 3) return; const q = (2 * r) / px;
-    out.push({ key: `pf|${mist}|${v}`, cw: 256, ch: 256, draw: (p) => { p.g.save(); p.g.scale(2, 2); puff(p.g, mist, v); p.g.restore(); }, x: Pt[0], y: Pt[1], z: Pt[2], w: q, h: q, soft: false });
+    out.push({ key: `pf|${mist}|${v}`, cw: 256, ch: 256, draw: (p) => { p.g.save(); p.g.scale(2, 2); puff(p.g, mist, v); p.g.restore(); }, x: Pt[0], y: Pt[1], z: Pt[2], w: q * 2, h: q * 1.05, soft: true });
   };
   /** one ring of puffs rolling out round a landing: n puffs, size, how far they run, how long they live (frames) */
   const ring = (f0: number, c: V3, n: number, size: number, far: number, life0: number, seed: number) => { const g = w - f0; if (g < 0 || g > life0 * 1.6) return; for (let j = 0; j < n; j++) { const a = ((j + 0.35 + 0.3 * hash2(seed, j)) / n) * 6.283, life = life0 * (0.75 + 0.6 * hash2(seed, j + 5)), k = g / life; if (k >= 1) continue; const e = 1 - Math.pow(1 - k, 3), r = size * (0.75 + 0.5 * hash2(seed, j + 9)) * (0.55 + 0.45 * Math.min(1, g / 2)) * (1 - smooth((k - 0.35) / 0.65)), run = far * (0.4 + 0.75 * e); pf([c[0] + Math.cos(a) * run, c[1] + 0.02 + r * 0.72 + 0.09 * e * (0.5 + hash2(seed, j + 3)), c[2] + Math.sin(a) * run * 0.8], r * 2, j % 3 ? 0 : 1); } };

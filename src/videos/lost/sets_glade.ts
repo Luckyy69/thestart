@@ -8,9 +8,10 @@ import { twoTone } from "../bridge/shade";
 import { NOINK } from "../bridge/ink";
 import { hm } from "./sets_mat";
 import type { Item } from "./sets_lokit";
-import { STUMP_P, STUMP_R, STUMP_TOP, PONDS, DEEP, LANDMARKS, LO_PAL as P, hash2, terrAt, smileAt } from "./story";
+import { STUMP_P, STUMP_R, STUMP_TOP, PONDS, DEEP, LANDMARKS, LO_PAL as P, hash2, terrAt, smileAt, bedAt, MOUTH } from "./story";
 import { FLOWERS, MOSS } from "./sets_layout";
 export class Glade {
+  private bed: Crowd; private bk = "";
   root = new THREE.Group(); private water: { g: THREE.BufferGeometry; x0: Float32Array }[] = []; private lid: THREE.Mesh[] = [];
   constructor() {
     const m = landMat(), rk = rockMat(), b = new Bat(), nb = new Bat(), fm = hm("loFl", { vertexColors: true }), [sx, , sz] = STUMP_P;
@@ -42,11 +43,13 @@ export class Glade {
       if (L.kind === "pink") { const g = crownAt(2, 2), c = new THREE.Color("#ff62b0"), q = g.getAttribute("color"); for (let i = 0; i < q.count; i++) q.setXYZ(i, q.getX(i) * c.r, q.getY(i) * c.g, q.getZ(i) * c.b); const tk = new THREE.Group(), cr = new THREE.Mesh(g, leafMat()), tr = new THREE.Mesh(trunkAt(1), barkMat()); tk.add(cr, tr); tk.position.set(x, y, z); tk.rotation.y = 0.4; tk.scale.setScalar(L.s); for (const o of [cr, tr]) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } this.root.add(tk); }
       if (L.kind === "arch") for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI, q = 0.42 + 0.08 * hash2(i, 9); b.add(ramp(stone(q * 1.1, q, q, 9, i), TRS(x + Math.cos(a) * 1.35, y + 0.2 + Math.sin(a) * 1.6, z, 0, 0, a), "#46568a", "#9ab4da"), rk); }
     }
-    b.build(this.root, true); nb.build(this.root, false, NOINK); new Crowd(this.root, blossomGeo(), fm, FLOWERS, false, NOINK);
+    b.build(this.root, true); nb.build(this.root, false, NOINK); this.bed = new Crowd(this.root, blossomGeo(), fm, FLOWERS, false, NOINK);
   }
   /** the wink: the right pond closes to a happy bow (its middle up, like a laughing eye) over a golden lid and opens again */
   private w0 = -1;
   update(f: number) {
+    // the bed opens like a smile from the middle outwards (story bedAt)
+    const bk = [0, 0.25, 0.5, 0.75, 1].map((u) => bedAt(f, u).toFixed(3)).join(); if (bk !== this.bk) { this.bk = bk; const A = (MOUTH.a * 1.07 * Math.PI) / 180; FLOWERS.forEach((q, i) => { const k = bedAt(f, Math.min(1, Math.abs(Math.atan2(q.x - MOUTH.x, q.z - MOUTH.z)) / A)); this.bed.m.setMatrixAt(i, TRS(q.x, q.y - 0.3 * (1 - k), q.z, q.ry, 0, 0, Math.max(1e-4, q.s * k))); }); this.bed.m.instanceMatrix.needsUpdate = true; this.bed.m.visible = bedAt(f, 0) > 0; }
     const w = Math.min(1, smileAt(f).wink); if (w === this.w0) return; this.w0 = w; const { g, x0 } = this.water[1], p = g.getAttribute("position"), k = 1 - 0.8 * w;
     for (let i = 0; i < p.count; i++) { const x = x0[i * 3], z = x0[i * 3 + 2]; p.setXYZ(i, x * (1 - 0.04 * w), 0, z * k + w * (0.16 - 0.42 * (1 - x * x))); } p.needsUpdate = true; this.lid[1].visible = w > 0.01;
   }

@@ -7,7 +7,7 @@ import { TONE, CHAR, untone } from "../bridge/shade";
 import { NOINK } from "../bridge/ink";
 import { CARD_K } from "../bridge/cardshade";
 import { Pool, Actor, Fx, Stage } from "../bridge/cast";
-import { FPS, SHOTS, LOOK_RAMPS, XFADE, camAt, airAt, poseAt, layK, BEAT } from "./story";
+import { FPS, SHOTS, LOOK_RAMPS, XFADE, camAt, airAt, poseAt, layK, palK, BEAT } from "./story";
 import { LOOKS, LookDef, keyDir } from "./looks";
 import { Sets } from "./sets";
 import { Props } from "./props";
@@ -162,7 +162,7 @@ export class World {
     }
     for (let i = fi; i < this.fxs.length; i++) this.fxs[i].mesh.visible = false;
     // seen from high above a standing card would be a sliver: he lies back about his own feet until his card faces the lens
-    if (air > 0 && !turn) { const o = V(...poseAt("pal", t).p), k = layK(f, Math.atan2(cam.position.y - o.y - 0.8, Math.hypot(cam.position.x - o.x, cam.position.z - o.z))); if (k > 0) for (const a of used) { const q = new THREE.Quaternion().slerp(cam.quaternion.clone().multiply(a.mesh.quaternion.clone().invert()), k); a.mesh.position.sub(o).applyQuaternion(q).add(o); a.mesh.position.y += 0.4 * k; a.mesh.quaternion.premultiply(q); } }
+    if (air > 0 && !turn) { const o = V(...poseAt("pal", t).p), k = layK(f, Math.atan2(cam.position.y - o.y - 0.8, Math.hypot(cam.position.x - o.x, cam.position.z - o.z))); if (k > 0) for (const a of used) { const q = new THREE.Quaternion().slerp(cam.quaternion.clone().multiply(a.mesh.quaternion.clone().invert()), k); a.mesh.position.sub(o).applyQuaternion(q).add(o); a.mesh.position.y += 0.4 * k; a.mesh.quaternion.premultiply(q); const z = palK(f); a.mesh.position.sub(o).multiplyScalar(z).add(o); a.mesh.scale.multiplyScalar(Math.max(z, 1e-3)); if (z < 0.02) a.mesh.visible = false; } }
     this.pool.flush();
     for (const a of used) a.bind();
     for (const e2 of fused) e2.bind();

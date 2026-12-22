@@ -3,20 +3,21 @@
 import * as THREE from "three";
 import { twoTone } from "../bridge/shade";
 import { heightGrid } from "./sets_mat";
-import { RING_C, RING_R, LANE, PONDS, MOUTH, DEEP, LO_PAL as P, terrAt, airAt, mistAt } from "./story";
+import { RING_C, RING_R, LANE, PONDS, MOUTH, DEEP, LO_PAL as P, terrAt, airAt, mistAt, bedAt } from "./story";
 const AIR = { value: 0 }, MIST = { value: 0 };
 /** seen from high above the fine leaf dabs + the painted tree shade melt away (a clean golden face); under the cloud the dappled light goes out */
-export const groundAir = (f: number) => { AIR.value = f >= 647 && f < 722 ? airAt(f) : 0.5 * airAt(f); MIST.value = mistAt(f); };
+const BED = { value: 1 };
+export const groundAir = (f: number) => { AIR.value = f >= 647 && f < 722 ? airAt(f) : 0.5 * airAt(f); MIST.value = mistAt(f); BED.value = bedAt(f, 0.5); };
 const axis = (c: number, fine: number, mid: number, max: number) => { const a = new Set<number>(); for (let x = -fine; x <= fine; x += 0.6) a.add(c + x); for (let x = fine; x <= mid; x += 2.2) { a.add(c + x); a.add(c - x); } for (let x = mid, s = 4; x <= max; x += s, s *= 1.15) { a.add(c + x); a.add(c - x); } return [...a].sort((x, y) => x - y); };
 export const groundMesh = () => {
   const g = heightGrid(axis(0, 20, 110, 260), axis(-13, 20, 90, 260).reverse(), terrAt, (_x, _z, _y, c) => { c.setRGB(1, 1, 1); });
   const m = twoTone(new THREE.MeshLambertMaterial({ vertexColors: true })), base = m.onBeforeCompile, c = (h: string) => ({ value: new THREE.Color(h) });
-  const U = { cL: c(P.litter), cLd: c(P.litterDk), cG: c(P.goldLeaf), cGd: c(P.goldLeafDk), cM: c(P.moss), cMh: c(P.mossHi), cMd: c(P.mossDk), c0: c(P.leaves[0]), c1: c(P.leaves[1]), c2: c(P.leaves[2]), c3: c(P.leaves[3]), cP: c("#4a1f52"), cT: c("#14525a"), uAir: AIR, uMist: MIST };
+  const U = { cL: c(P.litter), cLd: c(P.litterDk), cG: c(P.goldLeaf), cGd: c(P.goldLeafDk), cM: c(P.moss), cMh: c(P.mossHi), cMd: c(P.mossDk), c0: c(P.leaves[0]), c1: c(P.leaves[1]), c2: c(P.leaves[2]), c3: c(P.leaves[3]), cP: c("#4a1f52"), cT: c("#14525a"), uAir: AIR, uMist: MIST, uBed: BED };
   m.onBeforeCompile = (sh, r) => {
     base.call(m, sh, r); Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWp;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvWp = ( modelMatrix * vec4( position, 1.0 ) ).xyz;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
-varying vec3 vWp; uniform vec3 cL, cLd, cG, cGd, cM, cMh, cMd, c0, c1, c2, c3, cP, cT; uniform float uAir, uMist;
+varying vec3 vWp; uniform vec3 cL, cLd, cG, cGd, cM, cMh, cMd, c0, c1, c2, c3, cP, cT; uniform float uAir, uMist, uBed;
 float gh( vec2 p ){ p = fract( p * vec2( 0.1031, 0.1130 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x * 7.31 + p.y ); }
 float gn( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( gh( i ), gh( i + vec2( 1.0, 0.0 ) ), f.x ), mix( gh( i + vec2( 0.0, 1.0 ) ), gh( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }
 // one turned leaf oval per cell: .x = coverage, .y = a random value
@@ -36,7 +37,7 @@ vec2 leaf( vec2 p, float s, float r, float keep, float aa ){ vec2 q = p / s, i =
   vec2 L1 = leaf( p, 0.34, 0.27, 0.62, px / 0.34 ), L2 = leaf( p + 7.7, 0.23, 0.26, 0.5, px / 0.23 ); vec3 k1 = L1.y < 0.3 ? c0 : L1.y < 0.55 ? c1 : L1.y < 0.75 ? c2 : c3, k2 = L2.y < 0.35 ? c3 : L2.y < 0.65 ? c0 : c1;
   vec2 L0 = leaf( p + vec2( 0.018, - 0.022 ), 0.34, 0.27, 0.62, px / 0.34 ); g *= 1.0 - 0.5 * L0.x * ( 1.0 - L1.x ) * fine; g = mix( g, k1, L1.x * 0.9 * mid ); g = mix( g, k2, L2.x * 0.7 * fine ); g *= 1.0 - 0.38 * edge * ( 1.0 - lane ); moss = mix( moss, L2.y < 0.5 ? mix( cM, cMh, 0.55 ) : cMd, L2.x * 0.55 * fine ); vec3 mo = mix( moss, k1, L1.x * step( 0.8, L1.y ) * 0.85 * mid ); g = mix( g, mo, lane );
   // the cushion under the flower bed + the moss round the ponds
-  vec2 mp = p - vec2( ${MOUTH.x.toFixed(2)}, ${MOUTH.z.toFixed(2)} ); float ma = abs( atan( mp.x, mp.y ) ), md = ( ma < ${((MOUTH.a * 0.93 * Math.PI) / 180).toFixed(4)} ? abs( length( mp ) - ${MOUTH.r.toFixed(2)} ) : length( vec2( abs( mp.x ), mp.y ) - ${MOUTH.r.toFixed(2)} * vec2( sin( ${((MOUTH.a * 0.93 * Math.PI) / 180).toFixed(4)} ), cos( ${((MOUTH.a * 0.93 * Math.PI) / 180).toFixed(4)} ) ) ) ) - ${(MOUTH.hw - 0.42).toFixed(2)} + 0.5 * wob; g = mix( g, mix( cMd, cM, 0.45 ), 1.0 - smoothstep( -e, e, md ) );
+  vec2 mp = p - vec2( ${MOUTH.x.toFixed(2)}, ${MOUTH.z.toFixed(2)} ); float ma = abs( atan( mp.x, mp.y ) ), md = ( ma < ${((MOUTH.a * 0.93 * Math.PI) / 180).toFixed(4)} ? abs( length( mp ) - ${MOUTH.r.toFixed(2)} ) : length( vec2( abs( mp.x ), mp.y ) - ${MOUTH.r.toFixed(2)} * vec2( sin( ${((MOUTH.a * 0.93 * Math.PI) / 180).toFixed(4)} ), cos( ${((MOUTH.a * 0.93 * Math.PI) / 180).toFixed(4)} ) ) ) ) - ${(MOUTH.hw - 0.42).toFixed(2)} + 0.5 * wob + 9.0 * ( 1.0 - uBed ); g = mix( g, mix( cMd, cM, 0.45 ), 1.0 - smoothstep( -e, e, md ) );
   ${PONDS.map(([x, z, r]) => `{ float q = length( p - vec2( ${x.toFixed(2)}, ${z.toFixed(2)} ) ) - ${r.toFixed(2)} + 0.3 * wob; g = mix( g, moss * 0.8, 1.0 - smoothstep( 0.45 - e, 0.45 + e, q ) ); }`).join(" ")}
   g *= mix( 0.8, 1.14, smoothstep( 0.3, 0.7, gn( p * 0.27 + 71.0 ) * 0.7 + gn( p * 0.8 + 13.0 ) * 0.3 ) );
   // dappled light: round pools of sun between soft teal-plum crown shade
