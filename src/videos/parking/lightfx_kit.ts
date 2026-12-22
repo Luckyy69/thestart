@@ -17,10 +17,10 @@ export class Glows {
     g.setAttribute("iP", this.P); g.setAttribute("iB", new THREE.InstancedBufferAttribute(B, 1)); g.setAttribute("iC", this.C);
     g.instanceCount = n;
     this.mat = new THREE.ShaderMaterial({
-      uniforms: { uNear: { value: near } },
-      vertexShader: /* glsl */ `attribute vec4 iP; attribute float iB; attribute vec3 iC; uniform float uNear; varying vec3 vC; varying vec2 vQ;
+      uniforms: { uNear: { value: near }, uOff: { value: new THREE.Vector3() } },
+      vertexShader: /* glsl */ `attribute vec4 iP; attribute float iB; attribute vec3 iC; uniform float uNear; uniform vec3 uOff; varying vec3 vC; varying vec2 vQ;
         void main(){
-          vec3 p = iP.xyz; vec3 toC = normalize(cameraPosition - p); p += toC * iB;
+          vec3 p = iP.xyz + uOff; vec3 toC = normalize(cameraPosition - p); p += toC * iB;
           vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
           vec3 w = p + (right * position.x + up * position.y) * iP.w;
           float dist = length(cameraPosition - p);

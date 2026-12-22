@@ -24,6 +24,15 @@ export const sph = (r: number, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, seg 
 export const ringY = (R: number, r: number, x = 0, y = 0, z = 0, seg = 48, ts = 14) => T(new THREE.TorusGeometry(R, r, ts, seg), x, y, z, Math.PI / 2);
 export const ringZ = (R: number, r: number, x = 0, y = 0, z = 0, seg = 48, ts = 14) => T(new THREE.TorusGeometry(R, r, ts, seg), x, y, z);
 export const lathe = (pts: [number, number][], seg = 48) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(Math.max(1e-4, r), y)), seg);
+/** a PUFFY box (a superellipsoid: |x|^n + |y|^n + |z|^n = 1): n 2 = a ball, 4 = a chubby pillow, 7 = a soft box; analytic normals = no seams, long clean reflections */
+export const puff = (w: number, h: number, d: number, n = 4, seg = 12) => {
+  const g = new THREE.BoxGeometry(2, 2, 2, seg, seg, seg), p = g.getAttribute("position"), q = g.getAttribute("normal"), v = new THREE.Vector3(), a = Math.tan(Math.PI / 4), pw = (x: number, e: number) => Math.sign(x) * Math.pow(Math.abs(x), e);
+  for (let i = 0; i < p.count; i++) {
+    const x = Math.tan((p.getX(i) * Math.PI) / 4) / a, y = Math.tan((p.getY(i) * Math.PI) / 4) / a, z = Math.tan((p.getZ(i) * Math.PI) / 4) / a, t = Math.pow(Math.abs(x) ** n + Math.abs(y) ** n + Math.abs(z) ** n, -1 / n);
+    p.setXYZ(i, x * t * w / 2, y * t * h / 2, z * t * d / 2); v.set(pw(x * t, n - 1) / w, pw(y * t, n - 1) / h, pw(z * t, n - 1) / d).normalize(); q.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g as THREE.BufferGeometry;
+};
 /** extrude a shape along +z by d with a rounded bevel b, centred on z = 0 */
 export const extrude = (s: THREE.Shape, d: number, b = 0.01, seg = 3) => {
   const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(0.001, d - 2 * b), bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelSegments: seg, curveSegments: 28 });
@@ -58,9 +67,13 @@ export const tint = (g: THREE.BufferGeometry, hex: string) => {
 };
 
 // ---------------- materials ----------------
-export type Kind = "paint" | "gloss" | "chrome" | "matte" | "soft";
+export type Kind = "paint" | "gloss" | "chrome" | "matte" | "soft" | "car" | "carS" | "glass";
+/** THE CITY IN THE GLOSS (set once per frame by props.ts): what glossy paint mirrors (low = the street, hor = the neon horizon, sky, win = the lit windows) + the neon rim light (left, right) */
+export const PENV = { uLow: { value: new THREE.Color("#3a2a9c") }, uHor: { value: new THREE.Color("#ff5aa8") }, uSky: { value: new THREE.Color("#4a3ad0") }, uWin: { value: new THREE.Color("#ffd890") }, uRimA: { value: new THREE.Color("#36e0e8") }, uRimB: { value: new THREE.Color("#ff4fa0") } };
+/** per kind: mirror strength, window boxes, neon rim */
+const ENVK: Partial<Record<Kind, [number, number, number]>> = { car: [0.42, 0.42, 0.95], carS: [0.42, 0.42, 0.95], gloss: [0.34, 0.2, 0.7], chrome: [0.55, 0.5, 0.45], glass: [0.95, 0.9, 0.9], soft: [0, 0, 0.55], paint: [0.12, 0, 0.6] };
 const KP: Record<Kind, { spec: number; shin: number }> = {
-  paint: { spec: 0.18, shin: 30 }, gloss: { spec: 0.7, shin: 90 }, chrome: { spec: 1.0, shin: 140 }, matte: { spec: 0.03, shin: 6 }, soft: { spec: 0.1, shin: 14 },
+  paint: { spec: 0.18, shin: 30 }, gloss: { spec: 0.7, shin: 90 }, chrome: { spec: 1.0, shin: 140 }, matte: { spec: 0.03, shin: 6 }, soft: { spec: 0.1, shin: 14 }, car: { spec: 0.85, shin: 110 }, carS: { spec: 0.85, shin: 110 }, glass: { spec: 1, shin: 160 },
 };
 const MC = new Map<string, THREE.MeshPhongMaterial>();
 /** a vertex-coloured two-tone Phong per kind with a self-glow (albedo x glow) */
@@ -74,6 +87,25 @@ export const pmat = (k: Kind = "paint", glow = 0.25) => {
       const prev = mm.onBeforeCompile;
       mm.onBeforeCompile = (sh, r) => { prev.call(mm, sh, r); sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ${glow.toFixed(3)};`); };
       mm.customProgramCacheKey = () => "pfPglow" + k + glow.toFixed(3);
+    }
+    const E = ENVK[k];
+    if (E) {
+      const prev = mm.onBeforeCompile, ck = mm.customProgramCacheKey();
+      mm.onBeforeCompile = (sh, r) => {
+        prev.call(mm, sh, r); Object.assign(sh.uniforms, PENV);
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uLow, uHor, uSky, uWin, uRimA, uRimB;" + (k === "carS" ? "\nvarying vec3 vPl;" : ""))
+          .replace("#include <aomap_fragment>", `{
+  float nv = clamp(dot(geometryNormal, geometryViewDir), 0.0, 1.0); vec3 Rw = normalize((vec4(reflect(-geometryViewDir, geometryNormal), 0.0) * viewMatrix).xyz);
+  vec3 rf = mix(uLow, uSky, smoothstep(-0.15, 0.55, Rw.y)) + uHor * exp(-pow((Rw.y - 0.1) / 0.13, 2.0));
+  float az = atan(Rw.x, abs(Rw.z) + 1e-3), cu = abs(fract(az * 2.1 + 0.5) - 0.5), aw = fwidth(az * 2.1) + 0.02, wb = (1.0 - smoothstep(0.3 - aw, 0.3 + aw, cu)) * smoothstep(0.3, 0.36, Rw.y) * (1.0 - smoothstep(0.62, 0.68, Rw.y));
+  float fr = 0.1 + 0.9 * pow(1.0 - nv, 2.4);
+  reflectedLight.directSpecular += rf * fr * ${E[0].toFixed(3)} + uWin * wb * ${E[1].toFixed(3)} * (0.35 + 0.65 * fr) + mix(uRimA, uRimB, smoothstep(-0.7, 0.7, geometryNormal.x)) * pow(1.0 - nv, 3.4) * ${E[2].toFixed(3)};
+}
+#include <aomap_fragment>`);
+        // (the car's two broad cream stripes are painted by position: crisp at any size)
+        if (k === "carS") { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPl;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPl = position;"); sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n{ float s = abs(abs(vPl.x) - 0.17), w = fwidth(vPl.x) + 1e-4; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.86, 0.6), 1.0 - smoothstep(0.066 - w, 0.066 + w, s)); }"); }
+      };
+      mm.customProgramCacheKey = () => ck + "env3" + k;
     }
     MC.set(key, mm); m = mm;
   }

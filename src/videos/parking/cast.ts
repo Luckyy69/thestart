@@ -5,7 +5,7 @@ import { V3, Who, seatAt, inShot, FPS } from "./story";
 import { actAt } from "./cast_pk_act";
 import { camB, unitW, ndc, visH, nearer, Card } from "./fx_cam";
 import { UM, F, fkey, camOf, lightOf, windowed, bbOf } from "./cast_pk_kit";
-import { seatK, sqT, lapDz, HAND_DZ, HAND_CAR, sitAt, drawSitBody, drawSitLap, drawSitHands, bodyPts, lapPts, handPts, RIM_C, Sitter } from "./cast_pk_body";
+import { seatK, sqT, lapDz, HAND_DZ, sitAt, drawSitBody, drawSitLap, drawSitHands, bodyPts, lapPts, handPts, rimAt, Sitter } from "./cast_pk_body";
 import { frogState, frogT, frogPts, frogUp, drawFrog, FROG_FACE } from "./cast_pk_frog";
 
 export type { Who };
@@ -26,12 +26,12 @@ export const headScr = (id: number, t: number, who: Who = "bean"): [number, numb
 export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "golden"): Stage => {
   prepStage(light, cam);
   const out: Stage = { places: [], fx: [] }, lt = lightOf(cam), f = F(t), B = camOf(id, f, cam), C = B.C;
-  if (castOn(id, t, "frog")) { const s = frogState(actAt("frog", t), f, lt); windowed(out.places, B, `beanFrog|${id}|${fkey({ ...s, f: 0 })}`, frogK(id, t), bbOf(frogPts(s), 0.03 * UM), (p) => drawFrog(p, s, RIM_C[id]), { shadow: false, cap: 2048 }); }
+  if (castOn(id, t, "frog")) { const s = frogState(actAt("frog", t), f, lt); windowed(out.places, B, `beanFrog|${id}|${rimAt(id, f)[0]}|${fkey({ ...s, f: 0 })}`, frogK(id, t), bbOf(frogPts(s), 0.03 * UM), (p) => drawFrog(p, s, ...rimAt(id, f)), { shadow: false, cap: 2048 }); }
   for (const who of (["ada", "bo", "pal", "bean"] as Sitter[]).filter((w) => castOn(id, t, w))) {
     const s = sitAt(who, id, t, C, lt), K = seatK(who, id, t), key = fkey({ ...s, f: 0, id: 0 }), car = s.car;
     windowed(out.places, B, `beanBody|${who}|${id}|${key}`, K, bbOf(bodyPts(s), 0.06 * UM), (p) => drawSitBody(p, s), { shadow: false, cap: 2048 });
     if (!car) windowed(out.places, B, `beanLap|${who}|${id}|${key}`, nearer(K, C, lapDz(who, id)), bbOf(lapPts(s), 0.04 * UM), (p) => drawSitLap(p, s), { shadow: false, cap: 1600 });
-    windowed(out.places, B, `beanHands|${who}|${id}|${key}`, nearer(K, C, car ? HAND_CAR : HAND_DZ), bbOf(handPts(s), 0.04 * UM), (p) => drawSitHands(p, s), { shadow: false, cap: 2048 });
+    if (!car) windowed(out.places, B, `beanHands|${who}|${id}|${key}`, nearer(K, C, HAND_DZ), bbOf(handPts(s), 0.04 * UM), (p) => drawSitHands(p, s), { shadow: false, cap: 2048 });
   }
   return out;
 };

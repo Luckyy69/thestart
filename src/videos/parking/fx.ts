@@ -1,41 +1,67 @@
 // OWNER: agent c (cast + fx). Every EFFECT card, pure functions of (id, t) off THE TABLE (story EVENTS, volAt, pulseAt) so picture = sound:
-//   DUST: soft round puffs (no ink) under a brake / a stop / a hop / the blast; PUDDLE RIPPLES: flat round rings on the wet street on every loud beat; the tiny note's soft POP (205).
-// GUARDS: nothing in front of a person ever crosses a FACE; nothing enters THE WATERMARK box. Round only; a puff SHRINKS away (never a blink).
+//   DUST: soft, flat, warm-tinted clouds without ink (four broad shapes, never two alike side by side) under a brake / a stop / a hop / the blast; PUDDLE RIPPLES: flat round rings on the wet street on every loud beat; the tiny note's soft POP (205).
+// GUARDS: nothing NEARER than a head ever crosses its FACE (clouds may roll up behind the heads); nothing enters THE WATERMARK box. Round only; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, PK_PAL as P, EVENTS, NOTES, BEAT, LOUD_BEATS, BEAT_P, CAR, LOT_CARS, shotAt, hookSide, wrapF, hash2, smooth, carAt, noteAt, volAt, Who } from "./story";
-import { F } from "./cast_pk_kit";
+import { V3, FPS, EVENTS, NOTES, BEAT, LOUD_BEATS, BEAT_P, CAR, LOT_CARS, shotAt, hookSide, wrapF, hash2, smooth, carAt, lotCarAt, noteAt, volAt, Who } from "./story";
+import { F, rgba } from "./cast_pk_kit";
 import { camB, ndc, visH } from "./fx_cam";
-import { castOn, headScr } from "./cast";
+import { castOn, headAt, headScr } from "./cast";
 type G = CanvasRenderingContext2D;
-const disc = (g: G, x: number, y: number, r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-const LOBES: [number, number, number][][] = [[[64, 64, 52]], [[46, 74, 34], [82, 72, 36], [62, 50, 40]], [[42, 68, 31], [66, 56, 39], [90, 76, 28], [62, 82, 31]]];
-const puff = (g: G, v: number) => { const L = LOBES[v]; for (const [x, y, r] of L) disc(g, x, y, r, P.puffDk); g.save(); g.beginPath(); for (const [x, y, r] of L) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } g.clip(); for (const [x, y, r] of L) disc(g, x - 4, y - 11, r * 0.98, P.puff); for (const [x, y, r] of L) disc(g, x - 9, y - 24, r * 0.9, P.puffHi); g.restore(); };
-const rippleTex = (g: G) => { g.lineWidth = 13; g.strokeStyle = "rgba(214,236,255,0.9)"; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.stroke(); g.lineWidth = 7; g.strokeStyle = "rgba(255,170,230,0.6)"; g.beginPath(); g.arc(128, 128, 78, 0, 7); g.stroke(); };
+/** the clouds' lobes in a 256 x 256 card (x, y, r): long flat banks (0, 1), a round one (2), a small one (3) */
+const LOBES: [number, number, number][][] = [
+  [[34, 160, 24], [62, 140, 34], [98, 116, 40], [142, 96, 42], [182, 118, 38], [212, 144, 30], [236, 164, 17], [136, 150, 46], [94, 154, 36], [184, 156, 32]],
+  [[26, 164, 18], [54, 144, 32], [90, 126, 36], [128, 138, 34], [164, 112, 40], [200, 132, 34], [228, 158, 24], [100, 158, 32], [156, 152, 42]],
+  [[52, 148, 32], [84, 114, 38], [128, 88, 40], [170, 112, 38], [202, 146, 32], [128, 136, 52]],
+  [[78, 146, 32], [112, 116, 38], [156, 110, 36], [184, 144, 32], [130, 146, 36]],
+];
+/** the tint per light: [light, body, shade] */
+type Tint = "neon" | "moon" | "cine" | "warm";
+const TINT: Record<Tint, [string, string, string]> = { neon: ["#fff0d8", "#d8b4f0", "#7c5cd0"], moon: ["#f2f6ff", "#b9c8f4", "#7482d4"], cine: ["#fff4cc", "#e6c4ee", "#8f6fd6"], warm: ["#fff2c6", "#f4cd90", "#a97cc4"] };   // (a lilac body under a warm light: never skin-coloured)
+/** one cloud: a clean flat silhouette (cut out: the ink pass draws the picture's lines OVER anything see-through) painted with soft light only: a lit top melting into a warm body + a tinted foot, no line, no rim */
+const cloud = (g: G, v: number, c: Tint) => {
+  const L = LOBES[v], [hi, md, dk] = TINT[c], shape = () => { g.beginPath(); for (const [x, y, r] of L) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } };
+  const lob = (x: number, y: number, r: number, col: string, a0: number, core: number) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(col, a0)); q.addColorStop(core, rgba(col, a0)); q.addColorStop(1, rgba(col, 0)); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  g.save(); g.beginPath(); g.rect(0, 0, 256, 178); g.clip(); shape(); g.fillStyle = md; g.fill(); shape(); g.clip();
+  const q = g.createLinearGradient(0, 118, 0, 180); q.addColorStop(0, rgba(dk, 0)); q.addColorStop(1, rgba(dk, 0.75)); g.fillStyle = q; g.fillRect(0, 0, 256, 256);
+  for (const [x, y, r] of [...L].sort((a, b) => a[1] - b[1])) { lob(x + r * 0.08, y + r * 0.1, r * 1.06, md, 0.9, 0.62); lob(x - r * 0.2, y - r * 0.32, r * 0.86, hi, 0.95, 0.25); }
+  g.restore();
+};
+/** one flat round ripple: a soft light ring with a faint fill (single ring, blue-white) */
+const rippleTex = (g: G) => { const q = g.createRadialGradient(128, 128, 0, 128, 128, 126); q.addColorStop(0, "rgba(150,220,255,0)"); q.addColorStop(0.62, "rgba(150,220,255,0.10)"); q.addColorStop(0.84, "rgba(196,238,255,0.30)"); q.addColorStop(0.92, "rgba(240,252,255,0.85)"); q.addColorStop(1, "rgba(200,235,255,0)"); g.fillStyle = q; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); };
 /** the puddles that ripple (offsets from the car, street shots) [x, z, size m] */
 const PUDS: [number, number, number][] = [[-1.35, 0.7, 0.9], [1.3, 0.95, 1.0], [-0.55, 1.75, 0.75], [1.9, -0.4, 0.8], [-2.0, -0.6, 0.85]];
 export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
-  const out: FxPlace[] = [], f = t * FPS, B = camB(id, Math.max(0, F(t))), S = shotAt(f);
-  const men = (["bean", "pal", "ada", "bo", "frog"] as Who[]).filter((w) => castOn(id, t, w)).map((w) => { const [x, y, r] = headScr(id, t, w); return { x, y, r }; }).filter((h) => isFinite(h.x));
-  /** one puff; near a face or the watermark corner it SHRINKS smoothly to the free room */
-  const pf = (Pt: V3, w0: number, v = 0) => {
-    if (w0 < 0.01 || out.length >= 140) return; const [nx, ny, d] = ndc(B, Pt); if (d < 0.25) return; const x = (nx + 1) * 720, y = (1 - ny) * 1280, px = 2560 / visH(B, d); let r = (w0 / 2) * px;
-    if (x + r < -20 || x - r > 1460 || y - r > 2580 || y + r < -20) return; r = Math.min(r, 330, Math.hypot(Math.max(0, x - 0.46 * 1440), Math.max(0, y - 0.135 * 2560))); for (const h of men) r = Math.min(r, Math.max(0, Math.hypot(x - h.x, y - h.y) - h.r * 1.35));
-    if (r < 3) return; const w = (2 * r) / px; out.push({ key: `pkpf|${v}`, cw: 256, ch: 256, draw: (p) => { p.g.save(); p.g.scale(2, 2); puff(p.g, v); p.g.restore(); }, x: Pt[0], y: Pt[1], z: Pt[2], w, h: w });
+  const out: FxPlace[] = [], f = t * FPS, B = camB(id, Math.max(0, F(t))), S = shotAt(f), tint: Tint = f >= BEAT.knob ? "neon" : S.look;
+  const men = (["bean", "pal", "ada", "bo", "frog"] as Who[]).filter((w) => castOn(id, t, w)).map((w) => { const [x, y, r] = headScr(id, t, w); return { x, y, r, d: ndc(B, headAt(id, t, w))[2] }; }).filter((h) => isFinite(h.x));
+  /** one cloud (w0 = its width, m; al 1 .. 0 = it shrinks away); NEARER than a head it shrinks smoothly to the room beside that face; the watermark corner stays free */
+  const pf = (Pt: V3, w0: number, v = 0, al = 1, flat = 0.8) => {
+    if (w0 < 0.01 || al < 0.04 || out.length >= 140) return; const [nx, ny, d] = ndc(B, Pt); if (d < 0.35) return; const x = (nx + 1) * 720, y = (1 - ny) * 1280, px = 2560 / visH(B, d); let r = (w0 / 2) * px;
+    if (x + r < -20 || x - r > 1460 || y - r > 2580 || y + r < -20) return; r = Math.min(r, Math.hypot(Math.max(0, x - 0.46 * 1440), Math.max(0, y - 0.135 * 2560))); for (const h of men) if (d < h.d + 0.12) r = Math.min(r, Math.max(0, Math.hypot(x - h.x, y - h.y) - h.r * 1.4));
+    if (r < 6) return; const w = ((2 * r) / px) * Math.pow(Math.min(1, al), 0.6), vv = v % 4; out.push({ key: `pkcl|${vv}|${tint}`, cw: 256, ch: 256, draw: (p) => cloud(p.g, vv, tint), x: Pt[0], y: Pt[1], z: Pt[2], w, h: w * flat });
   };
-  /** the DUST of an impact: a low bank rolling outward from both sides. c = the foot centre, w = its width, u = the puff size (m), n = puffs per side */
-  const roll = (c: V3, w: number, u: number, g: number, seed: number, n: number, dz: number) => {
-    if (g < 0 || g > 18) return;
-    for (const sd of [-1, 1]) for (let j = 0; j < n; j++) { const h = (q: number) => hash2(seed * 7 + j * 3 + sd, q), big = j % 3 === 0, life = (big ? 13 : 9) + 5 * h(3), k = g / life; if (k >= 1) continue; const e = 1 - Math.pow(1 - k, 3.2), r = u * (big ? 0.27 : j % 3 === 1 ? 0.17 : 0.1) * (0.85 + 0.35 * h(4)) * (0.55 + 0.55 * Math.min(1, g / 2.5)) * (1 - smooth((k - 0.4) / 0.6)), run = u * (big ? 0.35 + 0.35 * h(5) : 0.7 + 0.8 * h(5)), up = u * (big ? 0.1 : 0.5 + 0.5 * h(6)); pf([c[0] + sd * (w * (0.5 - 0.2 * h(7)) + run * e), c[1] + r * 0.75 + up * (big ? e : 4 * k * (1 - k) * 0.8), c[2] + dz * (0.4 + 0.9 * h(8))], r * 2, 1 + ((seed + j) % 2)); }
+  /** the DUST of an impact: a low bank rolling outward from both sides. c = the foot centre, w = its width, u = the size (m), n = clouds per side, dz = how far to the front it reaches */
+  const roll = (c: V3, w: number, u: number, g: number, seed: number, n: number, dz: number, up0 = 1) => {
+    if (g < 0 || g > 26) return;
+    for (const sd of [-1, 1]) for (let j = 0; j < n; j++) {
+      const h = (q: number) => hash2(seed * 7 + j * 3 + sd, q), big = j % 3 === 0, life = (big ? 20 : 14) + 6 * h(3), k = g / life; if (k >= 1) continue;
+      const e = 1 - Math.pow(1 - k, 3), r = u * (big ? 0.36 : j % 3 === 1 ? 0.24 : 0.15) * (0.85 + 0.35 * h(4)) * (0.5 + 0.5 * smooth((g + 1) / 4) + 0.35 * e), run = u * (big ? 0.35 + 0.4 * h(5) : 0.6 + 0.9 * h(5)), up = u * up0 * (big ? 0.14 : 0.2 + 0.3 * h(6));
+      pf([c[0] + sd * (w * (0.5 - 0.2 * h(7)) + run * e), c[1] + r * 0.62 + up * e, c[2] + dz * (0.4 + 0.9 * h(8))], r * 2.3, seed + j + (sd > 0 ? 2 : 0) + (big ? 0 : 1), Math.min(1, (g + 1) / 2) * (1 - smooth((k - 0.35) / 0.65)), big ? 0.74 : 0.86);
+    }
   };
   if (S.place === "street") {
-    const C = carAt(f); EVENTS.forEach((e, i) => { if (e.f < 57 ? !hookSide(f) : hookSide(f) || shotAt(e.f).id !== id) return; const g = (e.f < 57 ? wrapF(f) : f) - e.f; if (e.id === "brake" || e.id === "parked" || e.id === "fullPower" || e.id === "creep") roll(C.p, CAR.W, e.id === "creep" ? 0.3 : 0.55 + 0.4 * e.kick, g - (e.id === "fullPower" ? 8 : 0), i, e.id === "creep" ? 2 : 6, 1.0); });
-    // PUDDLE RIPPLES on every loud beat
-    if (volAt(f) > 0.5 && !(f > 256 && f < 477)) LOUD_BEATS.forEach((b) => { const g = (hookSide(f) ? wrapF(f) - wrapF(b) : f - b); if (g < 0 || g >= BEAT_P) return; const k = g / BEAT_P; PUDS.forEach(([x, z, s], i) => { const w = s * (0.25 + 0.95 * (1 - Math.pow(1 - k, 2))); out.push({ key: "pkrip", cw: 256, ch: 256, draw: (p) => rippleTex(p.g), x: C.p[0] + x, y: 0.03 + 0.002 * i, z: C.p[2] + z, w: w * (1 - smooth((k - 0.75) / 0.25) * 0.999), h: w * (1 - smooth((k - 0.75) / 0.25) * 0.999), flat: true, soft: true }); }); });
-    // the tiny note POPS
-    const g = f - BEAT.pop1; if (g >= 0 && g < 8) { const n = NOTES.find((q) => q.tiny)!, p = noteAt(n, BEAT.pop1 - 0.01).p; for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.3, e = 1 - Math.pow(1 - g / 8, 2.5); pf([p[0] + Math.cos(a) * 0.17 * e, p[1] + Math.sin(a) * 0.17 * e, p[2]], 0.085 * (1 - g / 8), 0); } }
+    const C = carAt(f); EVENTS.forEach((e, i) => { if (e.f < 57 ? !hookSide(f) : hookSide(f) || shotAt(e.f).id !== id) return; const g = (e.f < 57 ? wrapF(f) : f) - e.f; if (e.id === "brake" || e.id === "parked" || e.id === "fullPower" || e.id === "creep") roll(C.p, CAR.W, e.id === "creep" ? 0.42 : 0.6 + 0.45 * e.kick, g - (e.id === "fullPower" ? 8 : 0), i, e.id === "creep" ? 2 : 7, 1.0); });
+    // PUDDLE RIPPLES on every loud beat (each puddle a hair later than the one before it)
+    if (volAt(f) > 0.5 && !(f > 256 && f < 477)) LOUD_BEATS.forEach((b) => { const g0 = hookSide(f) ? wrapF(f) - wrapF(b) : f - b; PUDS.forEach(([x, z, s], i) => { const g = g0 - 0.8 * i; if (g < 0 || g >= BEAT_P - 0.8 * i) return; const k = g / (BEAT_P - 0.8 * i), w = s * (0.25 + 0.95 * (1 - Math.pow(1 - k, 2))) * (1 - smooth((k - 0.7) / 0.3) * 0.999), z1 = hookSide(f) ? b0z(f, g0) : 0; out.push({ key: "pkrip2", cw: 256, ch: 256, draw: (p) => rippleTex(p.g), x: C.p[0] + x, y: 0.03 + 0.002 * i, z: C.p[2] + z - z1, w, h: w, flat: true, soft: true }); }); });
+    // the tiny note POPS: a round wreath of little clouds that opens and is gone
+    const g = f - BEAT.pop1; if (g >= 0 && g < 9) { const n = NOTES.find((q) => q.tiny)!, p = noteAt(n, BEAT.pop1 - 0.01).p; for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + 0.3, e = 1 - Math.pow(1 - g / 9, 2.5), R = 0.05 + 0.15 * e; pf([p[0] + Math.cos(a) * R, p[1] + Math.sin(a) * R, p[2]], (0.13 + 0.03 * (i % 3)) * (1 - 0.55 * g / 9), 2 + 4 * i, 1 - smooth((g - 4) / 5), 0.95); } }
   } else if (f >= BEAT.blast) {
-    // THE BLAST: one huge low bank rolls from the mint car over the lot toward us
-    for (const [e, u, n] of [[514, 1.5, 12], [528, 0.9, 6], [542, 0.9, 6]] as [number, number, number][]) { const M = LOT_CARS[2].p, g = f - e; roll([M[0], M[1] + 0.75, M[2] - 1.0], 1.3, u * 1.9, g, e + 9, n, 0.5); LOT_CARS.forEach((c, i) => roll([c.p[0], c.p[1] + 0.02, c.p[2]], CAR.W * 0.8, u * (i === 2 ? 1.25 : 0.8), f - e - (i === 2 ? 0 : 2), e + i, n, 1.0)); }
+    // THE BLAST: one huge low bank bursts out of the mint car's speakers, rolls up BEHIND the heads and sideways over the lot; smaller banks squeeze out beside every car
+    for (const [e, u, n] of [[514, 1.5, 12], [528, 0.95, 7], [542, 0.95, 7]] as [number, number, number][]) {
+      const M = LOT_CARS[2].p, g = f - e; roll([M[0], M[1] + 0.55, M[2] - 0.75], 1.5, u * 1.7, g, e + 9, n, 0.15, 0.6);
+      LOT_CARS.forEach((_c, i) => { const c = lotCarAt(i, f).p; roll([c[0], c[1] + 0.02, c[2]], CAR.W * 0.95, u * (i === 0 ? 1.0 : 1.2), g - (i === 2 ? 0 : 2), e + i, n - 4, i === 0 ? -0.9 : 0.9); });
+    }
   }
   return out;
 };
+/** on the drive: a ripple stays behind on the road while the car rolls on (m) */
+const b0z = (f: number, g: number) => carAt(f).speed * Math.max(0, g);

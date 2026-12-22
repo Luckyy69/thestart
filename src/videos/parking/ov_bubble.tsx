@@ -21,7 +21,8 @@ const FrogIcon: React.FC<{ s: number }> = ({ s }) => (
 );
 const Chevron: React.FC<{ dr: number }> = ({ dr }) => (
   <g>
-    <circle cx={6} cy={10} r={dr} fill={P.bubbleInk} opacity={0.3} />
+    <circle cx={5} cy={30} r={dr} fill={P.bubbleInk} opacity={0.26} />
+    <circle cy={19} r={dr} fill="#ff8a2a" stroke={P.chevronInk} strokeWidth={INK_W} />
     <circle r={dr} fill={P.chevron} stroke={P.chevronInk} strokeWidth={INK_W} />
     <circle cx={-dr * 0.42} cy={-dr * 0.45} r={dr * 0.16} fill="#fff8d8" opacity={0.8} />
     <path d={`M${-dr * 0.42} ${-dr * 0.12} L0 ${dr * 0.3} L${dr * 0.42} ${-dr * 0.12}`} fill="none" stroke={P.chevronInk} strokeWidth={dr * 0.25} strokeLinecap="round" strokeLinejoin="round" />
@@ -53,8 +54,8 @@ const lay = (): Lay => {
     let c = cap;
     while (c > MIN_CAP + 1.5 && fitLine(Q_LONG, c, room - (PADL + PADR) * (c - cap)).sx < 0.9) c -= 1;
     const fit = fitLine(Q_LONG, c, room - (PADL + PADR) * (c - cap));
-    const bw = fit.w + (PADL + PADR) * c, bh = c * (1.3 + Q_LINE);
-    const top = Math.max(0, SY * es + SR * es - bh / 2), bot = 30;
+    const bw = fit.w + (PADL + PADR) * c, bh = c * (1.58 + Q_LINE);
+    const top = Math.max(0, SY * es + SR * es - bh / 2), bot = 46;
     return { c, es, over, fit, bw, bh, top, bot, hw: (bw + over) / 2 + INK_W, hh: (bh + top + bot) / 2 + INK_W };
   };
   // the biggest cap with a clear spot (bodies kept clear first, then the faces only), above the watermark band on the left (the solver's
@@ -110,7 +111,9 @@ export const Bubble: React.FC = () => {
           // sticker past 0.85 of the width (or within 7 % of an edge), sy never lifts its top (sticker included) above BUB_TOP
           <g transform={`translate(${bx} ${by}) scale(${snap(Math.min(k, Math.max(1, Math.min(BUDGET / (bw + (SR - SX) * es + 2 * INK_W), (bx - 0.07 * OW) / (bw / 2 + INK_W), (0.93 * OW - bx) / (bw / 2 + (SR - SX) * es + INK_W)))))} ${snap(Math.min(k, Math.max(1, (by - BUB_TOP) / (bh / 2 + Math.max(0, SY * es + SR * es - bh / 2) + INK_W))))})`} opacity={ovOp(k)}>
             {/* the soft drop shadow */}
-            <rect x={-bw / 2 + 10} y={-bh / 2 + 16} width={bw} height={bh} rx={bh * 0.42} fill={P.bubbleInk} opacity={0.28} />
+            <rect x={-bw / 2 + 8} y={-bh / 2 + 40} width={bw} height={bh} rx={bh * 0.42} fill={P.bubbleInk} opacity={0.26} />
+            {/* a neon-pink underside: the bubble is a thick glossy sticker */}
+            <rect x={-bw / 2} y={-bh / 2 + 24} width={bw} height={bh} rx={bh * 0.42} fill="#ff4fa0" stroke={P.bubbleRim} strokeWidth={INK_W} />
             {/* the tail: a round nub + two dots toward BEAN's head (below the bubble, or above it when a tight framing put it under his face) */}
             {(() => {
               const tX = tailXAt(L, f), sg = L.up ? -1 : 1, x0 = tX, ys = sg * (bh / 2 + 6), dx = 0.05 * bw;
@@ -135,8 +138,10 @@ export const Bubble: React.FC = () => {
           // the tag + chevron's PEAK width <= 0.85 of the frame, never within 7 % of an edge (x squash capped; the y
           // bounce stays)
           <g transform={`translate(${tx} ${ty}) scale(${snap(Math.min(A.k, Math.max(1, Math.min((tx - 0.07 * OW) / (L.ttw / 2 + tc * 0.45 + INK_W), (0.93 * OW - tx) / (L.dx + dr + INK_W), BUDGET / (L.ttw / 2 + tc * 0.45 + L.dx + dr + 2 * INK_W)))))} ${snap(A.k)})`} opacity={ovOp(A.k)}>
-            <rect x={-L.ttw / 2 - tc * 0.45 + 8} y={-tc * 0.8 + 12} width={L.ttw + tc * 0.9} height={tc * 1.6} rx={tc * 0.8} fill={P.bubbleInk} opacity={0.28} />
+            <rect x={-L.ttw / 2 - tc * 0.45 + 6} y={-tc * 0.8 + 32} width={L.ttw + tc * 0.9} height={tc * 1.6} rx={tc * 0.8} fill={P.bubbleInk} opacity={0.26} />
+            <rect x={-L.ttw / 2 - tc * 0.45} y={-tc * 0.8 + 20} width={L.ttw + tc * 0.9} height={tc * 1.6} rx={tc * 0.8} fill="#ff8a2a" stroke={P.chevronInk} strokeWidth={INK_W} />
             <rect x={-L.ttw / 2 - tc * 0.45} y={-tc * 0.8} width={L.ttw + tc * 0.9} height={tc * 1.6} rx={tc * 0.8} fill={P.chevron} stroke={P.chevronInk} strokeWidth={INK_W} />
+            <rect x={-L.ttw / 2 - tc * 0.08} y={-tc * 0.7} width={L.ttw * 0.42} height={tc * 0.1} rx={tc * 0.05} fill="#fff3b8" opacity={0.85} />
             <Word s="TELL ME" x={-L.ttw / 2} y={0} cap={tc} fill={P.chevronInk} sx={L.tsx} />
             <g transform={`translate(${L.dx} ${A.bob * L.bob})`}><Chevron dr={dr} /></g>
           </g>

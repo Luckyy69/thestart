@@ -4,7 +4,7 @@
 // RULES: rest = both arms RELAXED at the sides; NOBODY HOLDS ANYTHING; hands NEVER at the face, belly, hips; no lone digit, no raised mitten; closed mouths only (a small dark "o").
 import { Pen, INK, blobPts, mul } from "../bridge/toon";
 import { P2, rgba, local, thru, rrect, WHITE, cl01, lerp, alpha, INKS, UM, ik3, L_UP, L_FORE, V3u, HEAD_K, B_A, SKIN_B, SH_SKIN, Proj, rotH, sm, camOf, F } from "./cast_pk_kit";
-import { V3, FPS, cycSin, seatAt, Costume } from "./story";
+import { V3, FPS, BEAT, cycSin, seatAt, Costume } from "./story";
 import { actAt, Act } from "./cast_pk_act";
 import { drawHead, HeadS, MOUTH_Y } from "./cast_pk_head";
 import { Card } from "./fx_cam";
@@ -33,10 +33,13 @@ export const lapDz = (_who: Sitter, _id: number) => LAP_DZ;
 export const U = (wx: number, wy: number): P2 => [300 + wx * UM, 975 - wy * UM];
 const U0 = U;
 const M = (m: number) => m * UM;
-/** the back light per shot (the place's own neon edge) */
-export const RIM_C: Record<number, string> = { 1: "#ff9ad8", 2: "#ff9ad8", 3: "#9ad8ff", 4: "#ffa0e0", 5: "#ffc88a", 6: "#ffc88a" };
+/** the back light per shot (the place's own neon edge) + the soft second edge on the key side; frame-true: the party's magenta is back from 772 */
+export const rimAt = (id: number, f: number): [string, string] => (id === 6 && f >= BEAT.knob ? ["#ff62d2", "#8df2ff"] : id === 2 && f >= 226 ? ["#7ac4ff", "#dff2ff"] : [RIM_C[id], RIM_2[id]]);
+export const RIM_2: Record<number, string> = { 1: "#8df2ff", 2: "#8df2ff", 3: "#e8f4ff", 4: "#9af0ff", 5: "#fff2c8", 6: "#fff2c8" };
+export const RIM_C: Record<number, string> = { 1: "#ff62d2", 2: "#ff62d2", 3: "#6ab8ff", 4: "#ff7ae0", 5: "#ffc88a", 6: "#ffc88a" };
 
 // ---------------- the body frame ----------------
+const WHO_PH: Record<Sitter, number> = { bean: 0, pal: 1.3, ada: 2.9, bo: 4.1 };
 const HIP_Y = 0.56, HEAD_UP = 0.74;
 const bodyU = (hip: P2, phi: number, bx: number, by: number): P2 => U(hip[0] + bx * Math.cos(phi) - by * Math.sin(phi), hip[1] + bx * Math.sin(phi) + by * Math.cos(phi));
 const SH_X = 0.155, SH_Y = 0.47;
@@ -64,7 +67,7 @@ const armTo = (J: Proj, S3: V3u, Pc: P2, z: number, a: number, pole: V3u, flat =
 
 export type Sit = {
   who: Sitter; id: number; f: number; lt: number; hip: P2; phi: number; hc: P2; tilt: number; hs: number; br: number; h: HeadS;
-  armR: MArm; armL: MArm; floor: number; lift: number; liftL: number; shoeSq: number; sq: number; lean: number; cos: Costume; rimC: string; twist: number; shrug: number;
+  armR: MArm; armL: MArm; floor: number; lift: number; liftL: number; shoeSq: number; sq: number; lean: number; cos: Costume; rimC: string; rim2: string; blow: number; fl: number; elb: number; hl: number; hy: number; twist: number; shrug: number;
   /** the card plane z (world) */
   pz: number;
   /** sits in a car: no legs, sleeves hang down */
@@ -78,13 +81,13 @@ export const sitState = (who: Sitter, id: number, f: number, o: Act, J: Proj, lt
   const bean = who === "bean", br = 0.005 * cycSin(f, 1, bean ? 0 : 0.37), phi = -o.bend, yaw = 0.76 * o.turn;
   YO = 0;   // (card units run from the base's own height: seatK.O.y)
   const hip: P2 = [0, HIP_Y + o.hop + br * 0.4], hb = bodyU(hip, phi, 0, HEAD_UP), hc: P2 = [hb[0] + M(0.03 * o.turn), hb[1] - M(o.neck) + M(0.008 * o.pitch)];
-  const h: HeadS = { who, lt, yaw, pitch: o.pitch, tilt: o.tilt, lidL: o.lidL, lidR: o.lidR, look: o.look, wide: o.wide, happy: o.happy, brow: o.brow, mouth: o.mouth, mk: o.mk, blush: o.blush, hl: o.hl, hy: o.hy, bL: o.bL, bR: o.bR, worry: o.worry, cheek: o.cheek, rim: rimC, ear: o.ear, blow: o.blow };
+  const h: HeadS = { who, lt, yaw, pitch: o.pitch, tilt: o.tilt, lidL: o.lidL, lidR: o.lidR, look: o.look, wide: o.wide, happy: o.happy, brow: o.brow, mouth: o.mouth, mk: o.mk, blush: o.blush, hl: o.hl, hy: o.hy, bL: o.bL, bR: o.bR, worry: o.worry, cheek: o.cheek, rim: rimC, ear: o.ear, blow: o.blow, eyeK: o.eyeK, fl: o.blow > 0.02 ? f * 1.15 + WHO_PH[who] : 0, pupil: o.pupil, wind: o.wind };
   const S3 = (sd: -1 | 1): V3u => J.un(bodyU(hip, phi, sd * SH_X, SH_Y + br * 0.5 + o.shrug), M(0.03));
   // REST: both arms relaxed at the belly SIDES, short + softly bent, mittens above the waistband; they float a little out + up in a hop (never across the body)
   const sqx = Math.max(1, 1 - 0.75 * o.sq), out = (WIDE[who] + 0.034) / sqx, ry = 0.8 + o.hop + 0.6 * o.shrug, lift = 0.03 * Math.max(-0.6, o.hy) + 0.2 * Math.max(0, Math.min(0.3, o.hop)), tw = 0.018 * o.turn + 0.27 * Math.sin(o.bend) - 0.04 * o.hl, pal = who === "pal" ? 0.03 : 0;
   // IN THE CAR: the sleeves hang down close to the body, the mittens are hidden behind the door line (never drawn over it)
   const arm = (sd: -1 | 1, q: [number, number]) => o.car ? armTo(J, S3(sd), U(hip[0] + sd * (WIDE[who] - 0.005) / sqx + tw, 0.6 + o.hop + 0.6 * o.shrug), 0.02, Math.PI - sd * 0.1, [sd * 0.42, 0.3, -0.4], 0, true) : armTo(J, S3(sd), U(hip[0] + sd * (out + soft(q[0], 0.02)) + tw, ry + soft(q[1] + lift, 0.05) + pal), 0.13, Math.PI - sd * (0.16 + 1.2 * q[0] + 1.1 * Math.max(0, q[1])), [sd * (0.42 + 0.3 * o.elb), 0.3 - 0.08 * o.elb, -0.85 + 0.2 * o.elb], 0, true);
-  return { who, id, f, lt, hip, phi, hc, tilt: o.tilt, hs: 1, br, h, armR: arm(-1, o.aR), armL: arm(1, o.aL), floor: o.hop, lift: 0, liftL: 0, shoeSq: Math.max(0, -o.sq * 3), sq: o.sq, lean: o.lean, cos: o.costume, rimC, twist: o.turn, shrug: o.shrug, pz: o.p[2], car: o.car };
+  return { who, id, f, lt, hip, phi, hc, tilt: o.tilt, hs: 1, br, h, armR: arm(-1, o.aR), armL: arm(1, o.aL), floor: o.hop, lift: 0, liftL: 0, shoeSq: Math.max(0, -o.sq * 3), sq: o.sq, lean: o.lean, cos: o.costume, rimC, rim2: rimAt(id, f)[1], blow: o.blow, fl: h.fl, elb: o.elb, hl: o.hl, hy: o.hy, twist: o.turn, shrug: o.shrug, pz: o.p[2], car: o.car };
 };
 
 /** (memo) a sitter's state for shot id + the shot camera C */
@@ -93,7 +96,7 @@ export const sitAt = (who: Sitter, id: number, t: number, C: V3, lt = -2.3) => {
   const key = `${who}|${id}|${t.toFixed(4)}|${C.map((v) => v.toFixed(4)).join(",")}|${lt}`;
   const hit = memo.get(key);
   if (hit) return hit;
-  const a = actAt(who, t), s = sitState(who, id, Math.round(t * FPS * 1000) / 1000, a.on ? a : { ...a, p: seatAt(who, id) }, FLAT, lt, RIM_C[id] ?? RIM_C[1]);
+  const a = actAt(who, t), s = sitState(who, id, Math.round(t * FPS * 1000) / 1000, a.on ? a : { ...a, p: seatAt(who, id) }, FLAT, lt, rimAt(id, t * FPS)[0]);
   memo.set(key, s); if (memo.size > 192) memo.delete(memo.keys().next().value as string);
   return s;
 };
@@ -104,7 +107,7 @@ const shirt = (s: Sit) => COS[s.cos];
 const rim = (p: Pen, pts: P2[], lt: number, w: number, al: number, col = "#fffaeb") => p.clip(pts, () => {
   const g = p.g, dx = -Math.cos(lt) * w, dy = -Math.sin(lt) * w; g.beginPath();
   for (const [ox, oy] of [[0, 0], [dx, dy]]) { pts.forEach(([x, y], i) => (i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy))); g.closePath(); }
-  g.fillStyle = rgba(col, al); g.fill("evenodd");
+  g.save(); g.globalCompositeOperation = "screen"; g.fillStyle = rgba(col, al); g.fill("evenodd"); g.restore();
 });
 /** the torso (body frame): one soft rounded long-sleeved top; its front (buttons, apron, neckline) slides a little with the head turn */
 const torsoShape = (s: Sit) => ({ c: bodyU(s.hip, s.phi, 0, (s.cos === "labcoat" ? 0.18 : 0.215) + s.br * 0.3), pts: blobPts(0, 0, { a: M(WIDE[s.who]), b: M(s.cos === "labcoat" ? 0.355 : 0.32), nTop: 2.0, nBot: 6, egg: 0.1, asym: 0, rot: 0, noise: 0.004, seed: 31 }, 72) });
@@ -113,7 +116,7 @@ const torso = (p: Pen, s: Sit) => {
   const c = bodyU(s.hip, s.phi, 0, 0.18 + s.br * 0.3), RX = M(WIDE[s.who]), RY = M(0.355), tx = M(0.03) * s.twist;
   const [c0, c1] = shirt(s);
   local(p, c[0], c[1], -s.phi, () => {
-    const pts = torsoShape(s).pts, btn = (x: number, y: number, r: number, col: string) => { p.ell(x, y, r, r, col, 3.6); p.dot(x - r * 0.3, y - r * 0.3, r * 0.3, rgba(WHITE, 0.8)); };
+    const pts = torsoShape(s).pts;
     p.shadedFill(pts, c0, c1, s.lt, RX, 0.25);
     p.clip(pts, () => {
       // (soft stripes that follow the round belly)
@@ -124,13 +127,20 @@ const torso = (p: Pen, s: Sit) => {
       if (s.cos === "labcoat") {
         const L = tx * 0.9; p.poly([[L - M(0.075), -M(0.37)], [L, -M(0.2)], [L + M(0.075), -M(0.37)]], "#8ad0ff", 4.4);
         for (const sd of [-1, 1]) p.poly([[L + sd * M(0.07), -M(0.37)], [L + sd * M(0.12), -M(0.24)], [L + sd * M(0.012), -M(0.165)], [L, -M(0.2)]], "#ffffff", 4.4);
-        p.stroke([[L, -M(0.17)], [L * 0.8, RY]], 4.4); for (const y of [-0.13, -0.05]) btn(L + M(0.038), M(y), M(0.017), "#5a7bff");
+        p.stroke([[L, -M(0.17)], [L * 0.8, RY]], 4.4); p.poly(rrect(L - M(0.135), -M(0.13), L - M(0.06), -M(0.055), M(0.01)), "#eef2ff", 3.8); p.poly(rrect(L - M(0.139), -M(0.136), L - M(0.056), -M(0.112), M(0.006)), "#8ad0ff", 3.6); for (const y of [-0.13, -0.05]) p.poly(rrect(L + M(0.03), M(y) - M(0.014), L + M(0.058), M(y) + M(0.014), M(0.006)), "#5a7bff", 3.6);
       }
       // the knitted hem: a darker band with short soft ribs
       if (s.cos !== "labcoat") { band(M(0.262), M(0.12), rgba(c1, 0.6)); for (let i = -4; i <= 4; i++) { const u = i / 4.6, y = M(0.262 + 0.035 * (1 - u * u)); p.stroke([[u * RX, y + M(0.016)], [u * RX, y + M(0.052)]], 5, rgba(c0, 0.55)); } }
     });
-    rim(p, pts, s.lt, 9, 0.38); rim(p, pts, s.lt + Math.PI, 8, 0.6, s.rimC); p.inkRing(pts, 6, 6, 0.4);
+    rim(p, pts, s.lt, 9, 0.5, s.rim2); rim(p, pts, s.lt + Math.PI, 11, 0.85, s.rimC); p.inkRing(pts, 5.6, 6, 0.25);
   });
+  // ADA + BO: a short broad striped scarf; its flat square end lies on the shoulder and streams out sideways when the blast comes
+  if (s.cos === "ada" || s.cos === "bo") {
+    const c = s.cos === "ada" ? ["#ffc93a", "#ff7a4a"] : ["#5fe0b4", "#fff1dc"], o = bodyU(s.hip, s.phi, -0.085, 0.5 + s.shrug), bw = s.blow, L = M(0.15 + 0.1 * bw), an = 1.9 + 1.22 * bw, hw = M(0.04), top: P2[] = [], bot: P2[] = [], str: P2[][] = [];
+    for (let i = 0; i <= 14; i++) { const u = i / 14, w = Math.sin(s.fl - u * 4) * bw * M(0.02) * u, x = o[0] + Math.cos(an) * L * u - Math.sin(an) * w, y = o[1] + Math.sin(an) * L * u + Math.cos(an) * w + M(0.05) * bw * u * u, h = hw * (1 + 0.3 * u), nx = -Math.sin(an), ny = Math.cos(an); top.push([x + nx * h, y + ny * h]); bot.push([x - nx * h, y - ny * h]); if (i === 5 || i === 10) str.push([top[i], bot[i]]); }
+    const pts = [...top, ...bot.reverse()]; p.poly(pts, c[0], 5); p.clip(pts, () => { for (const q of str) p.stroke(q, M(0.02) / INKS.k, c[1]); }); p.poly(pts, null, 5);
+    const n = bodyU(s.hip, s.phi, 0, 0.505 + 0.5 * s.shrug); p.ell(n[0] + tx * 0.6, n[1], M(0.12), M(0.052), c[0], 5); return;
+  }
   // the collar: one soft curved band that sits right under the chin (no bare tube of a neck)
   const cl = bodyU(s.hip, s.phi, 0, 0.515 + 0.5 * s.shrug), col = COS[s.cos][4];
   p.ell(cl[0] + tx * 0.6, cl[1], M(0.108), M(0.044), col, 4.8);
@@ -148,6 +158,17 @@ const sleeve = (p: Pen, A: MArm, s: Sit) => {
   const cw = SLV_W * 0.56 * A.hk, e0: P2 = [A.W[0] + u[0] * M(0.026), A.W[1] + u[1] * M(0.026)], e1: P2 = [A.W[0] - u[0] * M(0.012), A.W[1] - u[1] * M(0.012)];
   p.stroke([[(e0[0] + e1[0]) / 2 + n[0] * cw * 0.72, (e0[1] + e1[1]) / 2 + n[1] * cw * 0.72], [(e0[0] + e1[0]) / 2 - n[0] * cw * 0.72, (e0[1] + e1[1]) / 2 - n[1] * cw * 0.72]], M(0.036) / INKS.k + 9.5, INK);
   p.stroke([[(e0[0] + e1[0]) / 2 + n[0] * cw * 0.72, (e0[1] + e1[1]) / 2 + n[1] * cw * 0.72], [(e0[0] + e1[0]) / 2 - n[0] * cw * 0.72, (e0[1] + e1[1]) / 2 - n[1] * cw * 0.72]], M(0.036) / INKS.k, P.cuff);
+};
+/** THE ARM IN A CAR: a short soft sleeve BEHIND the round body: only the shoulder + the bent elbow peek out at the side, the forearm runs back behind the belly, down inside the car (no cuff, no hand, no tube).
+ *  The elbow opens a little in a hop and lags behind a sway. */
+const carArm = (p: Pen, s: Sit, sd: -1 | 1) => {
+  const [c0, c1] = shirt(s), w = WIDE[s.who], b = (x: number, y: number) => bodyU(s.hip, s.phi, x, y), out = 0.002 + 0.016 * s.elb + 0.05 * Math.max(0, Math.min(0.3, s.floor)) - 0.03 * sd * s.hl, up = 0.012 * Math.max(-1, Math.min(1, s.hy));
+  const S = b(sd * (w - 0.08), 0.405 + s.shrug), E = b(sd * (w + out), 0.285 + 0.6 * s.shrug + up), W0 = b(sd * (w - 0.07), 0.1), path = [...thru(S, [(S[0] + E[0]) / 2 + sd * M(0.016), (S[1] + E[1]) / 2 - M(0.012)], E, 10), ...thru(E, [(E[0] + W0[0]) / 2 + sd * M(0.02), (E[1] + W0[1]) / 2], W0, 10).slice(1)], SW = M(0.1) / INKS.k;
+  const g = p.g; g.lineCap = "round"; g.lineJoin = "round"; p.stroke(path, SW + 11, INK); p.stroke(path, SW, c0);
+  p.stroke(path.map(([x, y]) => [x + SW * INKS.k * 0.3, y + 4] as P2), SW * 0.3, rgba(c1, 0.6)); p.stroke(path.slice(2, 12).map(([x, y]) => [x - SW * INKS.k * 0.3, y - 2] as P2), SW * 0.12, rgba("#fff6dc", 0.45)); p.stroke(path.slice(3, 13).map(([x, y]) => [x + SW * INKS.k * 0.42, y] as P2), SW * 0.1, rgba(s.rimC, 0.75));
+  if (s.cos === "pal") { const q = path[9], r = path[11], d = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1, n: P2 = [-(r[1] - q[1]) / d, (r[0] - q[0]) / d], h = SW * INKS.k * 0.45; g.lineCap = "butt"; p.g.beginPath(); p.stroke([[q[0] + n[0] * h, q[1] + n[1] * h], [q[0] - n[0] * h, q[1] - n[1] * h]], M(0.034) / INKS.k, rgba("#fff1dc", 0.95)); }
+  // one soft fold in the bend of the elbow
+  const f0 = b(sd * (w + out + 0.034), 0.262 + up), f1 = b(sd * (w + out - 0.004), 0.288 + up); p.stroke(thru(f0, [(f0[0] + f1[0]) / 2, f0[1] - M(0.004)], f1, 6), 4.6, rgba(INK, 0.6));
 };
 /** THE MITTEN OUTLINE (local: the wrist at the origin, the fingers toward -y): fl 0 = ONE smooth round paddle (a fist / a grip: no bump, no
  *  lobe, no crease, nothing protruding); fl 1 = an OPEN PALM whose flat top carries FOUR EQUAL finger lobes (all at the same height: the
@@ -186,7 +207,7 @@ const sqWrap = (p: Pen, s: Sit, fn: () => void) => {
   g.save(); g.translate(o[0], o[1]); g.rotate(s.lean); g.scale(sx, sy); g.translate(-o[0], -o[1]); fn(); g.restore();
 };
 /** BODY layer: the torso + the head */
-export const drawSitBody = (p: Pen, s: Sit) => sqWrap(p, s, () => { const olS = p.ol; p.ol = 5; torso(p, s); drawHead(p, s.h, s.hc, s.hs); p.ol = olS; });
+export const drawSitBody = (p: Pen, s: Sit) => sqWrap(p, s, () => { const olS = p.ol; p.ol = 5; if (s.car) for (const sd of [-1, 1] as const) carArm(p, s, sd); torso(p, s); drawHead(p, s.h, s.hc, s.hs); p.ol = olS; });
 /** the LEGS (LAP layer): TROUSERS = ONE flat straight-sided block from the waist down to the shoe tops (no skin, no two lobes), a flat cuff band, a short centre seam; ROUND shoes in front */
 const legs = (p: Pen, s: Sit) => {
   const hx = s.hip[0], C = COS[s.cos], foot = s.floor, top = s.hip[1] - 0.06, bot = foot + 0.1; p.g.lineCap = "round"; p.g.lineJoin = "round";
@@ -203,8 +224,7 @@ export const drawSitLap = (p: Pen, s: Sit) => sqWrap(p, s, () => {
 /** HANDS layer: the sleeves + the mittens */
 export const drawSitHands = (p: Pen, s: Sit) => sqWrap(p, s, () => {
   const olS = p.ol; p.ol = 5;
-  sleeve(p, s.armL, s); sleeve(p, s.armR, s);
-  if (!s.car) { mitten(p, s.armL, s); mitten(p, s.armR, s); }   // (in a car the hands are down inside it)
+  if (!s.car) { sleeve(p, s.armL, s); sleeve(p, s.armR, s); mitten(p, s.armL, s); mitten(p, s.armR, s); }   // (in a car the hands are down inside it: carArm)
   p.ol = olS;
 });
 export const bodyPts = (s: Sit): P2[] => {

@@ -12,6 +12,6 @@ export class Sets {
     // DEBUG framing (stills only): PROPS='{"dbg":{"300":[px,py,pz,lx,ly,lz,fov]}}' (world). Cards follow the STORY camera.
     const dp = (getInputProps() as { dbg?: Record<string, number[]> }).dbg, d = dp ? dp[String(Math.round(f))] : undefined, pl = SHOTS[id - 1].place;
     if (d && d.length >= 7) { cam.position.set(d[0], d[1], d[2]); cam.lookAt(d[3], d[4], d[5]); cam.fov = d[6]; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
-    this.street.root.visible = pl === "street"; this.cine.root.visible = pl === "cinema"; this.street.update(f); this.cine.update(f); cityLight(f); this.sky.update(f, cam);
+    this.street.root.visible = pl === "street"; this.cine.root.visible = pl === "cinema"; this.street.update(f, pl === "street"); this.cine.update(f, pl === "cinema"); cityLight(f); this.sky.update(f, cam);
   }
 }
