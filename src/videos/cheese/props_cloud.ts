@@ -1,43 +1,53 @@
-// OWNER: agent b (props). THE THOUGHT CLOUD: a wide soft card in the world (story cloudAt: one fixed place per framing, always BEHIND the heads; it writes DEPTH so the ink of the things behind it never shows through) + three small round puffs that lead to BEAN's hair, and THE MEANING in it:
-//   wedge -> pale wedge -> wobbly blob -> scribble -> empty; the wrong pictures (shoe, goat); the golden letter outline. While the lens pushes in (229-246) the empty cloud opens into violet crystal light.
+// OWNER: agent b (props). THE THOUGHT CLOUD: a wide soft card in the world (story cloudAt: one fixed place per framing, always BEHIND the heads; it writes DEPTH so the ink of the things behind it never shows through) + small round puffs that lead to BEAN's hair, and THE MEANING in it (props_pics).
+//   229-246: the lens pushes in: a soft round opening grows in the empty cloud and we fly down a tunnel of glowing crystal plates (THE CAVE's own colours), drawn by a shader so that it stays sharp however near the lens comes.
 import * as THREE from "three";
 import { NOINK } from "../bridge/ink";
 import { Dyn, canvasTex } from "./props_kit";
-import { CE_PAL as P, cloudAt, Pic, PUSH, smooth, hash2 } from "./story";
-import { outline } from "./glyphs";
-type G = CanvasRenderingContext2D; const W = 1280, H = 800;
-const LOBES: [number, number, number][] = [[250, 470, 190], [430, 290, 210], [690, 250, 225], [930, 320, 205], [1060, 500, 180], [840, 580, 200], [560, 590, 205], [350, 580, 175]];
-const poly = (g: G, p: [number, number][], fill: string | null, ink: string | null = P.ink, lw = 17) => { g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (ink) { g.lineWidth = lw; g.lineJoin = "round"; g.strokeStyle = ink; g.stroke(); } };
-const dent = (g: G, x: number, y: number, w: number, h: number, r: number, c: string) => { g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = c; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 12); g.fill(); g.restore(); };
-/** the cheese wedge about (0, 0), ~560 wide */
-const wedge = (g: G, top: string, side: string, dk: string, ink: string) => { const A: [number, number] = [-285, 10], B: [number, number] = [110, -190], C: [number, number] = [285, 0]; poly(g, [A, B, [235, -120], C], top, ink); poly(g, [A, C, [285, 180], [-285, 190]], side, ink); for (const [x, y, w, h, r] of [[-150, 102, 82, 56, 0.15], [40, 80, 96, 62, -0.12], [190, 118, 60, 50, 0.3], [-20, 160, 50, 30, 0.1], [70, -72, 70, 36, -0.3], [170, -40, 44, 26, 0.2]]) dent(g, x, y, w, h, r, dk); };
-const DRAW: Record<Pic, (g: G, since: number) => void> = {
-  wedge: (g) => { const r = g.createRadialGradient(0, 0, 60, 0, 0, 380); r.addColorStop(0, "rgba(255,214,90,0.75)"); r.addColorStop(1, "rgba(255,214,90,0)"); g.fillStyle = r; g.fillRect(-400, -400, 800, 800); wedge(g, P.cheeseHi, P.cheese, P.cheeseDk, P.ink); g.fillStyle = "rgba(255,255,255,0.85)"; g.beginPath(); g.ellipse(-60, -62, 70, 15, -0.47, 0, 7); g.fill(); },
-  pale: (g) => wedge(g, "#fdf3cc", "#f2e0a0", "#d8bf80", "#8a7a90"),
-  blob: (g, s) => { g.beginPath(); for (let i = 0; i <= 60; i++) { const a = (i / 60) * 6.2832, r = 1 + 0.14 * Math.sin(3 * a + s * 0.13) + 0.08 * Math.sin(5 * a - s * 0.1), x = Math.cos(a) * 235 * r, y = Math.sin(a) * 150 * r; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.closePath(); g.fillStyle = "#efe6c0"; g.fill(); g.lineWidth = 14; g.strokeStyle = "#a79ab0"; g.stroke(); dent(g, -70, 20, 70, 44, 0.3, "#d8caa4"); dent(g, 90, -30, 54, 40, -0.4, "#d8caa4"); },
-  scribble: (g) => { g.beginPath(); for (let i = 0; i <= 260; i++) { const u = i / 260, a = u * 6.2832 * 6.3, x = (u - 0.5) * 380 + 105 * Math.cos(a), y = 30 * Math.sin(u * 7) + 118 * Math.sin(a) * (0.7 + 0.3 * Math.sin(u * 11)); if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.lineWidth = 15; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#8f88a8"; g.stroke(); },
-  empty: () => undefined,
-  shoe: (g) => { g.lineWidth = 17; g.strokeStyle = P.ink; g.lineJoin = "round"; g.beginPath(); g.moveTo(-250, -130); g.quadraticCurveTo(-150, -170, -60, -130); g.quadraticCurveTo(-20, -20, 110, 0); g.quadraticCurveTo(265, 20, 262, 100); g.lineTo(-255, 100); g.closePath(); g.fillStyle = "#4aa8ff"; g.fill(); g.stroke(); g.beginPath(); g.roundRect(-275, 90, 560, 66, 32); g.fillStyle = "#fff6e6"; g.fill(); g.stroke(); g.fillStyle = "#ffd23a"; for (const [x, y] of [[-40, -62], [15, -26], [72, -4]]) { g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill(); } g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.ellipse(-190, -70, 22, 44, 0.1, 0, 7); g.fill(); },
-  goat: (g) => { g.strokeStyle = P.ink; const E = (x: number, y: number, a: number, b: number, c: string, lw = 15, r = 0) => { g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fillStyle = c; g.fill(); if (lw) { g.lineWidth = lw; g.stroke(); } }; for (const s of [-1, 1]) { E(s * 215, 5, 78, 42, P.goatFace, 15, s * 0.5); E(s * 92, -150, 56, 34, P.horn, 14, s * 0.55); } for (const [x, y, r] of [[-120, -70, 80], [-45, -120, 85], [55, -120, 85], [125, -65, 78], [-130, 40, 80], [130, 40, 80], [-70, 110, 85], [70, 110, 85]]) E(x, y, r, r, P.goat, 26); for (const [x, y, r] of [[-120, -70, 80], [-45, -120, 85], [55, -120, 85], [125, -65, 78], [-130, 40, 80], [130, 40, 80], [-70, 110, 85], [70, 110, 85]]) E(x, y, r, r, P.goat, 0); E(0, 30, 140, 112, P.goatFace, 12); for (const s of [-1, 1]) { E(s * 62, 0, 20, 26, P.pupil, 0); E(s * 62 - 6, -9, 7, 8, "#fff", 0); } E(0, 62, 26, 17, P.nose, 0); g.beginPath(); g.moveTo(-30, 96); g.quadraticCurveTo(0, 118, 30, 96); g.lineWidth = 11; g.lineCap = "round"; g.stroke(); },
-  letter: (g) => { const O = outline("C", 0, 0.05).map(([x, y]): [number, number] => [(x - 0.39) * 430, (0.5 - y) * 430]); poly(g, O, "rgba(255,226,122,0.35)", P.cheeseDk, 46); poly(g, O, null, P.cheeseHi, 24); },
-};
+import { CE_PAL as P, cloudAt, camAt, PUSH, smooth } from "./story";
+import { DRAW, LIVE } from "./props_pics";
+const W = 1280, H = 800, SS = 1.4;   // (design units; SS = canvas px per unit)
+const LOBES: [number, number, number][] = [[232, 462, 172], [392, 300, 186], [648, 236, 214], [902, 304, 192], [1062, 470, 164], [902, 584, 176], [650, 612, 178], [398, 588, 180]], CORE: [number, number, number, number] = [320, 270, 640, 350];
+const VS = "varying vec2 vQ; void main(){ vQ = vec2(uv.x * 1280.0, (1.0 - uv.y) * 800.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
+/** the crystal tunnel: voronoi plates in (angle, log radius) around the cloud's middle; uV = design units per frame width at the lens, uT = 0..1 through the push */
+const FS = `uniform float uV, uT; uniform vec3 uL[8]; varying vec2 vQ;
+vec2 h2(vec2 p){ p.x = mod(p.x, 11.0); return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+void main(){
+  float d = max(abs(vQ.x - 640.0) - 320.0, abs(vQ.y - 445.0) - 175.0); for (int i = 0; i < 8; i++) d = min(d, length(vQ - uL[i].xy) - uL[i].z + 15.0);
+  vec2 q = (vQ - vec2(640.0, 418.0)) / uV; float r = length(q), op = 1.9 * uT * uT + 0.16 * smoothstep(0.0, 0.12, uT) + 0.35 * uT;
+  float edge = r + 0.03 * sin(atan(q.y, q.x) * 5.0 + 1.0) + 0.02 * sin(atan(q.y, q.x) * 9.0), a = 1.0 - smoothstep(op * 0.72, op, edge); a *= smoothstep(1.0, -3.0, d); if (a < 0.004) discard;
+  vec2 g = vec2(atan(q.y, q.x) / 6.28318 * 11.0 + 5.5 + 0.35 * uT, log(r + 0.012) * 2.1 - uT * 3.4), c = floor(g), f = fract(g), m1 = vec2(9.0), id = vec2(0.0), dv = vec2(0.0);
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(float(x), float(y)), k = h2(c + o) * 0.84 + 0.08, w = o + k - f; float l = dot(w, w); if (l < m1.x) { m1 = vec2(l, m1.x); id = c + o; dv = w; } else if (l < m1.y) m1.y = l; }
+  float e = 9.0; for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 o = vec2(float(x), float(y)), w = o + h2(c + o) * 0.84 + 0.08 - f; if (dot(w - dv, w - dv) > 1e-4) e = min(e, dot(0.5 * (dv + w), normalize(w - dv))); }
+  vec2 hs = h2(id + 3.7); float t = hs.x; vec3 col = t < 0.42 ? vec3(0.20, 0.045, 0.72) : t < 0.68 ? vec3(0.42, 0.10, 0.88) : t < 0.88 ? vec3(0.015, 0.46, 0.50) : vec3(1.0, 0.40, 0.05);
+  float face = dot(normalize(vec2(cos(hs.y * 6.28), sin(hs.y * 6.28))), dv); col *= (face > 0.0 ? 1.28 : 0.74) * (0.72 + 0.5 * hs.y) * (1.0 - 0.35 * dv.y);   // (two facets per plate)
+  float depth = smoothstep(0.04, 0.62, r); col *= mix(0.95, 0.62, smoothstep(0.35, 1.1, r)); col += vec3(0.62, 0.30, 0.85) * pow(1.0 - depth, 2.0) * 0.9 + vec3(1.15, 0.62, 0.22) * exp(-r * r * 60.0);
+  float w = 0.022 + 0.012 * smoothstep(0.1, 0.8, r); col = mix(vec3(0.03, 0.012, 0.07), col, mix(1.0, smoothstep(w, w + 0.02, e), smoothstep(0.05, 0.16, r)));
+  col += vec3(0.5, 0.42, 0.7) * smoothstep(0.10, 0.055, e) * smoothstep(0.03, 0.06, e) * 0.5 * smoothstep(0.08, 0.2, r);   // (a lit edge beside the line)
+  gl_FragColor = vec4(col, a); }`;
 export class ThoughtCloud {
-  private m: THREE.Mesh; private d = new Dyn(W, H); private puffs: THREE.Mesh[]; private B = new THREE.Matrix4();
+  private m: THREE.Mesh; private d = new Dyn(W * SS, H * SS); private puffs: THREE.Mesh[]; private B = new THREE.Matrix4(); private inn: THREE.Mesh; private u = { uV: { value: 1280 }, uT: { value: 0 }, uL: { value: LOBES.map((l) => new THREE.Vector3(...l)) } };
   constructor(parent: THREE.Object3D) {
-    this.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.d.tex, alphaTest: 0.5, fog: false })); this.m.layers.set(NOINK); this.m.frustumCulled = false; this.m.renderOrder = 4; this.m.matrixAutoUpdate = false; parent.add(this.m);
-    const t = canvasTex("cePuff", 128, 128, (g) => { g.fillStyle = P.ink; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.fillStyle = P.cloudDk; g.beginPath(); g.arc(64, 64, 51, 0, 7); g.fill(); g.fillStyle = P.cloud; g.beginPath(); g.arc(59, 56, 43, 0, 7); g.fill(); }); this.puffs = [0, 1, 2].map(() => { const p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, fog: false })); p.layers.set(NOINK); p.frustumCulled = false; p.renderOrder = 3; parent.add(p); return p; });
+    this.d.tex.generateMipmaps = true; this.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.d.tex, alphaTest: 0.5, alphaToCoverage: true, fog: false })); this.inn = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: this.u, transparent: true, depthWrite: false }));
+    for (const [m, o] of [[this.m, 4], [this.inn, 6]] as [THREE.Mesh, number][]) { m.layers.set(NOINK); m.frustumCulled = false; m.renderOrder = o; m.matrixAutoUpdate = false; parent.add(m); }
+    const t = canvasTex("cePuff", 256, 256, (g) => { const c = (x: number, y: number, r: number, f: string | CanvasGradient) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }; c(128, 128, 122, P.ink); const q = g.createRadialGradient(108, 96, 20, 128, 128, 108); q.addColorStop(0, "#ffffff"); q.addColorStop(0.62, "#fbfaff"); q.addColorStop(1, P.cloudDk); c(128, 128, 103, q); });
+    this.puffs = [0, 1, 2].map(() => { const p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, alphaToCoverage: true, fog: false })); p.layers.set(NOINK); p.frustumCulled = false; p.renderOrder = 3; parent.add(p); return p; });
   }
   update(f: number, cam: THREE.PerspectiveCamera) {
-    const S = cloudAt(f), push = f >= PUSH[0] && f < PUSH[1]; this.m.visible = S.on; this.puffs.forEach((p) => { p.visible = S.on && !push; }); if (!S.on) return;
-    const n = new THREE.Vector3(...S.right).cross(new THREE.Vector3(...S.up)), w = S.w * S.k * (W / (W - 180)), h = w * (H / W); this.B.makeBasis(new THREE.Vector3(...S.right).multiplyScalar(w), new THREE.Vector3(...S.up).multiplyScalar(h), n).setPosition(...S.c); this.m.matrix.copy(this.B); this.m.matrixWorldNeedsUpdate = true;
-    const live = S.pic === "blob", inn = push ? smooth((f - PUSH[0]) / 11) : 0, pop = S.since < 5 ? 0.7 + 0.42 * smooth(S.since / 3) - 0.12 * smooth((S.since - 3) / 2) : 1;
-    this.d.set(`${S.pic}|${live ? S.since : 0}|${pop.toFixed(2)}|${inn.toFixed(2)}`, (g) => {
-      const all = (dx: number, dy: number, dr: number, c: string) => { g.fillStyle = c; g.beginPath(); for (const [x, y, r] of LOBES) { g.moveTo(x + dx + r + dr, y + dy); g.arc(x + dx, y + dy, r + dr, 0, 7); } g.fill(); g.fillRect(330 + dx, 280 + dy, 640, 330); };
-      all(0, 0, 0, P.ink); all(0, 0, -15, P.cloudDk); g.save(); g.beginPath(); for (const [x, y, r] of LOBES) { g.moveTo(x + r - 15, y); g.arc(x, y, r - 15, 0, 7); } g.rect(330, 280, 640, 330); g.clip(); all(-10, -34, -20, P.cloud);
-      if (inn > 0) { g.globalAlpha = inn; const r = g.createRadialGradient(640, 400, 40, 640, 400, 620); r.addColorStop(0, "#b48aff"); r.addColorStop(0.45, "#6a3ae0"); r.addColorStop(1, "#1c8ab0"); g.fillStyle = r; g.fillRect(0, 0, W, H); for (let i = 0; i < 26; i++) { const x = 160 + 960 * hash2(i, 1), y = 130 + 560 * hash2(i, 2), q = 30 + 60 * hash2(i, 3); poly(g, [[x - q, y + q * 0.4], [x - q * 0.4, y - q * 0.5], [x + q * 0.6, y - q * 0.4], [x + q, y + q * 0.4]], ["rgba(255,190,90,0.5)", "rgba(90,235,225,0.45)", "rgba(190,140,255,0.6)"][i % 3], null); } g.globalAlpha = 1; }
-      g.restore(); g.save(); g.translate(640, 425); g.scale(pop * 1.12, pop * 1.12); DRAW[S.pic](g, S.since); g.restore();
+    const S = cloudAt(f), push = f >= PUSH[0] && f < PUSH[1]; this.m.visible = S.on; this.inn.visible = S.on && push; this.puffs.forEach((p) => { p.visible = S.on && !push; }); if (!S.on) return;
+    const up = new THREE.Vector3(...S.up), ri = new THREE.Vector3(...S.right), n = ri.clone().cross(up), C = new THREE.Vector3(...S.c), w = S.w * S.k * (W / (W - 180)), h = w * (H / W);
+    this.B.makeBasis(ri.clone().multiplyScalar(w), up.clone().multiplyScalar(h), n).setPosition(C); this.m.matrix.copy(this.B); this.m.matrixWorldNeedsUpdate = true;
+    if (push) { const c = camAt(2, f), D = Math.abs(new THREE.Vector3(...c.pos).sub(C).dot(n)); this.inn.matrix.copy(this.B).setPosition(C.addScaledVector(n, 0.004)); C.set(...S.c); this.inn.matrixWorldNeedsUpdate = true; this.u.uV.value = ((2 * D * Math.tan((c.fov * Math.PI) / 360)) / w) * W * 0.62; this.u.uT.value = (f - PUSH[0] + 0.5) / (PUSH[1] - PUSH[0]); }
+    const live = LIVE[S.pic] ? Math.floor(S.since / 2) * 2 : 0, pop = S.since < 6 ? 0.7 + 0.42 * smooth(S.since / 3) - 0.12 * smooth((S.since - 3) / 3) : 1;
+    this.d.set(`${S.pic}|${live}|${pop.toFixed(2)}`, (g) => {
+      g.scale(SS, SS); const all = (dx: number, dy: number, dr: number) => { g.beginPath(); for (const [x, y, r] of LOBES) { g.moveTo(x + dx + r + dr, y + dy); g.arc(x + dx, y + dy, r + dr, 0, 7); } g.rect(CORE[0] + dx, CORE[1] + dy, CORE[2], CORE[3]); };
+      g.fillStyle = P.ink; all(0, 0, 0); g.fill(); g.save(); all(0, 0, -15); g.clip(); g.fillStyle = "#b4bdf0"; g.fillRect(0, 0, W, H);
+      g.filter = "blur(7px)"; g.fillStyle = "#dfe2fb"; all(-4, -20, -20); g.fill(); g.filter = "blur(12px)"; g.fillStyle = "#ffffff"; all(-10, -44, -26); g.fill(); g.filter = "blur(16px)";
+      // a warm light from the upper left, every lobe a soft ball, a cool breath in the lower middle
+      for (const [x, y, r] of LOBES) { const q = g.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r); q.addColorStop(0, "rgba(255,250,236,0.9)"); q.addColorStop(0.7, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+      const v = g.createRadialGradient(640, 440, 40, 640, 440, 480); v.addColorStop(0, S.pic === "empty" ? "rgba(232,230,250,0.6)" : "rgba(255,255,255,0.9)"); v.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = v; g.fillRect(180, 60, 920, 700); g.filter = "none";
+      g.translate(640, 420); g.scale(pop * 1.14, pop * 1.14); DRAW[S.pic](g, live); g.restore();
     });
-    // the three puffs: from the cloud's lower edge down to the crown of his head
-    const c = new THREE.Vector3(...S.c), up = new THREE.Vector3(...S.up), a = c.clone().addScaledVector(up, -S.h * 0.44).addScaledVector(new THREE.Vector3(...S.right), 0.35 * (S.to[0] - c.x)), z = new THREE.Vector3(...S.to); this.puffs.forEach((p, i) => { p.position.lerpVectors(a, z, 0.12 + 0.27 * i); p.quaternion.copy(cam.quaternion); p.scale.setScalar(S.w * S.k * (0.105 - 0.026 * i)); });
+    // the puffs: one under the cloud, one small, one at the crown of his head (small + apart: the word behind them stays readable)
+    const a = C.clone().addScaledVector(up, -S.h * 0.47).addScaledVector(ri, 0.3 * (S.to[0] - C.x)), z = new THREE.Vector3(...S.to), small = S.w < 0.7; this.puffs.forEach((p, i) => { p.position.lerpVectors(a, z, [0.1, 0.42, 0.72][i]); p.quaternion.copy(cam.quaternion); p.scale.setScalar(S.w * S.k * [0.105, 0.075, 0.05][i] * (small ? 0.92 : 1)); });
   }
 }

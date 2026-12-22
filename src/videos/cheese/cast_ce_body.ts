@@ -1,7 +1,7 @@
 // OWNER: agent c (cast). BEAN + PAL of "Cheese": each ONE character on THREE camera-exact layers of the same card (BODY: top + head + face; LAP: the short chunky legs + round
 // shoes; HANDS: sleeves + round mittens), on the plane through his base (seatK). Card units = metres x UM about his live base.
 // EVERYTHING they do comes from ONE record: story poseAt (through cast_ce_act actAt: + the hair spring). Whole-body squash / stretch / LEAN = one affine about the feet (sqT / sqWrap).
-//   COSTUMES: BEAN alp (blue sweater with a cream band, navy shorts) / labcoat (short white coat, round buttons); PAL day (raspberry striped sweater, slate trousers).
+//   COSTUMES: BEAN alp (short blue alpine sweater, knit band, navy shorts) / labcoat (short white coat, square pockets); PAL day (raspberry striped sweater, slate trousers).
 // RULES: rest = both arms RELAXED at the sides; NOBODY HOLDS ANYTHING; hands NEVER at the face, belly, hips; no lone digit, no raised mitten; closed mouths only (a small dark "o").
 import { Pen, INK, blobPts } from "../bridge/toon";
 import { P2, rgba, local, thru, rrect, WHITE, cl01, lerp, alpha, INKS, UM, ik3, L_UP, L_FORE, V3u, HEAD_K, B_A, SKIN_B, Proj, rotH, sm, projector, camOf, F } from "./cast_ce_kit";
@@ -71,7 +71,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   const base: V3 = o.on ? o.p : seatAt(who, id), br = 0.005 * cycSin(f, 1, bean ? 0 : 0.37), phi = -o.bend, yaw = 0.76 * o.turn, rimC = RIM_C[id] ?? RIM_C[1];
   YO = 0;   // (card units run from the base's own height: seatK.O.y)
   const hip: P2 = [0, HIP_Y + o.hop + br * 0.4], hb = bodyU(hip, phi, 0, HEAD_UP), hc: P2 = [hb[0] + M(0.03 * o.turn), hb[1] - M(o.neck) + M(0.008 * o.pitch)];
-  const h: HeadS = { who, lt, yaw, pitch: o.pitch, tilt: o.tilt, lidL: o.lidL, lidR: o.lidR, look: o.look, wide: o.wide, happy: o.happy, brow: o.brow, mouth: o.mouth, mk: o.mk, blush: o.blush, hl: o.hl, hy: o.hy, bL: o.bL, bR: o.bR, worry: o.worry, cheek: o.cheek, rim: rimC };
+  const h: HeadS = { who, lt, yaw, pitch: o.pitch, tilt: o.tilt, lidL: o.lidL, lidR: o.lidR, look: o.look, wide: o.wide, happy: o.happy, brow: o.brow, mouth: o.mouth, mk: o.mk, blush: o.blush, hl: o.hl, hy: o.hy, bL: o.bL, bR: o.bR, worry: o.worry, cheek: o.cheek, rim: rimC, big: o.big };
   const S3 = (sd: -1 | 1): V3u => J.un(bodyU(hip, phi, sd * SH_X, SH_Y + br * 0.5 + o.shrug), M(0.03));
   // REST: both arms relaxed at the belly SIDES, short + softly bent, mittens above the waistband; they float a little out + up in a hop, tuck in when snug (never across the body)
   const sqx = Math.max(1, 1 - 0.75 * o.sq), out = ((bean ? 0.25 : 0.246) - 0.018 * cl01(o.tuck)) / sqx, ry = 0.8 + o.hop + 0.6 * o.shrug, lift = o.armUp + 0.03 * Math.max(-0.6, o.hy) + 0.2 * Math.max(0, o.hop), tw = 0.018 * o.turn + 0.27 * Math.sin(o.bend) - 0.04 * o.hl, duo = duoAt(f), inn = duo ? 0.05 : 0, oth = bean ? 0.015 : 0,   // (two-shots: the inner arm hugs the body, a clear gap between the two)
@@ -103,27 +103,34 @@ const rim = (p: Pen, pts: P2[], lt: number, w: number, al: number, col = "#fffae
   for (const [ox, oy] of [[0, 0], [dx, dy]]) { pts.forEach(([x, y], i) => (i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy))); g.closePath(); }
   g.fillStyle = rgba(col, al); g.fill("evenodd");
 });
-/** the torso (body frame): one soft rounded long-sleeved top; its front (buttons, apron, neckline) slides a little with the head turn */
-const torsoShape = (s: Sit) => ({ c: bodyU(s.hip, s.phi, 0, 0.18 + s.br * 0.3), pts: blobPts(0, 0, { a: M(s.who === "bean" ? 0.218 : 0.21), b: M(0.355), nTop: 2.0, nBot: 6, egg: 0.1, asym: 0, rot: 0, noise: 0.004, seed: 31 }, 72) });
+/** the torso (body frame): a SHORT soft long-sleeved top that ends at the hip (TC = its centre above the hip point, TY = its half height); its front slides a little with the head turn */
+const TC = 0.297, TY = 0.24, HEM = TC - TY;
+const torsoShape = (s: Sit) => ({ c: bodyU(s.hip, s.phi, 0, TC + s.br * 0.3), pts: blobPts(0, 0, { a: M(s.who === "bean" ? 0.216 : 0.209), b: M(TY), nTop: 2.35, nBot: 7, egg: 0.06, asym: 0, rot: 0, noise: 0.003, seed: 31 }, 84) });
 const torso = (p: Pen, s: Sit) => {
-  // a long chunky bean body down under the hip line (so the trouser legs stay SHORT)
-  const bn = s.who === "bean", c = bodyU(s.hip, s.phi, 0, 0.18 + s.br * 0.3), RX = M(bn ? 0.218 : 0.21), RY = M(0.355), tx = M(0.03) * s.twist;
+  const bn = s.who === "bean", c = bodyU(s.hip, s.phi, 0, TC + s.br * 0.3), RX = M(bn ? 0.216 : 0.209), RY = M(TY), tx = M(0.03) * s.twist;
   const [c0, c1] = shirt(s);
   local(p, c[0], c[1], -s.phi, () => {
-    const pts = torsoShape(s).pts, btn = (x: number, y: number, r: number, col: string) => { p.ell(x, y, r, r, col, 3.6); p.dot(x - r * 0.3, y - r * 0.3, r * 0.3, rgba(WHITE, 0.8)); };
-    p.shadedFill(pts, c0, c1, s.lt, RX, 0.25);
+    const pts = torsoShape(s).pts;
+    p.shadedFill(pts, c0, c1, s.lt, RX, 0.3);
     p.clip(pts, () => {
-      // (soft stripes that follow the round belly)
-      const band = (y: number, h: number, col: string) => { const q: P2[] = []; for (let i = 0; i <= 16; i++) { const u = (i / 16) * 2 - 1; q.push([u * RX * 1.08, y + M(0.035) * (1 - u * u)]); } for (let i = 16; i >= 0; i--) { const u = (i / 16) * 2 - 1; q.push([u * RX * 1.08, y + h + M(0.035) * (1 - u * u)]); } p.poly(q, col, 0); };
-      if (s.cos === "alp") band(M(-0.06), M(0.075), rgba("#fff0d8", 0.92));
-      if (s.cos === "day") for (const y of [-0.27, -0.12, 0.03, 0.18]) band(M(y), M(0.068), rgba("#fff1dc", 0.92));
-      if (s.cos === "labcoat") {
-        const L = tx * 0.9; p.poly([[L - M(0.075), -M(0.37)], [L, -M(0.2)], [L + M(0.075), -M(0.37)]], "#8ad0ff", 4.4);
-        for (const sd of [-1, 1]) p.poly([[L + sd * M(0.07), -M(0.37)], [L + sd * M(0.12), -M(0.24)], [L + sd * M(0.012), -M(0.165)], [L, -M(0.2)]], "#ffffff", 4.4);
-        p.stroke([[L, -M(0.17)], [L * 0.8, RY]], 4.4); for (const y of [-0.13, -0.05]) btn(L + M(0.038), M(y), M(0.017), "#5a7bff");
+      const cv = (u: number) => M(0.028) * (1 - u * u);   // (everything on the front follows the round belly)
+      const band = (y: number, h: number, col: string) => { const q: P2[] = []; for (let i = 0; i <= 16; i++) { const u = (i / 16) * 2 - 1; q.push([u * RX * 1.08, y + cv(u)]); } for (let i = 16; i >= 0; i--) { const u = (i / 16) * 2 - 1; q.push([u * RX * 1.08, y + h + cv(u)]); } p.poly(q, col, 0); };
+      if (s.cos === "alp") {   // an alpine knit: a cream band with small woven lozenges between two thin lines
+        band(M(-0.035), M(0.012), "#ffc63a"); band(M(-0.012), M(0.07), "#fff0d8"); band(M(0.069), M(0.012), "#ffc63a");
+        for (let i = -4; i <= 4; i++) { const x = i * M(0.056) + tx * 0.8, u = x / (RX * 1.08), y = M(0.023) + cv(u), r = M(0.021), k = Math.sqrt(Math.max(0.1, 1 - u * u)); p.poly([[x - r * k, y], [x, y - r], [x + r * k, y], [x, y + r]], i % 2 ? "#ff5f6e" : c0, 0); }
       }
+      if (s.cos === "day") for (const y of [-0.165, -0.06, 0.045]) band(M(y), M(0.055), "#fff1dc");
+      if (s.cos === "labcoat") {
+        const L = tx * 0.9, k = 0.125; p.poly([[L - M(0.075), -M(0.37 - k)], [L, -M(0.2 - k)], [L + M(0.075), -M(0.37 - k)]], "#8ad0ff", 4.4);
+        for (const sd of [-1, 1]) p.poly([[L + sd * M(0.07), -M(0.37 - k)], [L + sd * M(0.12), -M(0.25 - k)], [L + sd * M(0.012), -M(0.175 - k)], [L, -M(0.2 - k)]], "#ffffff", 4.4);
+        p.stroke([[L, -M(0.05)], [L * 0.8, RY]], 4.4);
+        // two flat square-cut pockets (no buttons)
+        for (const sd of [-1, 1]) { const x = L * 0.9 + sd * M(0.108), y = M(0.115); p.poly(rrect(x - M(0.046), y, x + M(0.046), y + M(0.07), 6), "#f3f6ff", 3.6); p.poly(rrect(x - M(0.05), y - M(0.006), x + M(0.05), y + M(0.018), 5), "#ffffff", 3.6); }
+      } else { band(M(TY - 0.062), M(0.09), c1); p.stroke(Array.from({ length: 17 }, (_, i) => { const u = (i / 16) * 2 - 1; return [u * RX * 1.08, M(TY - 0.062) + cv(u)] as P2; }), 3.6, rgba(INK, 0.75)); }   // (the ribbed hem: here the sweater ends)
+      // the head's soft shadow on the chest
+      const g = p.g, gr = g.createRadialGradient(0, -M(TY + 0.05), 0, 0, -M(TY + 0.05), M(0.2)); gr.addColorStop(0, rgba("#2a1a50", 0.34)); gr.addColorStop(0.6, rgba("#2a1a50", 0.16)); gr.addColorStop(1, rgba("#2a1a50", 0)); g.fillStyle = gr; g.fillRect(-M(0.3), -M(0.3), M(0.6), M(0.4));
     });
-    rim(p, pts, s.lt, 9, 0.38); rim(p, pts, s.lt + Math.PI, 8, 0.6, s.rimC); p.inkRing(pts, 6, 6, 0.4);
+    rim(p, pts, s.lt, 9, 0.38); rim(p, pts, s.lt + Math.PI, 9, 0.7, s.rimC); p.inkRing(pts, 6, 6, 0.4);
   });
   // the collar: one soft curved band that sits right under the chin (no bare tube of a neck)
   const cl = bodyU(s.hip, s.phi, 0, 0.515 + 0.5 * s.shrug), col = s.cos === "alp" ? "#fff0d8" : s.cos === "labcoat" ? "#8ad0ff" : "#fff1dc";
@@ -187,14 +194,16 @@ export const drawSitBody = (p: Pen, s: Sit) => sqWrap(p, s, () => { const olS = 
 const legs = (p: Pen, s: Sit) => {
   const hx = s.hip[0], g = p.g, bn = s.who === "bean"; g.lineCap = "round"; g.lineJoin = "round";
   const c0 = COS[s.cos][2], c1 = COS[s.cos][3];
-  const foot = s.floor, top = s.hip[1] - 0.06, hem = top - 0.29;
+  const foot = s.floor, top = s.hip[1] + HEM + 0.09, hem = s.hip[1] - 0.375;
+  // the light on the one flat trouser block: a soft lit side, a soft shaded side, the sweater's shadow under the hem
+  const lit = (x0: number, y0: number, x1: number, y1: number, pts: P2[]) => p.clip(pts, () => { const g2 = p.g, W = x1 - x0, h = g2.createLinearGradient(x0, 0, x1, 0); h.addColorStop(0, "rgba(255,250,235,0.26)"); h.addColorStop(0.22, "rgba(255,250,235,0.05)"); h.addColorStop(0.7, rgba(c1, 0)); h.addColorStop(1, rgba(c1, 0.9)); g2.fillStyle = h; g2.fillRect(x0, y0, W, y1 - y0); const ys = U0(0, s.hip[1] + HEM)[1], v = g2.createLinearGradient(0, ys, 0, ys + M(0.07)); v.addColorStop(0, "rgba(20,12,50,0.5)"); v.addColorStop(1, "rgba(20,12,50,0)"); g2.fillStyle = v; g2.fillRect(x0, ys - 4, W, M(0.075)); });
   if (!bn) {
     // PAL's TROUSERS: ONE flat straight-sided block from the waist down to his slipper tops (no skin, no two lobes),
     // a flat cuff band along the bottom, a short centre seam up from the cuff; then the round SHOES in front
     const fy = foot + Math.min(s.lift, s.liftL), bot = fy + 0.1;
-    const a = U0(hx - 0.19, top), b = U0(hx + 0.19, bot), cf = U0(hx + 0.19, bot + 0.055), nc = U0(hx, bot + 0.055), n0 = U0(hx, bot + 0.17);
+    const a = U0(hx - 0.195, top), b = U0(hx + 0.195, bot), cf = U0(hx + 0.195, bot + 0.055), nc = U0(hx, bot + 0.055), n0 = U0(hx, bot + 0.17);
     const tr = rrect(a[0], a[1], b[0], b[1], 10);
-    p.poly(tr, c0, 5);
+    p.poly(tr, c0, 0); lit(a[0], a[1], b[0], b[1], tr); p.poly(tr, null, 5);
     p.poly(rrect(a[0] - 2, cf[1], b[0] + 2, b[1], 8), c1, 4.5);
     p.g.lineCap = "round"; p.stroke([[nc[0], nc[1]], [nc[0], n0[1]]], 4.5);
     for (const sd of [-1, 1] as (-1 | 1)[]) {
@@ -216,9 +225,9 @@ const legs = (p: Pen, s: Sit) => {
     p.poly(rrect(k0[0], k0[1], k1v[0], k1v[1], 10), SKIN_B, 5);
   }
   {
-    const a = U0(hx - 0.19, top), b = U0(hx + 0.19, hem), n0 = U0(hx, hem + 0.06), nc = U0(hx, hem);
+    const a = U0(hx - 0.195, top), b = U0(hx + 0.195, hem), n0 = U0(hx, hem + 0.06), nc = U0(hx, hem);
     const pts: P2[] = [...rrect(a[0], a[1], b[0], b[1], 10)];
-    p.poly(pts, c0, 5);
+    p.poly(pts, c0, 0); lit(a[0], a[1], b[0], b[1], pts); p.poly(pts, null, 5);
     // a short centre seam up from the hem
     p.g.lineCap = "round"; p.stroke([[nc[0], b[1]], [nc[0], n0[1]]], 4.5);
   }
@@ -249,7 +258,7 @@ export const bodyPts = (s: Sit): P2[] => {
   const a = HEAD_K * s.hs * B_A * 2.2;
   return [bodyU(s.hip, s.phi, -0.3, -0.25), bodyU(s.hip, s.phi, 0.3, 0.6), [s.hc[0] - a, s.hc[1] - a * 1.4], [s.hc[0] + a, s.hc[1] + a]].map((q) => sqT(s, q as P2));
 };
-export const lapPts = (s: Sit): P2[] => [U(s.hip[0] - 0.4, s.floor - 0.05 + Math.min(0, s.lift, s.liftL) - 0), U(s.hip[0] + 0.4, s.hip[1] + 0.12 + Math.max(0, s.lift, s.liftL))].map((q) => sqT(s, q));
+export const lapPts = (s: Sit): P2[] => [U(s.hip[0] - 0.4, s.floor - 0.05 + Math.min(0, s.lift, s.liftL) - 0), U(s.hip[0] + 0.4, s.hip[1] + 0.2 + Math.max(0, s.lift, s.liftL))].map((q) => sqT(s, q));
 export const handPts = (s: Sit): P2[] => {
   const pts: P2[] = [];
   for (const A of [s.armR, s.armL]) pts.push(A.S, A.E, [A.W[0] - M(0.14), A.W[1] - M(0.14)], [A.W[0] + M(0.14), A.W[1] + M(0.14)]);

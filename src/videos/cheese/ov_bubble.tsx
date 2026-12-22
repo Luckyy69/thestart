@@ -30,7 +30,7 @@ const Chevron: React.FC<{ dr: number }> = ({ dr }) => (
 // layout (memoised once: static on the hold). The bubble = the rounded box (bw x bh) + the ear sticker overhanging its top-right corner
 // (centre (bw / 2 - SX * es, -bh / 2 - SY * es), radius SR * es) + the tail dots below.
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
-const SX = 0.62, SY = 0.42, SR = 1.2, PADL = 0.42, PADR = 0.62;
+const SX = 0.5, SY = 0.62, SR = 1.2, PADL = 0.42, PADR = 0.62;
 const Q_LINES = ["HAPPENED", "TO YOU?"], Q_LONG = "HAPPENED", Q_LINE = 1.1;
 type Lay = { dx: number; bob: number; up: boolean; tailX: number; cap: number; sx: number; tw: number; bw: number; bh: number; es: number; bx: number; by: number; tc: number; tsx: number; ttw: number; tx: number; ty: number; dr: number };
 let LAY: Lay | null = null;
@@ -49,11 +49,11 @@ const lay = (): Lay => {
   // the bubble at cap c: "HAPPENED" (the longest line) as big as fits (>= MIN_CAP), squeezed >= MIN_SX, the whole bubble + its sticker
   // inside BUDGET (x 0.075 .. 0.925)
   const geo = (cap: number) => {
-    const es = cap * 0.55, over = (SR - SX) * es, room = BUDGET - over - INK_W * 2 - (PADL + PADR) * cap;
+    const es = cap * 0.48, over = (SR - SX) * es, room = BUDGET - over - INK_W * 2 - (PADL + PADR) * cap;
     let c = cap;
     while (c > MIN_CAP + 1.5 && fitLine(Q_LONG, c, room - (PADL + PADR) * (c - cap)).sx < 0.9) c -= 1;
     const fit = fitLine(Q_LONG, c, room - (PADL + PADR) * (c - cap));
-    const bw = fit.w + (PADL + PADR) * c, bh = c * (1.3 + Q_LINE);
+    const bw = fit.w + (PADL + PADR) * c, bh = c * (1.48 + Q_LINE);
     const top = Math.max(0, SY * es + SR * es - bh / 2), bot = 30;
     return { c, es, over, fit, bw, bh, top, bot, hw: (bw + over) / 2 + INK_W, hh: (bh + top + bot) / 2 + INK_W };
   };

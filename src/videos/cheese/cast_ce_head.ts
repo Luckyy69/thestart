@@ -11,6 +11,8 @@ export type HeadS = {
   mouth: MouthX; mk: number; blush: number; hl: number; hy: number;
   /** extra brow height per side (px), the inner ends lifted (px), cheeks full of held breath 0..1, the colour of the back rim light */
   bL: number; bR: number; worry: number; cheek: number; rim: string;
+  /** the comic eyes 0..1: bigger whites, small pupils */
+  big?: number;
 };
 const a = B_A, C0 = -0.1, R = 1.03;
 const CUR = { hair: "#a4532a", hi: "#c9773f", lid: "#efb79a" };
@@ -61,15 +63,15 @@ const palHair = (p: Pen, s: HeadS) => {
   for (const [x, y, r] of [[-0.66, -0.5, 0.19], [0.55, -0.52, 0.19], [-0.28, -0.64, 0.23], [0.18, -0.66, 0.22]] as [number, number, number][]) bob(x, y, r, false);
 };
 /** one eye at (0, 0): the soft dark dot -> the round white wide eye; lid = a real puffy skin eyelid; happy = "^" */
-export const eye = (p: Pen, s: Pick<HeadS, "wide" | "happy" | "look">, lid0: number, cute: number, lidCol = CUR.lid) => {
-  const lid = cl01(lid0), wk = cl01(s.wide), h = cl01(s.happy), g = p.g, lk = s.look; g.lineCap = "round";
+export const eye = (p: Pen, s: Pick<HeadS, "wide" | "happy" | "look" | "big">, lid0: number, cute: number, lidCol = CUR.lid) => {
+  const lid = cl01(lid0), wk = cl01(s.wide), h = cl01(s.happy), g = p.g, lk = s.look, bg = Math.max(0, Math.min(1.15, s.big ?? 0)); g.lineCap = "round";
   if (h > 0.5) { const k = (h - 0.5) * 2; p.stroke(thru([-21, 9], [0, 9 - 19 * k], [21, 9], 14), 8); return; }
   if (lid > 0.8) { p.stroke(thru([-20, 1], [0, 13], [20, 1], 14), 7.5); return; }
-  const rx = lerp(16.5, 25, wk), ry = lerp(22, 28, wk) * (1 - 0.5 * h), cx = lerp(lk[0] * 8, 0, wk), cy = lerp(2 + lk[1] * 6, 0, wk) + 8 * h, box = p;
+  const rx = lerp(16.5, 25, wk) + 7.5 * bg, ry = (lerp(22, 28, wk) + 11 * bg) * (1 - 0.5 * h), cx = lerp(lk[0] * 8, 0, wk), cy = lerp(2 + lk[1] * 6, 0, wk) + 8 * h, box = p;
   const E: P2[] = []; for (let i = 0; i < 44; i++) { const an = (i / 44) * Math.PI * 2; E.push([cx + rx * Math.cos(an), cy + ry * Math.sin(an)]); }
   if (wk > 0.02) {
     box.poly(E, CE_PAL.eyeWhite, 5);
-    const pr = lerp(16, cute > 0.5 ? 14 : 12, wk), px = cx + lk[0] * (rx - pr) * 0.86, py = cy + lk[1] * (ry - pr) * 0.86;
+    const pr = lerp(16, cute > 0.5 ? 15 : 13, wk) - 3.2 * bg, px = cx + lk[0] * (rx - pr) * 0.86, py = cy + lk[1] * (ry - pr) * 0.86;
     p.clip(E, () => { p.dot(px, py, pr, CE_PAL.pupil); p.dot(px - pr * 0.34, py - pr * 0.38, pr * 0.38, WHITE); p.dot(px + pr * 0.36, py + pr * 0.4, pr * 0.2, rgba(WHITE, 0.9)); });
   } else { p.poly(E, CE_PAL.pupil, 0); if (lid < 0.75) p.clip(E, () => { p.dot(cx - 5.5, cy - 8, 6, WHITE); p.dot(cx + 5.5, cy + 8, 3, rgba(WHITE, 0.9)); }); }
   if (lid > 0.05) {
@@ -94,7 +96,7 @@ const mouth = (p: Pen, m: MouthX, k0: number) => {
 const brows = (p: Pen, s: HeadS) => {
   const wk = cl01(s.wide), hc = s.who === "bean" ? "#9a6a48" : CUR.hi, wy = s.worry;
   for (const sd of [-1, 1]) {
-    const bv = s.brow + (sd < 0 ? s.bL : s.bR), c = W(s, sd * 0.37, -0.05), k = sxAt(s, sd * 0.37), y = c[1] - lerp(37, 43, wk) - bv * 0.95, cr = (bv < -2 ? -bv * 0.7 : 0) - wy * 0.55;   // (cross: the inner ends dip)
+    const bv = s.brow + (sd < 0 ? s.bL : s.bR), c = W(s, sd * 0.37, -0.05), k = sxAt(s, sd * 0.37), y = c[1] - lerp(37, 43, wk) - 9 * (s.big ?? 0) - bv * 0.95, cr = (bv < -2 ? -bv * 0.7 : 0) - wy * 0.55;   // (cross: the inner ends dip)
     const A: P2 = [c[0] - sd * 18 * k, y + cr], B: P2 = [c[0] + sd * 23 * k, y + 5 + wy * 0.5], M: P2 = [c[0] + sd * 3 * k, (A[1] + B[1]) / 2 - 5];
     const q = thru(A, M, B, 12); p.g.lineCap = "round"; p.stroke(q, 9 + 7, hc); p.stroke(q, 9.5);
   }

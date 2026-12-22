@@ -16,6 +16,20 @@ export const candy = (glow = 0.26, rim = 0.5, spec = 0.62, id = "") => {
   m.customProgramCacheKey = () => key; MC.set(key + id, m); return m;
 };
 
+/** THE COLOUR LOSS (linear light): 1 = as painted, .5 = pale butter, 0 = cool nonsense grey; the light / dark pattern stays, the hue goes. Shared by the solid letter and its painted front sheet */
+export const FRESH_GLSL = `uniform float uFr;
+vec3 ceFresh(vec3 c){ float L = dot(c, vec3(0.2126, 0.7152, 0.0722)) / 0.6; L = mix(L, 0.95, 0.5 * (1.0 - uFr) * smoothstep(0.0, 0.1, uFr)); vec3 pale = pow(L, 0.8) * vec3(0.84, 0.67, 0.31), grey = pow(L, 0.8) * vec3(0.46, 0.43, 0.63); return uFr > 0.5 ? mix(pale, c, (uFr - 0.5) * 2.0) : mix(grey, pale, uFr * 2.0); }\n`;
+/** the candy finish with its own fresh uniform (one instance per letter, one program) */
+export const freshCandy = (u: { value: number }, id: string) => {
+  const m = candy(0.24, 0.55, 0.7, id); if (m.userData.fr) return m; m.userData.fr = u; const prev = m.onBeforeCompile, k = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.uFr = m.userData.fr; sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + FRESH_GLSL).replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = ceFresh(diffuseColor.rgb);"); };
+  m.customProgramCacheKey = () => k + "fr"; return m;
+};
+export const freshBasic = (m: THREE.MeshBasicMaterial, u: { value: number }) => {
+  m.onBeforeCompile = (sh) => { sh.uniforms.uFr = u; sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + FRESH_GLSL).replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = ceFresh(diffuseColor.rgb);"); };
+  m.customProgramCacheKey = () => "ceFreshB"; return m;
+};
+
 /** smooth normals for an extruded letter: the flat faces stay flat, the round bevel shades like a pillow */
 export const pillow = (g: THREE.BufferGeometry) => {
   const p = g.getAttribute("position"), ix = g.index as THREE.BufferAttribute, acc = new Map<string, THREE.Vector3>(), K = (i: number) => `${Math.round(p.getX(i) * 2e3)},${Math.round(p.getY(i) * 2e3)},${Math.round(p.getZ(i) * 2e3)}`, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let zM = 0;

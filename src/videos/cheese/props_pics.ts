@@ -1,0 +1,59 @@
+// OWNER: agent b (props). THE PICTURES IN THE CLOUD (canvas, about (0, 0), +-300 wide, +-210 high): THE WEDGE (irresistible) loses first its edge (pale), then its form (blob), then its sense (scribble); the wrong ones (shoe, goat); the golden outline of a C.
+import { CE_PAL as P, Pic, hash2 } from "./story";
+import { outline } from "./glyphs";
+export type G = CanvasRenderingContext2D; type P2 = [number, number];
+/** a closed polygon with round corners */
+const rpoly = (g: G, p: P2[], r: number) => { const n = p.length, m = (a: P2, b: P2): P2 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; g.beginPath(); g.moveTo(...m(p[n - 1], p[0])); for (let i = 0; i < n; i++) g.arcTo(...p[i], ...m(p[i], p[(i + 1) % n]), r); g.closePath(); };
+const ell = (g: G, x: number, y: number, a: number, b: number, r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); };
+const glow = (g: G, R: number, c: string, k: number) => { const q = g.createRadialGradient(0, 0, 30, 0, 0, R); q.addColorStop(0, `rgba(${c},${k})`); q.addColorStop(0.5, `rgba(${c},${k * 0.45})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(-R, -R, 2 * R, 2 * R); };
+const lin = (g: G, x0: number, y0: number, x1: number, y1: number, ...c: string[]) => { const q = g.createLinearGradient(x0, y0, x1, y1); c.forEach((h, i) => q.addColorStop(i / (c.length - 1), h)); return q; };
+// ---- the wedge: the tip left, the thick rind on the right
+const TOP: P2[] = [[-296, 4], [96, -186], [282, -104], [296, -18]], SIDE: P2[] = [[-296, 4], [296, -18], [296, 168], [-292, 186]], RIND: P2[] = [[96, -186], [282, -104], [296, -18], [296, 168], [252, 170], [252, -14], [238, -86], [62, -170]];
+/** dents on the cut side + on the top: [x, y, w, h, rot] */
+const HO: number[][] = [[-168, 98, 84, 58, 0.12], [-18, 66, 104, 70, -0.1], [150, 108, 78, 66, 0.2], [44, 146, 56, 34, 0.05], [-88, 152, 44, 26, -0.1], [214, 34, 42, 38, 0.1]], HT: number[][] = [[38, -98, 92, 36, -0.28], [160, -72, 58, 28, -0.1], [-92, -38, 56, 20, -0.4]];
+const hole = (g: G, q: number[], lip: string, dark: string, mid: string) => { const [x, y, w, h, r] = q, b = (m: number, ox: number, oy: number) => { g.beginPath(); g.roundRect(-w / 2 + m + ox, -h / 2 + m + oy, w - 2 * m, h - 2 * m, [h * 0.36, h * 0.26, h * 0.4, h * 0.3]); }; g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = lip; b(-2, 3, 8); g.fill(); g.fillStyle = dark; b(0, 0, 0); g.fill(); g.clip(); g.fillStyle = mid; b(3, 5, h * 0.3); g.fill(); g.restore(); };
+const wedge = (g: G, t: number) => {
+  glow(g, 420, "255,206,70", 0.85); g.save(); g.translate(0, 6); ell(g, 8, 196, 300, 30, 0, "rgba(190,120,60,0.28)");
+  g.lineJoin = "round"; g.strokeStyle = P.ink; g.lineWidth = 38; rpoly(g, [TOP[0], TOP[1], TOP[2], TOP[3], SIDE[2], SIDE[3]], 20); g.stroke();
+  g.save(); rpoly(g, [TOP[0], TOP[1], TOP[2], TOP[3], SIDE[2], SIDE[3]], 20); g.clip();
+  g.fillStyle = lin(g, -200, 0, 260, -120, "#fff0a0", "#ffe068"); g.beginPath(); TOP.forEach((p) => g.lineTo(...p)); g.fill(); g.fillStyle = lin(g, 0, -10, 0, 190, "#ffce2e", "#ffbe14", "#f59a0c"); g.beginPath(); SIDE.forEach((p) => g.lineTo(...p)); g.fill();
+  HO.forEach((q) => hole(g, q, "#ffe88a", "#b65600", "#ee9414")); HT.forEach((q) => hole(g, q, "#fffbd8", "#d08210", "#f4b62c"));
+  g.fillStyle = lin(g, 0, -180, 0, 170, "#ff9a3a", "#f0701a", "#d4500e"); g.beginPath(); RIND.forEach((p) => g.lineTo(...p)); g.closePath(); g.fill(); g.strokeStyle = "rgba(255,214,140,0.9)"; g.lineWidth = 9; g.beginPath(); g.moveTo(64, -166); g.lineTo(238, -86); g.lineTo(251, -10); g.lineTo(251, 170); g.stroke();
+  g.strokeStyle = "#fff8d0"; g.lineWidth = 13; g.beginPath(); g.moveTo(-296, 9); g.lineTo(250, -11); g.stroke();   // (the shining edge)
+  g.lineCap = "round"; g.strokeStyle = "rgba(255,255,255,0.95)"; g.lineWidth = 17; g.beginPath(); g.moveTo(-186, -34); g.lineTo(-84, -84); g.moveTo(-52, -99); g.lineTo(-38, -106); g.stroke(); g.lineWidth = 13; g.strokeStyle = "rgba(255,255,255,0.75)"; g.beginPath(); g.moveTo(-262, 48); g.lineTo(-262, 128); g.stroke(); g.restore(); g.restore();
+  // round glints that breathe
+  for (const [x, y, r, p] of [[-262, -128, 15, 0], [-196, -186, 9, 2], [300, -178, 14, 4], [338, -112, 8, 1], [-330, -72, 8, 3]]) { const s = r * (0.8 + 0.3 * Math.sin(t * 0.25 + p)); ell(g, x, y, s * 1.9, s * 1.9, 0, "rgba(255,226,120,0.4)"); ell(g, x, y, s, s, 0, "#fffbe0"); }
+};
+/** step 2: smaller, washed out, the ink line gone: a thin broken lilac line, holes nearly healed */
+const pale = (g: G) => { glow(g, 330, "240,226,190", 0.5); g.save(); g.scale(0.94, 0.94); rpoly(g, [TOP[0], TOP[1], TOP[2], TOP[3], SIDE[2], SIDE[3]], 34); g.save(); g.clip(); g.fillStyle = "#fbf3d4"; g.fillRect(-320, -200, 640, 400); g.fillStyle = "#f0e2b4"; g.beginPath(); SIDE.forEach((p) => g.lineTo(...p)); g.fill(); g.globalAlpha = 0.5; HO.slice(0, 4).forEach((q) => hole(g, q, "#f8efcc", "#cdb88e", "#dfcea4")); HT.slice(0, 2).forEach((q) => hole(g, q, "#fffbe8", "#dccba0", "#eadcb4")); g.globalAlpha = 1; g.fillStyle = "rgba(226,178,140,0.55)"; g.beginPath(); RIND.forEach((p) => g.lineTo(...p)); g.fill(); g.restore(); g.lineCap = "round"; g.setLineDash([64, 30]); g.lineWidth = 11; g.strokeStyle = "#a99bb8"; rpoly(g, [TOP[0], TOP[1], TOP[2], TOP[3], SIDE[2], SIDE[3]], 34); g.stroke(); g.setLineDash([]); g.restore(); };
+/** step 3: a tired puddle of colour, no edge, no corner; one last hole swims in it */
+const blob = (g: G, t: number) => { const shp = (k: number, dy: number) => { g.beginPath(); for (let i = 0; i <= 72; i++) { const a = (i / 72) * 6.28319, r = k * (1 + 0.05 * Math.sin(3 * a + 2.2 + t * 0.09) + 0.055 * Math.sin(5 * a + 0.8 - t * 0.12) + 0.03 * Math.sin(7 * a + t * 0.1)), x = Math.cos(a) * 268 * r, y = dy + Math.sin(a) * 158 * r; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.closePath(); }; g.filter = "blur(9px)"; g.fillStyle = "#bfaed0"; shp(1.04, 14); g.fill(); g.filter = "blur(4px)"; g.fillStyle = lin(g, 0, -150, 0, 150, "#fbeebc", "#f0d9a0", "#d9bda6"); shp(1, 0); g.fill(); g.fillStyle = "rgba(255,252,238,0.8)"; g.beginPath(); g.ellipse(-90, -78, 92, 22, -0.25, 0, 7); g.fill(); g.fillStyle = "rgba(186,146,112,0.65)"; g.beginPath(); g.ellipse(64 + 12 * Math.sin(t * 0.12), 30, 58, 34, -0.2, 0, 7); g.fill(); g.filter = "none"; };
+/** step 4: a child's squiggle with a wax crayon: a crooked slice shape, filled in one furious zigzag that never stays inside */
+const scribble = (g: G, t: number) => {
+  const j = Math.floor(t / 4), J = (i: number, k: number) => (hash2(i + j * 17, k) - 0.5), line = (p: P2[], w: number, c: string) => { g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) g.quadraticCurveTo(...p[i], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); g.lineTo(...p[p.length - 1]); g.stroke(); };
+  const zig: P2[] = []; for (let i = 0; i <= 19; i++) { const u = i / 19, x = -262 + 520 * u, hi = -20 - 300 * Math.min(1, u * 1.3) + 70 * hash2(i, 3), lo = 235 + 70 * hash2(i, 4); zig.push([x + (i % 2 ? 44 : -14) + 8 * J(i, 1), (i % 2 ? hi : lo) + 8 * J(i, 2)]); }
+  const rim: P2[] = [[-250, 70], [-318, 20], [-190, -46], [-40, -120], [120, -206], [206, -150], [270, -96], [316, 20], [286, 120], [300, 196], [150, 176], [0, 206], [-160, 168], [-306, 196], [-286, 96], [-322, 40], [-236, -20], [-150, -40]].map(([x, y], i): P2 => [x + 9 * J(i, 5), y + 9 * J(i, 6)]);
+  line(zig, 21, "#b9a6dc"); line(zig.map(([x, y]): P2 => [x + 3, y + 5]), 6, "rgba(255,255,255,0.55)"); line(rim, 23, "#7d6aa8"); line(rim.map(([x, y]): P2 => [x + 4, y + 5]), 6, "rgba(255,255,255,0.4)");
+  // (one cheeky curl shoots out of the top)
+  line([[206, -146], [262, -196], [322, -190], [326, -146], [284, -140], [280, -176], [330, -216], [372, -206]].map(([x, y], i): P2 => [x + 5 * J(i, 8), y + 5 * J(i, 9)]), 20, "#7d6aa8");
+};
+const shoe = (g: G) => {
+  ell(g, 10, 176, 300, 24, 0, "rgba(60,60,130,0.22)"); g.lineJoin = "round"; g.lineCap = "round"; const up = () => { g.beginPath(); g.moveTo(-262, 98); g.quadraticCurveTo(-286, -40, -246, -138); g.quadraticCurveTo(-160, -112, -72, -150); g.quadraticCurveTo(-44, -30, 90, -14); g.quadraticCurveTo(272, 6, 276, 98); g.closePath(); };
+  up(); g.fillStyle = lin(g, 0, -150, 0, 100, "#6cc4ff", "#2f8cf4"); g.fill(); g.save(); up(); g.clip(); g.fillStyle = "#fff6e6"; g.beginPath(); g.ellipse(252, 98, 118, 84, 0, 0, 7); g.fill(); g.fillStyle = "#ff5f6e"; g.beginPath(); g.moveTo(-300, -30); g.lineTo(-206, -30); g.lineTo(-190, 110); g.lineTo(-300, 110); g.fill(); g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.ellipse(-160, -92, 60, 11, 0.02, 0, 7); g.fill(); g.restore(); g.lineWidth = 18; g.strokeStyle = P.ink; up(); g.stroke();
+  g.lineWidth = 17; g.strokeStyle = "#ffd23a"; g.beginPath(); for (const [x, y, a, b] of [[-66, -88, -112, -58], [-38, -38, -86, -8], [22, -14, -20, 26]]) { g.moveTo(x, y); g.lineTo(a, b); } g.stroke();
+  g.beginPath(); g.roundRect(-290, 88, 588, 72, 34); g.fillStyle = lin(g, 0, 88, 0, 160, "#ffffff", "#e6dcf0"); g.fill(); g.lineWidth = 18; g.strokeStyle = P.ink; g.stroke();
+};
+const goat = (g: G) => {
+  g.scale(0.9, 0.9); g.translate(0, 14); g.lineJoin = "round"; g.lineCap = "round"; const F: number[][] = [[-112, -62, 84], [-44, -112, 88], [50, -114, 88], [116, -58, 82], [-136, 44, 82], [136, 44, 82], [-84, 122, 84], [84, 122, 84], [0, 146, 76]];
+  for (const s of [-1, 1]) { for (const [w, c] of [[62, P.ink], [34, P.horn]] as [number, string][]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(s * 62, -168); g.quadraticCurveTo(s * 92, -226, s * 156, -210); g.stroke(); } }
+  for (const [x, y, r] of F) ell(g, x, y, r + 9, r + 9, 0, P.ink); for (const [x, y, r] of F) ell(g, x, y, r - 8, r - 8, 0, P.goat);
+  for (const s of [-1, 1]) { g.save(); g.translate(s * 142, -52); g.rotate(s * 0.62); g.beginPath(); g.ellipse(s * 62, 0, 84, 40, 0, 0, 7); g.fillStyle = P.goat; g.fill(); g.lineWidth = 16; g.strokeStyle = P.ink; g.stroke(); ell(g, s * 66, 5, 52, 19, 0, "#ffb9b4"); g.restore(); }
+  g.beginPath(); g.moveTo(-138, -30); g.bezierCurveTo(-120, -112, 120, -112, 138, -30); g.bezierCurveTo(150, 60, 92, 124, 0, 124); g.bezierCurveTo(-92, 124, -150, 60, -138, -30); g.fillStyle = P.goatFace; g.fill(); g.lineWidth = 13; g.strokeStyle = P.ink; g.stroke();
+  g.beginPath(); g.moveTo(-34, 118); g.quadraticCurveTo(-26, 176, 6, 188); g.quadraticCurveTo(30, 160, 34, 118); g.closePath(); g.fillStyle = P.goat; g.fill(); g.lineWidth = 12; g.stroke();
+  for (const s of [-1, 1]) { ell(g, s * 62, -12, 33, 38, 0, P.ink); ell(g, s * 62, -12, 25, 30, 0, "#ffffff"); ell(g, s * 62 + 5, -6, 18, 22, 0, P.pupil); ell(g, s * 62 - 2, -15, 7, 8, 0, "#ffffff"); ell(g, s * 96, 46, 24, 15, 0, "rgba(255,120,130,0.45)"); }
+  ell(g, 0, 46, 27, 17, 0, P.nose); g.beginPath(); g.moveTo(-30, 82); g.quadraticCurveTo(0, 104, 30, 82); g.lineWidth = 11; g.stroke();
+};
+const letter = (g: G, t: number) => { glow(g, 380, "255,206,70", 0.8); const O = outline("C", 0.02, 0.06).map(([x, y]): P2 => [(x - 0.39) * 420, (0.5 - y) * 420]), pth = () => { g.beginPath(); O.forEach((p) => g.lineTo(...p)); g.closePath(); }; g.lineJoin = "round"; for (const [w, c] of [[62, P.ink], [38, "#f0920e"], [26, "#ffd23a"], [9, "#fff6c0"]] as [number, string][]) { pth(); g.lineWidth = w; g.strokeStyle = c; g.stroke(); } for (const [x, y, r, p] of [[-262, -128, 13, 0], [262, -150, 15, 2], [300, 40, 9, 4], [-282, 70, 9, 1]]) { const s = r * (0.8 + 0.3 * Math.sin(t * 0.25 + p)); ell(g, x, y, s * 1.9, s * 1.9, 0, "rgba(255,226,120,0.4)"); ell(g, x, y, s, s, 0, "#fffbe0"); } };
+export const DRAW: Record<Pic, (g: G, since: number) => void> = { wedge, pale, blob, scribble, empty: () => undefined, shoe, goat, letter };
+/** pictures that move (redrawn every other frame) */
+export const LIVE: Partial<Record<Pic, boolean>> = { wedge: true, blob: true, scribble: true, letter: true };
