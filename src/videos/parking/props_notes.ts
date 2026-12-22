@@ -1,5 +1,5 @@
 // OWNER: agent b (props). THE MUSIC NOTES + the square confetti puffs = VISIBLE VOLUME. The table's notes (story NOTES / noteAt) in front, and derived from the SAME table: a deep layer behind them (hook,
-// 57-92) and the big WAVES (blast 514 + its echoes, full power 772): a dome of notes + squares that bursts out of the boombox toward the lens in 8 frames, then floats.
+// 57-92) and the big WAVES (blast 509 + its echoes, full power 772): a dome of notes + squares that bursts out of the boombox toward the lens in 8 frames, then floats.
 // Chunky, soft, glossy, each with its own soft neon halo. GUARDS on every single note: it SHRINKS smoothly before a face, a person, the watermark corner; behind the hook text it stays small.
 import * as THREE from "three";
 import { puff, rbox, sph, T, merge, tint, pmat, mesh, canvasTex } from "./props_kit";
@@ -15,7 +15,7 @@ const geo = (k: Kind, c: string) => {
 /** the DEEP layer: the same table, further out, further back, bigger */
 const DEEP: { n: Note; z: number }[] = Array.from({ length: 46 }, (_, i) => { const j = i + 400, s = i % 2 ? 1 : -1; return { z: -0.5 - 3.2 * hash2(j, 21), n: { i: j, f0: -46 + i * 2.97, life: 26 + 12 * hash2(j, 1), sd: s as -1 | 1, kind: (["note", "sq", "two", "note", "sq"] as Kind[])[i % 5], col: NOTE_COL[(i * 7 + 2) % 6], s: i % 5 === 1 || i % 5 === 4 ? 0.2 : 0.42 + 0.2 * hash2(j, 2), where: "car", a: 0.35 + 0.95 * hash2(j, 3), r: 0.8 + 1.5 * hash2(j, 4) } }; });
 /** the WAVES: [first frame, notes, reach m, size, where, 1 = it opens BEHIND the frog (his close-up 538-562)] */
-const WAVES: [number, number, number, number, "lot" | "car", 1?][] = [[514, 120, 5.0, 1.35, "lot"], [528, 56, 4.4, 1.15, "lot"], [542, 34, 2.6, 0.75, "lot"], [532, 46, 2.3, 1, "lot", 1], [544, 46, 2.3, 1, "lot", 1], [542 + BEAT_P, 26, 3.6, 0.7, "lot"], [542 + 2 * BEAT_P, 22, 3.4, 0.6, "lot"], [BEAT.knob, 84, 3.4, 0.82, "car"], [BEAT.knob + BEAT_P, 40, 3.0, 0.75, "car"]];
+const WAVES: [number, number, number, number, "lot" | "car", 1?][] = [[BEAT.blast, 120, 5.0, 1.35, "lot"], [523, 56, 4.4, 1.15, "lot"], [542, 34, 2.6, 0.75, "lot"], [532, 46, 2.3, 1, "lot", 1], [544, 46, 2.3, 1, "lot", 1], [542 + BEAT_P, 26, 3.6, 0.7, "lot"], [542 + 2 * BEAT_P, 22, 3.4, 0.6, "lot"], [BEAT.knob, 84, 3.4, 0.82, "car"], [BEAT.knob + BEAT_P, 40, 3.0, 0.75, "car"]];
 type St = { free?: boolean; dark?: number;  kind: Kind; col: string; p: V3; s: number; rz: number; id: number };
 const waveNote = (w: number, i: number, f: number): St | null => {
   const [f0, n, R, S, where, back] = WAVES[w], h = (q: number) => hash2(w * 131 + i, q), g = f - f0 + 2 - 1.7 * h(1) * (i % 3), life = 21 + 15 * h(2); if (g < 0 || g > life) return null; const u = g / life;
@@ -53,7 +53,7 @@ export class Notes {
     NOTES.forEach((n) => { const s = noteAt(n, f); if (s.on) L.push({ kind: n.kind, col: n.col, p: s.p, s: s.s * (n.tiny ? 2.2 : n.where === "lot" ? 1.3 : 1.3), rz: s.rz, id: n.i, free: n.tiny }); });
     if (f >= 92 && f < 118) for (let i = 0; i < NL; i++) L.push({ ...leaf(i, f), free: true });
     if (shotAt(f).place === "street") DEEP.forEach(({ n, z }) => { const s = noteAt(n, f); if (s.on) { const e = smooth((hookSide(f) && f > 700 ? f - 818 - n.f0 : Math.min(f, 92) - n.f0) / 9); L.push({ kind: n.kind, col: n.col, p: [s.p[0], s.p[1], s.p[2] + z * e], s: s.s, rz: s.rz, id: n.i }); } });
-    if (id === 4 ? f >= 514 : f >= BEAT.knob && !text) WAVES.forEach((w, j) => { if ((w[4] === "lot") !== (id === 4)) return; for (let i = 0; i < w[1]; i++) { const s = waveNote(j, i, f); if (s) L.push(s); } });
+    if (id === 4 ? f >= BEAT.blast : f >= BEAT.knob && !text) WAVES.forEach((w, j) => { if ((w[4] === "lot") !== (id === 4)) return; for (let i = 0; i < w[1]; i++) { const s = waveNote(j, i, f); if (s) L.push(s); } });
     if (L.length) {
       const heads: Head[] = []; for (const w of inShot(id) as Who[]) { const [x, y, r] = headScr(id, f / FPS, w); if (isFinite(x + y + r) && r > 0) heads.push({ x, y, r, frog: w === "frog", d: ((w === "frog" ? 0.21 : 0.22) * 2560) / (r * 2 * B.th) }); }
       for (const q of L) { const s = q.free ? q.s : q.s * room(B, q.p, q.s, heads, text); if (s < 0.012) continue; const it = this.item(q.kind, q.col); it.g.visible = true; it.halo.visible = (q.dark ?? 0) < 0.99; it.halo.scale.setScalar(1 - 0.9 * (q.dark ?? 0)); it.g.position.set(...q.p); it.g.quaternion.copy(cam.quaternion); it.g.rotateZ(q.rz + (q.free ? 0 : 0.95 * (hash2(q.id, 33) - 0.5))); it.g.scale.setScalar(s); it.body.rotation.set(0.18 * Math.sin(f * 0.17 + q.id * 1.3), 0.42 * Math.sin(f * 0.2 + q.id), 0); }

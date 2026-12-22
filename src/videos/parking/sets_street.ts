@@ -10,8 +10,8 @@ import { Glows } from "./lightfx_kit";
 import { NOINK } from "../bridge/ink";
 import { PK_PAL as P, hash2, cityAt, hookSide, smooth, BEAT, KERB_Z, KERB_H, FRONT_Z, ROOF_Y, CAN_X, CAN_Z0, CAN_Z1, ROW_X, BAY_DX } from "./story";
 export { facade, MATS };
-/** the house row's slide (m) per shot: 0 wherever the roof signs or the lift are in the picture (215-351, 409-440, 617-698, 772-800) */
-export const rowX = (f: number) => (hookSide(f) ? 0 : f < 92 ? 0 : f < 118 ? 0.9 : f < 172 ? 4.1 : f < 194 ? -6.4 : f < 215 ? -4.6 : f < 440 ? 0 : f < 477 ? 5.6 : f < 681 ? 0 : f < 698 ? -2.2 : f < 729 ? -5.9 : f < 757 ? -5.9 : f < 772 ? 7.4 : 0);
+/** the house row's slide (m) per shot: 0 wherever the roof signs or the lift are in the picture (215-351, 409-440, 617-698, 780-800) */
+export const rowX = (f: number) => (hookSide(f) ? 0 : f < 92 ? 0 : f < 118 ? 0.9 : f < 172 ? 4.1 : f < 194 ? -6.4 : f < 215 ? -4.6 : f < 440 ? 0 : f < 477 ? 5.6 : f < 681 ? 0 : f < 698 ? -2.2 : f < 729 ? -5.9 : f < 757 ? -5.9 : f < 780 ? 7.4 : 0);
 export const roadMesh = (w: number, d: number, x: number, z: number) => new WetRoad(w, d, x, z);
 const FAR = (k: number) => nm("Far" + k, { nk: 0.85, warm: 0, far: [0.35, 0.55, 0.72, 0.84][k] });
 /** soft halos round the lanterns, windows and shop fronts (world positions; `off` = the row's slide) */

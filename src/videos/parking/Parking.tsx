@@ -99,11 +99,8 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; fr?: number }> =
   </AbsoluteFill>
 );
 
-/** caption centre (fraction of the frame height) per frame range; every switch is a hard cut. FIRST PASS: the cam pass re-checks every framing (captions off faces, off
- *  "TELL ME" .82; never over the watermark or the hook-text band). */
-const CAP_Y: [number, number, number][] = [
-  [0, 57, 0.92], [57, 256, 0.92], [256, 477, 0.92], [477, 617, 0.92], [617, 729, 0.93], [729, TOTAL + 1, 0.955],
-];
+/** caption centre (fraction of the frame height): ONE height for the whole film (the phone app's own text covers the bottom: never below .82). The CAMS keep every chin above it. */
+const CAP_Y: [number, number, number][] = [[0, TOTAL + 1, 0.78]];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of
  *  a boundary are snapped onto it (see words.ts for the cut words); hangs are trimmed at boundaries (never a
  *  spoken span). CAP_ISSUES must stay empty. */
@@ -119,11 +116,12 @@ const CAP_WORDS = WORDS.map((w) => {
 });
 export const CAP_ISSUES = CAP_WORDS.filter((w) => BOUNDS.some((B) => w.s < B / 30 - 0.005 && w.e > B / 30)).map((w) => `${w.w}@${Math.round(w.s * 30)}`);
 if (CAP_ISSUES.length) console.warn("parking captions straddle a boundary:", CAP_ISSUES.join(" "));
-const capY = (f: number) => { for (const [a, b, y] of CAP_Y) if (f >= a && f < b) return y; return 0.9; };
+const capY = (f: number) => { for (const [a, b, y] of CAP_Y) if (f >= a && f < b) return y; return 0.78; };
 /** the caption's soft dark halo everywhere (busy sets) */
 const capStrong = (_f: number) => true;
 
-const capsOn = (f: number) => !(f >= CAP_OFF[0] && f < CAP_OFF[1]);
+/** off: under the hook text, for the 5 frames in which the lift carries the faces through the caption's place, and while TELL ME says the words itself */
+const capsOn = (f: number) => !(f >= CAP_OFF[0] && f < CAP_OFF[1]) && !(f >= 231 && f < 236) && f < 729;
 
 export const ParkingShort: React.FC = () => {
   const f = useStoryFrame();

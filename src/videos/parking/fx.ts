@@ -16,7 +16,7 @@ const LOBES: [number, number, number][][] = [
 ];
 /** the tint per light: [light, body, shade] */
 type Tint = "neon" | "moon" | "cine" | "warm";
-const TINT: Record<Tint, [string, string, string]> = { neon: ["#fff0d8", "#d8b4f0", "#7c5cd0"], moon: ["#f2f6ff", "#b9c8f4", "#7482d4"], cine: ["#fff4cc", "#e6c4ee", "#8f6fd6"], warm: ["#fff2c6", "#f4cd90", "#a97cc4"] };   // (a lilac body under a warm light: never skin-coloured)
+const TINT: Record<Tint, [string, string, string]> = { neon: ["#fff0d8", "#d8b4f0", "#7c5cd0"], moon: ["#f2f6ff", "#b9c8f4", "#7482d4"], cine: ["#fff4cc", "#e6c4ee", "#8f6fd6"], warm: ["#fff0d8", "#d4b6f2", "#7c5cd0"] };   // (a lilac body under a warm light: never skin-coloured)
 /** one cloud: a clean flat silhouette (cut out: the ink pass draws the picture's lines OVER anything see-through) painted with soft light only: a lit top melting into a warm body + a tinted foot, no line, no rim */
 const cloud = (g: G, v: number, c: Tint) => {
   const L = LOBES[v], [hi, md, dk] = TINT[c], shape = () => { g.beginPath(); for (const [x, y, r] of L) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } };
@@ -49,14 +49,14 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     }
   };
   if (S.place === "street") {
-    const C = carAt(f); EVENTS.forEach((e, i) => { if (e.f < 57 ? !hookSide(f) : hookSide(f) || shotAt(e.f).id !== id) return; const g = (e.f < 57 ? wrapF(f) : f) - e.f; if (e.id === "brake" || e.id === "parked" || e.id === "fullPower" || e.id === "creep") roll(C.p, CAR.W, e.id === "creep" ? 0.42 : 0.6 + 0.45 * e.kick, g - (e.id === "fullPower" ? 8 : 0), i, e.id === "creep" ? 2 : 7, 1.0); });
+    const C = carAt(f); EVENTS.forEach((e, i) => { if (e.f < 57 ? !hookSide(f) : hookSide(f) || shotAt(e.f).id !== id) return; const g = (e.f < 57 ? wrapF(f) : f) - e.f; if (e.id === "brake" || e.id === "parked" || e.id === "fullPower" || e.id === "creep") roll(C.p, CAR.W, e.id === "creep" ? 0.42 : 0.6 + 0.45 * e.kick, g - (e.id === "fullPower" ? 8 : 0), i, e.id === "creep" ? 2 : 7, e.id === "parked" ? 1.12 : 1.0); });
     // PUDDLE RIPPLES on every loud beat (each puddle a hair later than the one before it)
     if (volAt(f) > 0.5 && !(f > 256 && f < 477)) LOUD_BEATS.forEach((b) => { const g0 = hookSide(f) ? wrapF(f) - wrapF(b) : f - b; PUDS.forEach(([x, z, s], i) => { const g = g0 - 0.8 * i; if (g < 0 || g >= BEAT_P - 0.8 * i) return; const k = g / (BEAT_P - 0.8 * i), w = s * (0.25 + 0.95 * (1 - Math.pow(1 - k, 2))) * (1 - smooth((k - 0.7) / 0.3) * 0.999), z1 = hookSide(f) ? b0z(f, g0) : 0; out.push({ key: "pkrip2", cw: 256, ch: 256, draw: (p) => rippleTex(p.g), x: C.p[0] + x, y: 0.03 + 0.002 * i, z: C.p[2] + z - z1, w, h: w, flat: true, soft: true }); }); });
     // the tiny note POPS: a round wreath of little clouds that opens and is gone
     const g = f - BEAT.pop1; if (g >= 0 && g < 9) { const n = NOTES.find((q) => q.tiny)!, p = noteAt(n, BEAT.pop1 - 0.01).p; for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + 0.3, e = 1 - Math.pow(1 - g / 9, 2.5), R = 0.05 + 0.15 * e; pf([p[0] + Math.cos(a) * R, p[1] + Math.sin(a) * R, p[2]], (0.13 + 0.03 * (i % 3)) * (1 - 0.55 * g / 9), 2 + 4 * i, 1 - smooth((g - 4) / 5), 0.95); } }
   } else if (f >= BEAT.blast) {
     // THE BLAST: one huge low bank bursts out of the mint car's speakers, rolls up BEHIND the heads and sideways over the lot; smaller banks squeeze out beside every car
-    for (const [e, u, n] of [[514, 1.5, 12], [528, 0.95, 7], [542, 0.95, 7]] as [number, number, number][]) {
+    for (const [e, u, n] of [[BEAT.blast, 1.5, 12], [523, 0.95, 7], [542, 0.95, 7]] as [number, number, number][]) {
       const M = LOT_CARS[2].p, g = f - e; roll([M[0], M[1] + 0.55, M[2] - 0.75], 1.5, u * 1.7, g, e + 9, n, 0.15, 0.6);
       LOT_CARS.forEach((_c, i) => { const c = lotCarAt(i, f).p; roll([c[0], c[1] + 0.02, c[2]], CAR.W * 0.95, u * (i === 0 ? 1.0 : 1.2), g - (i === 2 ? 0 : 2), e + i, n - 4, i === 0 ? -0.9 : 0.9); });
     }

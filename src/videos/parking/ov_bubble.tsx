@@ -39,14 +39,14 @@ let LAY: Lay | null = null;
 const BUDGET = 0.85 * OW;
 /** the bubble's top (sticker included) never above this (the watermark band on the left; a hair of sky on the right) */
 const BUB_TOP = 0.03 * OH;
-/** TELL ME stays LOW (between the chins and the captions), never up on the letters */
-const TELL_MIN = 0.77 * OH;
+/** TELL ME stays under the chins (it takes the captions' place: they are off while it stands), clear of the phone app's own text below .85 */
+const TELL_MIN = 0.745 * OH;
 const lay = (): Lay => {
   if (LAY) return LAY;
   // the faces are sampled over each piece's OWN window
   const B0 = 702, T0 = WF.tell - 6, E1 = 754;
   const faces = facesOver(B0, E1), bodies = bodiesOver(B0, E1), hard = [...faces, CAP_BAND], w = [...faces.map(() => 40), 1];
-  const facesT = facesOver(T0, E1), bodiesT = bodiesOver(T0, E1), hardT = [...facesT, { ...CAP_BAND, y0: 0.905 * OH }], wT = [...facesT.map(() => 40), 1];
+  const facesT = facesOver(T0, E1), bodiesT = bodiesOver(T0, E1), hardT = [...facesT], wT = facesT.map(() => 40);   // (no caption while the tag says the words)
   // the bubble at cap c: "HAPPENED" (the longest line) as big as fits (>= MIN_CAP), squeezed >= MIN_SX, the whole bubble + its sticker
   // inside BUDGET (x 0.075 .. 0.925)
   const geo = (cap: number) => {
@@ -72,7 +72,7 @@ const lay = (): Lay => {
   }
   if (!pb.ok) { G = geo(caps[1]); pb = solve("bubble", BUBBLE_SCR[0] * OW + G.over / 2, BUBBLE_SCR[1] * OH + (G.bot - G.top) / 2, G.hw, G.hh, hard, { up: 0.6, w, m: 6 }); }
   const { c, es, over, fit, bw, bh, top, bot } = G;
-  const bx = clamp(pb.x, 0.075 * OW + G.hw, 0.925 * OW - G.hw) - over / 2, by = Math.max(BUB_TOP + top + bh / 2 + INK_W, pb.y - (bot - top) / 2);
+  const bx = clamp(pb.x, 0.075 * OW + G.hw, 0.925 * OW - G.hw) - over / 2, by = Math.max(BUB_TOP + top + bh / 2 + INK_W, Math.min(0.232 * OH, pb.y - (bot - top) / 2));   // (always in the free band over the frog, never down on the captions)
   // "TELL ME" (a yellow tag) + the round chevron disc on its RIGHT (bobbing down; the tag stays still): sized so tag + chevron + rims fit
   // BUDGET at the peak of its pop
   const tc = Math.max(MIN_CAP + 1.5, TELL_SCR[2] * OH), dr = tc * 0.74, GAP = 22, BOB = 28;
@@ -84,7 +84,7 @@ const lay = (): Lay => {
   const hb = faceOf("bean", T0, E1), hp = faceOf("pal", T0, E1), tcx = isFinite(hb[0] + hp[0]) ? (hb[0] + hp[0]) / 2 : TELL_SCR[0] * OW;
   const tq = solve("tell|body", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR, ...bodiesT], { minY: TELL_MIN, down: 0.8, quiet: true });
   const pt = tq.ok ? { ...tq } : { ...solve("tell", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR], { minY: TELL_MIN, down: 0.8, w: [...wT, 40] }) };
-  pt.y = Math.min(pt.y, 0.868 * OH);   // (never down on the caption)
+  pt.y = Math.min(pt.y, 0.8 * OH);
   pt.x = clamp(pt.x, 0.075 * OW + tw2 / 2 + INK_W, 0.925 * OW - tw2 / 2 - INK_W);
   // the tail points AT BEAN's head: down when the bubble sits above it (the plan), up when a tight framing pushed it below (its x is
   // re-aimed live per frame: tailXAt)

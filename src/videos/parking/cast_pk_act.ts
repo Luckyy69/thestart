@@ -10,11 +10,12 @@ import { Pose, Who, poseAt, FPS, CUTS, BEAT, CREEPS, hookSide, wrapF, loopF, win
 export type Act = Pose & { hl: number; hy: number; cheek: number; elb: number; aR: [number, number]; aL: [number, number]; eyeK: number; pupil: number; spark: number; slant: number; peek: number; smirk: number; sway: number; ft: number; fl: [number, number]; wind: number };
 export const still = (q: Pose): Act => ({ ...q, p: [...q.p], look: [...q.look], hl: 0, hy: 0, cheek: 0, elb: Math.min(1, Math.max(0, 16 * q.arm)), aR: [q.arm, q.armUp], aL: [q.arm, q.armUp], eyeK: 0, pupil: 1, spark: 0, slant: 0, peek: 0, smirk: 0, sway: 0, ft: 0, fl: [0, 0], wind: -1 });
 /** [from, to, x (m, screen-right), lift by stretching (sq)] */
-export const FROG_X: [number, number, number, number][] = [[118, 153, -0.305, 0.07], [153, 172, -0.02, 0.12], [215, 256, -0.1, 0.13], [256, 291, -0.1, 0.13], [617, 657, -0.06, 0.16], [681, 698, -0.02, 0], [698, 757, -0.1, 0.12], [772, 800, -0.1, 0.08]];
+export const FROG_X: [number, number, number, number][] = [[57, 92, -0.13, 0.15], [118, 153, -0.305, 0.07], [153, 172, -0.02, 0.12], [215, 256, -0.1, 0.13], [256, 291, -0.1, 0.13], [617, 657, -0.06, 0.16], [681, 698, -0.02, 0], [698, 780, -0.1, 0.12], [780, 800, -0.1, 0.22]];
 /** the whole-body dance: feet tap in turn, the belly swings the other way, the flippers fly (a = size) */
 const dance = (o: Act, f: number, a: number) => { const s = cycSin(f, 0.5), h = beatHop(f); o.sway += -0.055 * a * s; o.ft = a * Math.max(-1, Math.min(1, 1.5 * s)) * (0.35 + 0.65 * h); o.fl = [a * (0.35 + 0.65 * Math.max(0, s)) * h, a * (0.35 + 0.65 * Math.max(0, -s)) * h]; o.smirk = 0; };
 const frogPlay = (o: Act, f: number) => {
   for (const [a, b, x, q] of FROG_X) if (f >= a && f < b) { o.p[0] += x; o.sq += q; }
+  if (hookSide(f)) { o.p[0] -= 0.07; o.sq += 0.15; }   // (his whole face above the two hairdos, on the cover frame too)
   if (hookSide(f) || f < BEAT.down) dance(o, f, hookSide(f) ? 1 : 1 - smooth((f - 87) / 4));
   else if (f < 118) {            // SHOCK: frozen in mid-step (one foot still up); only the eyes follow the leaves; the foot sinks; he swells with insult, turns away, looks back at us from the corner of his eye
     const off = smooth((f - 109) / 5); o.ft = k1(f, [[92, 0.9], [105, 0.9], [108, 0]]); o.fl = [0.9 * (1 - smooth((f - 105) / 4)), 0.6 * (1 - smooth((f - 105) / 4))]; o.lean += 0.1 * (1 - smooth((f - 104) / 5)); o.sq += 0.13 * win(f, 92, 109, 1.5, 4); o.eyeK = k1(f, [[92, 0.7], [94, 1.25], [97, 1], [108, 0.9], [112, 0]]); o.pupil = 1 - 0.42 * (1 - off);
@@ -31,7 +32,7 @@ const frogPlay = (o: Act, f: number) => {
     if (f < 452) { dance(o, f, 1.15); o.lean *= 1.35; o.brow = 0; }
     else if (f < 457) { o.happy = 1; o.peek = 1; o.lidL = f < 453 ? 0.7 : 0; o.lidR = 0; o.mouth = "grin"; o.mk = 1; o.wide = 0.9; o.look = [0.1, 0.1]; o.hop = 0; o.sq = 0.02; o.lean = -0.22; o.ft = -0.9; o.fl = [0.4, 0.7]; o.tilt = -0.1; o.sway = 0.055; }
     else { const u = smooth((f - 457) / 3), us = smooth((f - 468) / 3); o.lean -= 0.22 * (1 - u); o.sway = 0.055 * (1 - u); o.tilt -= 0.1 * (1 - u); o.ft = -0.9 * (1 - u) + (f >= 460 && f < 463 ? 0.9 : 0); o.fl = [0.4 * (1 - u), 0.7 * (1 - u)]; o.eyeK = 0.7 * u * (1 - 0.5 * us); o.pupil = 1 - 0.3 * us; o.mouth = f < 468 ? "o" : f < 472 ? "flat" : "wobble"; o.mk = 0.5; o.tilt += 0.2 * win(f, 463, 469, 2, 2); o.slant = -0.6 * us; o.brow = 12; if (f < 468) o.lidL = o.lidR = 0; else o.lidL = o.lidR = lid(f, 472); o.sq -= 0.05 * us; }
-  } else if (f < 514) { const k = smooth((f - 505) / 6); o.cheek = 1.25 * k; o.sq += 0.12 * k; o.look = [0, 0.03]; o.eyeK = 0.35 * k; o.brow = 8; o.bR = 10 * k; o.fl = [0.5 * k, 0.5 * k]; }   // (he swells up like a ball)
+  } else if (f < BEAT.blast) { const k = smooth((f - 502) / 5); o.cheek = 1.25 * k; o.sq += 0.12 * k; o.look = [0, 0.03]; o.eyeK = 0.35 * k; o.brow = 8; o.bR = 10 * k; o.fl = [0.5 * k, 0.5 * k]; }   // (he swells up like a ball)
   else if (f < 589) {
     if (f < 562) dance(o, f, 1.2); else { const c = f - 566, k = smooth(c / 5); if (k <= 0) dance(o, f, 1); else { o.hop *= 1 - k; o.lean *= 1 - k; o.tilt *= 1 - k; o.sq *= 1 - 0.7 * k; o.wide = 0.6 + 0.3 * k; o.eyeK = 0.8 * k; o.turn = k1(f, [[570, 0], [574, -0.6], [580, -0.6], [584, 0.2]]); o.look = [o.turn, 0.6]; } }
   } else if (f < 617) {          // he cannot believe it: down at them on the left, on the right ... at us; all the air goes out
@@ -41,7 +42,7 @@ const frogPlay = (o: Act, f: number) => {
     else if (f < 698) { o.mouth = "smile"; o.mk = 0.7 + 0.3 * win(f, 684, 698, 4, 1); o.eyeK = 0.3; o.spark = 0.6; o.slant = 0; o.cheek = 0; o.lidL = o.lidR = 0; o.happy = win(f, 687, 697, 1.5, 1.5); }
     else { o.slant = 0.55; o.cheek = 0.2; o.mouth = f < 716 ? "flat" : "smile"; o.mk = 0.3; o.smirk = 0.8 * smooth((f - 716) / 6); }
   } else if (f < BEAT.knob) {    // THE LAST LAUGH: silence. The eyes slide to us first, then the face; one brow; the grin grows out of one corner; he sinks into his crouch
-    const k = smooth((f - 762) / 5), dn = smooth((f - 767.5) / 2.5); o.look = [k1(f, [[757, -0.7], [758.5, -0.7], [761, 0.12], [765, 0]]), 0.05]; o.slant = 0.75; o.lidL = Math.max(o.lidL, 0.36) * (1 - 0.4 * dn); o.lidR = 0.36 * (1 - 0.75 * k); o.mouth = k > 0.05 ? "grin" : "flat"; o.mk = 0.05 + 0.95 * k; o.smirk = k * (1 - 0.7 * dn); o.bR = 15 * k; o.cheek = 0.45 * k; o.eyeK = 0.25 * k; o.tilt += 0.09 * k * (1 - dn); o.lidL = Math.max(o.lidL > 0.8 ? 0.36 : o.lidL, f >= 763 && f < 766 ? 1 : 0); if (f >= 762 && f < 767) o.lidR = Math.min(o.lidR, 0.3 * (1 - k));   // (763 one slow wink at us)
+    const k = smooth((f - 760) / 4), dn = smooth((f - 767.5) / 2.5); o.look = [k1(f, [[757, -0.7], [758, -0.7], [760, 0.12], [765, 0]]), 0.05]; o.slant = 0.75; o.lidL = Math.max(o.lidL, 0.36) * (1 - 0.4 * dn); o.lidR = 0.36 * (1 - 0.75 * k); o.mouth = k > 0.05 ? "grin" : "flat"; o.mk = 0.05 + 0.95 * k; o.smirk = k * (1 - 0.7 * dn); o.bR = 15 * k; o.cheek = 0.45 * k; o.eyeK = 0.25 * k; o.tilt += 0.09 * k * (1 - dn); o.lidL = Math.max(o.lidL > 0.8 ? 0.36 : o.lidL, f >= 762 && f < 766 ? 1 : 0); if (f >= 761 && f < 767) o.lidR = Math.min(o.lidR, 0.3 * (1 - k));   // (763 one slow wink at us)
     o.fl = [0.3 * dn, 0.3 * dn];
   } else { const k = smooth((f - 773) / 4); if (f < 781) o.hop += 0.2 * Math.sin((Math.PI * (f - BEAT.knob)) / 9); dance(o, f, 1.25 * k); if (f < 776) { o.sq += 0.12 * (1 - k); o.fl = [1 - 0.4 * k, 1 - 0.4 * k]; } }
 };
@@ -50,7 +51,7 @@ const perform = (who: Who, o: Act, f: number) => {
   o.aR[1] += 0.02 * Math.max(0, o.turn); o.aL[1] += 0.02 * Math.max(0, -o.turn);
   if (who === "frog") { o.cheek = Math.max(o.cheek, 0.9 * o.sulk); frogPlay(o, f); return; }
   if (f >= 562 && f < 589 && o.blow > 0) o.blow = 0.78 + 0.22 * Math.sin(f * 0.8 + (who === "pal" ? 0 : 2));   // (a steady gale, fluttering)
-  if (o.blow > 0) o.hy -= 0.25 * o.blow; if (f >= BEAT.knob && who === "bean") o.wind = 1;   // (the last laugh blows both partings OUTWARD: the frog between them stays in view)
+  if (o.blow > 0) o.hy -= 0.25 * o.blow; if (f >= BEAT.knob && f < BEAT.loopCut && who === "bean") o.wind = 1;   // (the last laugh blows both partings OUTWARD: the frog between them stays in view)
   if (who === "bean") {
     // THE EAR WIGGLE: head, hair, eyes, breath stand still; only the ears swing out, big + round, three times, folding back in between (peaks = the sound's three blips)
     if (f >= 153 && f < 172) { o.lidL = o.lidR = 0; o.lean = 0; o.sq = 0; o.neck = 0; o.look = [0, 0.02]; o.turn = 0; o.tilt = 0; o.brow = 4; o.mouth = "flat"; o.mk = 0.7; o.hl = 0; if (f >= 154 && f < 170.5) { const u = (f - 154) / 16, e = Math.abs(Math.sin(u * Math.PI * 3)); o.ear = (1.18 * Math.pow(e, 0.8) - 0.18 * win(f, 154, 170.5, 1, 1)) * (1 - 0.22 * u); } else o.ear = 0; }

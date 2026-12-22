@@ -166,7 +166,7 @@ const carArm = (p: Pen, s: Sit, sd: -1 | 1) => {
   const S = b(sd * (w - 0.08), 0.405 + s.shrug), E = b(sd * (w + out), 0.285 + 0.6 * s.shrug + up), W0 = b(sd * (w - 0.07), 0.1), path = [...thru(S, [(S[0] + E[0]) / 2 + sd * M(0.016), (S[1] + E[1]) / 2 - M(0.012)], E, 10), ...thru(E, [(E[0] + W0[0]) / 2 + sd * M(0.02), (E[1] + W0[1]) / 2], W0, 10).slice(1)], SW = M(0.1) / INKS.k;
   const g = p.g; g.lineCap = "round"; g.lineJoin = "round"; p.stroke(path, SW + 11, INK); p.stroke(path, SW, c0);
   p.stroke(path.map(([x, y]) => [x + SW * INKS.k * 0.3, y + 4] as P2), SW * 0.3, rgba(c1, 0.6)); p.stroke(path.slice(2, 12).map(([x, y]) => [x - SW * INKS.k * 0.3, y - 2] as P2), SW * 0.12, rgba("#fff6dc", 0.45)); p.stroke(path.slice(3, 13).map(([x, y]) => [x + SW * INKS.k * 0.42, y] as P2), SW * 0.1, rgba(s.rimC, 0.75));
-  if (s.cos === "pal") { const q = path[9], r = path[11], d = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1, n: P2 = [-(r[1] - q[1]) / d, (r[0] - q[0]) / d], h = SW * INKS.k * 0.45; g.lineCap = "butt"; p.g.beginPath(); p.stroke([[q[0] + n[0] * h, q[1] + n[1] * h], [q[0] - n[0] * h, q[1] - n[1] * h]], M(0.034) / INKS.k, rgba("#fff1dc", 0.95)); }
+  if (s.cos === "pal") { const q = path[9], r = path[11], d = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1, n: P2 = [-(r[1] - q[1]) / d, (r[0] - q[0]) / d], h = SW * INKS.k * 0.5 - M(0.017) - 1; p.stroke([[q[0] + n[0] * h, q[1] + n[1] * h], [q[0] - n[0] * h, q[1] - n[1] * h]], M(0.034) / INKS.k, rgba("#fff1dc", 0.95)); }
   // one soft fold in the bend of the elbow
   const f0 = b(sd * (w + out + 0.034), 0.262 + up), f1 = b(sd * (w + out - 0.004), 0.288 + up); p.stroke(thru(f0, [(f0[0] + f1[0]) / 2, f0[1] - M(0.004)], f1, 6), 4.6, rgba(INK, 0.6));
 };
