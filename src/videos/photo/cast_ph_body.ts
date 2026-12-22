@@ -225,7 +225,8 @@ export const handPts = (s: Sit): P2[] => {
   return pts.map((q) => sqT(s, q));
 };
 /** THE WHOLE PERSON on one canvas (cast_pic.ts, the little crowd) */
-export const drawFigure = (p: Pen, s: Sit) => { drawSitBody(p, s); drawSitLap(p, s); drawSitHands(p, s); };
+/** back = hands behind the back (the crowd's back row): only the sleeves show at the sides, no mitten next to a neighbour's */
+export const drawFigure = (p: Pen, s: Sit, back = false) => { if (back) { sqWrap(p, s, () => { const ol = p.ol; p.ol = 5; sleeve(p, s.armL, s); sleeve(p, s.armR, s); p.ol = ol; }); drawSitBody(p, s); drawSitLap(p, s); return; } drawSitBody(p, s); drawSitLap(p, s); drawSitHands(p, s); };
 /** (contracts) head-local point -> card units */
 export const headPt = (s: Sit, v: P2): P2 => { const k = HEAD_K * s.hs, x = v[0] * k, y = v[1] * k, c = Math.cos(s.tilt), sn = Math.sin(s.tilt); return sqT(s, [s.hc[0] + x * c - y * sn, s.hc[1] + x * sn + y * c]); };
 export const MOUTH_HY = MOUTH_Y;

@@ -25,34 +25,34 @@ const bean = (o: Act, f: number) => {
   else if (f < 371) { o.elb = 0.2; o.shrug += 0.012 * W(352, 368, 5, 5); o.lean += 0.02 * mv(f, 0, [[348, 9, -1], [359, 9, 1]]); }
   else if (f < 395) { o.elb = 0.9 * W(373, 393, 3, 4); o.shrug += 0.018 * W(374, 390, 3, 4); o.p[0] += 0.05; o.lean += 0.03 * mv(f, 0, [[373, 6, -0.4], [384, 6, 1]]); }
   else if (f < 442) { o.elb = 0.35 + 0.65 * W(428, 442, 3, 1); o.lean += 0.03 * mv(f, 0, [[404, 6, -1], [417, 6, 1], [430, 5, 0]]); o.shrug += 0.02 * W(430, 442, 3, 1); o.bR += 12 * W(434, 442, 3, 1); }
-  else if (f < 524) { o.elb = 0.6; o.lean += 0.05 * mv(f, 0, [[448, 5, -1], [460, 5, 1], [474, 6, 0]]); o.pitch += nod(f, 476, 5, 2, 0.35); }
+  else if (f < 524) { o.elb = 0.6; o.lean += 0.03 * mv(f, 0, [[448, 5, -1], [460, 5, 1], [474, 6, 0]]); o.pitch += nod(f, 476, 5, 2, 0.35); }
   else if (f < 642) { const g = smooth((f - 612) / 8); o.shrug += 0.022 * W(601, 612, 5, 3) - 0.014 * g; o.sq += 0.014 * W(601, 612, 5, 3) - 0.016 * g; o.lean += -0.035 * W(604, 636, 6, 6); lids(o, 0.2 * W(610, 640, 5, 2)); o.pitch += 0.16 * W(612, 640, 6, 4); o.bL += 8 * W(618, 636); }   // (a sigh: in, and out)
   else if (f < 693) {
     // the tenderest acting: a soft blink at every tilt, a held breath, and the smile lets go
     lids(o, 0.06 * W(646, 678, 5, 5)); o.worry += 9 * W(645, 674, 5, 6); o.wide = Math.max(o.wide, 0.3 * W(645, 680, 5, 4)); lids(o, Math.max(lidEnv(f, 652, 2, 1, 3), lidEnv(f, 666, 2, 1, 3))); const b = W(668, 681, 7, 3); o.shrug += 0.022 * b; o.sq += 0.012 * b; o.brow += 6 * W(650, 676); o.elb = 0.4 * smooth((f - 681) / 4); o.p[0] += 0.03; o.lean += 0.02 * mv(f, 0, [[645, 8, -0.3], [658, 8, 1], [675, 7, 0.9]]);
   } else if (f < 731) { o.elb = 0.8 * W(704, 716); o.lean += 0.035 * mv(f, 0, [[704, 6, 1], [717, 6, -0.6]]); }
-  else if (f < 752) { o.elb = 0.6 * W(731, 741); o.lean += 0.03 * mv(f, 0, [[732, 6, -1], [742, 5, 0.6]]); }
-  else if (f < 763) { const c = smooth((f - 756) / 2); o.elb = 0.7 * (1 - c); o.tilt += 0.1 * c; o.p[0] += 0.03; o.sq += jolt(f, 757, 0.05); }
-  else { const d = smooth((f - 772) / 5); o.elb = 0; o.shrug += 0.02 * win(f, 768, 773, 1, 2) - 0.02 * d; o.sq -= 0.018 * d; o.bL += 10 * d; o.neck -= 0.006 * d; }   // (blank. nothing else moves)
+  else if (f < 749) { o.elb = 0.6 * W(731, 741); o.lean += 0.03 * mv(f, 0, [[732, 6, -1], [742, 5, 0.6]]); }
+  else if (f < 759) { const c = smooth((f - 753) / 2); o.elb = 0.7 * (1 - c); o.tilt += 0.1 * c; o.p[0] += 0.03; o.sq += jolt(f, 754, 0.05); }
+  else { const d = smooth((f - 767) / 5); o.elb = 0; o.shrug += 0.02 * win(f, 764, 768, 1, 2) - 0.02 * d; o.sq -= 0.018 * d; o.bL += 10 * d; o.neck -= 0.006 * d; }   // (blank. nothing else moves)
 };
 const pal = (o: Act, f: number) => {
   const W = (a: number, b: number, i = 3, u = 3) => win(f, a, b, i, u);
   if (f < 90) { o.elb = 0.7 * W(58, 76) + 0.3 * W(77, 90, 3, 1); o.lean += 0.045 * mv(f, 0, [[62, 6, -1], [74, 6, 0.7]]); o.shrug += 0.024 * W(78, 88, 5, 1); }
-  else if (f < 148) { o.elb = 0.35 * W(118, 131); o.lean += 0.035 * W(118, 131, 5, 2); }
+  else if (f < 148) { o.elb = 0.35 * W(118, 131); o.lean += 0.035 * W(118, 131, 5, 2); const k = smooth((f - 133) / 3); o.aL[0] -= 0.05 * k; o.p[0] -= 0.05 * k; }
   else if (f < 189) {
     // THE CAREFUL COMPARE: nose to the print, one eye half shut | over to BEAN | a sure happy nod to us
     o.p[0] += 0.035; o.lean += 0.035 * mv(f, 0, [[169, 6, 1], [178, 4, 0.3], [184, 4, 0.6]]); const c = W(171, 183, 3, 2); lids(o, 0.12 * c, 0.42 * c); o.neck += 0.01 * c; o.elb = 0.8 * W(184, 200, 2, 1); o.pitch += nod(f, 184, 4, 2, 0.65); o.shrug += 0.02 * W(184, 200, 3, 1); if (f >= 184) o.brow += 4;
   } else if (f < 339) { o.elb = 0.35 * W(318, 339, 5, 1); o.lean += 0.035 * mv(f, 0, [[318, 7, 1], [329, 6, -0.4]]); o.blush = 1; o.pitch += nod(f, 330, 7, 1, 0.3); }
-  else if (f < 556) { const q = W(533, 546); o.lean += 0.045 * mv(f, 0, [[529, 5, -1], [538, 5, 1], [547, 5, 0]]); o.aR[1] += 0.05 * q; o.aL[1] += 0.02 * q; if (f < 546) { o.mouth = "wobble"; o.mk = 0.9; } }
+  else if (f < 556) { const q = W(533, 546); o.lean += 0.025 * mv(f, 0, [[529, 5, -1], [538, 5, 1], [547, 5, 0]]); o.aR[1] += 0.05 * q; o.aL[1] += 0.02 * q; if (f < 546) { o.mouth = "wobble"; o.mk = 0.9; } }
   else if (f < 598) { o.elb = 0.5 * W(577, 598, 3, 1); }
   else if (f < 731) { o.elb = 0.8 * W(705, 718); o.lean += 0.035 * mv(f, 0, [[706, 6, -1], [718, 6, 0.6]]); }
-  else if (f < 752) { o.elb = 0.6 * W(733, 743); o.lean += 0.03 * mv(f, 0, [[733, 6, 1], [743, 5, -0.6]]); }
-  else { o.tilt -= 0.09 * smooth((f - 756) / 2); o.sq += jolt(f, 757, 0.05); }
+  else if (f < 749) { o.elb = 0.6 * W(733, 743); o.lean += 0.03 * mv(f, 0, [[733, 6, 1], [743, 5, -0.6]]); }
+  else { o.tilt -= 0.09 * smooth((f - 753) / 2); o.sq += jolt(f, 754, 0.05); }
 };
 /** ADA = calm and sure (one brow up, half a smile); BO = big wide amazement */
 const friend = (who: "ada" | "bo", o: Act, f: number) => {
   const W = (a: number, b: number, i = 3, u = 3) => win(f, a, b, i, u);
-  if (who === "ada") { if (f < 546) { o.mouth = f < 536 ? "smile" : "purse"; o.wide = 0.2; } else if (f < 575) { o.mouth = "half"; o.mk = 1; } else { o.mouth = "grin"; o.wide = 0.35; o.blush = 1; } o.bR += 9 * W(530, 556, 3, 1) + 5 * W(577, 598); o.brow += 4; o.elb = 0.7 * W(544, 556, 3, 1) + 0.6 * W(578, 598, 3, 1); o.lean -= 0.03 * W(533, 547); }
+  if (who === "ada") { if (f < 546) { o.mouth = f < 536 ? "smile" : "purse"; o.wide = 0.2; } else if (f < 575) { o.mouth = "half"; o.mk = 1; } else { o.mouth = "grin"; o.wide = 0.35; o.blush = 1; } o.bR += 9 * W(530, 556, 3, 1) + 5 * W(577, 598); o.brow += 4; o.elb = 0.7 * W(544, 556, 3, 1) + 0.6 * W(578, 598, 3, 1); o.lean -= 0.015 * W(533, 547); }
   else { if (f < 546) { o.mouth = "o"; o.mk = 0.6; o.wide = 0.85; o.brow += 5; } o.wide = Math.max(o.wide, 0.5); o.elb = 0.4 * W(545, 556, 3, 1); o.shrug += 0.018 * W(533, 546); o.lean += 0.035 * W(533, 547); }
 };
 /** THE STAR: he holds each pose like a statue, then snaps to the next in 3 frames: [frame, tilt, lean, turn] */
@@ -64,17 +64,17 @@ const rac = (o: Act, f: number) => {
   else if (f < 230) { o.brow += 8 * win(f, 204, 230, 4, 1); o.lean += 0.05 * mv(f, 0, [[194, 6, -1], [210, 6, 0], [219, 6, 1]]); }
   else if (f < 395) { if (f >= 371) P([[384, -0.26, -0.05, -0.3]]); }
   else if (f < 487) P([[440, -0.24, 0.05, 0.3], [451, 0.02, -0.05, -0.1], [463, -0.26, 0.06, 0.1], [474, 0, 0, 0]]);
-  else if (f < 752) { o.p[0] -= 0.005; o.lean += 0.05 * mv(f, 0, [[707, 6, 1], [720, 6, -0.6], [735, 6, 0.8]]); if (f > 741) { o.look = [0.5, -0.2]; o.brow += 8; } }
-  else if (f < 763) { o.star = 1; o.tilt = 0.1 * smooth((f - 752) / 3); }
-  else { if (f < 771) { o.star = 0; o.mouth = "o"; o.look = [0.35, -0.85]; o.brow += 12; } else { o.star = smooth((f - 771) / 3); o.brow = 6; } lids(o, 0, lidEnv(f, 777, 1, 1, 1)); }   // (innocent | US! | a wink)
+  else if (f < 749) { o.lean += 0.05 * mv(f, 0, [[707, 6, 1], [720, 6, -0.6], [735, 6, 0.8]]); if (f > 740) { o.look = [0.5, -0.2]; o.brow += 8; } }
+  else if (f < 759) { o.star = 1; o.tilt = 0.1 * smooth((f - 749) / 3); }
+  else { if (f < 766) { o.star = 0; o.mouth = "o"; o.look = [0.35, -0.85]; o.brow += 12; } else { o.star = smooth((f - 766) / 3); o.brow = 6; } lids(o, 0, lidEnv(f, 774, 1, 1, 1)); }   // (innocent | US! | a wink)
 };
 const perform = (who: Who, o: Act, f: number) => {
   o.aR[1] += 0.02 * Math.max(0, o.turn); o.aL[1] += 0.02 * Math.max(0, -o.turn);
   if (who === "bean") bean(o, f); else if (who === "pal") pal(o, f); else if (who === "rac") rac(o, f); else friend(who, o, f);
   // (mittens never touch a neighbour or a print: the arms tuck in beside the belly)
-  const tuck = who === "bean" && ((f >= 148 && f < 168) || f >= 763) ? [0.01, 0.06, -0.03] : (who === "bean" || who === "pal") && ((f >= 117 && f < 148) || (f >= 693 && f < 752)) ? (who === "bean" ? [0.01, 0.06, -0.035] : [0.06, 0, 0]) : null;
+  const tuck = who === "bean" && ((f >= 148 && f < 168) || f >= 759) ? [0.01, 0.06, -0.03] : (who === "bean" || who === "pal") && ((f >= 117 && f < 148) || (f >= 693 && f < 749)) ? (who === "bean" ? [0.01, 0.06, -0.035] : [0.06, 0.05, 0]) : null;
   if (tuck) { o.aR[0] -= tuck[0]; o.aL[0] -= tuck[1]; o.p[0] += tuck[2]; }
-  if (f >= 524 && f < 598) { o.aR[0] -= 0.02; o.aL[0] -= 0.02; }   // (each friend has his own clear space)
+  if (f >= 524 && f < 598) { o.aR[0] -= 0.06; o.aL[0] -= 0.06; }   // (each friend has his own clear space)
 };
 const base = (who: Who, t: number): Act => { const o = still(poseAt(who, t)); if (o.on) perform(who, o, t * FPS); return o; };
 const HX = (o: Act) => o.p[0] + 1.28 * o.lean + 0.74 * o.bend + 0.1 * o.turn + 0.22 * o.tilt, HY = (o: Act) => o.p[1] + o.hop + 1.28 * o.sq + o.neck;

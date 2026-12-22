@@ -45,7 +45,7 @@ const back = (look: Look): HTMLCanvasElement => canvasTex("phBack" + look, 768, 
   for (const [n, y, d, r] of [[12, 40, 74, 8.5], [15, 118, 46, 5.5]]) for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, x = u * W, yy = y + d * 4 * u * (1 - u); soft(g0, x, yy, r * 4.4, "#ffc860", gold ? 0.6 : 1); disc(g0, x, yy, r, i % 3 === 1 ? "#ffd0a0" : "#fff2c8"); }
 }).image as HTMLCanvasElement;
 /** where the raccoon's sparkle sits (rel. to his head, x his k): always beside a face, never on one */
-const SPK: Partial<Record<Pic["id"], [number, number, number]>> = { hook: [-0.25, 0.25, 0.12], print: [0.13, 0.33, 0.12], pier: [0.13, 0.33, 0.12], group: [-0.29, -0.1, 0.1] };
+const SPK: Partial<Record<Pic["id"], [number, number, number]>> = { hook: [0.06, 0.31, 0.1], print: [0.13, 0.33, 0.12], pier: [0.13, 0.33, 0.12], group: [-0.29, -0.1, 0.1] };
 export class PicTex {
   dyn: Dyn; mat: THREE.MeshBasicMaterial;
   constructor(w: number, h: number, public ppm: number) { this.dyn = new Dyn(Math.round(w * ppm), Math.round(h * ppm)); this.mat = new THREE.MeshBasicMaterial({ map: this.dyn.tex, fog: false }); }
@@ -54,7 +54,8 @@ export class PicTex {
     const live = p.kind === "mirror" && !p.id.startsWith("port"), sp = sparkK(f, p.id), W = this.dyn.w, H = this.dyn.h, m = this.ppm; this.mat.color.setScalar(k);
     this.dyn.set(fkey([p.id, p.flip, p.bg, p.off, p.actors, sp, live ? Math.round(f) : 0]), (g) => {
       g.save(); if (p.flip) { g.translate(W, 0); g.scale(-1, 1); }
-      g.drawImage(back(p.bg), -W * 0.04, -H * 0.02, W * 1.08, H * 1.04);
+      const bare = p.kind === "mirror" && !p.actors.length; if (bare) g.filter = `blur(${Math.round(0.016 * m)}px)`;   // (an EMPTY glass: only light and colour, so nobody misses a person in it)
+      g.drawImage(back(p.bg), -W * 0.04, -H * 0.02, W * 1.08, H * 1.04); g.filter = "none"; if (bare) { this.shine(g, 0.62, 0.2, 0.34, "255,236,214"); this.shine(g, 0.3, 0.12, 0.3, "255,236,214"); }
       if (p.off > 0.02) { soft(g, W * 0.46, H * 0.5, H * 0.62, "#fff0c8", 0.5 * p.off); }   // (a touch too much flash, behind the people)
       else soft(g, W * 0.5, H * 0.46, H * 0.5, "#ffe2a0", 0.34);
       const pen = new Pen(g); pen.ol = 5; for (const a of p.actors) drawInPic(pen, a, live ? f : 0, W / 2, H / 2, m);

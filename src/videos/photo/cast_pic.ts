@@ -12,8 +12,10 @@ const oddLook = (o: Act): Act => { const k = Math.min(1, Math.max(o.lidL, o.lidR
 const alive = (a: PicActor, o: Act, f: number): Act => {
   const hist = (id: PicId, back: (g: number) => boolean) => picSpring(o, (i) => { const g = loopF(f - i); return back(g) ? picAt(id, g).actors.find((q) => q.who === a.who && (a.who === "rac" || q.k === a.k))?.pose ?? null : null; });
   if (hookSide(f)) return a.k === 1.36 || (a.who === "rac" && a.k < 1 && picAt("hook", f).actors.some((q) => q.who === "rac" && q.k === a.k)) ? hist("hook", hookSide) : o;
+  if (a.who === "pal" && f >= 311 && f < 339) return { ...actAt("pal", f / FPS), hop: 0 };
   if (a.who !== "bean") return o;
   if (f >= 339 && f < 395 && a.k <= 0.9) return { ...actAt("bean", f / FPS), hop: 0 };
+  if ((f >= 148 && f < 168 && a.k === 1) || (f >= 189 && f < 311 && (a.k === 1.12 || a.k === 0.76))) { const q = actAt("bean", f / FPS); return { ...q, hop: 0, lean: 0.4 * q.lean, bend: 0.4 * q.bend, turn: a.pose.turn, look: a.pose.look }; }   // (a mirror copies his real face)
   if (a.k === 1.12) { const c = f >= 270 ? 270 : f >= 168 ? 168 : 148; return hist("m2", (g) => g >= c); }
   return o;
 };

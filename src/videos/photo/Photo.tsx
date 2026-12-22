@@ -100,9 +100,9 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; fr?: number }> =
   </AbsoluteFill>
 );
 
-/** caption centre (fraction of the frame height) per frame range; every switch is a hard cut. FIRST PASS: the cam pass re-checks every framing (captions off faces, off "TELL ME" .82; never over the watermark or the hook-text band). */
+/** caption centre (fraction of the frame height) per frame range; every switch is a hard cut. HIGH on purpose: the phone app's own text covers the bottom, so never below .82; one height for the whole film, except over the crowd. */
 const CAP_Y: [number, number, number][] = [
-  [0, 487, 0.92], [487, 524, 0.632], [524, 598, 0.94], [598, TOTAL + 1, 0.92],
+  [0, 487, 0.8], [487, 524, 0.61], [524, TOTAL + 1, 0.8],
 ];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of
  *  a boundary are snapped onto it (see words.ts for the cut words); hangs are trimmed at boundaries (never a
@@ -113,15 +113,17 @@ const CAP_WORDS = WORDS.map((w) => {
   return { ...w, w: w.w.replace(/["“”]/g, ""), s: c !== undefined ? c / 30 + 0.0299 : w.s };
 }).map((w) => {
   let e = w.e; const till = (word: string, s0: number, f: number) => { if (w.w === word && w.s > s0) e = Math.min(w.e, f / 30 - 0.501); };
-  till("THAT?!", 0, 156); till("part.", 0, 226); till("below!", 0, 752);   // (nothing over the silent beats)
+  till("THAT?!", 0, 156); till("part.", 0, 226); till("below!", 0, 749);   // (nothing over the silent beats)
   for (const B of BOUNDS) if (w.s < B / 30 - 0.005 && w.e <= B / 30 && e + 0.5 > B / 30) e = Math.min(e, B / 30 - 0.501);
   return { ...w, e };
 });
 export const CAP_ISSUES = CAP_WORDS.filter((w) => BOUNDS.some((B) => w.s < B / 30 - 0.005 && w.e > B / 30)).map((w) => `${w.w}@${Math.round(w.s * 30)}`);
 if (CAP_ISSUES.length) console.warn("photo captions straddle a boundary:", CAP_ISSUES.join(" "));
-const capY = (f: number) => { for (const [a, b, y] of CAP_Y) if (f >= a && f < b) return y; return 0.9; };
-/** BEAN stands on the left with his trousers in frame: the words move right, onto the counter / the podium (part of the width) */
-const capX = (f: number) => (f >= 371 && f < 442 ? 0.17 : f >= 598 && f < 693 ? 0.19 : 0);
+const capY = (f: number) => { for (const [a, b, y] of CAP_Y) if (f >= a && f < b) return y; return 0.8; };
+/** off faces, mittens and trousers: the words move sideways onto a sweater, the counter or the drum (part of the width) */
+const capX = (f: number) => (f >= 189 && f < 230 ? -0.2 : f >= 270 && f < 311 ? -0.25 : f >= 311 && f < 339 ? -0.24 : f >= 339 && f < 361 ? 0.03 : f >= 361 && f < 371 ? 0.13 : f >= 371 && f < 395 ? -0.24 : f >= 395 && f < 442 ? 0.24 : f >= 442 && f < 487 ? 0.29 : f >= 598 && f < 642 ? 0.2 : f >= 642 && f < 693 ? -0.23 : 0);
+/** a soft shade under the watermark where a gold frame / white bulbs lie behind it */
+const wmShade = (f: number) => (f >= 487 && f < 524) || (f >= 556 && f < 598) || (f >= 749 && f < 759);
 /** the caption's soft dark halo everywhere (busy sets) */
 const capStrong = (_f: number) => true;
 
@@ -140,6 +142,7 @@ export const PhotoShort: React.FC = () => {
       {P.noOverlays ? null : <Bubble />}
       {P.noHook ? null : <HookText lines={HOOK_LINES} out={HOOK_OUT} top={HOOK_TOP} size={HOOK_SIZE} wordGap={HOOK_WORD_GAP} pulseAt={HOOK_PULSE} pulseBounce />}
       {P.noCaptions || !capsOn(f) ? null : <AbsoluteFill style={{ transform: `translateX(${capX(f) * 100}%)` }}><Captions words={CAP_WORDS} y={capY(f)} strong={capStrong(f)} /></AbsoluteFill>}
+      {wmShade(f) ? <div style={{ position: "absolute", left: "-10%", top: "4%", width: "62%", height: "11%", background: "radial-gradient(closest-side, rgba(40,10,50,0.55), rgba(40,10,50,0.32) 55%, rgba(40,10,50,0))" }} /> : null}
       {P.noWatermark ? null : <Watermark />}
     </AbsoluteFill>
   );

@@ -72,8 +72,8 @@ export const hits = (a: Rect, b: Rect, m = 0) => a.x0 < b.x1 + m && b.x0 < a.x1 
 
 /** the face box margins (x head radius): hair / beanie / goggles above, the chin below */
 const FACE_UP = 1.5, FACE_DN = 1.2, FACE_SIDE = 1.25, FACE_M = 10;
-/** the caption band (1080 x 1920 px) while captions show (CAP_Y 0.9, ~72 px words + the halo) */
-export const CAP_BAND: Rect = { x0: 0, x1: OW, y0: 0.855 * OH, y1: 0.95 * OH };
+/** the caption band (1080 x 1920 px) while captions show (CAP_Y 0.8, ~72 px words + the halo) */
+export const CAP_BAND: Rect = { x0: 0, x1: OW, y0: 0.76 * OH, y1: 0.84 * OH };
 const FACES = new Map<string, Rect[]>();
 /** the faces' boxes over frames [a, b] (inclusive; one shot): every character in the shot (story inShot) */
 export const facesOver = (a: number, b: number, step = 2): Rect[] => {

@@ -12,7 +12,7 @@ import { racState, racT, racPts, racUp, drawRac, RAC_FACE } from "./cast_ph_rac"
 export type { Who };
 const stateAt = (id: number, t: number, who: Sitter) => sitAt(who, id, t, camOf(id, F(t)).C);
 /** (contract: contact shadow) the size of the real raccoon: small beside BEAN; full size only when he jumps close to the lens for the last laugh */
-export const racSc = (f: number) => (f >= 189 && f < 230 ? 0.65 : f < 693 ? 0.8 : f < 752 ? 0.74 : f < 763 ? 0.88 : 0.84);
+export const racSc = (f: number) => (f >= 189 && f < 230 ? 0.65 : f < 693 ? 0.8 : f < 749 ? 0.74 : f < 759 ? 0.88 : 0.84);
 const racK = (id: number, t: number): Card => { const o = actAt("rac", t), b = o.on ? o.p : seatAt("rac", id), C = camOf(id, F(t)).C; return { O: b, S: racSc(F(t)), yaw: Math.atan2(C[0] - b[0], C[2] - b[2]), roll: 0 }; };
 /** the head centre of a character (world, on the card that is drawn) */
 export const headAt = (id: number, t: number, who: Who = "bean"): V3 => { if (who !== "rac") return unitW(seatK(who, id, t), sqT(stateAt(id, t, who), stateAt(id, t, who).hc)); const s = racState(actAt("rac", t), t * FPS, 0); return unitW(racK(id, t), racT(s, racUp(s, 0, RAC_FACE))); };
@@ -30,7 +30,7 @@ export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "gold
   prepStage(light, cam);
   const out: Stage = { places: [], fx: [] }, lt = lightOf(cam), f = F(t), B = camOf(id, f, cam), C = B.C;
   if (castOn(id, t, "rac")) { const s = racState(actAt("rac", t), f, lt); windowed(out.places, B, `beanRac|${id}|${fkey({ ...s, f: 0 })}`, racK(id, t), bbOf(racPts(s), 0.03 * UM), (p) => drawRac(p, s, RIM_C[id]), { shadow: false, cap: 2048 }); }
-  for (const m of crowdAt(f)) { const o = still(m.pose), s = sitState("bean", id, f, o, FLAT, lt, RIM_C[id]), K: Card = { O: o.p, S: m.s, yaw: Math.atan2(C[0] - o.p[0], C[2] - o.p[2]), roll: 0 }; windowed(out.places, B, `beanMini|${m.i}|${fkey({ o: { ...o, p: 0 }, lt })}`, K, bbOf([...bodyPts(s), ...lapPts(s), ...handPts(s)], 0.05 * UM), (p) => drawFigure(p, s), { shadow: false, cap: 1280 }); }
+  for (const m of crowdAt(f)) { const o = still(m.pose), s = sitState("bean", id, f, o, FLAT, lt, RIM_C[id]), K: Card = { O: o.p, S: m.s, yaw: Math.atan2(C[0] - o.p[0], C[2] - o.p[2]), roll: 0 }; windowed(out.places, B, `beanMini|${m.i}|${fkey({ o: { ...o, p: 0 }, lt })}`, K, bbOf([...bodyPts(s), ...lapPts(s), ...handPts(s)], 0.05 * UM), (p) => drawFigure(p, s, m.i > 2), { shadow: false, cap: 1280 }); }
   for (const who of (["ada", "bo", "pal", "bean"] as Sitter[]).filter((w) => castOn(id, t, w))) {
     const s = sitAt(who, id, t, C, lt), K = seatK(who, id, t), key = fkey({ ...s, f: 0, id: 0 });
     windowed(out.places, B, `beanBody|${who}|${id}|${key}`, K, bbOf(bodyPts(s), 0.06 * UM), (p) => drawSitBody(p, s), { shadow: false, cap: 2048 });

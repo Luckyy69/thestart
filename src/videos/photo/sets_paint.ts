@@ -54,3 +54,17 @@ export const scaleTile = () => ctex("phScaleTile", 512, 512, (g) => {
   g.fillStyle = "#e8d8d8"; g.fillRect(0, 0, 512, 512); const q = 512 / 6; for (let r = 13; r >= -1; r--) for (let c = -1; c <= 6; c++) { const x = (c + (((r % 2) + 2) % 2 ? 0.5 : 0)) * q + q / 2, y = r * q * 0.5; g.beginPath(); g.arc(x, y, q * 0.56, 0, TAU); g.fillStyle = lin(g, 0, y - q * 0.3, 0, y + q * 0.56, [[0, "#b89aa8"], [1, "#fff4ea"]]); g.fill(); g.lineWidth = 5; g.strokeStyle = "rgba(90,14,50,0.55)"; g.stroke(); }
 });
 void THREE;
+
+/** THE VOTE CURTAIN: crisp gold embroidery with ink lines (two scalloped braids, a row of diamonds with stars, a fringed hem) on a red cloth, the folds painted deep, a warm pool of lamp light
+ *  low in the middle. u = 0 at the outer edge; fold(u, v) = -1 (valley) .. 1 (crest) */
+export const curtainCloth = (W: number, H: number, sd: number, fold: (u: number, v: number) => number, K = 460) => ctex("phCurtainCloth" + sd, Math.round(W * K), Math.round(H * K), (g) => {
+  const w = Math.round(W * K), h = Math.round(H * K), Y = (v: number) => (1 - v) * h, N = 9, c = w / N; g.fillStyle = "#e23a4e"; g.fillRect(0, 0, w, h); g.lineJoin = g.lineCap = "round";
+  for (let r = 0; r < 24; r++) for (let i = 0; i <= N * 2; i++) { const x = (i + (r % 2) * 0.5) * (c / 2), y = (r + 0.5) * (h / 24); g.fillStyle = "rgba(255,150,120,0.5)"; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fill(); }
+  const braid = (v: number, up: number) => { const path = () => { g.beginPath(); for (let i = 0; i < N * 2; i++) { const x = (i * c) / 2; g.moveTo(x, Y(v)); g.quadraticCurveTo(x + c / 4, Y(v) + up * c * 0.36, x + c / 2, Y(v)); } }; path(); g.lineWidth = 40; g.strokeStyle = INK; g.stroke(); path(); g.lineWidth = 26; g.strokeStyle = "#ffc23a"; g.stroke(); path(); g.lineWidth = 8; g.strokeStyle = "#ffe9a0"; g.stroke(); for (let i = 0; i <= N * 2; i++) { g.beginPath(); g.arc((i * c) / 2, Y(v), 22, 0, TAU); g.fillStyle = INK; g.fill(); g.beginPath(); g.arc((i * c) / 2, Y(v), 15, 0, TAU); g.fillStyle = "#fff0d8"; g.fill(); } };
+  const dia = (x: number, y: number, a: number, b: number, col: string, ink = true) => { g.beginPath(); g.moveTo(x, y - b); g.lineTo(x + a, y); g.lineTo(x, y + b); g.lineTo(x - a, y); g.closePath(); if (ink) { g.lineWidth = 26; g.strokeStyle = INK; g.stroke(); } g.lineWidth = 10; g.strokeStyle = g.fillStyle = col; g.stroke(); g.fill(); };
+  for (let i = 0; i < N; i++) { const x = (i + 0.5) * c, y = Y(0.625); dia(x, y, c * 0.33, c * 0.6, "#ffc23a"); dia(x, y, c * 0.2, c * 0.37, i % 2 ? "#7a3f9c" : "#18938f"); g.beginPath(); g.arc(x, y, c * 0.085, 0, TAU); g.fillStyle = "#ffe9a0"; g.fill(); }
+  braid(0.5, 1); braid(0.75, -1); braid(0.3, 1); g.fillStyle = INK; g.fillRect(0, Y(0.07) - 6, w, h); g.fillStyle = "#ffc23a"; g.fillRect(0, Y(0.066), w, h);
+  const im = g.getImageData(0, 0, w, h), d = im.data, sm = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
+  for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) { const u = x / w, v = 1 - y / h, f = fold(u, v), lamp = Math.exp(-(((u - 1) / 0.42) ** 2) - ((v - 0.32) / 0.24) ** 2), k = (0.5 + 0.5 * sm((f + 0.95) / 1.25)) * (1 - 0.5 * sm((v - 0.8) / 0.2) - 0.16 * (1 - sm(v / 0.35))) * (0.86 + 0.34 * lamp), hi = 0.2 * sm((f - 0.55) / 0.45), q = (y * w + x) * 4; d[q] = Math.min(255, d[q] * k + hi * 160 + 26 * lamp); d[q + 1] = Math.min(255, d[q + 1] * k * 0.98 + hi * 80 + 20 * lamp); d[q + 2] = Math.min(255, d[q + 2] * (k * 0.9 + 0.1) + hi * 60); }
+  g.putImageData(im, 0, 0);
+});

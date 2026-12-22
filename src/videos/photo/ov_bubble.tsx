@@ -48,9 +48,9 @@ const TELL_MIN = 0.77 * OH;
 const lay = (): Lay => {
   if (LAY) return LAY;
   // the faces are sampled over each piece's OWN window
-  const B0 = 701, T0 = WF.tell - 6, E1 = 751;
+  const B0 = 701, T0 = WF.tell - 6, E1 = 748;
   const faces = facesOver(B0, E1), bodies = bodiesOver(B0, E1), hard = [...faces, CAP_BAND], w = [...faces.map(() => 40), 1];
-  const facesT = facesOver(T0, E1), bodiesT = bodiesOver(T0, E1), hardT = [...facesT, { ...CAP_BAND, y0: 0.905 * OH }], wT = [...facesT.map(() => 40), 1];
+  const facesT = facesOver(T0, E1), bodiesT = bodiesOver(T0, E1), hardT = [...facesT, { ...CAP_BAND, y0: 0.905 * OH, y1: 0.95 * OH } /* (no caption while TELL ME stands: only a floor for it) */], wT = [...facesT.map(() => 40), 1];
   // the bubble at cap c: "HAPPENED" (the longest line) as big as fits (>= MIN_CAP), squeezed >= MIN_SX, the whole bubble + its sticker
   // inside BUDGET (x 0.075 .. 0.925)
   const geo = (cap: number) => {
