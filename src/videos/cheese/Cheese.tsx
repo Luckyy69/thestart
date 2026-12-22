@@ -100,9 +100,9 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; fr?: number }> =
   </AbsoluteFill>
 );
 
-/** caption centre (fraction of the frame height): .78 everywhere; .74 while they jump (150-183: above the lifted mittens); .765 while TELL ME is up (between the two chests, above the mittens). The switch is the hard cut 776. */
+/** caption centre (fraction of the frame height): .78 everywhere; .74 while they jump (150-183: above the lifted mittens); .765 from 724 on (between the two chests, above the mittens). The switch is the hard cut 776. */
 const CAP_Y: [number, number, number][] = [
-  [0, 150, 0.78], [150, 183, 0.74], [183, 776, 0.78], [776, TOTAL + 1, 0.765],
+  [0, 150, 0.78], [150, 183, 0.74], [183, 724, 0.78], [724, TOTAL + 1, 0.765],
 ];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of
  *  a boundary are snapped onto it (see words.ts for the cut words); hangs are trimmed at boundaries (never a

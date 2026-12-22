@@ -197,7 +197,7 @@ export const wordAt = (i: number, f: number): WState => {
   } else if (id === 7) { d = [0, 0.05 + 0.12 * Math.abs(Math.sin((f - 708) * 0.4 + i * 0.3)), 0]; }
   if (!d) return off; if (id === 3 && f >= 501 && f < 518) { F.eye = 1.16; if (i > 1) d = [(d as V3)[0] + 0.5, (d as V3)[1], (d as V3)[2]]; }   // (THE CLOSE-UP: C and H alone, huddled, the biggest eyes of the film)
   const D = d as V3; F.lid = Math.max(F.lid, lidEnv(f, 392 + i, 1, 1, 1), lidEnv(f, 429 + i, 1, 1, 1));
-  const K = f >= 501 && f < 518 ? 1 : f >= 485 && f < 501 ? 0.9 : 0.86, dx = f >= 485 && f < 501 ? -0.12 : 0, up = id === 7 ? 0.06 : f < 379 ? -0.2 : f < 416 ? 0.01 : 0;   // (per framing: the outer cells stay visible, the last E stays whole)
+  const K = f >= 501 && f < 518 ? 1 : f >= 485 && f < 501 ? 0.9 : 0.86, dx = f >= 485 && f < 501 ? -0.12 : 0, up = id === 7 ? -0.04 : f < 379 ? -0.2 : f < 416 ? 0.01 : 0;   // (per framing: the outer cells stay visible, the last E stays whole)
   return { on: true, p: at(WORD_C, (x + D[0]) * K + dx, D[1] * K + up, D[2] + 0.12 * L.xs[i] * L.xs[i] * WORD_H), h: WORD_H * K, sx: 1 - 0.6 * sq, sy: 1 + sq, rz, ry: F.eye > 1 ? (i ? -0.16 : 0.16) : 0, ...F };
 };
 /** THE CELLS (0..4 = left to right; 2 = the top one, the LAST to sleep). Each arrival [frame, strength 0..1]; OUT = the frame each one stops answering (dims, shuts its eyes) */
@@ -437,8 +437,8 @@ export const CAMS: Record<number, CK[]> = {
     FL(667, VA(0.39), 1.68, 0.69, 60, 0.36, 0.5), FL(694, VA(0.39), 1.56, 0.69, 60, 0.38, 0.5, { ease: "push" }),
     FL(694, VA(0.02), 1.22, 0.672, 60, 0.45, 0.477), FL(708, VA(0.02), 1.18, 0.672, 60, 0.48, 0.477)],
   7: [FR(708, CV(0, -2.5), 3.05, 0.46, 48, 7, { hy: 2.0, cy: 2.1 }), FR(724, CV(0, -2.5), 2.8, 0.46, 48, 2, { hy: 2.0, cy: 2.1 })],
-  8: [FL(724, VA(0.39), 1.56, 0.676, 66, 0.5, 0.478), FL(740, VA(0.39), 1.52, 0.676, 66, 0.49, 0.478),
-    FL(740, VA(0.39), 1.52, 0.676, 52, 0.45, 0.472), FL(776, VA(0.39), 1.48, 0.676, 52, 0.46, 0.472),
+  8: [FL(724, VA(0.39), 1.56, 0.688, 66, 0.5, 0.478), FL(740, VA(0.39), 1.52, 0.688, 66, 0.49, 0.478),
+    FL(740, VA(0.39), 1.52, 0.702, 52, 0.45, 0.472), FL(776, VA(0.39), 1.48, 0.702, 52, 0.46, 0.472),
     FL(776, VA(0.39), 1.48, 0.69, 56, 0.47, 0.54, { roll: 0.015 }), FL(800, VA(0.39), 1.46, 0.69, 56, 0.45, 0.54),
     FL(800, VA(0.39), 1.6, 0.6, 44, 0.42, 0.5), FL(831, VA(0.39), 1.54, 0.6, 44, 0.42, 0.5, { ease: "push" }),
     HK0(BEAT.loopCut), HK1(TOTAL + 31)],
