@@ -11,7 +11,7 @@ import { InkPass, noInkFallback } from "../bridge/ink";
 import { LensBlur, GrainEffect } from "../bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../bridge/grade";
 import { Kit } from "../bridge/build";
-import { TOTAL, SHOTS, CAP_OFF, HOOK_LINES, HOOK_OUT, HOOK_TOP, HOOK_PULSE, HOOK_SIZE, HOOK_WORD_GAP, layersAt, dofAt } from "./story";
+import { TOTAL, SHOTS, CUTS, CAP_OFF, HOOK_LINES, HOOK_OUT, HOOK_TOP, HOOK_PULSE, HOOK_SIZE, HOOK_WORD_GAP, layersAt, dofAt } from "./story";
 import { WORDS } from "./words";
 import { Iris } from "./ov_iris";
 import { Bubble } from "./ov_bubble";
@@ -101,19 +101,19 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; fr?: number }> =
 );
 
 /** caption centre (fraction of the frame height) per frame range; every switch is a hard cut. FIRST PASS: the cam pass re-checks every framing (captions off faces, off "TELL ME" .82). */
-const CAP_Y: [number, number, number][] = [[0, 349, 0.92], [349, 590, 0.92], [590, 684, 0.92], [684, 721, 0.93], [721, 752, 0.955], [752, TOTAL + 1, 0.93]];
+const CAP_Y: [number, number, number][] = [[0, 269, 0.92], [269, 307, 0.89], [307, 349, 0.92], [349, 386, 0.955], [386, 421, 0.92], [421, 457, 0.968], [457, 543, 0.92], [543, 565, 0.968], [565, 605, 0.92], [605, 684, 0.955], [684, 721, 0.93], [721, 752, 0.955], [752, TOTAL + 1, 0.93]];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of
  *  a boundary are snapped onto it (see words.ts for the cut words); hangs are trimmed at boundaries (never a
  *  spoken span). CAP_ISSUES must stay empty. */
 const BOUNDS = [...new Set([...SHOTS.slice(1).map((s) => s.a), ...CAP_Y.slice(1).map((r) => r[0])])].filter((b) => b < TOTAL).sort((x, y) => x - y);
 /** sentence ends: [word frame, the caption is gone at] */
-const STOPS: [number, number][] = [[176, 202], [288, 303], [386, 402], [421, 454], [587, 604], [708, 720], [734, 752]];
+const STOPS: [number, number][] = [[176, 185], [288, 303], [386, 402], [421, 454], [587, 604], [708, 720], [734, 752]];
 const CAP_WORDS = WORDS.map((w) => {
-  const c = BOUNDS.find((k) => Math.abs(w.s * 30 - k) < 1.5);
+  const c = [...CUTS, 656].find((k) => Math.abs(w.s * 30 - k) < 1.5);
   return { ...w, w: w.w.replace(/["“”]/g, ""), s: c !== undefined ? c / 30 + 0.0299 : w.s };
 }).map((w) => {
   let e = w.e; for (const [k, stop] of STOPS) if (Math.abs(w.s * 30 - k) < 2) e = stop / 30 - 0.501;   // (nothing over the silent beats)
-  for (const B of BOUNDS) if (w.s < B / 30 - 0.005 && w.e <= B / 30 && e + 0.5 > B / 30) e = Math.min(e, B / 30 - 0.501);
+  for (const B of [...new Set([...BOUNDS, ...CUTS, 656])]) if (w.s < B / 30 - 0.005 && w.e <= B / 30 && e + 0.5 > B / 30) e = Math.min(e, B / 30 - 0.501);
   return { ...w, e };
 });
 export const CAP_ISSUES = CAP_WORDS.filter((w) => BOUNDS.some((B) => w.s < B / 30 - 0.005 && w.e > B / 30)).map((w) => `${w.w}@${Math.round(w.s * 30)}`);

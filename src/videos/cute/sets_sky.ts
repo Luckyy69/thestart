@@ -8,10 +8,8 @@ import { CloudCards } from "./sets_cukit";
 import { AURORA_GLSL } from "./sets_water";
 export const SUN_D = 230;
 const V = new THREE.Vector3(), WHITE = new THREE.Color("#ffffff");
-/** (109-126: it would sit behind the watermark. 33-70: story puts the disc right behind BEAN's hair and the hook text; it hangs in the free sky on the left instead) */
-const sunAt = (f: number): [number, number, number] => (f >= 33 && f < 70 ? [4.2, 8.6, 1.7] : f >= 109 && f < 126 ? [30.5, 8.8, 2.2] : sunDeg(f));
 /** the sun centre (world) for the lens at p + its radius (m) */
-export const sunNow = (f: number, p: THREE.Vector3) => { const [az, el, r] = sunAt(f).map((v) => (v * Math.PI) / 180), d = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); return { p: p.clone().addScaledVector(d, SUN_D), r: SUN_D * Math.tan(r) }; };
+export const sunNow = (f: number, p: THREE.Vector3) => { const [az, el, r] = sunDeg(f).map((v) => (v * Math.PI) / 180), d = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); return { p: p.clone().addScaledVector(d, SUN_D), r: SUN_D * Math.tan(r) }; };
 const card = (map: THREE.Texture, parent: THREE.Object3D) => { const mat = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false }), m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); m.layers.set(NOINK); m.frustumCulled = false; parent.add(m); return { m, mat }; };
 const STARS: [number, number, number][] = Array.from({ length: 80 }, (_, i) => [-48 + 96 * hash2(i, 1), 10 + 42 * Math.pow(hash2(i, 2), 0.8), i % 7 === 0 ? 0.5 + 0.25 * hash2(i, 3) : 0.14 + 0.22 * hash2(i, 3)]);
 /** FAR HILLS: a ring of broad far ICE RIDGE silhouettes round the lens (NOINK, always behind the bergs + clouds, in front of the sun): el(az) in degrees; lighter along the top, hazy at the foot */

@@ -5,7 +5,7 @@ import { NOINK } from "../bridge/ink";
 import { ICE, RIDGE, cycSin } from "./story";
 /** the aurora bands (shared by the sky and its mirror): colour at (az, el) in degrees */
 export const AURORA_GLSL = `vec3 band(float az, float el, float e0, float h, float ph, vec3 lo, vec3 hi){ float c = e0 + 4.5 * sin(az * 0.085 + ph + uT * 0.6) + 2.0 * sin(az * 0.19 - ph + uT); float u = (el - c) / h; float a = smoothstep(-0.16, 0.06, u) * (1.0 - smoothstep(0.05, 1.0, u)); float r = 0.62 + 0.24 * sin(az * 0.55 + ph * 3.0 + uT * 1.7) + 0.14 * sin(az * 1.15 - uT * 1.2); return mix(lo, hi, smoothstep(0.0, 0.7, u)) * a * r; }
-  vec3 aurora(float az, float el){ return band(az, el, 13.0, 16.0, 0.4, vec3(0.10, 0.95, 0.55), vec3(0.55, 0.12, 0.85)) + 0.8 * band(az, el, 24.0, 18.0, 2.6, vec3(0.08, 0.75, 0.75), vec3(0.85, 0.12, 0.62)) + 0.55 * band(az, el, 37.0, 20.0, 4.4, vec3(0.12, 0.8, 0.5), vec3(0.6, 0.15, 0.9)); }`;
+  vec3 aurora(float az, float el){ return band(az, el, 9.0, 15.0, 0.4, vec3(0.06, 0.95, 0.42), vec3(0.75, 0.10, 0.80)) + 0.85 * band(az, el, 19.0, 17.0, 2.6, vec3(0.05, 0.80, 0.62), vec3(0.95, 0.12, 0.62)) + 0.6 * band(az, el, 32.0, 20.0, 4.4, vec3(0.10, 0.85, 0.45), vec3(0.75, 0.15, 0.85)); }`;
 const C = (h: string) => new THREE.Color(h);
 export class Water {
   m: THREE.Mesh; mat: THREE.ShaderMaterial;
@@ -24,7 +24,7 @@ export class Water {
           c = mix(c, cL, 0.6 * dabs(q, 0.42, 0.0) * fade); c = mix(c, cA * 0.8, 0.45 * dabs(q * vec2(0.8, 0.9) + 11.3, 0.62, 4.0) * fade);
           float s = exp(-pow((az - uSun) / 5.0, 2.0)); c = mix(c, cS, (0.35 * s * smoothstep(20.0, 90.0, d)) + s * 0.85 * dabs(q * vec2(1.7, 1.5) + 5.0, 0.35, 9.0) * (1.0 - smoothstep(30.0, 90.0, d)));
           c = mix(c, cS, 0.10 * uGold);
-          vec3 n = mix(nA, nB, smoothstep(5.0, 90.0, d)); n += uK * 0.55 * aurora(az + 1.2 * sin(el * 2.6 + uD * 3.0), 9.0 + el * 2.1); n = mix(n, vec3(0.62, 0.78, 1.0), 0.16 * dabs(q * 0.7, 0.55, 2.0) * fade);
+          vec3 n = mix(nA, nB, smoothstep(5.0, 90.0, d)); n += uK * 0.8 * aurora(az + 0.6 * sin(el * 2.6 + uD * 3.0), 6.0 + el * 1.9); n = mix(n, vec3(0.62, 0.78, 1.0), 0.16 * dabs(q * 0.7, 0.55, 2.0) * fade);
           gl_FragColor = vec4(mix(c * uTint, n, uN), 1.0); }` });
     this.m = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), this.mat); this.m.rotation.x = -Math.PI / 2; this.m.position.y = y; this.m.layers.set(NOINK); this.m.frustumCulled = false; parent.add(this.m);
   }

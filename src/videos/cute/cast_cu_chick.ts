@@ -51,8 +51,9 @@ export const drawChick = (p: Pen, s: ChickS, rimC = "#ffc4dc") => {
   const o = s.o, g = p.g, T = o.turn, fo = foot(s), olS = p.ol, d = dims(s), pr = cl01(o.press); p.ol = 5;
   g.save(); g.translate(fo[0], fo[1]); g.rotate(o.lean); g.scale(1 - 0.75 * o.sq, 1 + o.sq); g.translate(-300, -975); g.lineCap = "round"; g.lineJoin = "round";
   // the flat round feet, three soft toes (sitting: they swing up in front, toes at us)
-  for (const sd of [-1, 1]) if (o.snug < 0.6) {
-    const q = U(sd * (0.084 + 0.035 * o.sit) + 0.02 * T, 0.034 + 0.026 * o.sit), rx = M(0.06), ry = M(0.027 + 0.02 * o.sit), toe = [-0.62, 0, 0.62].map((k): [number, number, number] => [q[0] + k * rx, q[1] + (o.sit > 0.5 ? -0.5 : 0.3) * ry, rx * 0.4]);
+  const hide = cl01((o.snug - 0.06) / 0.62), hs = hide * hide * (3 - 2 * hide);   // (snuggling: the feet draw in behind its own fluff)
+  for (const sd of [-1, 1]) if (hide < 1) {
+    const q = U(sd * (0.084 + 0.035 * o.sit - 0.02 * hs) + 0.02 * T, 0.034 + 0.026 * o.sit + 0.055 * hs), rx = M(0.06), ry = M(0.027 + 0.02 * o.sit), toe = [-0.62, 0, 0.62].map((k): [number, number, number] => [q[0] + k * rx, q[1] + (o.sit > 0.5 ? -0.5 : 0.3) * ry, rx * 0.4]);
     for (const [x, y, r] of toe) p.ell(x, y, r, Math.min(r, ry * 0.8), P.foot, 9); p.ell(q[0], q[1], rx, ry, P.foot, 9); for (const [x, y, r] of toe) p.ell(x, y, r, Math.min(r, ry * 0.8), P.foot, 0); p.ell(q[0], q[1], rx, ry, P.foot, 0);
     p.ell(q[0] - rx * 0.2, q[1] - ry * 0.35, rx * 0.42, ry * 0.22, rgba("#ffd08a", 0.9), 0);
   }
@@ -94,7 +95,7 @@ export const drawChick = (p: Pen, s: ChickS, rimC = "#ffc4dc") => {
   // snuggled: its own fluff comes up over the cheeks
   if (o.snug > 0.03) p.clip(pts.map(rot), () => { const y0 = fy(-0.155 + 0.083 * cl01(o.snug)), top = (x: number) => y0 - M(0.05) * cl01(o.snug) * Math.min(1, Math.abs((x - F[0]) / M(0.2))) ** 2; for (const [dy, c, n, sd] of [[0, "#8f9bc8", 11, 5], [0.009, "#c7d0ea", 12, 6], [0.04, "#e3e8f8", 13, 8]] as [number, string, number, number][]) p.poly([...tuftLine(F[0] - M(0.32), F[0] + M(0.32), (x) => top(x) + M(dy), n, M(0.019), -1, sd), [F[0] + M(0.4), F[1] + M(0.5)], [F[0] - M(0.4), F[1] + M(0.5)]], rgba(c, dy > 0.02 ? 0.75 : 1), 0); alpha(p, cl01(o.snug * 1.5), () => p.clip([...tuftLine(F[0] - M(0.32), F[0] + M(0.32), (x) => top(x) + M(0.04), 13, M(0.012), -1, 8), [F[0] + M(0.4), F[1] + M(0.5)], [F[0] - M(0.4), F[1] + M(0.5)]], down)); });
   // the eyes: deep, wet, a lit pool below, three round highlights
-  const sp = cl01(o.spark), R = 0.0505 + 0.0125 * sp, sqz = 0.62 * cl01((pr - 0.25) / 0.6);
+  const sp = cl01(o.spark), R = 0.0505 + 0.0125 * sp, sqz = 0.8 * cl01((pr - 0.25) / 0.6);
   for (const [sd, lid] of [[-1, o.lidL], [1, o.lidR]] as [number, number][]) {
     const u = sd * 0.445, x = cx(u) + M(0.006 * o.look[0]), y = fy(0.024 - 0.008 * o.look[1]), k = kx(u), rx = M(R) * k, ry = M(R * 1.13), l = cl01(lid);
     if (l > 0.85) { p.stroke(thru([x - rx * 0.95, y], [x, y + ry * 0.55], [x + rx * 0.95, y], 14), 10); p.stroke(thru([x + sd * rx * 0.95, y], [x + sd * rx * 1.06, y + ry * 0.04], [x + sd * rx * 1.16, y - ry * 0.02], 4), 7); continue; }
@@ -103,7 +104,7 @@ export const drawChick = (p: Pen, s: ChickS, rimC = "#ffc4dc") => {
       const lx = o.look[0] * rx * 0.16, ly = o.look[1] * ry * 0.16; glow(p, x + lx, y + ry * 0.6 + ly, rx * 1.2, "#5b4be8", 0.85); glow(p, x + lx, y + ry * 0.82 + ly, rx * 0.95, "#79dcff", 0.75); glow(p, x + lx + rx * 0.1, y + ry * 0.95 + ly, rx * 0.6, "#ffd9f0", 0.55);
       const h = 0.35 + 0.075 * sp; p.ell(x - rx * 0.3 + lx, y - ry * 0.36 + ly, rx * h, ry * h, WHITE, 0); p.ell(x + rx * 0.4 + lx, y + ry * 0.3 + ly, rx * 0.19, ry * 0.19, rgba(WHITE, 0.97), 0); p.ell(x + rx * 0.38 + lx, y - ry * 0.44 + ly, rx * (0.07 + 0.08 * sp), ry * (0.07 + 0.08 * sp), WHITE, 0); p.ell(x - rx * 0.2 + lx, y + ry * 0.62 + ly, rx * 0.1 * sp, ry * 0.08 * sp, rgba(WHITE, 0.9), 0);
     });
-    if (l > 0.04) { const yl = y - ry + 2 * ry * l, w = rx * Math.sqrt(Math.max(0, 1 - ((yl - y) / ry) ** 2)); const bow = o.brow < -1 ? 2 : ry * 0.26 * Math.sin(Math.PI * l), q = thru([x - w, yl - bow * 0.4], [x, yl + bow], [x + w, yl - bow * 0.4], 14); p.clip(E, () => p.poly([...q, [x + rx * 1.2, y - ry * 1.3], [x - rx * 1.2, y - ry * 1.3]], "#dfe4f8", 0)); p.stroke(q, 8.5); }
+    if (l > 0.04) { const yl = y - ry + 2 * ry * l, w = rx * Math.sqrt(Math.max(0, 1 - ((yl - y) / ry) ** 2)); const bow = o.brow < -1 ? 2 : ry * 0.26 * Math.sin(Math.PI * l), q = thru([x - w, yl - bow * 0.4], [x, yl + bow], [x + w, yl - bow * 0.4], 14); p.clip(E, () => p.poly([...q, [x + rx * 1.2, y - ry * 1.3], [x - rx * 1.2, y - ry * 1.3]], "#dfe4f8", 0)); p.stroke(q, lerp(8.5, 5, cl01(o.snug * 2))); }
     // the clench: the round cheeks push the lower lids up (the same squint as BEAN's)
     if (sqz > 0.02) { const yl = y + ry * (1 - 0.62 * sqz), w = rx * Math.sqrt(Math.max(0, 1 - ((yl - y) / ry) ** 2)), up = ry * 0.24 * sqz, q = thru([x - w - 2, yl + 3], [x, yl - up], [x + w + 2, yl + 3], 14); const E2 = E.map(([a, b]): P2 => [x + (a - x) * 1.07, y + (b - y) * 1.07]); p.clip([...q, [x + rx * 1.3, y + ry * 1.3], [x - rx * 1.3, y + ry * 1.3]], () => p.poly(E2, "#ffd3e0", 0)); p.stroke(q, 6.5); }
   }
@@ -111,7 +112,8 @@ export const drawChick = (p: Pen, s: ChickS, rimC = "#ffc4dc") => {
   const bk = cl01(Math.max(-o.brow / 6, (pr - 0.2) / 0.4)); if (bk > 0.03) for (const sd of [-1, 1]) { const x = cx(sd * 0.43), y = fy(0.111 + 0.012 * pr), w = M(0.02) * bk * kx(sd * 0.43), wy = M(0.013) * pr; p.stroke(thru([x - sd * w, y - wy], [x, y - M(0.004) * pr], [x + sd * w, y + wy * 0.5], 8), 9.5, "#aebcf4"); }
   // the tiny closed beak; under it THE CLENCH (last laugh)
   const by = fy(-0.03 + 0.012 * pr), bw = M(0.028) * Math.max(0.8, kx(0)), bh = M(0.02), bx = cx(0) + M(0.012 * T);
-  if (pr > 0.3) local(p, bx, fy(-0.084), 0, () => clenchMouth(p, 0.1 + 0.9 * pr, HEAD_K * 0.66));
+  if (pr > 0.3) for (const sd of [-1, 1]) glow(p, bx + sd * M(0.085), fy(-0.082), M(0.07), "#ff6f92", 0.7 * cl01((pr - 0.3) / 0.4));
+  if (pr > 0.3) local(p, bx, fy(-0.09), 0, () => clenchMouth(p, 0.1 + 0.9 * pr, HEAD_K * 0.92, 1.45));
   const D: P2[] = [...thru([bx - bw, by], [bx - bw * 0.4, by - bh * 0.85], [bx, by - bh], 6), ...thru([bx, by - bh], [bx + bw * 0.4, by - bh * 0.85], [bx + bw, by], 6), ...thru([bx + bw, by], [bx + bw * 0.45, by + bh * 0.8], [bx, by + bh], 6), ...thru([bx, by + bh], [bx - bw * 0.45, by + bh * 0.8], [bx - bw, by], 6)];
   p.poly(D, P.beak, 5); p.clip(D, () => p.ell(bx, by + bh * 0.9, bw, bh * 0.6, rgba("#e06a1e", 0.6), 0)); p.ell(bx - bw * 0.25, by - bh * 0.4, bw * 0.26, bh * 0.2, rgba(WHITE, 0.9), 0);
   g.restore();

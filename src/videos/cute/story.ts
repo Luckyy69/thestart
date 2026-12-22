@@ -59,7 +59,7 @@ export const LOOK_RAMPS: [Look, Look, number, number, Place][] = [
   ["hot", "brain", 440, BEAT.lookEach, "room"],               // after the burst
   ["brain", "calm", BEAT.puffPop + 2, 582, "room"],           // the grumpy puff has popped: blue-green
 ];
-export const CUTS = [33, 70, 109, 126, 147, 185, 230, 269, 307, 349, 365, 386, 410, 421, 457, 500, 543, 565, 590, 605, 638, 684, 721, 752, 778];
+export const CUTS = [33, 70, 109, 126, 147, 185, 230, 269, 307, 349, 365, 386, 410, 421, 457, 500, 543, 565, 590, 605, 684, 721, 752, 778];
 export const shotAt = (f: number) => { for (const s of SHOTS) if (f >= s.a && f < s.b) return s; return SHOTS[SHOTS.length - 1]; };
 export const layersAt = (f: number): { id: number; alpha: number }[] => [{ id: shotAt(f).id, alpha: 1 }];
 
@@ -103,22 +103,25 @@ export const MOUND_TOP = 0.62, MOUND_C: V3 = [0, 0, 0.32], MOUND_R: [number, num
 export const CHICK_ICE: V3 = [0, MOUND_TOP, 0.35], BEAN_ICE: V3 = [0.42, 0, -0.18], PAL_ICE: V3 = [-0.42, 0, -0.18];
 /** ROOM: the operators' round STAGE (radius STAGE_R, y 0) in a moat; the grumpy button's broad step + dome behind them, in the middle (planted from the first look) */
 export const STAGE_R = 1.45, BEAN_ROOM: V3 = at(ROOM, 0.47, 0, 0), PAL_ROOM: V3 = at(ROOM, -0.47, 0, 0);
-export const GRUMP_P: V3 = at(ROOM, 0, 0, -0.4), GRUMP_STEP = 0.16, GRUMP_R = 0.36, GRUMP_H = 0.27;
+export const GRUMP_P: V3 = at(ROOM, 0, 0, -0.4), GRUMP_STEP = 0.16, GRUMP_R = 0.432, GRUMP_H = 0.27;
 /** the wall of round windows (plane z WALL_Z rel. ROOM): [x, y, r]; the first is the big one. THE CHICK stands giant outside (GIANT_P = its feet, GIANT_S = its size x) */
 export const WALL_Z = -3.0, WINS: [number, number, number][] = [[-0.62, 2.45, 1.16], [1.5, 1.42, 0.5], [-2.55, 1.6, 0.56], [2.75, 2.05, 0.56], [0.42, 4.55, 0.52], [-2.35, 3.5, 0.56], [2.75, 4.15, 0.5], [-0.95, 4.55, 0.42]];
 export const GIANT_P: V3 = at(ROOM, -0.62, -1.05, -4.7), GIANT_S = 11.5;
 /** THE CUTE METER: a big round glass disc on the wall, right of the big window (centre, radius) */
 export const METER_P: V3 = at(ROOM, 1.32, 2.98, WALL_Z + 0.24), METER_R = 0.66;
 /** RIDGE: the two broad snow ledges behind the cast [half width, top y, centre z, half depth] (rel. RIDGE): front = AGGRESSION, back = CUTE */
-export const LEDGES: [number, number, number, number][] = [[3.4, 3.05, -5.6, 0.6], [2.9, 4.02, -6.7, 0.6]];
+export const LEDGES: [number, number, number, number][] = [[3.4, 1.64, -5.6, 0.6], [2.9, 2.71, -6.7, 0.6]];
+/** THE LETTER HILL is a broad snow island far out in the frozen lake: LEDGES are "hill units", blown up HILL_K times away from HILL_O (rel. RIDGE; the lens of the settled picture, so its size on
+ *  screen does not change with the distance, only the lake gets its room) */
+export const HILL_K = 3.6, HILL_O: V3 = [0, 1.85, 2.74], hillW = (p: V3): V3 => [RIDGE[0] + HILL_O[0] + (p[0] - HILL_O[0]) * HILL_K, RIDGE[1] + HILL_O[1] + (p[1] - HILL_O[1]) * HILL_K, RIDGE[2] + HILL_O[2] + (p[2] - HILL_O[2]) * HILL_K];
 /** THE SNOW HOUSE (ICE): dome centre + radius */
 export const HOUSE_P: V3 = [-3.1, 0, -5.4], HOUSE_R = 1.25;
 /** the sun disc: degrees right of straight ahead (-z), elevation, radius (cheated per shot; the KEY LIGHT never moves) */
-export const sunDeg = (f: number): [number, number, number] => (f >= 230 && f < 269 ? [-4.5, 14, 2.7] : f >= 33 && f < 70 ? [18.5, 6.2, 2.1] : f >= 307 && f < 349 ? [5.5, 11.5, 2.3] : f >= 752 && f < 778 ? [4.6, 8.6, 2.2] : [13, 10.5, 2.4]);
+export const sunDeg = (f: number): [number, number, number] => (f >= 230 && f < 269 ? [-4.5, 14, 2.7] : f >= 33 && f < 70 ? [12.5, 11, 1.5] : f >= 109 && f < 126 ? [30.5, 8.8, 2.2] : f >= 684 && f < 752 ? [38, 10.5, 2.4] : f >= 147 && f < 185 ? [60, 10.5, 2.4] : f >= 185 && f < 230 ? [-6, 13, 2.1] : f >= 269 && f < 307 ? [-18.5, 12.6, 1.9] : f >= 307 && f < 349 ? [5.5, 11.5, 2.3] : f >= 752 && f < 778 ? [4.6, 8.6, 2.2] : [13, 10.5, 2.4]);
 /** THE CLOUD in front of the sun (230-269): degrees az / el of its centre + its width; it slides off to the left, below the watermark corner */
 export const cloudAt = (f: number): [number, number, number] | null => (f >= 230 && f < 269 ? [k1(f, [[230, -4], [BEAT.cloud0, -4.4], [BEAT.cloud1, -23]]), 13, 17] : null);
 /** how much of the aurora is awake (0..1) */
-export const auroraAt = (f: number) => (f < BEAT.name || f >= BEAT.end ? 0 : k1(f, [[605, 0.25], [BEAT.aurora0, 0.3], [628, 1], [645, 1], [648, 1.25], [656, 1.05], [659, 1.4], [676, 1.1]]));
+export const auroraAt = (f: number) => (f < BEAT.name || f >= BEAT.end ? 0 : k1(f, [[605, 0.55], [BEAT.aurora0, 0.6], [628, 1.15], [645, 1.15], [648, 1.4], [656, 1.2], [659, 1.55], [676, 1.3]]));
 
 // ================================================================ THE TABLES ================================================================
 /** THE PRESSURE in BEAN's head (0 calm .. 1 clenched .. 1.2 nearly bursting): cheeks, colour, tremble, brows, steam, camera shiver; the kettle tone */
@@ -144,7 +147,7 @@ export const HOPS: { who: Who; f0: number; land: number; h: number }[] = [
   { who: "chick", f0: 44, land: BEAT.sneezeLand, h: 0.13 }, { who: "chick", f0: 200, land: BEAT.sit, h: 0.07 },
   { who: "bean", f0: 624, land: 631, h: 0.07 }, { who: "pal", f0: 626, land: 633, h: 0.08 }, { who: "bean", f0: 646, land: 653, h: 0.1 }, { who: "pal", f0: 647, land: 654, h: 0.1 },
   { who: "pal", f0: 527, land: BEAT.press, h: 0.16 },   // THE hop onto the button
-  { who: "bean", f0: 686, land: 694, h: 0.09 }, { who: "pal", f0: 688, land: 696, h: 0.1 }, { who: "chick", f0: 697, land: 703, h: 0.05 }, { who: "bean", f0: 722, land: 729, h: 0.07 }, { who: "pal", f0: 723, land: 730, h: 0.07 },
+  { who: "bean", f0: 686, land: 694, h: 0.09 }, { who: "pal", f0: 688, land: 696, h: 0.1 }, { who: "chick", f0: 697, land: 703, h: 0.05 }, { who: "bean", f0: 722, land: 729, h: 0.045 }, { who: "pal", f0: 723, land: 730, h: 0.045 },
 ];
 /** STEAM: round puffs from BEAN's ears [frame, side -1 / 1 (screen), size] */
 export const STEAM: [number, number, number][] = [
@@ -156,25 +159,28 @@ export const STEAM: [number, number, number][] = [
 /** THE CUTE METER: v = full turns of the filling disc (1 = full); > 1 = it laps, faster and faster, in THE OVERLOAD */
 export const meterAt = (f: number): number => (f < 349 ? 0.1 : k1(f, [[349, 0.16], [365, 0.34], [386, 0.66], [410, 0.82], [420, 0.97]]) * (f < 420 ? 1 : 0) + (f < 420 ? 0 : f < 452 ? 0.97 + 5.03 * Math.pow((f - 420) / 32, 1.35) : f < 565 ? 6 : 5 + k1(f, [[565, 1], [587, 0.28]])));
 /** THE POMPOM SEA: its surface above the stage (m); < -0.6 = nothing to see. It pours in 365-386, bursts at 421, a shallow ring stays round the stage, sinks away 565-585 */
-export const pomLevel = (f: number): number => (f < 421 ? k1(f, [[349, -0.9], [363, -0.75], [372, -0.1], [386, 0.72], [410, 0.98], [420, 1.12]]) : k1(f, [[421, 1.12], [426, 0.5], [446, 0.02], [457, 0.06], [560, 0.06], [585, -0.9]]));
+export const pomLevel = (f: number): number => (f < 421 ? k1(f, [[349, -0.9], [363, -0.75], [372, -0.1], [386, 0.72], [410, 0.98], [420, 1.12]]) : k1(f, [[421, 1.12], [426, 1.02], [431, 1.1], [437, 1.0], [438, 1.0], [447, 0.04], [457, 0.06], [560, 0.06], [585, -0.9]]) + (f > 438 && f < 447 ? 0.04 + 0.96 * (1 - ((f - 438) / 9) ** 2) - k1(f, [[438, 1], [447, 0.04]]) : 0));
 /** the pouring pompoms you hear [frame, side, loudness] (props lets one land on each) */
 export const PATTER: [number, number, number][] = Array.from({ length: 30 }, (_, i): [number, number, number] => [364 + Math.round(46 * Math.pow(i / 29, 1.15)), i % 2 ? 1 : -1, 0.4 + 0.6 * hash2(i, 3)]);
 /** how high the operators bob on top of it (m above the stage) */
 export const rideY = (f: number): number => {
   if (f < 421) return Math.max(0, pomLevel(f) - 0.5) + (pomLevel(f) > 0.4 ? 0.035 * Math.sin(f * 0.42) * smooth((pomLevel(f) - 0.4) / 0.3) : 0);
-  if (f >= BEAT.landBack) return 0; const u = (f - 421) / (BEAT.landBack - 421), y0 = pomLevel(420) - 0.5; return Math.max(0, y0 * (1 - u * u) + 1.15 * u * (1 - u));
+  if (f >= BEAT.landBack) return 0;   // THE OVERLOAD: the wave itself carries them up (the soles always in the poms), then drops away under them, faster and faster, and they ride it down to the stage
+  return Math.max(0, pomLevel(f) - k1(f, [[421, 0.5], [426, 0.26], [437, 0.2], [447, 0.04]]) + 0.03 * Math.sin((f - 421) * 0.75) * win(f, 424, 440, 3, 3));
 };
 /** THE GRUMPY BUTTON: press = how far the dome is down (0..1), wake = its small grumpy eyes notice (0..1) */
 export const grumpAt = (f: number): { press: number; wake: number } => ({ press: f < BEAT.press ? 0 : f < 565 ? clamp01(0.55 - jolt(f, BEAT.press, 0.45, 4)) : 0.5, wake: k1(f, [[478, 0], [486, 1], [BEAT.press, 1], [BEAT.press + 1, 0.2]]) });
 /** THE TINY ANGER: one red puff with a cross little face: out of the dome 543, across the room OVER the heads, "grr", pops 562. p = world centre, r = radius, k = scale */
-const PUFF_K: number[][] = [[541, -0.3, 0.3, -0.2], [545, -0.5, 0.85, -0.15], [550, -0.58, 1.95, -0.3], [555, -0.12, 2.42, -0.45], [562, 0.6, 2.36, -0.55]];
-export const puffAt = (f: number): { k: number; p: V3; r: number; pop: number } => { const v = keys(f, PUFF_K); return { k: f < 541 || f >= BEAT.puffPop ? 0 : k1(f, [[541, 0.2], [544, 1.25], [547, 1]]), p: at(ROOM, v[0], v[1], v[2]), r: 0.2, pop: f < BEAT.puffPop ? -1 : f - BEAT.puffPop }; };
+const PUFF_K: number[][] = [[541, -0.3, 0.3, -0.2], [545, -0.52, 1.2, -0.3], [550, -0.5, 1.95, -0.3], [556, -0.23, 2.38, -0.4], [562, 0.0, 2.48, -0.4]];
+export const puffAt = (f: number): { k: number; p: V3; r: number; pop: number } => { const v = keys(f, PUFF_K); return { k: f < 541 || f >= BEAT.puffPop ? 0 : k1(f, [[541, 0.2], [544, 1.02], [547, 0.92]]), p: at(ROOM, v[0], v[1], v[2]), r: 0.2, pop: f < BEAT.puffPop ? -1 : f - BEAT.puffPop }; };
 /** THE SNOW LETTERS: they shoot up from behind their own ledge and plop onto it (never down over a head). h = cap height, land = the thud */
 export type SnowL = { ch: Ch; row: 0 | 1; i: number; p: V3; h: number; spawn: number; land: number; kick: number };
-export const CUTE_H = 1.6, AGGR_H = 0.84;
+export const CUTE_H = 1.36, AGGR_H = 1.02;
+/** letter units -> metres (the letters are drawn in the units of CUTE_H / AGGR_H) */
+export const LETTER_K = HILL_K * 0.867;
 /** the words are drawn a little narrower than tall: [AGGRESSION, CUTE] x-scale (both stay under .86 of the width) */
-export const ROW_SX: [number, number] = [0.625, 0.88];
-const row = (w: string, r: 0 | 1, h: number, land: (i: number) => number, kick: (i: number) => number): SnowL[] => { const L = wordLay(w), q = LEDGES[r]; return [...w].map((c, i): SnowL => ({ ch: c as Ch, row: r, i, p: at(RIDGE, L.xs[i] * h * ROW_SX[r], q[1], q[2]), h, spawn: land(i) - 9, land: land(i), kick: kick(i) })); };
+export const ROW_SX: [number, number] = [0.515, 1.035];
+const row = (w: string, r: 0 | 1, h: number, land: (i: number) => number, kick: (i: number) => number): SnowL[] => { const L = wordLay(w), q = LEDGES[r]; return [...w].map((c, i): SnowL => ({ ch: c as Ch, row: r, i, p: at(hillW([0, q[1], q[2]]), L.xs[i] * h * LETTER_K * ROW_SX[r], 0, 0), h: h * LETTER_K, spawn: land(i) - 6, land: land(i), kick: kick(i) })); };
 export const SNOW: SnowL[] = [...row("CUTE", 1, CUTE_H, (i) => BEAT.cute - (3 - i), (i) => (i === 3 ? 1.3 : 0.5)), ...row("AGGRESSION", 0, AGGR_H, (i) => BEAT.aggression - Math.round(Math.abs(i - 4.5) * 0.9 - 0.45), (i) => (i === 4 ? 1.6 : 0.25))];
 export type SState = { on: boolean; p: V3; sx: number; sy: number; rz: number };
 export const snowAt = (q: SnowL, f: number): SState => {
@@ -186,15 +192,19 @@ export const snowAt = (q: SnowL, f: number): SState => {
 };
 /** THE LANDINGS, in order (thuds, snow puffs, camera bumps) */
 export type Land = { f: number; id: string; p: V3; w: number; kick: number; kind: "snow" | "letter" | "button" | "pom" };
+/** STANDING ROOM per camera set-up (a cheat over the cuts): [f0, f1, BEAN dx, chick dx] on the hook clock, so the chick always has clear air round it */
+const SPOT: [number, number, number, number][] = [[-9, 33, 0.09, -0.07], [33, 70, 0.6, 0], [70, 109, 0.09, -0.05], [109, 126, 0.26, -0.12], [147, 185, 0.13, -0.07], [185, 230, 0.16, -0.1], [230, 269, 0.14, -0.05], [269, 307, 0.2, -0.36], [307, 349, 0.28, -0.13], [590, 605, 0, -0.17], [605, 752, 0.125, 0], [752, 778, 0.21, -0.12]];
+export const spotX = (who: Who, w: number): number => { const q = SPOT.find((a) => w >= a[0] && w < a[1]); return who === "chick" ? (q ? q[3] : 0) : who === "bean" ? (q ? q[2] : 0) : w >= 605 && w < 752 ? -0.125 : 0; };
 export const LANDS: Land[] = [
-  { f: BEAT.sneezeLand, id: "sneeze", p: CHICK_ICE, w: 0.34, kick: 0.45, kind: "snow" }, { f: BEAT.sit, id: "sit", p: CHICK_ICE, w: 0.42, kick: 0.6, kind: "snow" },
+  { f: BEAT.sneezeLand, id: "sneeze", p: at(CHICK_ICE, spotX("chick", BEAT.sneezeLand), 0, 0), w: 0.34, kick: 0.45, kind: "snow" }, { f: BEAT.sit, id: "sit", p: at(CHICK_ICE, spotX("chick", BEAT.sit), 0, 0), w: 0.42, kick: 0.6, kind: "snow" },
   { f: BEAT.landBack, id: "back", p: at(ROOM, 0, 0, 0), w: 1.3, kick: 1.0, kind: "pom" }, { f: BEAT.press, id: "button", p: GRUMP_P, w: 0.8, kick: 0.9, kind: "button" },
   ...SNOW.map((q): Land => ({ f: q.land, id: `${q.ch}${q.row}${q.i}`, p: q.p, w: GW[q.ch] * q.h * ROW_SX[q.row], kick: q.kick, kind: "letter" })),
 ].sort((a, z) => a.f - z.f) as Land[];
-/** THE DIVE through the forehead: a soft round iris (lead overlay ov_iris.tsx). cover 0..1 = the coloured disc growing from the middle; open 0..1 = the hole opening in it */
-export const irisAt = (f: number): { cover: number; open: number } => {
-  for (const [a, m, b] of [[343, BEAT.room, 356], [584, BEAT.out, 597]]) if (f >= a && f < b) return f < m ? { cover: Math.pow((f - a + 1) / (m - a), 1.4), open: 0 } : { cover: 1, open: Math.pow((f - m + 0.6) / (b - m), 1.25) };
-  return { cover: 0, open: 0 };
+/** THE DIVE (lead overlay ov_iris.tsx): one chunky six-pointed SNOW STAR in deep violet with a gold edge. R = the violet star's radius (px of 1080), I = the opening inside it (the same shape), a =
+ *  their angle (deg; 0 on the cut: two points level). Both grow and turn straight through the cut */
+export const irisAt = (f: number): { R: number; I: number; a: number; back: boolean } | null => {
+  for (const [m, back] of [[BEAT.room, false], [BEAT.out, true]] as [number, boolean][]) { const g = f - m; if (g >= -6 && g < 4) return { R: g >= -3 ? 4000 : [150, 430, 1080][g + 6], I: g < -3 ? 0 : [130, 270, 460, 720, 1060, 1560, 2300][g + 3], a: g * 8, back }; }
+  return null;
 };
 
 // ---------------- THE ACTING (one pose record per character: the cast draws exactly this + follow-through) ----------------
@@ -234,7 +244,7 @@ const beanIce = (w: number): Pose => {
   o.tilt = k1(w, [[-9, -0.09], [20, -0.11], [43, -0.05], [52, -0.12], [70, 0.02], [84, 0.08], [98, -0.06], [112, 0.04], [126, 0], [146, 0], [186, -0.06], [206, -0.1], [214, 0], [230, 0.05], [246, -0.04], [270, -0.1], [300, -0.16], [342, 0], [600, -0.08]]);
   if (w >= 272 && w < 306) o.turn += 0.3 * win(w, 272, 302, 4, 6) * Math.sin((w - 272) * 0.62);                    // "you don't want to hurt it": a gentle head shake
   o.lean = k1(w, [[-9, -0.03], [43, -0.04], [70, 0], [84, 0.03], [98, 0], [126, 0], [186, -0.02], [214, 0], [230, 0.02], [270, -0.05], [306, -0.06], [342, 0]]);
-  o.sq = jolt(w, 53, 0.07) + jolt(w, 98, 0.1) + jolt(w, 126, 0.12) + jolt(w, 214, 0.14) - 0.05 * win(w, 82, 98, 8, 3) + 0.05 * win(w, 214, 230, 3, 1) - 0.06 * win(w, 590, 604, 3, 8);
+  o.sq = jolt(w, 53, 0.07) + jolt(w, 97, 0.1) * smooth((w - 96) / 3) + jolt(w, 126, 0.12) + jolt(w, 214, 0.14) - 0.05 * win(w, 82, 98, 8, 3) + 0.05 * win(w, 214, 230, 3, 1) - 0.06 * win(w, 590, 604, 3, 8);
   o.shrug = 0.035 * win(w, 82, 230, 10, 3) + 0.02 * win(w, 214, 230, 2, 2); o.pitch = k1(w, [[-9, 0.25], [70, 0], [185, 0.1], [212, 0], [230, -0.25], [250, 0], [272, 0.35], [338, 0.35], [344, -0.2]]);
   if ((w >= 147 && w < 185)) o.on = false;      // THE CHEEKS: the chick's single
   return o;
@@ -243,14 +253,13 @@ const chickIce = (w: number): Pose => {
   const o = P0(CHICK_ICE, "chick"), T = (g: number) => mv(g, 0, [[80, 7, 0.4], [96, 6, 0], [186, 6, 0.15], [208, 5, 0], [238, 8, -0.35], [256, 7, 0.05], [278, 8, 0.45, 0.05, 0.04], [300, 8, 0.1]]);
   o.turn = T(w); o.look = [lead(T, w), k1(w, [[-9, 0.05], [80, -0.05], [84, -0.5], [94, -0.5], [98, 0], [278, 0], [283, -0.55], [298, -0.4], [306, 0]])];
   o.tilt = mv(w, 0, [[BEAT.tilt - 2, 8, 0.2, 0.15, 0.12], [36, 7, 0], [96, 7, -0.2], [112, 6, 0], [150, 8, 0.1], [172, 5, 0], [240, 8, 0.14], [258, 7, -0.06], [282, 8, 0.12], [304, 10, -0.05]]);
-  const bl = Math.max(lidEnv(w, 35, 3, 3, 3), lidEnv(w, 164, 2, 1, 3), lidEnv(w, BEAT.calmBlink + 2, 3, 3, 4), lidEnv(w, 222, 2, 2, 3), lidEnv(w, 290, 3, 2, 3), k1(w, [[308, 0], [326, 0.75], [338, 1]])); o.lidL = o.lidR = bl;
+  const bl = Math.max(lidEnv(w, 35, 3, 3, 3), lidEnv(w, 164, 2, 1, 3), lidEnv(w, BEAT.calmBlink + 2, 3, 3, 4), lidEnv(w, 222, 2, 2, 3), lidEnv(w, 290, 3, 2, 3), k1(w, [[308, 0], [326, 0.1], [331, 1]])); o.lidL = o.lidR = bl;
   if (w >= 41 && w < 46) o.lidL = o.lidR = Math.max(bl, win(w, 40.5, 47, 1, 2));                                     // the tiny sneeze: eyes shut
-  o.pitch = k1(w, [[38, 0], [42, -0.7], [44, 0.9], [50, 0.2], [56, 0]]) + k1(w, [[306, 0], [330, 0.7]]); o.puffed = Math.max(win(w, 43, 60, 2, 8), win(w, 206, 220, 1, 8)) + k1(w, [[308, 0], [330, 0.7]]);
+  o.pitch = k1(w, [[38, 0], [42, -0.7], [44, 0.9], [50, 0.2], [56, 0]]) + k1(w, [[306, 0], [330, 0.7]]); o.puffed = Math.max(0.6 * win(w, 43, 60, 2, 8), win(w, 206, 220, 1, 8)) + k1(w, [[308, 0], [330, 0.7]]);
   o.spark = k1(w, [[-9, 0.7], [33, 0.7], [38, 1], [60, 0.6], [147, 0.6], [270, 0.5], [282, 0.9], [306, 0.5]]); o.snug = k1(w, [[306, 0], [314, 0.35], [328, 0.9], [340, 1]]);
   o.jelly = w < 176 ? 0 : w < 200 ? Math.exp(-(w - 176) / 7) * Math.cos((w - 176) * 1.15) : 0; o.sit = w < 200 || w >= 230 ? 0 : smooth((w - 202) / 4);
   o.sq += jolt(w, 176, 0.13, 5) - 0.1 * win(w, 39, 44, 3, 1); if (w >= 206 && w < 230) o.lean = 0.12 * Math.exp(-(w - 206) / 5) * Math.sin((w - 206) * 0.8);
   if (w >= 126 && w < 147) o.on = false;        // BEAN's single
-  if (w >= 342 && w < 349) o.on = false;        // (the dive)
   return o;
 };
 /** ROOM: BEAN + PAL, the two operators, in matching uniforms */
@@ -259,15 +268,16 @@ const roomAct = (who: Who, f: number): Pose => {
   const T = (g: number) => mv(g, 0.35 * s, [[354, 6, -0.3 * s], [366, 5, 0.3 * s], [376, 6, 0], [388, 6, 0.4 * s], [402, 5, 0], [412, 5, 0.3 * s], [421, 4, -0.3 * s], [434, 5, 0.3 * s], [448, 5, 0], [460, 6, 0.6 * s], [478, 7, 0.4 * s], [500, 6, 0.3 * s], [545, 5, bean ? -0.5 : 0], [553, 6, 0], [566, 5, 0]]);
   o.turn = T(f - L * 0.5); o.look = [lead(T, f - L * 0.5), k1(f, [[349, -0.6], [364, -0.6], [368, 0.6], [384, 0.6], [388, 0], [409, 0], [412, -0.6], [430, -0.6], [447, 0.03], [476, 0.03], [480, 0.9], [532, 0.9], [540, 0.2], [546, 0.1], [550, -0.9], [563, -0.9], [568, 0]])];
   o.p = at(o.p, 0, rideY(f - 0) + (f > 374 && f < 421 ? 0.02 * Math.sin(f * 0.5 + (bean ? 0 : 2)) : 0), 0);
-  if (bean && f >= 500) o.p = at(o.p, 0.1, 0, 0);   // (he makes room: the button stays in view)
+  // (a step nearer the lens: the boots clear the button's broad step)
+  o.p = at(o.p, f < 500 ? 0 : bean ? k1(f, [[526, 0.01], [539, 0.105]]) : 0.03, 0, 0.12);
   o.mouth = f < 365 ? "grin" : f < 386 ? "o" : f < 410 ? "grin" : f < 457 ? "o" : f < 500 ? "wobble" : f < 543 ? (bean ? "wobble" : "flat") : f < 565 ? "o" : "smile"; o.mk = f < 365 ? 0.9 : f < 386 ? 0.5 : f < 410 ? 0.8 : f < 457 ? 1 : f < 565 ? 0.4 : 0.9;
   o.wide = k1(f, [[349, 0.3], [365, 0.7], [410, 0.4], [421, 1], [450, 0.9], [457, 0.5], [500, 0.5], [543, 0.9], [565, 0.4], [575, 0]]); o.brow = k1(f, [[349, 6], [365, 14], [386, 8], [421, 18], [457, 8], [480, 2], [522, -4], [543, 14], [565, 6], [587, 4]]);
   o.tilt = s * k1(f, [[349, 0.05], [370, -0.08], [386, 0.07], [400, -0.06], [421, 0.1], [446, 0], [462, 0.08], [480, 0.03], [545, -0.05], [560, 0.05], [575, 0]]) + (f > 372 && f < 421 ? 0.05 * Math.sin(f * 0.4 + L) : 0);
   o.lean = s * k1(f, [[349, 0], [421, 0], [430, -0.06], [446, 0], [462, 0.02], [480, 0.03], [500, 0]]); o.shrug = 0.03 * win(f, 366, 457, 6, 8); o.arm = 0.04 * win(f, 421, 446, 3, 5); o.armUp = 0.05 * win(f, 421, 446, 3, 5);
-  o.sq += jolt(f, BEAT.overload, -0.12) + jolt(f, BEAT.landBack + L * 0.3, 0.17); o.sq += k1(f, [[565, 0], [570, 0.06], [578, -0.11], [587, -0.02]]); o.happy = win(f, 572, 590, 4, 1); o.pitch = k1(f, [[478, 0], [484, 0.35], [530, 0.35], [548, -0.4], [563, -0.4], [570, 0]]);
+  o.sq += jolt(f, BEAT.overload, -0.12) - 0.09 * win(f, 426, 432, 2, 4) - 0.05 * win(f, 434, 439, 2, 2) + 0.06 * win(f, 439, 447, 3, 0.5) + jolt(f, BEAT.landBack + L * 0.3, 0.17); o.sq += k1(f, [[565, 0], [570, 0.06], [578, -0.11], [587, -0.02]]); o.happy = win(f, 572, 590, 4, 1); o.pitch = k1(f, [[478, 0], [484, 0.35], [530, 0.35], [548, -0.4], [563, -0.4], [570, 0]]);
   // THE HOP: PAL crouches (522), leaves the stage 527, lands on the dome with both feet ON "bit" 535, rides its squash
   if (!bean && f >= 516) {
-    const u = clamp01((f - 527) / (BEAT.press - 527)), top = GRUMP_STEP + GRUMP_H * (1 - 0.42 * grumpAt(f).press); o.p = [PAL_ROOM[0] + (GRUMP_P[0] - PAL_ROOM[0]) * u, top * smooth(u * 1.4) * (f >= 527 ? 1 : 0), PAL_ROOM[2] + (GRUMP_P[2] - PAL_ROOM[2]) * u];
+    const u = clamp01((f - 527) / (BEAT.press - 527)), top = GRUMP_STEP + GRUMP_H * (1 - 0.42 * grumpAt(f).press); const x0 = PAL_ROOM[0] + 0.03, z0 = PAL_ROOM[2] + 0.12; o.p = [x0 + (GRUMP_P[0] - x0) * u, top * smooth(u * 1.4) * (f >= 527 ? 1 : 0), z0 + (GRUMP_P[2] - z0) * u];
     if (f >= 527 && f < BEAT.press) o.hop = 0.16 * 4 * u * (1 - u); o.sq += -0.13 * win(f, 518, 528, 5, 1) + 0.12 * win(f, 527, 534, 2, 3) + jolt(f, BEAT.press, 0.19, 3.2); if (f >= 500 && f < 527) o.turn = 0.35; if (f >= 527 && f < 545) o.turn = 0;
   }
   return o;
@@ -281,7 +291,7 @@ const chickGiant = (f: number): Pose => {
 const trio = (who: Who, f: number): Pose => {
   const ri = f < 684, O: V3 = ri ? RIDGE : ICE, bean = who === "bean", s = bean ? -1 : 1, L = bean ? 0 : 1.5;
   if (who === "chick") {
-    const o = P0(at(O, ...CHICK_ICE), "chick"), T = (g: number) => mv(g, 0, [[608, 7, -0.35], [622, 7, 0.3], [640, 7, 0], [648, 6, 0.55], [658, 6, 0, 0.05, 0.03], [700, 6, 0.3], [712, 6, -0.3], [724, 6, 0], [BEAT.chickUp, 6, 0.55, 0.1, 0.05]]);
+    const o = P0(at(O, CHICK_ICE[0], CHICK_ICE[1], f < 752 ? 0.24 : CHICK_ICE[2]), "chick"), T = (g: number) => mv(g, 0, [[608, 7, -0.35], [622, 7, 0.3], [640, 7, 0], [648, 6, 0.55], [658, 6, 0, 0.05, 0.03], [700, 6, 0.3], [712, 6, -0.3], [724, 6, 0], [BEAT.chickUp, 6, 0.55, 0.1, 0.05]]);
     o.turn = T(f); o.look = [lead(T, f), k1(f, [[606, 0], [610, -0.7], [632, -0.7], [638, 0], [752, 0], [756, -0.75]])]; o.tilt = k1(f, [[606, 0], [614, -0.1], [628, 0.1], [640, 0], [700, 0.15], [712, -0.12], [724, 0.04], [752, 0], [757, 0.1]]);
     // not impressed: a flat half-lidded stare between two huge words
     const un = win(f, 660, 684, 4, 0.01); o.lidL = o.lidR = Math.max(0.46 * un, lidEnv(f, 672, 2, 2, 3), lidEnv(f, 617, 2, 1, 2), lidEnv(f, 690, 2, 1, 2), lidEnv(f, 718, 2, 1, 2), lidEnv(f, 740, 2, 1, 2)); o.brow = -6 * un;
@@ -304,11 +314,12 @@ export const poseAt = (who: Who, t: number): Pose => {
   else o = trio(who, f);
   if (!o.on) return o;
   if (o === OFF) return o;
-  for (const h of HOPS) if (h.who === who && h.land !== BEAT.press && shotAt(h.f0).id === id) { const q = hopA(w, h.f0, h.h, h.land - h.f0, who === "chick" ? 3 : 4, who === "chick" ? 0.2 : 0.13); o.hop += q.y; o.sq += q.sq; }
+  for (const h of HOPS) if (h.who === who && h.land !== BEAT.press && shotAt(h.f0).id === id) { const q = hopA(w, h.f0, h.h, h.land - h.f0, who === "chick" ? 3 : 4, who === "chick" ? (f >= 605 ? 0.1 : 0.2) : 0.13); o.hop += q.y; o.sq += q.sq; }
+  if (id !== 4) { o.p = at(o.p, spotX(who, w), 0, 0); if (who === "chick" && f >= 605 && f < 752) o.size = 0.71; }
   if (who === "bean" && id !== 4) o.press = pressAt(f); if (id === 4 && who !== "chick") o.press = 0.45 * pressAt(f);
   // THE TREMBLE: a fast small shiver, only as strong as the pressure
   if (who !== "chick" || o.press > 0) { const k = Math.max(0, o.press - 0.2) * (who === "chick" ? 0.7 : 1); o.p = at(o.p, 0.011 * k * Math.sin(f * 2.35), 0, 0); o.tilt += 0.028 * k * Math.sin(f * 2.05 + 1); o.lean += 0.012 * k * Math.sin(f * 2.6 + 2); o.sq += 0.014 * k * Math.sin(f * 2.9); }
-  if (hookSide(f)) { const b = lidEnv(w, wrapF(BEAT.loopBlink), 2, 2, 3); o.lidL = Math.max(o.lidL, b); o.lidR = Math.max(o.lidR, b); }
+  if (hookSide(f)) { const b = lidEnv(w, wrapF(BEAT.loopBlink), 2, 0, 3); o.lidL = Math.max(o.lidL, b); o.lidR = Math.max(o.lidR, b); }
   if (o.happy < 0.1 && o.wide < 0.95) for (const p of BL[who]) { const b = lidEnv(f, p); o.lidL = Math.max(o.lidL, b); o.lidR = Math.max(o.lidR, b); }
   o.sq += (who === "chick" ? 0.012 : 0.007) * cycSin(f, 1, who === "bean" ? 0 : who === "pal" ? 0.4 : 0.7); return o;
 };
@@ -338,7 +349,7 @@ export const CU_PAL = {
 
 // ---------------- CAMERAS (first pass: every character shot is framed by HEAD WIDTH so G2 is built in) ----------------
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
-export type CK = { f: number; pos: V3; look: V3; fov: number; roll?: number; ease?: "in" | "push" };
+export type CK = { f: number; pos: V3; look: V3; fov: number; roll?: number; ease?: "in" | "push" | "dive" };
 /** frame the plane through p (world x, base y, z): w = the visible width there (m; a head = 0.44 m: 1.57 = 28 %, 1.158 = 38 %; the chick is 0.5 m wide); fy = the screen height (0 top .. 1) of the
  *  point hy (m above the base; default the face, 1.28); yaw (deg) = the lens swings round the subject (+ = to its right: what stands behind slides screen-right); cy = the lens height above
  *  the base (default: level, no pitch; lower = the far things sink behind the heads, higher = they rise over them) */
@@ -350,34 +361,34 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 /** B = BEAN's plane on the ice, K = the chick's plane (base y 0, its face = CF), R* = the same on the RIDGE, M = the room */
 const B = (x: number): V3 => [x, 0, BEAN_ICE[2]], K = (x: number): V3 => [x, 0, CHICK_ICE[2]], RB = (x: number): V3 => at(RIDGE, x, 0, BEAN_ICE[2]), M = (x: number, z = 0): V3 => at(ROOM, x, 0, z), CF = MOUND_TOP + CHICK_FACE;
 /** THE HOOK MOVE spans the loop seam (the push-in is under way on frame 0): the same two keys, 787 frames apart */
-const HK0 = (f: number) => FR(f, K(0.15), 1.22, 0.665, 38, 9, { hy: CF, cy: 1.02 }), HK1 = (f: number) => FR(f, K(0.15), 1.1, 0.675, 38, 4, { hy: CF, cy: 1.02, ease: "push" });
+const HK0 = (f: number) => FR(f, K(0.14), 1.24, 0.665, 38, 11, { hy: CF, cy: 1.02 }), HK1 = (f: number) => FR(f, K(0.14), 1.14, 0.675, 38, 4, { hy: CF, cy: 1.02, ease: "push" });
 export const CAMS: Record<number, CK[]> = {
   1: [HK0(-9), HK1(33),
-    FR(33, K(0.13), 0.92, 0.68, 34, -9, { hy: CF, cy: 0.98, roll: 0.03 }), FR(70, K(0.12), 0.84, 0.675, 34, -13, { hy: CF, cy: 0.98 })],
-  2: [FR(70, B(0.15), 1.42, 0.46, 42, 14, { cy: 1.2 }), FR(109, B(0.15), 1.34, 0.47, 42, 9, { cy: 1.22 }),                                             // the two of them; he starts to tremble
-    FR(109, B(0.32), 1.1, 0.44, 46, -24, { cy: 1.5, roll: -0.03 }), FR(126, B(0.33), 1.04, 0.44, 46, -21, { cy: 1.5, ease: "push" }),                    // from the other side: the chick in front, BEAN over it
-    FR(126, B(0.42), 0.82, 0.52, 34, 5, { cy: 1.16 }), FR(147, B(0.42), 0.72, 0.52, 34, 1, { cy: 1.16, ease: "push" }),                                 // THE CLENCH
-    FR(147, K(0), 0.95, 0.5, 34, -26, { hy: CF, cy: 1.0 }), FR(170, K(0), 0.6, 0.5, 34, -9, { hy: CF - 0.02, cy: 0.94, ease: "in" }), FR(185, K(0), 0.62, 0.5, 34, -7, { hy: CF - 0.02, cy: 0.94 }),   // the fast push to THE CHEEKS
-    FR(185, B(0.27), 1.42, 0.45, 40, -4, { cy: 1.05 }), FR(206, B(0.27), 1.36, 0.45, 40, -3, { cy: 1.05 }), FR(230, B(0.23), 1.24, 0.44, 40, 2, { cy: 1.08, ease: "in" })],
-  3: [FR(230, B(0.2), 1.54, 0.6, 44, 0, { cy: 0.86 }), FR(269, B(0.2), 1.46, 0.6, 44, -3, { cy: 0.88 }),                                               // low lens, much sky: the cloud slides off the sun
-    FR(269, B(0.17), 1.26, 0.43, 36, 13, { cy: 1.32 }), FR(307, B(0.16), 1.2, 0.43, 36, 9, { cy: 1.32 }),                                              // tender
-    FR(307, K(0.12), 0.94, 0.66, 38, -14, { hy: CF, cy: 1.22 }), FR(342, K(0.1), 0.82, 0.65, 38, -10, { hy: CF, cy: 1.18, ease: "push" }),              // it sinks into its own fluff, his soft face behind
-    FR(342, B(0.42), 1.0, 0.47, 38, -10, { cy: 1.25 }), FR(349, B(0.42), 0.16, 0.5, 38, 0, { hy: 1.33, cy: 1.33, ease: "in" })],
+    FR(33, K(0), 0.9, 0.67, 34, -4, { hy: CF, cy: 0.8, roll: 0.03 }), FR(70, K(0), 0.83, 0.665, 34, -7, { hy: CF, cy: 0.8 })],
+  2: [FR(70, B(0.15), 1.46, 0.46, 42, 14, { cy: 1.2 }), FR(109, B(0.14), 1.4, 0.47, 42, 10, { cy: 1.22 }),                                             // the two of them; he starts to tremble
+    FR(109, B(0.3), 1.38, 0.42, 46, -20, { cy: 1.5, roll: -0.03 }), FR(126, B(0.28), 1.32, 0.42, 46, -16, { cy: 1.5, ease: "push" }),                   // from the other side: the chick in front, BEAN over it
+    FR(126, B(0.42), 0.93, 0.575, 34, 5, { cy: 1.12 }), FR(147, B(0.42), 0.85, 0.57, 34, 1, { cy: 1.12, ease: "push" }),                                 // THE CLENCH
+    FR(147, K(-0.06), 0.95, 0.5, 34, -26, { hy: CF, cy: 1.0 }), FR(170, K(-0.06), 0.62, 0.5, 34, -9, { hy: CF - 0.02, cy: 0.94, ease: "in" }), FR(185, K(-0.06), 0.62, 0.5, 34, -7, { hy: CF - 0.02, cy: 0.94 }),   // the fast push to THE CHEEKS
+    FR(185, B(0.265), 1.6, 0.49, 40, -2, { cy: 1.05 }), FR(230, B(0.265), 1.6, 0.49, 40, -2, { cy: 1.05 })],                                             // THE KETTLE: a locked frame
+  3: [FR(230, B(0.2), 1.56, 0.6, 44, 3, { cy: 0.86 }), FR(269, B(0.2), 1.5, 0.6, 44, 0, { cy: 0.88 }),                                               // low lens, much sky: the cloud slides off the sun
+    FR(269, B(0.55), 1.0, 0.585, 36, 11, { cy: 1.26 }), FR(307, B(0.55), 0.93, 0.585, 36, 10, { cy: 1.26, ease: "push" }),                               // tender: one slow soft push
+    FR(307, K(0.145), 1.2, 0.66, 38, -14, { hy: CF, cy: 1.22 }), FR(342, K(0.145), 1.13, 0.65, 38, -11, { hy: CF, cy: 1.18, ease: "push" }),              // it sinks into its own fluff, his soft face behind
+    FR(349, B(0.7), 0.16, 0.5, 38, 0, { hy: 1.33, cy: 1.33, ease: "dive" })],
   4: [FR(349, M(0), 1.5, 0.52, 54, -15, { cy: 1.5 }), FR(365, M(0), 1.55, 0.555, 54, -11, { cy: 1.5 }),                                                     // the first look: windows, meter, the button between them
     FR(365, M(0), 1.54, 0.52, 58, 12, { cy: 1.75, roll: -0.03 }), FR(386, at(M(0), 0, 0.22, 0), 1.5, 0.52, 58, 9, { cy: 1.75 }),
-    FR(386, at(M(-0.04), 0, 0.24, 0), 1.48, 0.6, 50, -20, { cy: 1.1, roll: 0.03 }), FR(410, at(M(-0.04), 0, 0.46, 0), 1.46, 0.6, 50, -17, { cy: 1.1 }),
+    FR(386, at(M(0.01), 0, 0.16, 0), 1.56, 0.6, 50, -20, { cy: 1.1, roll: 0.03 }), FR(410, at(M(0.01), 0, 0.38, 0), 1.54, 0.6, 50, -17, { cy: 1.1 }),
     FR(410, at(M(0), 0, 0.5, 0), 1.5, 0.72, 58, -25, { cy: 0.8 }), FR(421, at(M(0), 0, 0.6, 0), 1.46, 0.72, 58, -22, { cy: 0.8, ease: "push" }),        // the meter over their heads
-    FR(421, at(M(0), 0, 0.5, 0), 1.95, 0.6, 66, 0, { cy: 0.95 }), FR(436, at(M(0), 0, 0.4, 0), 2.15, 0.6, 66, 0, { cy: 1.0 }), FR(457, M(0), 1.9, 0.6, 66, -2, { cy: 1.3 }),   // THE OVERLOAD
+    FR(421, at(M(0), 0, 0.5, 0), 1.95, 0.585, 66, 0, { cy: 0.95 }), FR(436, at(M(0), 0, 0.82, 0), 2.1, 0.5, 66, -12, { cy: 1.0 }), FR(457, M(0), 1.9, 0.52, 66, -2, { cy: 1.3 }),   // THE OVERLOAD
     FR(457, M(0), 1.58, 0.5, 46, -9, { cy: 1.62 }), FR(500, M(0), 1.54, 0.5, 46, -5, { cy: 1.7 }),                                                          // at each other, at the button
-    FR(500, M(0.06, -0.15), 1.6, 0.41, 58, -17, { cy: 0.72 }), FR(527, M(0.07, -0.15), 1.56, 0.42, 58, -14, { cy: 0.72 }), FR(543, M(0.14, -0.15), 1.54, 0.44, 58, -12, { cy: 0.8 }),   // low: the button is big
-    FR(543, M(0.14, -0.2), 1.6, 0.7, 60, -13, { cy: 1.12 }), FR(565, M(0.14, -0.2), 1.54, 0.7, 60, -9, { cy: 1.12 }),                                  // the tiny puff crosses the huge room
-    FR(565, M(0.14, -0.2), 1.54, 0.49, 44, -20, { cy: 1.55 }), FR(584, M(0.14, -0.2), 1.5, 0.49, 44, -17, { cy: 1.55 }), FR(590, M(0.12, -0.2), 1.85, 0.48, 44, -16, { cy: 1.55, ease: "in" })],
-  5: [FR(590, B(0.42), 0.5, 0.5, 38, 0, { cy: 1.28 }), FR(605, B(0.24), 1.2, 0.45, 38, -9, { cy: 1.2 })],
-  6: [FR(605, RB(0), 1.54, 0.67, 52, -7, { cy: 1.0 }), FR(638, RB(0), 1.5, 0.67, 52, -2, { cy: 1.0 }),
-    FR(638, RB(0), 1.62, 0.655, 62, 2, { cy: 1.5 }), FR(684, RB(0), 1.56, 0.655, 62, 0, { cy: 1.5 })],
-  7: [FR(684, B(0), 1.56, 0.56, 46, 7, { cy: 1.2 }), FR(721, B(0), 1.52, 0.56, 46, 3, { cy: 1.2 }),
-    FR(721, B(0), 1.46, 0.5, 40, -7, { cy: 1.36, roll: -0.015 }), FR(752, B(0), 1.42, 0.5, 40, -4, { cy: 1.36 }),
-    FR(752, B(0.2), 1.3, 0.45, 38, -13, { cy: 1.12 }), FR(778, B(0.21), 1.14, 0.43, 38, -9, { cy: 1.1, ease: "push" }),
+    FR(500, M(0.01, -0.15), 1.63, 0.41, 58, -8, { cy: 0.72 }), FR(527, M(0.03, -0.15), 1.61, 0.42, 58, -7, { cy: 0.72 }), FR(543, M(0.2, -0.15), 1.62, 0.44, 58, -12, { cy: 0.8, ease: "push" }),   // low: the button is big
+    FR(543, M(0.08, -0.2), 1.78, 0.67, 60, -13, { cy: 1.12 }), FR(565, M(0.09, -0.2), 1.74, 0.67, 60, -9, { cy: 1.12 }),                                  // the tiny puff crosses the huge room
+    FR(565, M(0.2, -0.2), 1.6, 0.49, 44, -20, { cy: 1.55 }), FR(584, M(0.2, -0.2), 1.57, 0.49, 44, -17, { cy: 1.55 }), FR(590, M(0.18, -0.2), 1.85, 0.48, 44, -16, { cy: 1.55, ease: "in" })],
+  5: [FR(590, B(0.1), 1.8, 0.5, 38, 2, { cy: 1.2 }), FR(605, B(0.05), 1.46, 0.45, 38, 8, { cy: 1.2 })],
+  // THE NAME: one grand picture. The lens rises over the three of them: the aurora in the sky, in the frozen lake, the snow island the words will stand on; settled by 640, a hair of push after
+  6: [FR(605, RB(-0.02), 1.86, 0.66, 52, -5, { cy: 1.42 }), FR(642, RB(-0.01), 1.76, 0.605, 52, 0, { cy: 1.83, ease: "in" }), FR(684, RB(-0.01), 1.73, 0.6, 52, 0, { cy: 1.85 })],
+  7: [FR(684, B(-0.01), 1.78, 0.56, 46, 5, { cy: 1.15 }), FR(721, B(-0.01), 1.74, 0.56, 46, 2, { cy: 1.15 }),
+    FR(721, B(-0.01), 1.74, 0.49, 40, -5, { cy: 1.9, roll: -0.02 }), FR(752, B(-0.01), 1.72, 0.49, 40, -3, { cy: 1.86 }),
+    FR(752, B(0.25), 1.46, 0.45, 38, -13, { cy: 1.12 }), FR(778, B(0.245), 1.42, 0.43, 38, -10, { cy: 1.1, ease: "push" }),
     HK0(BEAT.loopCut), HK1(TOTAL + 33)],
 };
 const mix3 = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
@@ -389,7 +400,7 @@ const camKey = (ks: CK[], f: number): Cam => {
   const Q = (k: CK): Cam => ({ pos: k.pos, look: k.look, fov: k.fov, roll: k.roll ?? 0 }); if (f <= ks[0].f) return Q(ks[0]);
   let i = 0; while (i < ks.length - 2 && f >= ks[i + 1].f) i++;
   const A = ks[i], Z = ks[i + 1]; if (f >= Z.f) return Q(Z);
-  const n = Z.f - A.f, u = (f - A.f) / n, g = Z.ease === "in" ? smooth(u) : Z.ease === "push" ? 0.45 * smooth(u) + 0.55 * u : land(u, n), look = mix3(A.look, Z.look, g), dA = sub(A.pos, A.look), dB = sub(Z.pos, Z.look), lA = len(dA), lB = len(dB);
+  const n = Z.f - A.f, u = (f - A.f) / n, g = Z.ease === "in" ? smooth(u) : Z.ease === "push" ? 0.45 * smooth(u) + 0.55 * u : Z.ease === "dive" ? u * u : land(u, n), look = mix3(A.look, Z.look, Z.ease === "dive" ? Math.pow(u, 2.2) : g), dA = sub(A.pos, A.look), dB = sub(Z.pos, Z.look), lA = len(dA), lB = len(dB);
   const dir = mix3(dA.map((v) => v / lA) as V3, dB.map((v) => v / lB) as V3, g), dl = len(dir), d = Math.exp(Math.log(lA) + (Math.log(lB) - Math.log(lA)) * g);
   return { pos: [look[0] + (dir[0] / dl) * d, look[1] + (dir[1] / dl) * d, look[2] + (dir[2] / dl) * d], look, fov: A.fov + (Z.fov - A.fov) * g, roll: (A.roll ?? 0) + ((Z.roll ?? 0) - (A.roll ?? 0)) * g };
 };
@@ -398,7 +409,8 @@ const KICKS = [...LANDS.map((L) => ({ f: L.f, a: 0.008 * L.kick })), { f: 176, a
 export const camAt = (id: number, f: number): Cam => {
   const c: Cam = camKey(CAMS[id], f), dist = len(sub(c.look, c.pos)); let s = 0;
   for (const k of KICKS) { const d = f - k.f; if (d >= 0 && d < 10 && shotAt(k.f).id === id) s -= k.a * Math.exp(-d / 2.6) * Math.cos(d * 1.25); }
-  if (id === 2 && f >= 126 && !(f >= 147 && f < 185)) s += 0.0016 * pressAt(f) * Math.sin(f * 2.2);
+  // the kettle: a tiny shiver that grows with the held breath (98-147), silence in a locked frame (185-213), then the lid rattles (214-229)
+  if (id === 2) s += (f < 147 ? 0.0019 * k1(f, [[98, 0.12], [126, 0.75], [146, 1]]) * (f >= 98 ? 1 : 0) : f >= BEAT.nearly ? 0.0026 * k1(f, [[BEAT.nearly, 0.3], [229, 1]]) : 0) * Math.sin(f * 2.2);
   return s ? { ...c, look: [c.look[0], c.look[1] - s * dist, c.look[2]], pos: [c.pos[0], c.pos[1] - s * dist * 0.35, c.pos[2]] } : c;
 };
 /** the focus point (world) + the lens blur per shot: the hero is always the sharp thing; the snow letters stay readable */

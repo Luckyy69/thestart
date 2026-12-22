@@ -88,14 +88,14 @@ export const eye = (p: Pen, s: Pick<HeadS, "wide" | "happy" | "look"> & { squint
 };
 /** THE CLENCH (contract: the same shape on BEAN and on the chick): one white rounded bar, a friendly smile curve, no lines inside, a small dimple at each end. k 0..1 = how wide, centre
  *  (0, 0), size s */
-export const clenchMouth = (p: Pen, k0: number, s = 1) => {
+export const clenchMouth = (p: Pen, k0: number, s = 1, lw = 1) => {
   const k = cl01(k0), w = (22 + 15 * k) * s, h = (8 + 4.5 * k) * s, c = (7 + 6 * k) * s, q: P2[] = [], n = 16, y = (u: number) => c * (0.45 - u * u), H = (u: number) => h * (1 - 0.16 * u * u);
   for (let i = 0; i <= n; i++) { const u = (i / n) * 2 - 1; q.push([u * w, y(u) - H(u)]); }
   for (let i = 1; i < 9; i++) { const an = -Math.PI / 2 + (Math.PI * i) / 9; q.push([w + Math.cos(an) * H(1), y(1) + Math.sin(an) * H(1)]); }
   for (let i = n; i >= 0; i--) { const u = (i / n) * 2 - 1; q.push([u * w, y(u) + H(u)]); }
   for (let i = 1; i < 9; i++) { const an = Math.PI / 2 + (Math.PI * i) / 9; q.push([-w + Math.cos(an) * H(1), y(1) + Math.sin(an) * H(1)]); }
-  p.poly(q, CU_PAL.teeth, 0); p.clip(q, () => { p.g.lineCap = "round"; p.stroke(Array.from({ length: n + 1 }, (_, i): P2 => { const u = (i / n) * 2 - 1; return [u * w * 1.05, y(u) + H(u) * 0.95]; }), h * 0.55, "#dfe3fa"); }); p.poly(q, null, 6 * s);
-  for (const sd of [-1, 1]) { const x = sd * (w + H(1) + 4.5 * s), y0 = y(1) - 1.5 * s; p.stroke(thru([x - sd * 1.5 * s, y0 - 7.5 * s], [x + sd * 2.5 * s, y0 - 1 * s], [x - sd * 0.5 * s, y0 + 5 * s], 6), 5 * s); }
+  p.poly(q, CU_PAL.teeth, 0); p.clip(q, () => { p.g.lineCap = "round"; p.stroke(Array.from({ length: n + 1 }, (_, i): P2 => { const u = (i / n) * 2 - 1; return [u * w * 1.05, y(u) + H(u) * 0.95]; }), h * 0.55, "#dfe3fa"); }); p.poly(q, null, 6 * s * lw);
+  for (const sd of [-1, 1]) { const x = sd * (w + H(1) + 4.5 * s), y0 = y(1) - 1.5 * s; p.stroke(thru([x - sd * 1.5 * s, y0 - 7.5 * s], [x + sd * 2.5 * s, y0 - 1 * s], [x - sd * 0.5 * s, y0 + 5 * s], 6), 5 * s * lw); }
 };
 const mouth = (p: Pen, m: MouthX, k0: number) => {
   const k = cl01(k0), g = p.g; g.lineCap = "round"; g.lineJoin = "round";
@@ -122,7 +122,7 @@ const brows = (p: Pen, s: HeadS) => {
 export const drawHead = (p: Pen, s: HeadS, hc: P2, hk = 1) => {
   const olS = p.ol; p.ol = 5;
   local(p, hc[0], hc[1], s.tilt, () => {
-    const near = s.yaw > 0.12 ? -1 : s.yaw < -0.12 ? 1 : 0, hp = blobPts(0, 0, headBlob(23, a, 0)).map(([x, y]): P2 => { const u = (y / a - 0.36) / 0.34, ck = s.cheek + 0.95 * Math.max(0, s.press - 0.08), k = 1 + 0.25 * ck * Math.exp(-u * u); return [x * k, y - 0.03 * a * ck * Math.exp(-u * u)]; }), red = cl01((s.press - 0.18) / 0.82);
+    const near = s.yaw > 0.12 ? -1 : s.yaw < -0.12 ? 1 : 0, hp = blobPts(0, 0, headBlob(23, a, 0)).map(([x, y]): P2 => { const u = (y / a - 0.36) / (0.34 + 0.3 * cl01(s.cheek)), ck = s.cheek + 0.95 * Math.max(0, s.press - 0.08), k = 1 + 0.25 * ck * Math.exp(-u * u); return [x * k, y - 0.03 * a * ck * Math.exp(-u * u)]; }), red = cl01((s.press - 0.18) / 0.82);
     for (const sd of [-1, 1]) if (sd !== near) ear(p, s, sd);
     p.shadedFill(hp, SKIN_B, mul(SKIN_B, SH_SKIN), s.lt, a, 0.4);
     p.clip(hp, () => {

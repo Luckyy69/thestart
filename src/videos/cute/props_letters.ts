@@ -2,12 +2,12 @@
 // clean solid (the union of its strokes: a distance field -> one outline -> a rounded extrude), with even strokes whatever its width: white face, pink-violet underside, frost, an aurora rim.
 import * as THREE from "three";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { mesh, merge, sph, tint, pmat } from "./props_kit";
+import { mesh, merge } from "./props_kit";
 import { twoTone } from "../bridge/shade";
 import { Ch, GR, GW, STROKES } from "./glyphs";
-import { SNOW, SnowL, snowAt, ROW_SX, LEDGES, RIDGE, hash2 } from "./story";
-/** per row [AGGRESSION, CUTE]: the drawn height, the stroke radius (across, up), the depth, the standing height (over the front word's tops: two clean lines) */
-const RH = [1.02, 1.36], RX = [0.087, 0.185], RY = [0.098, 0.19], RD = [0.3, 0.52], BASE_Y = [LEDGES[0][1], Math.max(4.56, LEDGES[1][1])];
+import { SNOW, SnowL, snowAt, ROW_SX, LETTER_K } from "./story";
+/** per row [AGGRESSION, CUTE]: the drawn height, the stroke radius (across, up), the depth (letter units: story LETTER_K) */
+const RH = [1.02, 1.36], RX = [0.095, 0.185], RY = [0.11, 0.19], RD = [0.3, 0.52];
 type Q = [number, number];
 /** the outline(s) of the letter: marching squares over the distance field of its strokes, inset by `ins` */
 const outline = (c: Ch, W: number, H: number, rx: number, ry: number, ins: number): Q[][] => {
@@ -26,7 +26,7 @@ const outline = (c: Ch, W: number, H: number, rx: number, ry: number, ins: numbe
 const area = (L: Q[]) => L.reduce((a, p, i) => { const q = L[(i + 1) % L.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
 const inside = (p: Q, L: Q[]) => { let c = false; for (let i = 0, j = L.length - 1; i < L.length; j = i++) if (L[i][1] > p[1] !== L[j][1] > p[1] && p[0] < ((L[j][0] - L[i][0]) * (p[1] - L[i][1])) / (L[j][1] - L[i][1]) + L[i][0]) c = !c; return c; };
 const letterGeo = (q: SnowL) => {
-  const r = q.row, H = RH[r], W = Math.max(GW[q.ch] * q.h * ROW_SX[r], 2 * RX[r]), b = RX[r] * 0.42, Ls = outline(q.ch, W, H, RX[r], RY[r], b), hole = Ls.filter((L) => Ls.some((K) => K !== L && inside(L[0], K))), gs: THREE.BufferGeometry[] = [];
+  const r = q.row, H = RH[r], W = Math.max((GW[q.ch] * q.h * ROW_SX[r]) / LETTER_K, 2 * RX[r]), b = RX[r] * 0.42, Ls = outline(q.ch, W, H, RX[r], RY[r], b), hole = Ls.filter((L) => Ls.some((K) => K !== L && inside(L[0], K))), gs: THREE.BufferGeometry[] = [];
   for (const L of Ls) { if (hole.includes(L)) continue; const o = area(L) < 0 ? [...L].reverse() : L, sh = new THREE.Shape(o.map(([x, y]) => new THREE.Vector2(x, y))); for (const K of hole) if (inside(K[0], L)) sh.holes.push(new THREE.Path((area(K) > 0 ? [...K].reverse() : K).map(([x, y]) => new THREE.Vector2(x, y)))); const g = new THREE.ExtrudeGeometry(sh, { depth: RD[r] - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 5, curveSegments: 1 }); g.translate(0, 0, -(RD[r] - 2 * b) / 2); gs.push(g); }
   const g = toCreasedNormals(gs.length > 1 ? merge(gs) : gs[0], 0.7), p = g.getAttribute("position"), n = g.getAttribute("normal"), a = new Float32Array(p.count * 3), lo = new THREE.Color("#c9a8f4"), mid = new THREE.Color("#f3e9ff"), hi = new THREE.Color("#ffffff"), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) { const y = p.getY(i) / H; c.copy(lo).lerp(mid, Math.min(1, y / 0.3)).lerp(hi, Math.max(0, Math.min(1, (y - 0.3) / 0.45))); if (n.getY(i) < -0.4) c.lerp(new THREE.Color("#ff9fd8"), 0.55); if (Math.abs(n.getZ(i)) < 0.3 && n.getY(i) < 0.5) c.lerp(new THREE.Color("#8a8cf0"), 0.45); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
@@ -47,14 +47,11 @@ const snowMat = () => {
   m.customProgramCacheKey = () => "cuSnowLetter1"; return m;
 };
 export class SnowLetters {
-  private it: THREE.Mesh[]; private bank: THREE.Mesh | null = null;
+  private it: THREE.Mesh[];
   constructor(root: THREE.Object3D) {
     const m = snowMat(), G = new Map<string, THREE.BufferGeometry>(); this.it = SNOW.map((q) => { const k = q.ch + q.row; let g = G.get(k); if (!g) { g = letterGeo(q); G.set(k, g); } const o = mesh(g, m); root.add(o); return o; });
-    // the soft snow bank CUTE stands on (only while the back ledge is lower than BASE_Y[1]; it goes away by itself once story LEDGES[1] carries that height)
-    const up = BASE_Y[1] - LEDGES[1][1]; if (up > 0.05) { const gs: THREE.BufferGeometry[] = [], hw = LEDGES[1][0]; for (let i = 0; i < 9; i++) { const x = -hw + 0.35 + (i / 8) * (2 * hw - 0.7), e = 1 - Math.pow(Math.abs(i - 4) / 4, 4) * 0.55; gs.push(tint(sph(1, x, 0, 0, 0.72 + 0.12 * hash2(i, 1), up * e * (1 + 0.06 * hash2(i, 2)), 0.62, 28), "#9db4ff")); } const g = merge(gs, true); this.bank = mesh(g, pmat("soft", 0.2)); this.bank.position.set(RIDGE[0], LEDGES[1][1] - 0.02, RIDGE[2] + LEDGES[1][2]); root.add(this.bank); }
   }
   update(on: boolean, f: number) {
-    if (this.bank) this.bank.visible = on;
-    SNOW.forEach((q, i) => { const s = snowAt(q, f), m = this.it[i]; m.visible = on && s.on; if (!m.visible) return; m.position.set(s.p[0], BASE_Y[q.row] + (s.p[1] - q.p[1]), s.p[2]); m.scale.set(s.sx / ROW_SX[q.row], s.sy, 1); m.rotation.z = s.rz; });
+    SNOW.forEach((q, i) => { const s = snowAt(q, f), m = this.it[i]; m.visible = on && s.on; if (!m.visible) return; m.position.set(...s.p); m.scale.set((s.sx / ROW_SX[q.row]) * LETTER_K, s.sy * LETTER_K, LETTER_K); m.rotation.z = s.rz; });
   }
 }

@@ -131,9 +131,9 @@ const torso = (p: Pen, s: Sit) => {
         band(M(b - 0.066), M(0.09), C.c0, 0.018); for (let i = -9; i <= 9; i++) { const e = X(i, 9); if (e) p.stroke([[e.x, M(b - 0.055) + cy(e.u, 0.018)], [e.x * 0.98, M(b - 0.004) + cy(e.u, 0.018)]], 4.2, rgba(C.c1, 0.7)); }
         const q: P2[] = []; for (let i = 0; i <= 18; i++) { const u = (i / 18) * 2 - 1; q.push([u * RX * 1.1, M(b - 0.066) + cy(u, 0.018)]); } p.stroke(q, 4.6);
       } else {
-        // the uniform: a gold band above the hem, one soft seam, a small round badge with the chick's cheek pink
+        // the uniform: a gold band above the hem, one soft seam, a small square star patch
         band(M(b - 0.115), M(0.052), C.trim, 0.024); for (const dy of [0.115, 0.063]) { const q: P2[] = []; for (let i = 0; i <= 18; i++) { const u = (i / 18) * 2 - 1; q.push([u * RX * 1.1, M(b - dy) + cy(u, 0.024)]); } p.stroke(q, 4); }
-        const bx = tx + RX * 0.4; p.ell(bx, M(-0.055), M(0.037), M(0.037), "#fff6e6", 4.4); p.ell(bx, M(-0.055), M(0.02), M(0.02), "#ff8fb3", 0); p.ell(bx - M(0.007), M(-0.062), M(0.006), M(0.005), WHITE, 0);
+        local(p, tx + RX * 0.5, M(-0.165), -0.06, () => { const w = M(0.031); p.poly(rrect(-w, -w, w, w, 7), C.trim, 4.6); p.poly(Array.from({ length: 10 }, (_, i): P2 => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = w * (i % 2 ? 0.34 : 0.72); return [Math.cos(a) * r, Math.sin(a) * r]; }), "#2a3682", 0); });   // (a flat square gold patch with a tiny navy star, high at the shoulder)
       }
     });
     rim(p, pts, s.lt, 9, 0.38); rim(p, pts, s.lt + Math.PI, 9, 0.7, s.rimC); p.inkRing(pts, 6, 6, 0.4);

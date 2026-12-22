@@ -43,7 +43,8 @@ export class Grump {
   constructor(root: THREE.Object3D) {
     root.add(this.g); this.g.position.set(...GRUMP_P); const S = STEP;
     this.g.add(mesh(tint(lathe([[0.001, S], [0.45, S], [0.474, S - 0.02], [0.484, S - 0.06], [0.488, 0.05], [0.49, 0]], 72), P.cream), pmat("paint", 0.2)), mesh(tint(ringY(CR + 0.022, 0.034, 0, S + 0.004, 0, 72), P.gold), pmat("gloss", 0.25)));
-    const N = 26, pr = Array.from({ length: N }, (_, i) => prof((i / (N - 1)) * Math.PI * 0.5)); this.dome.add(mesh(tint(lathe(pr, 80), P.grump), pmat("paint", 0.28))); this.dome.position.y = S; this.g.add(this.dome);
+    const N = 26, pr = Array.from({ length: N }, (_, i) => prof((i / (N - 1)) * Math.PI * 0.5)); this.dome.add(mesh(tint(lathe(pr, 80), P.grump), pmat("paint", 0.28))); { const cap = new THREE.CircleGeometry(0.075, 32).rotateX(-Math.PI / 2); cap.translate(0, DH + 0.0004, 0); this.dome.add(mesh(tint(cap, P.grump), pmat("paint", 0.28))); }   // (a smooth plate over the lathe's pole: no ink specks)
+    this.dome.position.y = S; this.g.add(this.dome);
     // the face hugs the cushion: u = the angle round it, v = up its front and a good way over the edge toward the top
     const nu = 36, nv = 26, g = new THREE.PlaneGeometry(1, 1, nu, nv), p = g.getAttribute("position"), arc: [number, number][] = []; for (let i = 0; i <= 90; i++) arc.push(prof(Math.PI * 0.5 * (1 - i / 90)));
     const len = [0]; for (let i = 1; i < arc.length; i++) len.push(len[i - 1] + Math.hypot(arc[i][0] - arc[i - 1][0], arc[i][1] - arc[i - 1][1]));
@@ -51,7 +52,7 @@ export class Grump {
     for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getY(i) + 0.5, [r, y] = at(0.012 + v * 0.38), th = (u * 0.64) / CR, rr = r + 0.007; p.setXYZ(i, Math.sin(th) * rr, y + 0.006 * v, Math.cos(th) * rr); }
     const fm = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: this.d.tex, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); fm.layers.set(NOINK); fm.frustumCulled = false; fm.renderOrder = 3; this.dome.add(fm);
     this.puff = new THREE.Mesh(new THREE.PlaneGeometry(2.36, 2.36), new THREE.MeshBasicMaterial({ map: this.pd.tex, transparent: true, alphaTest: 0.4, fog: false })); this.puff.layers.set(NOINK); this.puff.frustumCulled = false; this.puff.renderOrder = 60; root.add(this.puff);
-    for (let i = 0; i < 9; i++) { const m = mesh(tint(sph(1), i % 3 === 0 ? "#ffd0c8" : i % 3 === 1 ? P.grumpHi : P.grump), pmat("soft", 0.35)); this.bits.push(m); root.add(m); }
+    for (let i = 0; i < 9; i++) { const m = mesh(tint(sph(1), i % 3 === 2 ? P.grumpHi : P.cream), pmat("soft", 0.35)); this.bits.push(m); root.add(m); }
   }
   update(on: boolean, f: number, cam: THREE.PerspectiveCamera) {
     this.g.visible = on; this.dome.rotation.y = 0.85 * Math.atan2(cam.position.x - GRUMP_P[0], cam.position.z - GRUMP_P[2]); const s = grumpAt(f), look: [number, number] = [k1(f, [[349, 0], [458, 0], [484, -0.5], [496, 0.5], [506, -0.9], [527, -0.7], [534, 0]]), k1(f, [[349, 0.1], [478, 0.1], [484, -0.7], [524, -0.6], [534, -1]])];
@@ -65,6 +66,6 @@ export class Grump {
       this.pd.set(`${f < 545 ? 1 : 0}|${grr}|${lidEnv(f, 555, 1, 1, 1).toFixed(1)}|${k1(f, [[552, 0], [557, 1]]).toFixed(1)}`, (g) => { cloud(g, 768); g.translate(384, 372); g.scale(0.86, 0.86); face(g, { lid: lidEnv(f, 555, 1, 1, 1), look: [k1(f, [[552, 0], [557, 0.6]]), 0], scr: f < 545 ? 1 : 0, wide: 0, calm: 0, puffy: 0.35 }); });
       pv.position.set(...q.p); pv.quaternion.copy(cam.quaternion); pv.rotateZ(0.05 * Math.sin(f * 0.45) + (grr ? 0.05 * Math.sin(f * 2.4) : 0)); pv.translateX(grr ? 0.008 * Math.sin(f * 2.1) : 0); pv.scale.set(r * (1 - w + 0.05 * b), r * (1 + w), 1);
     }
-    const g = q.pop; this.bits.forEach((m, i) => { m.visible = on && g >= 0 && g < 12; if (!m.visible) return; const u = (g + 0.7) / 12.7, a = (i / 9) * TAU + 0.3, e = 1 - (1 - u) ** 2.8, k = 0.7 + 0.5 * hash2(i, 2); m.position.set(q.p[0] + Math.cos(a) * 0.42 * e * k, q.p[1] + Math.sin(a) * 0.34 * e * k + 0.05 * e, q.p[2]); m.scale.setScalar(0.085 * (0.6 + 0.7 * hash2(i, 1)) * (1 - smooth((u - 0.35) / 0.65))); });
+    const g = q.pop; this.bits.forEach((m, i) => { m.visible = on && g >= 0 && f < 565; if (!m.visible) return; const u = (g + 1.4) / 9, a = (i / 9) * TAU + 0.3, e = 1 - (1 - u) ** 2.8, k = 0.7 + 0.5 * hash2(i, 2); m.position.set(q.p[0] + Math.cos(a) * 0.42 * e * k, q.p[1] + Math.sin(a) * 0.34 * e * k + 0.05 * e, q.p[2]); m.scale.setScalar(0.085 * (0.6 + 0.7 * hash2(i, 1)) * (1 - smooth((u - 0.35) / 0.65))); });
   }
 }

@@ -3,7 +3,7 @@
 //   chick's eyes. GUARDS: nothing crosses a FACE; nothing enters THE WATERMARK box. Round only; every card is a hard cut-out that SHRINKS away (never a fade).
 import { INK } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, LANDS, STEAM, BEAT, shotAt, hash2, smooth, Who, CUTS } from "./story";
+import { V3, FPS, LANDS, STEAM, BEAT, shotAt, hash2, smooth, Who, CUTS, HILL_K } from "./story";
 import { F } from "./cast_cu_kit";
 import { camB, ndc, visH } from "./fx_cam";
 import { castOn, headScr, headR, headAt, earAt } from "./cast";
@@ -38,6 +38,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   const roll = (c: V3, w: number, u: number, g: number, seed: number, n: number, dz: number, k: Kind, low = 0) => {
     if (g < 0 || g > 19) return;
     for (const sd of [-1, 1]) for (let j = 0; j < n; j++) {
+      if (k === "snow" && sd > 0 && j > 0) continue;   // (on BEAN's side only one low puff)
       const h = (q: number) => hash2(seed * 7 + j * 3 + sd, q), big = j % 3 === 0, life = (big ? 13 : 9) + 6 * h(3), e0 = g / life; if (e0 >= 1) continue; const e = 1 - Math.pow(1 - e0, 3.2);
       const r = u * (big ? 0.27 : j % 3 === 1 ? 0.17 : 0.1) * (0.85 + 0.35 * h(4)) * (0.5 + 0.6 * smooth(g / 3)) * (1 - smooth((e0 - 0.42) / 0.58)), run = u * (big ? 0.35 + 0.35 * h(5) : 0.7 + 0.8 * h(5)) * (k === "snow" && sd > 0 ? 0.35 : 1), up = u * (big ? 0.1 : 0.55 + 0.6 * h(6)) * (1 - 0.75 * low);
       pf([c[0] + sd * (w * (0.5 - (big ? 0.2 * h(7) : 0)) + run * e), c[1] + r * 0.75 + up * (big ? e : 4 * e0 * (1 - e0) * 0.8), c[2] + dz + 0.05 * j], r * 2, k, 1 + ((seed + j) % 3));
@@ -46,16 +47,18 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   LANDS.forEach((L, i) => {
     if (shotAt(L.f).id !== id || L.f < cut) return; const g = f - L.f;
     if (L.kind === "snow") roll(L.p, L.w, 0.2 + 0.2 * L.kick, g, i, 6, 0.06, "snow", 0.75);
-    // (letters: a low bank at the foot of the ledge edge, under the words: the letters stay readable)
-    else if (L.kind === "letter") { if (L.kick > 1) roll([L.p[0], L.p[1] - 0.05, L.p[2]], L.w * 1.2, 0.36 * L.kick, g, i, 5, 0.5, "night", 1); else if (i % 2) roll([L.p[0], L.p[1] - 0.04, L.p[2]], L.w, 0.32, g, i, 1, 0.45, "night", 1); }
+    // (letters: one small low bank on the thud of each word, at their feet: the letters stay readable)
+    else if (L.kind === "letter") { if (L.kick > 1) roll([L.p[0], L.p[1] - 0.05 * HILL_K, L.p[2]], L.w * 1.2, 0.15 * L.kick * HILL_K, g, i, 3, 0.45 * HILL_K, "night", 1); }
     else if (L.kind === "button") roll([L.p[0], 0.17, L.p[2]], L.w * 1.2, 0.27, g, i, 4, 0.32, "cream", 0.7);
   });
   // THE STEAM: born small at the ear, swells, drifts out + up on its own path (a fan of separate round clouds, never a chain), shrinks away
   if (castOn(id, t, "bean")) STEAM.forEach(([f0, sd, k0], i) => {
     const big = k0 > 1, life = big ? 19 : 16, g = f - f0; if (f0 < cut || g < 0 || g > life) return;
-    const u = g / life, e = 1 - (1 - u) ** 2.2, E = earAt(id, t, sd), n = big ? Math.floor((f0 - 214) / 2) : i, fan = big ? [0.15, 0.95, 0.5, 1.15, 0.3, 0.75, 0.05][n % 7] : 0.35 + 0.5 * hash2(i, 1), an = 0.15 + 1.05 * fan, D = (big ? 0.42 : 0.3) * (0.85 + 0.3 * hash2(i, 2)) * e, k = big ? 0.92 + 0.25 * hash2(i, 5) : k0;
+    const u = g / life, e = 1 - (1 - u) ** 2.2, E = earAt(id, t, sd), n = big ? Math.floor((f0 - 214) / 2) : i, fan = big ? [0.15, 0.95, 0.5, 1.15, 0.3, 0.75, 0.05][n % 7] + (sd > 0 ? 0.35 : 0) : 0.35 + 0.5 * hash2(i, 1), an = 0.15 + 1.05 * fan, D = (big ? 0.42 : 0.3) * (0.85 + 0.3 * hash2(i, 2)) * e, k = big ? 0.92 + 0.25 * hash2(i, 5) : k0;
     pf([E[0] + sd * (0.05 + 0.06 * k + Math.cos(an) * D), E[1] + 0.02 + Math.sin(an) * D + 0.05 * u * u, E[2] + 0.02 + 0.012 * (i % 5)], 0.24 * k * (0.3 + 0.7 * smooth(u * 3)) * (1 - smooth((u - 0.5) / 0.5)), "steam", 1 + (i % 3), "bean");
   });
+  // THE LAST LAUGH: two tiny puffs beside the chick's own cheeks, like BEAN's
+  if (castOn(id, t, "chick")) for (const [f0, sd] of [[766, -1], [766, 1], [771, -1], [771, 1]]) { const g = f - f0, u = g / 13; if (g < 0 || u > 1 || shotAt(f0).id !== id || f0 < cut) continue; const H = headAt(id, t, "chick"); pf([H[0] + sd * (0.27 + 0.07 * u), H[1] + 0.16 + 0.12 * u, H[2] + 0.02], 0.1 * (0.4 + 0.6 * smooth(u * 3)) * (1 - smooth((u - 0.5) / 0.5)), "steam", 1, "chick"); }
   // GLEAMS beside the chick (the slow blink 33, the sparkling eyes 757): soft round glints that swell and go, never on a face
   for (const [f0, s] of [[BEAT.blink + 5, 1], [BEAT.chickUp + 3, 1.15]] as [number, number][]) if (shotAt(f0).id === id && f >= f0 && f < f0 + 18) {
     const H = headAt(id, t, "chick"); [[-0.3, 0.2, 0], [-0.17, 0.33, 3], [0.03, 0.39, 6], [-0.35, 0.05, 8]].forEach(([dx, dy, d], i) => {

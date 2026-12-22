@@ -26,7 +26,7 @@ const pads = (() => {
   const free = (x: number, y: number, r: number) => WINS.every(([a, q, w]) => Math.hypot(a - x, q - y) > w + r + 0.24) && Math.hypot(mx - x, my - y) > METER_R + r + 0.24 && L.every((o) => Math.hypot(o.x - x, o.y - y) > o.r + r + 0.075);
   let s = 1; for (const r of [0.62, 0.5, 0.4, 0.31, 0.24]) for (let i = 0; i < 1500; i++) { s++; const x = -7.4 + 14.8 * hash2(s, 1.7), y = 0.3 + 8.4 * hash2(s, 5.3); if (free(x, y, r)) L.push({ x, y, r, k: "pad" }); } return L;
 })();
-const LN = 5, ROW: number[] = Array.from({ length: LN }, (_, i) => -2.48 + i * 1.24), LC = ["#ffd45a", "#fff0d0", "#ff9ab0", "#8fe3d4"];
+const LN = 5, ROW: number[] = Array.from({ length: LN }, (_, i) => -2.48 + i * 1.24), LC = ["#ffd45a", "#fff0d0", "#ffb52e", "#8fe3d4"];
 export class RoomShell {
   root = new THREE.Group(); private lamp: THREE.MeshBasicMaterial[] = []; private warm = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); private wallM = twoTone(new THREE.MeshLambertMaterial({ vertexColors: true })); private aura: THREE.MeshBasicMaterial; private sky: THREE.MeshBasicMaterial;
   constructor() {
@@ -46,7 +46,7 @@ export class RoomShell {
       if (k === "pad") { const h = hash2(i, 9), c = mixH(h > 0.86 ? "#b8487c" : h > 0.5 ? "#8a3a92" : h > 0.2 ? "#74307f" : "#642a7c", "#4a1c6a", 0.6 * dn); put(sph(r, 0, 0, 0, 1, 1, 0.22, 44), M, c); put(ringZ(r * 0.985, 0.022, 0, 0, 0.012, 56, 10), M, mixH(c, "#ffb0a0", 0.28)); }
       else if (k === "lamp") { put(ringZ(r + 0.02, 0.055, 0, 0, 0.02, 56, 14), G, P.gold); const g = sph(r, 0, 0, 0, 1, 1, 0.42, 40), a = g.getAttribute("position"), cl = new Float32Array(a.count * 3); for (let j = 0; j < a.count; j++) { q.set("#fff4d2").lerp(cL, sm(Math.hypot(a.getX(j) + 0.12 * r, a.getY(j) - 0.16 * r) / (1.15 * r))); cl.set([q.r, q.g, q.b], j * 3); } g.setAttribute("color", new THREE.BufferAttribute(cl, 3)); wl.add(g, this.warm, o.m); }
       else { put(cylZ(r, 0.1, 0, 0, 0.03, 48), M, P.coral); put(ringZ(r, 0.05, 0, 0, 0.08, 56, 14), G, P.gold); put(cylZ(r * 0.98, 0.02, 0, 0, 0.09, 48), M, P.cream);   // a small round machine: a disc with a calm coloured level in it
-        const lv = new THREE.Shape(), a0 = Math.PI + 0.25 - 0.5 * hash2(i, 4), a1 = 2 * Math.PI - 0.25 + 0.5 * hash2(i, 5); lv.absarc(0, 0, r * 0.97, a0, a1, false); lv.closePath(); put(new THREE.ShapeGeometry(lv, 40).translate(0, 0, 0.106), M, ["#6fd6c8", "#ffc14d", "#ff8fb3"][i % 3]); } });
+        const lv = new THREE.Shape(), a0 = Math.PI + 0.25 - 0.5 * hash2(i, 4), a1 = 2 * Math.PI - 0.25 + 0.5 * hash2(i, 5); lv.absarc(0, 0, r * 0.97, a0, a1, false); lv.closePath(); put(new THREE.ShapeGeometry(lv, 40).translate(0, 0, 0.106), M, ["#6fd6c8", "#ffc14d", "#8f8ce8"][i % 3]); } });
     // the low console: a padded coral front of soft round-cornered cushions under a fat gold lip, one neat row of lamps
     b.rbox(M, 6.7, 0.95, 0.62, 0.28, TRS(0, 0.2, WALL_Z + 0.44), mixH(P.coral, P.coralLo, 0.55), 6); for (let i = 0; i < 5; i++) b.rbox(C, 1.2, 0.6, 0.2, 0.1, TRS(-2.48 + i * 1.24, 0.24, WALL_Z + 0.71), i % 2 ? "#ff8468" : P.coral, 5);
     b.rbox(C, 6.9, 0.16, 0.8, 0.08, TRS(0, 0.73, WALL_Z + 0.44), P.gold, 5); for (const x of ROW) b.add(ringZ(0.145, 0.034, 0, 0, 0, 36, 12), G, TRS(x, 0.24, WALL_Z + 0.815), P.gold);

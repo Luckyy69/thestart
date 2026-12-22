@@ -10,8 +10,6 @@ export type Act = Omit<Pose, "mouth"> & {
    *  squint = the lower lids pushed up by the cheeks (0..1) */
   bend: number; bL: number; bR: number; worry: number; cheek: number; squint: number; aR: [number, number]; aL: [number, number];
 };
-/** STANDING ROOM: BEAN + PAL stand a little further out than story's marks, so the chick has clear air round it. 0 where the lens is locked on BEAN's forehead (the dive in / out) or he is alone */
-const roomX = (who: Who, w: number) => (who === "pal" ? (w >= 605 && w < 752 ? -0.015 : 0) : who !== "bean" ? 0 : w < 33 ? 0.07 : w < 70 ? 0.15 : w < 109 ? 0.07 : w < 126 ? 0.07 : w < 147 ? 0 : w < 230 ? 0.09 : w < 269 ? 0.13 : w < 307 ? 0.08 : w < 342 ? 0.1 : w < 605 ? 0 : w < 752 ? 0.015 : 0.05);
 /** a soft waddle: the weight goes left, right, left ... and settles (k = rad) */
 const waddle = (w: number, f0: number, k: number, n = 14) => (w < f0 || w > f0 + n + 6 ? 0 : k * Math.sin((w - f0) * 0.78) * (1 - clamp01((w - f0) / (n + 6))) * clamp01((w - f0) / 2));
 /** a small nod: down and back */
@@ -24,11 +22,11 @@ const chickPlay = (o: Act, w: number) => {
     // the tilt 20: a wind-up the other way, then the whole ball leans into it
     o.lean += mv(w, 0, [[18, 8, 0.05, 0.3, 0.15], [34, 8, 0]]); o.bL += 0;
     // the tiny sneeze: a held breath (it swells, 38-42), the "tchi" (43), flippers out, a dazed little sway after the plop
-    o.puffed = Math.max(o.puffed, 0.8 * win(w, 37, 45, 4, 2)); o.sq += 0.07 * win(w, 37, 43.4, 4, 0.8); const fl = win(w, 43, 54, 1, 3); o.aR[1] += 0.55 * fl; o.aL[1] += 0.55 * fl; o.lean += waddle(w, 53, 0.05, 12); if (w >= 52 && w < 60) o.lidL = o.lidR = Math.max(o.lidL, lidEnv(w, 54, 2, 1, 2));
+    o.puffed = Math.max(o.puffed, 0.55 * win(w, 37, 45, 4, 2)); o.sq += 0.07 * win(w, 37, 43.4, 4, 0.8); const fl = win(w, 43, 54, 1, 3); o.aR[1] += 0.55 * fl; o.aL[1] += 0.3 * fl; o.lean += waddle(w, 53, 0.05, 12); if (w >= 52 && w < 60) o.lidL = o.lidR = Math.max(o.lidL, lidEnv(w, 54, 2, 1, 2));
     // falls on its bottom (200-206): the flippers fly out, one surprised look, then it is simply content
-    const s1 = win(w, 200, 211, 2, 5); o.aR[1] += 0.7 * s1; o.aL[1] += 0.7 * s1; o.spark = Math.max(o.spark, win(w, 205, 216, 2, 4)); o.aR[1] += 0.35 * win(w, 216, 222, 1.5, 2); o.aL[1] += 0.35 * win(w, 216, 222, 1.5, 2);
+    const s1 = win(w, 200, 211, 2, 5); o.aR[1] += 0.7 * s1; o.aL[1] += 0.3 * s1; o.spark = Math.max(o.spark, win(w, 205, 216, 2, 4)); o.aR[1] += 0.35 * win(w, 216, 222, 1.5, 2); o.aL[1] += 0.35 * win(w, 216, 222, 1.5, 2);
     // the snuggle 307-342: a deep small breath; everything gets rounder and slower
-    if (w >= 306 && w < 342) o.sq += 0.018 * Math.sin((w - 306) * 0.17) - 0.05 * win(w, 311, 322, 5, 6);
+    if (w >= 306 && w < 349) o.sq += 0.018 * Math.sin((w - 306) * 0.17) - 0.05 * win(w, 311, 322, 5, 6);
   }
   if (w >= 605 && w < 684) {   // the two huge words behind it: a start on CUTE, then: not impressed
     o.puffed = Math.max(o.puffed, win(w, 645, 654, 1, 5)); o.aR[1] += 0.45 * win(w, 645, 652, 1, 4); o.aL[1] += 0.45 * win(w, 645, 652, 1, 4); o.spark = Math.max(o.spark, 0.9 * win(w, 612, 640, 5, 4)); o.tilt += 0.09 * win(w, 664, 683, 5, 0.01);
@@ -40,17 +38,17 @@ const chickPlay = (o: Act, w: number) => {
 
 /** BEAN on the ice: FIVE clear steps of pressure (70 a smile that gets too big, 82 breath held + cheeks, 98 the first clench, 126 the full clench, 214 the kettle), each with a wind-up + a settle */
 const beanIce = (o: Act, w: number) => {
-  o.bend = mv(w, 0, [[2, 6, -0.03], [44, 6, -0.06], [71, 6, 0.02], [84, 5, 0.05], [98, 4, -0.02], [127, 4, 0], [187, 6, -0.05], [212, 4, 0.03, 0.4], [232, 8, 0], [272, 10, -0.07, 0.05, 0.04], [308, 10, -0.06], [342, 1, 0], [598, 6, -0.03]]);
+  o.bend = mv(w, 0, [[2, 6, -0.03], [44, 6, -0.06], [71, 6, 0.02], [84, 5, 0.05], [98, 4, -0.02], [127, 4, 0], [187, 6, -0.05], [212, 4, 0.03, 0.4], [232, 8, 0], [272, 10, -0.07, 0.05, 0.04], [308, 10, -0.06], [342, 6, 0], [598, 6, -0.03]]);
   // THE HOOK: he melts: a slow sink on the tilt, a jump of joy on the sneeze
   if (w < 70) { o.shrug += 0.03 * win(w, 20, 34, 5, 6) + 0.045 * win(w, 43, 62, 2, 8); o.sq += -0.035 * win(w, 20, 33, 5, 4) + 0.05 * win(w, 42, 47, 2, 2); o.worry = 10 * win(w, 20, 34, 4, 5) + 8 * win(w, 44, 66, 2, 6); o.press = Math.max(o.press, 0.24 * win(w, 44, 70, 3, 0.01)); }
   if (w >= 70 && w < 230) {
-    const p = o.press, hold = win(w, 82, 98.5, 3, 1);
-    o.brow = k1(w, [[70, 9], [76, 14], [82, 15], [98, 10], [126, 9], [146, 13], [185, 9], [206, 7], [214, 19], [230, 17]]); o.worry = k1(w, [[70, 0], [78, 4], [84, 17], [98, 13], [126, 15], [146, 17], [185, 14], [206, 12], [215, 21], [230, 20]]);   // (the brows go UP: "aww", never cross)
+    const p = o.press, hold = win(w, 82, 99.5, 3, 4);
+    o.brow = k1(w, [[70, 9], [76, 14], [82, 19], [96, 19], [100, 10], [126, 9], [146, 13], [185, 9], [206, 7], [214, 19], [230, 17]]); o.worry = k1(w, [[70, 0], [78, 4], [84, 6], [96, 6], [100, 13], [126, 15], [146, 17], [185, 14], [206, 12], [215, 21], [230, 20]]);   // (the brows go UP: "aww", never cross)
     if (w < 82) { o.mouth = "grin"; o.mk = 0.6 + 0.4 * clamp01((w - 71) / 6); }
-    if (w >= 82 && w < 98) { o.mouth = "purse"; o.mk = 0.5 + 0.5 * Math.sin(w * 1.1) ** 2; }
+    if (w >= 82 && w < 98) { o.mouth = "smile"; o.mk = 0.55 + 0.15 * Math.sin(w * 1.1) ** 2; o.wide = Math.min(o.wide, 0.3); o.turn *= 0.6; }
     if (w >= 98 && w < 126) { o.mouth = "teeth"; o.mk = 0.12 + 0.3 * clamp01((w - 98) / 5) + 0.1 * clamp01((w - 118) / 8); }
     if (w >= 126) o.mk = w < 212 ? 0.85 : 1;
-    o.cheek = Math.max(1.15 * hold, 0.25 * win(w, 214, 230, 2, 0.01)) ; o.squint = k1(w, [[80, 0], [86, 0.25], [98, 0.35], [103, 0.6], [120, 0.55], [126, 0.35], [130, 0.95], [146, 1], [185, 0.75], [190, 0.35], [206, 0.55], [212, 0.9], [215, 0.25], [230, 0.2]]);
+    o.cheek = Math.max(0.7 * hold, 0.25 * win(w, 214, 230, 2, 0.01)) ; o.squint = k1(w, [[80, 0], [86, 0.5], [98, 0.45], [103, 0.6], [120, 0.55], [126, 0.35], [130, 0.95], [146, 1], [185, 0.75], [190, 0.35], [206, 0.55], [212, 0.9], [215, 0.25], [230, 0.2]]);
     // the whole body: he swells with the held breath, is pressed flat by each clench, then rises onto his toes at 214
     o.sq += 0.045 * hold - 0.04 * win(w, 99, 126, 3, 4) + 0.05 * win(w, 119, 126.5, 5, 0.8) - 0.045 * win(w, 127, 147, 3, 0.01) - 0.03 * win(w, 186, 213, 4, 1) - 0.06 * win(w, 209, 214.5, 3, 0.8) + 0.03 * win(w, 215, 230, 3, 0.01);
     const k = win(w, 82, 230, 14, 0.01), b = win(w, 213, 230, 2, 0.01); o.shrug += 0.03 * win(w, 98, 230, 3, 0.01) + 0.02 * win(w, 126, 147, 2, 0.01) + 0.03 * b; o.aR = [0, 0.02 * k + 0.03 * b]; o.aL = [0.012 * k + 0.02 * b, 0.02 * k + 0.05 * b];
@@ -60,19 +58,16 @@ const beanIce = (o: Act, w: number) => {
     o.sq += 0.05 * win(w, 230, 236, 0.01, 4) - 0.075 * win(w, 235, 258, 6, 12); o.shrug += k1(w, [[230, 0.05], [234, 0.055], [244, -0.018], [262, 0]]); o.cheek = k1(w, [[230, 0.8], [236, 0.7], [246, 0]]); o.squint = k1(w, [[230, 0.2], [238, 0]]);
     o.mouth = w < 246 ? "o" : w < 256 ? "flat" : "half"; o.mk = w < 246 ? 0.35 : w < 256 ? 0.5 : 0.6; o.worry = k1(w, [[230, 18], [250, 8], [262, 2]]); o.bL = 9 * win(w, 250, 269, 4, 0.01); o.tilt += 0.06 * win(w, 250, 269, 5, 0.01); o.aL = [0.02 * win(w, 230, 240, 0.01, 6), 0.03 * win(w, 230, 240, 0.01, 6)];
   }
-  if (w >= 269 && w < 342) {   // TENDER: small, warm, honest
+  if (w >= 269 && w < 349) {   // TENDER: small, warm, honest
     o.worry = k1(w, [[269, 4], [276, 12], [302, 11], [310, 6]]); o.sq -= 0.03 * win(w, 272, 306, 8, 10); o.shrug -= 0.012 * win(w, 272, 342, 8, 0.01); o.mouth = w < 304 ? "smile" : "smile"; o.mk = k1(w, [[269, 0.3], [288, 0.35], [300, 0.7], [342, 0.8]]); o.blush = 0.8;
-    if (w >= 307) { o.squint = 0.35; o.look = [-0.7, 0.75]; o.wide = 0.05; if (w > 322) o.happy = Math.max(o.happy, win(w, 322, 342, 4, 0.01)); }
+    if (w >= 307) { o.squint = 0.35; o.look = [-0.7, 0.75]; o.wide = 0.05; if (w > 322) o.happy = Math.max(o.happy, win(w, 322, 346, 4, 3)); }
   }
-  if (w >= 342 && w < 349) o.squint = 0;
   if (w >= 590 && w < 605) { o.shrug += 0.03 * win(w, 590, 596, 0.01, 5); o.sq -= 0.04 * win(w, 594, 605, 4, 0.01); o.squint = 0.3; }
 };
 
 /** THE OPERATORS: PAL (left) follows BEAN 2-3 frames later until the hop; then he is the one who acts */
 const crew = (who: Who, o: Act, f: number) => {
   const bean = who === "bean", s = bean ? -1 : 1, g = f - (bean ? 0 : 2.5);   // s = toward the other one
-  // (a step nearer the lens than story's marks: the boots clear the button's broad step; PAL starts his run-up a little further in)
-  o.p[2] += bean ? 0.12 : 0.12 * (1 - clamp01((f - 527) / 7)); if (f >= 500) o.p[0] += bean ? -0.09 : 0.07 * (1 - clamp01((f - 527) / 8));
   o.bend = s * mv(g, 0, [[351, 6, 0.05], [358, 6, -0.02], [366, 5, 0.01], [376, 6, 0.04], [388, 6, 0.06], [402, 6, 0.01], [412, 5, 0.03], [421, 4, -0.09], [434, 5, 0.05], [447, 4, 0], [460, 6, 0.06], [476, 6, 0.075], [500, 5, 0.02]]);
   // the first look: proud, a bounce on the toes, a nod to each other
   o.sq += -0.05 * nod(g, 352, 6) + 0.045 * nod(g, 357, 6) - 0.03 * win(g, 365, 370, 2, 2) + 0.05 * win(g, 368, 376, 2, 5); o.pitch += 0.5 * nod(g, 357, 7);
@@ -80,7 +75,7 @@ const crew = (who: Who, o: Act, f: number) => {
   // the pour: a start with raised shoulders; then they ride the sea, cheeks round with joy that gets too much
   o.shrug += 0.03 * win(g, 366, 374, 1.5, 4); if (f >= 386 && f < 410) { o.squint = 0.7; o.press = Math.max(o.press, 0.4); o.worry = 9; } if (f >= 410 && f < 421) { o.mouth = "teeth"; o.mk = 0.5; o.squint = 0.3; o.worry = 16; o.press = Math.max(o.press, 0.55); o.shrug += 0.02; o.sq -= 0.06 * win(f, 414, 421.5, 5, 0.8); }
   // the overload: flung up, arms float, a soft double landing
-  if (f >= 421 && f < 457) { o.press = 0.1; o.tuck = Math.max(o.tuck, win(f, 425, 446, 4, 3)); o.worry = 14; o.sq += 0.04 * win(f, 424, 446, 3, 4); if (f >= 449) { o.mouth = "flat"; o.mk = 0.4; } }
+  if (f >= 421 && f < 457) { o.press = 0.1; o.tuck = Math.max(o.tuck, win(f, 438, 447, 3, 2)); o.worry = 14; o.sq += 0.04 * win(f, 424, 446, 3, 4); if (f >= 449) { o.mouth = "flat"; o.mk = 0.4; } }
   // the look: at each other (457), a helpless shrug each, one after the other; then both bend to the button
   if (f >= 457 && f < 500) { o.press = 0.12; o.shrug += 0.045 * win(f, bean ? 463 : 468, bean ? 473 : 478, 3, 4); o.sq += -0.04 * win(f, bean ? 460 : 465, bean ? 465 : 470, 3, 2) - 0.045 * win(g, 477, 496, 5, 8); o.worry = bean ? 12 : 6; o.mouth = f < 478 ? (bean ? "purse" : "flat") : "o"; o.mk = f < 478 ? 0.8 : 0.35; if (!bean) o.bR = 9 * win(f, 466, 480, 3, 4); }
   if (f >= 500 && f < 543) {
@@ -111,8 +106,7 @@ const trioPlay = (who: Who, o: Act, f: number) => {
   o.squint = 0.4 * win(f, 752, 763, 0.01, 2); o.press = Math.min(o.press, 0.14); o.shrug += 0.045 * win(f, 765, 778, 2, 0.01); o.sq += 0.05 * win(f, 764, 769, 1.5, 3); o.worry = 14 * win(f, 765, 778, 2, 0.01); o.lean += 0.008 * win(f, 765, 778, 3, 3); o.tilt += 0.09 * win(f, 771, 778, 3, 0.01); if (f >= 772) { o.mouth = "wobble"; o.mk = 1; o.wide = 0.75; o.press = Math.max(o.press, 0.3 * clamp01((f - 771) / 4)); } if (f >= 757) o.lidL = o.lidR = 0;
 };
 const perform = (who: Who, o: Act, w: number, f: number) => {
-  o.p[0] += roomX(who, w);
-  if (who === "chick") { if (o.costume === "chick" && o.size === 1) chickPlay(o, w); return; }
+  if (who === "chick") { if (o.costume === "chick" && o.size < 2) chickPlay(o, w); return; }
   if (f >= 349 && f < 590) crew(who, o, f); else if (f >= 605 && f < 778) trioPlay(who, o, f); else beanIce(o, w);
 };
 const base = (who: Who, t: number): Act => {
@@ -120,8 +114,7 @@ const base = (who: Who, t: number): Act => {
   if (!o.on) return o;
   const f = Math.round(t * FPS * 1000) / 1000; perform(who, o, hookSide(f) ? wrapF(f) : f, f); return o;
 };
-/** (342 = the jump of the dive, under the iris) */
-const STOPS = [...CUTS, 342];
+const STOPS = [...CUTS];
 const HX = (o: Act) => o.p[0] + 1.28 * o.lean + 0.74 * o.bend + 0.1 * o.turn + 0.22 * o.tilt, HY = (o: Act) => o.p[1] + o.hop + 1.28 * o.sq + o.neck;
 const CX = (o: Act) => o.p[0] + 0.5 * o.lean + 0.07 * o.turn + 0.2 * o.tilt, CYy = (o: Act) => o.p[1] / o.size + o.hop + 0.5 * o.sq;
 const memo = new Map<string, Act>();

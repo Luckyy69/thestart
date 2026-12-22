@@ -11,13 +11,16 @@ import { vn, sm } from "./sets_mat";
 import { landMat, ramp, dome, berg } from "./sets_cukit";
 /** [f0, f1, screen x, screen y of its base, width in the frame] */
 const AT: [number, number, number, number, number][] = [
-  [0, 33, 0.115, 0.595, 0.2], [33, 70, 0, 0, 0], [70, 109, 0.2, 0.475, 0.28], [109, 126, 0.14, 0.345, 0.2], [126, 147, 0, 0, 0], [147, 185, 0, 0, 0], [185, 230, 0.17, 0.47, 0.24], [230, 269, 0.14, 0.605, 0.22], [269, 307, 0.2, 0.455, 0.27], [307, 349, 0.13, 0.5, 0.2],
-  [590, 605, 0, 0, 0], [605, 638, 0.475, 0.64, 0.19], [638, 684, 0, 0, 0], [684, 721, 0.5, 0.55, 0.19], [721, 752, 0.5, 0.44, 0.19], [752, 778, 0.17, 0.455, 0.27], [778, 787, 0.115, 0.595, 0.2],
+  [0, 33, 0.11, 0.545, 0.19], [33, 70, 0, 0, 0], [70, 109, 0.2, 0.475, 0.28], [109, 126, 0.14, 0.345, 0.2], [126, 147, 0, 0, 0], [147, 185, 0, 0, 0], [185, 230, 0.17, 0.47, 0.24], [230, 269, 0.14, 0.605, 0.22], [269, 307, 0.1, 0.56, 0.17], [307, 349, 0.13, 0.5, 0.2],
+  [590, 605, 0, 0, 0], [605, 684, 0.5, 0.515, 0.19], [684, 721, 0.5, 0.55, 0.19], [721, 752, 0.5, 0.44, 0.19], [752, 778, 0.17, 0.455, 0.27], [778, 787, 0.11, 0.545, 0.19],
 ];
 /** where it stands now: world centre of the dome's foot, scale; null = out of the picture */
 export const houseAt = (f: number): { p: THREE.Vector3; s: number } | null => {
-  const e = AT.find((a) => f >= a[0] && f < a[1]); if (!e || !e[4]) return null; const [a, b, sx, sy, w] = e, g = e[0] === 778 ? 0 : Math.round((a + b) / 2), c = camAt(shotAt(g).id, g), cam = new THREE.PerspectiveCamera(c.fov, 0.5625, 0.1, 500);
+  const e = AT.find((a) => f >= a[0] && f < a[1]); if (!e || !e[4]) return null; const [a, b, sx, sy, w] = e, g = e[0] === 778 ? 0 : e[0] === 605 ? 683 : Math.round((a + b) / 2), c = camAt(shotAt(g).id, g), cam = new THREE.PerspectiveCamera(c.fov, 0.5625, 0.1, 500);
   cam.position.set(...c.pos); cam.lookAt(...c.look); cam.rotateZ(c.roll); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  if (e[0] === 605) {   // (night: a small snow islet of its own out on the lake, under the letter hill)
+    const v = new THREE.Vector3(sx * 2 - 1, 1 - sy * 2, 0.5).unproject(cam).sub(cam.position), k = (-0.2 - cam.position.y) / v.y, d = v.clone().multiplyScalar(k).dot(new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion)); return { p: v.multiplyScalar(k).add(cam.position), s: (w * 2 * d * Math.tan((c.fov * Math.PI) / 360) * 0.5625) / 2.9 };
+  }
   const s = 1.15, D = (2.9 * s) / (w * 2 * Math.tan((c.fov * Math.PI) / 360) * 0.5625), v = new THREE.Vector3(sx * 2 - 1, 1 - sy * 2, 0.5).unproject(cam).sub(cam.position), fw = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion); v.multiplyScalar(D / v.dot(fw)); return { p: v.add(cam.position), s };
 };
 export class House {
@@ -36,5 +39,5 @@ export class House {
     h.add(dome(0, -0.2, 9, 5, (x, z) => { const r = Math.hypot(x / 9, z / 5), t = sm((r - 0.21) / 0.79); return -1 * t + 0.09 * (vn(x * 0.8 + 3, z * 1.1) - 0.5) * Math.min(1, 5 * Math.max(0, r - 0.24)) - 0.03; }, (x, z, y, _s, c) => { c.copy(A).lerp(Z, sm((y + 0.95 + 0.7 * (vn(x * 0.55 + 7, y * 5 + 2) - 0.5)) / 0.75)); }, 40, 96), landMat());
     berg(h, -5.2, -1.02, 3.1, 3.0, 0.5, 44); berg(h, 4.9, -1.02, 3.3, 3.4, 0.46, 45); h.build(this.hill, true); this.g.add(this.hill); parent.add(this.g);
   }
-  update(f: number) { const a = houseAt(f); this.g.visible = !!a; if (!a) return; const c = camAt(shotAt(f).id, f); this.g.position.copy(a.p); this.g.scale.setScalar(a.s); this.g.rotation.y = Math.atan2(c.pos[0] - a.p.x, c.pos[2] - a.p.z); this.hill.scale.y = Math.max(0.35, (a.p.y + 0.42) / a.s); this.glow.color.setScalar(1.3 + 0.08 * cycSin(f, 1.5, 0.2)); }
+  update(f: number) { const a = houseAt(f); this.g.visible = !!a; if (!a) return; const c = camAt(shotAt(f).id, f); this.g.position.copy(a.p); this.g.scale.setScalar(a.s); this.g.rotation.y = Math.atan2(c.pos[0] - a.p.x, c.pos[2] - a.p.z); const nt = f >= 605 && f < 684 ? 0.3 : 1; this.hill.scale.x = this.hill.scale.z = nt; this.hill.scale.y = nt < 1 ? 0.3 : Math.max(0.35, (a.p.y + 0.42) / a.s); this.glow.color.setScalar(1.3 + 0.08 * cycSin(f, 1.5, 0.2)); }
 }
