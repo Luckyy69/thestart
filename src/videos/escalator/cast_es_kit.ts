@@ -82,8 +82,10 @@ export const lightOf = (cam?: CamInfo) => {
 // ---------------- the projector of a card ----------------
 /** card-local 3D units (x right, y DOWN, z toward the lens along the card normal) <-> the card plane (the camera's central projection) */
 export const projector = (K: Card, C: V3) => {
-  const dist = cardDist(K, C), n: V3 = [Math.sin(K.yaw), 0, Math.cos(K.yaw)], foot: V3 = [C[0] - n[0] * dist, C[1], C[2] - n[2] * dist];
-  const Fu = worldU(K, foot, C), du = dist / (SU * K.S);
+  const dist = cardDist(K, C), n: V3 = [Math.sin(K.yaw), 0, Math.cos(K.yaw)], lim = dist * Math.tan(0.47), yc = K.O[1] + 0.85,
+    // (the lens pitch is CLAMPED to 27 deg for the depth parallax of arms: a steep lens must never slide a sleeve over the face)
+    Cc: V3 = [C[0], Math.max(yc - lim, Math.min(yc + lim, C[1])), C[2]], foot: V3 = [C[0] - n[0] * dist, Cc[1], C[2] - n[2] * dist];
+  const Fu = worldU(K, foot, Cc), du = dist / (SU * K.S);
   const k = (z: number) => du / Math.max(1, du - z);
   const pr = (P: V3u): P2 => { const kk = k(P[2]); return [Fu[0] + (P[0] - Fu[0]) * kk, Fu[1] + (P[1] - Fu[1]) * kk]; };
   /** the 3D point at depth z that projects onto the card point U */

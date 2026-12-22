@@ -6,7 +6,7 @@ import { V3, Who, seatAt, inShot } from "./story";
 import { actAt } from "./cast_es_act";
 import { camB, unitW, ndc, visH, nearer, Card } from "./fx_cam";
 import { UM, F, fkey, camOf, lightOf, windowed, bbOf } from "./cast_es_kit";
-import { seatK, sqT, lapDz, HAND_DZ, sitAt, drawSitBody, drawSitLap, drawSitHands, bodyPts, lapPts, handPts, palmOf, headPt, MOUTH_HY, RIM_C, Sitter } from "./cast_es_body";
+import { seatK, sqT, lapDz, HAND_DZ, sitAt, drawSitBody, drawSitLap, drawSitHands, bodyPts, lapPts, handPts, palmOf, headPt, MOUTH_HY, rimAt, Sitter } from "./cast_es_body";
 import { hogState, hogT, hogPts, drawHog, hogFace } from "./cast_es_hog";
 
 export type { Who };
@@ -31,12 +31,12 @@ export const headScr = (id: number, t: number, who: Who = "bean"): [number, numb
 export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "golden"): Stage => {
   prepStage(light, cam);
   const out: Stage = { places: [], fx: [] }, lt = lightOf(cam), f = F(t), B = camOf(id, f, cam), C = B.C;
-  if (castOn(id, t, "hog")) { const s = hogState(actAt("hog", t), f, lt); windowed(out.places, B, `beanHog|${id}|${fkey({ ...s, f: 0 })}`, hogK(id, t), bbOf(hogPts(s), 0.03 * UM), (p) => drawHog(p, s, RIM_C[id]), { shadow: false, cap: 2048 }); }
+  if (castOn(id, t, "hog")) { const s = hogState(actAt("hog", t), f, lt); windowed(out.places, B, `beanHog|${id}|${rimAt(id, f)}|${fkey({ ...s, f: 0 })}`, hogK(id, t), bbOf(hogPts(s), 0.03 * UM), (p) => drawHog(p, s, rimAt(id, f)), { shadow: false, cap: 2048 }); }
   for (const who of (["pal", "bean"] as Sitter[]).filter((w) => castOn(id, t, w))) {
     const s = sitAt(who, id, t, C, lt), K = seatK(who, id, t);
-    const kB = fkey({ pz: s.pz, tp: s.top * 10, hc: s.hc, h: s.h, br: s.br, sq: s.sq, le: s.lean * 5, tw: s.twist, sh: s.shrug, cos: s.cos, hip: s.hip, lt });
-    const kL = fkey({ pz: s.pz, hip: s.hip, ft: s.feet, ss: s.shoeSq, br: s.br, tw: s.twist, sq: s.sq, le: s.lean * 5, cos: s.cos, tp: s.top * 10, lt });
-    const kH = fkey({ pz: s.pz, armR: s.armR, armL: s.armL, sq: s.sq, le: s.lean * 5, cos: s.cos, lt });
+    const kB = fkey({ pz: s.pz, tp: s.top * 10, hc: s.hc, h: s.h, br: s.br, sq: s.sq, le: s.lean * 5, tw: s.twist, sh: s.shrug, cos: s.cos, hip: s.hip, sw: [s.sway * 20, s.hemT * 20, s.hemB * 20], rim: s.rimC, lt });
+    const kL = fkey({ pz: s.pz, hip: s.hip, ft: s.feet, ss: s.shoeSq, br: s.br, tw: s.twist, sq: s.sq, le: s.lean * 5, cos: s.cos, tp: s.top * 10, ap: s.ap, sw: [s.sway * 20, s.hemT * 20, s.hemB * 20], lt });
+    const kH = fkey({ pz: s.pz, tp: s.top * 10, armR: s.armR, armL: s.armL, sq: s.sq, le: s.lean * 5, cos: s.cos, lt });
     windowed(out.places, B, `beanBody|${who}|${id}|${kB}`, K, bbOf(bodyPts(s), 0.06 * UM), (p) => drawSitBody(p, s), { shadow: false, cap: 2048 });
     windowed(out.places, B, `beanLap|${who}|${id}|${kL}`, nearer(K, C, lapDz(who, id)), bbOf(lapPts(s), 0.04 * UM), (p) => drawSitLap(p, s), { shadow: false, cap: 1600 });
     windowed(out.places, B, `beanHands|${who}|${id}|${kH}`, nearer(K, C, HAND_DZ), bbOf(handPts(s), 0.04 * UM), (p) => drawSitHands(p, s), { shadow: false, cap: 2048 });

@@ -87,7 +87,7 @@ export const facesOver = (a: number, b: number, step = 2): Rect[] => {
       const [x, y, r] = headScr(id, t, w).map((v) => v * 0.75);
       // skip a head that is off screen or (nearly) at / behind the lens (its projection blows up)
       if (!isFinite(x + y + r) || r <= 0 || r > OW * 0.45 || x < -OW * 0.3 || x > OW * 1.3 || y < -OH * 0.3 || y > OH * 1.3) continue;
-      const R: Rect = { x0: x - r * FACE_SIDE - FACE_M, x1: x + r * FACE_SIDE + FACE_M, y0: y - r * FACE_UP - FACE_M, y1: y + r * FACE_DN + FACE_M };
+      const h = w === "hog" ? 1.15 : 0, R: Rect = { x0: x - r * (h || FACE_SIDE) - FACE_M, x1: x + r * (h ? 2.6 : FACE_SIDE) + FACE_M, y0: y - r * (h || FACE_UP) - FACE_M, y1: y + r * FACE_DN + FACE_M };   // (the hedgehog: + its suitcase on the right)
       const o = by.get(w);
       by.set(w, o ? { x0: Math.min(o.x0, R.x0), x1: Math.max(o.x1, R.x1), y0: Math.min(o.y0, R.y0), y1: Math.max(o.y1, R.y1) } : R);
     }

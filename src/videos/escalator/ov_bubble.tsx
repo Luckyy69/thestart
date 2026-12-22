@@ -14,7 +14,7 @@ const INK_W = 11;
 const StepIcon: React.FC<{ s: number }> = ({ s }) => (
   <g strokeLinecap="round" strokeLinejoin="round">
     <path d={`M${-0.74 * s} ${0.6 * s} V${0.24 * s} H${-0.24 * s} V${-0.1 * s} H${0.26 * s} V${-0.44 * s} H${0.74 * s} V${0.6 * s} Z`} fill="#26b0a8" stroke={P.bubbleInk} strokeWidth={Math.max(5, s * 0.11)} />
-    {[[-0.7, 0.3], [-0.2, -0.04], [0.3, -0.38]].map(([x, y], i) => <path key={i} d={`M${x * s} ${y * s} h${0.38 * s}`} stroke={P.nose} strokeWidth={0.11 * s} fill="none" />)}
+    {[[-0.7, 0.3], [-0.2, -0.04], [0.3, -0.38]].map(([x, y], i) => <path key={i} d={`M${x * s} ${y * s} h${0.38 * s}`} stroke="#fff6d8" strokeWidth={0.11 * s} fill="none" />)}
     <ellipse cx={-0.02 * s} cy={-0.28 * s} rx={0.3 * s} ry={0.17 * s} fill="#ff5a4a" stroke={P.bubbleInk} strokeWidth={Math.max(4, s * 0.09)} />
   </g>
 );
@@ -32,20 +32,17 @@ const Chevron: React.FC<{ dr: number }> = ({ dr }) => (
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 const SX = 0.62, SY = 0.42, SR = 1.2, PADL = 0.42, PADR = 0.62;
 const Q_LINES = ["HAPPENED", "TO YOU?"], Q_LONG = "HAPPENED", Q_LINE = 1.1;
-type Lay = { dx: number; bob: number; up: boolean; tailX: number; cap: number; sx: number; tw: number; bw: number; bh: number; es: number; bx: number; by: number; tc: number; tsx: number; ttw: number; tx: number; ty: number; dr: number };
+type Lay = { dx: number; bob: number; up: boolean; tailX: number; cap: number; sx: number; tw: number; bw: number; bh: number; es: number; bx: number; by: number; tc: number; tsx: number; ttw: number; tx: number; ty: number; dr: number; dy: number };
 let LAY: Lay | null = null;
 /** every overlay's width budget at the PEAK of its pop: 0.85 of the frame (outline + sticker included) */
 const BUDGET = 0.85 * OW;
 /** the bubble's top (sticker included) never above this (the watermark band on the left; a hair of sky on the right) */
 const BUB_TOP = 0.03 * OH;
-/** TELL ME stays LOW (between the chins and the captions), never up on the letters */
-const TELL_MIN = 0.77 * OH;
 const lay = (): Lay => {
   if (LAY) return LAY;
   // the faces are sampled over each piece's OWN window
   const B0 = 699, T0 = 731, E1 = 760;
   const faces = facesOver(B0, E1), bodies = bodiesOver(B0, E1), hard = [...faces, CAP_BAND], w = [...faces.map(() => 40), 1];
-  const facesT = facesOver(T0, E1), bodiesT = bodiesOver(T0, E1), hardT = [...facesT, { ...CAP_BAND, y0: 0.905 * OH }], wT = [...facesT.map(() => 40), 1];
   // the bubble at cap c: "HAPPENED" (the longest line) as big as fits (>= MIN_CAP), squeezed >= MIN_SX, the whole bubble + its sticker
   // inside BUDGET (x 0.075 .. 0.925)
   const geo = (cap: number) => {
@@ -59,7 +56,7 @@ const lay = (): Lay => {
   };
   // the biggest cap with a clear spot (bodies kept clear first, then the faces only), above the watermark band on the left (the solver's
   // own top limit) or anywhere below BUB_TOP on the right; a tight framing: the least face overlap at the minimum cap
-  const caps = [MIN_CAP + 1.5, MIN_CAP + 1];   // (kept low + flat: the word EGG behind it keeps its eyes)
+  const caps = [MIN_CAP + 1.5, MIN_CAP + 1];   // (kept low + flat: the word behind it keeps its eyes)
   let G = geo(caps[0]), pb = { x: 0, y: 0, ok: false };
   for (const obs of [[...hard, ...bodies], hard]) {
     for (const c of caps) {
@@ -74,22 +71,19 @@ const lay = (): Lay => {
   const bx = clamp(pb.x, 0.075 * OW + G.hw, 0.925 * OW - G.hw) - over / 2, by = Math.max(BUB_TOP + top + bh / 2 + INK_W, pb.y - (bot - top) / 2);
   // "TELL ME" (a yellow tag) + the round chevron disc on its RIGHT (bobbing down; the tag stays still): sized so tag + chevron + rims fit
   // BUDGET at the peak of its pop
-  const tc = Math.max(MIN_CAP + 1.5, TELL_SCR[2] * OH), dr = tc * 0.74, GAP = 22, BOB = 28;
-  const tf = fitLine("TELL ME", tc, BUDGET - tc * 0.9 - GAP - 2 * dr - 2 * INK_W);
-  const tagW = tf.w + tc * 0.9, tw2 = tagW + GAP + 2 * dr, th = Math.max(tc * 1.6, 2 * dr + BOB);
-  const bubR = { x0: bx - bw / 2, x1: bx + bw / 2 + over, y0: by - bh / 2 - top, y1: by + bh / 2 + bot };
+  const tc = Math.max(MIN_CAP + 1.5, TELL_SCR[2] * OH), dr = tc * 0.64, GAP = 22, BOB = 28;
+  const tf = fitLine("TELL ME", tc, BUDGET - tc * 0.9 - 2 * INK_W);
+  const tagW = tf.w + tc * 0.9, tw2 = tagW;   // (QA A2: the disc hangs BELOW the tag, in the clear gap between the two bodies)
   // "TELL ME" (agent b): the LOW band between the chins and the caption band, over the two bodies (soft: a two-shot leaves no body-free
   // lane 0.8 of the frame wide), never on a face or the comment bubble; centred under the gap between the two heads
   const hb = faceOf("bean", T0, E1), hp = faceOf("pal", T0, E1), tcx = isFinite(hb[0] + hp[0]) ? (hb[0] + hp[0]) / 2 : TELL_SCR[0] * OW;
-  const tq = solve("tell|body", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR, ...bodiesT], { minY: TELL_MIN, down: 0.8, quiet: true });
-  const pt = tq.ok ? { ...tq } : { ...solve("tell", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR], { minY: TELL_MIN, down: 0.8, w: [...wT, 40] }) };
-  pt.y = Math.min(pt.y, 0.868 * OH);   // (never down on the caption)
+  const pt = { x: tcx, y: TELL_SCR[1] * OH };   // (cam pass: LOW, under the mittens, across the hems: no caption runs while it is up)
   pt.x = clamp(pt.x, 0.075 * OW + tw2 / 2 + INK_W, 0.925 * OW - tw2 / 2 - INK_W);
   // the tail points AT BEAN's head: down when the bubble sits above it (the plan), up when a tight framing pushed it below (its x is
   // re-aimed live per frame: tailXAt)
   const hd = faceOf("bean", B0, E1), up = by > hd[1];
   const tailX = clamp(hd[0] - bx, -bw * 0.3, bw * 0.3);
-  LAY = { up, tailX, cap: c, sx: fit.sx, tw: fit.w, bw, bh, es, bx, by, tc, tsx: tf.sx, ttw: tf.w, tx: pt.x - tw2 / 2 + tagW / 2, ty: pt.y - (th - tc * 1.6) / 2, dr, dx: tagW / 2 + GAP + dr, bob: BOB };
+  LAY = { up, tailX, cap: c, sx: fit.sx, tw: fit.w, bw, bh, es, bx, by, tc, tsx: tf.sx, ttw: tf.w, tx: pt.x - tw2 / 2 + tagW / 2, ty: pt.y, dr, dx: 0, dy: tc * 0.8 + GAP * 0.5 + INK_W + dr, bob: BOB };
   return LAY;
 };
 /** the tail's foot, re-aimed every frame just left of BEAN's live head (in the gap between E and G), its tip slanting back to him */
@@ -123,10 +117,10 @@ export const Bubble: React.FC = () => {
               );
             })()}
             {Q_LINES.map((ln, i) => { const lw = textW(ln, fsForCap(cap)) * L.sx; return <Word key={i} s={ln} x={-lw / 2 + ((PADL - PADR) / 2) * cap} y={4 + (i - 0.5) * Q_LINE * cap} cap={cap} fill={P.bubbleInk} sx={L.sx} />; })}
-            {/* the drawn EGG sticker on the top-right corner */}
+            {/* the drawn stair sticker on the top-right corner */}
             <g transform={`translate(${bw / 2 - SX * es} ${-bh / 2 - SY * es}) rotate(10)`}>
               <circle cx={6} cy={10} r={SR * es} fill={P.bubbleInk} opacity={0.28} />
-              <circle r={SR * es} fill="#ff8f5c" stroke={P.bubbleRim} strokeWidth={INK_W} />
+              <circle r={SR * es} fill="#ffd84a" stroke={P.bubbleRim} strokeWidth={INK_W} />
               <StepIcon s={es * 0.98} />
             </g>
           </g>
@@ -138,7 +132,7 @@ export const Bubble: React.FC = () => {
             <rect x={-L.ttw / 2 - tc * 0.45 + 8} y={-tc * 0.8 + 12} width={L.ttw + tc * 0.9} height={tc * 1.6} rx={tc * 0.8} fill={P.bubbleInk} opacity={0.28} />
             <rect x={-L.ttw / 2 - tc * 0.45} y={-tc * 0.8} width={L.ttw + tc * 0.9} height={tc * 1.6} rx={tc * 0.8} fill={P.chevron} stroke={P.chevronInk} strokeWidth={INK_W} />
             <Word s="TELL ME" x={-L.ttw / 2} y={0} cap={tc} fill={P.chevronInk} sx={L.tsx} />
-            <g transform={`translate(${L.dx} ${A.bob * L.bob})`}><Chevron dr={dr} /></g>
+            <g transform={`translate(${L.dx} ${L.dy + A.bob * L.bob})`}><Chevron dr={dr} /></g>
           </g>
         ) : null}
       </svg>

@@ -101,15 +101,15 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; fr?: number }> =
 
 /** caption centre (fraction of the frame height) per frame range; every switch is a hard cut. FIRST PASS: the cam pass re-checks every framing (captions off faces, trousers, "TELL ME"; never
  *  over the watermark or the hook-text band). */
-const CAP_Y: [number, number, number][] = [[0, 99, 0.93], [99, 386, 0.93], [386, 561, 0.93], [561, 692, 0.93], [692, TOTAL + 1, 0.94]];
+const CAP_Y: [number, number, number][] = [[0, 99, 0.93], [99, 386, 0.93], [386, 561, 0.93], [561, 692, 0.93], [692, 730, 0.94], [730, TOTAL + 1, 0.94]];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of a boundary are snapped onto it; hangs are trimmed at
- *  boundaries (never a spoken span). END = words whose hang stops early: nothing over the silent beats. CAP_ISSUES must stay empty. The wall sign's four words are not doubled as captions. */
-const END: Record<string, number> = { over: 200, nothing: 557, below: 772 };
+ *  boundaries (never a spoken span). END = words whose hang stops early: nothing over the silent beats. CAP_ISSUES must stay empty. The wall sign's four words and "Tell me below" (the TELL ME tag) are not doubled as captions. */
+const END: Record<string, number> = { over: 185, told: 354, people: 604, nothing: 557 };
 const BOUNDS = [...new Set([...SHOTS.slice(1).map((s) => s.a), ...CAP_Y.slice(1).map((r) => r[0])])].filter((b) => b < TOTAL).sort((x, y) => x - y);
 const CAP_WORDS = WORDS.map((w) => {
   const c = BOUNDS.find((k) => Math.abs(w.s * 30 - k) < 1.5);
   return { ...w, w: w.w.replace(/["“”]/g, ""), s: c !== undefined ? c / 30 + 0.0299 : w.s };
-}).filter((_, i) => !(WORDS[i].s * 30 >= WF.it2 - 0.5 && WORDS[i].s * 30 < WF.move2 + 1)).map((w) => {
+}).filter((_, i) => WORDS[i].s * 30 < WF.tell - 1 && !(WORDS[i].s * 30 >= WF.it2 - 0.5 && WORDS[i].s * 30 < WF.move2 + 1)).map((w) => {
   let e = w.e; const E = END[w.w.replace(/[^a-z]/gi, "")]; if (E) e = E / 30 - 0.501;
   for (const B of BOUNDS) if (w.s < B / 30 - 0.005 && w.e <= B / 30 && e + 0.5 > B / 30) e = Math.min(e, B / 30 - 0.501);
   return { ...w, e };
@@ -131,7 +131,7 @@ export const EscalatorShort: React.FC = () => {
     <AbsoluteFill style={{ background: "#2a3448" }}>
       {layersAt(f).map((l) => <ShotView key="base" id={l.id} kit={kit} alpha={l.alpha} />)}
       {P.noOverlays ? null : <Bubble />}
-      {P.noHook ? null : <HookText lines={HOOK_LINES} out={HOOK_OUT} top={HOOK_TOP} size={HOOK_SIZE} wordGap={HOOK_WORD_GAP} pulseAt={HOOK_PULSE} pulseBounce />}
+      {P.noHook ? null : <HookText lines={HOOK_LINES} out={HOOK_OUT} top={HOOK_TOP} size={HOOK_SIZE} wordGap={HOOK_WORD_GAP} pulseAt={HOOK_PULSE} />}
       {P.noCaptions || !capsOn(f) ? null : <Captions words={CAP_WORDS} y={capY(f)} strong={capStrong(f)} />}
       {P.noWatermark ? null : <Watermark />}
     </AbsoluteFill>
