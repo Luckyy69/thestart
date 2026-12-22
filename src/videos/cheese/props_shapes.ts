@@ -14,7 +14,7 @@ const RAW: Partial<Record<Ch, Q2[]>> = {
 };
 /** corner bites [x, y, r] in the order they are taken */
 const BITES: Partial<Record<Ch, [number, number, number][]>> = {
-  N0: [[0.84, 0.92, 0.22]], N1: [[0.94, 0.02, 0.24]], N2: [[0.95, 0.95, 0.26], [0.0, 0.05, 0.23]], N3: [[0.74, 1.0, 0.24], [0.96, 0.05, 0.25]], N4: [[0.95, 0.01, 0.25], [-0.05, 0.16, 0.2]], N5: [[0.9, 0.7, 0.2]],
+  N0: [[0.84, 0.92, 0.22]], N1: [[0.94, 0.02, 0.24]], N2: [[0.95, 0.95, 0.26], [0.0, 0.05, 0.23]], N3: [[0.74, 1.0, 0.24], [0.96, 0.05, 0.25]], N4: [[0.62, 1.04, 0.27], [0.02, 0.78, 0.17]], N5: [[0.9, 0.7, 0.2]],
 };
 const inside = (P: Q2[], x: number, y: number) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 /** a bite in a FEW straight chips (the shape stays faceted) */
