@@ -359,7 +359,7 @@ export const seatAt = (who: Who, id: number): V3 => { const c = id === 3 || id =
 // ---------------- labels + ending ----------------
 /** THE LABEL (601-650): SEMANTIC settles on its word 616, SATIATION on 634; y = its centre, cap = the cap height (fractions of the height) */
 export const LABEL_SCR: [number, number, number] = [0.5, 0.205, 0.066], BUBBLE_SCR: [number, number, number] = [0.5, 0.215, 0.065], TELL_SCR: [number, number, number] = [0.5, 0.377, 0.0605];
-export const labelAt = (t: number) => { const f = t * FPS; return { plate: labelFrom(f, WF.semantic - 9, WF.semantic - 1, BEAT.labelOut), a: labelFrom(f, WF.semantic - 5, WF.semantic + 1, BEAT.labelOut), b: labelFrom(f, WF.satiation - 5, WF.satiation + 1, BEAT.labelOut) }; };
+export const labelAt = (t: number) => { const f = t * FPS; return { plate: labelFrom(f, WF.semantic - 7, WF.semantic + 1, BEAT.labelOut), a: labelFrom(f, WF.semantic - 5, WF.semantic + 1, BEAT.labelOut), b: labelFrom(f, WF.satiation - 5, WF.satiation + 1, BEAT.labelOut) }; };
 export const bubbleAt = (t: number) => labelFrom(t * FPS, 743, WF.happened, 793);
 export const arrowAt = (t: number) => { const f = t * FPS; return { k: labelFrom(f, 776, WF.tell + 5, 793), bob: f > 782 && f < 798 ? Math.abs(Math.sin(((f - 782) / BEAT_P) * Math.PI)) : 0 }; };
 

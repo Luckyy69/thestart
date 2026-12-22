@@ -22,7 +22,7 @@ export const Label: React.FC = () => {
             <rect x={-w / 2 + r} y={top + INK_W / 2 + 7} width={w * 0.34} height={9} rx={4.5} fill="#fffbe0" opacity={0.95} />
             <circle cx={-w / 2 + r + w * 0.34 + 20} cy={top + INK_W / 2 + 11.5} r={4.5} fill="#fffbe0" opacity={0.95} />
           </g>
-          {([[L1, a, S.a, -0.5], [L2, b, S.b, 0.5]] as const).map(([s, t, k, d]) => (k > 0.001 ? <g key={s} transform={`translate(0 ${mid + d * line}) scale(${snap(k)})`} opacity={ovOp(k)}><Word s={s} x={-t.w / 2} y={0} cap={cap} fill={P.labelInk} sx={t.sx} /></g> : null))}
+          {([[L1, a, S.plate, -0.5], [L2, b, S.b, 0.5]] as const).map(([s, t, k, d]) => (k > 0.001 ? <g key={s} transform={d < 0 ? `translate(0 ${top}) scale(${snap(k)}) translate(0 ${mid + d * line - top})` : `translate(0 ${mid + d * line}) scale(${snap(k)})`} opacity={ovOp(k)}><Word s={s} x={-t.w / 2} y={0} cap={cap} fill={P.labelInk} sx={t.sx} /></g> : null))}
         </g>
       </svg>
     </AbsoluteFill>

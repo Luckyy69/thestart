@@ -113,7 +113,7 @@ const CAP_WORDS = WORDS.map((w) => {
   const k = CUTS.find((q) => Math.abs(w.s * 30 - q) < 0.8);   // (a word that starts on a cut shows from the cut's very first frame, the word before it ends there)
   return { ...w, w: w.w.replace(/["“”]/g, ""), s: c !== undefined ? c / 30 + 0.0299 : k !== undefined ? k / 30 - 0.0005 : w.s };
 }).map((w) => {
-  let e = w.e; if (Math.abs(w.s * 30 - 150) < 2) e = 172 / 30 - 0.501; if (w.w === "part.") e = 235 / 30 - 0.501; if (w.w === "answering!") e = 500 / 30 - 0.501; if (w.w === "below!") e = 798 / 30 - 0.501;   // (nothing over the silent beat + the last laugh)
+  let e = w.e; if (Math.abs(w.s * 30 - 150) < 2) e = 164 / 30 - 0.501; if (w.w === "part.") e = 235 / 30 - 0.501; if (w.w === "answering!") e = 500 / 30 - 0.501; if (w.w === "below!") e = 798 / 30 - 0.501;   // (nothing over the silent beat + the last laugh)
   for (const B of BOUNDS) if (w.s < B / 30 - 0.005 && w.e <= B / 30 && e + 0.5 > B / 30) e = Math.min(e, B / 30 - 0.501);
   return { ...w, e };
 });
