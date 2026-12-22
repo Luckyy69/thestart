@@ -89,6 +89,9 @@ import { RainsmellShort, RAINSMELL_FRAMES } from "./videos/rainsmell/Rainsmell";
 import { FaceseeShort, FACESEE_FRAMES } from "./videos/facesee/Facesee";
 import { BlocksShort, BLOCKS_FRAMES } from "./videos/blocks/Blocks";
 import { EggShort, EGG_FRAMES } from "./videos/egg/Egg";
+import { EscalatorShort, ESCALATOR_FRAMES } from "./videos/escalator/Escalator";
+import { LostShort, LOST_FRAMES } from "./videos/lost/Lost";
+import { CuteShort, CUTE_FRAMES } from "./videos/cute/Cute";
 import { Box } from "./test/Box";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 
@@ -229,6 +232,9 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="FaceseeShort" component={FaceseeShort} durationInFrames={FACESEE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BlocksShort" component={BlocksShort} durationInFrames={BLOCKS_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="EggShort" component={EggShort} durationInFrames={EGG_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="EscalatorShort" component={EscalatorShort} durationInFrames={ESCALATOR_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="LostShort" component={LostShort} durationInFrames={LOST_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="CuteShort" component={CuteShort} durationInFrames={CUTE_FRAMES} fps={30} width={1080} height={1920} />
     </>
   );
 };
