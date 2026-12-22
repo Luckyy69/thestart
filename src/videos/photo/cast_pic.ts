@@ -10,10 +10,10 @@ import { racState, drawRac, RAC_FACE } from "./cast_ph_rac";
 const oddLook = (o: Act): Act => { const k = Math.min(1, Math.max(o.lidL, o.lidR) / 0.62); return { ...o, hy: -1.7 * k, hl: 0.24 * k, lidL: Math.min(1, o.lidL * 1.1), bL: o.bL - 6 * k, bR: o.bR + 15 * k, blush: o.blush + 0.15 * k }; };
 /** LIVE mirrors: the hair of the reflection follows through as well (the pose history of the same picture, read back from story picAt); beside the real BEAN it copies him exactly */
 const alive = (a: PicActor, o: Act, f: number): Act => {
-  const hist = (id: PicId, back: (g: number) => boolean) => picSpring(o, (i) => { const g = loopF(f - i); return back(g) ? picAt(id, g).actors.find((q) => q.who === a.who && q.k === a.k)?.pose ?? null : null; });
-  if (hookSide(f)) return a.k === 1.36 || (a.who === "rac" && a.k === 0.95) ? hist("hook", hookSide) : o;
+  const hist = (id: PicId, back: (g: number) => boolean) => picSpring(o, (i) => { const g = loopF(f - i); return back(g) ? picAt(id, g).actors.find((q) => q.who === a.who && (a.who === "rac" || q.k === a.k))?.pose ?? null : null; });
+  if (hookSide(f)) return a.k === 1.36 || (a.who === "rac" && a.k < 1 && picAt("hook", f).actors.some((q) => q.who === "rac" && q.k === a.k)) ? hist("hook", hookSide) : o;
   if (a.who !== "bean") return o;
-  if (f >= 339 && f < 395 && a.k === 0.9) return { ...actAt("bean", f / FPS), hop: 0 };
+  if (f >= 339 && f < 395 && a.k <= 0.9) return { ...actAt("bean", f / FPS), hop: 0 };
   if (a.k === 1.12) { const c = f >= 270 ? 270 : f >= 168 ? 168 : 148; return hist("m2", (g) => g >= c); }
   return o;
 };

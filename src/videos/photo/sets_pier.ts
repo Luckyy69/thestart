@@ -1,7 +1,7 @@
 // OWNER: agent a (sets). THE TERRACE before the wheel (shot 6): a low round-topped sea wall with lamps, round planters at both sides, THE BLOCK the photo stands on. The wheel: sets_fair.
 import * as THREE from "three";
 import { Bat, TRS } from "./sets_kit";
-import { rbox, sph, cylY } from "./props_kit";
+import { rbox, cylY } from "./props_kit";
 import { hm } from "./sets_mat";
 import { NOINK } from "../bridge/ink";
 import { ramp, mul, mixH, bush } from "./sets_phkit";

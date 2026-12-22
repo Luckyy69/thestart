@@ -102,12 +102,12 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; fr?: number }> =
 
 /** caption centre (fraction of the frame height) per frame range; every switch is a hard cut. FIRST PASS: the cam pass re-checks every framing (captions off faces, off "TELL ME" .82; never over the watermark or the hook-text band). */
 const CAP_Y: [number, number, number][] = [
-  [0, 487, 0.92], [487, 524, 0.66], [524, TOTAL + 1, 0.92],
+  [0, 487, 0.92], [487, 524, 0.632], [524, 598, 0.94], [598, TOTAL + 1, 0.92],
 ];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of
  *  a boundary are snapped onto it (see words.ts for the cut words); hangs are trimmed at boundaries (never a
  *  spoken span). CAP_ISSUES must stay empty. */
-const BOUNDS = [...new Set([...SHOTS.slice(1).map((s) => s.a), ...CAP_Y.slice(1).map((r) => r[0])])].filter((b) => b < TOTAL).sort((x, y) => x - y);
+const BOUNDS = [...new Set([...SHOTS.slice(1).map((s) => s.a), ...CAP_Y.slice(1).map((r) => r[0]), 230])].filter((b) => b < TOTAL).sort((x, y) => x - y);
 const CAP_WORDS = WORDS.map((w) => {
   const c = BOUNDS.find((k) => Math.abs(w.s * 30 - k) < 1.5);
   return { ...w, w: w.w.replace(/["“”]/g, ""), s: c !== undefined ? c / 30 + 0.0299 : w.s };
@@ -120,6 +120,8 @@ const CAP_WORDS = WORDS.map((w) => {
 export const CAP_ISSUES = CAP_WORDS.filter((w) => BOUNDS.some((B) => w.s < B / 30 - 0.005 && w.e > B / 30)).map((w) => `${w.w}@${Math.round(w.s * 30)}`);
 if (CAP_ISSUES.length) console.warn("photo captions straddle a boundary:", CAP_ISSUES.join(" "));
 const capY = (f: number) => { for (const [a, b, y] of CAP_Y) if (f >= a && f < b) return y; return 0.9; };
+/** BEAN stands on the left with his trousers in frame: the words move right, onto the counter / the podium (part of the width) */
+const capX = (f: number) => (f >= 371 && f < 442 ? 0.17 : f >= 598 && f < 693 ? 0.19 : 0);
 /** the caption's soft dark halo everywhere (busy sets) */
 const capStrong = (_f: number) => true;
 
@@ -137,7 +139,7 @@ export const PhotoShort: React.FC = () => {
       {P.noOverlays ? null : <Flash />}
       {P.noOverlays ? null : <Bubble />}
       {P.noHook ? null : <HookText lines={HOOK_LINES} out={HOOK_OUT} top={HOOK_TOP} size={HOOK_SIZE} wordGap={HOOK_WORD_GAP} pulseAt={HOOK_PULSE} pulseBounce />}
-      {P.noCaptions || !capsOn(f) ? null : <Captions words={CAP_WORDS} y={capY(f)} strong={capStrong(f)} />}
+      {P.noCaptions || !capsOn(f) ? null : <AbsoluteFill style={{ transform: `translateX(${capX(f) * 100}%)` }}><Captions words={CAP_WORDS} y={capY(f)} strong={capStrong(f)} /></AbsoluteFill>}
       {P.noWatermark ? null : <Watermark />}
     </AbsoluteFill>
   );

@@ -24,8 +24,8 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     if (bean) r = Math.min(r, Math.hypot(x - bean[0], y - bean[1] - bean[2] * 3) - bean[2] * 1.35); if (r < 3) return; const w = (2 * r) / px; out.push({ key: `pf|${v}`, cw: 256, ch: 256, draw: (p) => { p.g.save(); p.g.scale(2, 2); puff(p.g, v); p.g.restore(); }, x: Pt[0], y: Pt[1], z: Pt[2], w, h: w * 0.86, soft: false });
   };
   LANDS.forEach((L, i) => {
-    const g = f - L.f; if (shotAt(L.f).id !== id || g < 0 || g > 16) return; const u = 0.28 + 0.4 * L.kick * (L.id === "friends" || L.id === "crowd" ? 1.1 : 0.7), n = L.id === "friends" ? 7 : L.id === "crowd" ? 6 : 3;
-    for (const sd of [-1, 1]) for (let j = 0; j < n; j++) { const h = (q: number) => hash2(i * 7 + j * 3 + sd, q), k = g / (9 + 6 * h(3)); if (k >= 1) continue; const e = 1 - Math.pow(1 - k, 3), r = u * (j % 3 ? 0.17 : 0.28) * (0.8 + 0.4 * h(4)) * Math.min(1, 0.55 + g / 5) * (1 - smooth((k - 0.4) / 0.6)); pf([L.p[0] + sd * ((L.id === "print" ? 0.43 : L.w * (0.5 - 0.3 * h(7))) + u * (0.25 + 1.05 * h(5)) * e), L.p[1] + r * 0.7 + u * 0.12 * e, L.p[2] + 0.22 + 0.04 * j], r * 2, j % 2); }
+    const g = f - L.f; if (shotAt(L.f).id !== id || g < 0 || g > 16) return; const u = 0.28 + 0.4 * L.kick * (L.id === "friends" ? 0.5 : L.id === "crowd" ? 0.8 : L.id === "printStand" ? 0.45 : 0.7), n = L.id === "friends" ? 7 : L.id === "crowd" ? 6 : 3;
+    for (const sd of [-1, 1]) for (let j = 0; j < n; j++) { const h = (q: number) => hash2(i * 7 + j * 3 + sd, q), k = g / (9 + 6 * h(3)); if (k >= 1) continue; const e = 1 - Math.pow(1 - k, 3), r = u * (j % 3 ? 0.17 : 0.28) * (0.8 + 0.4 * h(4)) * Math.min(1, 0.55 + g / 5) * (1 - smooth((k - 0.4) / 0.6)); pf([L.p[0] + sd * ((L.id === "print" || L.id === "printStand" ? 0.4 : L.w * (0.5 - 0.3 * h(7))) + u * (0.25 + 1.05 * h(5)) * e), L.p[1] + r * 0.7 + u * 0.12 * e, L.p[2] + 0.22 + 0.04 * j], r * 2, j % 2); }
   });
   // every bigger HOP of a real person on a visible floor: two pairs of small round puffs that roll away from the feet
   hopsAll().forEach((L, i) => {

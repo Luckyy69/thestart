@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { LookDef } from "./looks";
 import { poseAt, printAt, crowdAt, shotAt, ORIGIN, BEAT, PORT, COUNTER, BLOCK, POUF, litAt, curtainAt, wheelK, hash2, cycSin, smooth, Who, Place, V3 } from "./story";
 import { Glows, Pool, ShadePool } from "./lightfx_kit";
+import { racSc } from "./cast";
 import { sunNow, nightK, sunUp } from "./sets_sky";
 import { wheelPos } from "./sets_stagecraft";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), C = (h: string) => new THREE.Color(h);
@@ -31,8 +32,8 @@ export class LightFx {
     const sh = C(n > 0.5 ? "#321452" : "#5e3052"); this.sol.forEach((s, i) => { const q = SOLID[pl][i]; s.set(q ? V(o[0] + q[0], 0.011, o[2] + q[1]) : V(0, -9, 0), q?.[2] ?? 1, q?.[3] ?? 1, sh, q && !(pl === "stage" && i === 0 && f >= 487) ? 0.62 : 0); });
     const top = (w: Who, y: number) => (w === "rac" ? y : 0);
     // a wide soft one + the dark core right under the soles come from ONE pool: k falls with the hop
-    WHO.forEach((w, i) => { const q = poseAt(w, t), k = q.on ? Math.max(0, 1 - q.hop / 0.9) : 0; this.who[i].set(V(q.p[0] + 0.02, top(w, q.p[1]) + 0.014, q.p[2] + 0.03), (w === "rac" ? 0.27 : 0.42) * (1 - 0.3 * (1 - k)), (w === "rac" ? 0.17 : 0.24) * (1 - 0.3 * (1 - k)), sh, 0.74 * k); });
+    WHO.forEach((w, i) => { const q = poseAt(w, t), k = q.on ? Math.max(0, 1 - q.hop / 0.9) : 0; this.who[i].set(V(q.p[0] + 0.02, top(w, q.p[1]) + 0.014, q.p[2] + 0.03), (w === "rac" ? 0.27 * racSc(f) : 0.42) * (1 - 0.3 * (1 - k)), (w === "rac" ? 0.17 * racSc(f) : 0.24) * (1 - 0.3 * (1 - k)), sh, 0.74 * k); });
     const cr = crowdAt(f); this.mini.forEach((m, i) => { const q = cr[i]?.pose; m.set(q ? V(q.p[0], 0.014, q.p[2] + 0.02) : V(0, -9, 0), 0.25, 0.14, sh, q ? 0.68 * Math.max(0, 1 - q.hop / 0.6) : 0); });
-    const P: { on: boolean; c: V3; rx: number } = printAt(f), onC = pl === "booth", y = onC ? COUNTER.top : 0.62, h = Math.max(0, P.c[1] - y - (P.rx > 1 ? 0 : 0.45)); this.pr.set(V(P.c[0], y + 0.014, onC ? Math.max(P.c[2], COUNTER.z0 + 0.12) : P.c[2]), 0.46, P.rx > 1 ? 0.42 : 0.15, sh, P.on && f !== BEAT.reveal && !(f > BEAT.rise + 1 && f < BEAT.silent0) ? 0.66 * Math.max(0, 1 - h / 0.8) : 0);
+    const P0 = printAt(f), P: { on: boolean; c: V3; rx: number } = { ...P0, c: P0.foot ?? P0.c }, onC = pl === "booth", y = onC ? COUNTER.top : 0.62, h = Math.max(0, P.c[1] - y - (P.rx > 1 ? 0 : 0.45)); this.pr.set(V(P.c[0], y + 0.014, onC ? Math.max(P.c[2], COUNTER.z0 + 0.12) : P.c[2]), 0.46, P.rx > 1 ? 0.42 : 0.15, sh, P.on && f !== BEAT.reveal && !(f > BEAT.rise + 1 && f < BEAT.silent0) ? 0.66 * Math.max(0, 1 - h / 0.8) : 0);
   }
 }

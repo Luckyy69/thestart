@@ -1,10 +1,10 @@
 // OWNER: agent b (props). THE PHOTO PRINT (story printAt) and its look, shared with portrait P: warm paper with a broad lower margin, slightly CURVED (the middle comes forward), a glossy
 // streak across paper + picture, a thin soft shadow behind, a pastel star back. In the air (102-114) it banks like a falling leaf, so it slips BETWEEN BEAN and the raccoon.
 import * as THREE from "three";
-import { canvasTex, merge, tint, pmat, mesh, sm } from "./props_kit";
+import { canvasTex, merge, tint, pmat, mesh } from "./props_kit";
 import { NOINK } from "../bridge/ink";
 import { PicTex } from "./props_pic";
-import { PRINT, BEAT, EG_PAL as P, printAt, picAt, shotAt, STAND_PIER, PIER, BOOTH, SLOT, LIE, STAND2, camAt, clamp01 } from "./story";
+import { PRINT, EG_PAL as P, printAt, picAt, clamp01 } from "./story";
 /** a curved round-cornered sheet facing +z (or -z: back), its uv = 0..1 over w x h */
 export const sheet = (w: number, h: number, r: number, bend: number, z = 0, back = false, cy = 0, H = h) => {
   const ys: number[] = []; for (let i = 0; i <= 6; i++) ys.push(-h / 2 + r * (1 - Math.cos((i / 6) * Math.PI * 0.5))); for (let i = 1; i < 14; i++) ys.push(-h / 2 + r + ((h - 2 * r) * i) / 14); for (let i = 6; i >= 0; i--) ys.push(h / 2 - r * (1 - Math.cos((i / 6) * Math.PI * 0.5)));
@@ -39,17 +39,10 @@ export class Print3D {
     const bk = new THREE.Mesh(sheet(PRINT.w - 0.06, PRINT.h - 0.06, 0.03, 0.031, -0.0105, true), new THREE.MeshBasicMaterial({ fog: false, map: canvasTex("phPrintBack", 512, 620, (g) => {
       g.fillStyle = "#ffcfa6"; g.fillRect(0, 0, 512, 620); const star = (x: number, y: number, r: number, c: string) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.56 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.lineJoin = "round"; g.lineWidth = r * 0.4; g.strokeStyle = g.fillStyle = c; g.stroke(); g.fill(); };
       for (let r = 0; r < 8; r++) for (let i = 0; i < 7; i++) { const x = 20 + i * 86 + (r % 2) * 43, y = 40 + r * 78; if ((r + i) % 2) star(x, y, 15, "#ff8aa6"); else { g.fillStyle = "#6fd0c4"; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); } }
-      g.lineWidth = 14; g.strokeStyle = "#ff8aa6"; g.beginPath(); g.roundRect(18, 18, 476, 584, 26); g.stroke(); }) })); this.bank.add(bk);
+      g.lineWidth = 14; g.strokeStyle = "#ff8aa6"; g.beginPath(); g.roundRect(18, 18, 476, 584, 26); g.stroke(); }) })); this.bank.add(bk); this.g.traverse((o) => (o.castShadow = false));   // (its soft contact pool: lightfx; no hard blue shadow patch on the booth)
   }
-  update(f: number) {
-    const q = printAt(f); this.g.visible = q.on; if (!q.on) return; let s = q.s; this.g.position.set(...q.c); this.g.rotation.set(q.rx, q.ry, q.rz);
-    // the falling leaf: on edge while it passes between the two of them, flat again just before the tap
-    const u = f >= BEAT.slot1 && f < BEAT.printLand ? (f - BEAT.slot1) / (BEAT.printLand - BEAT.slot1) : 0; this.bank.rotation.y = -1.36 * sm(u / 0.22) * (1 - sm((u - 0.8) / 0.2));
-    if (u > 0) this.g.position.x = BOOTH[0] + SLOT[0] + (0.5 - SLOT[0]) * sm(u / 0.45) + (LIE[0] - 0.5) * sm((u - 0.76) / 0.24);
-    if (shotAt(f).id === 3) { s = 0.88; const w = clamp01((f - BEAT.photoJump) / (BEAT.photoRight - BEAT.photoJump)), y0 = STAND2[1] + (PRINT.h / 2) * s; this.g.position.x -= 0.13 + 0.12 * (1 - sm(w)); this.g.position.z += 0.17; this.g.position.y = Math.max(y0 - 0.012, this.g.position.y + (PRINT.h / 2) * (s - q.s) + 0.16 * (1 - w)); }   // (whole in the frame, raccoon included; it hops on its own display block, props_booth)
-    if (shotAt(f).id === 6) { s = 0.96; this.g.position.x += PIER[0] + 0.373 - (PIER[0] + STAND_PIER[0]); this.g.position.y += (PRINT.h / 2) * (s - q.s); }   // (the photo larger beside him)
-    // beside somebody: slid along the lens ray (the picture on screen stays the same) so the paper lies clean in front of the neighbour's mitten
-    if ((f >= BEAT.silent0 && f < BEAT.silent1 + 1) || f >= BEAT.groupCut) { const C = new THREE.Vector3(...camAt(shotAt(f).id, f).pos), k = 0.4 / C.distanceTo(this.g.position); this.g.position.lerp(C, k); s *= 1 - k; }
-    this.g.scale.setScalar(s); this.sh.opacity = 0.42 * clamp01(1 - Math.abs(q.rx) * 1.4); this.pic.set(picAt(q.pic, f), f, 1.04);
+  update(f: number) {   // (every number comes from story printAt: picture, shadow, dust and sound agree)
+    const q = printAt(f); this.g.visible = q.on; if (!q.on) return; this.g.position.set(...q.c); this.g.rotation.set(q.rx, q.ry, q.rz);
+    this.g.scale.setScalar(q.s); this.sh.opacity = 0.42 * clamp01(1 - Math.abs(q.rx) * 1.4); this.pic.set(picAt(q.pic, f), f, 1.04);
   }
 }

@@ -6,7 +6,7 @@ import { NOINK } from "../bridge/ink";
 import { drawSpark } from "./cast_pic";
 import { paperPhoto } from "./props_print";
 import { PicTex, picEdge, picGeo } from "./props_pic";
-import { WALK, BOOTH, STAGE, M_HOOK, M_SIDE, M2, PORT, PLINTH_TOP, EG_PAL as P, Pic, picAt, m2Spin, litAt, portJolt, shotAt, k1, clamp01, clockOf, COUNTER, BEAT } from "./story";
+import { WALK, BOOTH, STAGE, M_HOOK, M_SIDE, M2, PORT, PLINTH_TOP, EG_PAL as P, Pic, picAt, m2Spin, litAt, portJolt, shotAt, k1, clamp01, COUNTER, BEAT } from "./story";
 const HOT = new THREE.Color("#ffd36a");
 /** crown: "both" = shells at the top + bottom; "low" = none at the top (the hook text sits there): the bottom one + two on the lower flanks */
 export const ornate = (parent: THREE.Object3D, shape: Pic["shape"], w: number, h: number, u: number, col = P.gold, inner = P.coral, crown: "both" | "low" = "both") => {
@@ -30,7 +30,7 @@ export class HookMirror {
     parent.add(this.g); this.g.position.set(...WALK); const m = new THREE.Group(); m.position.set(...M_HOOK.c); this.g.add(m); m.add(new THREE.Mesh(picGeo("oval", M_HOOK.w, M_HOOK.h), this.pic.mat)); ornate(m, "oval", M_HOOK.w, M_HOOK.h, 1, P.gold, P.coral, "low");
     for (const q of M_SIDE) { const s = new THREE.Group(); s.position.set(...q.c); this.g.add(s); const t = new PicTex(q.w, q.h, 200); s.add(new THREE.Mesh(picGeo(q.shape, q.w, q.h), t.mat)); ornate(s, q.shape, q.w, q.h, 0.9, P.mint, P.gold); this.side.push(t); }
   }
-  update(f: number) { this.g.visible = shotAt(f).place === "walk"; if (!this.g.visible) return; const p0 = picAt("hook", f), p = f < 56 || f >= BEAT.loopCut ? { ...p0, actors: p0.actors.map((a) => (a.who === "rac" ? { ...a, x: k1(clockOf(f), [[5, -0.245], [12, -0.33], [20, -0.33], [30, -0.265]]), y: a.y + k1(clockOf(f), [[2, 0.15], [11, 0], [20, -0.01], [30, 0.02]]), k: k1(clockOf(f), [[20, 0.82], [30, 0.9]]) } : a)) } : p0;   // (the raccoon stays whole inside the glass)
+  update(f: number) { this.g.visible = shotAt(f).place === "walk"; if (!this.g.visible) return; const p0 = picAt("hook", f), p = p0;   // (the raccoon stays whole inside the glass)
     this.pic.set(p, f, 1.02); this.side.forEach((t) => t.set({ ...p0, id: "m2", actors: [] }, 0, 0.95)); }
 }
 /** soft round light (additive, NOINK) */
@@ -45,7 +45,7 @@ export class SpinMirror {
     const TH = 0.1, G = picGeo("round", M2.w, M2.h), A = new THREE.Mesh(G, this.a.mat), B = new THREE.Mesh(G, this.b.mat); A.position.z = TH / 2 + 0.004; B.position.z = -TH / 2 - 0.004; B.rotation.y = Math.PI; this.coin.add(A, B);
     const rg = extrude(new THREE.Shape(picEdge("round", M2.w, M2.h, -0.002)), TH - 0.02, 0.012), rim = new THREE.Mesh(rg, this.rim); rim.frustumCulled = false; this.coin.add(rim);
     const r = new Batch(0.4); for (const s of [-1, 1]) { const S = new THREE.Shape(picEdge("round", M2.w, M2.h, 0.012)); S.holes.push(new THREE.Path(picEdge("round", M2.w, M2.h, -0.014).reverse())); r.add(T(extrude(S, 0.022, 0.006), 0, 0, (s * TH) / 2), P.goldHi, "gloss"); } r.build(this.coin);
-    const s = new Batch(0.25); s.add(rbox(1.3, 0.74, 0.5, 0.16, 5), P.violet); s.add(T(rbox(1.38, 0.1, 0.56, 0.05, 4), 0, 0.36, 0), P.gold, "gloss"); for (let i = 0; i < 4; i++) { s.add(T(rbox(0.25, 0.46, 0.05, 0.08, 5), -0.48 + i * 0.32, 0.0, 0.25), "#9a7cf0"); s.add(sph(0.05, -0.48 + i * 0.32, 0.02, 0.28, 1, 1, 0.5, 16), P.goldHi, "gloss"); } const S = s.build(this.g); S.forEach((o) => (o.position.y = 0.36 - M2.c[1]));   // (its solid foot, mostly behind the counter)
+    const s = new Batch(0.25); s.add(rbox(1.3, 0.74, 0.5, 0.16, 5), P.violet); s.add(T(rbox(1.38, 0.1, 0.56, 0.05, 4), 0, 0.36, 0), P.gold, "gloss"); for (let i = 0; i < 4; i++) { const x = -0.48 + i * 0.32, c = i % 2 ? P.teal : P.pink; s.add(T(rbox(0.29, 0.5, 0.04, 0.09, 5), x, -0.02, 0.25), P.gold, "gloss"); s.add(T(rbox(0.25, 0.46, 0.05, 0.08, 5), x, -0.02, 0.262), i % 2 ? "#8a6cf0" : "#b08cff"); s.add(T(rbox(0.12, 0.12, 0.05, 0.035, 5), x, -0.03, 0.285, 0, 0, Math.PI / 4), c, "gloss"); s.add(sph(0.034, x, -0.03, 0.315, 1, 1, 0.5, 16), P.goldHi, "gloss"); } for (let i = 0; i < 8; i++) s.add(sph(0.088, -0.6 + i * 0.1714, 0.3, 0.262, 1, 0.85, 0.3, 18), i % 2 ? P.cream : P.coral); const S = s.build(this.g); S.forEach((o) => (o.position.y = 0.36 - M2.c[1]));   // (its solid foot, mostly behind the counter)
     this.halo = glow(this.g, "#ffa040"); this.halo.o.position.set(0, 0, -0.42); this.core = glow(this.g, "#ffe6b0"); this.edge = glow(this.g, "#ffb040"); this.core.o.position.set(0, 0, -0.2);
     parent.add(this.lights); this.lights.position.set(...BOOTH); this.sweep = glow(this.lights, "#ffae50"); this.floor = glow(this.lights, "#ffd890", true); this.pool = glow(this.lights, "#ffb870", true);
     const map = canvasTex("phStar", 256, 256, (g) => drawSpark(g, 118, 118, 96, 1)); this.st = STARS.map(([x, y]) => { const m = new THREE.MeshBasicMaterial({ map, transparent: true, alphaTest: 0.35, fog: false, toneMapped: false }), o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); o.layers.set(NOINK); o.renderOrder = 8; o.position.set(x, y, 0.3); this.g.add(o); return { o, m }; });
@@ -56,7 +56,7 @@ export class SpinMirror {
     // THE FLIP: the glass edge heats up, a warm halo opens behind the frame (peak ON 290), one soft round light sweeps from the mirror over BEAN and along the counter + the boards
     const k = f >= 270 && f < 311 ? k1(f, [[279, 0], [286, 0.55], [BEAT.flip, 1], [294, 0.8], [306, 0.12], [311, 0]]) : 0; this.rim.color.set("#c8f6ff").lerp(HOT, k).multiplyScalar(0.72 + 2.6 * k);
     this.halo.m.opacity = 0.8 * k; this.halo.o.scale.set(1.7 + 0.8 * k, 2.3 + 0.9 * k, 1); this.core.m.opacity = 0.8 * k * Math.abs(Math.sin(a)); this.core.o.position.x = 0.1 * Math.cos(a); this.core.o.scale.set(0.95, 2.4, 1); this.edge.m.opacity = 1.0 * k * Math.abs(Math.sin(a)); this.edge.o.position.set(-0.5 * M2.w * Math.cos(a), 0, 0.5 * M2.w * Math.sin(a) + 0.07); this.edge.o.scale.set(0.95, 2.35, 1);
-    const u = clamp01((f - 287) / 17), e = 1 - (1 - u) * (1 - u), s = f >= 287 && f < 305 ? Math.sin(Math.PI * Math.pow(u, 0.75)) : 0; this.sweep.m.opacity = 0.24 * s; this.sweep.o.position.set(-0.7 + 1.75 * e, 1.35 - 0.25 * e, 0.0); this.sweep.o.scale.set(1.25, 1.9, 1);
+    const u = clamp01((f - 287) / 17), e = 1 - (1 - u) * (1 - u), s = f >= 287 && f < 305 ? Math.sin(Math.PI * Math.pow(u, 0.75)) : 0; this.sweep.m.opacity = 0.17 * s; this.sweep.o.position.set(-0.7 + 1.75 * e, 1.35 - 0.25 * e, 0.0); this.sweep.o.scale.set(1.25, 1.9, 1);
     this.floor.m.opacity = 0.42 * s; this.floor.o.position.set(-0.75 + 1.7 * e, COUNTER.top + 0.012, 0.42); this.floor.o.scale.set(1.3, 0.62, 1); this.pool.m.opacity = 0.75 * k; this.pool.o.position.set(M2.c[0] + 0.25, 0.02, -0.75); this.pool.o.scale.set(2.4, 1.3, 1);
     this.st.forEach(({ o, m }, i) => { const [, , f0, z] = STARS[i], d = (f - f0) / 9, q = d > 0 && d < 1 && f < 311 ? Math.sin(Math.PI * Math.pow(d, 0.7)) : 0; o.visible = q > 0.02; m.opacity = 1; o.scale.setScalar(Math.max(0.001, z * q)); o.rotation.z = 0.35 * (1 - d); });
   }

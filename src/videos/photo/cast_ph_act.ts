@@ -74,7 +74,7 @@ const perform = (who: Who, o: Act, f: number) => {
   // (mittens never touch a neighbour or a print: the arms tuck in beside the belly)
   const tuck = who === "bean" && ((f >= 148 && f < 168) || f >= 763) ? [0.01, 0.06, -0.03] : (who === "bean" || who === "pal") && ((f >= 117 && f < 148) || (f >= 693 && f < 752)) ? (who === "bean" ? [0.01, 0.06, -0.035] : [0.06, 0, 0]) : null;
   if (tuck) { o.aR[0] -= tuck[0]; o.aL[0] -= tuck[1]; o.p[0] += tuck[2]; }
-  if (f >= 524 && f < 598) { const s = { ada: -1, pal: 0, bo: 1 }[who as "ada" | "pal" | "bo"] ?? 0; o.p = [o.p[0] + (f < 556 ? 0 : 0.045) * s, o.p[1], o.p[2]]; o.aR[0] -= 0.02; o.aL[0] -= 0.02; }   // (each friend has his own clear space)
+  if (f >= 524 && f < 598) { o.aR[0] -= 0.02; o.aL[0] -= 0.02; }   // (each friend has his own clear space)
 };
 const base = (who: Who, t: number): Act => { const o = still(poseAt(who, t)); if (o.on) perform(who, o, t * FPS); return o; };
 const HX = (o: Act) => o.p[0] + 1.28 * o.lean + 0.74 * o.bend + 0.1 * o.turn + 0.22 * o.tilt, HY = (o: Act) => o.p[1] + o.hop + 1.28 * o.sq + o.neck;
