@@ -100,9 +100,9 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; fr?: number }> =
   </AbsoluteFill>
 );
 
-/** caption centre (fraction of the frame height): .78 everywhere; .81 only while TELL ME is up (chins stand lower there). The switch is the hard cut 776. */
+/** caption centre (fraction of the frame height): .78 everywhere; .765 while TELL ME is up (between the two chests, above the mittens). The switch is the hard cut 776. */
 const CAP_Y: [number, number, number][] = [
-  [0, 776, 0.78], [776, TOTAL + 1, 0.81],
+  [0, 776, 0.78], [776, TOTAL + 1, 0.765],
 ];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of
  *  a boundary are snapped onto it (see words.ts for the cut words); hangs are trimmed at boundaries (never a
@@ -112,7 +112,7 @@ const CAP_WORDS = WORDS.map((w) => {
   const c = BOUNDS.find((k) => Math.abs(w.s * 30 - k) < 1.5);
   return { ...w, w: w.w.replace(/["“”]/g, ""), s: c !== undefined ? c / 30 + 0.0299 : w.s };
 }).map((w) => {
-  let e = w.e; if (Math.abs(w.s * 30 - 150) < 2) e = 172 / 30 - 0.501; if (w.w === "part.") e = 235 / 30 - 0.501; if (w.w === "below!") e = 798 / 30 - 0.501;   // (nothing over the silent beat + the last laugh)
+  let e = w.e; if (Math.abs(w.s * 30 - 150) < 2) e = 172 / 30 - 0.501; if (w.w === "part.") e = 235 / 30 - 0.501; if (w.w === "answering!") e = 500 / 30 - 0.501; if (w.w === "below!") e = 798 / 30 - 0.501;   // (nothing over the silent beat + the last laugh)
   for (const B of BOUNDS) if (w.s < B / 30 - 0.005 && w.e <= B / 30 && e + 0.5 > B / 30) e = Math.min(e, B / 30 - 0.501);
   return { ...w, e };
 });

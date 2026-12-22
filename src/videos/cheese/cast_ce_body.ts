@@ -12,7 +12,7 @@ import { Card } from "./fx_cam";
 
 const P = { cuff: "#ffffff", shoe: "#8ad0ff", sole: "#ffffff", palShoe: "#ff7a5c", palShoeDk: "#c94a3c" };
 /** costume: top, top shade, trouser block, trouser shade */
-const COS: Record<Costume, [string, string, string, string]> = { alp: ["#2f8fff", "#1f62c4", "#34407a", "#222a58"], labcoat: ["#ffffff", "#c9cfe8", "#3b4a94", "#28336c"], day: ["#ff5f6e", "#c93552", "#3c6a8c", "#274a68"], goat: ["#ffffff", "#ffffff", "#ffffff", "#ffffff"] };
+const COS: Record<Costume, [string, string, string, string]> = { alp: ["#2f8fff", "#1f62c4", "#46549c", "#2a3468"], labcoat: ["#ffffff", "#c9cfe8", "#4a5cb0", "#2e3b7c"], day: ["#ff5f6e", "#c93552", "#437a9e", "#2a5272"], goat: ["#ffffff", "#ffffff", "#ffffff", "#ffffff"] };
 export type Sitter = "bean" | "pal";
 export const SEAT_SC = 1;
 /** a character's live base (world) at t (poseAt.p; the hop is drawn on the card) */
@@ -188,58 +188,29 @@ const sqWrap = (p: Pen, s: Sit, fn: () => void) => {
 };
 /** BODY layer: the torso + the head */
 export const drawSitBody = (p: Pen, s: Sit) => sqWrap(p, s, () => { const olS = p.ol; p.ol = 5; torso(p, s); drawHead(p, s.h, s.hc, s.hs); p.ol = olS; });
-/** the LEGS (LAP layer): two SHORT CHUNKY legs + ONE flat trouser block (BEAN navy knee shorts; PAL blue trousers) + ROUND
- *  shoes (BEAN sky-blue shoes; PAL coral shoes),
- *  STANDING / short chunky steps; nothing between the legs, never thin tubes */
+/** the LEGS (LAP layer): real TROUSERS, the same cut for BEAN and PAL: one flat straight-sided block from the waist down, parted only LOW DOWN by a soft blunt split into two legs that reach the shoes,
+ *  a turn-up round each leg, two slanted pocket lines at the outer sides, a soft pressed fold down each leg (it starts well below the hips); no middle line, no bare ankles; then the ROUND shoes in front */
 const legs = (p: Pen, s: Sit) => {
-  const hx = s.hip[0], g = p.g, bn = s.who === "bean"; g.lineCap = "round"; g.lineJoin = "round";
-  const c0 = COS[s.cos][2], c1 = COS[s.cos][3];
-  const foot = s.floor, top = s.hip[1] + HEM + 0.09, hem = s.hip[1] - 0.375;
-  // the light on the one flat trouser block: a soft lit side, a soft shaded side, the sweater's shadow under the hem
-  const lit = (x0: number, y0: number, x1: number, y1: number, pts: P2[]) => p.clip(pts, () => { const g2 = p.g, W = x1 - x0, h = g2.createLinearGradient(x0, 0, x1, 0); h.addColorStop(0, "rgba(255,250,235,0.26)"); h.addColorStop(0.22, "rgba(255,250,235,0.05)"); h.addColorStop(0.7, rgba(c1, 0)); h.addColorStop(1, rgba(c1, 0.9)); g2.fillStyle = h; g2.fillRect(x0, y0, W, y1 - y0); const ys = U0(0, s.hip[1] + HEM)[1], v = g2.createLinearGradient(0, ys, 0, ys + M(0.07)); v.addColorStop(0, "rgba(20,12,50,0.5)"); v.addColorStop(1, "rgba(20,12,50,0)"); g2.fillStyle = v; g2.fillRect(x0, ys - 4, W, M(0.075)); });
-  if (!bn) {
-    // PAL's TROUSERS: ONE flat straight-sided block from the waist down to his slipper tops (no skin, no two lobes),
-    // a flat cuff band along the bottom, a short centre seam up from the cuff; then the round SHOES in front
-    const fy = foot + Math.min(s.lift, s.liftL), bot = fy + 0.1;
-    const a = U0(hx - 0.195, top), b = U0(hx + 0.195, bot), cf = U0(hx + 0.195, bot + 0.055), nc = U0(hx, bot + 0.055), n0 = U0(hx, bot + 0.17);
-    const tr = rrect(a[0], a[1], b[0], b[1], 10);
-    p.poly(tr, c0, 0); lit(a[0], a[1], b[0], b[1], tr); p.poly(tr, null, 5);
-    p.poly(rrect(a[0] - 2, cf[1], b[0] + 2, b[1], 8), c1, 4.5);
-    p.g.lineCap = "round"; p.stroke([[nc[0], nc[1]], [nc[0], n0[1]]], 4.5);
-    for (const sd of [-1, 1] as (-1 | 1)[]) {
-      const x = hx + sd * 0.095, fy2 = foot + (sd < 0 ? s.lift : s.liftL), sq = s.shoeSq;
-      const sc = U0(x + sd * 0.02, fy2 + 0.055), rx = M(0.115) * (1 + 0.16 * sq), ry = M(0.075) * (1 - 0.24 * sq);
-      local(p, sc[0], sc[1], 0, () => {
-        p.ell(0, ry * 0.5, rx * 1.03, ry * 0.4, P.palShoeDk, 4);
-        p.ell(0, 0, rx, ry, P.palShoe, 5);
-        p.ell(-rx * 0.35, -ry * 0.42, rx * 0.32, ry * 0.2, rgba(WHITE, 0.35), 0);
-      });
-    }
-    return;
+  const hx = s.hip[0], g = p.g, bn = s.who === "bean", c0 = COS[s.cos][2], c1 = COS[s.cos][3], fy = s.floor, top = s.hip[1] + HEM + 0.09, yb = fy + 0.05, yc = fy + 0.112, ys = fy + 0.272, OW = 0.198; g.lineCap = "round"; g.lineJoin = "round";
+  const Q = (x: number, y: number): P2 => U0(hx + x, y), arc: P2[] = [Q(0.046, yb), Q(0.036, ys - 0.045), ...thru(Q(0.031, ys - 0.018), Q(0, ys + 0.016), Q(-0.031, ys - 0.018), 12), Q(-0.036, ys - 0.045), Q(-0.046, yb)];
+  const tr: P2[] = [Q(-OW + 0.012, top), Q(OW - 0.012, top), Q(OW, top - 0.02), Q(OW, yb), ...arc, Q(-OW, yb), Q(-OW, top - 0.02)];
+  p.poly(tr, c0, 0);
+  p.clip(tr, () => {
+    const a = Q(-OW, top), W = M(2 * OW), H = M(top - yb), h = g.createLinearGradient(a[0], 0, a[0] + W, 0); h.addColorStop(0, "rgba(255,250,235,0.26)"); h.addColorStop(0.2, "rgba(255,250,235,0.05)"); h.addColorStop(0.72, rgba(c1, 0)); h.addColorStop(1, rgba(c1, 0.9)); g.fillStyle = h; g.fillRect(a[0], a[1], W, H);
+    // (the inner side of each leg turns away from the light; the fold on its front: a soft lit line beside a soft dark one)
+    const y0 = Q(0, fy + 0.4)[1], y1 = Q(0, yc)[1], fade = (c: string, al: number) => { const v = g.createLinearGradient(0, y0, 0, y1); v.addColorStop(0, rgba(c, 0)); v.addColorStop(0.45, rgba(c, al)); v.addColorStop(1, rgba(c, al)); return v; };
+    for (const sd of [-1, 1]) { const x = Q(sd * 0.118, 0)[0]; g.strokeStyle = fade(c1, 0.85); g.lineWidth = M(0.02); g.beginPath(); g.moveTo(x + 5, y0); g.lineTo(x + 5, y1); g.stroke(); g.strokeStyle = fade("#ffffff", 0.2); g.lineWidth = M(0.011); g.beginPath(); g.moveTo(x - 3, y0); g.lineTo(x - 3, y1); g.stroke(); }
+    { const x = Q(-0.036, 0)[0]; g.fillStyle = fade(c1, 0.75); g.fillRect(x - M(0.026), y0, M(0.03), y1 - y0); }
+    const hs = Q(0, s.hip[1] + HEM)[1], v = g.createLinearGradient(0, hs, 0, hs + M(0.07)); v.addColorStop(0, "rgba(20,12,50,0.5)"); v.addColorStop(1, "rgba(20,12,50,0)"); g.fillStyle = v; g.fillRect(a[0], hs - 4, W, M(0.075));
+    for (const sd of [-1, 1]) p.stroke([Q(sd * 0.142, s.hip[1] + HEM - 0.03), Q(sd * 0.186, s.hip[1] + HEM - 0.125)], 4, rgba(INK, 0.7));   // (the pockets)
+  });
+  p.poly(tr, null, 5);
+  for (const sd of [-1, 1] as (-1 | 1)[]) {   // the turn-ups
+    const a = Q(sd < 0 ? -OW - 0.008 : 0.032, yc), b = Q(sd < 0 ? -0.032 : OW + 0.008, yb), q = rrect(a[0], a[1], b[0], b[1], 9); p.poly(q, c0, 0); p.clip(q, () => { p.poly(rrect(a[0], a[1], b[0], b[1], 0), rgba("#ffffff", 0.2), 0); p.ell((a[0] + b[0]) / 2, b[1] + M(0.004), b[0] - a[0], M(0.022), rgba(c1, 0.7), 0); }); p.poly(q, null, 4.6);
   }
-  // the two short chunky SKIN legs first (straight sides, below the hem), then ONE straight-sided shorts block over both: a flat colour,
-  // a flat hem, only a short centre seam (never two round lobes side by side at crotch height)
-  for (const sd of [-1, 1] as (-1 | 1)[]) {
-    const x = hx + sd * 0.092, fy = foot + (sd < 0 ? s.lift : s.liftL), yb = Math.min(hem - 0.02, fy + 0.07);
-    const k0 = U0(x - 0.07, hem + 0.04), k1v = U0(x + 0.07, yb);
-    p.poly(rrect(k0[0], k0[1], k1v[0], k1v[1], 10), SKIN_B, 5);
-  }
-  {
-    const a = U0(hx - 0.195, top), b = U0(hx + 0.195, hem), n0 = U0(hx, hem + 0.06), nc = U0(hx, hem);
-    const pts: P2[] = [...rrect(a[0], a[1], b[0], b[1], 10)];
-    p.poly(pts, c0, 0); lit(a[0], a[1], b[0], b[1], pts); p.poly(pts, null, 5);
-    // a short centre seam up from the hem
-    p.g.lineCap = "round"; p.stroke([[nc[0], b[1]], [nc[0], n0[1]]], 4.5);
-  }
-  for (const sd of [-1, 1] as (-1 | 1)[]) {
-    const x = hx + sd * 0.092, fy = foot + (sd < 0 ? s.lift : s.liftL);
-    // the ROUND shoe (in front)
-    const sq = s.shoeSq, sc = U0(x + sd * 0.025, fy + 0.05 - 0.015 * sq), rx = M(0.11) * (1 + 0.16 * sq), ry = M(0.066) * (1 - 0.24 * sq);
-    local(p, sc[0], sc[1], 0, () => {
-      p.ell(0, ry * 0.45, rx * 1.02, ry * 0.42, P.sole, 4);
-      p.ell(0, 0, rx, ry, P.shoe, 5);
-      p.ell(-rx * 0.35, -ry * 0.42, rx * 0.32, ry * 0.2, rgba(WHITE, 0.45), 0);
-    });
+  for (const sd of [-1, 1] as (-1 | 1)[]) {   // the ROUND shoes
+    const sq = s.shoeSq, sc = Q(sd * 0.124, fy + 0.05 - 0.013 * sq), rx = M(0.112) * (1 + 0.16 * sq), ry = M(0.064) * (1 - 0.24 * sq);
+    local(p, sc[0], sc[1], 0, () => { p.ell(0, ry * 0.46, rx * 1.03, ry * 0.42, bn ? P.sole : P.palShoeDk, 4); p.ell(0, 0, rx, ry, bn ? P.shoe : P.palShoe, 5); p.ell(-rx * 0.35, -ry * 0.42, rx * 0.32, ry * 0.2, rgba(WHITE, 0.42), 0); });
   }
 };
 /** the legs layer: everything OUTSIDE the top's own outline (the hem of the BODY layer shows through: the two layers meet on its ink line, no seam across the belly) */

@@ -30,9 +30,9 @@ export const range = (parent: THREE.Object3D, o: Range) => {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("aH", new THREE.Float32BufferAttribute(hh, 2));
   const mat = new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, fog: false, uniforms: { ...FAR, uLit: { value: col(o.lit) }, uSh: { value: col(o.shade) }, uHz: { value: col(o.haze) }, uP: { value: new THREE.Vector4(o.snow, o.hz, o.foot, o.wood ?? 0) }, uFog: { value: 0 }, uFc: { value: new THREE.Color() } },
+    side: THREE.DoubleSide, fog: false, uniforms: { ...FAR, uLit: { value: col(o.lit) }, uSh: { value: col(o.shade) }, uHz: { value: col(o.haze) }, uP: { value: new THREE.Vector4(o.snow, o.hz, o.foot, o.wood ?? 0) }, uFog: { value: 0 }, uVeil: { value: 0 }, uFc: { value: new THREE.Color() } },
     vertexShader: `attribute vec2 aH; varying vec3 vN, vW; varying vec2 vH; varying float vM; void main(){ vN = normal; vH = aH; vec4 w = modelMatrix * vec4( position, 1.0 ); vW = w.xyz; vM = step( modelMatrix[1][1], 0.0 ); vW.y = ${LAKE_Y.toFixed(1)} + abs( w.y - ${LAKE_Y.toFixed(1)} ); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `varying vec3 vN, vW; varying vec2 vH; varying float vM; uniform vec3 uSun, uTint, uAir, uLit, uSh, uHz, uFc; uniform vec4 uP; uniform float uSide, uAirK, uFog; ${NOISE}
+    fragmentShader: `varying vec3 vN, vW; varying vec2 vH; varying float vM; uniform vec3 uSun, uTint, uAir, uLit, uSh, uHz, uFc; uniform vec4 uP; uniform float uSide, uAirK, uFog, uVeil; ${NOISE}
       void main(){
         float D = -vW.z, s = 9.0 / D * 57.0; vec2 q = vec2( vW.x + vW.z * 0.4, vW.y ) * s * 0.02;
         vec3 key = normalize( vec3( uSide * 0.78, 0.5, 0.42 ) ); float d = dot( vN, key ), lit = smoothstep( 0.4, 0.47, d + 0.12 * ( n2( q * 3.0 ) - 0.5 ) );
@@ -45,7 +45,9 @@ export const range = (parent: THREE.Object3D, o: Range) => {
         float foot = exp( - max( 0.0, vW.y - ${LAKE_Y.toFixed(1)} ) / ( uP.z * D ) ), hz = uP.y + ( 1.0 - uP.y ) * 0.86 * foot; vec3 dir = normalize( vW - vec3( 0.0, ${EYE_Y.toFixed(1)}, 0.0 ) ); float air = pow( max( 0.0, dot( dir, uSun ) ), 60.0 );
         vec3 H = mix( uHz, uAir, 0.75 * air * uAirK ); c = mix( c, H, clamp( hz + 0.2 * air * uAirK * ( 0.4 + uP.y ), 0.0, 0.95 ) );
         if ( vM > 0.5 ){ vec3 av = mix( mix( uSh, uLit, 0.45 ), vec3( 0.95, 0.85, 0.85 ), smoothstep( line - 0.2, line + 0.2, vH.x ) ); c = mix( c, mix( av, uHz, 0.35 ), 0.78 ); }
-        gl_FragColor = vec4( mix( c * uTint, uFc, uFog * ( 0.35 + 0.65 * foot ) ), 1.0 ); }`,
+        c = mix( c * uTint, uFc, uFog * ( 0.35 + 0.65 * foot ) );
+        c = mix( c, uFc, uVeil * ( 0.86 + 0.14 * smoothstep( 0.55, 0.1, vH.x ) ) );   // (the thick fog: lit side, shade side and snow sink into ONE pale tone together, the foot first: never a lone blue splinter)
+        gl_FragColor = vec4( c, 1.0 ); }`,
   });
   const m = noink(new THREE.Mesh(g, mat)); parent.add(m); const r = noink(new THREE.Mesh(g, mat)); r.scale.y = -1; r.position.y = 2 * LAKE_Y; parent.add(r); return mat;
 };

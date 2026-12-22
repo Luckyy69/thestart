@@ -58,17 +58,18 @@ export class CheeseLetter {
   private get(ch: Ch, stage: number) { const k = ch + stage; let e = this.v.get(k); if (!e) { e = { b: mesh(letterGeo(ch, stage), this.mat), f: isN(ch) ? null : sheet(ch, cheeseTex(ch, stage), FZ, 2) }; if (e.f) { freshBasic(e.f.material as THREE.MeshBasicMaterial, this.u); this.g.add(e.f); } this.g.add(e.b); this.v.set(k, e); } return e; }
   set(S: LState) {
     this.g.visible = S.on; if (!S.on) return; const e = this.get(S.ch, S.stage); this.v.forEach((o) => { o.b.visible = o === e; if (o.f) o.f.visible = o === e; }); this.u.value = lossOf(S.fresh);
-    this.g.position.set(...S.p); this.g.rotation.set(0, S.ry, S.rz, "ZXY"); this.g.scale.set(LET_W * S.sx * (isN(S.ch) ? 0.86 : 1), LET_H * S.sy, LET_W);   // (the lumps are a little wider than a letter: air between neighbours)
+    this.g.position.set(...S.p); this.g.rotation.set(0, S.ry, S.rz, "ZXY"); this.g.scale.set(LET_W * S.sx * (isN(S.ch) ? 0.82 : 1), LET_H * S.sy * (isN(S.ch) ? 0.66 : 1), LET_W);   // (the lumps are LOW and broad, with air between neighbours: they can be counted, none is a column)
   }
 }
 /** THE FACES (cave): big close-set eyes on the top stroke, the mouth right under them on the spine; H wears one eye per post */
 const FACE: Partial<Record<Ch, { e: [Q2, Q2]; m: Q2; r: number }>> = { C: { e: [[0.185, 0.852], [0.43, 0.852]], m: [0.185, 0.62], r: 0.112 }, H: { e: [[0.152, 0.82], [0.688, 0.82]], m: [0.42, 0.51], r: 0.118 }, E: { e: [[0.175, 0.868], [0.405, 0.868]], m: [0.17, 0.655], r: 0.105 }, S: { e: [[0.19, 0.868], [0.42, 0.868]], m: [0.175, 0.655], r: 0.105 } };
+const sd0 = (n: number) => (n ? 1 : -1);
 /** draw a letter's face on a canvas whose full size = the unit box (w x 1), k = px per unit. worry 0..1 = the lids slant (inner ends up): "is nobody listening?" */
-export const drawFace = (g: CanvasRenderingContext2D, c: Ch, F: Pick<WState, "lid" | "look" | "mk" | "o">, k: number, lidCol = "#ffc832") => {
-  const A = FACE[c]!, r = A.r * k, worry = cl01((-F.mk - 0.05) * 4), Y = (y: number) => (1 - y) * k, disc = (x: number, y: number, rx: number, ry: number, col: string) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); }; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = P.ink;
+export const drawFace = (g: CanvasRenderingContext2D, c: Ch, F: Pick<WState, "lid" | "look" | "mk" | "o" | "eye">, k: number, lidCol = "#ffc832") => {
+  const A = FACE[c]!, r = A.r * k * F.eye, worry = cl01((-F.mk - 0.05) * 4), Y = (y: number) => (1 - y) * k, disc = (x: number, y: number, rx: number, ry: number, col: string) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); }; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = P.ink;
   const mx = A.m[0] * k, my = Y(A.m[1]);
   if (c !== "H") for (const s of [-1, 1]) disc(mx + s * 0.105 * k, my - 0.012 * k, 0.034 * k, 0.026 * k, "rgba(255,92,60,0.5)"); else for (const s of [-1, 1]) disc(mx + s * 0.27 * k, my + 0.1 * k, 0.05 * k, 0.034 * k, "rgba(255,92,60,0.45)");
-  A.e.forEach(([x, y], n) => { const X = x * k, YY = Y(y), lid = cl01(F.lid), sd = n ? 1 : -1;
+  A.e.forEach(([x, y], n) => { const X = x * k + sd0(n) * (F.eye - 1) * A.r * k * 0.9, YY = Y(y) + (F.eye - 1) * A.r * k * 1.1, lid = cl01(F.lid), sd = n ? 1 : -1;
     if (lid > 0.85) { g.lineWidth = r * 0.26; g.beginPath(); g.moveTo(X - r * 0.78, YY); g.quadraticCurveTo(X, YY + r * 0.75, X + r * 0.78, YY); g.stroke(); return; }
     disc(X, YY, r * 1.07, r * 1.17, P.ink); disc(X, YY, r * 0.91, r * 1.01, "#ffffff"); g.save(); g.beginPath(); g.ellipse(X, YY, r * 0.91, r * 1.01, 0, 0, 7); g.clip(); const px = X + F.look[0] * r * 0.36 - sd * r * 0.06, py = YY + F.look[1] * r * 0.4; disc(px, py, r * 0.62, r * 0.7, P.pupil); disc(px, py + r * 0.26, r * 0.42, r * 0.34, "#7a4a2a"); disc(px, py - r * 0.02, r * 0.36, r * 0.42, P.pupil); disc(px - r * 0.2, py - r * 0.27, r * 0.24, r * 0.25, "#ffffff"); disc(px + r * 0.23, py + r * 0.28, r * 0.11, r * 0.11, "#ffffff");
     if (lid > 0.04 || worry > 0.02) { const yl = YY - r * 1.05 + 2 * r * lid, a = YY - r * 1.05 + 2 * r * Math.max(lid, 0.02) + worry * r * (sd > 0 ? -0.25 : 0.62), b = yl + worry * r * (sd > 0 ? 0.62 : -0.25); g.fillStyle = lidCol; g.beginPath(); g.moveTo(X - r * 1.2, YY - r * 1.6); g.lineTo(X + r * 1.2, YY - r * 1.6); g.lineTo(X + r * 1.2, b); g.lineTo(X - r * 1.2, a); g.closePath(); g.fill(); g.lineWidth = r * 0.2; g.beginPath(); g.moveTo(X - r * 1.2, a); g.lineTo(X + r * 1.2, b); g.stroke(); } g.restore(); });
@@ -78,6 +79,6 @@ export class WordLetter {
   g = new THREE.Group(); private dyn: Dyn;
   constructor(parent: THREE.Object3D, public ch: Ch) { this.dyn = new Dyn(Math.round(768 * GLYPH_W[ch]), 768); this.g.add(mesh(letterGeo(ch), candy(0.42, 0.6, 0.7, "W")), sheet(ch, cheeseTex(ch, 0, false), FZ - 0.002, 2), sheet(ch, this.dyn.tex, FZ, 3)); parent.add(this.g); }
   set(S: WState) {
-    this.g.visible = S.on; if (!S.on) return; const Q = S; this.g.position.set(...Q.p); this.g.rotation.set(0, S.ry, S.rz, "ZXY"); this.g.scale.set(Q.h * S.sx, Q.h * S.sy, Q.h); const q = (v: number) => Math.round(v * 24) / 24, F = { lid: q(S.lid), look: [q(S.look[0]), q(S.look[1])] as [number, number], mk: q(S.mk), o: q(S.o) }; this.dyn.set(JSON.stringify(F), (g) => drawFace(g, this.ch, F, 768));
+    this.g.visible = S.on; if (!S.on) return; const Q = S; this.g.position.set(...Q.p); this.g.rotation.set(0, S.ry, S.rz, "ZXY"); this.g.scale.set(Q.h * S.sx, Q.h * S.sy, Q.h); const q = (v: number) => Math.round(v * 24) / 24, F = { lid: q(S.lid), look: [q(S.look[0]), q(S.look[1])] as [number, number], mk: q(S.mk), o: q(S.o), eye: S.eye }; this.dyn.set(JSON.stringify(F), (g) => drawFace(g, this.ch, F, 768));
   }
 }

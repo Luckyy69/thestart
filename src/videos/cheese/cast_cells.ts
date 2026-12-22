@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { NOINK } from "../bridge/ink";
 import { twoTone } from "../bridge/shade";
 import { Dyn, rbox, mesh, cl01 } from "./props_kit";
-import { CE_PAL as P, CELL_P, CELL_S, CELL_OUT, CELL_HITS, cellAt, CState, shotAt, smooth, win } from "./story";
+import { CE_PAL as P, CELL_P, CELL_S, CELL_OUT, CELL_HITS, cellAt, cellOn, CState, shotAt, smooth, win } from "./story";
 type Who = { s: number; hop: number; eye: number; gap: number; low: number; lid: number; brow: [number, number]; smirk: number; slouch: number; breath: number; delay: number; wob: number };
 const WHO: Who[] = [
   { s: 0.8, hop: 1.35, eye: 1.2, gap: 80, low: 14, lid: 0, brow: [4, 4], smirk: 0, slouch: 0.1, breath: 34, delay: 0, wob: 0.05 },
@@ -63,6 +63,7 @@ export class Cells {
   update(f: number) {
     this.root.visible = shotAt(f).place === "cave"; if (!this.root.visible) return; const id = shotAt(f).id;
     this.it.forEach((q, i) => {
+      q.g.visible = cellOn(i, f); if (!q.g.visible) return;
       const w = WHO[i], S = { ...cellAt(i, f - (f >= 366 && f < 443 && f - w.delay >= 366 ? w.delay : 0)) }, p = CELL_P[i], out = id === 5 || (id === 3 && f >= CELL_OUT[i]), sl = id === 5 ? 1 : out ? smooth((f - CELL_OUT[i]) / 9) : 0; S.look = [...S.look];
       // awake: each in its own way
       let rz = S.tilt, dx = 0; const tired = id === 3 && f >= 285 && f < 333; S.hop *= w.hop;

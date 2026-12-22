@@ -11,8 +11,8 @@ import { goatState, goatT, goatPts, faceU, drawGoat } from "./cast_ce_goat";
 
 export type { Who };
 const stateAt = (id: number, t: number, who: Sitter = "bean") => sitAt(who, id, t, camOf(id, F(t)).C);
-/** (tight two-shots: the goat stands a little deeper, so its face stays free between the two heads) */
-const goatS = (id: number, f: number) => (id === 5 ? 0.8 : f >= 357 && f < 379 ? 0.88 : (f >= 657 && f < 667) || (f >= 740 && f < 776) ? 0.84 : f >= 776 && f < 800 ? 0.78 : f >= 122 && f < 164 ? 0.86 : 1);
+/** (800-831: THE LAST LAUGH: with six letters inside the goat is twice the size) (tight two-shots: the goat stands a little deeper, so its face stays free between the two heads) */
+const goatS = (id: number, f: number) => (id === 5 ? 0.8 : f >= 501 && f < 518 ? 0.86 : f >= 357 && f < 379 ? 0.88 : (f >= 657 && f < 667) || (f >= 740 && f < 776) ? 0.84 : f >= 776 && f < 800 ? 0.78 : f >= 800 && f < 831 ? 1.42 : f >= 122 && f < 164 ? 0.86 : 1);
 const goatK = (id: number, t: number): Card => { const o = actAt("goat", t), b = o.on ? o.p : seatAt("goat", id), C = camOf(id, F(t)).C; return { O: b, S: goatS(id, t * 30), yaw: Math.atan2(C[0] - b[0], C[2] - b[2]), roll: 0 }; };
 /** the head centre of a character (world, on the card that is drawn) */
 export const headAt = (id: number, t: number, who: Who = "bean"): V3 => who === "goat" ? unitW(goatK(id, t), goatT(goatState(actAt("goat", t), t * 30, 0), faceU(goatState(actAt("goat", t), t * 30, 0)))) : unitW(seatK(who, id, t), sqT(stateAt(id, t, who), stateAt(id, t, who).hc));

@@ -65,6 +65,10 @@ const cave = (o: Act, f: number, bean: boolean) => {
     if (f > 365) o.lidL = o.lidR = 0; mouthAt(o, f, [[357, "smile", 0.6], [365, "o", 0.3], [373, "smile", 0.9]]); o.look = [k1(f, [[361, 0], [364, 0.5], [366, 0.5], [368, -1]]), k1(f, [[361, 0], [364, -0.2], [368, -0.4], [378, -0.6]])]; o.turn = mv(f, 0, [[359, 5, 0.14], [369, 6, -0.5]]); o.tilt = k1(f, [[357, 0], [364, 0.14], [369, 0.1], [376, -0.09]]); o.wide = k1(f, [[361, 0.3], [366, 1]]); o.big = 0.35 * win(f, 364, 379, 3, 2); o.brow = k1(f, [[359, 4], [365, 16]]); o.sq += 0.03 * win(f, 364, 379, 4, 2); o.bend += -0.04 * win(f, 366, 380, 4, 2); return;
   }
   if (f < 416) { mouthAt(o, f, [[379, "o", 0.35], [389, "grin", 1]]); o.wide = Math.max(o.wide, 0.5); o.big = 0.5 * win(f, 386, 398, 2, 5); o.blush = 1; o.aR = [0.03 * win(f, 389, 412, 3, 6), 0.05 * win(f, 389, 412, 3, 6)]; o.aL = [...o.aR]; return; }
+  if (f < 601) {   // (443-466: the grin is long gone; huge worried eyes that jump from light to light)
+    o.lidL = o.lidR = 0; mouthAt(o, f, [[443, "half", 0.7], [447, "o", 0.35], [453, "wobble", 0.9], [461, "frown", 0.9]]); o.wide = 1; o.big = k1(f, [[443, 0.1], [448, 0.6], [465, 0.8]]); o.worry = k1(f, [[443, 2], [450, 12], [462, 17]]); o.brow = k1(f, [[443, 6], [447, 15], [456, 11], [465, 6]]); o.blush = 0.6;
+    o.look = [k1(f, [[443, 0], [445, 0.95], [448, 0.95], [450, -0.95], [454, -0.95], [456, 0.95], [460, 0.9], [462, -0.9]]), k1(f, [[443, 0], [446, 0.05], [454, 0.05], [456, -0.45], [465, -0.45]])]; return;
+  }
   if (bean) { mouthAt(o, f, [[601, "half", 0.9], [615, "half", 0.7], [635, "grin", 0.8]]); o.bR = 12 * win(f, 606, 636, 4, 4); nod(o, f, 617, 0.35); nod(o, f, 636, 0.35); o.happy = win(f, 639, 650, 2, 2); }
   else { mouthAt(o, f, [[601, "purse", 0.8], [617, "o", 0.4], [628, "wobble", 0.6], [635, "o", 0.45], [645, "grin", 0.7]]); o.worry = 9 * win(f, 603, 642, 4, 4); o.bL = 12 * win(f, 604, 616, 3, 2); o.big = 0.4 * win(f, 634, 645, 2, 4); lids(o, 0.3 * win(f, 603, 615, 4, 2), 0); }
 };
@@ -124,7 +128,9 @@ const goat = (o: Act, f0: number) => {
   else if (f < 285) {   // the golden C: love at first sight ... the C looks back: who, me?
     const love = win(f, 251, 276, 6, 2), aw = win(f, 275, 290, 2, 2); o.turn = mv(f, 0.2, [[249, 7, 0.5], [275, 5, -0.3], [281, 5, 0.05]]); o.look = [G([[246, 0.4], [250, 0.95], [275, 0.95], [277, -0.8], [281, -0.8], [283, 0.9]]), G([[246, 0], [252, -0.3], [274, -0.2], [277, -0.8], [281, -0.8], [283, -0.1]])]; o.wide = 0.6 + 0.4 * love; o.big = 0.25 * love; o.brow = G([[246, 4], [254, 13], [274, 13], [277, 8]]) + 6 * aw; o.lean = 0.055 * love; o.cheek = 0.45 * aw; o.lidL *= 1 - aw; o.lidR *= 1 - aw; o.sq += 0.02 * love;
   } else if (f < 416) { o.look = f < 357 ? [G([[333, 0.7], [342, 0.7], [345, 0]]), 0.1] : [G([[364, 0], [366, -1], [374, -0.9], [386, 0.75], [403, 0.75], [410, 1]]), G([[364, 0], [366, -0.3], [386, -0.8], [410, -0.5]])]; o.turn = f < 357 ? o.turn : mv(f, 0, [[366, 5, -0.35], [379, 8, 0.35], [404, 6, 0.5]]); o.wide = f < 364 ? 0.5 : 0.95; o.big = f < 364 ? 0 : 0.25; o.brow = f < 364 ? 4 : 13; }
-  else if (f < 601) {   // the avalanche? it has seen worse
+  else if (f < 518) {   // (501: nobody answers C + H ... only somebody hungry looks up)
+    o.turn = mv(f, -0.15, [[507, 5, 0.18]]); o.look = [G([[501, -0.45], [507, -0.45], [509, 0.45]]), -0.95]; o.pitch = -0.35; o.wide = 1; o.big = 0.4; o.brow = 14; o.cheek = 0.25; o.chew = 0; o.tilt = G([[501, -0.06], [509, 0.07]]); o.lidL = o.lidR = lidEnv(f, 505, 1, 1, 1);
+  } else if (f < 601) {   // the avalanche? it has seen worse
     if (f < 541) { o.look = [G([[518, 0], [521, 0.9], [532, 0.9], [534, 0]]), -0.1]; }
     else if (f < 572) { o.cheek = Math.max(o.cheek, 0.6); o.look = [G([[545, 0], [547, -0.8], [555, -0.8], [557, 0.8], [565, 0.8], [567, 0]]), 0.3]; }
     else { o.hop = 0; o.sq = 0; o.turn = mv(f, 0, [[590, 6, -0.15]]); o.chew = 1; o.cheek = 1; o.wide = 0.5; o.lidL = o.lidR = Math.max(0.4, lidEnv(f, 584, 3, 2, 3)); o.look = [G([[572, 0], [588, 0], [590, -0.7]]), 0.05]; o.brow = 0; o.tilt = 0.03 * Math.sin(o.jaw * 0.5); o.sq = 0.014 * Math.sin(o.jaw + 0.6); }
