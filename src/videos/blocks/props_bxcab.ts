@@ -35,7 +35,7 @@ export class Cabinet {
   update(t: number) {
     const A = cabinetAt(t), n = Math.floor(A.step) % 8; this.g.scale.set(CAB_K * (1 - 0.5 * A.boing), CAB_K * (1 + A.boing), CAB_K); this.sm.color.setScalar(0.95 * A.glow);
     this.scr.set("s" + n, (g) => {
-      const q = g.createLinearGradient(0, 0, 0, 384); q.addColorStop(0, "#2a1c78"); q.addColorStop(1, "#143f73"); g.fillStyle = q; g.fillRect(0, 0, 384, 384);
+      const q = g.createRadialGradient(192, 170, 20, 192, 192, 210); q.addColorStop(0, "#4a36b8"); q.addColorStop(0.6, "#2c1f86"); q.addColorStop(1, "#170f4a"); g.fillStyle = q; g.fillRect(0, 0, 384, 384);
       g.fillStyle = "rgba(255,240,200,0.5)"; for (const [a, b] of [[90, 90], [300, 80], [60, 200], [330, 190], [250, 40]]) { g.beginPath(); g.arc(a, b, 4, 0, 7); g.fill(); }
       const U = 58, X0 = 192 - 2.5 * U, run = (c: number, y: number, w: number, k: number, hot = false) => {
         const x = X0 + c * U; g.fillStyle = "#160c38"; g.beginPath(); g.roundRect(x - 1, y - 1, w * U + 2, U + 2, 17); g.fill(); g.fillStyle = hot ? "#ffe9a0" : cols[k % 6]; g.beginPath(); g.roundRect(x + 4, y + 4, w * U - 8, U - 8, 13); g.fill();

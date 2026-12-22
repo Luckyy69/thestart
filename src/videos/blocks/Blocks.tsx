@@ -112,7 +112,8 @@ const CAP_Y: [number, number, number][] = [
   [78, 148, 0.9],                    // shelves, houses
   [148, 156, 0.47],                  // "Even": BEAN's face is rising through the bottom band
   [156, 251, 0.93],                  // clouds + the turn (BEAN's face .58-.78)
-  [251, 564, 0.9],                   // the lab, the sleep, the dream
+  [251, 384, 0.9],                   // the lab
+  [384, 564, 0.94],                  // the sleep, the dream (below the pyjama belly)
   [564, TOTAL + 1, 0.93],            // HAPPENED TO YOU? (top), TELL ME (.79)
 ];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of

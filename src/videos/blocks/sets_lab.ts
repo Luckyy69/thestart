@@ -7,7 +7,7 @@
 //                 lamp in the close-up's upper right. ON "still" 441 the wall FALLS OPEN backward about its foot (wallOpenAt.k) and everything sinks
 //                 away (.gone): the dream (sets_dream) is behind it.
 import * as THREE from "three";
-import { BX_PAL, LAB, SLEEP, LAB_WIN_C, LAB_WIN_R, LAB_BACK_Z, CUSHION_Z, FPS, hash2, k1, wallOpenAt, dimAt } from "./story";
+import { BX_PAL, LAB, SLEEP, LAB_WIN_C, LAB_WIN_R, LAB_BACK_Z, CUSHION_Z, FPS, hash2, k1, smooth, wallOpenAt, dimAt } from "./story";
 import { Bat, TRS } from "./sets_kit";
 import { hm } from "./sets_mat";
 import { rbox, sph, cylY, cylZ, ringZ, pmat, Dyn } from "./props_kit";
@@ -55,7 +55,7 @@ const pic = (k: "cloud" | "stack") => ctex("bxPic" + k, 256, 256, (g) => {
 });
 export class LabShell {
   root = new THREE.Group();
-  private day = new THREE.Group(); private slp = new THREE.Group(); private wall = new THREE.Group(); private rest = new THREE.Group();
+  private day = new THREE.Group(); private slp = new THREE.Group(); private wall = new THREE.Group(); private lampG!: THREE.Group; private rest = new THREE.Group();
   private win = new Dyn(512, 512); private lamp: THREE.MeshBasicMaterial; private lamp2: THREE.MeshBasicMaterial; private winM: THREE.MeshBasicMaterial;
   /** a puffy pad with a painted face */
   private pad(parent: THREE.Object3D, b: Bat, m: THREE.Material, x: number, y: number, z: number, w: number, h: number, d: number, lo: string, hi: string, dot: string, mark: "" | "moon" | "star" | "dots", key: string) {
@@ -99,19 +99,19 @@ export class LabShell {
     w.add(ramp(rbox(4.0, 3.5, 0.2, 0.09, 4), TRS(0, 1.75, -0.16), "#2f1a70", "#4a2a98"), m);
     const Q = [["#4a2bb0", "#7f58ea", "#ffd98a"], ["#a22a78", "#e85a9c", "#ffe2b8"], ["#1f6f98", "#3fb4c0", "#fff0c8"]] as const;
     for (let i = -3; i <= 3; i++) for (let j = 0; j < 6; j++) {
-      const a = (((i + 2 * j) % 3) + 3) % 3, mk = ((i * 3 + j * 5) % 4 + 4) % 4; this.pad(this.wall, w, m, i * S, 0.3 + j * S, -0.02, S * 0.965, S * 0.965, 0.24, Q[a][0], Q[a][1], Q[a][2], mk === 1 ? "moon" : mk === 2 ? "star" : mk === 3 ? "dots" : "", `S${a}${mk}`);
+      const a = (((i + 2 * j) % 3) + 3) % 3, mk = i < 0 && j >= 3 ? 0 : ((i * 3 + j * 5) % 4 + 4) % 4; this.pad(this.wall, w, m, i * S, 0.3 + j * S, -0.02, S * 0.965, S * 0.965, 0.24, Q[a][0], Q[a][1], Q[a][2], mk === 1 ? "moon" : mk === 2 ? "star" : mk === 3 ? "dots" : "", `S${a}${mk}`);
       w.add(ramp(sph(0.05, 0, 0, 0, 1, 1, 0.6, 16), TRS((i + 0.5) * S, 0.3 + (j + 0.5) * S, 0.075), "#d9822a", "#ffd98a"), m);
     }
-    w.add(ramp(rbox(4.1, 0.2, 0.36, 0.09, 4), TRS(0, 3.52, -0.04), "#c9803a", "#ffd27a"), m); w.build(this.wall); this.wall.position.z = CUSHION_Z - 0.16;
-    const r = new Bat(); r.add(cylZ(0.185, 0.1, 0, 0, 0, 48), m, TRS(NIGHT_LAMP[0], NIGHT_LAMP[1], 0.22), "#8a4a2a"); r.add(ringZ(0.178, 0.03, 0, 0, 0, 56, 16), gl, TRS(NIGHT_LAMP[0], NIGHT_LAMP[1], 0.28), "#ffb43a"); r.build(this.wall); floor(this.rest, 0, CUSHION_Z - 0.3, 1.15, 0, 0.3);
-    const nl = new THREE.Mesh(new THREE.CircleGeometry(0.165, 48), this.lamp2); this.lamp2.map = ctex("bxNightMoon", 256, 256, (g) => { const q = g.createRadialGradient(110, 100, 10, 128, 128, 132); q.addColorStop(0, "#fffbe4"); q.addColorStop(0.7, "#ffe6a0"); q.addColorStop(1, "#ffb85a"); g.fillStyle = q; g.fillRect(0, 0, 256, 256); for (const [x, y, k] of [[88, 96, 20], [168, 158, 27], [168, 84, 12], [92, 176, 12]]) { g.fillStyle = "rgba(240,160,80,0.5)"; g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); } }); nl.position.set(NIGHT_LAMP[0], NIGHT_LAMP[1], 0.32); this.wall.add(nl);
+    w.add(ramp(rbox(4.1, 0.2, 0.36, 0.09, 4), TRS(0, 3.52, -0.04), "#c9803a", "#ffd27a"), m); w.build(this.wall); this.lampG = new THREE.Group(); this.wall.add(this.lampG); this.wall.position.z = CUSHION_Z - 0.16;
+    const r = new Bat(); r.add(cylZ(0.185, 0.1, 0, 0, 0, 48), m, TRS(NIGHT_LAMP[0], NIGHT_LAMP[1], 0.22), "#8a4a2a"); r.add(ringZ(0.178, 0.03, 0, 0, 0, 56, 16), gl, TRS(NIGHT_LAMP[0], NIGHT_LAMP[1], 0.28), "#ffb43a"); r.build(this.lampG); floor(this.rest, 0, CUSHION_Z - 0.3, 1.15, 0, 0.3);
+    const nl = new THREE.Mesh(new THREE.CircleGeometry(0.165, 48), this.lamp2); this.lamp2.map = ctex("bxNightMoon", 256, 256, (g) => { const q = g.createRadialGradient(110, 100, 10, 128, 128, 132); q.addColorStop(0, "#fffbe4"); q.addColorStop(0.7, "#ffe6a0"); q.addColorStop(1, "#ffb85a"); g.fillStyle = q; g.fillRect(0, 0, 256, 256); for (const [x, y, k] of [[88, 96, 20], [168, 158, 27], [168, 84, 12], [92, 176, 12]]) { g.fillStyle = "rgba(240,160,80,0.5)"; g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); } }); nl.position.set(NIGHT_LAMP[0], NIGHT_LAMP[1], 0.32); this.lampG.add(nl);
   }
   update(id: number, t: number) {
     this.root.visible = id === 3 || id === 4; this.day.visible = id === 3; this.slp.visible = id === 4;
     const f = t * FPS;
     if (id === 3) { const R = roomAt(f), u = Math.round(R.u * 24) / 24; this.win.set(`w${R.mode}_${u}`, (g) => drawWin(g, R.mode, u)); this.lamp.color.set(P.lamp).multiplyScalar(R.mode === 3 ? 2.0 : R.mode === 1 ? 1.25 : 1.6); }
     const O = wallOpenAt(t), d = dimAt(t);
-    this.wall.rotation.x = -O.k * 1.56; this.wall.position.y = -1.2 * O.gone; this.rest.position.y = -2.6 * O.gone; this.slp.visible = id === 4 && O.gone < 0.99;
+    this.lampG.visible = O.k < 0.8; this.wall.rotation.x = -O.k * 1.56; this.wall.position.y = -1.2 * O.gone; { const q = Math.max(0.01, 1 - smooth((t * FPS - 453) / 9)); this.rest.scale.set(q, 1, q); } this.slp.visible = id === 4 && O.gone < 0.99;
     this.lamp2.color.setScalar(1.3 - 0.5 * d + 0.03 * k1(f, [[402, 0], [410, 1]]) * Math.sin(f * 0.23));
   }
 }

@@ -115,12 +115,9 @@ export const Bubble: React.FC = () => {
               const tX = tailXAt(L, f), sg = L.up ? -1 : 1, x0 = tX, ys = sg * (bh / 2 + 6), dx = Math.sign(tX || -1) * 0.04 * bw;
               return (
                 <g>
-                  <circle cx={x0} cy={ys} r={30} fill={P.bubbleBg} stroke={P.bubbleRim} strokeWidth={INK_W} />
-                  <circle cx={x0 + dx} cy={ys + sg * 46} r={17} fill={P.bubbleBg} stroke={P.bubbleRim} strokeWidth={INK_W - 2} />
-                  <circle cx={x0 + dx * 1.8} cy={ys + sg * 78} r={9} fill={P.bubbleBg} stroke={P.bubbleRim} strokeWidth={INK_W - 4} />
+                  <path d={`M${x0 - 38} ${sg * (bh / 2 - 12)} L${x0 + dx * 1.3} ${ys + sg * 62} L${x0 + 38} ${sg * (bh / 2 - 12)} Z`} fill={P.bubbleBg} stroke={P.bubbleRim} strokeWidth={INK_W * 2 + 8} strokeLinejoin="round" />
                   <rect x={-bw / 2} y={-bh / 2} width={bw} height={bh} rx={bh * 0.42} fill={P.bubbleBg} stroke={P.bubbleRim} strokeWidth={INK_W} />
-                  <circle cx={x0} cy={ys} r={30 - INK_W / 2} fill={P.bubbleBg} />
-                  <rect x={x0 - 40} y={L.up ? -bh / 2 + INK_W / 2 : bh / 2 - 40} width={80} height={40 - INK_W / 2} fill={P.bubbleBg} />
+                  <path d={`M${x0 - 38} ${sg * (bh / 2 - 12)} L${x0 + dx * 1.3} ${ys + sg * 62} L${x0 + 38} ${sg * (bh / 2 - 12)} Z`} fill={P.bubbleBg} stroke={P.bubbleBg} strokeWidth={8} strokeLinejoin="round" />
                 </g>
               );
             })()}

@@ -147,7 +147,7 @@ export const BOARDS: Record<BoardId, Board> = {
   shelf: { u: 0.3, o: [SHOP_X - 0.75, SHELF_Y, SHELF_Z], kind: "crate", from: 78, to: 142 },                     // c0-4; the slot = c3
   houses: { u: HOUSE_U, o: [-2.5 * HOUSE_U, 0, HOUSES_Z], kind: "house", from: 0, to: TOTAL },                   // c0-4; the gap = c2 (shot 2)
   clouds: { u: CLOUD_U, o: [-26.3, CLOUD_Y, CLOUD_Z], kind: "cloud", from: 78, to: 251 },                        // c0-4; the sun behind c3
-  wall: { u: WALL_U, o: [SLEEP[0] - WALL_U / 2, 0, -1.9], kind: "crate", from: 441, to: 564, dream: true },                // c-3..3; THE GAP = c1, rows 0-1
+  wall: { u: WALL_U, o: [SLEEP[0] - WALL_U / 2, 0, -1.9], kind: "crate", from: 441, to: 564, dream: true },                // c-3..3; THE GAP = c-1, rows 0-1 (screen-left of PAL)
   end: { u: 0.26, o: [0.625, 0, -0.44], kind: "crate", from: 564, to: BEAT.loopCut },                              // one stack beside PAL
 };
 /** one block: [c, r] = its lower-left cell, n = cells wide (1-3), h = cells tall (2 = the giant), col, stamp, spawn (starts falling), land (the
@@ -174,9 +174,9 @@ export const BLOCKS: Block[] = [
   B("q0", "clouds", 0, 0, 2, "#fff0e0", "moon"), B("q4", "clouds", 4, 0, 1, "#fff0e0", "leaf"), B("q2", "clouds", 2, 0, 1, "#fff0e0", "drop", WF.in2, 11, 34, 0.3), B("q3", "clouds", 3, 0, 1, "#fff0e0", "star", WF.clouds, 12, 38, 0.6),
   B("q9", "clouds", 2, 0, 2, "#8f7fd6", "moon", BEAT.duskCrate, 13, 38, 0.7),
   // ---- THE WALL (shot 4 pours it; THE GAP at c1, rows 0-1 stays open: planted 454-484, filled by PAL 543)
-  B("w0", "wall", -1, 0, 2, BC.coral, "leaf", 447, 9, 4, 0.5), B("w1", "wall", 2, 0, 2, BC.mint, "moon", 450, 9, 4, 0.4), B("w2", "wall", -3, 0, 2, BC.sky, "star", 452, 9, 4, 0.2),
-  B("w3", "wall", 2, 1, 1, BC.sun, "star", 454, 9, 4, 0.4), B("w4", "wall", -3, 1, 3, BC.plum, "drop", 456, 9, 4, 0.5), B("w5", "wall", 0, 1, 1, BC.pink, "moon", 458, 9, 4, 0.2),
-  B("wG", "wall", -1, 2, 2, BC.sun, "star", WF.blocks2, 11, 5, 1.6, 2), B("w6", "wall", 3, 1, 1, BC.coral, "drop", 465, 9, 4, 0.3), B("w7", "wall", 2, 2, 2, BC.sky, "leaf", 471, 10, 4, 0.6), B("w8", "wall", -3, 2, 2, BC.mint, "moon", 477, 10, 4, 0.5),
+  B("w0", "wall", 0, 0, 2, BC.coral, "leaf", 447, 9, 4, 0.5), B("w1", "wall", -3, 0, 2, BC.pink, "moon", 450, 9, 4, 0.4), B("w2", "wall", 2, 0, 2, BC.sky, "star", 452, 9, 4, 0.2),
+  B("w3", "wall", -2, 1, 1, BC.sun, "star", 454, 9, 4, 0.4), B("w4", "wall", 1, 1, 3, BC.plum, "drop", 458, 9, 4, 0.5), B("w5", "wall", 0, 1, 1, BC.mint, "moon", 456, 9, 4, 0.2),
+  B("wG", "wall", 1, 2, 2, BC.pink, "star", WF.blocks2, 11, 5, 1.6, 2), B("w6", "wall", -3, 1, 1, BC.coral, "drop", 465, 9, 4, 0.3), B("w7", "wall", -3, 2, 2, BC.mint, "leaf", 471, 10, 4, 0.6), B("w8", "wall", 3, 2, 2, BC.sky, "moon", 477, 10, 4, 0.5),
   // ---- the end: one small crate lands beside them with a boing
   B("e0", "end", 0, 0, 1, BC.plum, "moon"), B("e1", "end", 0, 1, 1, BC.mint, "leaf"), B("e2", "end", 0, 2, 1, BC.sky, "drop"), B("e3", "end", 0, 3, 1, BC.sun, "star", BEAT.lastCrate, 11, 1.9, 0.6),
 ];
@@ -222,8 +222,10 @@ export const blockAt = (b: Block, f0: number): BState => {
     // gravity (never linear), a soft stretch, a tiny tumble that straightens before the impact
     const u = (f - b.spawn) / (b.land - b.spawn); fall = 1;
     // (the hook's left column is tossed in from the side, under the watermark corner)
-    const wl = b.board === "wall" && b.c === -3, toss = wl || (b.board === "hook" && b.c < 2); if (toss) p[0] -= (wl ? 2.2 : 0.85) * (1 - Math.pow(u, 1.6));
-    p[1] += (toss ? (wl ? 1.8 : 1.05) : b.drop) * (1 - Math.pow(u, 2.1)); sq = 0.12 * u; rz = (b.n > 1 ? 0.05 : 0.12) * (1 - u) * (hash2(b.c + 9, b.land) > 0.5 ? 1 : -1);
+    const wl = b.board === "wall" && b.c <= -2, wr = b.board === "wall" && b.c === 0, sh = b.id === "s4", toss = wl || wr || sh || (b.board === "hook" && b.c < 2);
+    // (nothing ever comes down over PAL's head or through the watermark corner: those are tossed in low from the side)
+    if (toss) p[0] += (wr ? 2.2 : wl ? -2.2 : sh ? -1.7 : -0.85) * (1 - Math.pow(u, 1.6)); if (b.id === "wG") p[0] += 0.5 * (1 - Math.pow(u, 1.6));
+    p[1] += (toss ? (wl ? 0.7 : wr ? 0.4 : sh ? 0.35 : 1.05) : b.drop) * (1 - Math.pow(u, 2.1)); sq = 0.12 * u; rz = (b.n > 1 ? 0.05 : 0.12) * (1 - u) * (hash2(b.c + 9, b.land) > 0.5 ? 1 : -1);
   } else if (!stands && b.land !== S0) sq = jolt(f, b.land, b.h > 1 ? 0.2 : 0.26, 3.4);
   // the neighbours JIGGLE: every other landing on this board shakes the blocks near it (a ripple outward)
   if (!fall) for (const L of LANDS) {
@@ -287,13 +289,16 @@ export const cabinetAt = (t: number) => { const f = t * FPS; let boing = 0; for 
 /** the room light going down on "asleep" 402 (0..1) */
 export const dimAt = (t: number) => k1(t * FPS, [[400, 0], [408, 1]]);
 /** THE WALL FALLS OPEN 441-453: k (0..1 the cushion wall's fall about its foot, eased like a heavy door), gone (it has sunk out of sight) */
-export const wallOpenAt = (t: number) => { const f = t * FPS; if (f < 441) return { k: 0, gone: 0 }; const u = clamp01((f - 441) / 9); return { k: Math.pow(u, 2.2), gone: k1(f, [[448, 0], [456, 1]]) }; };
+export const wallOpenAt = (t: number) => { const f = t * FPS; if (f < 441) return { k: 0, gone: 0 }; const u = clamp01((f - 441) / 9); return { k: Math.pow(u, 2.2), gone: k1(f, [[449, 0], [456, 0.06], [460, 0.16], [463, 1]]) }; };
 /** THE MEMORY GOES (shot 5): the cabinet + the three day tokens float in the dream round PAL and leave ONE BY ONE as soft round puffs */
 export type Mem = "day1" | "day2" | "day3" | "cabinet";
 export const MEMS: { id: Mem; p: V3; s: number; out: number }[] = [
-  { id: "day1", p: at(SLEEP, -0.07, 2.76, -0.5), s: 0.17, out: 489 }, { id: "day2", p: at(SLEEP, 0.3, 2.8, -0.5), s: 0.17, out: 494 }, { id: "day3", p: at(SLEEP, 0.65, 2.64, -0.5), s: 0.17, out: 499 },
+  { id: "day1", p: at(SLEEP, -0.7, 2.14, -0.5), s: 0.17, out: 489 }, { id: "day2", p: at(SLEEP, -0.32, 2.36, -0.5), s: 0.17, out: 494 }, { id: "day3", p: at(SLEEP, 0.08, 2.22, -0.5), s: 0.17, out: 499 },
   { id: "cabinet", p: at(SLEEP, 0.66, 0.5, -0.7), s: 0.62, out: WF.gone },
 ];
+/** THE FORGETTING (PAL's single, 340-360): the three day badges float over the game and puff away one by one on "forgot the" */
+export const FORGETS: { p: V3; out: number }[] = [{ p: [79.99, 1.95, -0.2], out: 346 }, { p: [80.4, 2.02, -0.2], out: 352 }, { p: [80.79, 1.95, -0.2], out: 357 }];
+export const forgetAt = (i: number, f: number) => { const m = FORGETS[i]; if (f < 340 || f >= Math.min(360, m.out + 4)) return { k: 0, bob: 0 }; return { k: (f < m.out ? 1 + 0.12 * k1(f, [[m.out - 3, 0], [m.out, 1]]) : 1.12 * (1 - smooth((f - m.out) / 4))) * 0.8, bob: 0.025 * Math.sin(f * 0.2 + i * 1.7) }; };
 export const memAt = (i: number, t: number) => { const f = t * FPS, m = MEMS[i]; if (f < 484 || f >= m.out + 5) return { k: 0, bob: 0 }; return { k: f < m.out ? 1 + 0.12 * k1(f, [[m.out - 4, 0], [m.out, 1]]) : 1.12 * (1 - smooth((f - m.out) / 5)), bob: 0.03 * Math.sin(f * 0.16 + i * 1.7) }; };
 /** THE EDGE GLOW (ov_fx): gold 0..1 on the row pops (strongest 549) */
 export const glowAt = (t: number) => { const f = t * FPS; let g = 0; for (const R of ROWS) if (R.pop !== null) g = Math.max(g, R.amp * k1(f, [[R.pop - 1, 0], [R.pop + 1, 1], [R.pop + 4, 0.8], [R.pop + 14, 0]])); return { gold: g }; };
@@ -410,12 +415,12 @@ export const poseAt = (who: Who, t: number): Pose => {
 };
 /** PAL in THE DREAM (shot 5): asleep + upright all the way: he hovers softly (484-528), floats UP over the wall in one round arc, hangs a beat
  *  over THE GAP, DROPS into it 537-543 (a perfect fit), then rides the pop: he stays hovering in the confetti */
-export const GAP_C: V3 = [SLEEP[0] + WALL_U, 0, -1.9];
+export const GAP_C: V3 = [SLEEP[0] - WALL_U, 0, -1.9];
 export const palDreamAt = (t: number) => {
   const f = t * FPS, a = SLEEP, g = GAP_C, u = glide((f - 522) / 13), d = clamp01((f - 537) / (BEAT.palFit - 537));
   const hov = 0.05 + 0.035 * Math.sin(f * 0.13), up = k1(f, [[522, 0], [532, 1.6], [537, 1.65]]);
-  const y = f < 537 ? hov * (1 - u) + up : f < BEAT.palFit ? 1.65 * (1 - Math.pow(d, 2.2)) : 0.32 * k1(f, [[549, 0], [554, 1], [564, 0.8]]);
-  return { p: [a[0] + (g[0] - a[0]) * u, y, a[2] + (g[2] - a[2]) * u] as V3, sq: 0.07 * k1(f, [[524, 0], [528, 1], [535, 0], [537, -0.6], [540, 1], [543, 0]]) + jolt(f, BEAT.palFit, 0.13) + jolt(f, 549, -0.1), lean: 0.12 * k1(f, [[522, 0], [527, 1], [534, 0]]) };
+  const y = f < 537 ? hov * (1 - u) + up : f < BEAT.palFit ? 1.65 * (1 - Math.pow(d, 2.2)) : f < 549 ? 0 : 0.5 * Math.sin(Math.min(1, (f - 549) / 5) * Math.PI / 2) - 0.2 * smooth((f - 554) / 9);
+  return { p: [a[0] + (g[0] - a[0]) * u, y, a[2] + (g[2] - a[2]) * u] as V3, sq: 0.07 * k1(f, [[524, 0], [528, 1], [535, 0], [537, -0.6], [540, 1], [543, 0]]) + jolt(f, BEAT.palFit, 0.13) + 0.11 * k1(f, [[547, 0], [549, -0.7], [550, 1], [553, 0.3], [558, 0]]), lean: -0.12 * k1(f, [[522, 0], [527, 1], [534, 0]]) };
 };
 export const inShot = (id: number): Who[] => (id === 1 ? ["bean"] : id === 4 || id === 5 ? ["pal"] : ["bean", "pal"]);
 export const seatAt = (who: Who, id: number): V3 => (who === "bean" ? (id === 3 ? BEAN_LAB : id === 6 ? BEAN_END : BEAN_TOWN) : id === 2 ? PAL_SHOP : id === 3 ? PAL_LAB : id === 6 ? PAL_END : SLEEP);
@@ -470,7 +475,9 @@ const GV = (f: number, dx: number, cy: number, w: number, yaw: number): CK => F2
 const UP = (f: number, pos: V3, el: number, az: number, fov: number, r = 8): CK => { const e = (el * Math.PI) / 180, a = (az * Math.PI) / 180; return K(f, pos, [pos[0] + Math.sin(a) * r, pos[1] + Math.tan(e) * r, pos[2] - Math.cos(a) * r], fov); };
 const BT = BEAN_TOWN, X = SLEEP[0];
 /** THE HOOK MOVE spans the loop seam: the same two keys, 654 frames apart (the push-in is under way on frame 0) */
-const HK0 = (f: number) => F2(f, BT, 1.12, 0.655, 36, -7), HK1 = (f: number) => F2(f, BT, 0.99, 0.65, 36, 3);
+/** the same framing with the lens tipped up a touch (k = frame heights): the far roofs sink under the watermark, the face stays where it was */
+const TIP = (c: CK, k: number): CK => { const d = Math.hypot(c.look[0] - c.pos[0], c.look[2] - c.pos[2]), h = 2 * d * Math.tan((c.fov * Math.PI) / 360); return { ...c, look: [c.look[0], c.look[1] + k * h, c.look[2]] }; };
+const HK0 = (f: number) => TIP(F2(f, BT, 1.12, 0.58, 36, -7), 0.075), HK1 = (f: number) => TIP(F2(f, BT, 0.99, 0.575, 36, 3), 0.075);
 /** the shop -> houses ride (frames) */
 export const RIDE_A = 118, RIDE_B = 128;
 export const CAMS: Record<number, CK[]> = {
@@ -490,19 +497,20 @@ export const CAMS: Record<number, CK[]> = {
     F2(276, [LAB[0] - 0.04, 0, 0], 1.57, 0.58, 40, 5), F2(300, [LAB[0] - 0.05, 0, 0], 1.52, 0.58, 40, 8),
     F2(300, [LAB[0] - 0.05, 0, 0], 1.53, 0.59, 40, -12), F2(322, [LAB[0] - 0.05, 0, 0], 1.48, 0.59, 40, -9),
     F2(322, [LAB[0] - 0.06, 0, 0], 1.48, 0.605, 40, 11, -0.02), F2(340, [LAB[0] - 0.06, 0, 0], 1.43, 0.6, 40, 8, 0),
-    F2(340, [LAB[0] + 0.36, 0, 0], 1.04, 0.6, 38, -9), F2(360, [LAB[0] + 0.36, 0, 0], 0.98, 0.6, 38, -6),
+    F2(340, [LAB[0] + 0.33, 0, 0], 1.1, 0.665, 38, -9), F2(360, [LAB[0] + 0.33, 0, 0], 1.04, 0.665, 38, -6),
     F2(360, [LAB[0] - 0.05, 0, 0], 1.54, 0.585, 40, 4), F2(384, [LAB[0] - 0.08, 0, 0], 1.42, 0.59, 40, 7),
   ],
   4: [
     F2(384, [X + 0.1, 0, 0], 1.55, 0.5, 40, 12), F2(400, SLEEP, 1.4, 0.52, 40, 7), F2(419, SLEEP, 0.95, 0.55, 40, 0), F2(438, SLEEP, 0.9, 0.55, 40, -4),
-    F2(450, [X + 0.12, 0, 0], 1.56, 0.66, 44, 6), F2(466, [X + 0.12, 0, 0], 1.56, 0.68, 44, 2), F2(484, [X + 0.1, 0, 0], 1.48, 0.68, 44, -5),
+    // the lens steps in close + wide: PAL big in the middle, THE GAP whole on his left, the giant (with its face) upper right, clear of his head
+    F2(452, [X + 0.05, 0, 0], 1.57, 0.53, 64, -1), F2(466, [X + 0.05, 0, 0], 1.55, 0.535, 64, 0), F2(484, [X + 0.04, 0, 0], 1.54, 0.535, 64, 2),
   ],
   5: [
-    F2(484, [X + 0.05, 0, 0], 1.5, 0.64, 42, 7), F2(508, [X + 0.02, 0, 0], 1.46, 0.64, 42, 1), F2(516, [X, 0, 0], 1.02, 0.59, 40, -5), F2(521, [X, 0, 0], 1.03, 0.6, 40, -6),
-    // THE FIT: up with him, down with him, tight on the four faces round the gap, then he bobs free and the last crate thuds in beside him
-    GV(533, 0, 1.9, 2.12, 0), GV(537, 0, 1.92, 2.06, 0), GV(543, 0, 1.3, 1.94, 1), GV(549, 0, 1.16, 1.9, 2), GV(557, 0.2, 1.0, 1.64, 1), GV(564, 0.2, 1.04, 1.57, 0),
+    F2(484, [X + 0.04, 0, 0], 1.57, 0.55, 64, -2), F2(504, [X, 0, 0], 1.55, 0.55, 64, 0), F2(516, [X - 0.42, 0, 0], 1.57, 0.55, 60, 0), F2(522, [X - 0.43, 0, 0], 1.57, 0.55, 60, 0),
+    // THE FIT: up with him, down with him; then 547-548 everything holds its breath, 549 the kick + the quick push-in
+    GV(533, 0, 1.9, 2.14, 0), GV(537, 0, 1.92, 2.08, 0), GV(543, 0, 1.32, 2.14, 0), GV(549, 0, 1.26, 2.2, 0), GV(554, -0.04, 1.32, 1.66, 0), GV(559, -0.3, 1.06, 1.62, 0), GV(564, -0.31, 1.08, 1.57, 1),
   ],
-  6: [F2(564, [0.02, 0, 0], 1.57, 0.57, 40, 4), F2(576, [0.02, 0, 0], 1.56, 0.585, 40, 2), F2(BEAT.loopCut, [0.03, 0, 0], 1.55, 0.585, 40, -3), HK0(BEAT.loopCut), HK1(TOTAL + 15)],
+  6: [F2(564, [0.02, 0, 0], 1.57, 0.57, 40, 4), F2(576, [0.0, 0, 0], 1.56, 0.58, 40, 2), F2(620, [-0.12, 0, 0], 1.43, 0.58, 40, -3), F2(629, [0.03, 0, 0], 1.55, 0.585, 40, -6), F2(BEAT.loopCut, [0.03, 0, 0], 1.5, 0.585, 40, -4), HK0(BEAT.loopCut), HK1(TOTAL + 15)],
 };
 const mix3 = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -528,7 +536,7 @@ const camRide = (ks: CK[], f: number): Cam | null => {
   return null;
 };
 /** CAMERA BUMPS: straight from the landing table (+ the pops) */
-const KICKS: { f: number; a: number; wrap: boolean }[] = [...LANDS.map((L) => ({ f: L.f, a: 0.006 * L.kick, wrap: L.board === "hook" })), ...ROWS.filter((r) => r.pop !== null).map((r) => ({ f: r.pop as number, a: 0.008 * r.amp, wrap: false }))];
+const KICKS: { f: number; a: number; wrap: boolean }[] = [...LANDS.map((L) => ({ f: L.f, a: 0.006 * L.kick, wrap: L.board === "hook" })), ...ROWS.filter((r) => r.pop !== null).map((r) => ({ f: r.pop as number, a: r.id === "wall" ? 0.03 : 0.008 * r.amp, wrap: false }))];
 export const camAt = (id: number, f: number): Cam => {
   const c: Cam = (id === 2 ? camRide(CAMS[2], f) : null) ?? camKey(CAMS[id], f), dist = len(sub(c.look, c.pos));
   let s = 0;

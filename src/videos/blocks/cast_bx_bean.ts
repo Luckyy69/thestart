@@ -89,7 +89,7 @@ export const sitState = (who: Sitter, id: number, t: number, J: Proj, lt: number
   const S3 = (sd: -1 | 1): V3u => J.un(bodyU(hip, phi, sd * SH_X, SH_Y + br * 0.5 + o.shrug), M(0.03));
   // REST: both arms relaxed at the belly SIDES, short + softly bent, mittens above the waistband; they float a little out + up in a hop, tuck in when snug (never across the body, never
   // over the ribs). The grocer's rest just above his counter.
-  const sqx = Math.max(1, 1 - 0.75 * o.sq), out = ((bean ? 0.232 : 0.226) + o.arm - 0.018 * cl01(o.tuck)) / sqx , ry = (o.costume === "grocer" && id === 2 ? 1.0 : 0.83) + o.hop + o.armUp + 0.6 * o.shrug, tw = 0.018 * o.turn, inn = id === 3 || id === 6 ? 0.026 : 0,   // (two-shots: the inner arm hugs the body, a clear gap between the two)
+  const sqx = Math.max(1, 1 - 0.75 * o.sq), out = ((bean ? 0.232 : 0.226) + o.arm - 0.018 * cl01(o.tuck) + (o.costume === "grocer" && id === 2 ? 0.05 : 0)) / sqx, ry = (o.costume === "grocer" && id === 2 ? 0.86 : 0.83) + o.hop + o.armUp + 0.6 * o.shrug, tw = 0.018 * o.turn, inn = id === 3 || id === 6 ? 0.026 : 0,   // (two-shots: the inner arm hugs the body, a clear gap between the two)
      a0 = 0.16 + 1.2 * o.arm;
   const armR = armTo(J, S3(-1), U(hip[0] - out + tw + (bean ? 0 : inn), ry), 0.13, Math.PI + a0, [-0.42, 0.3, -0.85], 0, true);
   const armL = armTo(J, S3(1), U(hip[0] + out + tw - (bean ? inn : 0), ry), 0.13, Math.PI - a0, [0.42, 0.3, -0.85], 0, true);
@@ -109,6 +109,7 @@ export const sitAt = (who: Sitter, id: number, t: number, C: V3, lt = -2.3) => {
 };
 
 // ---------------- drawing ----------------
+const BIB = "#ffae3d";
 const shirt = (s: Sit) => COS[s.cos];
 /** a soft light rim just inside a closed shape on the key side */
 const rim = (p: Pen, pts: P2[], lt: number, w: number, al: number) => p.clip(pts, () => {
@@ -117,30 +118,30 @@ const rim = (p: Pen, pts: P2[], lt: number, w: number, al: number) => p.clip(pts
   g.fillStyle = `rgba(255,250,235,${al})`; g.fill("evenodd");
 });
 /** the torso (body frame): one soft rounded long-sleeved top; its front (buttons, apron, neckline) slides a little with the head turn */
-const torsoShape = (s: Sit) => ({ c: bodyU(s.hip, s.phi, 0, 0.18 + s.br * 0.3), pts: blobPts(0, 0, { a: M(s.who === "bean" ? 0.218 : 0.21), b: M(0.355), nTop: 2.0, nBot: 3.4, egg: 0.1, asym: 0, rot: 0, noise: 0.004, seed: 31 }, 72) });
+const torsoShape = (s: Sit) => ({ c: bodyU(s.hip, s.phi, 0, 0.18 + s.br * 0.3), pts: blobPts(0, 0, { a: M(s.who === "bean" ? 0.218 : 0.21), b: M(0.355), nTop: 2.0, nBot: 6, egg: 0.1, asym: 0, rot: 0, noise: 0.004, seed: 31 }, 72) });
 const torso = (p: Pen, s: Sit) => {
   // a long chunky bean body down under the hip line (so the trouser legs stay SHORT)
   const bn = s.who === "bean", c = bodyU(s.hip, s.phi, 0, 0.18 + s.br * 0.3), RX = M(bn ? 0.218 : 0.21), RY = M(0.355), tx = M(0.03) * s.twist, ink = "#241726";
   const [c0, c1] = shirt(s);
   local(p, c[0], c[1], -s.phi, () => {
     const pts = torsoShape(s).pts, btn = (x: number, y: number, r: number, col: string) => { p.ell(x, y, r, r, col, 3.6); p.dot(x - r * 0.3, y - r * 0.3, r * 0.3, rgba(WHITE, 0.8)); };
-    p.shadedFill(pts, c0, c1, s.lt, RX, 0.42);
+    p.shadedFill(pts, c0, c1, s.lt, RX, 0.25);
     p.clip(pts, () => {
       // (soft stripes that follow the round belly)
       const band = (y: number, h: number, col: string) => { const q: P2[] = []; for (let i = 0; i <= 16; i++) { const u = (i / 16) * 2 - 1; q.push([u * RX * 1.08, y + M(0.035) * (1 - u * u)]); } for (let i = 16; i >= 0; i--) { const u = (i / 16) * 2 - 1; q.push([u * RX * 1.08, y + h + M(0.035) * (1 - u * u)]); } p.poly(q, col, 0); };
       if (s.cos === "town") band(M(-0.06), M(0.075), rgba("#fff0d8", 0.92));
       if (s.cos === "day") for (const y of [-0.27, -0.12, 0.03, 0.18]) band(M(y), M(0.068), rgba("#fff1dc", 0.92));
       if (s.cos === "grocer") {
-        for (const sd of [-1, 1]) p.stroke([[tx + sd * RX * 0.44, -M(0.36)], [tx + sd * RX * 0.44, -M(0.14)]], M(0.04), P.apron);
-        const ap = rrect(tx - RX * 0.66, -M(0.17), tx + RX * 0.66, RY * 1.2, 30); p.poly(ap, P.apron, 4.8); rim(p, ap, s.lt, 7, 0.9);
-        p.ell(tx, -M(0.045), M(0.05), M(0.05), "#ffb921", 4.2); p.ell(tx - M(0.012), -M(0.058), M(0.016), M(0.011), rgba(WHITE, 0.7), 0);
+        for (const sd of [-1, 1]) p.stroke([[tx + sd * RX * 0.44, -M(0.36)], [tx + sd * RX * 0.44, -M(0.12)]], M(0.04), BIB);
+        // (one WIDE square bib over the whole front, a flat stripe across: no buttons, no column)
+        const ap = rrect(tx * 0.5 - RX * 0.97, -M(0.15), tx * 0.5 + RX * 0.97, RY * 1.2, 10); p.poly(ap, BIB, 4.8); band(M(-0.04), M(0.07), rgba("#fff1dc", 0.92));
       }
       if (s.cos === "labcoat") {
         const L = tx * 0.9; p.poly([[L - M(0.075), -M(0.37)], [L, -M(0.2)], [L + M(0.075), -M(0.37)]], "#8ad0ff", 4.4);
         for (const sd of [-1, 1]) p.poly([[L + sd * M(0.07), -M(0.37)], [L + sd * M(0.12), -M(0.24)], [L + sd * M(0.012), -M(0.165)], [L, -M(0.2)]], "#ffffff", 4.4);
-        p.stroke([[L, -M(0.17)], [L * 0.8, RY]], 4.4); for (const y of [-0.09, 0.03, 0.15]) btn(L + M(0.038), M(y), M(0.017), "#5a7bff");
+        p.stroke([[L, -M(0.17)], [L * 0.8, RY]], 4.4); for (const y of [-0.13, -0.05]) btn(L + M(0.038), M(y), M(0.017), "#5a7bff");
       }
-      if (s.cos === "pyjama") { for (const [x, y] of [[-0.13, -0.18], [0.13, -0.16], [-0.16, -0.02], [0.15, 0.0], [-0.12, 0.13], [0.14, 0.16], [-0.07, -0.08], [0.07, 0.09]]) p.dot(M(x), M(y), M(0.013), rgba(P.pjDot, 0.9)); p.stroke([[tx, -M(0.3)], [tx, RY]], 3.8, rgba(ink, 0.75)); for (const y of [-0.2, -0.07, 0.06]) btn(tx, M(y), M(0.019), P.pjButton); }
+      if (s.cos === "pyjama") { for (const [x, y] of [[-0.13, -0.18], [0.13, -0.16], [-0.16, -0.02], [0.15, 0.0], [-0.12, 0.13], [0.14, 0.16], [-0.07, -0.08], [0.07, 0.09]]) p.dot(M(x), M(y), M(0.013), rgba(P.pjDot, 0.9)); p.stroke([[tx, -M(0.3)], [tx, -M(0.02)]], 3.8, rgba(ink, 0.75)); p.poly([[-RX * 1.1, M(0.3)], [RX * 1.1, M(0.3)], [RX * 1.1, RY * 1.1], [-RX * 1.1, RY * 1.1]], "#8f78d8", 0); for (const y of [-0.21, -0.1]) btn(tx, M(y), M(0.019), P.pjButton); }
     });
     rim(p, pts, s.lt, 9, 0.38); p.inkRing(pts, 6, 6, 0.4);
   });

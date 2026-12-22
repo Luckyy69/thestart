@@ -3,7 +3,7 @@
 // DISTANT STACKS (straight runs only, dim violet / teal, no faces); far cloud banks; a HUGE round moon with halo rings; round stars in three sizes. It
 // RISES / swells in with dreamAt (never pops). The bright crates + the far rain are props'.
 import * as THREE from "three";
-import { BX_PAL, dreamO, dreamAt, hash2, cycSin } from "./story";
+import { BX_PAL, dreamO, dreamAt, hash2, cycSin, smooth } from "./story";
 import { Bat, TRS } from "./sets_kit";
 import { hm, hp } from "./sets_mat";
 import { rbox, sph } from "./props_kit";
@@ -46,12 +46,13 @@ export class DreamShell {
   update(id: number, t: number) {
     const k = dreamAt(t); this.root.visible = k > 0.01; if (!this.root.visible) return;
     this.root.position.set(...dreamO(id)); const [mx, my, mz, ms] = moonAt(id), f = t * 30;
-    this.moon.position.set(mx, my - 5 * (1 - k), mz); this.moon.scale.setScalar(ms * (512 / 300) * 0.62 * (1 + 0.012 * cycSin(f, 0.5)));
+    this.moon.position.set(mx, my - 5 * (1 - k), mz); this.moon.visible = id !== 1 || k > 0.82; this.moon.scale.setScalar((id === 1 ? smooth((k - 0.82) / 0.18) : 1) * ms * (512 / 300) * 0.62 * (1 + 0.012 * cycSin(f, 0.5)));
     this.path.position.set(mx * 0.62, 0.004 - 2.5 * (1 - k), -7.4); this.path.scale.set(4.6, 11, 1); this.path.rotation.z = -Math.atan2(mx * 0.5, 11) * 0.9; (this.path.material as THREE.MeshBasicMaterial).opacity = k;
     this.floor.position.y = -0.012 - 2.5 * (1 - k); this.orbs.position.y = -5 * (1 - k); this.orbs.children.forEach((o, i) => { o.position.y = -0.5 + 0.15 * cycSin(f, 0.5, i * 0.21); });
     // (shot 1: no tower right behind BEAN's head: only the outer four stand)
     this.st.forEach((s, i) => { s.visible = id !== 1 || i < 2 || i > 3; s.position.x = this.sx[i] * (id === 1 && i < 2 ? 0.92 : 1); const u = Math.max(0, Math.min(1, k * 1.5 - 0.09 * i)), e = 1 - Math.pow(1 - u, 3); s.position.y = -4.6 * (1 - e); s.scale.y = 1 + 0.018 * cycSin(f, 1, i * 0.17); });
     this.cl.update(0, new THREE.Color(1, 1, 1), 0.9 * k); this.cl.g.position.x = 0.25 * cycSin(f, 0.5, 0.2);
+    this.stars.children.forEach((s, i) => { s.visible = !(s.position.x < 0.5 && (id === 1 ? s.position.y > 6.2 && s.position.y < 9.5 : s.position.y > 9.5)); });   // (no star dots in the watermark)
     this.stars.children.forEach((s, i) => s.scale.setScalar(Math.max(0.01, k * (1 + 0.35 * cycSin(f, 1, hash2(i, 9))))));
   }
 }

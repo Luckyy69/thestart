@@ -12,6 +12,7 @@ import { Bat, TRS } from "./sets_kit";
 import { hm } from "./sets_mat";
 import { rbox, sph, cylZ, ringZ, pmat } from "./props_kit";
 import { drawStamp } from "./props";
+import { cloudMesh } from "./props_bxcloud";
 import { ctex } from "../bridge/paint";
 import { NOINK } from "../bridge/ink";
 import { CloudCards, heap, hedge, jar, mixH, mul, ramp, tree, tub } from "./sets_bxkit";
@@ -44,7 +45,27 @@ const backWall = () => ctex("bxShopBack", 1024, 1024, (g) => {
   for (let i = 0; i < 8; i++) { g.fillStyle = "rgba(12,30,90,0.32)"; g.beginPath(); g.roundRect(i * 128 - 5, -20, 10, 1070, 5); g.fill(); g.fillStyle = i % 2 ? "rgba(255,255,255,0.05)" : "rgba(10,20,80,0.06)"; g.fillRect(i * 128 + 5, 0, 118, 1024); }
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = "rgba(190,235,255,0.14)"; g.beginPath(); g.arc(i * 128 + 64, j * 128 + 64 + (i % 2) * 64, 15, 0, 7); g.fill(); }
 });
+/** THE SKY AFTER THE POP (190-251): small far block clouds drift in from both sides, a flock of round little birds crosses, and at dusk round stars come out. Nothing enters
+ *  the watermark corner; the sun and the dusk crate stay clear. */
+class SkyLife {
+  g = new THREE.Group(); private c: { m: THREE.Mesh; az: number; el: number; v: number; s: number }[] = []; private b: THREE.Mesh[] = []; private bt: THREE.Texture[]; private st: THREE.Mesh[] = [];
+  constructor(parent: THREE.Object3D) {
+    parent.add(this.g); this.g.position.set(0, 1, 2.2);
+    ([[-11.5, 25.5, 2, "moon", 13.5, 0.03, -1], [2.4, 38.5, 1, "star", 9, 0.028, 1], [14.5, 21.5, 2, "drop", 8.5, -0.03, 1]] as [number, number, number, "moon", number, number, number][]).forEach(([az, el, n, stamp, u, v, s], i) => { const w = new THREE.Group(), m = cloudMesh({ n, c: i + 1, stamp, id: "far" + i } as never, u); w.add(m); m.position.y = 0; this.g.add(w); this.c.push({ m, az, el, v, s }); });
+    this.bt = [0, 1].map((k) => ctex("bxBird" + k, 192, 128, (g) => { const P2 = (e: number, c: string) => { g.fillStyle = c; g.strokeStyle = c; g.lineCap = "round"; for (const s of [-1, 1]) { g.save(); g.translate(96, 70); g.rotate(s * (k ? 0.42 : -0.5)); g.beginPath(); g.ellipse(s * 34, 0, 36 + e, 14 + e, 0, 0, 7); g.fill(); g.restore(); } g.beginPath(); g.ellipse(96, 72, 24 + e, 21 + e, 0, 0, 7); g.fill(); }; P2(7, "#2a1836"); P2(0, "#fff3e0"); g.fillStyle = "#ff9a4a"; g.beginPath(); g.arc(114, 74, 7, 0, 7); g.fill(); g.fillStyle = "#2a1836"; g.beginPath(); g.arc(106, 65, 4.5, 0, 7); g.fill(); }));
+    for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 4.4), new THREE.MeshBasicMaterial({ map: this.bt[0], alphaTest: 0.5, fog: false })); m.layers.set(NOINK); m.frustumCulled = false; this.b.push(m); this.g.add(m); }
+    for (let i = 0; i < 34; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(0.26 + 0.42 * hash2(i, 3), 20), new THREE.MeshBasicMaterial({ color: ["#fff3c8", "#ffd0ec", "#cfe6ff"][i % 3], fog: false })); m.layers.set(NOINK); this.st.push(m); this.g.add(m); }
+  }
+  private at(m: THREE.Object3D, az: number, el: number, D: number) { const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180; m.position.set(Math.sin(a) * D, Math.tan(e) * D, -Math.cos(a) * D); m.rotation.set(0, -a, 0); }
+  update(id: number, f: number) {
+    this.g.visible = id === 2 && f >= 188; if (!this.g.visible) return; const du = k1(f, [[218, 0], [238, 1]]);
+    this.c.forEach((q, i) => { const e = k1(f, [[189 + i * 3, 1], [211 + i * 3, 0]]); this.at(q.m.parent!, q.az + q.s * 26 * e + q.v * (f - 215), q.el + 0.25 * Math.sin(f * 0.07 + i * 2), 105); (q.m.material as THREE.MeshBasicMaterial).color.setRGB(1, 1, 1).lerp(new THREE.Color("#9a7ae0"), 0.8 * du); });
+    this.b.forEach((m, i) => { const r = Math.ceil(i / 2), s = i % 2 ? 1 : -1; this.at(m, -19 + (f - 196) * 0.74 - r * 3.4, 21.4 + s * r * 1.5 + 0.4 * Math.sin(f * 0.16 + i), 82); (m.material as THREE.MeshBasicMaterial).map = this.bt[(Math.floor(f / 4) + i) % 2]; (m.material as THREE.MeshBasicMaterial).color.setRGB(1, 1, 1).lerp(new THREE.Color("#c0a0f0"), 0.7 * du); });
+    this.st.forEach((m, i) => { const el = 19 + 26 * hash2(i, 1), az = -17 + 36 * hash2(i, 2), k = clamp01(du * 2 - hash2(i, 5)) * (1 + 0.25 * Math.sin(f * 0.2 + i)) * (el > 32 && az < 1 ? 0 : 1); m.visible = k > 0.02; this.at(m, az, el, 120); m.scale.setScalar(Math.max(0.01, k)); });
+  }
+}
 export class TownShell {
+  private life!: SkyLife;
   root = new THREE.Group();
   private parts: { g: THREE.Group; d: number; h: number }[] = []; private clouds: CloudCards;
   /** d = stagger 0 (first) .. 1 (last), h = metres it must sink */
@@ -120,8 +141,10 @@ export class TownShell {
     });
     // far clouds: [az, el, w] deg. The block row lives in el 25-37, the sun at az 11 / el 31 (shot 2): all of these keep clear of both.
     this.clouds = new CloudCards(this.root, "bxT", [[-14.5, 19.5, 9], [13.5, 18.2, 8], [-1.5, 13.4, 5.5], [5, 20.2, 4.6], [4.2, 44.8, 7.5], [14, 41.6, 6], [-27, 21, 12], [27, 22, 12], [-40, 18, 14], [40, 19, 14]], 210, 1.2, "#fff4e2", "#ffd9c8", "#e6a6c8");
+    this.life = new SkyLife(this.root);
   }
   update(id: number, t: number) {
+    this.life.update(id, t * FPS);
     const k = meltAt(t), f = t * FPS, du = id === 2 ? k1(f, [[218, 0], [236, 1]]) : 0;
     for (const p of this.parts) { const u = clamp01((k - p.d * 0.25) / (1 - p.d * 0.25)), e = u * u; p.g.visible = u < 0.995; p.g.position.y = -p.h * e; p.g.scale.set(1 + 0.12 * e, 1 - 0.35 * e, 1); }
     const hook = id === 1 || f >= BEAT.loopCut; this.clouds.show(9, !hook); this.clouds.update(f >= 564 ? f - TOTAL : f, new THREE.Color(1, 1, 1).lerp(new THREE.Color("#a070c8"), 0.85 * du), clamp01(1 - 1.6 * k)); this.clouds.g.position.y = -30 * k * k;
