@@ -202,18 +202,19 @@ export const drawSitBody = (p: Pen, s: Sit) => sqWrap(p, s, () => { const olS = 
 const legU = (s: Sit, x: number, h: number): P2 => {
   const [sx, sy] = sqS(s), o = sqFoot(s), pl = 1 - sm(s.floor / 0.07), an = s.lean * (1 - pl + pl * sm(h / 0.44)), X = x * sx, Y = h * sy, c = Math.cos(an), n = Math.sin(an); return [o[0] + M(X * c + Y * n), o[1] - M(Y * c - X * n)];
 };
-/** the LEGS (LAP layer): TROUSERS = ONE flat straight-sided block from the waist to the shoe tops (no skin); the two legs part only low down (a narrow dark wedge), each with a lighter turn-up; ROUND shoes with a pale sole in front */
+/** the LEGS (LAP layer): TROUSERS = ONE flat straight-sided block from the waist down, parted only LOW DOWN by a soft blunt split into two straight legs whose turn-ups reach the shoes (no skin, no middle line, no spike);
+ *  then the ROUND shoes with a pale sole in front (the same cut as in the sister film) */
 const legs = (p: Pen, s: Sit) => {
-  const C = COS[s.cos], W = WIDE[s.who] * 0.88, top = HIP_Y + 0.02, hem = 0.085, cut = hem + 0.11, side = (x: number, a: number, b: number, n = 10): P2[] => Array.from({ length: n + 1 }, (_, i) => legU(s, x, a + ((b - a) * i) / n));
-  p.g.lineCap = "round"; p.g.lineJoin = "round"; const strip = (x0: number, x1: number, a: number, b: number): P2[] => [...side(x0, a, b), ...side(x1, b, a)], B = strip(-W, W, top, hem), lit = Math.cos(s.lt) < 0 ? -1 : 1;
+  const C = COS[s.cos], W = WIDE[s.who] * 0.88, top = HIP_Y + 0.02, yb = 0.05, yc = 0.112, ys = 0.24, side = (x: number, a: number, b: number, n = 10): P2[] => Array.from({ length: n + 1 }, (_, i) => legU(s, x, a + ((b - a) * i) / n));
+  p.g.lineCap = "round"; p.g.lineJoin = "round"; const strip = (x0: number, x1: number, a: number, b: number): P2[] => [...side(x0, a, b), ...side(x1, b, a)], lit = Math.cos(s.lt) < 0 ? -1 : 1, Q = (x: number, y: number) => legU(s, x, y);
+  const arc: P2[] = [Q(0.062, yb), Q(0.0225, ys - 0.022), ...thru(Q(0.018, ys - 0.01), Q(0, ys + 0.002), Q(-0.018, ys - 0.01), 10), Q(-0.0225, ys - 0.022), Q(-0.062, yb)], B: P2[] = [...side(-W, yb, top), ...side(W, top, yb), ...arc];
   p.poly(B, C[2], 0);
   p.clip(B, () => {
-    const g = p.g, A = legU(s, lit * W, 0.3), Z = legU(s, -lit * W, 0.3), q = g.createLinearGradient(A[0], A[1], Z[0], Z[1]); q.addColorStop(0, rgba("#fff6e0", 0.42)); q.addColorStop(0.26, rgba("#fff6e0", 0.04)); q.addColorStop(0.5, rgba(C[3], 0)); q.addColorStop(1, rgba(C[3], 1)); g.fillStyle = q; g.fillRect(A[0] - 900, A[1] - 900, 1800, 1800); p.poly(strip(-lit * W, -lit * (W - 0.012), top, hem), rgba(s.rimC, 0.8), 0);
+    const g = p.g, A = legU(s, lit * W, 0.3), Z = legU(s, -lit * W, 0.3), q = g.createLinearGradient(A[0], A[1], Z[0], Z[1]); q.addColorStop(0, rgba("#fff6e0", 0.42)); q.addColorStop(0.26, rgba("#fff6e0", 0.04)); q.addColorStop(0.5, rgba(C[3], 0)); q.addColorStop(1, rgba(C[3], 1)); g.fillStyle = q; g.fillRect(A[0] - 900, A[1] - 900, 1800, 1800); p.poly(strip(-lit * W, -lit * (W - 0.012), top, yb), rgba(s.rimC, 0.8), 0);
     const y = HIP_Y + hemOf(s); for (const [d, a] of [[0.075, 0.16], [0.05, 0.2], [0.026, 0.26]]) p.poly(strip(-W, W, y + 0.05, y - d), rgba("#1c0c40", a), 0);
-    p.poly([legU(s, -0.02, hem - 0.01), legU(s, 0.02, hem - 0.01), legU(s, 0.004, cut), legU(s, -0.004, cut)], mul(C[3], [0.55, 0.5, 0.65]), 0);
   });
   p.poly(B, null, 5);
-  for (const sd of [-1, 1]) p.poly(strip(sd * 0.02, sd * (W + 0.006), hem + 0.055, hem - 0.004), mul(C[2], [1.16, 1.14, 1.06]), 4.4);
+  for (const sd of [-1, 1]) p.poly(strip(sd * 0.036, sd * (W + 0.006), yc, yb - 0.004), mul(C[2], [1.16, 1.14, 1.06]), 4.4);
   for (const sd of [-1, 1]) { const sq = s.shoeSq, air = sm(s.floor / 0.1), sc = legU(s, sd * 0.112, 0.055 - 0.012 * air), rx = M(0.115) * (1 + 0.16 * sq), ry = M(0.075) * (1 - 0.24 * sq);
     local(p, sc[0], sc[1], s.lean * air + sd * 0.16 * air, () => { p.ell(0, ry * 0.42, rx * 1.04, ry * 0.5, "#fff4e2", 4.4); p.ell(0, 0, rx, ry, C[5], 5); p.clip(blobPts(0, 0, { a: rx, b: ry, nTop: 2, nBot: 2, egg: 0, asym: 0, rot: 0, noise: 0, seed: 1 }, 40), () => { p.ell(0, ry * 0.95, rx * 1.1, ry * 0.7, rgba(C[6], 0.75), 0); p.poly(rrect(-rx * 0.62, -ry * 1.1, rx * 0.62, -ry * 0.34, 3), rgba(C[6], 0.55), 0); }); p.ell(-rx * 0.38, -ry * 0.22, rx * 0.3, ry * 0.18, rgba(WHITE, 0.6), 0); p.ell(0, 0, rx, ry, null, 5); }); }
 };

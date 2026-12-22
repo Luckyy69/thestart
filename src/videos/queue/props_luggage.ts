@@ -10,8 +10,8 @@ type Pat = "straps" | "band" | "stars" | "check" | "plain";
 /** one case, its foot centre at (x, y, z), turned ry */
 const suit = (b: Batch, w: number, h: number, d: number, x: number, y: number, z: number, c: string[], pat: Pat, ry = 0) => {
   const M = new THREE.Matrix4().makeRotationY(ry).setPosition(x, y + h / 2, z), add = (g: THREE.BufferGeometry, col: string, k: "gloss" | "paint" = "paint") => b.add(g.applyMatrix4(M), col, k), F = d / 2;
-  add(puff(w, h, d, 9, 12), c[0], "gloss"); add(puff(w + 0.016, Math.max(0.035, h * 0.1), d + 0.016, 9, 12), c[1], "gloss");
-  for (const s of [-1, 1]) for (const t of [-1, 1]) add(T(puff(w * 0.17, h * 0.26, d + 0.02, 6, 8), s * w * 0.42, t * h * 0.375, 0), c[1], "gloss");
+  add(puff(w, h, d, 9, 12), c[0], "gloss"); add(puff(w + 0.016, Math.max(0.035, h * 0.1), d + 0.016, 9, 8), c[1], "gloss");
+  for (const s of [-1, 1]) for (const t of [-1, 1]) add(T(puff(w * 0.17, h * 0.26, d + 0.02, 6, 4), s * w * 0.42, t * h * 0.375, 0), c[1], "gloss");
   if (pat === "straps") for (const s of [-1, 1]) add(T(rbox(w * 0.1, h + 0.02, d + 0.024, 0.012), s * w * 0.22, 0, 0), c[2]);
   if (pat === "band") add(T(rbox(w * 0.3, h + 0.012, d + 0.014, 0.012), 0, 0, 0), c[2]);
   if (pat === "check") for (let i = -1; i <= 1; i++) for (const j of [-1, 1]) if ((i + (j > 0 ? 1 : 0)) & 1) add(T(rbox(w * 0.19, h * 0.32, d + 0.014, 0.012), i * w * 0.2, j * h * 0.23, 0), c[2]);

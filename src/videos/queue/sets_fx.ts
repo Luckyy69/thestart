@@ -37,7 +37,14 @@ export const hallMat = (key: string, gloss = 0.12, o: THREE.MeshPhongMaterialPar
 // ---------------------------------------------------------------- THE MIRROR (y = Y): the scene once more from below the floor, a third of the picture, softened in the floor's shader
 export class Mirror {
   rt = new THREE.WebGLRenderTarget(540, 960, { type: THREE.HalfFloatType, samples: 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-  mat = { value: new THREE.Matrix4() }; tex = { value: this.rt.texture }; on = { value: 1 }; hide: THREE.Object3D[] = []; private cam = new THREE.PerspectiveCamera(); private busy = false;
+  mat = { value: new THREE.Matrix4() }; 
+  /** THE SOFTENING: the 5 x 5 gaussian of the floor, done ONCE as two 5-tap passes at a quarter of the pixels (it used to run per floor pixel: a third of the frame's time); the floor takes one tap */
+  private b1 = new THREE.WebGLRenderTarget(270, 480, { type: THREE.HalfFloatType, depthBuffer: false }); private b2 = new THREE.WebGLRenderTarget(270, 480, { type: THREE.HalfFloatType, depthBuffer: false }); tex = { value: this.b2.texture };
+  private bm = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null }, d: { value: new THREE.Vector2() }, l: { value: 0 } }, vertexShader: "varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: "varying vec2 vU; uniform sampler2D t; uniform vec2 d; uniform float l; void main(){ vec3 c = vec3(0.0); float s = 0.0; for (int i = -2; i <= 2; i++) { float x = float(i), g = exp(-0.32 * x * x); c += g * min(textureLod(t, clamp(vU + x * d, 0.002, 0.998), l).rgb, vec3(1.6)); s += g; } gl_FragColor = vec4(c / s, 1.0); }" });
+  private bs = new THREE.Scene(); private bc = new THREE.Camera();
+  private soften(r: THREE.WebGLRenderer) { const u = this.bm.uniforms; if (!this.bs.children.length) { const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.bm); q.frustumCulled = false; this.bs.add(q); } u.t.value = this.rt.texture; u.d.value.set(0.0044, 0); u.l.value = 1; r.setRenderTarget(this.b1); r.render(this.bs, this.bc); u.t.value = this.b1.texture; u.d.value.set(0, 0.0054); u.l.value = 0; r.setRenderTarget(this.b2); r.render(this.bs, this.bc); }
+  on = { value: 1 }; hide: THREE.Object3D[] = []; private cam = new THREE.PerspectiveCamera(); private busy = false;
   constructor(private Y = 0.02) { this.cam.layers.enable(NOINK); }
   hook(m: THREE.Object3D) {
     m.onBeforeRender = (r, s, c0) => {
@@ -47,13 +54,13 @@ export class Mirror {
       this.mat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(M.projectionMatrix).multiply(M.matrixWorldInverse);
       const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, Y, 0)).applyMatrix4(M.matrixWorldInverse), cp = new THREE.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), P = M.projectionMatrix.elements;
       const q = new THREE.Vector4((Math.sign(cp.x) + P[8]) / P[0], (Math.sign(cp.y) + P[9]) / P[5], -1, (1 + P[10]) / P[14]); cp.multiplyScalar(2 / cp.dot(q)); P[2] = cp.x; P[6] = cp.y; P[10] = cp.z + 1; P[14] = cp.w; M.projectionMatrixInverse.copy(M.projectionMatrix).invert();
-      const was = this.hide.map((o) => o.visible), rt = r.getRenderTarget(), au = r.shadowMap.autoUpdate, ac = r.autoClear; this.hide.forEach((o) => (o.visible = false)); r.shadowMap.autoUpdate = false; r.setRenderTarget(this.rt); r.state.buffers.depth.setMask(true); r.autoClear = true; r.render(sc, M);
+      const was = this.hide.map((o) => o.visible), rt = r.getRenderTarget(), au = r.shadowMap.autoUpdate, ac = r.autoClear; this.hide.forEach((o) => (o.visible = false)); r.shadowMap.autoUpdate = false; r.setRenderTarget(this.rt); r.state.buffers.depth.setMask(true); r.autoClear = true; r.render(sc, M); this.soften(r);
       r.shadowMap.autoUpdate = au; r.autoClear = ac; this.hide.forEach((o, i) => (o.visible = was[i])); r.setRenderTarget(rt); this.busy = false;
     };
   }
 }
 export const MIRROR = new Mirror();
-const RDECL = "\nuniform sampler2D tRef; uniform mat4 uRefM; uniform float uGl; vec3 mir(vec3 w, vec2 r){ vec4 q = uRefM * vec4(w, 1.0); vec2 u = q.xy / q.w; vec3 c = vec3(0.0); float s = 0.0; for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { vec2 o = vec2(float(i), float(j)); float g = exp(-0.32 * dot(o, o)); c += g * min(texture2D(tRef, clamp(u + o * r, 0.002, 0.998), 1.0).rgb, vec3(1.6)); s += g; } return c / s; }";
+const RDECL = "\nuniform sampler2D tRef; uniform mat4 uRefM; uniform float uGl; vec3 mir(vec3 w, vec2 r){ vec4 q = uRefM * vec4(w, 1.0); return texture2D(tRef, clamp(q.xy / q.w, 0.002, 0.998)).rgb; }";
 /** glossy floor: broad two-tone tiles with soft seams (anti-aliased), inlaid light squares, the mirror over it. uGl = gloss */
 export const floorMat = (key: string, gloss: number, a: string, b: string, size = 1.5) => {
   let m = MC.get(key) as THREE.MeshPhongMaterial | undefined; if (m) return m; const A = new THREE.Color(a), B = new THREE.Color(b), g = v1(gloss), f3 = (c: THREE.Color) => `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`;

@@ -8,7 +8,7 @@ import { hallMat, floorMat, carpetMat, CarpetU, MIRROR, HU, spaceMat, SpaceU } f
 import { planter } from "./sets_plant";
 import { puff } from "./props_kit";
 import { Glows } from "./lightfx_kit";
-import { QU_PAL as P, LANE_X, LANE_W, LANE_Z0, LANE_Z1, LANE_COL, DIV_X, WIN_Z, WIN_W, WIN_H, Lane, laneAt, nightAt, slowAt, hash2, cycSin } from "./story";
+import { LANE_X, LANE_W, LANE_Z0, LANE_Z1, LANE_COL, DIV_X, WIN_Z, WIN_W, WIN_H, Lane, laneAt, nightAt, slowAt, hash2, cycSin } from "./story";
 const R0 = 5.4, Y0 = 0.7, BAY = 2.7, NB = 10, ZB = WIN_Z + 1.2, DULL = ["#86673c", "#2c6270", "#80434e"];
 const DOT = 0.46, ND = Math.floor((LANE_Z1 - LANE_Z0) / DOT), LAMP = 0.62, NL = Math.floor((LANE_Z1 - LANE_Z0) / LAMP);
 const lin = (h: string) => new THREE.Color(h);
@@ -38,7 +38,7 @@ export class HallShell {
     for (let i = 0; i < NB; i++) { const z = ZB + i * BAY; b.add(RB, gl, new THREE.Matrix4().makeBasis(V3(0, 1, 0), V3(0, 0, 1), V3(1, 0, 0)).setPosition(0, Y0, z), i & 1 ? "#ff8a5c" : "#6f4fe6"); for (let k = 0; k < 15; k++) { const a = Math.PI * (0.06 + (0.88 * k) / 14), r = R0 - 0.27; bulbM.push(new THREE.Matrix4().makeScale(0.075, 0.075, 0.075).setPosition(Math.cos(a) * r, Y0 + Math.sin(a) * r, z)); } }
     // wide flat ceiling lamps, one per bay, flush under the crown
     const plate = new Bat(), pm = (this.plate = new THREE.MeshBasicMaterial({ color: "#ffffff", vertexColors: true, fog: false })), km = (this.kio = new THREE.MeshBasicMaterial({ color: "#ffffff", vertexColors: true, fog: false }));
-    for (let i = 0; i < NB - 1; i++) { const z = ZB + (i + 0.5) * BAY, y = Y0 + R0 - 0.24; b.add(puff(2.2, 0.5, 1.62, 4.5), gl, TRS(0, y + 0.06, z), i & 1 ? "#ff8a5c" : "#8a6af0"); b.add(puff(1.84, 0.5, 1.28, 4.5), gl, TRS(0, y, z), "#fff2e6"); plate.add(puff(1.5, 0.5, 0.96, 4.5), pm, TRS(0, y - 0.045, z), "#fff0d6"); lampP.push(V3(0, y - 0.4, z)); }
+    for (let i = 0; i < NB - 1; i++) { const z = ZB + (i + 0.5) * BAY, y = Y0 + R0 - 0.24; b.add(puff(2.2, 0.5, 1.62, 4.5, 8), gl, TRS(0, y + 0.06, z), i & 1 ? "#ff8a5c" : "#8a6af0"); b.add(puff(1.84, 0.5, 1.28, 4.5, 8), gl, TRS(0, y, z), "#fff2e6"); plate.add(puff(1.5, 0.5, 0.96, 4.5, 8), pm, TRS(0, y - 0.045, z), "#fff0d6"); lampP.push(V3(0, y - 0.4, z)); }
     // soft square windows in the flanks (the same sky behind them)
     for (const sd of [-1, 1]) for (let i = 0; i < NB - 1; i++) {
       const a = 0.71, z = ZB + (i + 0.5) * BAY, r = R0 - 0.1, n = V3(-sd * Math.cos(a), -Math.sin(a), 0), up = V3(-sd * Math.sin(a), Math.cos(a), 0), xx = new THREE.Vector3().crossVectors(up, n), W = new THREE.Matrix4().makeBasis(xx, up, n).setPosition(sd * Math.cos(a) * r, Y0 + Math.sin(a) * r, z);
@@ -50,9 +50,9 @@ export class HallShell {
       b.rbox(gl, 1.5, 0.34, 24, 0.09, TRS(sd * 5.05, 2.42, -5), "#ff9a76", 4); b.rbox(gl, 1.4, 0.26, 24, 0.07, TRS(sd * 5.05, 2.66, -5), "#fff0d8", 4); b.box(wall, sd * 5.3, 0, -17, sd * 5.6, 2.4, 7, "#5a3cc0");
       for (let i = 0; i < 8; i++) {
         const z = -14.6 + i * 2.7, col = KC[(i + (sd > 0 ? 2 : 0)) % 4], x = sd * 4.95, B = TRS(x, 0, z, -sd * Math.PI / 2);
-        b.add(puff(2.3, 0.78, 0.9, 8), gl, MM(B, TRS(0, 0.39, 0.1)), col); b.rbox(gl, 2.42, 0.16, 1.04, 0.05, MM(B, TRS(0, 0.8, 0.12)), "#fff0d8", 4); b.add(new THREE.ShapeGeometry(rr(2.1, 1.2, 0.16), 8), km, MM(B, TRS(0, 1.42, -0.27)), "#ffcf7a");
-        for (let q = 0; q < 4; q++) b.add(puff(0.34 + 0.1 * hash2(i, q), 0.26 + 0.16 * hash2(q, i), 0.2, 6), gl, MM(B, TRS(-0.72 + q * 0.48, 1.0, -0.1)), KC[(q + i + 1) % 4]);
-        for (let q = 0; q < 5; q++) b.add(puff(0.5, 0.42, 0.95, 5), gl, MM(B, TRS(-0.96 + q * 0.48, 1.84, 0.18, 0, 0.42)), q & 1 ? "#fff0d8" : col);
+        b.add(puff(2.3, 0.78, 0.9, 8, 8), gl, MM(B, TRS(0, 0.39, 0.1)), col); b.rbox(gl, 2.42, 0.16, 1.04, 0.05, MM(B, TRS(0, 0.8, 0.12)), "#fff0d8", 4); b.add(new THREE.ShapeGeometry(rr(2.1, 1.2, 0.16), 8), km, MM(B, TRS(0, 1.42, -0.27)), "#ffcf7a");
+        for (let q = 0; q < 4; q++) b.add(puff(0.34 + 0.1 * hash2(i, q), 0.26 + 0.16 * hash2(q, i), 0.2, 6, 6), gl, MM(B, TRS(-0.72 + q * 0.48, 1.0, -0.1)), KC[(q + i + 1) % 4]);
+        for (let q = 0; q < 5; q++) b.add(puff(0.5, 0.42, 0.95, 5, 6), gl, MM(B, TRS(-0.96 + q * 0.48, 1.84, 0.18, 0, 0.42)), q & 1 ? "#fff0d8" : col);
       }
       for (let i = 0; i < 19; i++) bulbM.push(new THREE.Matrix4().makeScale(0.07, 0.07, 0.07).setPosition(sd * 4.33, 2.42, -15.4 + i * 1.12));
     }
@@ -61,7 +61,7 @@ export class HallShell {
     const w = new THREE.Shape(), hw = WIN_W / 2; w.moveTo(-6, -0.2); w.lineTo(6, -0.2); w.lineTo(6, 7); w.lineTo(-6, 7); w.closePath(); const h = new THREE.Path(), y1 = 1.25; h.moveTo(-hw, y1 - 0.1); h.lineTo(hw, y1 - 0.1); h.lineTo(hw, y1); h.absellipse(0, y1, hw, WIN_H - y1, 0, Math.PI, false); h.lineTo(-hw, y1 - 0.1); w.holes.push(h);
     b.add(new THREE.ExtrudeGeometry(w, { depth: 0.3, bevelEnabled: false, curveSegments: 40 }), wall, TRS(0, 0, WIN_Z), "#6a48d8"); const arc: THREE.Vector3[] = []; for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI; arc.push(V3(Math.cos(a) * (hw + 0.02), y1 + Math.sin(a) * (WIN_H - y1), WIN_Z + 0.3)); if (i % 2 === 1) bulbM.push(new THREE.Matrix4().makeScale(0.08, 0.08, 0.08).setPosition(arc[i].x * 0.985, arc[i].y - 0.02, WIN_Z + 0.56)); }
     b.tube(gl, arc, 0.24, 80, "#ffb27a", 12); b.add(puff(10.8, 0.34, 0.9, 8), gl, TRS(0, y1 - 0.12, WIN_Z + 0.5), "#fff0d8"); b.add(puff(10.6, 0.16, 0.8, 8), gl, TRS(0, y1 - 0.36, WIN_Z + 0.5), "#ff9a76");
-    for (let i = 0; i < 9; i++) b.add(puff(1.16, 0.74, 0.2, 7), wall, TRS(-4.8 + i * 1.2, 0.5, WIN_Z + 0.32), i & 1 ? "#ff8fa8" : "#a07cf4");
+    for (let i = 0; i < 9; i++) b.add(puff(1.16, 0.74, 0.2, 7, 7), wall, TRS(-4.8 + i * 1.2, 0.5, WIN_Z + 0.32), i & 1 ? "#ff8fa8" : "#a07cf4");
     LANE_X.forEach((x, l) => { b.add(puff(0.92, 0.86, 1.5, 7), gl, TRS(x, 0.42, LANE_Z0 + 0.05), LANE_COL[l]); b.add(new THREE.ShapeGeometry(rr(0.68, 0.56, 0.12), 8), km, TRS(x, 0.38, LANE_Z0 + 0.805), "#8a4ad0"); });
     for (const sd of [-1, 1]) planter(b, lb, gl, leaf, sd * 3.6, y1 - 0.3, WIN_Z + 0.75, sd > 0 ? 1 : 0, 4 + sd, ["#ff9a76", "#fff0d8"], 0.62);
     b.build(this.root); lb.build(this.root, false, NOINK); plate.build(this.root);
@@ -70,7 +70,7 @@ export class HallShell {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(15, 32), floorMat("quFloorH", 0.92, "#8f74ea", "#6f52d2")); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, -4); fl.receiveShadow = true; fl.frustumCulled = false; MIRROR.hook(fl); this.root.add(fl);
     LANE_X.forEach((lx, l) => { const u: CarpetU = { uS: { value: 0 }, uGo: { value: 0 }, uC: { value: lin(LANE_COL[l]) }, uD: { value: lin(DULL[l]) }, uX: { value: lx } }; this.cu.push(u); const g = new THREE.Mesh(new THREE.PlaneGeometry(LANE_W, LANE_Z1 - LANE_Z0).rotateX(-Math.PI / 2), carpetMat(u)); g.layers.set(NOINK); g.position.set(lx, 0.036, (LANE_Z0 + LANE_Z1) / 2); g.receiveShadow = true; g.frustumCulled = false; dg.add(g); });
     const inst = (n: number, geo: THREE.BufferGeometry, p: THREE.Object3D) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ toneMapped: false, fog: false }), n); m.layers.set(NOINK); m.frustumCulled = false; p.add(m); return m; }, disc = (r: number) => new THREE.CircleGeometry(r, 20).rotateX(-Math.PI / 2);
-    this.dots = inst(ND * 6, disc(0.03), dg); this.lamps = inst(NL * 4, disc(0.052), dg); this.nb = bulbM.length; this.bulbs = inst(this.nb, new THREE.SphereGeometry(1, 14, 10), this.root); bulbM.forEach((m, i) => { this.bulbs.setMatrixAt(i, m); this.bulbs.setColorAt(i, this.c.set("#ffffff")); });
+    this.dots = inst(ND * 6, disc(0.03), dg); this.lamps = inst(NL * 4, disc(0.052), dg); this.nb = bulbM.length; this.bulbs = inst(this.nb, new THREE.SphereGeometry(1, 10, 6), this.root); bulbM.forEach((m, i) => { this.bulbs.setMatrixAt(i, m); this.bulbs.setColorAt(i, this.c.set("#ffffff")); });
     MIRROR.hide.push(fl, dg);
     this.glow = new Glows(this.root, lampP.map((p) => ({ p, s: 3.4, bias: 0.2 })), 0.3, true);
     // haze: big soft breaths of light in the depth, in front of the end window (never near the cast)

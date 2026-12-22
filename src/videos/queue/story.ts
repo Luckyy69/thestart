@@ -26,6 +26,8 @@ export const HOOK_LINES = ["WHY YOU", "ALWAYS PICK", "*THE SLOW LINE*"];
 export const HOOK_OUT = 58, HOOK_TOP = 0.125, HOOK_BOTTOM = 0.285, HOOK_SIZE = 101, HOOK_WORD_GAP = 0.14;
 export const HOOK_PULSE = [15, 31];
 export const CAP_OFF: [number, number] = [0, 58];
+/** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts): every camera is framed so that the word lies on the plain sweater under the mittens, on a suitcase or on the floor */
+export const CAP_Y: [number, number, number][] = [[0, 62, 0.8], [62, 89, 0.8], [89, 123, 0.765], [123, 160, 0.78], [160, 202, 0.765], [202, 233, 0.78], [233, 269, 0.765], [269, 299, 0.78], [299, 376, 0.78], [376, 430, 0.78], [430, 455, 0.78], [455, 502, 0.765], [502, 554, 0.78], [554, 609, 0.765], [609, 631, 0.78], [631, 688, 0.8], [688, 716, 0.81], [716, 747, 0.78], [747, TOTAL + 1, 0.765]];
 /** THE LOOP grid: 846 frames = 64 beats = 16 bars of 4/4 at 136.17 BPM (or 32 half-time beats at 68.1); beat k starts at frame k * BEAT_P = sample k * BEAT_SAMPLES (21150, exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -114,18 +116,18 @@ export const FOLKS: Folk[] = ["bean", "bean2", "bean3", "pal", "ada", "bo", "kid
 export const ALL: Who[] = [...FOLKS, ...ALIENS, "turtle"];
 /** the size of a whole person; aliens / turtle: [width, height, head centre y, head radius] (m) */
 export const SIZE: Record<Folk, number> = { bean: 1, bean2: 1, bean3: 1, pal: 1, ada: 0.92, bo: 0.9, kid: 0.68 };
-export const CRIT: Record<Alien | "turtle", [number, number, number, number]> = { al1: [0.56, 0.62, 0.34, 0.27], al2: [0.6, 0.74, 0.42, 0.28], al3: [0.52, 0.9, 0.62, 0.25], turtle: [0.68, 0.6, 0.27, 0.2] };
+export const CRIT: Record<Alien | "turtle", [number, number, number, number]> = { al1: [0.58, 0.55, 0.32, 0.26], al2: [0.7, 0.47, 0.27, 0.24], al3: [0.68, 0.68, 0.39, 0.27], turtle: [0.68, 0.6, 0.27, 0.2] };
 /** THE TURTLE stands on her own broad flat square suitcase (width, height, depth; props draw it under her): she is always near the faces, never at anybody's hips */
 export const T_CASE: V3 = [0.84, 0.3, 0.6];
 export const headY = (w: Who) => (w in CRIT ? CRIT[w as Alien][2] : HEAD_Y * SIZE[w as Folk]);
 
 /** MOVES: every line's motion [lane, f0, f1, speed m / frame, ramp-out frames (default 5; 1 = a dead stop)]; ramp-in 5 frames. The hook's entries run on the wrapped clock (-12 .. 89). */
 export const MOVES: [Lane, number, number, number, number?][] = [
-  [0, 10, 18, 0.02], [1, 0, 12, 0.03], [1, 36, 110, 0.056], [2, 40, 110, 0.066],                                   // HOOK: his line creeps once; the other two run
+  [0, 10, 18, 0.02], [1, -30, 130, 0.03], [1, 36, 130, 0.03], [2, 40, 130, 0.066],                                   // HOOK: his line creeps once and dies; the OTHER one runs from the very first frame and runs faster from 36
   [1, 100, 152, 0.05, 1], [0, 157, 203, 0.082], [2, 170, 203, 0.03],                                                 // SWITCH: turquoise runs ... stops DEAD at 152; 157 his OLD line starts to run like a river
-  [2, 233, 300, 0.062], [0, 376, 440, 0.052], [2, 380, 440, 0.058],                                                  // PAL: coral glides behind them; THE BRAIN: both neighbours run
+  [2, 226, 300, 0.034], [0, 376, 440, 0.052], [2, 380, 440, 0.058],                                                  // PAL: coral glides behind them; THE BRAIN: both neighbours run
   [1, 622, 690, 0.084, 8], [0, 684, 726, 0.075], [1, 690, 712, 0.012],                                               // HE PASSES five people; then one passes HIM
-  [0, 747, 812, 0.05],
+  [0, 740, 812, 0.024],
 ];
 const ramp = (f: number, a: number, b: number, i: number, o: number) => (f <= a || f >= b ? 0 : Math.min(1, (f - a) / i, (b - f) / o));
 const rampInt = (f: number, a: number, b: number, i: number, o: number) => { const x = Math.min(f, b) - a, L = b - a; if (x <= 0) return 0; const up = x < i ? (x * x) / (2 * i) : i / 2 + (Math.min(x, L - o) - i); return x <= L - o ? up : up + (o / 2 - ((L - x) * (L - x)) / (2 * o)); };
@@ -162,25 +164,25 @@ export const gateAt = (l: Lane, f: number): GateState => {
 export type Rider = { w: Who; lane: Lane; z: number; ref: number; a: number; b: number };
 const R = (w: Who, lane: Lane, z: number, ref: number, a: number, b: number): Rider => ({ w, lane, z, ref, a, b });
 export const RIDERS: Rider[] = [
-  // HOOK (wrapped clock): the turtle stands right beside BEAN's face from frame 0
-  R("bean", 0, FAR_Z, 0, -12, 89), R("al2", 1, FAR_Z - 1.6, 0, -12, 89), R("turtle", 1, FAR_Z - 2.45, 0, -12, 89), R("ada", 2, FAR_Z - 3.1, 0, -12, 89), R("bo", 2, FAR_Z - 3.85, 0, -12, 89), R("kid", 2, FAR_Z - 4.5, 0, -12, 89),
+  // HOOK (wrapped clock): one after the other glides past BEAN, who stands: al1 (~36), al2 (~57), THE TURTLE (80)
+  R("bean", 0, FAR_Z, 0, -12, 89), R("al1", 1, FAR_Z - 1.1, 0, -12, 89), R("al2", 1, FAR_Z - 2.2, 0, -12, 89), R("turtle", 1, FAR_Z - 3.55, 0, -12, 89), R("ada", 2, FAR_Z - 4.0, 0, -12, 89), R("bo", 2, FAR_Z - 5.0, 0, -12, 89), R("kid", 2, FAR_Z - 6.0, 0, -12, 89),
   // SWITCH (bean: beanSwitch)
-  R("al3", 2, FAR_Z - 1.1, 101, 89, 123), R("al1", 0, FAR_Z - 1.9, 101, 89, 123), R("al2", 1, FAR_Z - 2.6, 101, 89, 123),
+  R("al3", 2, FAR_Z - 2.4, 101, 89, 123), R("al1", 0, FAR_Z - 3.2, 101, 89, 123), R("al2", 2, FAR_Z - 3.6, 101, 89, 123),
   // THE STOP: before the turquoise gate
-  R("bean", 1, NEAR_Z, 152, 123, 160), R("al2", 1, NEAR_Z - 1.6, 152, 123, 160), R("ada", 0, NEAR_Z - 0.5, 152, 123, 160), R("al3", 2, NEAR_Z - 0.4, 152, 123, 160),
+  R("bean", 1, NEAR_Z, 152, 123, 160),
   // THE RIVER: his old yellow line
-  R("bean", 1, FAR_Z, 160, 160, 233), R("al1", 0, FAR_Z - 0.95, 160, 160, 202), R("bo", 0, FAR_Z - 1.65, 160, 160, 202), R("turtle", 0, FAR_Z - 2.75, 160, 160, 202), R("kid", 2, FAR_Z - 1.6, 160, 160, 202),
+  R("bean", 1, FAR_Z, 160, 160, 233), R("al1", 0, FAR_Z - 0.5, 160, 160, 202), R("al3", 0, FAR_Z - 1.55, 160, 160, 202), R("turtle", 0, FAR_Z - 2.65, 160, 160, 202),
   // THE STATION TURNS
-  R("pal", 0, FAR_Z - 1.5, 202, 202, 233), R("al2", 2, FAR_Z - 1.7, 202, 202, 233),
+  R("pal", 0, FAR_Z - 1.5, 202, 202, 233),
   // PAL
-  R("pal", 0, FAR_Z, 233, 233, 269), R("bean", 1, FAR_Z, 233, 233, 269), R("turtle", 2, FAR_Z - 3.9, 233, 233, 269),
+  R("pal", 0, FAR_Z, 233, 233, 269), R("bean", 1, FAR_Z, 233, 233, 269), R("turtle", 2, FAR_Z - 4.25, 233, 233, 269),
   // THE BRAIN
-  R("bean", 1, FAR_Z, 376, 376, 430), R("al1", 0, FAR_Z - 1.0, 376, 376, 430), R("turtle", 0, FAR_Z - 3.2, 376, 376, 430), R("al2", 2, FAR_Z - 1.2, 376, 376, 430), R("al3", 2, FAR_Z - 2.6, 376, 376, 430),
+  R("bean", 1, FAR_Z, 376, 376, 430), R("turtle", 0, FAR_Z - 4.0, 376, 376, 430),
   // WHO YOU PASS: five sad ones stand in the coral line, BEAN glides past them all
-  R("bean", 1, FAR_Z, 688, 631, 747), R("ada", 2, FAR_Z - 3.8, 631, 631, 747), R("bo", 2, FAR_Z - 3.05, 631, 631, 747), R("al3", 2, FAR_Z - 2.3, 631, 631, 747), R("kid", 2, FAR_Z - 1.55, 631, 631, 747), R("al2", 2, FAR_Z - 0.8, 631, 631, 747),
+  R("bean", 1, FAR_Z, 688, 631, 747), R("ada", 2, FAR_Z - 4.1, 631, 631, 688), R("bo", 2, FAR_Z - 3.15, 631, 631, 688), R("al3", 2, FAR_Z - 2.2, 631, 631, 688), R("kid", 2, FAR_Z - 1.25, 631, 631, 688), R("al2", 2, FAR_Z - 0.3, 631, 631, 688),
   R("turtle", 0, FAR_Z - 1.8, 688, 688, 747),
   // THE END: BEAN + PAL; the turtle glides by between their heads
-  R("bean", 1, FAR_Z, 747, 747, 806), R("pal", 2, FAR_Z, 747, 747, 806), R("turtle", 0, FAR_Z - 3.7, 747, 747, 806),
+  R("bean", 1, FAR_Z, 747, 747, 806), R("pal", 2, FAR_Z, 747, 747, 806), R("turtle", 0, FAR_Z - 4.25, 747, 747, 806),
 ];
 /** (derived) the five frames in which BEAN passes a sad one (the z's meet) */
 export const PASSES = (): { w: Who; f: number }[] => ["ada", "bo", "al3", "kid", "al2"].map((w) => { for (let f = 631; f < 700; f++) if (riderZ("bean", f)! >= riderZ(w as Who, f)!) return { w: w as Who, f }; return { w: w as Who, f: -1 }; });
@@ -258,10 +260,10 @@ const groundOf = (w: Who, f: number): V3 | undefined => {
   if (w === "bean" && f >= 89 && f < 123) { const u = clamp01((f - BEAT.hop) / 11); return [LANE_X[0] + (LANE_X[1] - LANE_X[0]) * (0.35 * u + 0.65 * smooth(u)), 0, FAR_Z + (f > BEAT.land ? laneAt(1, f).s - laneAt(1, BEAT.land).s : 0)]; }
   if (f >= 269 && f < 376) {
     const l = GATE_BEAN.indexOf(w as Folk), r = roundAt(f);
-    if (l >= 0) { const g = r.win === l ? r.go : 0; return [LANE_X[l] * (1 - 0.62 * g), 0, NEAR_Z + 2.2 * g]; }
-    if (w === "turtle" && f >= 358) return [-0.95 + 0.1 * smooth((f - 358) / 18), 0, 0.35 + 1.0 * smooth((f - 360) / 16)]; return undefined;   // (she was through long ago)
+    if (l >= 0) { const g = r.win === l ? r.go : 0; return [LANE_X[l] * (1 - 0.45 * g), 0, NEAR_Z + 2.2 * g]; }
+    if (w === "turtle" && f >= 358) return [-0.92, 0, 1.0 + 0.7 * smooth((f - 356) / 20)]; return undefined;   // (she was through long ago)
   }
-  if (f >= 806 && f < BEAT.loopCut) { if (w === "bean") return [LANE_X[0], 0, NEAR_Z - 1.0 * (1 - smooth((f - 803) / 10))]; if (w === "turtle") return [LANE_X[0] + 0.66, 0, 0.42]; if (w === "ada") return [LANE_X[2] + 0.1, 0, NEAR_Z - 1.2]; return undefined; }
+  if (f >= 806 && f < BEAT.loopCut) { if (w === "bean") return [LANE_X[0], 0, NEAR_Z - 1.0 * (1 - smooth((f - 803) / 10))]; if (w === "turtle") return [LANE_X[0] + 0.86, 0, 0.75]; if (w === "ada") return [LANE_X[2] + 0.1, 0, NEAR_Z - 1.2]; return undefined; }
   const r = riderOf(w, f), z = riderZ(w, f); return r && z !== undefined && z < LANE_Z1 ? [LANE_X[r.lane], 0, z] : undefined;
 };
 const beanAct = (f0: number): Pose => {
@@ -402,34 +404,34 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 /** a point on a line, x offset from its centre (screen-right) */
 const LN = (l: Lane, x = 0, z = FAR_Z): V3 => [LANE_X[l] + x, 0, z];
 /** THE HOOK camera (wrapped clock -12 .. 89) */
-const HOOK_CAM: CK[] = [FR(-12, LN(0, 0.31), 1.2, 0.605, 50, 7, { cy: 2.28 }), FR(24, LN(0, 0.31), 1.17, 0.61, 50, 5, { cy: 2.3, ease: "push" }), FR(62, LN(0, 0.31), 1.15, 0.615, 50, 2, { cy: 2.32, ease: "push" }),
-  FR(62, LN(0, 0.36), 1.56, 0.5, 46, -27, { cy: 2.1 }), FR(89, LN(0, 0.4), 1.5, 0.5, 46, -31, { cy: 2.05 })];
+const HOOK_CAM: CK[] = [FR(-12, LN(0, 0.36), 1.27, 0.56, 50, 4, { cy: 2.1 }), FR(12, LN(0, 0.37), 1.28, 0.56, 50, 4, { cy: 2.1 }), FR(33, LN(0, 0.45), 1.44, 0.53, 50, 2, { cy: 2.15, ease: "in" }), FR(62, LN(0, 0.45), 1.42, 0.53, 50, 1, { cy: 2.15 }),
+  FR(62, LN(0, 0.42), 1.57, 0.4, 46, -25, { cy: 2.15 }), FR(89, LN(0, 0.44), 1.54, 0.4, 46, -27, { cy: 2.1 })];
 export const CAMS: Record<number, CK[]> = {
-  2: [FR(89, LN(0, 0.12), 1.54, 0.655, 50, 14, { cy: 1.75 }), FR(101, LN(0, 0.16), 1.48, 0.66, 50, 12, { cy: 1.72 }), FR(113, LN(1, 0), 1.5, 0.655, 50, 6, { cy: 1.7, ease: "in" }), FR(123, LN(1, 0), 1.44, 0.65, 50, 4, { cy: 1.7 }),
-    FR(123, LN(1, 0, NEAR_Z - 1.3), 1.5, 0.645, 34, 0, { cy: 1.45 }), FR(160, LN(1, 0, NEAR_Z), 1.56, 0.65, 34, 0, { cy: 1.4, ease: "push" }),                                  // THE GATE over him falls asleep
-    FR(160, LN(1, -0.4), 1.5, 0.6, 46, 29, { cy: 2.0 }), FR(202, LN(1, -0.38), 1.4, 0.6, 46, 25, { cy: 2.0, ease: "push" })],                                             // THE RIVER
+  2: [FR(89, LN(0, 0.12), 1.54, 0.5, 50, 12, { cy: 1.75 }), FR(101, LN(0, 0.16), 1.5, 0.5, 50, 10, { cy: 1.72 }), FR(113, LN(1, 0), 1.5, 0.5, 50, 6, { cy: 1.7, ease: "in" }), FR(123, LN(1, 0), 1.46, 0.5, 50, 5, { cy: 1.7 }),
+    FR(123, LN(1, 0, NEAR_Z - 1.3), 1.56, 0.625, 34, 0, { cy: 1.45 }), FR(152, LN(1, 0, NEAR_Z), 1.6, 0.62, 34, 0, { cy: 1.42, ease: "push" }), FR(160, LN(1, 0, NEAR_Z), 1.58, 0.62, 34, 0, { cy: 1.42 }),   // THE GATE over him falls asleep
+    FR(160, LN(1, -0.44), 1.57, 0.5, 46, 13, { cy: 2.0 }), FR(202, LN(1, -0.42), 1.48, 0.5, 46, 16, { cy: 2.0, ease: "push" })],                                             // THE RIVER
   3: [FR(202, LN(1, -0.2), 1.56, 0.67, 36, 9, { cy: 0.8 }), FR(233, LN(1, -0.24), 1.54, 0.67, 36, 1, { cy: 0.8, ease: "push" }),                                   // THE PLANET slides over the sun
-    FR(233, LN(1, -0.47), 1.6, 0.62, 44, -20, { cy: 1.95 }), FR(269, LN(1, -0.47), 1.55, 0.62, 44, -24, { cy: 1.95 }),                                               // PAL + BEAN, the turtle between them
-    FR(269, LN(1, 0, NEAR_Z), 2.5, 0.445, 40, -9, { cy: 1.5 }), FR(285, LN(1, 0, NEAR_Z), 2.42, 0.45, 40, -4, { cy: 1.5 }), FR(299, LN(1, 0, NEAR_Z), 1.44, 0.63, 40, 0, { cy: 1.45, ease: "in" }),                          // three gates wake, one BEAN before each
-    FR(299, LN(1, 0, NEAR_Z), 1.16, 0.64, 60, 24, { cy: 1.5 }), FR(323, LN(1, 0, NEAR_Z), 1.06, 0.64, 60, 18, { cy: 1.5, ease: "push" }),
-    FR(323, LN(1, 0, NEAR_Z), 2.5, 0.455, 40, 0, { cy: 1.65 }), FR(344, LN(1, 0, NEAR_Z), 2.46, 0.455, 40, 0, { cy: 1.65, ease: "push" }),                             // 1 of 3, three times
-    FR(344, LN(1, 0.05, NEAR_Z), 2.46, 0.455, 40, 13, { cy: 1.9 }), FR(358, LN(1, 0.05, NEAR_Z), 2.44, 0.455, 40, 12, { cy: 1.9, ease: "push" }),
-    FR(358, LN(1, -0.04, NEAR_Z), 2.5, 0.455, 40, -12, { cy: 1.8 }), FR(376, LN(1, -0.04, NEAR_Z), 2.46, 0.455, 40, -10, { cy: 1.8, ease: "push" }),
-    FR(376, LN(1, -0.16), 1.3, 0.62, 48, 6, { cy: 1.75 }), FR(430, LN(1, -0.13), 1.04, 0.6, 48, 11, { cy: 1.8, ease: "push" })],                                         // THE BRAIN: the push
+    FR(233, LN(1, -0.475), 1.6, 0.5, 44, -20, { cy: 1.95 }), FR(269, LN(1, -0.475), 1.56, 0.5, 44, -23, { cy: 1.95 }),                                               // PAL + BEAN, the turtle between them
+    FR(269, LN(1, 0, NEAR_Z), 3.3, 0.42, 40, -5, { cy: 2.4 }), FR(287, LN(1, 0, NEAR_Z), 3.2, 0.42, 40, -2, { cy: 2.4 }), FR(299, LN(1, 0, NEAR_Z), 1.6, 0.6, 40, 0, { cy: 1.6, ease: "in" }),                          // three gates wake, one BEAN before each
+    FR(299, LN(1, 0, NEAR_Z), 1.16, 0.62, 60, 8, { cy: 1.45 }), FR(323, LN(1, 0, NEAR_Z), 1.08, 0.62, 60, 4, { cy: 1.45, ease: "push" }),
+    FR(323, LN(1, 0, NEAR_Z), 3.2, 0.42, 40, 0, { cy: 2.7 }), FR(344, LN(1, 0, NEAR_Z), 3.12, 0.42, 40, 0, { cy: 2.7, ease: "push" }),                             // 1 of 3, three times
+    FR(344, LN(1, 0.0, NEAR_Z), 3.24, 0.42, 40, 9, { cy: 2.7 }), FR(358, LN(1, 0.0, NEAR_Z), 3.18, 0.42, 40, 8, { cy: 2.7, ease: "push" }),
+    FR(358, LN(1, 0.0, NEAR_Z), 3.24, 0.42, 40, -9, { cy: 2.7 }), FR(376, LN(1, 0.0, NEAR_Z), 3.18, 0.42, 40, -8, { cy: 2.7, ease: "push" }),
+    FR(376, LN(1, -0.16), 1.3, 0.64, 48, 6, { cy: 1.75 }), FR(430, LN(1, -0.13), 1.04, 0.61, 48, 11, { cy: 1.8, ease: "push" })],                                         // THE BRAIN: the push
   4: [FR(430, at(BEAN_CINE, 0.2, 0, 0), 1.2, 0.62, 56, -6, { cy: 1.42 }), FR(455, at(BEAN_CINE, 0.2, 0, 0), 1.12, 0.62, 56, -1, { cy: 1.42 }),
-    FR(455, at(AUD, 0, 0, 0), 1.62, 0.6, 48, -5, { cy: 1.85 }), FR(502, at(AUD, 0, 0, 0), 1.54, 0.6, 48, 3, { cy: 1.85 }),
+    FR(455, at(AUD, 0.03, 0, 0), 1.6, 0.5, 48, 0, { cy: 2.15 }), FR(502, at(AUD, 0.03, 0, 0), 1.54, 0.5, 48, 3, { cy: 2.15 }),
     FR(502, SCREEN_C, 4.0, 0.47, 34, -7, { hy: 0, cy: 0.5 }), FR(529, SCREEN_C, 3.7, 0.47, 34, -3, { hy: 0, cy: 0.4 }), FR(554, SCREEN_C, 2.9, 0.47, 34, 3, { hy: 0, cy: 0.2, ease: "push" }),
-    FR(554, at(AUD, -0.06, 0, 0), 1.57, 0.62, 44, 3, { cy: 1.5 }), FR(587, at(AUD, -0.14, 0, 0), 1.56, 0.62, 44, 0, { cy: 1.5, ease: "push" }),
-    FR(587, at(AUD, -0.24, 0, 0), 1.59, 0.6, 58, -9, { cy: 2.0 }), FR(609, at(AUD, -0.27, 0, 0), 1.57, 0.6, 58, -5, { cy: 2.0 }),
-    FR(609, at(AUD_AT.turtle, 0, T_CASE[1], 0), 1.2, 0.58, 40, 8, { hy: 0.28, cy: 0.5 }), FR(631, at(AUD_AT.turtle, 0, T_CASE[1], 0), 1.0, 0.57, 40, 3, { hy: 0.28, cy: 0.45, ease: "push" })],
+    FR(554, at(AUD, 0, 0, 0), 1.57, 0.5, 44, 3, { cy: 2.15 }), FR(587, at(AUD, -0.08, 0, 0), 1.55, 0.5, 44, 0, { cy: 2.15, ease: "push" }),
+    FR(587, at(AUD, -0.2, 0, 0), 1.59, 0.5, 58, -9, { cy: 2.2 }), FR(609, at(AUD, -0.24, 0, 0), 1.57, 0.5, 58, -5, { cy: 2.2 }),
+    FR(609, at(AUD_AT.turtle, 0, T_CASE[1], 0), 1.04, 0.58, 40, 8, { hy: 0.28, cy: 0.5 }), FR(631, at(AUD_AT.turtle, 0, T_CASE[1], 0), 0.92, 0.57, 40, 3, { hy: 0.28, cy: 0.45, ease: "push" })],
   // (631 .. 732: the camera RIDES with BEAN: rideZ)
-  5: [FR(631, LN(1, 0.34, 0), 1.56, 0.6, 48, -24, { cy: 1.95 }), FR(688, LN(1, 0.36, 0), 1.46, 0.6, 48, -30, { cy: 1.9, ease: "push" }),
-    FR(688, LN(1, -0.4, 0), 1.46, 0.555, 46, 25, { cy: 2.05 }), FR(716, LN(1, -0.32, 0), 1.2, 0.55, 46, 21, { cy: 1.95, ease: "push" }),
+  5: [FR(631, LN(1, 0.46, 0), 1.6, 0.5, 48, -7, { cy: 2.15 }), FR(688, LN(1, 0.46, 0), 1.54, 0.5, 48, -11, { cy: 2.1, ease: "push" }),
+    FR(688, LN(1, -0.42, 0), 1.5, 0.41, 46, 12, { cy: 2.0 }), FR(716, LN(1, -0.38, 0), 1.38, 0.39, 46, 16, { cy: 1.95, ease: "push" }),
     FR(716, LN(1, 0, 0), 0.98, 0.58, 62, 0, { cy: 1.3 }), FR(732, LN(1, 0, 0), 0.86, 0.575, 62, 0, { cy: 1.3, ease: "push" }),
     FR(732, [0, 0, 0], 1.12, 0.57, 40, 17, { hy: 0.28, cy: 0.6 }), FR(747, [0, 0, 0], 1.02, 0.57, 40, 13, { hy: 0.28, cy: 0.6, ease: "push" })],
-  6: [FR(747, LN(1, 0.47), 1.62, 0.64, 44, 19, { cy: 1.95 }), FR(786, LN(1, 0.47), 1.58, 0.64, 44, 24, { cy: 1.95 }),
-    FR(786, LN(1, 0.475), 1.58, 0.63, 60, 0, { cy: 1.6 }), FR(806, LN(1, 0.475), 1.56, 0.63, 60, -3, { cy: 1.6 }),
-    FR(806, LN(0, 0.3, NEAR_Z), 1.88, 0.515, 23, 6, { cy: 1.3 }), FR(834, LN(0, 0.31, NEAR_Z), 1.78, 0.515, 23, 3, { cy: 1.3, ease: "push" })],                           // THE LAST LAUGH
+  6: [FR(747, LN(1, 0.475), 1.6, 0.5, 44, 20, { cy: 1.95 }), FR(786, LN(1, 0.475), 1.56, 0.5, 44, 23, { cy: 1.95 }),
+    FR(786, LN(1, 0.475), 1.58, 0.435, 56, -10, { cy: 1.6 }), FR(806, LN(1, 0.475), 1.56, 0.435, 56, -7, { cy: 1.6 }),
+    FR(806, LN(0, 0.42, NEAR_Z), 2.0, 0.5, 23, 5, { cy: 1.9 }), FR(834, LN(0, 0.42, NEAR_Z), 1.9, 0.5, 23, 2, { cy: 1.9, ease: "push" })],                           // THE LAST LAUGH
 };
 const mix3 = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

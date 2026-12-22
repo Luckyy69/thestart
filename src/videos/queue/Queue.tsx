@@ -11,7 +11,7 @@ import { InkPass, noInkFallback } from "../bridge/ink";
 import { LensBlur, GrainEffect } from "../bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../bridge/grade";
 import { Kit } from "../bridge/build";
-import { TOTAL, SHOTS, CAP_OFF, HOOK_LINES, HOOK_OUT, HOOK_TOP, HOOK_PULSE, HOOK_SIZE, HOOK_WORD_GAP, layersAt, dofAt } from "./story";
+import { TOTAL, SHOTS, CAP_OFF, CAP_Y, HOOK_LINES, HOOK_OUT, HOOK_TOP, HOOK_PULSE, HOOK_SIZE, HOOK_WORD_GAP, layersAt, dofAt } from "./story";
 import { WORDS } from "./words";
 import { Bubble } from "./ov_bubble";
 import { Captions } from "../common/Captions";
@@ -99,12 +99,10 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; fr?: number }> =
   </AbsoluteFill>
 );
 
-/** caption centre (fraction of the frame height): ONE height for the whole film (the phone app's own text covers the bottom: never below .82). The CAMS keep every chin above it. */
-const CAP_Y: [number, number, number][] = [[0, TOTAL + 1, 0.78]];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of
  *  a boundary are snapped onto it (see words.ts for the cut words); hangs are trimmed at boundaries (never a
  *  spoken span). CAP_ISSUES must stay empty. */
-const BOUNDS = [...new Set([...SHOTS.slice(1).map((s) => s.a), ...CAP_Y.slice(1).map((r) => r[0])])].filter((b) => b < TOTAL).sort((x, y) => x - y);
+const BOUNDS = [...new Set([...SHOTS.slice(1).map((s) => s.a), ...CAP_Y.slice(1).filter((r, i) => r[2] !== CAP_Y[i][2]).map((r) => r[0])])].filter((b) => b < TOTAL).sort((x, y) => x - y);
 const CAP_WORDS = WORDS.map((w) => {
   const c = BOUNDS.find((k) => Math.abs(w.s * 30 - k) < 1.5);
   return { ...w, w: w.w.replace(/["“”]/g, ""), s: c !== undefined ? c / 30 + 0.0299 : w.s };

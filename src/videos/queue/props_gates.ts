@@ -37,16 +37,16 @@ const drawFace = (g: CanvasRenderingContext2D, l: Lane, s: FaceS) => {
     // brows: high + round / flat + heavy / one proud arch
     g.lineWidth = 14; const by = 54 - 12 * s.joy + (awake ? 0 : 12); if (l !== 2) { g.beginPath(); if (l === 0) { g.moveTo(x - 27, by + 9); g.quadraticCurveTo(x, by - 13, x + 27, by + 9); } else { g.moveTo(x - 30, by + 14 - sd * 5); g.quadraticCurveTo(x, by + 6, x + 30, by + 14 + sd * 5); } g.stroke(); } else { g.beginPath(); g.moveTo(x - sd * 24, by + 6); g.quadraticCurveTo(x + sd * 8, by - 16, x + sd * 34, by + 6); g.stroke(); }
   }
-  g.lineWidth = 14; const o = Math.max(s.yawn, awake ? 0 : 0.55);
-  if (o > 0.5) { const k = 0.95 + 0.4 * s.yawn; g.beginPath(); g.ellipse(256, 282, 17 * k, 18 * k, 0, 0, 7); g.fillStyle = "#ff9aa8"; g.fill(); g.lineWidth = 12; g.stroke(); }
-  else { const j = s.joy * 6; g.beginPath(); if (l === 0) { g.arc(256, 226 - j, 66 + j, 0.32, Math.PI - 0.32); g.moveTo(183, 238); g.quadraticCurveTo(188, 250, 199, 246); g.moveTo(329, 238); g.quadraticCurveTo(324, 250, 313, 246); } else if (l === 1) { g.moveTo(218, 272); g.quadraticCurveTo(258, 294 + j, 300, 262 - j); } else { g.moveTo(222, 266); g.quadraticCurveTo(240, 288 + j, 256, 274); g.quadraticCurveTo(272, 288 + j, 292, 262); } g.stroke(); }
+  // the mouth: ONE short soft line (asleep: nearly straight); the yawn = a plain dark flat oval (no ring, nothing inside)
+  if (s.yawn > 0.45) { g.beginPath(); g.ellipse(256, 280, 20 + 12 * s.yawn, 6 + 7 * s.yawn, 0, 0, 7); g.fillStyle = P.ink; g.fill(); }
+  else { const j = s.joy * 6, w = awake ? [40, 30, 28][l] : 22, d = awake ? [22, 12, 13][l] + 2 * j : 5; g.lineWidth = 14; g.beginPath(); g.moveTo(256 - w, 272 - (l === 1 ? 0 : d * 0.3)); g.quadraticCurveTo(256 + (l === 1 ? 8 : 0), 272 + d, 256 + w, 272 - d * (l === 1 ? 0.55 : 0.3)); g.stroke(); }
   if (l === 2) { g.fillStyle = P.ink; g.beginPath(); g.arc(330, 290, 6.5, 0, 7); g.fill(); }
 };
-/** the lazy one's NIGHTCAP: one broad soft fold that lies over the corner of his head (flat, no tip, no pompom) */
+/** the lazy one's NIGHTCAP: one flat soft cap, folded over once like a napkin: a low even dome on a broad pale brim (no tip, no lobe, no pompom) */
 const capGeo = (root: THREE.Object3D) => {
-  const s = new THREE.Shape(); s.moveTo(-0.27, 0.02); s.bezierCurveTo(-0.25, 0.13, -0.1, 0.19, 0.04, 0.17); s.bezierCurveTo(0.2, 0.15, 0.34, 0.09, 0.385, -0.03); s.bezierCurveTo(0.42, -0.13, 0.3, -0.17, 0.255, -0.1); s.bezierCurveTo(0.235, -0.06, 0.235, -0.02, 0.2, 0.0); s.closePath();
-  const b = new Batch(0.3); b.add(extrude(s, 0.52, 0.045, 4), "#7a5af0", "soft"); b.add(T(puff(0.56, 0.1, 0.68, 4.5, 14), -0.03, -0.005, 0), "#fff0d8", "soft");
-  for (const [x, y] of [[-0.13, 0.095], [0.04, 0.115], [0.2, 0.07]]) { const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * Math.PI) / 5, r = i & 1 ? 0.016 : 0.031; st[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } b.add(T(extrude(st, 0.02, 0.003, 1), x, y, 0.265), P.tStar, "paint"); }
+  const s = new THREE.Shape(); s.moveTo(-0.26, 0.02); s.bezierCurveTo(-0.24, 0.1, -0.16, 0.135, -0.02, 0.135); s.bezierCurveTo(0.13, 0.135, 0.23, 0.1, 0.25, 0.02); s.closePath();
+  const b = new Batch(0.3); b.add(extrude(s, 0.52, 0.045, 4), "#7a5af0", "soft"); b.add(T(puff(0.6, 0.1, 0.68, 4.5, 14), -0.005, -0.005, 0), "#fff0d8", "soft");
+  for (const [x, y] of [[-0.13, 0.085], [0.0, 0.1], [0.13, 0.085]]) { const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * Math.PI) / 5, r = i & 1 ? 0.016 : 0.031; st[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } b.add(T(extrude(st, 0.02, 0.003, 1), x, y, 0.265), P.tStar, "paint"); }
   b.build(root);
 };
 type G = { g: THREE.Group; head: THREE.Group; m: THREE.MeshPhongMaterial; trim: THREE.MeshPhongMaterial; face: Dyn; glass: THREE.Mesh; lamps: THREE.InstancedMesh; cap?: THREE.Group };
@@ -72,7 +72,7 @@ export class Gates {
       for (let i = 0; i < NLP; i++) { const side = i < ROWS * 2; M.makeScale(0.086, 0.086, 0.06); if (side) M.setPosition((i & 1 ? 1 : -1) * (O + W) / 2, 0.42 + (i >> 1) * 0.27, GATE.d / 2 + 0.004); else M.setPosition((i - ROWS * 2 - 2) * 0.152, H + 0.062, GATE.d / 2 + 0.045); lamps.setMatrixAt(i, M); }
       // the glass: a light tint, a soft rim, two soft round reflections (upper corner + foot, off the face)
       const tex = canvasTex("quGlass2", 512, 1024, (c) => { const q = c.createLinearGradient(0, 0, 0, 1024); q.addColorStop(0, "rgba(150,232,255,0.05)"); q.addColorStop(1, "rgba(150,232,255,0.10)"); c.fillStyle = q; c.beginPath(); c.roundRect(8, 8, 496, 1008, [90, 90, 24, 24]); c.fill(); for (const [lw, a] of [[34, 0.12], [20, 0.18], [9, 0.45]]) { c.strokeStyle = `rgba(235,253,255,${a})`; c.lineWidth = lw; c.stroke(); }
-        const soft = (x: number, y: number, a: number, b: number, k: number, ro: number) => { c.save(); c.translate(x, y); c.rotate(ro); c.scale(a, b); const e = c.createRadialGradient(0, 0, 0, 0, 0, 1); e.addColorStop(0, `rgba(255,255,255,${k})`); e.addColorStop(0.7, `rgba(255,255,255,${k * 0.8})`); e.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = e; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore(); }; soft(420, 84, 58, 36, 0.55, 0.5); soft(96, 880, 58, 40, 0.4, 0.5); });
+        const soft = (x: number, y: number, a: number, b: number, k: number, ro: number) => { c.save(); c.translate(x, y); c.rotate(ro); c.scale(a, b); const e = c.createRadialGradient(0, 0, 0, 0, 0, 1); e.addColorStop(0, `rgba(255,255,255,${k})`); e.addColorStop(0.7, `rgba(255,255,255,${k * 0.8})`); e.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = e; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore(); }; soft(420, 84, 58, 36, 0.55, 0.5); });
       const glass = new THREE.Mesh(new THREE.PlaneGeometry(GATE.open + 0.02, GATE.openH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); glass.layers.set(NOINK); glass.renderOrder = 6; glass.frustumCulled = false; g.add(glass);
       this.gs.push({ g, head, m, trim, face, glass, lamps, cap });
     });
@@ -82,7 +82,7 @@ export class Gates {
       const l = l0 as Lane, s = gateAt(l, f), z = sleepOf(l, f); q.g.visible = !hookSide(f); if (!q.g.visible) return; const col = LANE_COL[l];
       q.m.color.set(DULL[l]).lerp(this.c.set(col), s.lit); q.m.emissive.set(col).multiplyScalar(0.03 + 0.4 * s.lit); q.trim.color.set(TRIM_OFF).lerp(this.c.set(P.gateWhite), s.lit); q.trim.emissive.set(LAMP_ON[l]).multiplyScalar(0.03 + 0.42 * s.lit);
       for (let i = 0; i < NLP; i++) { const k = lampK(l, f, i, s.lit); q.lamps.setColorAt(i, this.c.set(LAMP_OFF[l]).lerp(new THREE.Color(LAMP_ON[l]).multiplyScalar(1.35), k)); } q.lamps.instanceColor!.needsUpdate = true;
-      const Q = (v: number, n: number) => Math.round(v * n) / n, up = lidAt(l, f, s.eye), t0 = z ? z[1] : 0, yawn = z ? sm((f - t0 - 1) / 2) * (1 - 0.75 * sm((f - t0 - 5) / 3)) : 0;
+      const Q = (v: number, n: number) => Math.round(v * n) / n, up = lidAt(l, f, s.eye), t0 = z ? z[1] : 0, yawn = z ? sm((f - t0 - 1) / 2) * (1 - sm((f - t0 - 5) / 3)) : 0;
       const fs: FaceS = { up: Q(up < 0.04 ? 0 : up, 40), lx: Q(l === 1 && f < 160 ? 0 : [0.25, -0.15, -0.25][l] * (f < 323 ? 1 : 0.6), 10), ly: 0.6, yawn: Q(yawn, 12), joy: Q(cl01(0.7 * s.pop) + (l === 0 && f >= 806 && up > 0.9 ? 0.6 : 0), 8), lit: Q(s.lit, 8) }; q.face.set(JSON.stringify(fs), (g) => drawFace(g, l, fs));
       // the head: a happy squash when it wakes; asleep it nods toward the lens, sighs and breathes slowly
       const as = z ? sm((f - t0 - 1) / 4) : 1 - sm(up * 2), ring = z && f > t0 + 5 ? Math.exp(-(f - t0 - 5) / 3) * Math.cos((f - t0 - 5) * 0.9) : 0, br = as * (0.012 * cycSin(f, 0.5, l * 0.3)), sigh = z ? Math.sin(Math.PI * cl01((f - t0) / 6)) : 0;

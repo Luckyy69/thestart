@@ -9,14 +9,15 @@ export type C3 = [number, number, number];
 // ============================================================ geometry helpers (vertex colours, merged batches)
 const WHITE = new THREE.Color(1, 1, 1);
 export const clean = (g: THREE.BufferGeometry, col?: THREE.Color) => {
-  const s = g.index ? g.toNonIndexed() : g;
+  const s = g;   // (the index is KEPT: shared vertices are shaded once, not five times over, in every pass)
   const out = new THREE.BufferGeometry();
   for (const k of ["position", "normal", "uv"]) {
     const a = s.getAttribute(k);
     if (a) out.setAttribute(k, new THREE.Float32BufferAttribute(Array.from(a.array as ArrayLike<number>).slice(0, a.count * a.itemSize), a.itemSize));
   }
-  if (!out.getAttribute("normal")) out.computeVertexNormals();
   const n = out.getAttribute("position").count;
+  out.setIndex(g.index ? Array.from(g.index.array as ArrayLike<number>).slice(0, g.index.count) : Array.from({ length: n }, (_, i) => i));
+  if (!out.getAttribute("normal")) out.computeVertexNormals();
   if (!out.getAttribute("uv")) out.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2));
   const sc = s.getAttribute("color");
   if (sc && !col) { out.setAttribute("color", new THREE.Float32BufferAttribute(Array.from(sc.array as ArrayLike<number>).slice(0, n * 3), 3)); return out; }
