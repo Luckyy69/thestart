@@ -9,6 +9,9 @@ import { PK_PAL as P, hash2 } from "./story";
 type M4 = THREE.Matrix4; type C3 = [number, number, number];
 export const mulH = (h: string, k: number) => { const c = new THREE.Color(h).multiplyScalar(k); c.r = Math.min(1, c.r); c.g = Math.min(1, c.g); c.b = Math.min(1, c.b); return "#" + c.getHexString(); };
 export const WALL = () => nm("Wall", { nk: 0.55 }), BRICK = () => nm("Brick", { pat: "brick" }), CLOTH = () => nm("Cloth", { nk: 0.4, side: THREE.DoubleSide }), TILE = () => nm("Tile", { pat: "tile", nk: 0.8, warm: 0.4 }), PAVE = () => nm("Pave", { pat: "pave", nk: 0.8 }), LEAF = () => nm("Leaf", { nk: 0.55 });
+/** GLAZING BARS: thin bars would get two crawling ink lines each; they stand on the NOINK layer with their dark line built in (a wider dark bar behind the light one) */
+const BARM = () => { const m = nm("Bar", { nk: 0.55 }); m.userData.noink = true; return m; };
+const bar = (b: Bat, w: number, h: number, mx: M4, col: string) => { const v = h > w, e = 0.034; b.rbox(BARM(), w + (v ? e : 0), h + (v ? 0 : e), 0.02, 0.006, mx, "#1c1433"); b.rbox(BARM(), w, h, 0.03, 0.01, MM(mx, TRS(0, 0, 0.016)), col); };
 /** the self-lit materials: L / R windows, X = normally dark windows, S = shop light (solid) and its painted room, N = lanterns; s = the city side */
 export const MATS = {
   L: () => litMat("L", winTex()), R: () => litMat("R", winTex()), X: () => litMat("X", winTex()), XS: () => litMat("X"), S: (s = "L") => litMat("S" + s), SM: (s = "L") => litMat("S" + s, shopTex()), PM: (s = "L") => litMat("P" + s, panelTex()), N: (s = "L") => litMat("N" + s),
@@ -99,7 +102,7 @@ export type WinKind = "shutter" | "arch" | "box" | "bay";
 const windowAt = (b: Bat, mx: M4, w: number, h: number, kind: WinKind, seed: number, m: THREE.Material, trim: string, acc: string, dark: boolean) => {
   const a = kind === "arch" ? h * 0.3 : 0, q = Math.floor(hash2(seed, 21) * 6), A = (x: number, y: number, z: number, s: number | C3 = 1) => MM(mx, TRS(x, y, z, 0, 0, 0, s));
   card(b, m, w, h, winUv(dark ? 6 : q), A(0, 0, 0.03), dark ? "#ffe9c0" : ["#ffffff", "#fff0dc", "#ffe6ee"][seed % 3], a); b.add(frameGeo(w, h, 0.085, a, 0.13), WALL(), A(0, 0, 0.01), trim);
-  b.rbox(WALL(), w, 0.055, 0.05, 0.02, A(0, h * 0.14, 0.07), trim); if (kind !== "arch") b.rbox(WALL(), 0.055, h * 0.36, 0.05, 0.02, A(0, h * 0.32, 0.07), trim); b.rbox(WALL(), w + 0.34, 0.11, 0.3, 0.045, A(0, -h / 2 - 0.1, 0.12), trim);
+  bar(b, w, 0.075, A(0, h * 0.14, 0.07), trim); if (kind !== "arch") bar(b, 0.075, h * 0.36, A(0, h * 0.32, 0.07), trim); b.rbox(WALL(), w + 0.34, 0.11, 0.3, 0.045, A(0, -h / 2 - 0.1, 0.12), trim);
   if (kind === "shutter") for (const s of [-1, 1]) { b.rbox(WALL(), 0.36, h + 0.1, 0.08, 0.04, A(s * (w / 2 + 0.29), 0, 0.05), acc); for (let i = 0; i < 4; i++) b.rbox(WALL(), 0.25, 0.09, 0.05, 0.025, A(s * (w / 2 + 0.29), (i - 1.5) * h * 0.23, 0.095), mulH(acc, 1.45)); }
   if (kind === "bay") { b.rbox(WALL(), w + 0.5, 0.16, 0.44, 0.07, A(0, h / 2 + 0.17, 0.18), acc); }
   if (kind !== "arch" || seed % 2) { b.rbox(WALL(), w + 0.12, 0.2, 0.26, 0.06, A(0, -h / 2 - 0.02, 0.26), mulH(acc, 0.9)); clump(b, A(0, -h / 2 + 0.04, 0.27), w + 0.06, 0.24, 0.12, seed, BLOOM[seed % 3]); }
@@ -115,7 +118,7 @@ const shop = (b: Bat, mx: M4, x0: number, x1: number, k: Shop, seed: number, sid
   const ln = Math.max(3, Math.round(w / 0.75)); for (let i = 0; i < ln; i++) baked(b, S, rbx(0.36, 0.1, 0.24, 0.045), A(x0 + ((i + 0.5) / ln) * w, y1 - 0.07, -D * 0.5), "#fff4c0", 1.5);
   if (!lite) { baked(b, S, rbx(w - 0.1, 0.16, 0.5, 0.04), A(cx, y0 + 0.08, -0.34), lo, 0.7); baked(b, S, rbx(w - 0.1, 0.05, 0.54, 0.02), A(cx, y0 + 0.18, -0.34), "#ffe2b0", 0.7); goods(b, k, (x, y, z, ry = 0, s = 1) => A(cx + x, y0 + 0.205 + y, -0.32 + z, ry, s), w, seed, S); }
   // the frame + the plinth with raised panels
-  b.add(frameGeo(w, h, 0.1, 0, 0.16), W, A(cx, (y0 + y1) / 2, -0.02), trim); const mu = Math.max(1, Math.round(w / 1.25)); for (let i = 1; i < mu; i++) b.rbox(W, 0.075, h, 0.08, 0.03, A(x0 + (i / mu) * w, (y0 + y1) / 2, 0.04), trim); b.rbox(W, w, 0.07, 0.08, 0.03, A(cx, 2.02, 0.05), trim);
+  b.add(frameGeo(w, h, 0.1, 0, 0.16), W, A(cx, (y0 + y1) / 2, -0.02), trim); const mu = Math.max(1, Math.round(w / 1.25)); for (let i = 1; i < mu; i++) bar(b, 0.095, h, A(x0 + (i / mu) * w, (y0 + y1) / 2, 0.05), trim); bar(b, w, 0.085, A(cx, 2.02, 0.055), trim);
   const pn = Math.max(2, Math.round(w / 0.8)); for (let i = 0; i < pn; i++) b.rbox(W, w / pn - 0.1, 0.3, 0.08, 0.05, A(x0 + ((i + 0.5) / pn) * w, 0.31, 0.03), mulH(col, 1.5)); b.rbox(W, w + 0.3, 0.09, 0.26, 0.04, A(cx, y0 - 0.1, 0.1), trim);
   // the wide picture panel + its lamp shelf
   b.rbox(W, w + 0.16, 0.44, 0.14, 0.09, A(cx, 2.99, 0.05), trim); card(b, MATS.PM(side), w - 0.02, 0.33, panUv(k), A(cx, 2.99, 0.126));

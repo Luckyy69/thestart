@@ -11,7 +11,7 @@ import { InkPass, noInkFallback } from "../bridge/ink";
 import { LensBlur, GrainEffect } from "../bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../bridge/grade";
 import { Kit } from "../bridge/build";
-import { TOTAL, SHOTS, CAP_OFF, HOOK_LINES, HOOK_OUT, HOOK_TOP, HOOK_PULSE, HOOK_SIZE, HOOK_WORD_GAP, layersAt, dofAt } from "./story";
+import { TOTAL, SHOTS, CUTS, CAP_OFF, HOOK_LINES, HOOK_OUT, HOOK_TOP, HOOK_PULSE, HOOK_SIZE, HOOK_WORD_GAP, layersAt, dofAt } from "./story";
 import { WORDS } from "./words";
 import { Bubble } from "./ov_bubble";
 import { Captions } from "../common/Captions";
@@ -104,24 +104,24 @@ const CAP_Y: [number, number, number][] = [[0, TOTAL + 1, 0.78]];
 /** the displayed words (Captions shows a word from s - 0.03 s to min(e + 0.5 s hang, the next word's s)): words starting within 1.5 frames of
  *  a boundary are snapped onto it (see words.ts for the cut words); hangs are trimmed at boundaries (never a
  *  spoken span). CAP_ISSUES must stay empty. */
-const BOUNDS = [...new Set([...SHOTS.slice(1).map((s) => s.a), ...CAP_Y.slice(1).map((r) => r[0])])].filter((b) => b < TOTAL).sort((x, y) => x - y);
+const BOUNDS = [...new Set([...CUTS, ...CAP_Y.slice(1).map((r) => r[0])])].filter((b) => b < TOTAL).sort((x, y) => x - y);
 const CAP_WORDS = WORDS.map((w) => {
   const c = BOUNDS.find((k) => Math.abs(w.s * 30 - k) < 1.5);
   return { ...w, w: w.w.replace(/["“”]/g, ""), s: c !== undefined ? c / 30 + 0.0299 : w.s };
 }).map((w) => {
-  const END: [string, number, number][] = [["DOWN!", 92, 116], ["ears!", 153, 171], ["fades!", 430, 445], ["below!", 744, 757]];   // (a caption ends with its sentence: nothing over the silent beats)
+  const END: [string, number, number][] = [["DOWN!", 92, 116], ["ears!", 153, 171], ["fades!", 430, 440], ["below!", 744, 757]];   // (a caption ends with its sentence: nothing over the silent beats)
   let e = w.e; for (const [q, a, b] of END) if (w.w === q && Math.abs(w.s * 30 - a) < 3) e = b / 30 - 0.501;
   for (const B of BOUNDS) if (w.s < B / 30 - 0.005 && w.e <= B / 30 && e + 0.5 > B / 30) e = Math.min(e, B / 30 - 0.501);
   return { ...w, e };
 });
-export const CAP_ISSUES = CAP_WORDS.filter((w) => BOUNDS.some((B) => w.s < B / 30 - 0.005 && w.e > B / 30)).map((w) => `${w.w}@${Math.round(w.s * 30)}`);
+export const CAP_ISSUES = CAP_WORDS.filter((w) => SHOTS.some(({ a: B }) => w.s < B / 30 - 0.005 && w.e > B / 30)).map((w) => `${w.w}@${Math.round(w.s * 30)}`);
 if (CAP_ISSUES.length) console.warn("parking captions straddle a boundary:", CAP_ISSUES.join(" "));
 const capY = (f: number) => { for (const [a, b, y] of CAP_Y) if (f >= a && f < b) return y; return 0.78; };
 /** the caption's soft dark halo everywhere (busy sets) */
 const capStrong = (_f: number) => true;
 
-/** off: under the hook text, for the 5 frames in which the lift carries the faces through the caption's place, and while TELL ME says the words itself */
-const capsOn = (f: number) => !(f >= CAP_OFF[0] && f < CAP_OFF[1]) && !(f >= 231 && f < 236) && f < 729;
+/** off: under the hook text, and while TELL ME says the words itself */
+const capsOn = (f: number) => !(f >= CAP_OFF[0] && f < CAP_OFF[1]) && f < 729;
 
 export const ParkingShort: React.FC = () => {
   const f = useStoryFrame();

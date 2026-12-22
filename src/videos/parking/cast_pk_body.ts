@@ -12,7 +12,7 @@ import { FOLK } from "./cast_pk_head";
 
 const P = { cuff: "#ffffff" };
 /** costume: top, top shade, trouser block, trouser shade, collar, shoe, shoe shade */
-const COS: Record<Costume, [string, string, string, string, string, string, string]> = { bean: ["#ff5f4a", "#c93a44", "#3a3f8c", "#262a64", "#fff0d8", "#5ac8ff", "#2f86c4"], labcoat: ["#ffffff", "#c9cfe8", "#3b4a94", "#28336c", "#8ad0ff", "#5ac8ff", "#2f86c4"], pal: ["#ffc02e", "#e0871c", "#7a3f9c", "#56286f", "#fff1dc", "#ff7a5c", "#c94a3c"], ada: ["#22b8c8", "#14808f", "#4a5ac4", "#333f94", "#fff1dc", "#ffd23a", "#d0962a"], bo: ["#8a5cf0", "#5f3ac0", "#a4502e", "#74351f", "#fff1dc", "#ff8fb8", "#c95a88"], frog: ["#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff"] };
+const COS: Record<Costume, [string, string, string, string, string, string, string]> = { bean: ["#ff5f4a", "#c93a44", "#3a3f8c", "#262a64", "#fff0d8", "#5ac8ff", "#2f86c4"], labcoat: ["#c6d5ee", "#94a6d2", "#3b4a94", "#28336c", "#8ad0ff", "#5ac8ff", "#2f86c4"], pal: ["#ffc02e", "#e0871c", "#7a3f9c", "#56286f", "#fff1dc", "#ff7a5c", "#c94a3c"], ada: ["#22b8c8", "#14808f", "#4a5ac4", "#333f94", "#fff1dc", "#ffd23a", "#d0962a"], bo: ["#8a5cf0", "#5f3ac0", "#a4502e", "#74351f", "#fff1dc", "#ff8fb8", "#c95a88"], frog: ["#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff"] };
 export type Sitter = "bean" | "pal" | "ada" | "bo";
 export const SEAT_SC = 1;
 /** the size of a whole person + the half width of the torso (m) */
@@ -126,7 +126,7 @@ const torso = (p: Pen, s: Sit) => {
       if (s.cos === "pal") for (const y of [-0.27, -0.12, 0.03, 0.18]) band(M(y), M(0.068), rgba("#fff1dc", 0.92));
       if (s.cos === "labcoat") {
         const L = tx * 0.9; p.poly([[L - M(0.075), -M(0.37)], [L, -M(0.2)], [L + M(0.075), -M(0.37)]], "#8ad0ff", 4.4);
-        for (const sd of [-1, 1]) p.poly([[L + sd * M(0.07), -M(0.37)], [L + sd * M(0.12), -M(0.24)], [L + sd * M(0.012), -M(0.165)], [L, -M(0.2)]], "#ffffff", 4.4);
+        for (const sd of [-1, 1]) p.poly([[L + sd * M(0.07), -M(0.37)], [L + sd * M(0.12), -M(0.24)], [L + sd * M(0.012), -M(0.165)], [L, -M(0.2)]], "#e2ebfa", 4.4);
         p.stroke([[L, -M(0.17)], [L * 0.8, RY]], 4.4); p.poly(rrect(L - M(0.135), -M(0.13), L - M(0.06), -M(0.055), M(0.01)), "#eef2ff", 3.8); p.poly(rrect(L - M(0.139), -M(0.136), L - M(0.056), -M(0.112), M(0.006)), "#8ad0ff", 3.6); for (const y of [-0.13, -0.05]) p.poly(rrect(L + M(0.03), M(y) - M(0.014), L + M(0.058), M(y) + M(0.014), M(0.006)), "#5a7bff", 3.6);
       }
       // the knitted hem: a darker band with short soft ribs
@@ -137,7 +137,7 @@ const torso = (p: Pen, s: Sit) => {
   // ADA + BO: a short broad striped scarf; its flat square end lies on the shoulder and streams out sideways when the blast comes
   if (s.cos === "ada" || s.cos === "bo") {
     const c = s.cos === "ada" ? ["#ffc93a", "#ff7a4a"] : ["#5fe0b4", "#fff1dc"], o = bodyU(s.hip, s.phi, -0.085, 0.5 + s.shrug), bw = s.blow, L = M(0.15 + 0.1 * bw), an = 1.9 + 1.22 * bw, hw = M(0.04), top: P2[] = [], bot: P2[] = [], str: P2[][] = [];
-    for (let i = 0; i <= 14; i++) { const u = i / 14, w = Math.sin(s.fl - u * 4) * bw * M(0.02) * u, x = o[0] + Math.cos(an) * L * u - Math.sin(an) * w, y = o[1] + Math.sin(an) * L * u + Math.cos(an) * w + M(0.05) * bw * u * u, h = hw * (1 + 0.3 * u), nx = -Math.sin(an), ny = Math.cos(an); top.push([x + nx * h, y + ny * h]); bot.push([x - nx * h, y - ny * h]); if (i === 5 || i === 10) str.push([top[i], bot[i]]); }
+    for (let i = 0; i <= 14; i++) { const u = i / 14, w = Math.sin(s.fl - u * 5.2) * bw * M(0.034) * (0.25 + 0.75 * u), x = o[0] + Math.cos(an) * L * u - Math.sin(an) * w, y = o[1] + Math.sin(an) * L * u + Math.cos(an) * w + M(0.05) * bw * u * u, h = hw * (1 + 0.3 * u) * (1 - bw * (0.12 + 0.5 * Math.pow(u, 1.6))), nx = -Math.sin(an), ny = Math.cos(an); top.push([x + nx * h, y + ny * h]); bot.push([x - nx * h, y - ny * h]); if (i === 5 || i === 10) str.push([top[i], bot[i]]); }
     const pts = [...top, ...bot.reverse()]; p.poly(pts, c[0], 5); p.clip(pts, () => { for (const q of str) p.stroke(q, M(0.02) / INKS.k, c[1]); }); p.poly(pts, null, 5);
     const n = bodyU(s.hip, s.phi, 0, 0.505 + 0.5 * s.shrug); p.ell(n[0] + tx * 0.6, n[1], M(0.12), M(0.052), c[0], 5); return;
   }

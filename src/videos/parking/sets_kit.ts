@@ -69,7 +69,7 @@ export class Bat {
     for (const [mat, list] of this.m) {
       const mesh = new THREE.Mesh(mergeGeometries(list, false), mat);
       mesh.matrixAutoUpdate = false; mesh.updateMatrix(); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = cast;
-      if (layer >= 0) mesh.layers.set(layer);
+      if (layer >= 0) mesh.layers.set(layer); else if (mat.userData.noink) mesh.layers.set(3);   // (3 = NOINK)
       parent.add(mesh); out.push(mesh);
     }
     this.m.clear();

@@ -130,6 +130,7 @@ export const drawHead = (p: Pen, s: HeadS, hc: P2, hk = 1) => {
   local(p, hc[0], hc[1], s.tilt, () => {
     const near = s.yaw > 0.12 ? -1 : s.yaw < -0.12 ? 1 : 0, hp = blobPts(0, 0, headBlob(23, a, 0)).map(([x, y]): P2 => { const u = (y / a - 0.4) / 0.36, k = 1 + 0.24 * s.cheek * Math.exp(-u * u); return [x * k + s.wind * 0.075 * a * s.blow * Math.exp(-u * u) * (1 + 0.35 * Math.sin(s.fl + y * 0.05)) , y + 0.02 * a * s.cheek * Math.exp(-u * u)]; });
     for (const sd of [-1, 1]) if (sd !== near) ear(p, s, sd);
+    if (s.who === "bean" && s.yaw > 0.05) p.poly([...thru([0.02 * a, -1.05 * a], [0.79 * a, -0.9 * a], [0.93 * a, -0.08 * a], 12), [0.5 * a, -0.1 * a], [0, -0.6 * a]], HAIR, 5);   // (turned: the hair behind the brow, so that nothing shows through between brow and hair line)
     p.shadedFill(hp, FOLK[s.who][0], mul(FOLK[s.who][0], SH_SKIN), s.lt, a, 0.4);
     p.clip(hp, () => {
       for (const sd of [-1, 1]) { const c = W(s, sd * 0.6, 0.33), k = sxAt(s, sd * 0.6); glow(p, c[0], c[1], 0.27 * a, "#ff7a8a", 0.35 + 0.4 * s.blush); p.ell(c[0], c[1], 0.16 * a * k, 0.1 * a, rgba("#ff7d90", 0.25 + 0.4 * s.blush), 0); }

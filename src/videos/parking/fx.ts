@@ -57,8 +57,8 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   } else if (f >= BEAT.blast) {
     // THE BLAST: one huge low bank bursts out of the mint car's speakers, rolls up BEHIND the heads and sideways over the lot; smaller banks squeeze out beside every car
     for (const [e, u, n] of [[BEAT.blast, 1.5, 12], [523, 0.95, 7], [542, 0.95, 7]] as [number, number, number][]) {
-      const M = LOT_CARS[2].p, g = f - e; roll([M[0], M[1] + 0.55, M[2] - 0.75], 1.5, u * 1.7, g, e + 9, n, 0.15, 0.6);
-      LOT_CARS.forEach((_c, i) => { const c = lotCarAt(i, f).p; roll([c[0], c[1] + 0.02, c[2]], CAR.W * 0.95, u * (i === 0 ? 1.0 : 1.2), g - (i === 2 ? 0 : 2), e + i, n - 4, i === 0 ? -0.9 : 0.9); });
+      const M = LOT_CARS[2].p, g = f - e; const z = M[2] - (f >= 538 ? 0.05 : 0.14); roll([M[0], M[1] + 0.55, z], 1.5, u * 1.7, g, e + 9, n, 0.15, 0.6); if (f < 538) roll([M[0], M[1] + 0.12, z + 0.06], 1.7, u * 1.35, g - 1, e + 23, n - 3, 0.15, 0.5);   // (the second, lower bank breaks the straight lower edge of the first)
+      LOT_CARS.forEach((_c, i) => { const c = lotCarAt(i, f).p; roll([c[0], c[1] + 0.02, c[2]], CAR.W * 0.95, u * (i === 0 ? 1.0 : 1.2), g - (i === 2 ? 0 : 2), e + i, n - 4, i === 0 ? -0.65 : 1.15); });
     }
   }
   return out;

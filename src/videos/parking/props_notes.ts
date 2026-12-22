@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { puff, rbox, sph, T, merge, tint, pmat, mesh, canvasTex } from "./props_kit";
 import { NOINK } from "../bridge/ink";
-import { NOTES, NOTE_COL, noteAt, Note, V3, Who, BOOM, FPS, BEAT, BEAT_P, shotAt, hookSide, hash2, smooth, clamp01, carPoint, lotPoint, inShot } from "./story";
+import { NOTES, NOTE_COL, noteAt, Note, V3, Who, BOOM, FPS, BEAT, BEAT_P, shotAt, hookSide, hash2, smooth, clamp01, carPoint, lotPoint, inShot, LOT_CARS, BOX, signAt } from "./story";
 import { headScr } from "./cast";
 import { camB, ndc, visH, CamB } from "./fx_cam";
 type Kind = Note["kind"];
@@ -27,15 +27,16 @@ const waveNote = (w: number, i: number, f: number): St | null => {
 const NL = 13;
 const leaf = (i: number, f: number): St & { dark: number } => {
   const h = (q: number) => hash2(i + 77, q), sd = i % 2 ? 1 : -1, j = i >> 1, sq = i % 3 === 1, s = sq ? 0.095 + 0.03 * h(1) : 0.165 + 0.03 * h(1), x0 = 0.39 + 0.17 * ((j * 2) % 3) / 2 + 0.03 * h(2), y0 = 1.78 + 0.114 * j + 0.04 * h(3), x1 = 0.045 + 0.088 * j, yL = 1.2 + s * 0.5, g = f - 93.5 - 2 * h(5), D = 7 + 13 * ((y0 - 1.75) / 0.85) + 2 * h(6), u = clamp01(g / D), y = y0 - (y0 - yL) * Math.pow(u, 1.5), low = smooth((1.64 - y) / 0.35), b = g - D, sw = Math.sin(g * 0.5 + i) * (1 - u) * smooth(g / 3);
-  return { kind: sq ? "sq" : i === 4 || i === 9 ? "two" : "note", col: NOTE_COL[[0, 2, 1, 5, 3, 0, 5, 1, 4, 3, 2, 4, 0][i]], p: carPoint(f, [sd * (x0 + (x1 - x0) * low) + 0.035 * sw, y + (b > 0 && b < 6 ? 0.045 * Math.sin((b / 6) * Math.PI) : 0), -0.51 + 0.009 * ((i * 5) % NL)]), s, rz: 0.75 * sw + (sq ? 0.5 * sd * u : (0.35 + 0.5 * h(8)) * sd * smooth((u - 0.6) / 0.4)), id: 3000 + i, dark: smooth((f - 92) / 5) };
+  return { kind: sq ? "sq" : i === 4 || i === 9 ? "two" : "note", col: NOTE_COL[[0, 2, 1, 5, 3, 0, 5, 1, 4, 3, 2, 4, 0][i]], p: carPoint(f, [sd * (x0 + (x1 - x0) * low) + 0.035 * sw, y + (b > 0 && b < 6 ? 0.045 * Math.sin((b / 6) * Math.PI) : 0), -0.40 - 0.11 * smooth((1.38 - y) / 0.13) + 0.009 * ((i * 5) % NL)]), s, rz: 0.75 * sw + (sq ? 0.5 * sd * u : (0.35 + 0.5 * h(8)) * sd * smooth((u - 0.6) / 0.4)), id: 3000 + i, dark: smooth((f - 92) / 5) };
 };
 type Head = { x: number; y: number; r: number; frog: boolean; d: number };
 /** the free room (0..1 of the wanted size) of a note at p */
-const room = (B: CamB, p: V3, s: number, heads: Head[], text: boolean): number => {
+const room = (B: CamB, p: V3, s: number, heads: Head[], text: boolean, keep: number[][] = []): number => {
   const [nx, ny, d] = ndc(B, p); if (d < 0.55) return 0; const x = (nx + 1) * 720, y = (1 - ny) * 1280, r = (s * 0.66 / visH(B, d)) * 2560; if (x < -r || x > 1440 + r || y < -r || y > 2560 + r) return 0;
   const rect = (x0: number, y0: number, x1: number, y1: number) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)); let k = Math.min(1, 250 / r) * smooth((d - 0.55) / 0.4);
   k = Math.min(k, rect(-400, -400, 0.47 * 1440, 0.135 * 2560) / r);
   for (const h of heads) { k = Math.min(k, (Math.hypot(x - h.x, y - (h.y - 0.12 * h.r)) - h.r * (h.frog ? 1.3 : 1.42)) / r); if (d < h.d + 0.1) k = Math.min(k, rect(h.x - (h.frog ? 1.1 : 1.45) * h.r, h.y, h.x + (h.frog ? 1.1 : 1.45) * h.r, 2700) / r); }
+  for (const [a, b, c, e] of keep) k = Math.min(k, rect(a, b, c, e) / r);
   if (text) k = Math.min(k, Math.max(0.42, rect(0.1 * 1440, 0.13 * 2560, 0.9 * 1440, 0.33 * 2560) / r)); k = clamp01(k); return k * smooth((k - 0.2) / 0.22) * smooth((k * r - 37) / 20);
 };
 const GC = new Map<string, THREE.BufferGeometry>(), HM = new Map<string, THREE.MeshBasicMaterial>();
@@ -56,7 +57,10 @@ export class Notes {
     if (id === 4 ? f >= BEAT.blast : f >= BEAT.knob && !text) WAVES.forEach((w, j) => { if ((w[4] === "lot") !== (id === 4)) return; for (let i = 0; i < w[1]; i++) { const s = waveNote(j, i, f); if (s) L.push(s); } });
     if (L.length) {
       const heads: Head[] = []; for (const w of inShot(id) as Who[]) { const [x, y, r] = headScr(id, f / FPS, w); if (isFinite(x + y + r) && r > 0) heads.push({ x, y, r, frog: w === "frog", d: ((w === "frog" ? 0.21 : 0.22) * 2560) / (r * 2 * B.th) }); }
-      for (const q of L) { const s = q.free ? q.s : q.s * room(B, q.p, q.s, heads, text); if (s < 0.012) continue; const it = this.item(q.kind, q.col); it.g.visible = true; it.halo.visible = (q.dark ?? 0) < 0.99; it.halo.scale.setScalar(1 - 0.9 * (q.dark ?? 0)); it.g.position.set(...q.p); it.g.quaternion.copy(cam.quaternion); it.g.rotateZ(q.rz + (q.free ? 0 : 0.95 * (hash2(q.id, 33) - 0.5))); it.g.scale.setScalar(s); it.body.rotation.set(0.18 * Math.sin(f * 0.17 + q.id * 1.3), 0.42 * Math.sin(f * 0.2 + q.id), 0); }
+      const M = LOT_CARS[2].p, bank = id === 4 && f < 538, keep = f >= 780 && f < 800 ? [[signAt("eye", f), 1.8, 1.25], [signAt("ear", f), 1.8, 1.25], [BOX, 2.1, 1.0]].map(([p, w, h]) => { const [x, y, d] = ndc(B, p as V3), k = 2560 / visH(B, d); return [(x + 1) * 720 - (w as number) * k, (1 - y) * 1280 - (h as number) * k, (x + 1) * 720 + (w as number) * k, (1 - y) * 1280 + (h as number) * k]; }) : [];   // (780: the ear sign + the jar come back to full: nothing flies across them)
+      // the BLAST: a note behind the big dust bank would only show its ink through the cloud: it comes out over the top / past the sides
+      const hid = (p: V3) => (bank && p[2] < M[2] + 0.1 ? Math.max(smooth((p[1] - M[1] - 2.1) / 0.35), smooth((Math.abs(p[0] - M[0]) - 2.3) / 0.4)) : 1);
+      for (const q of L) { const s = q.free ? q.s : q.s * hid(q.p) * room(B, q.p, q.s, heads, text, keep); if (s < (bank ? 0.1 : 0.012)) continue; const it = this.item(q.kind, q.col); it.g.visible = true; it.halo.visible = (q.dark ?? 0) < 0.99; it.halo.scale.setScalar(1 - 0.9 * (q.dark ?? 0)); it.g.position.set(...q.p); it.g.quaternion.copy(cam.quaternion); it.g.rotateZ(q.rz + (q.free ? 0 : 0.95 * (hash2(q.id, 33) - 0.5))); it.g.scale.setScalar(s); it.body.rotation.set(0.18 * Math.sin(f * 0.17 + q.id * 1.3), 0.42 * Math.sin(f * 0.2 + q.id), 0); }
     }
     for (const [k, a] of this.pool) for (let i = this.used.get(k) ?? 0; i < a.length; i++) a[i].g.visible = false;
   }
