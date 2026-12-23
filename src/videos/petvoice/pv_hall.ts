@@ -20,7 +20,7 @@ const blocks = (b: Bat, x0: number, x1: number, y0: number, y1: number, z: numbe
 const mould = (b: Bat, x0: number, x1: number, y0: number, y1: number, z: number, w = 0.2, d = 0.3) => { const L = landMat(), n = Math.max(2, Math.round((y1 - y0) / 0.52)), h = (y1 - y0) / n; for (const [x, s] of [[x0, -1], [x1, 1]]) for (let i = 0; i < n; i++) b.rbox(L, w + (i % 2 ? 0.07 : 0), h - 0.02, d, 0.035, TRS(x + s * (w / 2 + (i % 2 ? 0.035 : 0)), y0 + (i + 0.5) * h, z), i % 2 ? TRIM : TOPS, 2); const m = 7, W = x1 - x0 + 2 * w + 0.2, q = W / m; for (let i = 0; i < m; i++) b.rbox(L, q - 0.02, w * 1.5 + (i === 3 ? 0.14 : 0), d + (i === 3 ? 0.05 : 0), 0.035, TRS(x0 - w - 0.1 + (i + 0.5) * q, y1 + w * 0.75 + (i === 3 ? 0.03 : 0), z), i % 2 ? TRIM : TOPS, 2); };
 const ZB = -4.6;
 export class Hall {
-  root = new THREE.Group(); private ban: { g: THREE.Group; x: number; y: number; z: number }[] = []; private storm: CloudCards; private candy: CloudCards; private white: CloudCards; private frame = new THREE.Group(); private cush = new THREE.Group(); private sun: Glows; private k2 = new THREE.Group(); private k1 = new THREE.Group();
+  root = new THREE.Group(); private ban: { g: THREE.Group; x: number; y: number; z: number }[] = []; private storm: CloudCards; private candy: CloudCards; private white: CloudCards; private frame = new THREE.Group(); private cush = new THREE.Group(); private sun: Glows; private k2 = new THREE.Group(); private k1 = new THREE.Group(); private led = new THREE.Group();
   constructor() {
     const R = this.root, L = landMat(), G = cleanMat(), b = new Bat(), c = new Bat();
     // ---- THE BALUSTRADE (its broad top = the calm strip under the words)
@@ -42,7 +42,7 @@ export class Hall {
     // ---- THE LEDGE + THE CUSHION
     const lx = (LEDGE.x0 + LEDGE.x1) / 2, lw = LEDGE.x1 - LEDGE.x0; const e = new Bat(); e.rbox(L, lw, LEDGE.top - 0.08, 0.42, 0.03, TRS(lx, (LEDGE.top - 0.08) / 2, -0.02), ST2, 2); e.rbox(G, lw + 0.06, 0.09, 0.5, 0.025, TRS(lx, LEDGE.top - 0.045, 0), TOPS, 3); e.rbox(G, 0.5, 0.02, 0.51, 0.008, TRS(PUP[0], LEDGE.top + 0.006, 0), "#7a4ac8|#a884ff", 2); e.rbox(G, 0.5, 0.075, 0.02, 0.008, TRS(PUP[0], LEDGE.top - 0.035, 0.252), "#7a4ac8|#a884ff", 2);
     const cushion = (q: Bat, y: number, w: number, h: number, col: string) => { q.rbox(G, w, h, 0.38, h * 0.48, TRS(0, y + h / 2, 0), col, 5); for (const s of [-1, 1]) q.rbox(G, 0.05, 0.05, 0.05, 0.015, TRS(s * (w / 2), y + h / 2, 0.16, 0, 0, Math.PI / 4), "#ffc23a|#fff0a0", 2); };
-    cushion(c, 0, 0.42, 0.085, "#d01c46|#ff5f9e"); c.build(this.cush, true); this.cush.position.set(PUP[0], LEDGE.top + 0.016, 0); R.add(this.cush); e.build(D, true); d.build(D, true); R.add(D);
+    cushion(c, 0, 0.42, 0.085, "#d01c46|#ff5f9e"); c.build(this.cush, true); this.cush.position.set(PUP[0], LEDGE.top + 0.016, 0); R.add(this.cush); e.build(this.led, true); R.add(this.led); d.build(D, true); R.add(D);
     const hi = new Bat(); cushion(hi, 0.0, 0.46, 0.12, "#7a4ac8|#8f6cf4"); cushion(hi, 0.115, 0.42, 0.1, "#1fa8a0|#38d0c0"); hi.build(this.k2, true); this.k2.position.copy(this.cush.position); R.add(this.k2);
     b.build(R, true);
     // ---- THE BROAD BANNERS: storm side / candy side
@@ -59,7 +59,7 @@ export class Hall {
     void NOINK; void canvasTex; void FPS;
   }
   update(id: number, f: number) {
-    const S = SHOTS[id - 1], gate = S.place === "gate", T = f / FPS, m = skyMix(id, f), W = new THREE.Color("#ffffff"), pt = partAt(f); this.k1.visible = !gate; this.cush.visible = !gate; this.k2.visible = id === 17; this.cush.position.y = LEDGE.top + 0.016 + (id === 17 ? 0.215 : 0);
+    const S = SHOTS[id - 1], gate = S.place === "gate", T = f / FPS, m = skyMix(id, f), W = new THREE.Color("#ffffff"), pt = partAt(f); this.k1.visible = !gate; this.cush.visible = this.led.visible = !gate && id !== 20; this.k2.visible = id === 17; this.cush.position.y = LEDGE.top + 0.016 + (id === 17 ? 0.215 : 0);
     const gold = m.gold ?? 0, candy = m.pastel ?? 0, sto = (m.storm ?? 0) + (m.dusk ?? 0) + gold; this.storm.part = 260 * pt; this.storm.update(T * 3, W.clone().lerp(new THREE.Color("#ffb08a"), 0.55 * gold).lerp(new THREE.Color("#c86a9a"), 0.35 * (m.dusk ?? 0)), sto * (1 - 0.85 * smooth((pt - 0.5) * 2))); this.candy.update(T * 3, W, candy); this.white.update(T * 3, W, gold * smooth((pt - 0.4) / 0.6));
     const sk = gold * smooth((pt - 0.2) / 0.7), sx = gate ? K2[0] - 34 : -52; this.sun.pos(0, new THREE.Vector3(sx, 78, -300), 150); this.sun.pos(1, new THREE.Vector3(sx, 78, -299), 34); this.sun.col(0, new THREE.Color("#ff9a3a"), 0.85 * sk); this.sun.col(1, new THREE.Color("#fff0b0"), 3.2 * sk); this.sun.commit(sk > 0.01);
     for (const q of this.ban) { const k = bannerK(q.x, q.y, q.z + 3.2, f), k0 = bannerK(q.x, q.y, q.z + 3.2, f - 3); q.g.rotation.y = Math.PI * (k + 0.14 * (k - k0) * (1 - Math.abs(2 * k - 1)) + 0.03 * Math.sin(f * 0.11 + q.x * 3) * (k > 0.99 || k < 0.01 ? 1 : 0)); }

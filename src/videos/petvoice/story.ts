@@ -139,12 +139,12 @@ export const inShot = (id: number): Who[] => {
 export const STOMP = 10, stompU = (f: number) => (((f + 6) % STOMP) + STOMP) % STOMP / STOMP;
 const kingIn = (f: number): V3 => { const u = clamp01((f + 26) / 40), e = 1 - Math.pow(1 - u, 1.6); return [-0.3 * (1 - e), 0, -1.0 * (1 - e)]; };
 /** the enemy knight far outside the gate: he comes closer with every thud (shot 18) */
-const farKnight = (f: number): V3 => { const S = [BEAT.thud1, BEAT.thud2, BEAT.thud3], P: V3[] = [[1.5, -1.6, -13], [1.35, -0.9, -10.4], [1.2, -0.35, -7.9], [1.05, 0.05, -5.9]]; let q = P[0]; S.forEach((s, i) => { q = mix(q, P[i + 1], smooth((f - s + 6) / 6)); }); return at(K2, q[0], q[1], q[2]); };
+const farKnight = (f: number): V3 => { const S = [BEAT.thud1, BEAT.thud2, BEAT.thud3], P: V3[] = [[1.5, 0.75, -13], [1.35, 1.1, -10.4], [1.2, 1.1, -7.9], [1.06, 1.1, -5.9]]; let q = P[0]; S.forEach((s, i) => { q = mix(q, P[i + 1], smooth((f - s + 6) / 6)); }); return at(K2, q[0], q[1], q[2]); };
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const S = hookSide(f) ? SHOTS[0] : shotAt(f), id = S.id; if (!inShot(id).includes(w)) return undefined; const O = S.place === "gate" ? K2 : S.place === "hall" ? K1 : S.place === "brain" ? BRAIN : S.place === "yard" ? YARD : BENCH;
-  if (w === "bean") return id === 1 ? kingIn(f) : id === 20 ? [-0.5, 0, 0] : O;
-  if (w === "knight") return id === 18 ? farKnight(f) : id === 20 ? [0.42, 0, -0.06] : [-0.16, 0, -0.5 * (1 - smooth((f - 774) / 6))];
+  if (w === "bean") return id === 1 ? kingIn(f) : id === 20 ? [-0.55, 0, 0.14] : O;
+  if (w === "knight") return id === 18 ? farKnight(f) : id === 20 ? [0.52, 0, -0.06] : [-0.2, 0, -0.5 * (1 - smooth((f - 774) / 6))];
   if (w === "mini") return O; if (w === "pal") return at(O, -0.4, 0, 0); if (w === "ada") return at(O, 0.4, 0, 0);
   const n = +w.slice(1), T = w[0] === "e" ? TIER[1] : TIER[n < 4 ? 0 : 1], x = w[0] === "e" ? TX1[n] : n < 4 ? TX0[n] : TX1[n - 4]; return at(O, x, T.y, T.z);
 };
@@ -255,13 +255,13 @@ export const BLASTS: { f: number; silly: boolean; n: number; id: number }[] = [
 const loud = (f: number, id: number, silly: boolean) => BLASTS.reduce((a, b) => (b.id === id && b.silly === silly ? Math.max(a, win(f, b.f - 1, b.f + b.n, 2, 5)) : a), 0);
 export const speakersAt = (id: number, f: number): Spk[] => {
   if (id === 6 || id === 7) return [{ p: at(YARD, 0, 2.3, -1.1), s: 1, silly: true, k: id === 6 ? 0.25 * win(f, BEAT.power, 259, 2, 3) : loud(f, 7, true), on: id === 6 ? smooth((f - BEAT.power + 1) / 2) : 1 }];
-  if (id === 8) return [{ p: at(BENCH, 0, 2.42, -1.3), s: 0.74, silly: true, k: loud(f, 8, true), on: 1 }];
+  if (id === 8) return [{ p: at(BENCH, 0, 2.2, -1.3), s: 0.74, silly: true, k: loud(f, 8, true), on: 1 }];
   if (id >= 9 && id <= 11) return [{ p: at(BENCH, -0.6, 2.74, -1.3), s: 0.7, silly: false, k: loud(f, id, false), on: 1 }, { p: at(BENCH, 0.6, 2.74, -1.3), s: 0.7, silly: true, k: loud(f, id, true), on: 1 }]; return [];
 };
 
 // ================================================================ THE BRAIN ================================================================
 /** the picture on its rail: x (m from the middle), its swing; bonnet 0..1; the press: y = m above the picture; the label */
-export const PIC = { y: 2.2, z: -0.5, s: 0.8 };
+export const PIC = { y: 2.3, z: -0.5, s: 0.8 };
 export const pictureAt = (f: number) => { const u = clamp01((f - BEAT.picIn) / (BEAT.picStop - BEAT.picIn)); return { x: f < 574 ? 1.9 * (1 - (1 - Math.pow(1 - u, 2.2))) : 0, rot: f < 574 ? 0.16 * smooth((f - 549) / 3) * (1 - smooth((f - 556) / 3)) + ring(f, BEAT.picStop, -0.14, 5, 0.6) : f < BEAT.baby ? 0 : ring(f, BEAT.baby, 0.03, 4, 0.9), sq: ring(f, BEAT.baby, -0.1, 3, 0.9), bonnet: whip(f, BEAT.bonnet - 2, 7, 0, 0.22) }; };
 export const pressAt = (f: number) => (f < BEAT.press0 ? 1 : f < BEAT.baby ? k1(f, [[BEAT.press0, 1], [605, 1.12], [605.5, 1.1]]) * (f < 605 ? 1 : 1 - Math.pow((f - 605) / 3, 2)) : f < BEAT.pressUp ? 0 : k1(f, [[BEAT.pressUp, 0], [BEAT.pressUp + 9, 1]]));
 export const labelAt = (f: number) => (f < BEAT.baby - 1 || f >= 634 ? 0 : k1(f, [[607, 0.4], [609, 1.16], [612, 0.95], [615, 1]]));
@@ -411,26 +411,26 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 };
 const KY = HEAD_Y * SIZE.bean, NY = HEAD_Y * SIZE.knight, H = (x: number): V3 => at(K1, x, 0, 0), G = (x: number): V3 => at(K2, x, 0, 0), Yd = (x: number, z = 0): V3 => at(YARD, x, 0, z), Bn = (x: number, z = 0): V3 => at(BENCH, x, 0, z), Bx = (x: number): V3 => at(BRAIN, x, 0, 0);
 export const CAMS: Record<number, CK[]> = {
-  1: [FR(-30, H(0.2), 1.5, 0.55, 40, 0, { hy: KY, cy: 1.42 }), FR(14, H(0.2), 1.43, 0.555, 40, 0, { hy: KY, cy: 1.42, ease: "lin" }), FR(24, H(0.2), 1.42, 0.555, 40, 0, { hy: KY, cy: 1.44, ease: "lin" }), FR(61, H(0.2), 1.36, 0.56, 40, 0, { hy: KY, cy: 1.46, ease: "push" })],
+  1: [FR(-30, H(0.2), 1.5, 0.565, 40, 0, { hy: KY, cy: 1.42 }), FR(14, H(0.2), 1.43, 0.57, 40, 0, { hy: KY, cy: 1.42, ease: "lin" }), FR(24, H(0.2), 1.42, 0.57, 40, 0, { hy: KY, cy: 1.44, ease: "lin" }), FR(61, H(0.2), 1.36, 0.57, 40, 0, { hy: KY, cy: 1.46, ease: "push" })],
   2: [FR(61, H(0.12), 1.82, 0.55, 40, -4, { hy: KY, cy: 1.5 }), FR(96, H(0.12), 1.76, 0.55, 40, -2, { hy: KY, cy: 1.5, ease: "push" })],
   3: [FR(96, H(0.17), 1.42, 0.48, 40, 6, { hy: KY, cy: 1.5 }), FR(121, H(0.17), 1.34, 0.48, 40, 4, { hy: KY, cy: 1.5, ease: "push" })],
   4: [FR(121, H(0.05), 1.84, 0.545, 40, 0, { hy: KY, cy: 1.5 }), FR(160, H(0.05), 1.78, 0.545, 40, 0, { hy: KY, cy: 1.5, ease: "push" })],
   5: [FR(160, G(0), 1.82, 0.54, 42, -5, { hy: KY, cy: 1.35 }), FR(203, G(0), 1.62, 0.525, 42, -2, { hy: KY, cy: 1.35, ease: "push" })],
   6: [FR(203, Yd(0), 1.68, 0.555, 40, -5, { cy: 1.42 }), FR(259, Yd(0), 1.6, 0.555, 40, 0, { cy: 1.42, ease: "push" })],
   7: [FR(259, Yd(0, -1.1), 1.66, 0.345, 40, 7, { hy: 2.5, cy: 2.0 }), FR(300, Yd(0, -1.1), 1.54, 0.345, 40, 2, { hy: 2.5, cy: 2.0, ease: "push" })],
-  8: [FR(300, Bn(0), 1.38, 0.51, 40, -3, { cy: 1.5 }), FR(338, Bn(0), 1.32, 0.51, 40, 0, { cy: 1.5, ease: "push" }), FR(345, Bn(0), 1.46, 0.51, 40, 0, { cy: 1.46, ease: "hit" }), FR(371, Bn(0), 1.42, 0.51, 40, 2, { cy: 1.46, ease: "push" })],
+  8: [FR(300, Bn(0), 1.5, 0.53, 40, -2, { cy: 1.5 }), FR(338, Bn(0), 1.44, 0.53, 40, 0, { cy: 1.5, ease: "push" }), FR(345, Bn(0), 1.58, 0.53, 40, 0, { cy: 1.46, ease: "hit" }), FR(371, Bn(0), 1.54, 0.53, 40, 2, { cy: 1.46, ease: "push" })],
   9: [FR(371, Bn(0), 1.96, 0.565, 40, 4, { hy: 1.5, cy: 1.5 }), FR(411, Bn(0), 1.88, 0.565, 40, 0, { hy: 1.5, cy: 1.5, ease: "push" })],
-  10: [FR(411, Bn(0), 1.72, 0.55, 40, -6, { hy: 1.5, cy: 1.62 }), FR(443, Bn(0), 1.66, 0.55, 40, -3, { hy: 1.5, cy: 1.62, ease: "push" })],
-  11: [FR(443, Bn(0, -0.46), 1.44, 0.47, 40, 0, { hy: 1.6, cy: 1.6 }), FR(487, Bn(0, -0.46), 1.34, 0.47, 40, 0, { hy: 1.6, cy: 1.6, ease: "push" })],
+  10: [FR(411, Bn(0), 1.84, 0.555, 40, -2, { hy: 1.5, cy: 1.62 }), FR(443, Bn(0), 1.78, 0.555, 40, 0, { hy: 1.5, cy: 1.62, ease: "push" })],
+  11: [FR(443, Bn(0, -0.46), 1.44, 0.375, 40, 0, { hy: 1.6, cy: 1.6 }), FR(487, Bn(0, -0.46), 1.34, 0.37, 40, 0, { hy: 1.6, cy: 1.6, ease: "push" })],
   12: [FR(487, H(0.17), 1.42, 0.475, 40, -4, { hy: KY, cy: 1.5 }), FR(528, H(0.17), 1.34, 0.475, 40, -2, { hy: KY, cy: 1.5, ease: "push" })],
-  13: [FR(528, Bx(0), 1.72, 0.59, 42, 4, { cy: 1.45 }), FR(574, Bx(0), 1.62, 0.585, 42, 1, { cy: 1.45, ease: "push" })],
-  14: [FR(574, Bx(0), 1.34, 0.545, 40, -2, { cy: 1.42 }), FR(600, Bx(0), 1.27, 0.54, 40, 0, { cy: 1.42, ease: "push" })],
-  15: [FR(600, Bx(0), 1.66, 0.6, 42, 0, { cy: 1.45 }), FR(634, Bx(0), 1.6, 0.6, 42, 0, { cy: 1.45, ease: "push" })],
+  13: [FR(528, Bx(0), 1.72, 0.565, 42, 4, { cy: 1.45 }), FR(574, Bx(0), 1.62, 0.56, 42, 1, { cy: 1.45, ease: "push" })],
+  14: [FR(574, Bx(0), 1.36, 0.525, 40, -2, { cy: 1.42 }), FR(600, Bx(0), 1.3, 0.52, 40, 0, { cy: 1.42, ease: "push" })],
+  15: [FR(600, Bx(0), 1.7, 0.585, 42, 0, { cy: 1.45 }), FR(634, Bx(0), 1.64, 0.585, 42, 0, { cy: 1.45, ease: "push" })],
   16: [FR(634, G(0), 1.72, 0.57, 40, 5, { hy: KY, cy: 1.5 }), FR(677, G(0), 1.6, 0.56, 40, 2, { hy: KY, cy: 1.5, ease: "push" })],
   17: [FR(677, H(0.1), 1.92, 0.57, 40, 0, { hy: KY, cy: 1.5 }), FR(716, H(0.1), 1.84, 0.57, 40, 0, { hy: KY, cy: 1.5, ease: "push" })],
   18: [FR(716, G(0), 1.72, 0.565, 40, -3, { hy: KY, cy: 1.35 }), FR(757, G(0), 1.66, 0.565, 40, -1, { hy: KY, cy: 1.35, ease: "push" }), FR(776, G(0.06), 1.72, 0.565, 40, 0, { hy: KY, cy: 1.35, ease: "push" })],
-  19: [FR(776, H(0.18), 1.78, 0.47, 42, 3, { hy: NY, cy: 1.5 }), FR(796, H(0.18), 1.7, 0.47, 42, 1, { hy: NY, cy: 1.5, ease: "push" }), FR(810, H(0.18), 1.76, 0.48, 42, 0, { hy: NY, cy: 1.55, ease: "push" })],
-  20: [FR(810, H(-0.02), 1.86, 0.5, 42, 0, { hy: 1.72, cy: 1.5 }), FR(826, H(-0.02), 1.8, 0.5, 42, 0, { hy: 1.72, cy: 1.5, ease: "push" })],
+  19: [FR(776, H(0.1), 2.04, 0.47, 42, 3, { hy: NY, cy: 1.5 }), FR(796, H(0.1), 1.96, 0.47, 42, 1, { hy: NY, cy: 1.5, ease: "push" }), FR(810, H(0.1), 2.0, 0.48, 42, 0, { hy: NY, cy: 1.55, ease: "push" })],
+  20: [FR(810, H(0.07), 2.36, 0.5, 42, 0, { hy: 1.72, cy: 1.5 }), FR(826, H(0.07), 2.28, 0.5, 42, 0, { hy: 1.72, cy: 1.5, ease: "push" })],
   21: [FR(826, DAIS, 1.86, 0.47, 38, 0, { hy: 0.44, cy: 0.62 }), FR(840, DAIS, 1.76, 0.47, 38, 0, { hy: 0.44, cy: 0.62, ease: "push" })],
 };
 const mix3 = mix;

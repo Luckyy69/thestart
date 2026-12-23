@@ -186,7 +186,7 @@ const sqWrap = (p: Pen, s: Sit, fn: () => void) => {
   g.save(); g.translate(o[0], o[1]); g.rotate(s.lean); g.scale(sx, sy); g.translate(-o[0], -o[1]); fn(); g.restore();
 };
 /** BODY layer: the torso + the head */
-export const drawSitBody = (p: Pen, s: Sit) => sqWrap(p, s, () => { const olS = p.ol; p.ol = 5; if (SPEC[s.who].cloak) cloak(p, s); if (isSol(s.who)) { sleeve(p, s.armL, s); sleeve(p, s.armR, s); } torso(p, s); drawHead(p, s.h, s.hc, s.hs); p.ol = olS; });
+export const drawSitBody = (p: Pen, s: Sit) => sqWrap(p, s, () => { const olS = p.ol; p.ol = 5; if (SPEC[s.who].cloak) cloak(p, s); if (isSol(s.who)) { sleeve(p, s.armL, s); sleeve(p, s.armR, s); mitten(p, s.armL, s); mitten(p, s.armR, s); } torso(p, s); drawHead(p, s.h, s.hc, s.hs); p.ol = olS; });
 /** HANDS layer: the sleeves + the mittens */
 export const drawSitHands = (p: Pen, s: Sit) => { sqWrap(p, s, () => {
   const olS = p.ol; p.ol = 5;
