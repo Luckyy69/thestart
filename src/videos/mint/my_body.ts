@@ -126,8 +126,7 @@ const torso = (p: Pen, s: Sit) => {
       if (s.cos === "bean") { band(M(-0.012), M(0.076), "#d8443c"); band(M(-0.004), M(0.06), "#ffffff"); }
       if (s.cos === "mini") {   // the white shirt, the navy waistcoat (a wide V), the open cardigan at both sides
         const V: P2[] = [[tx * 0.4 - M(0.15), -RY], [tx * 0.4 + M(0.15), -RY], [tx * 0.4 + M(0.138), RY], [tx * 0.4 - M(0.138), RY]]; p.poly(V, "#ffffff", 0);
-        for (const sd of [-1, 1]) { const w: P2[] = [[tx * 0.5 + sd * M(0.105), -RY], [tx * 0.7, -M(0.07)], [tx * 0.7, RY], [tx * 0.4 + sd * M(0.152), RY], [tx * 0.4 + sd * M(0.152), -RY]]; p.poly(w, sd < 0 ? "#2c4390" : "#223675", 4.4); }
-        for (const y of [-0.02, 0.055, 0.13]) p.poly(rrect(tx * 0.8 + M(0.012), M(y), tx * 0.8 + M(0.034), M(y + 0.022), M(0.006)), "#ffd23a", 3);
+        const w: P2[] = [[tx * 0.4 - M(0.152), -RY], [tx * 0.5 - M(0.105), -RY], [tx * 0.7, -M(0.07)], [tx * 0.5 + M(0.105), -RY], [tx * 0.4 + M(0.152), -RY], [tx * 0.4 + M(0.152), RY], [tx * 0.4 - M(0.152), RY]]; p.poly(w, "#2c4390", 4.4); // one plain front
         for (const sd of [-1, 1]) p.stroke([[tx * 0.4 + sd * M(0.152), -RY], [tx * 0.4 + sd * M(0.146), RY]], 9, rgba(c1, 0.9));
       }
       // the knitted hem: a darker band with short soft ribs
