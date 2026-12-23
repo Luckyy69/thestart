@@ -28,7 +28,7 @@ class Speaker {
     for (const q of this.tiles) { const w = k * (0.5 + 0.5 * Math.sin(f * 1.1 - q.r * 1.1)); q.m.position.z = 0.18 + 0.1 * w; q.m.scale.setScalar(1 + 0.12 * w); }
     const ff = k > 0.02 ? Math.round(f) : 0, off = on < 0.5; this.dyn.set(`${this.silly}|${ff}|${Math.round(k * 10)}|${off}`, (g) => {
       const P = new Pen(g), q = g.createLinearGradient(0, 0, 0, 512); const C = off ? ["#3a3f74", "#262a54"] : this.silly ? ["#7ff0e0", "#2fb8d0"] : ["#aab8e0", "#6a7cb4"]; q.addColorStop(0, C[0]); q.addColorStop(1, C[1]); g.fillStyle = q; g.fillRect(0, 0, 640, 512); g.globalAlpha = 0.3; for (let i = 0; i < 7; i++) for (let jj = 0; jj < 5; jj++) { if ((i + jj) % 2) continue; g.fillStyle = "#ffffff"; g.fillRect(i * 100 - 20 + 22, jj * 104 + 12, 40, 40); } g.globalAlpha = 1; if (off) return;
-      const h = face(this.silly, k, ff), S = 1.7; g.save(); g.translate(332, 352); g.scale(S * (1 + 0.03 * j), S * (1 - 0.03 * j)); drawHead(P, h, [0, 0], 1 / HEAD_K); local(P, -0.06 * B_A, -0.76 * B_A, h.tilt, () => { g.scale(2.35, 2.35); P.ol = 3; drawCrown(P); }); g.restore();
+      const h = face(this.silly, k, ff), S = 1.48; g.save(); g.translate(332, 338); g.scale(S * (1 + 0.03 * j), S * (1 - 0.03 * j)); drawHead(P, h, [0, 0], 1 / HEAD_K); local(P, -0.06 * B_A, -0.76 * B_A, h.tilt, () => { g.scale(2.35, 2.35); P.ol = 3; drawCrown(P); }); g.restore();
     });
   }
 }
