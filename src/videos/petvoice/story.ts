@@ -30,7 +30,7 @@ export const BPM = (60 * FPS) / BEAT_P;
 /** named beat frames (WF = the words) */
 export const BEAT = {
   stomp1: 4, stomp2: 14, see: 16, melt: WF.this, flipFull: 46, up0: WF.up, crownUp: 90, crownDown: 102, notice: 106, still: WF.ridiculous, helm: 143,
-  weird: WF.now, fix: 164, part0: 164, sun: 186, study: WF.in, scientists: WF.scientists, power: 249, spkLand: 211, played: WF.played, silly: WF.silly,
+  weird: WF.now, fix: 164, part0: 164, sun: 186, study: WF.in, scientists: WF.scientists, power: 249, spkLand: 211, oldRise: 69, played: WF.played, silly: WF.silly,
   puppies: WF.puppies, earsUp: 306, loved: WF.loved, dogs: WF.but, blast2: 377, care: WF.care, which: WF.which, slide: 474, slideOff: 484,
   why: WF.so, burst: WF.do3, brain: WF.because, picIn: WF.sees, picStop: 558, thinks: WF.and2, q1: 582, q2: 588, q3: 594, press0: 602, baby: WF.baby, pressUp: 613, bonnet: 611,
   notWeird: WF.so2, brows: WF.weird2, parentCut: WF.youre2, frameLand: 687, parent: WF.parent, dogCrown: 700,
@@ -146,7 +146,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
   if (w === "bean") return id === 1 ? kingIn(f) : id === 20 ? [-0.55, 0, 0.14] : O;
   if (w === "knight") return id === 18 ? farKnight(f) : id === 20 ? [0.52, 0, -0.06] : [-0.2, 0, -0.5 * (1 - smooth((f - 774) / 6))];
   if (w === "mini") return O; if (w === "pal") return at(O, -0.4, 0, 0); if (w === "ada") return at(O, 0.4, 0, 0);
-  const n = +w.slice(1), T = w[0] === "e" ? TIER[1] : TIER[n < 4 ? 0 : 1], x = w[0] === "e" ? TX1[n] : n < 4 ? TX0[n] : TX1[n - 4]; return at(O, x, T.y, T.z);
+  const n = +w.slice(1), T = w[0] === "e" ? TIER[1] : TIER[n < 4 ? 0 : 1], x = w[0] === "e" ? TX1[n] : n < 4 ? TX0[n] : TX1[n - 4]; return at(O, id === 21 && w[0] === "s" ? x * 1.32 : x, T.y, T.z);
 };
 export const growOf = (_w: Who, _f: number) => 1;
 export const seatAt = (who: Who, id: number): V3 => { const s = SHOTS[id - 1]; for (let f = s.a; f < s.b; f += 5) { const p = placeOf(who, f); if (p) return p; } return [0, -50, 0]; };
@@ -224,11 +224,13 @@ const pupAt = (f: number, id: number): BeastSt => {
 };
 /** the tiny crown that lands on the old dog in the family portrait (m above his head; null = none): he does not notice */
 export const dogHat = (f: number): number | null => { if (f < 692 || hookSide(f)) return null; const L = BEAT.dogCrown; if (f < L) { const u = (f - 691) / (L - 691); return 1.5 * (1 - u * u); } return f < 716 ? 0.012 * Math.abs(ring(f, L, 1, 2, 1.1)) : 0; };
-/** THE OLD DOG: ancient, enormous, half asleep */
+/** THE OLD DOG: ancient, enormous, half asleep. He sleeps behind his step under the hook text (nothing of his face behind the words); the silly voice wakes him: he rises, unimpressed */
+export const oldUp = (f: number) => (hookSide(f) || f < BEAT.oldRise ? 0 : f < BEAT.oldRise + 9 ? 1.05 * smooth((f - BEAT.oldRise) / 9) : 1 + 0.05 * Math.cos(Math.min(1, (f - BEAT.oldRise - 9) / 6) * Math.PI / 2));
 const oldAt = (f: number, id: number): BeastSt => {
   const o = B0("old", DAIS, 0.86, { lid: 0.52, hat: dogHat(f), k: flipK(DAIS, f) }); o.sq = 0.01 * cycSin(f, 0.5, 0.6); o.look = [0, 0.35];
   for (const e of EVENTS) if (e.kick >= 0.5 && e.in.includes(id) && f >= e.f && f < e.f + 14) o.jig += ring(f, e.f, 0.8 * e.kick, 4, 0.9);
   if (id === 1) o.look = [k1(f, [[24, 0], [34, 0.4]]), 0.5]; if (id === 4) { o.lid = 0.55 + 0.45 * lidEnv(f, 136, 3, 2, 4); o.sq = 0; } if (id === 17) o.lid = 0.55 + 0.45 * lidEnv(f, 708, 2, 2, 3);
+  if (f < 96 || hookSide(f)) { const u = oldUp(f); o.p = at(DAIS, 0, -0.72 * (1 - u), 0); if (f < 84) o.lid = 1 - 0.48 * smooth((f - 77) / 6); }
   if (id === 19) o.look = [0, 0.7]; if (id === 21) { o.look = [0, k1(f, [[826, 0.5], [830, 0]])]; o.lid = k1(f, [[826, 0.5], [BEAT.close0, 0.5], [BEAT.closed, 1]]); o.sq += -0.03 * smooth((f - 829) / 8); }
   return o;
 };
@@ -421,12 +423,12 @@ export const CAMS: Record<number, CK[]> = {
   6: [FR(203, Yd(0), 1.68, 0.555, 40, -5, { cy: 1.42 }), FR(259, Yd(0), 1.6, 0.555, 40, 0, { cy: 1.42, ease: "push" })],
   7: [FR(259, Yd(0, -1.1), 1.86, 0.36, 40, 9, { hy: 2.5, cy: 2.0 }), FR(274, Yd(0, -1.1), 1.72, 0.355, 40, 6, { hy: 2.5, cy: 2.0, ease: "push" }), FR(286, Yd(0, -1.1), 1.6, 0.35, 40, 2, { hy: 2.5, cy: 2.0, ease: "push" }), FR(300, Yd(0, -1.1), 1.48, 0.345, 40, 0, { hy: 2.5, cy: 2.0, ease: "push" })],
   8: [FR(300, Bn(0), 1.5, 0.53, 40, -2, { cy: 1.5 }), FR(338, Bn(0), 1.44, 0.53, 40, 0, { cy: 1.5, ease: "push" }), FR(345, Bn(0), 1.58, 0.53, 40, 0, { cy: 1.46, ease: "hit" }), FR(371, Bn(0), 1.54, 0.53, 40, 2, { cy: 1.46, ease: "push" })],
-  9: [FR(371, Bn(0), 1.96, 0.565, 40, 4, { hy: 1.5, cy: 1.5 }), FR(411, Bn(0), 1.88, 0.565, 40, 0, { hy: 1.5, cy: 1.5, ease: "push" })],
-  10: [FR(411, Bn(0), 1.84, 0.555, 40, -2, { hy: 1.5, cy: 1.62 }), FR(443, Bn(0), 1.78, 0.555, 40, 0, { hy: 1.5, cy: 1.62, ease: "push" })],
+  9: [FR(371, Bn(0), 1.96, 0.55, 40, 4, { hy: 1.5, cy: 1.5 }), FR(411, Bn(0), 1.88, 0.55, 40, 0, { hy: 1.5, cy: 1.5, ease: "push" })],
+  10: [FR(411, Bn(0), 1.68, 0.475, 42, 5, { hy: 1.3, cy: 1.02 }), FR(443, Bn(0), 1.6, 0.47, 42, 1, { hy: 1.3, cy: 1.02, ease: "push" })],
   11: [FR(443, Bn(0, -0.46), 1.44, 0.375, 40, 0, { hy: 1.6, cy: 1.6 }), FR(487, Bn(0, -0.46), 1.34, 0.37, 40, 0, { hy: 1.6, cy: 1.6, ease: "push" })],
   12: [FR(487, H(0.22), 1.5, 0.485, 40, -4, { hy: KY, cy: 1.5 }), FR(528, H(0.23), 1.44, 0.485, 40, -2, { hy: KY, cy: 1.5, ease: "push" })],
   13: [FR(528, Bx(0), 1.72, 0.565, 42, 4, { cy: 1.45 }), FR(574, Bx(0), 1.62, 0.56, 42, 1, { cy: 1.45, ease: "push" })],
-  14: [FR(574, Bx(0), 1.46, 0.53, 40, -2, { cy: 1.42 }), FR(600, Bx(0), 1.4, 0.53, 40, 0, { cy: 1.42, ease: "push" })],
+  14: [FR(574, Bx(0), 1.56, 0.562, 40, -5, { cy: 1.42 }), FR(600, Bx(0), 1.5, 0.562, 40, -3, { cy: 1.42, ease: "push" })],
   15: [FR(600, Bx(0), 1.7, 0.585, 42, 0, { cy: 1.45 }), FR(634, Bx(0), 1.64, 0.585, 42, 0, { cy: 1.45, ease: "push" })],
   16: [FR(634, G(0), 1.72, 0.55, 40, 5, { hy: KY, cy: 1.5 }), FR(677, G(0), 1.6, 0.535, 40, 2, { hy: KY, cy: 1.5, ease: "push" })],
   17: [FR(677, H(0.13), 2.02, 0.57, 40, 0, { hy: KY, cy: 1.5 }), FR(716, H(0.13), 1.95, 0.57, 40, 0, { hy: KY, cy: 1.5, ease: "push" })],

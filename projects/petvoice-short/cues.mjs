@@ -16,7 +16,7 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   stair: { steps: Array.from({ length: S.STAIR_N }, (_, i) => R(S.stairBorn(i))), up: B.up0, crownUp: B.crownUp, crownLand: B.crownDown, notice: B.notice, waveBack: [104, 119] },
   still: { from: B.still, helmetSlides: B.helm, oldBlink: 136 }, gate: { crownFix: B.fix, cloudsPart: [B.part0, B.sun] },
   // THE SPEAKERS: every blast [frame, frames long, silly (coloured) or normal (grey blue), shot]
-  blasts: S.BLASTS, speakerLands: B.spkLand, speakerOn: B.power,
+  blasts: S.BLASTS, oldDogRises: B.oldRise, speakerLands: B.spkLand, speakerOn: B.power,
   puppies: { ears: B.earsUp, loved: B.loved, joy: [B.loved, 354, 362], lands: Object.fromEntries(["puppy", "pupB", "pupC", "pupD", "pupE"].map((w) => [w, lands((f) => beast(w, f)?.hop ?? 1, 344, 371, 0.13)])) },
   dogs: { squareRests: S.restAt, oldBlink: 435, slide: B.slide, falls: B.slideOff }, burst: { hold: [487, B.burst], burst: B.burst },
   brain: { picIn: B.picIn, picStop: B.picStop, lamps: [B.q1, B.q2, B.q3], pressDown: B.press0, slam: B.baby, bonnet: B.bonnet, pressUp: B.pressUp },

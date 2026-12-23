@@ -52,7 +52,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 18) for (const q of [BEAT.thud1, BEAT.thud2, BEAT.thud3]) { const p = placeOf("knight", q); if (p) roll([p[0], p[1], p[2] + 0.2], 0.7, 0.42, f - q, q, 4, 0.05, 1); }
   // ---- the press lands on the picture
   if (id === 15) burst([BRAIN[0], PIC.y - 0.3, PIC.z + 0.02], f - BEAT.baby, 12, 0.85, 0.5, 0.26, 16, 81, "white");
-  if (id === 6) { const s = speakersAt(6, 230)[0]; roll([s.p[0], s.p[1] - 0.75, s.p[2] + 0.3], 1.2, 0.4, f - BEAT.spkLand, 61, 5, 0.03, 1); }
+  if (id === 6) { const s = speakersAt(6, 230)[0]; roll([s.p[0], s.p[1] - 0.66, s.p[2] + 0.1], 0.9, 0.3, f - BEAT.spkLand, 61, 5, 0.03, 1); }
   if (id === 17) burst([0.1, 0.86, 0.98], f - BEAT.frameLand, 10, 0.8, 0.12, 0.2, 14, 91, "rasp");
   // ---- the speaker breathes out soft dust to both sides
   if (pl === "yard" || pl === "bench") for (const b of BLASTS) if (b.id === id && f >= b.f && f < b.f + 14) for (const s of speakersAt(id, f)) if (s.silly === b.silly) for (const sd of [-1, 1]) burst([s.p[0] + sd * 0.72 * s.s, s.p[1] - 0.55 * s.s, s.p[2] + 0.2], f - b.f, 4, 0.22, 0.2, 0.2 * s.s, 13, b.f + sd, b.silly ? "lemon" : "white", sd * 0.18);
