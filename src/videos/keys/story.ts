@@ -156,7 +156,7 @@ export type Thing = { key: string; k: Kind; p: V3; s: number; rot: number; sq: n
 export const PILE: [Kind, number, number, number, number, number, number, number][] = [
   ["clock", -0.4, 0.74, 0.47, 0.27, -0.1, 0, -99], ["radio", 0.34, 0.74, 0.47, 0.28, 0.08, 0, -99], ["cushion", -0.02, 0.73, 0.5, 0.27, 0.04, 1, -99],
   ["cup", -0.33, 0.73, 0.74, 0.2, -0.12, 0, -99], ["sock", -0.1, 0.735, 0.78, 0.22, 0.25, 0, -99], ["book", 0.15, 0.73, 0.76, 0.21, -0.06, 0, -99],
-  ["shoe", 0.38, 0.73, 0.75, 0.22, 0.05, 0, 0], ["teapot", -0.41, 0.97, 0.47, 0.2, 0.12, 2, 13], ["duck", 0.42, 0.965, 0.47, 0.2, -0.1, 0, 26], ["cap", 0.13, 0.845, 0.74, 0.2, 0.1, 3, 39], ["fish", 0.51, 0.745, 0.89, 0.2, 0.15, 0, BEAT.plop],
+  ["shoe", 0.38, 0.73, 0.75, 0.22, 0.05, 0, 0], ["teapot", -0.41, 0.97, 0.47, 0.2, 0.12, 2, 13], ["duck", 0.42, 0.965, 0.47, 0.2, -0.1, 0, 26], ["cap", 0.4, 0.85, 0.72, 0.2, 0.1, 3, 39], ["fish", 0.51, 0.745, 0.89, 0.2, 0.15, 0, BEAT.plop],
 ];
 /** the frames in which something lands on the pile */
 export const PLOPS = PILE.map((q) => q[7]).filter((f) => f >= 0);
@@ -210,7 +210,7 @@ export const keysAt = (f0: number): KeyS => {
 /** KEYS as a big gold 3D word: p = its middle (world), s = scale (1 = 1.2 m wide), rot [x, y, z], sq; glow */
 export type WordS = { on: boolean; p: V3; s: number; r: V3; sq: number; glow: number };
 /** THE ECHOES of the mountains [frame, x, y, z, scale] */
-export const ECHOES: [number, number, number, number, number][] = [[131, -1.74, 1.46, -2.2, 0.58], [139, 0.48, 1.6, -1.2, 0.42], [146, -2.29, 2.12, -3.2, 0.5]];
+export const ECHOES: [number, number, number, number, number][] = [[131, -1.83, 1.5, -2.2, 0.48], [139, 0.48, 1.6, -1.2, 0.42], [146, -2.29, 2.12, -3.2, 0.5]];
 /** the word's bounces from picture to picture [frame, x, y] (library place) */
 export const BOUNCE: [number, number, number][] = [[483, -1.9, 2.12], [490, -0.72, 2.24], [498, 0.72, 2.3], [BEAT.wake, 0, 2.42]];
 export const wordAt = (f: number): WordS => {
@@ -400,7 +400,7 @@ const X = (x: number): V3 => [x, 0, 0], SX = (x: number): V3 => at(STUDY, x, 0, 
 /** THE HOOK camera (wrapped clock -12 .. 83; cut at 50) */
 const HOOK_A: CK[] = [FR(-12, X(0.04), 1.32, 0.485, 34, 8, { cy: 1.5 }), FR(50, X(0.04), 1.24, 0.495, 34, 5, { cy: 1.5, ease: "push" })];
 const HOOK_B: CK[] = [FR(50, at(PANDA_W, 0.02, 0, 0), 0.98, 0.56, 36, -5, { hy: 0.36, cy: 0.52 }), FR(83, at(PANDA_W, 0.0, 0, 0), 0.88, 0.555, 36, -3, { hy: 0.36, cy: 0.5, ease: "push" })];
-const CB = 0.42, CV = 0.3;
+const CB = 0.45, CV = 0.3;
 export const CAMS: Record<number, CK[]> = {
   2: [FR(83, X(0), 1.36, 0.45, 36, 8, { cy: 1.5 }), FR(95, X(0), 1.26, 0.45, 36, 7, { cy: 1.48 }), FR(117, X(0), 1.2, 0.45, 36, 5, { cy: 1.46, ease: "push" }),
     FR(117, X(CV), 1.64, 0.535, 38, 26, { cy: 1.42 }), FR(157, X(CV), 1.6, 0.535, 38, 24, { cy: 1.42, ease: "push" }),
@@ -412,7 +412,7 @@ export const CAMS: Record<number, CK[]> = {
     FR(365, SX(0), 1.6, 0.545, 40, -4, { cy: 1.5 }), FR(444, SX(0), 1.55, 0.545, 40, -1, { cy: 1.5, ease: "push" }), FR(444, SX(0.02), 1.62, 0.47, 38, 3, { cy: 1.55 }), FR(485, SX(0.02), 1.6, 0.47, 38, 1, { cy: 1.52, ease: "push" })],
   5: [FR(485, BX(0), 1.6, 0.555, 42, -4, { cy: 1.56 }), FR(522, BX(0), 1.55, 0.55, 42, 0, { cy: 1.56, ease: "push" }), FR(522, BX(0), 1.5, 0.535, 42, 3, { cy: 1.56 }), FR(566, BX(0), 1.43, 0.525, 42, 0, { cy: 1.55, ease: "push" })],
   6: [FR(566, X(0), 1.1, 0.475, 34, 4, { cy: 1.36 }), FR(596, X(0), 1.03, 0.47, 34, 2, { cy: 1.34, ease: "push" }), FR(596, X(0), 1.36, 0.33, 36, -2, { cy: 1.62 }), FR(621, X(0), 1.32, 0.34, 36, 0, { cy: 1.6, ease: "push" }),
-    FR(621, X(0.05), 1.18, 0.47, 34, 3, { cy: 1.42 }), FR(666, X(0.06), 1.1, 0.47, 34, 1, { cy: 1.4, ease: "push" }), FR(666, X(CV), 1.64, 0.57, 40, 28, { cy: 1.36 }), FR(698, X(CV), 1.6, 0.57, 40, 26, { cy: 1.36, ease: "push" })],
+    FR(621, X(0.05), 1.18, 0.47, 34, 3, { cy: 1.42 }), FR(666, X(0.06), 1.1, 0.47, 34, 1, { cy: 1.4, ease: "push" }), FR(666, X(CV), 1.64, 0.55, 40, 28, { cy: 1.36 }), FR(698, X(CV), 1.6, 0.55, 40, 26, { cy: 1.36, ease: "push" })],
   7: [FR(698, X(CB), 1.66, 0.53, 38, -3, { cy: 1.5 }), FR(710, X(CB), 1.63, 0.53, 38, -3.5, { cy: 1.48 }), FR(774, X(CB), 1.6, 0.53, 38, -5, { cy: 1.48, ease: "push" }), FR(774, X(0.47), 1.66, 0.44, 38, -5, { cy: 1.62 }), FR(816, X(0.47), 1.63, 0.44, 38, -4.5, { cy: 1.6, ease: "push" })],
 };
 const mix3 = mix;
