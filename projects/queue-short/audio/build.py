@@ -189,7 +189,7 @@ for i, m in enumerate((69, 74, 77, 81)): S(nrm(tine(m2f(m), 0.9)), SURE + 0.4 * 
 chord_pad((41, 53, 57, 60), BLT, GLI + 2, 0.055, 700, 0.3)
 # the glide: dreamy; five sad ones nobody notices
 chord_pad((46, 57, 62, 65, 69), GLI, GLI + 28, 0.07, 1000, 0.4); chord_pad((48, 55, 60, 64, 67), GLI + 24, SL0 + 1, 0.07, 1000, 0.3)
-for i, q in enumerate(C["passes"]): S(lp(nrm(pluck(m2f((62, 60, 58, 57, 55)[i]) , 0.7, r_(), 0.5, 0.25)), 900), q["f"], 0.12, 0.5, "he passes five: five dull notes, nobody notices" if i == 0 else None, mus2)
+for i, q in enumerate(C["passes"]): S(lp(nrm(pluck(m2f((62, 60, 58, 57, 55)[i]) , 0.7, r_(), 0.5, 0.25)), 900), q["f"], 0.12, 0.5, "he passes three: three dull notes, nobody notices" if i == 0 else None, mus2)
 # SLOW MOTION: groove, lines and a chord lean back together; YOU! is straight again
 chord_pad((43, 55, 58, 62, 65), SL0 - 2, YOU + 1, 0.08, 1000, 0.15, 0.05, mus)
 def bend(x, f0, f1, end=0.52):                       # read slower and slower from f0 to f1 (pitch and time fall together)
