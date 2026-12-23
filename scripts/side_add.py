@@ -2,11 +2,12 @@
 python3 scripts/side_add.py <id> <mp4> <thumb.png> <title> <description> <comment> <date>"""
 import sys, os, json, glob, subprocess
 D = '/home/user/thestart/deliver/side'; k, mp4, th, title, desc, com, date = sys.argv[1:8]; N = 24 * 1024 * 1024
-for f in glob.glob(f'{D}/v/{k}-*.bin'): os.remove(f)
+for f in glob.glob(f'{D}/v/{k}-[0-9]*.*'): os.remove(f)
 parts = []
 with open(mp4, 'rb') as f:
     while b := f.read(N):
-        n = f'v/{k}-{len(parts) + 1}.bin'; open(f'{D}/{n}', 'wb').write(b); parts.append(n)
+        n = f'v/{k}-{len(parts) + 1}.' + ('bin' if parts else 'mp4')  # the first part starts like a video and is served as one
+        open(f'{D}/{n}', 'wb').write(b); parts.append(n)
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', th, '-vf', 'scale=480:-1', '-q:v', '4', f'{D}/v/{k}.jpg'], check=True)
 subprocess.run(['cp', th, f'{D}/v/{k}-thumb.png'], check=True)
 p = f'{D}/videos.json'; L = json.load(open(p)) if os.path.exists(p) else []
