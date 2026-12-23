@@ -73,11 +73,12 @@ export const drawFlop = (p: Pen, c: Flop) => {
 
 // ---------------- THE HEDGEHOG (box height 100) ----------------
 export type HogS = { o: Act; f: number };
-/** its short blunt spines: rounded pegs of a soft brush round the back dome */
+/** its spines: flat pointed triangles (broad at the root, a clear tip), rows round the back dome */
 const spines = (p: Pen, cx: number, cy: number, rx: number, ry: number, fl: number, hl: number, a0: number, a1: number, rows: number) => {
-  const g = p.g; g.lineCap = "round"; for (let r = 0; r < rows; r++) { const n = Math.round(lerp(31, 17, r / Math.max(1, rows - 1))), k0 = lerp(0.92, 0.46, r / Math.max(1, rows - 1)), L = 0.13 + 0.2 * fl; const it: [P2, P2, number][] = [];
+  const g = p.g; g.lineCap = "round"; for (let r = 0; r < rows; r++) { const n = Math.round(lerp(23, 13, r / Math.max(1, rows - 1))), k0 = lerp(0.92, 0.46, r / Math.max(1, rows - 1)), L = 0.13 + 0.2 * fl; const it: [P2, P2, number][] = [];
     for (let i = 0; i < n; i++) { const u = (i + (r % 2 ? 0.5 : 0.1)) / n, a = lerp(a0, a1, u), j = 0.06 * Math.sin(i * 7.3 + r * 3), c = Math.cos(a), s = Math.sin(a), k1 = k0 + L + j * 0.7; it.push([[cx + c * rx * (k0 - 0.1), cy + s * ry * (k0 - 0.1)], [cx + c * rx * k1 + hl * 14 * (k1 - 0.3), cy + s * ry * k1 + (fl < 0.4 ? 1.5 : 0)], i]); }
-    for (const [A, B] of it) p.stroke([A, B], 9.6); for (const [A, B, i] of it) { p.stroke([A, B], 5.8, i % 2 ? "#7a4436" : "#91523c"); p.stroke([[lerp(A[0], B[0], 0.8), lerp(A[1], B[1], 0.8)], B], 5, "#d8935a"); } }
+    const tri = (A: P2, B: P2, w: number, u: number): P2[] => { const dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1, nx = (-dy / l) * w, ny = (dx / l) * w; return [[lerp(A[0], B[0], u) + nx * (1 - u), lerp(A[1], B[1], u) + ny * (1 - u)], B, [lerp(A[0], B[0], u) - nx * (1 - u), lerp(A[1], B[1], u) - ny * (1 - u)]]; };
+    const w = lerp(8.4, 8, r / Math.max(1, rows - 1)); for (const [A, B, i] of it) { const T0 = tri(A, B, w, 0); p.poly(T0, i % 2 ? "#8a4c3a" : "#a35f42", 4); p.poly(tri(A, B, w * 0.8, 0.62), "#efb676", 0); } }
 };
 export const drawHog = (p: Pen, s: HogS, rim: string) => {
   const o = s.o, g = p.g, fl = cl01(o.fluff / 1.3) * 1.25, br = 0.8 * cycSin(s.f, 1, 0.3), bw = o.bow, T = o.turn; g.lineJoin = "round"; g.lineCap = "round"; p.ol = 4.4;
@@ -102,8 +103,9 @@ export const drawHog = (p: Pen, s: HogS, rim: string) => {
     const hd = Array.from({ length: 60 }, (_, i): P2 => { const t = (i / 60) * Math.PI * 2, c = Math.cos(t), s2 = Math.sin(t), ch = 1 + 0.12 * o.cheek * Math.exp(-(((s2 - 0.35) / 0.35) ** 2)); return [c * 39 * ch, s2 * (s2 > 0 ? 25 : 27)]; });
     for (const sd of [-1, 1]) { p.ell(sd * 33 + T * 5, -19, 9, 8, "#c98a66", 4.4); p.ell(sd * 33 + T * 5, -18, 4.6, 4, "#ffb0a0", 0); }
     p.shadedFill(hd, mix(K.hogFace, "#d8e49a", 0.6 * o.sick), mix("#e8b48c", "#a8b860", 0.6 * o.sick), -2.3, 38, 0.3); p.clip(hd, () => { for (const sd of [-1, 1]) glow(p, sd * 27 + T * 9, 8, 13 + 5 * o.cheek, "#ff5a70", (0.45 + 0.35 * o.blush) * (1 - 0.7 * o.sick)); g.lineWidth = 6; p.path(hd, true); g.strokeStyle = rgba(rim, 0.5); g.stroke(); }); p.poly(hd, null, 4.8);
-    // the fringe: blunt pegs combed back over the brow
-    const fr: [P2, P2][] = []; for (let i = 0; i < 9; i++) { const u = (i / 8) * 2 - 1, x = u * 33 + T * 3; fr.push([[x, -17 + 7 * u * u], [x * 1.08 + o.hl * 9, -31 - 8 * fl + 10 * u * u]]); } for (const [A, B] of fr) p.stroke([A, B], 11.6); for (const [A, B] of fr) { p.stroke([A, B], 7.4, "#7a4436"); p.stroke([[lerp(A[0], B[0], 0.75), lerp(A[1], B[1], 0.75)], B], 6, "#c8824e"); }
+    // the fringe: one cap with a zigzag edge over the brow
+    { const n = 7, Z: P2[] = []; for (let i = 0; i <= 2 * n; i++) { const u = i / n - 1, tip = i % 2 === 1; Z.push([u * 38 + T * 2 * (1 - u * u) + (tip ? o.hl * 5 : 0), (tip ? -13.5 : -21.5) - 2.5 * fl + 11 * u * u]); } for (let i = 0; i <= 14; i++) { const a = -0.34 - (i / 14) * (Math.PI - 0.68); Z.push([Math.cos(a) * 41, Math.sin(a) * 30]); } p.poly(Z, "#8a4c3a", 4.4);
+      p.clip(Z, () => { for (let i = 0; i < n; i++) { const u = (2 * i + 1) / n - 1, x = u * 38, y = -16 - 2.5 * fl + 11 * u * u; p.poly([[x * 0.9 - 2.6, y - 13], [x * 0.9 + 2.6, y - 13], [x + T * 2 + o.hl * 5, y]], "#c07a50", 0); } }); }
     const ex = T * 11, ek = 0.44 * (1 + 0.2 * Math.min(1, o.eyeK)); for (const sd of [-1, 1]) { const x = ex + sd * 15.5; local(p, x, -4 + 3 * bw, 0, () => eye(p, { wide: 1, happy: o.happy, look: [o.look[0], Math.max(-1, Math.min(1, o.look[1]))], sqz: o.sqz, side: -sd }, Math.max(sd < 0 ? o.lidL : o.lidR, 0), 1, "#e0a878", o.pupil * 1.05), ek * (1 - 0.1 * T * sd), ek); }
     // the brows (its whole opinion)
     for (const sd of [-1, 1]) { const b = o.brow * 0.42, cr = o.brow < 0 ? -o.brow * 0.5 : 0, w = o.worry * 0.4, x = ex + sd * 15.5, y = -19 - Math.max(0, b) - 3 * o.eyeK; p.stroke(thru([x - sd * 8, y + cr - w], [x, y - 2], [x + sd * 9.5, y + 1.5 + w * 0.5 - cr * 0.3], 8), 6.6, INK); }

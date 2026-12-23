@@ -46,6 +46,6 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     burst([CHAND[0], 2.4, CHAND[2] + 1.4], g - 4, 6, 1.0, 0.5, 0.5, 22, 500 + ci, "plaster"); });
   if (pl === "brain") for (const s of [-1, 1]) burst([BRAIN[0] + s * SPK_X * 1.1, 0.95, -0.2], f - BEAT.loud, 4, 0.25, 0.2, 0.2, 14, 560 + s, "brain", s * 0.1);
   if (pl === "opera" && f >= 690 && f < 729) for (const s of [-1, 1]) burst([s * 0.36, 0.95, -0.1], f - BEAT.medal, 4, 0.2, 0.2, 0.18, 14, 600 + s, "dust", s * 0.2);
-  const k = pl === "lab" ? starAt(f) : 0; if (k > 0.01 && f >= 438) out.push({ key: "cpStar", cw: 512, ch: 512, draw: star, x: HERO[0] + 0.2, y: HERO[1] + 0.15, z: HERO[2] + 0.1, w: 0.27 * k, h: 0.27 * k, soft: true });
+  const k = pl === "lab" ? starAt(f) : 0; if (k > 0.01 && f >= 438) out.push({ key: "cpStar", cw: 512, ch: 512, draw: star, x: HERO[0] + 0.2, y: HERO[1] + 0.12, z: HERO[2] + 0.1, w: 0.27 * k, h: 0.27 * k, soft: true });
   return out;
 };

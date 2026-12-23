@@ -12,7 +12,8 @@ const INK_W = 11;
 /** the drawn HEDGEHOG icon (centre 0, 0; size s): a wide brush, a cream face, a monocle, a square bow tie */
 const HogIcon: React.FC<{ s: number }> = ({ s }) => (
   <g strokeLinecap="round" strokeLinejoin="round" stroke={P.bubbleInk} strokeWidth={Math.max(4, s * 0.1)}>
-    {Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1.08 - (1.16 * i) / 10), c = Math.cos(a), n = -Math.sin(a); return <g key={i}><path d={`M${0.5 * c * s} ${0.45 * n * s} L${0.88 * c * s} ${0.76 * n * s}`} strokeWidth={s * 0.36} /><path d={`M${0.5 * c * s} ${0.45 * n * s} L${0.88 * c * s} ${0.76 * n * s}`} stroke="#b4744c" strokeWidth={s * 0.2} /></g>; })}
+    {Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1.1 - (1.2 * i) / 10), d = 0.17, q = (b: number, r: number) => `${Math.cos(b) * r * s} ${-Math.sin(b) * r * 0.9 * s}`; return <path key={i} d={`M${q(a - d, 0.56)} L${q(a, 1.04)} L${q(a + d, 0.56)} Z`} fill={i % 2 ? "#8a4c3a" : "#a35f42"} />; })}
+    <path d={`M${-0.62 * s} ${0.05 * s} A${0.62 * s} ${0.6 * s} 0 0 1 ${0.62 * s} ${0.05 * s} Z`} fill="#8a4c3a" />
     <rect x={-0.66 * s} y={-0.42 * s} width={1.32 * s} height={0.96 * s} rx={0.44 * s} fill={P.hogFace} />
     {[-1, 1].map((d) => <circle key={d} cx={d * 0.27 * s} cy={-0.05 * s} r={0.1 * s} fill={P.bubbleInk} stroke="none" />)}
     <circle cx={0.27 * s} cy={-0.05 * s} r={0.24 * s} fill="none" stroke="#e89a1a" strokeWidth={s * 0.09} />
