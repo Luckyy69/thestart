@@ -128,8 +128,8 @@ export const inShot = (id: number): Who[] => (id === 1 || id === 2 || id === 8 ?
 /** where everybody stands at frame f (undefined = not in the film now) */
 export const placeOf = (w: Who, f0: number): V3 | undefined => {
   const hk = hookSide(f0), f = hk ? clockOf(f0) : f0;
-  if (w === "bean") return hk ? (f < 46 ? [-0.25, 0, 0] : [-0.35, 0, -0.55]) : f < 137 ? [-0.44, 0, 0] : f < 189 ? [-0.02, 0, 0] : f < 206 ? undefined : f < 243 ? [0.36, 0, 0] : f < 339 ? [0, 0, 0] : f < 511 ? undefined : f < 721 ? [0, 0, 0] : f < 780 ? [-0.43, 0, 0] : f < 796 ? [-0.41, 0, 0] : undefined;
-  if (w === "mom") return hk ? (f < 46 ? [0.38, 0, -0.62] : [0.3, 0, 0]) : f < 137 ? [0.44, 0, 0] : f >= 721 && f < 796 ? [f < 780 ? 0.43 : 0.41, 0, 0] : undefined;
+  if (w === "bean") return hk ? (f < 46 ? [-0.31, 0, 0] : [-0.35, 0, -0.55]) : f < 137 ? [-0.44, 0, 0] : f < 189 ? [-0.02, 0, 0] : f < 206 ? undefined : f < 243 ? [0.36, 0, 0] : f < 339 ? [0, 0, 0] : f < 511 ? undefined : f < 721 ? [0, 0, 0] : f < 780 ? [-0.43, 0, 0] : f < 796 ? [-0.41, 0, 0] : undefined;
+  if (w === "mom") return hk ? (f < 46 ? [0.45, 0, -0.62] : [0.3, 0, 0]) : f < 137 ? [0.44, 0, 0] : f >= 721 && f < 796 ? [f < 780 ? 0.43 : 0.41, 0, 0] : undefined;
   if (w === "pal") return f >= 339 && f < 511 ? LAB : undefined;
   return f >= BEAT.iris0 && f < 339 ? DIN : f >= 552 && f < 627 ? at(DIN, -0.17, 0, 0) : f >= 627 && f < 681 ? at(DIN, -0.36, 0, 0) : f >= 681 && f < 721 ? DIN : undefined;
 };
@@ -186,10 +186,10 @@ export const sandsAt = (id: number, f0: number): Sand[] => {
     const f = clockOf(f0);
     if (f < 46) {       // MOM's sandwich: over their shoulders, down between them, LANDS ... hops to his mouth ... and back, one bite poorer, prouder than before
       const P: V3 = [0.13, PT, PZ]; let p: V3 = P, sq = 0, lean = 0;
-      if (f < 3) { const u = clamp01((f + 14) / 17); p = [0.01 + 0.12 * u * u * u, PT + 1.7 * (1 - u) * (1 - u) + 0.12 * Math.sin(u * Math.PI), -2.6 + (PZ + 2.6) * (1 - Math.pow(1 - u, 1.25))]; sq = 0.1 * u; lean = 0.16 * Math.sin(u * 5); }
+      if (f < 3) { const u = clamp01((f + 14) / 17); p = [-0.02 + 0.15 * u * u * u, PT + 1.7 * (1 - u) * (1 - u) + 0.12 * Math.sin(u * Math.PI), -2.6 + (PZ + 2.6) * (1 - Math.pow(1 - u, 1.25))]; sq = 0.1 * u; lean = 0.16 * Math.sin(u * 5); }
       else if (f < 22) sq = ring(f, 3, -0.2, 3.2, 0.9) - 0.13 * smooth((f - 18) / 3);
-      else if (f < 28) { p = jump(f, 22, 28, P, biteP([-0.25, 0, 0], 1), 0.06); sq = T(f, [[22, -0.1], [23, 0.14], [27, 0.05], [28, -0.05]]); lean = -0.42 * smooth((f - 22) / 5); }
-      else if (f < 38) { p = jump(f, 31, 38, biteP([-0.25, 0, 0], 1), P, 0.05); lean = -0.42 * (1 - smooth((f - 31) / 6)); sq = ring(f, 28, -0.06, 2, 1.2) + 0.08 * win(f, 32, 38, 2, 2); }
+      else if (f < 28) { p = jump(f, 22, 28, P, biteP([-0.31, 0, 0], 1), 0.06); sq = T(f, [[22, -0.1], [23, 0.14], [27, 0.05], [28, -0.05]]); lean = -0.42 * smooth((f - 22) / 5); }
+      else if (f < 38) { p = jump(f, 31, 38, biteP([-0.31, 0, 0], 1), P, 0.05); lean = -0.42 * (1 - smooth((f - 31) / 6)); sq = ring(f, 28, -0.06, 2, 1.2) + 0.08 * win(f, 32, 38, 2, 2); }
       else sq = ring(f, 38, -0.15, 3, 0.9);
       out.push(SD("star", p, { sq: sq + 0.012 * cycSin(f0, 1), lean, bite: f >= 28 ? 1 : 0, glow: 1, face: FC({ happy: f < 3 ? 0 : f < 18 ? win(f, 5, 17, 2, 2) : smooth((f - 39) / 2), look: f < 3 ? [0, 0.5] : [f < 32 ? -0.6 : -0.3, -0.5], mouth: "grin", mk: 1, eyeK: f < 3 ? 0.4 : 0.1 }) }));
     } else { const b = ring(f, 53, -0.13, 4, 0.8) + 0.02 * cycSin(f0, 1); out.push(SD("star", [-0.12, PT, PZ], { sq: b, bite: 1, glow: 1, lean: 0.05 * cycSin(f0, 0.5), face: FC({ happy: smooth((f - 51) / 2), look: [0.5, -0.8], mk: 1 }) })); }
@@ -459,8 +459,8 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 const EYE3: V3 = [0.073, 1.33, 0];
 const CAPF: V3 = [CAPY[0], 0, CAPY[2]];
 /** THE HOOK camera (wrapped clock -13 .. 78; cut at 46) */
-const HOOK_A: CK[] = [FR(-13, [0.01, 0, 0], 1.26, 0.5, 46, 1.5, { cy: 1.5 }), FR(28, [-0.02, 0, 0], 1.2, 0.5, 46, 0, { cy: 1.48, ease: "push" }), FR(46, [-0.03, 0, 0], 1.17, 0.5, 46, -1, { cy: 1.48, ease: "push" })];
-const HOOK_B: CK[] = [FR(46, [0.05, 0, 0], 1.3, 0.52, 46, -3, { cy: 1.42 }), FR(52, [0.06, 0, 0], 1.2, 0.515, 46, -2, { cy: 1.4, ease: "in" }), FR(78, [0.06, 0, 0], 1.17, 0.51, 46, -1, { cy: 1.4, ease: "push" })];
+const HOOK_A: CK[] = [FR(-13, [0.0, 0, 0], 1.36, 0.5, 46, 1.5, { cy: 1.5 }), FR(28, [-0.02, 0, 0], 1.31, 0.5, 46, 0, { cy: 1.48, ease: "push" }), FR(46, [-0.03, 0, 0], 1.28, 0.5, 46, -1, { cy: 1.48, ease: "push" })];
+const HOOK_B: CK[] = [FR(46, [0.05, 0, 0], 1.3, 0.52, 46, -3, { cy: 1.42 }), FR(52, [0.06, 0, 0], 1.2, 0.545, 46, -2, { cy: 1.4, ease: "in" }), FR(78, [0.06, 0, 0], 1.17, 0.54, 46, -1, { cy: 1.4, ease: "push" })];
 export const CAMS: Record<number, CK[]> = {
   2: [FR(78, [0, 0, 0], 1.6, 0.44, 42, 0, { cy: 1.5 }), FR(88, [0, 0, 0], 1.54, 0.44, 42, 0, { cy: 1.48 }), FR(137, [0, 0, 0], 1.51, 0.44, 42, 0, { cy: 1.46, ease: "push" }),
     FR(137, [-0.02, 0, 0], 1.3, 0.4, 44, 4, { cy: 1.5 }), FR(150, [-0.02, 0, 0], 1.25, 0.4, 44, 3, { cy: 1.5 }), FR(189, [-0.02, 0, 0], 1.19, 0.4, 44, 1, { cy: 1.48, ease: "push" }),
