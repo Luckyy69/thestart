@@ -154,13 +154,13 @@ export type Kind = "cup" | "sock" | "shoe" | "book" | "clock" | "duck" | "car" |
 export type Thing = { key: string; k: Kind; p: V3; s: number; rot: number; sq: number; col: number; lit: number };
 /** THE PILE on the snowy wall [kind, x, base y, z, size, rot, colour, landing frame (< 0 = it lies there already)]. One more thing plops out of his coat on every beat */
 export const PILE: [Kind, number, number, number, number, number, number, number][] = [
-  ["clock", -0.4, 0.74, 0.47, 0.27, -0.1, 0, -99], ["radio", 0.34, 0.74, 0.47, 0.28, 0.08, 0, -99], ["cushion", -0.02, 0.73, 0.5, 0.27, 0.04, 1, -99],
-  ["cup", -0.33, 0.73, 0.74, 0.2, -0.12, 0, -99], ["sock", -0.1, 0.735, 0.78, 0.22, 0.25, 0, -99], ["book", 0.15, 0.73, 0.76, 0.21, -0.06, 0, -99],
+  ["clock", -0.4, 0.74, 0.47, 0.27, -0.1, 0, -99], ["radio", 0.34, 0.74, 0.47, 0.28, 0.08, 0, -99], ["tv", -0.02, 0.73, 0.5, 0.27, 0.04, 1, -99],
+  ["cup", -0.33, 0.73, 0.74, 0.2, -0.12, 0, -99], ["camera", -0.1, 0.735, 0.78, 0.2, 0.06, 0, -99], ["book", 0.15, 0.73, 0.76, 0.21, -0.06, 0, -99],
   ["shoe", 0.38, 0.73, 0.75, 0.22, 0.05, 0, 0], ["teapot", -0.41, 0.97, 0.47, 0.2, 0.12, 2, 13], ["duck", 0.42, 0.965, 0.47, 0.2, -0.1, 0, 26], ["cap", 0.4, 0.85, 0.72, 0.2, 0.1, 3, 39], ["fish", 0.51, 0.745, 0.89, 0.2, 0.15, 0, BEAT.plop],
 ];
 /** the frames in which something lands on the pile */
 export const PLOPS = PILE.map((q) => q[7]).filter((f) => f >= 0);
-/** the search beam [frame, pile index]: cup, sock, book, shoe ... no ... up */
+/** the search beam [frame, pile index]: cup, camera, book, shoe ... no ... up */
 export const SWEEP: [number, number][] = [[597, 3], [602, 4], [606, 5], [610, 6]];
 /** his look as a soft warm lamp (world), k = its strength */
 export const lampAt = (f: number): { p: V3; k: number } => {
@@ -199,6 +199,7 @@ export const keysAt = (f0: number): KeyS => {
     const A: V3 = [0.46, 1.3, 0.12], T0: V3 = [0.56, 2.08, 0.16], B: V3 = [0.02, 1.71, 0.12]; if (f < 684) { const u = clamp01((f - 673) / 8), e = 1 - (1 - u) * (1 - u); return o({ p: mix(A, T0, e), s: 0.3 + 0.5 * whip(f, 672, 7, 0, 0.18), rot: -0.75 + 0.3 * Math.sin((f - 673) * 0.42) * Math.exp(-(f - 673) / 9), sq: 0.08 * (1 - u), glow: 1 }); }
     const u = clamp01((f - 684) / (BEAT.hatLand - 684)); return o({ p: jump(f, 684, BEAT.hatLand, T0, B, 0.06), s: 0.8 - 0.48 * smooth(u), rot: -0.75 + (LIE + 0.75) * smooth(u), sq: f < BEAT.hatLand ? 0.05 : ring(f, BEAT.hatLand, -0.22, 2.6, 0.95), glow: 1 });
   }
+  if (f < 708) { const u = clamp01((f - 698) / 10); return o({ p: [0.14 + (KEY_LIE[0] - 0.14) * (1 - (1 - u) * (1 - u)), jump(f, 698, 708, [0.14, 1.7, 0.4], KEY_LIE, 0.24)[1], 0.4 + (KEY_LIE[2] - 0.4) * u], s: 0.32, glow: 0.9, sq: 0.06 * (1 - u), rot: LIE + 0.5 * Math.sin(u * Math.PI) }); } // they slide off the hat and down beside him
   if (f < BEAT.laugh) return o({ p: at(KEY_LIE, 0, 0.012 * Math.abs(cycSin(f, 0.5)), 0), s: 0.32, glow: 0.8, sq: ring(f, 709, -0.12, 3, 0.9) + ring(f, 739, -0.12, 3, 0.9) + 0.015 * cycSin(f, 1), rot: LIE + 0.05 * cycSin(f, 0.5) });
   // the last laugh: hop ... hop ... (that was the door) ... and they fall flat
   const K0: V3 = [0.57, 0.8, 0.6], K1: V3 = [0.67, 0.8, 0.56], K2: V3 = [0.75, 0.8, 0.52], a = BEAT.hop1, b = BEAT.hop2, L1 = a + 7, L2 = b + 7, sg = smooth((f - BEAT.open - 1) / 5);
@@ -406,13 +407,13 @@ export const CAMS: Record<number, CK[]> = {
     FR(117, X(CV), 1.64, 0.535, 38, 26, { cy: 1.42 }), FR(157, X(CV), 1.6, 0.535, 38, 24, { cy: 1.42, ease: "push" }),
     FR(157, X(0.0), 1.57, 0.5, 38, 27, { cy: 1.5 }), FR(192, X(0.0), 1.52, 0.5, 38, 25, { cy: 1.5, ease: "push" }),
     FR(192, X(CB), 1.62, 0.46, 36, -5, { cy: 1.5 }), FR(236, X(CB), 1.58, 0.46, 36, -4, { cy: 1.5, ease: "push" })],
-  3: [FR(236, X(-0.16), 1.57, 0.57, 40, 34, { cy: 1.35 }), FR(262, X(-0.16), 1.57, 0.575, 40, 32, { cy: 1.32, ease: "push" }), FR(282, X(-0.16), 1.55, 0.58, 40, 31, { cy: 1.28, ease: "push" })],
+  3: [FR(236, X(-0.16), 1.57, 0.505, 40, 34, { cy: 1.35 }), FR(262, X(-0.16), 1.57, 0.505, 40, 32, { cy: 1.32, ease: "push" }), FR(282, X(-0.16), 1.55, 0.505, 40, 31, { cy: 1.28, ease: "push" })],
   4: [FR(282, SX(0), 1.6, 0.52, 40, 6, { cy: 1.5 }), FR(329, SX(0), 1.57, 0.53, 40, 2, { cy: 1.5, ease: "push" }),
     { f: 329, pos: [198.75, 3.05, 1.2], look: [198.9, 3.0, -1.5], fov: 40 }, { f: 365, pos: [200.65, 2.75, 1.6], look: [200.55, 2.6, -1.5], fov: 40, ease: "in" },
     FR(365, SX(0), 1.6, 0.545, 40, -4, { cy: 1.5 }), FR(444, SX(0), 1.55, 0.545, 40, -1, { cy: 1.5, ease: "push" }), FR(444, SX(0.02), 1.62, 0.47, 38, 3, { cy: 1.55 }), FR(485, SX(0.02), 1.6, 0.47, 38, 1, { cy: 1.52, ease: "push" })],
   5: [FR(485, BX(0), 1.6, 0.555, 42, -4, { cy: 1.56 }), FR(522, BX(0), 1.55, 0.55, 42, 0, { cy: 1.56, ease: "push" }), FR(522, BX(0), 1.5, 0.535, 42, 3, { cy: 1.56 }), FR(566, BX(0), 1.43, 0.525, 42, 0, { cy: 1.55, ease: "push" })],
-  6: [FR(566, X(0), 1.1, 0.475, 34, 4, { cy: 1.36 }), FR(596, X(0), 1.03, 0.47, 34, 2, { cy: 1.34, ease: "push" }), FR(596, X(0), 1.36, 0.33, 36, -2, { cy: 1.62 }), FR(621, X(0), 1.32, 0.34, 36, 0, { cy: 1.6, ease: "push" }),
-    FR(621, X(0.05), 1.18, 0.47, 34, 3, { cy: 1.42 }), FR(666, X(0.06), 1.1, 0.47, 34, 1, { cy: 1.4, ease: "push" }), FR(666, X(CV), 1.64, 0.55, 40, 28, { cy: 1.36 }), FR(698, X(CV), 1.6, 0.55, 40, 26, { cy: 1.36, ease: "push" })],
+  6: [FR(566, X(0), 1.12, 0.405, 34, 4, { cy: 1.36 }), FR(596, X(0), 1.05, 0.4, 34, 2, { cy: 1.34, ease: "push" }), FR(596, X(0), 1.36, 0.33, 36, -2, { cy: 1.62 }), FR(621, X(0), 1.32, 0.34, 36, 0, { cy: 1.6, ease: "push" }),
+    FR(621, X(0.05), 1.18, 0.405, 34, 3, { cy: 1.42 }), FR(666, X(0.06), 1.12, 0.4, 34, 1, { cy: 1.4, ease: "push" }), FR(666, X(CV), 1.64, 0.55, 40, 28, { cy: 1.36 }), FR(698, X(CV), 1.6, 0.55, 40, 26, { cy: 1.36, ease: "push" })],
   7: [FR(698, X(CB), 1.66, 0.53, 38, -3, { cy: 1.5 }), FR(710, X(CB), 1.63, 0.53, 38, -3.5, { cy: 1.48 }), FR(774, X(CB), 1.6, 0.53, 38, -5, { cy: 1.48, ease: "push" }), FR(774, X(0.45), 1.7, 0.44, 38, -5, { cy: 1.62 }), FR(816, X(0.45), 1.68, 0.44, 38, -4.5, { cy: 1.6, ease: "push" })],
 };
 const mix3 = mix;
