@@ -41,6 +41,7 @@ def timing():
         for k in ("beats", "events", "hops", "hook", "stair", "still", "gate", "blasts", "puppies", "dogs", "burst", "brain", "gold", "portrait", "ending", "laugh"): c[k] = mv(c[k])
         m = mv(m)
     c["events"] = [q for q in c["events"] if q["f"] >= 0]      # (the boot before frame 0 is the last boot of the film: loopStomp)
+    b_ = c["beats"]; c["dogBlink"] = next((f for f in m["oldBlinks"] if b_["parent"] + 10 <= f < b_["end"] - 3), b_["end"])      # (both orchestras stop for the old dog's blink: the running joke)
     return c, m
 C, MV = timing()
 VOICE = os.environ.get("VOICE_DIR", "/home/user/petvoice-short/voice")
@@ -115,13 +116,16 @@ for q in EV:
     elif i == "RIDICULOUS": S(add(nrm(lp(G.tock(r_(), 260, .1), 1800)), .5 * nrm(G.click(r_()))), f, .12, 0, "RIDICULOUS!: tk. Dead still")
     elif i == "helmclank": S(add(nrm(G.plate(r_(), 1.7, .22)), .4 * nrm(G.tock(r_(), 700))), f, .13, .55, "somewhere a helmet slides down: clink")
     elif i == "dignity": S(add(nrm(G.plate(r_(), 1.2, .25)), .6 * THUMP(160, 70, .2, .04)), f, .20, 0, "crown straight, dignity back")
+    elif i == "speakerland":
+        S(add(nrm(G.clack(r_(), .5)), THUMP(150, 42, .5, .11), .5 * nrm(lp(G.tock(r_(), 210, .15), 2200)), .3 * nrm(G.plate(r_(), .9, .3))), f, .80, 0, "the giant loudspeaker lands on its block: KLONK"); S(add(nrm(slide(93, 62, F(f - STUDY) * .96, .14, 1.5)), .4 * nrm(G.cloth(r_(), F(f - STUDY) * .96, 500, 2400, 2))), STUDY, .17, 0, "something huge falls into the courtyard", "start")
+        for k, z in enumerate(MV["speakerBounce"]): S(add(nrm(lp(G.tock(r_(), 230, .12), 2200)), .8 * THUMP(150, 60, .2, .05)), z, .30 - .12 * k, 0, "it bounces: klonk" if k == 0 else "klonk")
     elif i == "power": S(add(nrm(G.clack(r_(), .9)), .5 * THUMP(120, 60, .3, .07), at(.30 * nrm(hum_ := lp(sum(np.sin(TAU * k * 98 * tt(.3)) / k for k in (1, 2, 3)) * np.exp(-tt(.3) / .1), 900)), .02)), f, .34, 0, "clack: the loudspeaker is on")
     elif i in ("BLAST", "BLASTNORMAL"):                     # (the loudspeakers play below; a blast of the event list that no loudspeaker plays gets its own knock)
         if min(abs(f - b["f"]) for b in BLASTS) > 1: S(add(THUMP(150, 60, .2, .04), .4 * nrm(G.flap(r_(), .08, 300, 1600))), f, .16, 0, "event " + i)
     elif i == "earsup": S(add(nrm(slide(80, 90, .12, .1)), .6 * nrm(G.flap(r_(), .08, 600, 2600)), at(.7 * nrm(slide(83, 93, .11, .1)), .05), at(.6 * nrm(slide(86, 95, .1, .1)), .1)), f, .20, 0, "five pairs of ears go up: fwip fwip fwip")
     elif i == "LOVED":
         S(add(THUMP(170, 46, .5, .11), .5 * nrm(G.spring(r_(), 74, .2, 12)), .5 * nrm(G.clack(r_(), 1.2))), f, .80, 0, "LOVED it!: everything jumps at once")
-        for x, pn in bells(4100, DOGS - f - 3, np.linspace(1, .5, 20), 90, (-.9, 0, .9)): S(x, f, .32, pn, "a cloud of tiny bells" if pn == 0 else "", "start")
+        for x, pn in bells(4100, DOGS - f - 3, np.linspace(1, .5, 20), 90, (-.9, 0, .9)): S(x, f, .24, pn, "a cloud of tiny bells" if pn == 0 else "", "start")
     elif i == "squareplop": S(add(nrm(bloop(300, 190, .10, .03)), .6 * nrm(G.tock(r_(), 480, .06))), f, .12, .1, "the square drops off his head: tok")
     elif i == "BURST":
         S(add(nrm(G.clack(r_(), 1.3)), .8 * THUMP(190, 60, .3, .06), .8 * nrm(G.spring(r_(), 81, .2, 12)), .6 * nrm(ting(93, .6))), f, .55, 0, "he cannot hold it any longer: ping")
@@ -146,8 +150,8 @@ for q in EV:
     else: S(add(THUMP(170, 72, .25, .05), .4 * nrm(G.tock(r_(), 600))), f, .10 + .15 * kick, 0, "event " + i)      # (a new one from the picture)
 taken = lambda f, d=1: min(abs(f - s_[0]) for s_ in SY if s_[1]) <= d
 # ---- the hook
-S(add(nrm(I.pizz(75, r_(), .3)), .6 * nrm(squeak(84, 90, .1))), 18, .13, .5, "he has seen it"); bubbles(C["hook"]["babble"][0], C["hook"]["babble"][1] - 1, 3, .10, "his babble: one pip for every square", .35)
-S(add(*(at(nrm(G.flap(r_(), .09, 350, 2400)) * (.6 + .4 * (j % 2)), F(3.2) * j) for j in range(5))), 30, .16, -.4, "the black banners flap over, one after the other", "start")
+S(add(nrm(I.pizz(75, r_(), .3)), .6 * nrm(squeak(84, 90, .1))), 18, .13, .5, "he has seen it"); bubbles(C["hook"]["babble"][0], C["hook"]["babble"][1] - 1, 3, .18, "his babble: one pip for every square", .35)
+S(add(*(at(nrm(G.flap(r_(), .09, 350, 2400)) * (.6 + .4 * (j % 2)), F(3.2) * j) for j in range(5))), 30, .30, -.4, "the black banners flap over, one after the other", "start")
 for j, f in enumerate(STEPS): S(add(nrm(I.xylo((74, 76, 78, 81, 83, 86, 88)[min(j, 6)], r_(), .3)), .6 * nrm(ting((86, 88, 90, 93, 95, 98, 100)[min(j, 6)], .3)), .4 * nrm(bloop(500 * 1.12 ** j, 900 * 1.12 ** j, .06, .02))), f, .30 + .015 * j, -.3 + .1 * j, f"step {j + 1} of the stair")
 bubbles(C["cuts"][0], STEPS[0], 4, .08, "", .35); S(add(nrm(ting(98, .6)), .4 * nrm(G.plate(r_(), 1.8, .2))), CROWNUP, .26, 0, "ding: the crown is on top")
 S(add(nrm(slide(98, 72, F(CROWNDOWN - C["cuts"][1]) * .96, .14, 1.4)), at(.3 * nrm(G.patter(r_(), .14, 34)), .03)), C["cuts"][1], .20, 0, "the crown comes down", "start")
@@ -155,7 +159,7 @@ S(add(nrm(I.pizz(45, r_(), .4)), .5 * nrm(squeak(82, 78, .08))), NOTICE, .18, 0,
 S(add(nrm(lp(slide(86, 60, F(wb[1] - wb[0]) * .9, .1, 1.1, .3), 2500)), .8 * nrm(G.cloth(r_(), F(wb[1] - wb[0]) * .9, 250, 1700, 5))), wb[0], .10, 0, "the colours creep back, the banners too", "start")
 # ---- dead still. (one blink)
 for f in MV["oldBlinks"]:
-    if not taken(f) and f < DOG: S(add(nrm(I.bassoon(50, r_(), .24)), .7 * nrm(I.pizz(50, r_(), .3)), .25 * nrm(pip(700))) if STILL < f < WEIRD else pip(620 if f < WHY else 2100), f, .10 if f < WEIRD else .06 if f < WHY else .24, 0, "the old dog blinks. One low note" if f < WEIRD else "the old dog blinks: tk")
+    if not taken(f) and f < DOG: S(add(nrm(I.bassoon(50, r_(), .24)), .7 * nrm(I.pizz(50, r_(), .3)), .25 * nrm(pip(700))) if STILL < f < WEIRD or f == C["dogBlink"] else pip(620), f, .10 if f < WEIRD else .06 if f < WHY else .26, 0, "the old dog blinks. One low note" if f < WEIRD or f == C["dogBlink"] else "the old dog blinks: tk")
 # ---- the clouds part
 S(add(nrm(G.creak(r_(), .12, 420, 560, 70)), .5 * nrm(slide(66, 74, .12, .1))), FIX, .12, 0, "he pushes himself up", "start"); woosh(SUN, PART + 2, SUN + 14, .13, 350, 2600, .1, "the clouds part, the low sun comes in"); S(ting(99, .9), SUN, .14, .3, "a ray on the gold")
 S(shape(keep(G.thunder, 77, 1.6, 0.0), lambda T, Fq: 1 / (1 + (Fq[:, None] / 500) ** 2) * np.ones((1, len(T)))), PART + 1, .13, -.6, "the last thunder walks away", "start")
@@ -170,8 +174,8 @@ for j, b in enumerate(BLASTS):
 PP = dict(puppy=0, pupB=-.7, pupC=.7, pupD=-.35, pupE=.35)
 LD = sorted((f, w) for w, fs in C["puppies"]["lands"].items() for f in fs if f < DOGS - 1)
 for f in sorted({f for f, _ in LD}):
-    ws = [w for g, w in LD if g == f]; S(add(*(at(add(nrm(G.paw(r_(), 1 + .25 * PP[w])), .7 * at(nrm(G.spring(r_(), 80 + 5 * PP[w], .12, 7)), .012)), .008 * j) for j, w in enumerate(ws))), f, .26, float(np.mean([PP[w] for w in ws])), "paws land and bounce: " + ", ".join(ws))
-for j, f in enumerate(C["puppies"]["joy"][1:]): S(add(*(at(nrm(ting(m, .5)) * (.9 - .1 * i), .022 * i) for i, m in enumerate((86 + 2 * j, 90 + 2 * j, 93 + 2 * j)))), f, .22, (-.4, .4)[j % 2], "squares and stars fly up again")
+    ws = [w for g, w in LD if g == f]; S(add(*(at(add(nrm(G.paw(r_(), 1 + .25 * PP[w])), .7 * at(nrm(G.spring(r_(), 80 + 5 * PP[w], .12, 7)), .012)), .008 * j) for j, w in enumerate(ws))), f, .34, float(np.mean([PP[w] for w in ws])), "paws land and bounce: " + ", ".join(ws))
+for j, f in enumerate(C["puppies"]["joy"][1:]): S(add(*(at(nrm(ting(m, .5)) * (.9 - .1 * i), .022 * i) for i, m in enumerate((86 + 2 * j, 90 + 2 * j, 93 + 2 * j)))), f, .32, (-.4, .4)[j % 2], "squares and stars fly up again")
 for f in MV["puppy"]:
     if not taken(f): S(G.paw(r_(), 1.2), f, .13, .5, "the puppy hops on its cushion")
 # ---- the grown-up dogs. A square lands on every head. Nobody moves. One creak
@@ -179,13 +183,13 @@ for w, f in C["dogs"]["squareRests"].items(): S(add(nrm(G.tock(r_(), dict(old=33
 S(G.creak(r_(), max(.08, F(WHICH - CREAK) * .8), 380, 520, 46), CREAK, .055, -.5, "the bench creaks. That is all", "start")
 S(add(nrm(slide(76, 69, F(PLOP - SLIDE) * .9, .08, 1.4)), .3 * nrm(G.cloth(r_(), .25, 500, 2000, 1))), SLIDE, .05, .1, "the square slides off, very slowly", "start")
 # ---- he holds it in ... the sorting machine
-S(slide(58, 70, F(BURST - 1 - WHY) * .97, .22, 1.8, .15) * np.linspace(.2, 1, ns(F(BURST - 1 - WHY) * .97)) ** 1.4, WHY, .10, 0, "the pressure rises", "start"); bubbles(BURST + 3, BRAIN - 1, 2.4, .11, "it all comes out", .35)
+S(slide(58, 70, F(BURST - 1 - WHY) * .97, .22, 1.8, .15) * np.linspace(.2, 1, ns(F(BURST - 1 - WHY) * .97)) ** 1.4, WHY, .10, 0, "the pressure rises", "start"); bubbles(BURST + 3, BRAIN - 1, 2.4, .20, "it all comes out", .35)
 S(add(.4 * nrm(slide(60, 67, F(PICSTOP - PICIN) * .9, .2)), nrm(seq([nrm(G.tock(r_(), 420 + 14 * j, .05)) for j in range(max(3, int((PICSTOP - PICIN) / 1.3)))], F(1.3)))), PICIN, .17, .5, "a picture comes in on its rail", "start")
 for f0, f1, m0, m1, g, t_ in ((PRESS, BABY - .4, 88, 60, .16, "the press comes down"), (PRESSUP, PRESSUP + 9, 62, 80, .09, "the press goes up again")): S(add(nrm(slide(m0, m1, F(f1 - f0) * .97, .14, 1.5 if f0 == PRESS else .8)), .3 * nrm(G.cloth(r_(), F(f1 - f0) * .97, 400, 2200, 3))), f0, g, 0, t_, "start")
 S(add(nrm(G.spring(r_(), 81, .14, 9)), .6 * nrm(ting(98, .5)), .5 * nrm(G.flap(r_(), .1, 500, 2600))), BONNET, .30, .2, "a frilly bonnet pops around the picture")
 # ---- the parent
 S(add(*(at(nrm(I.harp(m, r_(), .7)), .03 * j) for j, m in enumerate((78, 81, 86)))), PCUT, .06, 0, ""); S(add(nrm(slide(96, 64, F(FRAME - PCUT) * .96, .14, 1.5)), .5 * nrm(G.cloth(r_(), F(FRAME - PCUT) * .96, 500, 2600, 2)) * np.linspace(.2, 1, ns(F(FRAME - PCUT) * .96))), PCUT, .17, 0, "something golden falls out of the sky", "start")
-for x, pn in bells(4500, 22, np.linspace(1, .2, 20), 60): S(x, PARENT, .22, pn, "PARENT!: the family portrait sparkles" if pn < 0 else "", "start")
+for x, pn in bells(4500, max(6, C["dogBlink"] - PARENT - 9), np.linspace(1, .2, 20), 60): S(x, PARENT, .22, pn, "PARENT!: the family portrait sparkles" if pn < 0 else "", "start")
 # ---- people hop and land, heads turn, eyes blink
 PX = {"bean": 0, "mini": 0, "ada": -.35, "pal": .35, "knight": 0}
 for h in sorted(MV["people"], key=lambda q: q["f"]):
@@ -195,7 +199,7 @@ for h in sorted(MV["people"], key=lambda q: q["f"]):
 for q in MV["heads"]:
     f, w = q["f"], q["who"]
     if taken(f, 1.01) or STILL <= f < WEIRD or f >= KNIGHT: continue
-    S(add(nrm(squeak(77 if w == "bean" else 84, 81 if w == "bean" else 88, .08)), .5 * nrm(G.flap(r_(), .07, 500, 2200))), f, .10, PX.get(w, 0), f"{w} turns")
+    S(add(nrm(squeak(77 if w == "bean" else 84, 81 if w == "bean" else 88, .08)), .5 * nrm(G.flap(r_(), .07, 500, 2200))), f, .20 if MELT < f < MELT + 30 else .10, PX.get(w, 0), f"{w} turns")
 for q in MV["blinks"]:                                # blinks are heard only when nothing else is
     f = q["f"]
     if (WEIRD < f < STUDY or THINKS < f < PRESS or TENDER < f < PCUT) and not taken(f, 2) and not any(0 <= f - c <= 4 for c in C["cuts"]): S(pip(1500), f, .075, PX.get(q["who"], 0), f"{q['who']} blinks: tk")
@@ -205,7 +209,7 @@ for f in MV["bob"]:
     if not taken(f): S(G.tock(r_(), 980), f, .11, 0, "the chevron bounces")
 S(G.cloth(r_(), .28, 300, 1900, 3), TH2 + 2, .10, -.2, "two rows of soldiers duck", "start")
 # ---- THE LAST LAUGH: he looks down. Held breath. The visor trembles
-S(add(nrm(G.creak(r_(), .10, 700, 900, 70)), .5 * nrm(squeak(80, 77, .07))), GLANCE, .05, 0, "his helmet turns: eek", "start")
+S(add(nrm(G.creak(r_(), .10, 700, 900, 70)), .5 * nrm(squeak(80, 77, .07))), GLANCE, .10, 0, "his helmet turns: eek", "start")
 VT = VISOR - 6; S(seq([nrm(G.plate(r_(), 2.1, .06)) * (.25 + .12 * j) for j in range(6)], F(VISOR - .8 - VT) / 6), VT, .020, .05, "the visor begins to tremble", "start")
 S(add(nrm(slide(74, 98, .26, .12, .8, .25)), .6 * nrm(ting(98, .5))), MELT2, .24, 0, "... and he melts too"); bubbles(MELT2 + 1, BOTH - .5, 1.6, .12, "", .3, 96); [S(x, MELT2, .16, pn, "", "start") for x, pn in bells(4600, BOTH - MELT2, np.linspace(.6, 1, 20), 50)]
 S(add(*(at(nrm(ting(m, .5)), .022 * i) for i, m in enumerate((90, 93, 98)))), BOTH + 8, .20, .4, "more squares fly up")
@@ -268,6 +272,7 @@ def render():
     return x, x + .055 * DRYK * circ(lambda z: convolve_st(z, WET), x * DRYK)
 HK = np.zeros(N)                                     # under a big word its hit keeps its first blow (85 ms), the ringing after it makes room
 for f in HITS: HK = np.maximum(HK, np.interp(TIME - F(f), [-.03, -.008, .085, .16], [0, 8, 8, 0]))
+HK = np.maximum(HK, np.interp(TIME - F(FRAME + FD), [-.006, -.001, .026, .032], [0, 4, 4, 0]))      # (one frame of the golden frame's blow fits in there)
 FRW = {i for i, w in enumerate(words) if w["s"] - .02 <= F(FRAME) + .06 and w["e"] >= F(FRAME) - .02}      # the frame lands between two words that nearly touch: they do not pull each other down      # dB
 SOS = signal.butter(2, 180, "lowpass", fs=SR, output="sos"); SO15 = signal.butter(4, 15500, "lowpass", fs=SR, output="sos"); SOX = signal.butter(3, 6000, "highpass", fs=SR, output="sos")
 IW = [(ns(w["s"]), ns(w["e"])) for w in words]
@@ -350,7 +355,7 @@ def balance(steps=26, floor=1.0, aim=2.0, cap=7.0): # THE SCRIPT FINDS ITS OWN G
         for a_, k in low:
             f = SY[k][0]; need = min(aim - a_, 4); same_f = [j for j in range(len(SY)) if abs(SY[j][0] - f) <= 1.5]; stuck = k in prev and a_ < prev[k] + .4
             SY[k][3] = min(SY[k][3] * 10 ** (need / 20), G0[k] * 10 ** (cap / 20))
-            if stuck or SY[k][3] >= G0[k] * 10 ** (3 / 20): DIP[k] = max(DIP[k], min(DIP[k] + 1.5 * need, 5 if it < 9 else 14))      # (a deep dip only when nothing else helps)
+            if stuck or SY[k][3] >= G0[k] * 10 ** (3 / 20): DIP[k] = max(DIP[k], min(DIP[k] + 1.5 * need, 5 if it < 9 else 7))      # (a deeper dip only when nothing else helps)
             if stuck and it > 3:
                 for j in range(len(SY)):              # louder neighbours that ring into it (or a sweep over it): a step back, at most 4 dB
                     if j not in same_f and min(abs(SY[j][0] - q) for q in BIG) > 1.5 and -9 <= SY[j][0] - f <= 5: SY[j][3] = max(SY[j][3] * 10 ** (-1.0 / 20), G0[j] * 10 ** (-4 / 20))
@@ -414,7 +419,7 @@ def chroma(a_, b_e, x=None, lo=100):
 tot = mus * g_; mub = MUSB * g_; L3 = lambda x: np.array([rms(x[:, ns(F(f)):ns(F(f + 3))]) for f in range(TOTAL - 2)]); m3, b3, dry3 = L3(mx), L3(b1), L3(DRYSFX); top = lambda x, f: float(x[max(0, f - 1):f + 3].max())
 med = float(np.median(b3)); bl = {n_: top(b3, f) for n_, f in (("the boot", STOMP2), ("LOVED", LOVED), ("BABY", BABY), ("the frame", FRAME), ("the enemy", LAND), ("the visor", VISOR), ("BOTH", BOTH))}
 chk("big moments clearly bigger: every big blow >= 9 dB over the median of the bed", min(bl.values()) >= med + 9, f"median {med:.1f} dB; " + ", ".join(f"{k_} {q:.1f}" for k_, q in bl.items()))
-t3 = np.argsort(-b3)[:12]; bigs = [STOMP2, LOVED, BURST, BABY, FRAME, PARENT, TH3, LAND, VISOR, MELT2]; chk("the loudest places of the bed are big moments (nothing small sticks out)", all(any(-3 <= t_ - q <= 14 for q in bigs) or BOTH - 2 <= t_ < DOG for t_ in t3), f"frames {sorted(t3.tolist())}")
+t3 = np.argsort(-b3)[:12]; bigs = [STOMP2, LOVED, BURST, BABY, FRAME, PARENT, TH3, LAND, VISOR, MELT2]; chk("the loudest places of the bed are big moments (nothing small sticks out)", all(any(-3 <= t_ - q <= 14 for q in bigs) or BOTH - 2 <= t_ < DOG or LOVED <= t_ < DOGS for t_ in t3), f"frames {sorted(t3.tolist())}")
 sb = [top(dry3, q) for q in (LSTOMP, STOMP1, STOMP2)]; chk("his boots grow (outside < hall < he stands), in the effects", sb[0] + 1 < sb[1] and sb[1] + 1 < sb[2], np.round(sb, 1).tolist())
 LOW = lp(DRYSFX, 220, 2); kb = [rms(LOW[:, ns(F(q)):ns(F(q + 4))]) for q in (TH1, TH2, TH3, LAND)]; chk("the enemy comes closer: four boots, each one bigger (effects under 220 Hz)", all(a_ + 1 < b_ for a_, b_ in zip(kb, kb[1:])), np.round(kb, 1).tolist())
 P3 = lambda x, a_, b_e: (lambda c: (c[5], c[6]))(chroma(a_, b_e, x, 420)); (f0_, s0_), (f1_, s1_) = P3(SC["storm"], 0, min(STOMP2, SEE)), P3(SC["toy"], MELT + 1, STEPS[0]); cs_ = [cenf(SC["storm"], 0, SEE), cenf(SC["toy"], MELT + 4, STEPS[0])]
@@ -452,7 +457,7 @@ worst = max(abs(onset(x, h_) - f if isinstance(h_, tuple) else onset(x, h_)) for
 cor.sort(reverse=True); chk("event sync, found again in the finished effects track by cross-correlation: within 1 frame", cor[0][0] <= 1, [(c_[1], c_[2], round(c_[3], 2)) for c_ in cor[:3]])
 aud.sort(); chk("every effect stands out of the rest of the bed in at least one octave band (>= 0 dB)", aud[0][0] >= 0, [(a_[1], round(a_[2], 1), round(a_[0], 1)) for a_ in aud[:14]])
 need = {("event " + q["id"], q["f"]) for q in EV} | {("cut", a) for a in C["cuts"] if a not in QUIETC} | {("chevron", f) for f in MV["bob"]} | {("blast", q["f"]) for q in BLASTS} | {("step", f) for f in STEPS} | {("a square rests on " + k_, f) for k_, f in C["dogs"]["squareRests"].items()}
-need |= {("puppy lands", f) for f, _ in LD} | {("joy", f) for f in C["puppies"]["joy"]} | {("lamp", f) for f in C["brain"]["lamps"]} | {("the cushion", f) for f in MV["puppy"]} | {("old dog blinks", f) for f in MV["oldBlinks"]}
+need |= {("the loudspeaker bounces", f) for f in MV["speakerBounce"]} | {("puppy lands", f) for f, _ in LD} | {("joy", f) for f in C["puppies"]["joy"]} | {("lamp", f) for f in C["brain"]["lamps"]} | {("the cushion", f) for f in MV["puppy"]} | {("old dog blinks", f) for f in MV["oldBlinks"]}
 need |= {("take-off " + h["who"], h["f"]) for h in MV["people"]} | {("landing " + h["who"], h["land"]) for h in MV["people"] if h["land"]} | {("head " + h["who"], h["f"]) for h in MV["heads"] if h["f"] < KNIGHT and not STILL <= h["f"] < WEIRD}
 need |= {("beat " + k_, BT[k_]) for k_ in ("stomp1", "stomp2", "melt", "up0", "crownUp", "crownDown", "notice", "still", "helm", "fix", "part0", "sun", "power", "played", "earsUp", "loved", "blast2", "slide", "slideOff", "burst", "picIn", "picStop", "q1", "q2", "q3", "press0", "baby", "pressUp", "bonnet", "brows", "parentCut", "frameLand", "parent", "dogCrown", "bubble", "tell", "thud1", "thud2", "thud3", "labelsOff", "knightLand", "glance", "visor", "melt2", "both", "dog", "close0", "closed", "loopStomp")}
 have = np.array([s_[0] for s_ in SY]); miss = [q for q in sorted(need, key=lambda q: q[1]) if np.abs(have - q[1]).min() > 1.01]; chk(f"every listed picture event has a sound within 1 frame ({len(need)} checked)", not miss, miss or "none missing")

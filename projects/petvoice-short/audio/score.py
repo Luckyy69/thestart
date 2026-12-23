@@ -154,8 +154,9 @@ def play(C, N, cache):
     def grand(f, bp, b0, b1, g):                        # both orchestras at once: the pomp of the storm in the key of the toys
         toys(f, bp, b0, b1, 1.3 * g, True); tune(TOY, f - b0 * bp, bp, [(vn, 0, .20, -.3), (vn, 12, .14, .3), (I.brass, 0, .17, .1), (hrn, -12, .14, -.15), (I.lowbrass, -12, .10, .2)], b0, b1 - .01)
         for q in range(int(b0), int(np.ceil(b1))): ro, pcs = chord_at(THARM, q); tutti(f + (q - b0) * bp, F(bp) * .8, near(pcs, 50, 7), ro, g * (1 if q == b0 else .75), 1.15); q > b0 and M(I.snare(r_(), .08), f + (q - b0 - .5) * bp, .07 * g, .2)
-    def parent(): bp = (en - .5 - pa_) / 2.0; M(I.timp(38, r_(), 1.0), fl_, .30); doom(fl_, F(pa_ - fl_) * .8, (50, 57, 62, 66), 38, .7); grand(pa_, bp, 0, 2, 1.0); crash(pa_, .10); gliss(pa_, pa_ + 8, near((2, 6, 9), 86, 8), .05, -.5, .5, I.glock)
-    scene("parent", fl_, en - .2, parent, .05, .6, "castle", .25)
+    ps = C.get("dogBlink", en) - .8 if C.get("dogBlink", en) < en else en - .2      # (they stop dead for the old dog)
+    def parent(): bp = (ps - .3 - pa_) / 2.0; M(I.timp(38, r_(), 1.0), fl_, .30); doom(fl_, F(pa_ - fl_) * .8, (50, 57, 62, 66), 38, .7); grand(pa_, bp, 0, 2, 1.0); crash(pa_, .10); gliss(pa_, pa_ + 8, near((2, 6, 9), 86, 8), .05, -.5, .5, I.glock)
+    scene("parent", fl_, ps, parent, .05, .6, "castle", .22)
     # ============ 8. HAPPENED TO YOU?: the theme at peace, until somebody walks ============
     d1, kn, kl = B["thud1"], B["knight"], B["knightLand"]
     def outro():

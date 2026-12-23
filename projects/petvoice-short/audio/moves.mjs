@@ -15,4 +15,6 @@ const blinks = []; for (const w of MAIN) for (let f = 1; f < T; f++) { const p =
 const oldBlinks = []; for (let f = 1; f < T; f++) { const p = beast("old", f), q = beast("old", f - 1); if (p && q && cut(f) === cut(f - 1) && p.lid > 0.97 && q.lid <= 0.97) oldBlinks.push(f); }
 const heads = []; for (const w of MAIN) for (let i = 0; i < edges.length - 1; i++) if (pose(w, edges[i])) for (const f of starts(edges[i], edges[i + 1], (g) => pose(w, g)?.turn ?? 0, 0.05)) heads.push({ who: w, f });
 const puppy = []; for (const s of S.SHOTS) if (s.place === "hall" && beast("puppy", s.a)) puppy.push(...turns(s.a, s.b, (f) => beast("puppy", f)?.hop ?? 0, -1).filter((f) => (beast("puppy", f - 2)?.hop ?? 0) > 0.015));
-writeFileSync(process.argv[2], JSON.stringify({ people, blinks, oldBlinks, heads, puppy, bob: turns(B.tell, B.labelsOff, (f) => S.arrowAt(f / S.FPS).bob, -1) }, null, 1));
+// the giant loudspeaker falls onto its block: the frames of its small bounces after the landing
+const drop = S.spkDrop, sb = []; if (drop) for (let f = B.spkLand + 2; f < B.spkLand + 20; f++) if (drop(f) <= 1e-6 && drop(f - 1) > 1e-6) sb.push(f);
+writeFileSync(process.argv[2], JSON.stringify({ speakerBounce: sb, people, blinks, oldBlinks, heads, puppy, bob: turns(B.tell, B.labelsOff, (f) => S.arrowAt(f / S.FPS).bob, -1) }, null, 1));
