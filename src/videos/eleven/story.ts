@@ -221,7 +221,7 @@ export const crabAt = (f0: number): Crab => {
   if (id === 6) { o.on = true; o.p = CRAB_M; o.lid = 0.55 + 0.45 * Math.max(lidEnv(f, BEAT.crabBlink, 3, 3, 3), 0); o.look = [k1(f, [[128, 0.7], [134, 0.7], [138, 0]]), k1(f, [[128, -0.5], [134, -0.5], [138, 0.05]])]; return o; }
   if (id === 7) { o.on = true; o.p = CRAB_M; o.look = [k1(f, [[172, 0], [176, 0.8]]), 0]; o.lid = 0.45 + 0.55 * lidEnv(f, 168, 2, 1, 2); return o; }
   if (id === 19) { o.on = true; o.p = CRAB_H; o.look = [k1(f, [[607, 0], [612, 0.8], [641, 0.8], [645, 0]]), 0.1]; o.lid = 0.5 + 0.5 * lidEnv(f, 652, 2, 1, 2); return o; }
-  if (id === 20) { const L = BEAT.lastBox; o.on = true; o.s = 1.5; o.p = [-0.02, WALL.y0 + WALL.ny * (BOX.h * WALL.s + 0.008), WALL.z + 0.02]; o.look = [k1(f, [[672, 0], [677, 0.85], [L + 4, 0.85], [L + 8, 0]]), k1(f, [[676, 0], [680, -0.8], [L - 1, 0.1]])]; o.hop = 0.05 * Math.sin(Math.PI * clamp01((f - L) / 8)); o.sq += ring(f, L + 8, -0.12, 3, 0.9); return o; }
+  if (id === 20) { const L = BEAT.lastBox; o.on = true; o.s = 1.28; o.p = [-0.02, WALL.y0 + WALL.ny * (BOX.h * WALL.s + 0.008), WALL.z + 0.02]; o.look = [k1(f, [[672, 0], [677, 0.85], [L + 4, 0.85], [L + 8, 0]]), k1(f, [[676, 0], [680, -0.8], [L - 1, 0.1]])]; o.hop = 0.035 * Math.sin(Math.PI * clamp01((f - L) / 8)); o.sq += ring(f, L + 8, -0.12, 3, 0.9); return o; }
   if (id === 21) { o.on = false; return o; }
   if (id === 22) { const L = BEAT.crabPlop; o.on = true; o.p = CRAB_M; o.hop = dropY(f, L, 1.5, 6, 0.04); o.sq += ring(f, L, -0.16, 3, 0.9); o.look = [k1(f, [[788, 0], [792, 0.5], [800, 0.5], [804, 0]]), k1(f, [[788, 0], [792, -0.8], [800, -0.8], [804, 0.05]])]; o.time = f < BEAT.crabClock12 ? "11:11" : "11:12"; o.lid = 0.45 + 0.55 * lidEnv(f, 809, 2, 1, 2); return o; }
   return o;
