@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8"><title>Bean Stories – hent videoer</title>
+<meta name="claude:search" content="Download-side til Bean Stories. Hver færdig video vises med thumbnail, og man kan gemme videoen i fuld kvalitet, gemme thumbnailen og kopiere titel, beskrivelse og fastgjort kommentar. Gul side med store billeder og knapper.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23a,#1d1424);--ink:light-dark(#1d1424,#fff6dc);--card:light-dark(#fff,#2c2036);--go:light-dark(#1d1424,#ffd23a);--gotx:light-dark(#fff,#1d1424)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1080px;margin:auto;padding:24px 16px}header{padding-bottom:0}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:0 0 6px;font-weight:900;letter-spacing:-.03em}p{margin:0}
+main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+article{background:var(--card);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:38% 1fr}
+article>img{width:calc(100% - 16px);margin:16px 0 0 16px;border-radius:12px;display:block}
+.b{padding:16px;display:flex;flex-direction:column;gap:8px}h2{font-size:19px;line-height:1.2;margin:0;font-weight:900}.s{font-size:14px;opacity:.75}
+button{font:700 16px Inter,system-ui,sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:none;color:var(--ink);padding:8px 12px;cursor:pointer;text-align:center}
+button.go{background:var(--go);color:var(--gotx);border-color:var(--go);min-height:54px}button:disabled{opacity:.7;cursor:default}
+button:focus-visible{outline:3px solid #3d7bff;outline-offset:2px}.m{font-size:14px;min-height:1.5em}
+</style></head><body>
+<header><h1>Bean Stories</h1><p>Tryk på en video for at hente den i fuld kvalitet. Den nyeste står øverst.</p></header>
+<main id="list"><p>Henter listen …</p></main>
+<script>{
+const list=document.getElementById('list'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const dl=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const why={declined:'Du sagde nej. Tryk igen, hvis du vil gemme den.',rate_limited:'Vent lidt, og prøv igen.',host_unavailable:'Appen kan ikke gemme filer. Åbn siden i en browser i stedet.',too_large:'Filen er for stor til appen. Åbn siden i en browser i stedet.'};
+const get=async(urls,total,cb)=>{const out=[];let n=0;for(const u of urls){const r=await fetch(u);if(!r.ok)throw Error('hent '+r.status);const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);n+=value.length;cb(total?Math.min(99,Math.floor(n/total*100)):0)}}if(total&&n!==total)throw Error('ufuldstændig');return new Blob(out)};
+const saver=(btn,msg,label,ready,name,urls,total)=>{let blob;btn.textContent=label;
+ const save=async()=>{const d=await dl;if(!d){msg.textContent='Kan ikke gemme her. Åbn siden i Claude-appen eller på claude.ai.';return}try{await d.save({filename:name,data:blob});msg.textContent='Klar. Vælg Gem video, hvis telefonen spørger.'}catch(e){msg.textContent=why[e.code]||'Det lykkedes ikke. Prøv igen.'}};
+ btn.onclick=async()=>{btn.disabled=true;msg.textContent='';try{if(!blob){btn.textContent='Henter …';blob=await get(urls,total,p=>{btn.textContent='Henter '+(p?p+' %':'…')})}btn.textContent=ready;await save()}catch(e){btn.textContent=label;msg.textContent='Kunne ikke hente filen. Tjek nettet, og prøv igen.'}btn.disabled=false}};
+const copy=(name,text,msg)=>{const b=el('button','','Kopiér '+name);b.onclick=async()=>{try{await navigator.clipboard.writeText(text);b.textContent='Kopieret';setTimeout(()=>b.textContent='Kopiér '+name,1500)}catch(e){msg.textContent=text}};return b};
+fetch('videos.json').then(r=>r.json()).then(L=>{list.replaceChildren(...L.map(v=>{
+ const a=el('article'),i=el('img'),b=el('div','b'),m=el('p','m'),g=el('button','go'),t=el('button');i.src=v.thumb;i.alt='';m.setAttribute('role','status');
+ saver(g,m,'Hent video','Gem video igen',v.id+'_2k.mp4',v.parts,v.size);saver(t,m,'Hent thumbnail','Gem thumbnail igen',v.id+'_thumbnail.png',[v.png],0);
+ b.append(el('h2','',v.title),el('p','s',v.date+' · '+Math.round(v.size/1e6)+' MB'),g,t,copy('titel',v.title,m),copy('beskrivelse',v.description,m),copy('kommentar',v.comment,m),m);a.append(i,b);return a}))}).catch(()=>{list.textContent='Listen kunne ikke hentes. Genindlæs siden.'});
+}</script></body></html>
