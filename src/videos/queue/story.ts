@@ -165,7 +165,7 @@ export type Rider = { w: Who; lane: Lane; z: number; ref: number; a: number; b: 
 const R = (w: Who, lane: Lane, z: number, ref: number, a: number, b: number): Rider => ({ w, lane, z, ref, a, b });
 export const RIDERS: Rider[] = [
   // HOOK (wrapped clock): one after the other glides past BEAN, who stands: al1 (~36), al2 (~57), THE TURTLE (80)
-  R("bean", 0, FAR_Z, 0, -12, 89), R("al1", 1, FAR_Z - 1.1, 0, -12, 89), R("al2", 1, FAR_Z - 2.2, 0, -12, 89), R("turtle", 1, FAR_Z - 3.55, 0, -12, 89), R("ada", 2, FAR_Z - 4.0, 0, -12, 89), R("bo", 2, FAR_Z - 5.0, 0, -12, 89), R("kid", 2, FAR_Z - 6.0, 0, -12, 89),
+  R("bean", 0, FAR_Z, 0, -12, 89), R("al1", 1, FAR_Z - 1.1, 0, -12, 89), R("al2", 1, FAR_Z - 2.2, 0, -12, 89), R("turtle", 1, FAR_Z - 3.55, 0, -12, 89), R("ada", 2, FAR_Z - 7.5, 0, -12, 89),
   // SWITCH (bean: beanSwitch)
   R("al3", 2, FAR_Z - 2.4, 101, 89, 123), R("al1", 0, FAR_Z - 3.2, 101, 89, 123), R("al2", 2, FAR_Z - 3.6, 101, 89, 123),
   // THE STOP: before the turquoise gate
