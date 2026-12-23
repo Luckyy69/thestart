@@ -109,7 +109,7 @@ export const SINK = { x0: -1.8, x1: 1.8, z0: 0.34, z1: 1.02, top: 0.72 };
 export const BLOCK = { x0: 0.42, x1: 1.78, z0: -2.1, z1: -0.24, top: 0.8 };
 export const PENG_A: V3 = [0.86, 0.8, -1.62], PENG_B: V3 = [0.7, 0.8, -0.56], PENG_C: V3 = [0.8, 0.8, -0.56], BOWL: V3 = [1.19, 0.8, -0.56];
 /** where the glass and THE MINT stand on the wall in the hook; BEAN's mouth */
-export const GLASS0: V3 = [0.33, 0.725, 0.72], GLASS1: V3 = [0.43, 0.725, 0.46], MINT0: V3 = [-0.3, 0.725, 0.72], MOUTH: V3 = [0.0, 1.165, 0.24];
+export const GLASS0: V3 = [0.33, 0.725, 0.72], GLASS1: V3 = [0.43, 0.725, 0.46], MINT0: V3 = [-0.27, 0.725, 0.7], MOUTH: V3 = [0.0, 1.165, 0.24];
 /** the sensors' shelves: 4 columns x 3 rows; the walkway in front; the square display */
 export const BOX_S = 0.4, COLS = [-0.675, -0.225, 0.225, 0.675], ROWS = [0.66, 1.18, 1.7], BOX_Z = -0.16, WALK = { y: 0.16, z: 0.36 };
 export const BOXES: { x: number; y: number; c: number; r: number }[] = ROWS.flatMap((y, r) => COLS.map((x, c) => ({ x, y, c, r })));
@@ -201,19 +201,19 @@ export const glassAt = (f0: number): Glass => {
 // ================================================================ THE MINT ================================================================
 /** the smug square sweet: p = its base centre (world), s = its height (m), gl 0 glasses on .. 1 slid down (his eyes show), wink 0..1, grin 0..1, turn -1..1 */
 export type MintS = { on: boolean; p: V3; s: number; rot: number; sq: number; gl: number; wink: number; grin: number; turn: number };
-export const SLIDE_X = (f: number) => k1(f, [[322, -1.12], [BEAT.mintStop, -0.62], [BEAT.slide - 1, -0.62], [363, 0.6]]);
+export const SLIDE_X = (f: number) => k1(f, [[322, -1.12], [BEAT.mintStop, -0.55], [BEAT.slide - 1, -0.55], [363, 0.54]]);
 export const mintAt = (f0: number): MintS => {
   const hk = hookSide(f0), f = hk ? clockOf(f0) : f0, off: MintS = { on: false, p: [0, -30, 0], s: 0.2, rot: 0, sq: 0, gl: 0, wink: 0, grin: 1, turn: 0 }, o: MintS = { ...off, on: true };
   if (hk) {                         // he bounces on the wall ... hop, a curl round the cheek ... and he is gone in a soft green puff before the shut mouth
     if (f >= BEAT.mintIn) return off; const H = BEAT.mintHop, b = Math.abs(Math.sin(((f + 12) / 9.5) * Math.PI)); o.p = [MINT0[0], MINT0[1] + (f < H - 2.5 ? 0.05 * b : 0), MINT0[2]]; o.rot = f < H ? 0.12 * Math.sin((f + 12) * 0.33) : 0; o.turn = 0.5; o.sq = f < H - 3 ? 0.09 * (b - 0.4) : -0.2 * win(f, H - 4, H + 1, 3, 1);
-    if (f >= H) { const u = (f - H) / (BEAT.mintIn - H), A = o.p, C: V3 = [-0.63, 1.22, 0.42], v = 1 - u; o.p = [0, 1, 2].map((i) => v * v * [MINT0[0], MINT0[1], MINT0[2]][i] + 2 * u * v * C[i] + u * u * [MOUTH[0] - 0.02, MOUTH[1] - 0.05, MOUTH[2]][i]) as V3; void A; o.s = 0.2 * (1 - 0.72 * smooth((u - 0.5) / 0.5)); o.rot = -0.2 * Math.sin(u * Math.PI) + 5.4 * smooth((u - 0.1) / 0.9) * 0; o.sq = 0.12 * (1 - u); } return o;
+    if (f >= H) { const u = (f - H) / (BEAT.mintIn - H), A = o.p, C: V3 = [-0.52, 1.2, 0.42], v = 1 - u; o.p = [0, 1, 2].map((i) => v * v * [MINT0[0], MINT0[1], MINT0[2]][i] + 2 * u * v * C[i] + u * u * [MOUTH[0] - 0.02, MOUTH[1] - 0.05, MOUTH[2]][i]) as V3; void A; o.s = 0.2 * (1 - 0.72 * smooth((u - 0.5) / 0.5)); o.rot = -0.2 * Math.sin(u * Math.PI) + 5.4 * smooth((u - 0.1) / 0.9) * 0; o.sq = 0.12 * (1 - u); } return o;
   }
   if (f >= BEAT.trickHop - 3 && f < 215) {   // TRICKED: he hops in along the wall, leans over to us, the glasses slide down, one wink
     const a = BEAT.trickHop - 3, L = BEAT.trick, A: V3 = [-1.25, 0.725, 0.66], M: V3 = [-0.66, 0.725, 0.66], B: V3 = [-0.27, 0.725, 0.68]; o.s = 0.4; o.p = f < a + 5 ? jump(f, a - 1, a + 5, A, M, 0.1) : f < L ? jump(f, a + 5, L, M, B, 0.16) : B; const le = whip(f, L - 1, 8, 0.05, 0.3);
     o.rot = (f < L ? 0.12 * Math.sin((f - a) * 0.6) : 0) + 0.2 * le; o.sq = f < L ? 0.08 : ring(f, L, -0.2, 3, 0.9) + 0.012 * cycSin(f, 1); o.gl = whip(f, 190, 6, 0, 0.15); o.wink = win(f, BEAT.wink, BEAT.wink + 9, 2, 3); o.turn = f < L ? 0.7 : k1(f, [[L, 0.4], [L + 4, 0]]); o.grin = 1; return o;
   }
   if (f >= 322 && f < 388) {        // he strolls in along the walkway, stops, looks at us ... and slides along the row
-    const x = f < 365 ? SLIDE_X(f) : 0.6, go = win(f, 321, BEAT.mintStop, 1, 3), sl = win(f, BEAT.slide, 364, 3, 4), st = Math.abs(Math.sin((f - 322) * 0.5)); o.s = 0.42; o.p = [200 + x, WALK.y + 0.045 * st * go, WALK.z]; o.rot = 0.1 * Math.sin((f - 322) * 0.5) * go - 0.24 * sl + ring(f, 364, 0.14, 4, 0.8) + (f >= 365 ? 0.08 : 0); o.sq = 0.06 * (st - 0.5) * go - 0.14 * win(f, BEAT.slide - 6, BEAT.slide + 1, 4, 2) + 0.05 * sl + ring(f, BEAT.mintStop, -0.1, 3, 0.9) + (f >= 366 ? 0.05 * Math.abs(Math.sin((f - 366) * 0.42)) - 0.02 : 0); o.turn = f < BEAT.mintStop - 1 ? 0.7 : f < BEAT.slide - 2 ? k1(f, [[BEAT.mintStop - 1, 0.7], [BEAT.mintStop + 2, 0]]) : f < 363 ? 0.75 : 0; o.gl = win(f, BEAT.mintStop, BEAT.slide, 3, 3) * 0.8; o.grin = 1; return o;
+    const x = f < 365 ? SLIDE_X(f) : 0.54, go = win(f, 321, BEAT.mintStop, 1, 3), sl = win(f, BEAT.slide, 364, 3, 4), st = Math.abs(Math.sin((f - 322) * 0.5)); o.s = 0.42; o.p = [200 + x, WALK.y + 0.045 * st * go, WALK.z]; o.rot = 0.1 * Math.sin((f - 322) * 0.5) * go - 0.24 * sl + ring(f, 364, 0.14, 4, 0.8) + (f >= 365 ? 0.08 : 0); o.sq = 0.06 * (st - 0.5) * go - 0.14 * win(f, BEAT.slide - 6, BEAT.slide + 1, 4, 2) + 0.05 * sl + ring(f, BEAT.mintStop, -0.1, 3, 0.9) + (f >= 366 ? 0.05 * Math.abs(Math.sin((f - 366) * 0.42)) - 0.02 : 0); o.turn = f < BEAT.mintStop - 1 ? 0.7 : f < BEAT.slide - 2 ? k1(f, [[BEAT.mintStop - 1, 0.7], [BEAT.mintStop + 2, 0]]) : f < 363 ? 0.75 : 0; o.gl = win(f, BEAT.mintStop, BEAT.slide, 3, 3) * 0.8; o.grin = 1; return o;
   }
   if (f >= BEAT.eat0 - 5 && f < BEAT.eat) { // one mint of the bowl (a plain one, no face): hop ... gone before the shut beak
     const u = clamp01((f - BEAT.eat0) / (BEAT.eat - BEAT.eat0)), pg = PENG_C, B: V3 = [pg[0] + 0.02, pg[1] + 0.27, pg[2] + 0.22]; o.p = jump(f, BEAT.eat0, BEAT.eat, [BOWL[0] - 0.05, BOWL[1] + 0.2, BOWL[2] + 0.1], B, 0.14); o.s = 0.13 * (1 - 0.6 * smooth((u - 0.6) / 0.4)); o.rot = -1.2 * u; o.sq = f < BEAT.eat0 ? -0.2 * win(f, BEAT.eat0 - 5, BEAT.eat0 + 1, 3, 1) : 0.1; o.grin = -1; return o;
@@ -408,9 +408,9 @@ export const CAMS: Record<number, CK[]> = {
     FR(144, X(0.24), 1.6, 0.5, 40, -3, { cy: 1.5 }), FR(168, X(0.24), 1.57, 0.5, 40, -2, { cy: 1.5, ease: "push" }),
     FR(168, X(0.13), 1.62, 0.47, 40, 2, { cy: 1.42 }), FR(215, X(0.12), 1.56, 0.47, 40, 0, { cy: 1.4, ease: "push" })],
   3: [FR(215, X(0.3), 1.6, 0.5, 42, -11, { cy: 1.44 }), FR(252, X(0.28), 1.55, 0.5, 42, -9, { cy: 1.42, ease: "push" })],
-  4: [FR(252, RX(-0.36), 1.3, 0.42, 40, -4, { hy: 1.4 }), FR(299, RX(0.3), 1.26, 0.42, 40, 3, { hy: 1.4, ease: "in" }),
+  4: [FR(252, RX(0), 1.86, 0.4, 42, -3, { hy: 1.62 }), FR(299, RX(-0.225), 1.28, 0.42, 40, 0, { hy: 1.4, ease: "in" }),
     FR(299, RX(-0.225), 0.7, 0.46, 38, 0, { hy: 0.87 }), FR(322, RX(-0.225), 0.66, 0.46, 38, 0, { hy: 0.87, ease: "push" }),
-    FR(322, RX(-0.28), 1.32, 0.53, 40, 0, { hy: 0.62, cy: 0.95 }), FR(346, RX(-0.28), 1.3, 0.53, 40, 0, { hy: 0.62, cy: 0.95, ease: "push" }), FR(365, RX(0.27), 1.28, 0.53, 40, 0, { hy: 0.62, cy: 0.95, ease: "in" }),
+    FR(322, RX(-0.225), 1.32, 0.53, 40, 0, { hy: 0.62, cy: 0.95 }), FR(346, RX(-0.225), 1.3, 0.53, 40, 0, { hy: 0.62, cy: 0.95, ease: "push" }), FR(365, RX(0.225), 1.28, 0.53, 40, 0, { hy: 0.62, cy: 0.95, ease: "in" }),
     FR(365, RX(0), 1.86, 0.4, 42, 0, { hy: 1.62 }), FR(388, RX(0), 1.8, 0.4, 42, 0, { hy: 1.62, ease: "push" })],
   5: [FR(388, BX(0), 1.64, 0.51, 42, -4, { cy: 1.56 }), FR(446, BX(0), 1.57, 0.51, 42, 0, { cy: 1.56, ease: "push" })],
   6: [FR(446, BX(0), 1.62, 0.52, 42, 3, { cy: 1.55 }), FR(495, BX(0), 1.55, 0.52, 42, 0, { cy: 1.55, ease: "push" })],
@@ -418,7 +418,7 @@ export const CAMS: Record<number, CK[]> = {
     { f: 528, pos: [598.87, 1.5, 2.3], look: [598.45, 0.95, -0.4], fov: 38 }, { f: 556, pos: [598.72, 1.42, 1.95], look: [598.42, 0.93, -0.4], fov: 38, ease: "push" },
     FR(556, FX(0.02, 0, 0.4), 1.6, 0.64, 42, 0, { hy: 0.28, cy: 0.66 }), FR(589, FX(0.02, 0, 0.4), 1.54, 0.64, 42, 0, { hy: 0.28, cy: 0.64, ease: "push" }),
     FR(589, FX(-0.1, 0, 0.4), 1.8, 0.65, 42, 5, { hy: 0.28, cy: 0.82 }), FR(619, FX(-0.12, 0, 0.4), 1.74, 0.65, 42, 4, { hy: 0.28, cy: 0.8, ease: "push" })],
-  8: [FR(619, TX(0), 1.6, 0.45, 40, 5, { cy: 1.5 }), FR(656, TX(0), 1.55, 0.45, 40, 2, { cy: 1.48, ease: "push" }), FR(656, TX(-0.05), 1.26, 0.41, 38, -3, { cy: 1.48 }), FR(685, TX(-0.05), 1.22, 0.41, 38, -1, { cy: 1.47, ease: "push" }),
+  8: [FR(619, TX(0), 1.6, 0.485, 40, 5, { cy: 1.5 }), FR(656, TX(0), 1.55, 0.485, 40, 2, { cy: 1.48, ease: "push" }), FR(656, TX(-0.05), 1.26, 0.41, 38, -3, { cy: 1.48 }), FR(685, TX(-0.05), 1.22, 0.41, 38, -1, { cy: 1.47, ease: "push" }),
     FR(685, TX(-0.04), 1.2, 0.41, 40, 0, { cy: 1.48 }), FR(721, TX(-0.04), 1.16, 0.41, 40, 0, { cy: 1.47, ease: "push" })],
   9: [FR(721, X(0.3), 1.62, 0.53, 40, -3, { cy: 1.48 }), FR(733, X(0.3), 1.6, 0.53, 40, -3.5, { cy: 1.47 }), FR(786, X(0.3), 1.57, 0.53, 40, -5, { cy: 1.47, ease: "push" }), FR(786, X(0.42), 1.62, 0.44, 40, -4, { cy: 1.52 }), FR(834, X(0.44), 1.56, 0.44, 40, -3, { cy: 1.5, ease: "push" })],
 };

@@ -22,7 +22,7 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   laugh: { start: B.laugh, atBowl: B.atBowl, seeBean: B.seeBean, seeLens: B.seeLens, eat0: B.eat0, eat: B.eat, storm: B.storm, bliss: B.bliss, loopCut: B.loopCut }, slideP: [B.slideP, B.atBowl], bubWin: S.BUB_WIN, tellWin: S.TELL_WIN, labelsOff: B.labelsOff,
   frames: { place: F.map(place), heat: per((f) => S.heatAt(id(f), f)), frost: per((f) => (place(f) === "isle" ? S.frostAt(f) : 0)), freeze: per((f) => { const q = S.freezeAt(id(f), f); return q.k * Math.min(1, q.r / 12); }), dusk: per((f) => S.duskAt(id(f), f)),
     sensorsOn: per((f) => (place(f) === "room" ? S.BOXES.reduce((a, _q, i) => a + S.boxAt(i, f).on, 0) / S.BOXES.length : 0)), alarm: per((f) => (place(f) === "brain" ? S.alarmAt(f) : 0)), storm: per((f) => S.stormAt(f)), foam: per((f) => S.foamAt(f).k),
-    beetles: F.map((f) => (place(f) === "field" ? S.beetlesAt(f).length : 0)), beetleStep: per((f) => (place(f) === "field" ? Math.max(0, ...S.beetlesAt(f).map((b) => b.hop)) : 0)), mintX: per((f) => { const m = S.mintAt(f); return m.on ? m.p[0] : 0; }),
+    beetles: F.map((f) => (place(f) === "field" ? S.beetlesAt(f).length : 0)), beetleStep: per((f) => (place(f) === "field" ? Math.max(0, ...S.beetlesAt(f).map((b) => b.hop)) : 0)), mintX: per((f) => { const m = S.mintAt(f); return m.on ? m.p[0] - (place(f) === "room" ? S.ROOM[0] : 0) : 0; }),
     on: Object.fromEntries(S.ALL.map((w) => [w, F.map((f) => (S.placeOf(w, f) && S.inShot(id(f)).includes(w) ? 1 : 0))])) } };
 o.beetleHops = rises((f) => (place(f) === "field" ? Math.max(0, ...S.beetlesAt(f).map((b) => b.hop)) : 0) / 0.04);
 const j = JSON.stringify(o, null, 1); if (process.argv[2]) writeFileSync(process.argv[2], j); else console.log(j);
