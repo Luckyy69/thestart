@@ -97,7 +97,7 @@ const Picture: React.FC<{ kit: Kit }> = ({ kit }) => {
  *  a boundary are snapped onto it (see words.ts for the cut words); hangs are trimmed at boundaries (never a
  *  spoken span). CAP_ISSUES must stay empty. */
 const BOUNDS = [...new Set([...CUTS, ...CAP_Y.slice(1).filter((r, i) => r[2] !== CAP_Y[i][2]).map((r) => r[0])])].filter((b) => b < TOTAL).sort((x, y) => x - y);
-const CAP_WORDS = WORDS.map((w) => {
+const CAP_WORDS = WORDS.filter((w) => w.s * 30 < TELL_WIN[0]).map((w) => {
   const c = BOUNDS.find((k) => Math.abs(w.s * 30 - k) < 1.5);
   return { ...w, w: w.w.replace(/["“”]/g, ""), s: c !== undefined ? c / 30 + 0.0299 : w.s };
 }).map((w) => {
