@@ -270,7 +270,7 @@ for q in EV:
 taken = lambda f, d=1: min(abs(f - s_[0]) for s_ in SY if s_[1]) <= d
 # ---- the hook, before and after
 S(G.jelly(F(HUSH + .6 - (SLIP + 3)), 120, 215), SLIP + 3, .17, .4, "the giant cake trembles", "start")
-S(add(nrm(G.flap(r_(), .08, 900, 3600)), .6 * nrm(G.creak(r_(), .07, 420, 640, 130))), STARE, .22, 0, "all heads whip round")
+S(add(nrm(G.flap(r_(), .08, 900, 3600)), .6 * nrm(G.creak(r_(), .07, 420, 640, 130))), STARE, .27, 0, "all heads whip round")
 # THE TAPE = the real hook, tune and splat and all: what the screens show is what the loudspeaker says
 TB = bus()
 for f, nm, x, gg, p, how in SY:
@@ -323,7 +323,7 @@ for k, m, p, t_ in (("nose", 82, -.5, "his nose is green: squeak"), ("mirror", 9
         if not taken(f): S(ting(m, .4) if k == "mirror" else add(nrm(G.tock(r_(), 380)), .6 * nrm(G.flap(r_(), .06))) if k == "shoe" else add(nrm(squeak(m, m + 5, .09)), .4 * nrm(G.creak(r_(), .08, 500, 650, 130))), f, .15, p, t_)
 S(add(THUMP(150, 40, .7, .16), .6 * nrm(ting(97, .9))), SAW, .62, 0, "SAW it: the whole park opens up")
 for i, f in enumerate(MV["eyesSaw"]):
-    if not taken(f) and abs(f - GLANCE) > 1: S(add(nrm(squeak(88, 92, .06)), .4 * nrm(pip())), f, .13, (.5, -.5)[i % 2], "he looks round: nobody")
+    if not taken(f) and abs(f - GLANCE) > 1: S(add(nrm(squeak(88, 92, .06)), .4 * nrm(pip())), f, .20, (.5, -.5)[i % 2], "he looks round: nobody")
 S(add(nrm(I.pizz(76, r_(), .3)), .6 * nrm(pip(1250))), GLANCE, .22, 0, "... oh."); S(slide(76, 58, F(SLG - SLO) * .85, .3, 1.5), SLO, .15, .3, "the slice slides off", "start")
 # ---- people hop and land, eyes blink
 PX = {"mini": .1, "pal": 0, "ada": 0, "g5": 0, "g7": 0, "g0": -.35}
