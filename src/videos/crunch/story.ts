@@ -37,7 +37,7 @@ export const BEAT = {
   still: WF.suddenly, shine: 440, fresher: WF.fresher,
   brain: WF.because, listens: WF.listens, loud: WF.crunch3, fresh: WF.fresh, ten1: WF.fresh, ten2: WF.fresh + 5, ten3: WF.fresh + 10,
   so: WF.so, glare: 640, gold: WF.youre2, medal: WF.expert,
-  end: WF.has, bubble: WF.happened, tell: WF.tell, labelsOff: 785, laugh: 789, seeL: 791, seeR: 797, seeUs: 802, eat0: 804, crunch: 813, rise: 817, bow: 825, loopCut: 843, endF: TOTAL,
+  end: WF.has, bubble: WF.happened, tell: WF.tell, labelsOff: 785, laugh: 789, seeL: 791, seeR: 796, seeUs: 800, eat0: 802, crunch: 810, rise: 817, bow: 825, loopCut: 843, endF: TOTAL,
 } as const;
 
 export type Look = "gala" | "sick" | "night" | "lab" | "gold" | "ctrl" | "red" | "brain" | "expert";
@@ -128,7 +128,7 @@ export const GUESTS: Seat[] = (() => {
 /** how far the near rows are up 0..1 */
 export const nearAt = (s: Seat, f0: number): number => { const f = hookSide(f0) ? clockOf(f0) : f0, w = 4 * s.ph; if (hookSide(f0)) return 1 - smooth((f + 8 - 0.5 * w) / 7); if (f >= 634 && f < 680) return 0.66 * smooth((f - 634 - 2 * w) / 7); if (f >= 680 && f < 729) return 0.66 + 0.26 * smooth((f - BEAT.medal - w) / 6); return f >= BEAT.rise ? smooth((f - BEAT.rise + 1 - w) / 7) : 0; };
 /** the lab: ADA, PAL, the plates, the hero chip; the display of the control room (columns, rows) */
-export const LAB_X = [-0.365, 0.365], HERO: V3 = [200, 0.725, 0.7], LEVEL = { cols: 9, rows: 8, p: [400, 2.16, -1.15] as V3, w: 1.62, h: 1.3 };
+export const LAB_X = [-0.4, 0.4], HERO: V3 = [200, 0.725, 0.7], LEVEL = { cols: 9, rows: 8, p: [400, 2.16, -1.15] as V3, w: 1.62, h: 1.3 };
 export const SPK_X = 0.83;
 
 // ================================================================ THE CAST ================================================================
@@ -437,7 +437,7 @@ export const CAMS: Record<number, CK[]> = {
   6: [FR(403, LX(0), 1.56, 0.46, 40, 0, { cy: 1.4 }), FR(438, LX(0), 1.53, 0.46, 40, 0, { cy: 1.4, ease: "lin" }), FR(438, LX(0), 1.57, 0.45, 40, 5, { cy: 1.38 }), FR(487, LX(0), 1.5, 0.45, 40, 2, { cy: 1.38, ease: "push" })],
   7: [FR(487, BX(0), 1.62, 0.53, 42, -4, { cy: 1.46 }), FR(550, BX(0), 1.55, 0.53, 42, -1, { cy: 1.46, ease: "push" }), FR(550, BX(0.0), 1.22, 0.47, 40, 3, { cy: 1.42 }), FR(597, BX(0.0), 1.16, 0.47, 40, 1, { cy: 1.42, ease: "push" }), FR(597, BX(0), 1.6, 0.54, 42, 0, { cy: 1.44 }), FR(628, BX(0), 1.56, 0.54, 42, 0, { cy: 1.44, ease: "push" })],
   8: [FR(628, X(0.3), 1.62, 0.5, 40, 1, { cy: 1.46 }), FR(680, X(0.3), 1.56, 0.5, 40, -1, { cy: 1.46, ease: "push" }), FR(680, X(0.27), 1.5, 0.47, 40, 1, { cy: 1.42 }), FR(729, X(0.27), 1.42, 0.47, 40, 0, { cy: 1.42, ease: "push" })],
-  9: [FR(729, X(0.3), 1.64, 0.53, 40, -3, { cy: 1.48 }), FR(789, X(0.3), 1.57, 0.53, 40, -4.5, { cy: 1.47, ease: "push" }), FR(789, HX(-0.02), 0.92, 0.56, 40, 0, { hy: 0.28, cy: 0.44 }), FR(813, HX(-0.02), 0.82, 0.57, 40, 0, { hy: 0.28, cy: 0.42, ease: "push" }), FR(817, HX(-0.02), 0.94, 0.56, 42, 0, { hy: 0.28, cy: 0.46, ease: "hit" }), FR(817, X(0.34), 1.7, 0.6, 42, -2, { cy: 1.4 }), FR(843, X(0.34), 1.62, 0.6, 42, -3, { cy: 1.38, ease: "push" })],
+  9: [FR(729, X(0.3), 1.64, 0.53, 40, -3, { cy: 1.48 }), FR(789, X(0.3), 1.57, 0.53, 40, -4.5, { cy: 1.47, ease: "push" }), FR(789, HX(-0.02), 0.92, 0.56, 40, 0, { hy: 0.28, cy: 0.44 }), FR(810, HX(-0.02), 0.82, 0.57, 40, 0, { hy: 0.28, cy: 0.42, ease: "push" }), FR(817, HX(-0.02), 0.94, 0.56, 42, 0, { hy: 0.28, cy: 0.46, ease: "hit" }), FR(817, X(0.34), 1.7, 0.6, 42, -2, { cy: 1.4 }), FR(843, X(0.34), 1.62, 0.6, 42, -3, { cy: 1.38, ease: "push" })],
 };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
