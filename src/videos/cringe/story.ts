@@ -18,7 +18,7 @@ export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
 
 export const HOOK_LINES = ["WHY YOUR BRAIN", "REPLAYS", "*CRINGE*"];
-export const HOOK_OUT = 54, HOOK_TOP = 0.122, HOOK_BOTTOM = 0.285, HOOK_SIZE = 112, HOOK_WORD_GAP = 0.14;
+export const HOOK_OUT = 54, HOOK_TOP = 0.122, HOOK_BOTTOM = 0.285, HOOK_SIZE = 99, HOOK_WORD_GAP = 0.14;
 export const HOOK_PULSE = [22];
 export const CAP_OFF: [number, number] = [0, 54];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
@@ -125,7 +125,7 @@ export const BUTTON: V3 = [400.52, 0.7, 0.68];
 export const OWL_BED: V3 = [200.56, 1.785, -0.58], OWL_TREE: V3 = [-1.0, 2.02, -2.95], WINB = { p: [199.42, 2.34, -0.96] as V3, w: 0.7, h: 0.7 };
 /** THE AMPHITHEATRE: 3 rows x 4 seats, each in front of its own square light panel */
 export const COLS = [-0.84, -0.28, 0.28, 0.84], ROWS = [0, 1, 2], ROW_H = 0.58;
-export const SEATS: { x: number; y: number; z: number; r: number; c: number }[] = ROWS.flatMap((r) => COLS.map((x, c) => ({ x: x * (1 + 0.03 * r) + (r % 2 ? 0.08 : -0.08), y: 0.16 + ROW_H * r, z: -1.75 - 0.6 * r, r, c })));
+export const SEATS: { x: number; y: number; z: number; r: number; c: number }[] = ROWS.flatMap((r) => COLS.map((x, c) => ({ x: x * (1 + 0.03 * r) + (r % 2 ? 0.05 : -0.05), y: 0.16 + ROW_H * r, z: -1.75 - 0.6 * r, r, c })));
 export const TILE: V3 = [600, 3.5, -3.2];
 
 /** THE TRUTH (637 - 677) is played square to a lens that looks at the cake from the left: C1 = its middle on the lawn; TR(s, u) = s m to the right, u m toward the lens */
@@ -152,7 +152,7 @@ export const inShot = (id: number): Who[] => { const s = SHOTS[id - 1]; if (id =
 /** where BEAN stands d frames after the impact */
 const beanX = (d: number) => k1(d, [[-13, GREET_X], [-9, GREET_X - 0.07], [0, -0.12], [6, CRATER_X - 0.1], [11, CRATER_X + 0.02], [15, CRATER_X]]);
 /** frames since the crash of this picture (NaN = none) */
-export const crashD = (f: number): number => { if (hookSide(f)) return clockOf(f) - BEAT.crash1; if (f >= 110 && f < 134) return f - BEAT.crash2; if (f >= 582 && f < 637) return 200; if (f >= 637 && f < 704) return f - BEAT.crash3; return NaN; };
+export const crashD = (f: number): number => { if (hookSide(f)) return clockOf(f) - BEAT.crash1; if (f >= 110 && f < 134) return f - BEAT.crash2; if (f >= 582 && f < 637) return 200; if (f >= 637 && f < 704) return Math.max(-7, f - BEAT.crash3); return NaN; };
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const hk = hookSide(f), pl = hk ? "party" : shotAt(f).place, s = hk ? 1 : shotAt(f).id;
@@ -405,7 +405,7 @@ export const CAMS: Record<number, CK[]> = {
   5: [FR(134, NX(0.06), 1.4, 0.55, 40, 0, { cy: 1.9 }), FR(164, NX(0.06), 1.34, 0.55, 40, 0, { cy: 1.88, ease: "push" })],
   6: [FR(164, BX(0), 1.62, 0.56, 42, 5, { cy: 1.42 }), FR(188, BX(0), 1.56, 0.56, 42, 2, { cy: 1.42, ease: "push" })],
   7: [FR(188, NX(0.04), 1.4, 0.55, 40, 3, { cy: 1.86 }), FR(213, NX(0.04), 1.32, 0.55, 40, 2, { cy: 1.84, ease: "push" }), FR(213, NX(0.02), 1.66, 0.62, 42, -3, { cy: 1.9 }), FR(250, NX(0.02), 1.6, 0.62, 42, -2, { cy: 1.88, ease: "push" })],
-  8: [FR(250, SX(0), 1.8, 0.52, 42, -5, { cy: 1.62 }), FR(302, SX(0), 1.7, 0.52, 42, 0, { cy: 1.6, ease: "push" }), FR(302, SX(0), 1.36, 0.52, 40, 3, { cy: 1.42 }), FR(335, SX(0), 1.3, 0.52, 40, 1, { cy: 1.42, ease: "push" }), FR(341, SX(0), 1.6, 0.47, 42, -2, { cy: 1.36, ease: "hit" }), FR(362, SX(0), 1.55, 0.47, 42, 0, { cy: 1.36, ease: "push" })],
+  8: [FR(250, SX(0), 1.8, 0.52, 42, -5, { cy: 1.62 }), FR(302, SX(0), 1.7, 0.52, 42, 0, { cy: 1.6, ease: "push" }), FR(302, SX(0), 1.42, 0.52, 40, 3, { cy: 1.42 }), FR(335, SX(0), 1.37, 0.52, 40, 1, { cy: 1.42, ease: "push" }), FR(341, SX(0), 1.6, 0.47, 42, -2, { cy: 1.36, ease: "hit" }), FR(362, SX(0), 1.55, 0.47, 42, 0, { cy: 1.36, ease: "push" })],
   9: [FR(362, SX(0, 0, -1.9), 2.62, 0.485, 40, 0, { hy: 2.0, cy: 2.2 }), FR(429, SX(0, 0, -1.9), 2.54, 0.485, 40, 0, { hy: 2.0, cy: 2.2, ease: "push" })],
   10: [FR(429, SX(0, 0, -1.9), 2.4, 0.49, 40, -4, { hy: 2.0, cy: 2.2 }), FR(475, SX(0, 0, -1.9), 2.3, 0.49, 40, -1, { hy: 2.0, cy: 2.2, ease: "push" })],
   11: [FR(475, RX(0), 1.56, 0.525, 40, -3, { cy: 1.36 }), FR(499, RX(0), 1.48, 0.525, 40, 0, { cy: 1.36, ease: "push" }), FR(499, RX(1), 1.56, 0.525, 40, 3, { cy: 1.36 }), FR(516, RX(1), 1.48, 0.525, 40, 1, { cy: 1.36, ease: "push" }), FR(516, RX(2), 1.56, 0.525, 40, -3, { cy: 1.36 }), FR(534, RX(2), 1.48, 0.525, 40, -1, { cy: 1.36, ease: "push" })],
