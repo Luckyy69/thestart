@@ -23,7 +23,7 @@ export const SEAT_SC = 1;
 /** the size of a whole person (story SIZE) + the half width of the torso (m) */
 const WIDE: Record<Sitter, number> = { bean: 0.218, mom: 0.21, pal: 0.21, mini: 0.218 };
 /** the half width now (a full belly pushes the sweater out) */
-const wide = (s: { who: Sitter; fat: number }) => WIDE[s.who] * (1 + 0.34 * s.fat);
+const wide = (s: { who: Sitter; fat: number }) => WIDE[s.who] * (1 + 0.48 * s.fat);
 /** a character's live base (world) at t (poseAt.p; the hop is drawn on the card) */
 export const baseAt = (who: Sitter, id: number, t: number): V3 => { const o = t < 0 ? null : actAt(who, t); return o && o.on ? o.p : seatAt(who, id); };
 /** a character's card for shot id at t: its origin = his LIVE base, turned to face the shot camera (a 2D cut-out never seen edge-on). Card units are metres x UM
@@ -85,7 +85,7 @@ export const sitState = (who: Sitter, id: number, f: number, o: Act, J: Proj, lt
   const h: HeadS = { who, lt, yaw, pitch: o.pitch, tilt: o.tilt, lidL: o.lidL, lidR: o.lidR, look: o.look, wide: o.wide, happy: o.happy, brow: o.brow, mouth: o.mouth, mk: o.mk, blush: o.blush, hl: o.hl, hy: o.hy, bL: o.bL, bR: o.bR, worry: o.worry, cheek: o.cheek, rim: rimC, ear: o.ear, blow: o.blow, eyeK: o.eyeK, fl: o.blow > 0.02 ? f * 1.15 + WHO_PH[who] : 0, pupil: o.pupil, wind: o.wind };
   const S3 = (sd: -1 | 1): V3u => J.un(bodyU(hip, phi, sd * SH_X, SH_Y + br * 0.5 + o.shrug), M(0.03));
   // REST: both arms relaxed at the belly SIDES, short + softly bent, mittens above the waistband; they float a little out + up in a hop (never across the body)
-  const sqx = Math.max(1, 1 - 0.75 * o.sq), out = (WIDE[who] * (1 + 0.34 * o.fat) + 0.034 + 0.012 * o.fat) / sqx, ry = 0.8 + 0.02 * o.fat + o.hop + 0.6 * o.shrug, lift = 0.03 * Math.max(-0.6, o.hy) + 0.2 * Math.max(0, Math.min(0.3, o.hop)), tw = 0.018 * o.turn + 0.27 * Math.sin(o.bend) - 0.04 * o.hl, pal = 0;
+  const sqx = Math.max(1, 1 - 0.75 * o.sq), out = (WIDE[who] * (1 + 0.48 * o.fat) + 0.034 + 0.012 * o.fat) / sqx, ry = 0.8 + 0.02 * o.fat + o.hop + 0.6 * o.shrug, lift = 0.03 * Math.max(-0.6, o.hy) + 0.2 * Math.max(0, Math.min(0.3, o.hop)), tw = 0.018 * o.turn + 0.27 * Math.sin(o.bend) - 0.04 * o.hl, pal = 0;
   const arm = (sd: -1 | 1, q: [number, number]) => armTo(J, S3(sd), U(hip[0] + sd * (out + soft(q[0], 0.02)) + tw, ry + soft(q[1] + lift, 0.05) + pal), 0.13, Math.PI - sd * (0.16 + 1.2 * q[0] + 1.1 * Math.max(0, q[1])), [sd * (0.42 + 0.3 * o.elb), 0.3 - 0.08 * o.elb, -0.85 + 0.2 * o.elb], 0, true);
   return { who, id, f, lt, hip, phi, hc, tilt: o.tilt, hs: 1, br, h, armR: arm(-1, o.aR), armL: arm(1, o.aL), floor: o.hop, lift: 0, liftL: 0, shoeSq: Math.max(0, -o.sq * 3), sq: o.sq, lean: o.lean, cos: o.costume, rimC, rim2: rimAt(id, f)[1], blow: o.blow, fl: h.fl, elb: o.elb, hl: o.hl, hy: o.hy, twist: o.turn, shrug: o.shrug, fat: o.fat, pz: o.p[2] };
 };

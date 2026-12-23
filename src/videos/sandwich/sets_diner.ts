@@ -45,6 +45,6 @@ export class Diner {
   update(id: number, f: number) {
     this.pl.update(id, f); this.mess.visible = id === 7 && f < 608; this.hot.visible = id === 7 && f < 608; const o = doorsAt(f), l = lampsAt(id, f), C = new THREE.Color("#ffc070"), c0 = new THREE.Color("#5a4a78"), c1 = new THREE.Color("#ffe09a"); this.dl.rotation.y = -1.75 * o; this.dr.rotation.y = 1.75 * o;
     LAMPS.forEach(([x, , z], i) => { const k = i % 2 ? Math.min(1, l) : Math.max(0, (l - 0.38) / 0.62), q = Math.max(0, Math.min(1, k)); this.lm[i].color.copy(c0).lerp(c1, q).multiplyScalar(0.9 + 0.5 * q); this.g.col(i, C, 0.42 * q); this.pool[i].set(new THREE.Vector3(x, 0.02, z), 1.3, 1.1, C, 0.22 * q); });
-    this.g.commit(true); this.neon.opacity = (0.35 + 0.65 * Math.min(1, l)) * (1 - 0.12 * Math.max(0, cycSin(f, 2))); this.beyond.color.set("#ffd98a").multiplyScalar(1.25); const w = Math.max(0, Math.min(1, o)); this.dg.col(0, new THREE.Color("#ffd28a"), 0.85 * w); this.dg.col(1, new THREE.Color("#ffb45a"), 0.4 * w); this.dg.commit(w > 0.01); this.pool[LAMPS.length].set(new THREE.Vector3(DOOR.x, 0.03, -1.9), 1.7, 2.2, C, 0.5 * w);
+    this.g.commit(true); this.neon.opacity = (0.35 + 0.65 * Math.min(1, l)) * (1 - 0.12 * Math.max(0, cycSin(f, 2))); this.beyond.color.set("#ffd98a").multiplyScalar(1.25); const w = Math.max(0, Math.min(1, o)); this.dg.col(0, new THREE.Color("#ffd28a"), 0.85 * w); this.dg.col(1, new THREE.Color("#ffb45a"), 0.22 * w); this.dg.commit(w > 0.01); this.pool[LAMPS.length].set(new THREE.Vector3(DOOR.x, 0.03, -1.9), 1.7, 2.2, C, 0.5 * w);
   }
 }
