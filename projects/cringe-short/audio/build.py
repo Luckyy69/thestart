@@ -249,7 +249,7 @@ for q in EV:
         S(G.splat(r_(), k_, 1.25 if n_ == 1 else 1.1), f, 1.25 if n_ == 1 else 1.15, 0, "THE CAKE: one huge soft splat" if n_ == 1 else "AGAIN!: the cake, from below")
         S(add(nrm(G.crackle(r_(), .25, 120, (1500, 4200), [(0, 1), (1, 0)])), *(at(nrm(G.china(r_(), q_)) * (1 - .12 * j), .012 + .035 * j) for j, q_ in enumerate((.8, 1.1, 1.3)))), f, .34, .3, "")
         for j, (df, g_) in enumerate(((5.4, .56), (7.4, .32), (10.8, .26)) if n_ == 1 else ((6, .44), (8.5, .30), (10.8, .24), (16, .2), (18.5, .14))): S(G.plop(r_(), .8 + .25 * j), f + df, g_, (-.6, .5, -.2, .7, -.5)[j], "lumps of cake come down" if j == 0 else "")
-        if n_ == 1: S(G.rolling(r_(), F(SHRINK - 4 - (f + 8.5))), f + 8.5, .23, .45, "the last plate rolls ... and lies down", "start")
+        if n_ == 1: S(G.rolling(r_(), F(SHRINK - 4 - (f + 8.5))), f + 8.5, .30, .45, "the last plate rolls ... and lies down", "start")
         else: S(at(nrm(G.china(r_(), .55, .5)), .0), f + 12, .16, .5, "one plate")
     elif i == "slice": S(add(nrm(G.plop(r_(), .8)), .6 * nrm(G.tock(r_(), 300)), .5 * nrm(I.pizz(57 if n_ == 1 else 55, r_(), .3)), .5 * at(nrm(bloop(260, 520, .1, .03)), .03)), f, .48, .05, "PLOP: the slice sits on his head")
     elif i == "spotlight": S(spotc(), f, .46, 0, "ka-chunk: the spotlight")
@@ -407,6 +407,7 @@ def render():
     return x, x + .08 * circ(lambda z: convolve_st(z, WET), x * SFXR)      # (nearly no room in the last laugh: dry)
 HK = np.zeros(N)                                     # under a big word its hit keeps its first blow (85 ms), the ringing after it makes room
 for f in HITS + (HALF, SIGN, PLAY): HK = np.maximum(HK, np.interp(TIME - F(f), [-.03, -.008, .085, .16], [0, 8, 8, 0]))      # dB
+CAKE = np.minimum.reduce([np.interp(TIME - F(f), [-.05, -.02, .2, .3], [0, -5, -5, 0]) for f in (CR1, CR2)])      # (a crash that slips into a gap between two words must not shout)
 SOS = signal.butter(2, 180, "lowpass", fs=SR, output="sos"); SOX = signal.butter(3, 6000, "highpass", fs=SR, output="sos")
 IW = [(ns(w["s"]), ns(w["e"])) for w in words]
 VE_ = np.sqrt(np.maximum(ndimage.uniform_filter1d(v[0] ** 2, ns(.03)), 0))
@@ -417,14 +418,14 @@ def curve_g(g):                                      # per-word gains (dB) -> a 
     for i, w in enumerate(words):
         nx = words[i + 1]["s"] if i + 1 < len(words) else words[0]["s"] + N / SR; we = WEND[i]; xs += [w["s"], we]; ys += [g[i], g[i]]; gap = nx - we
         if gap > 0.16: r = min(0.12, gap * 0.4); xs += [we + r, nx - r * 0.7]; ys += [0, 0]
-    xs, ys = np.array(xs), np.array(ys); o = np.argsort(xs, kind="stable"); c = np.interp(TIME, xs[o], ys[o], period=N / SR); return np.minimum(c + HK, np.maximum(c, 0))
+    xs, ys = np.array(xs), np.array(ys); o = np.argsort(xs, kind="stable"); c = np.interp(TIME, xs[o], ys[o], period=N / SR); return np.minimum(np.minimum(c + HK, np.maximum(c, 0)), CAKE)
 speech = lambda x: bp(x, 300, 5000)                  # THE SPEECH BAND
 vS = speech(v)
 def ratios(b): z = speech(b); return np.array([rms(vS[:, p:q]) - rms(z[:, p:q]) for p, q in IW])
 def ratiosF(b): return np.array([rms(v[:, p:q]) - rms(b[:, p:q]) for p, q in IW])
 want = np.full(len(words), MARGIN); want[0] = FIRST_
 def guard(B):                                        # a click guard for the bed: where a pile-up of bright attacks gets too steep, only its highs step back, for a few ms
-    HI = B - circ(lambda z: signal.sosfiltfilt(signal.butter(2, 2500, fs=SR, output="sos"), z, axis=-1), B); e = ndimage.maximum_filter1d(np.abs(np.diff(B, axis=1, prepend=B[:, -1:])).max(0), ns(.004), mode="wrap"); k = ndimage.uniform_filter1d(np.minimum(1, .080 / (e + 1e-9)), ns(.002), mode="wrap") ** 1.5; B = B - HI * (1 - k)
+    HI = B - circ(lambda z: signal.sosfiltfilt(signal.butter(2, 2500, fs=SR, output="sos"), z, axis=-1), B); e = ndimage.maximum_filter1d(np.abs(np.diff(B, axis=1, prepend=B[:, -1:])).max(0), ns(.004), mode="wrap"); k = ndimage.uniform_filter1d(np.minimum(1, .062 / (e + 1e-9)), ns(.002), mode="wrap") ** 1.5; B = B - HI * (1 - k)
     H9 = circ(lambda z: signal.sosfiltfilt(signal.butter(3, 9000, "highpass", fs=SR, output="sos"), z, axis=-1), B); e = ndimage.maximum_filter1d(np.sqrt(ndimage.uniform_filter1d((H9 ** 2).mean(0), ns(.0005), mode="wrap")), ns(.004), mode="wrap"); k = ndimage.uniform_filter1d(np.minimum(1, .0105 / (e + 1e-9)), ns(.002), mode="wrap"); return B - H9 * (1 - k)
 def make_bed():
     dry_, sfx = render(); bed = circ(lambda z: hp(z, 28), (mus + col) * musk() * 10 ** (-3.0 * duck / 20) + sfx * 10 ** (-1.5 * duck / 20) + amb)
