@@ -46,7 +46,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // THE DUST of every landing, stop, winning hop: off EVENTS / HOPS, at the feet (the turtle never makes any)
   if (!hookSide(f)) for (const h of HOPS) { const g = f - h.f - h.n; if (g >= 0 && CUTS.some((c) => c > h.f + h.n && c <= f)) continue; const q = h.quiet || h.w === "moon" || h.w === "print" ? undefined : poseAt(h.w as Who, t); if (!q || !q.on || g < 0 || shotAt(h.f).id !== id) continue; const p0 = poseAt(h.w as Who, (h.f + h.n) / FPS).p; roll(p0, h.w === "fox" ? 0.3 : 0.6, 0.24 + 0.5 * h.h, g, h.f, h.h > 0.3 ? 7 : 3, 0.12, 0.6); }
   // the falling fox: one soft puff on the rock; the last laugh: sand rolls off the crest as the "moon" comes up
-  if (hookSide(f)) { const q = f - BEAT.foxThud; if (q >= 0 && q < 20) roll([0.56, ROCK.top + 0.01, 0.14], 0.4, 0.2, q, 3, 3, 0.1, 0.7); }
+  if (hookSide(f)) { const q = f - BEAT.foxThud; if (q >= 0 && q < 20) roll([0.76, ROCK.top + 0.01, 0.14], 0.4, 0.2, q, 3, 3, 0.1, 0.7); }
   if (id === 2) roll([PRINT[0], PRINT[1], PRINT[2] + 0.02], 0.4, 0.13, f - BEAT.printLand, 9, 2, 0.05, 0.6);
   return out;
 };

@@ -6,7 +6,7 @@ import { TONE, CHAR, untone } from "../bridge/shade";
 import { NOINK } from "../bridge/ink";
 import { CARD_K } from "../bridge/cardshade";
 import { Pool, Actor, Fx, Stage } from "../bridge/cast";
-import { FPS, SHOTS, LOOK_RAMPS, XFADE, camAt } from "./story";
+import { FPS, hookSide, SHOTS, LOOK_RAMPS, XFADE, camAt } from "./story";
 import { LOOKS, LookDef, keyDir } from "./looks";
 import { Sets } from "./sets";
 import { Props } from "./props";
@@ -34,6 +34,7 @@ const mixLook = (a: LookDef, b: LookDef, k: number): LookDef => {
  *  shot that contains its f0 (from the outgoing frames of a dissolve on), or for an incoming shot whose own look is the
  *  ramp's target and that starts inside [f0, f1] (it finishes the turn). */
 export const lookAt = (id: number, f: number): LookDef => {
+  if (hookSide(f)) return LOOKS.dusk;   // (the run-up of the loop already stands in the hook's light)
   const s = SHOTS[id - 1], x = XFADE[id + 1] ?? 0;
   let LK = LOOKS[s.look];
   for (const r of LOOK_RAMPS) {
