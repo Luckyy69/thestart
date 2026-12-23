@@ -171,7 +171,7 @@ const SD = (key: string, p: V3, o: Partial<Sand> = {}): Sand => ({ key, ghost: f
 /** THE STACKING: the frame each layer lands (bread, salad, tomato, cheese, top): the twins, and BEAN's own */
 export const LANDS = { twins: [90, 99, 108, 117, 126], own: [251, 259, 266, 313, 318] };
 /** a layer hops in from the side sd (outside the picture), n frames in the air */
-const layerAt = (f: number, L: number, sd: number, far: number, n = 9, h = 0.15): [number, number] | undefined => { const u = (f - (L - n)) / n; return u <= 0 ? undefined : u >= 1 ? [0, 0] : [sd * far * (1 - u), 4 * h * u * (1 - u) + 0.1 * (1 - u)]; };
+const layerAt = (f: number, L: number, sd: number, far: number, n = 9, h = 0.15, tail = 0.1): [number, number] | undefined => { const u = (f - (L - n)) / n; return u <= 0 ? undefined : u >= 1 ? [0, 0] : [sd * far * (1 - u), 4 * h * u * (1 - u) + tail * (1 - u)]; };
 const stackSq = (f: number, L: number[]) => L.reduce((a, l, i) => a + ring(f, l, i === 4 ? -0.14 : -0.09, 2.6, 1.0), 0);
 /** a jump from A to B (f0 .. f1), h = extra height at the middle */
 const jump = (f: number, f0: number, f1: number, A: V3, B: V3, h: number): V3 => { const u = clamp01((f - f0) / (f1 - f0)), q = mix(A, B, u); q[1] += 4 * h * u * (1 - u); return q; };
@@ -197,7 +197,7 @@ export const sandsAt = (id: number, f0: number): Sand[] => {
   }
   if (id === 2 && f0 < 189) {
     const f = f0;
-    if (f < 137) for (const sd of [-1, 1]) { const up = smooth((f - 127) / 2); out.push(SD(sd < 0 ? "own" : "star", [sd * 0.27, PT, PZ], { parts: LANDS.twins.map((L) => layerAt(f, L, sd, 0.62)), sq: stackSq(f, LANDS.twins), glow: 0, face: f >= 118 ? FC({ lid: 1 - 0.9 * up, look: [-sd * 0.8 * smooth((f - 131) / 2), 0.05], eyeK: 0.35 * win(f, 128, 137.9, 2, 1), mouth: "smile", mk: 0.7 }) : undefined })); }
+    if (f < 137) for (const sd of [-1, 1]) { const up = smooth((f - 127) / 2); out.push(SD(sd < 0 ? "own" : "star", [sd * 0.27, PT, PZ], { parts: LANDS.twins.map((L, i) => (i ? layerAt(f, L, sd, 0.62) : layerAt(f, L, sd, 0.62, 9, 0.012, 0.008))), sq: stackSq(f, LANDS.twins), glow: 0, face: f >= 118 ? FC({ lid: 1 - 0.9 * up, look: [-sd * 0.8 * smooth((f - 131) / 2), 0.05], eyeK: 0.35 * win(f, 128, 137.9, 2, 1), mouth: "smile", mk: 0.7 }) : undefined })); }
     else {
       const s = smooth((f - BEAT.boring) / 5), y = win(f, BEAT.yawn, 163, 4, 3), g = T(f, [[137, 0], [150, 0.12], [164, 0.25], [171, 1]]);
       out.push(SD("own", [-0.3, PT, PZ], { sq: 0.07 * y - 0.2 * s + ring(f, BEAT.boring + 3, -0.07, 4, 0.8) + 0.014 * Math.sin(f * 0.22) * s, lean: -0.03 * y - 0.075 * s, droop: s, grey: g, face: DULL({ lid: T(f, [[137, 0.12], [146, 0.4], [156, 0.75], [164, 0.6], [170, 0.66]]), look: [0, T(f, [[137, 0], [150, 0.2], [170, 0.5]])], mouth: y > 0.3 ? "o" : s > 0.4 ? "frown" : f < 146 ? "smile" : "flat", mk: 0.6, worry: 2 + 7 * s, blush: 0.6 * (1 - g) }) }));
@@ -206,7 +206,7 @@ export const sandsAt = (id: number, f0: number): Sand[] => {
     return out;
   }
   if (id === 3 && f0 >= 243) {
-    const f = f0, d = smooth((f - 321) / 3); out.push(SD("own", [-0.24, PT, PZ], { parts: LANDS.own.map((L) => layerAt(f, L, -1, 0.66)), sq: stackSq(f, LANDS.own) + 0.1 * win(f, 327, 333, 2, 2), grey: 0.35 * smooth((f - 326) / 8), face: f >= 310 ? DULL({ lid: 1 - 0.6 * d + 0.25 * smooth((f - 331) / 4), mouth: f < 330 ? "smile" : "flat", worry: 0, look: [0.4, -0.2] }) : undefined }));
+    const f = f0, d = smooth((f - 321) / 3); out.push(SD("own", [-0.24, PT, PZ], { parts: LANDS.own.map((L, i) => (i ? layerAt(f, L, -1, 0.66) : layerAt(f, L, -1, 0.66, 9, 0.012, 0.008))), sq: stackSq(f, LANDS.own) + 0.1 * win(f, 327, 333, 2, 2), grey: 0.35 * smooth((f - 326) / 8), face: f >= 310 ? DULL({ lid: 1 - 0.6 * d + 0.25 * smooth((f - 331) / 4), mouth: f < 330 ? "smile" : "flat", worry: 0, look: [0.4, -0.2] }) : undefined }));
     return out;
   }
   if (id === 4) {
