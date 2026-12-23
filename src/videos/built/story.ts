@@ -21,7 +21,7 @@ export const HOOK_OUT = 73, HOOK_TOP = 0.122, HOOK_BOTTOM = 0.285, HOOK_SIZE = 1
 export const HOOK_PULSE = [28];
 export const CAP_OFF: [number, number] = [0, 73];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, TOTAL + 1, 0.79]];
+export const CAP_Y: [number, number, number][] = [[0, 73, 0.79], [73, 100, 0.808], [100, 146, 0.79], [146, 188, 0.808], [188, 689, 0.79], [689, 710, 0.808], [710, TOTAL + 1, 0.79]];
 /** THE LOOP grid: 852 frames = 64 beats = 16 bars of 4/4 at 135.21 BPM; beat k starts at frame k * BEAT_P = sample k * BEAT_SAMPLES (21300, exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -118,12 +118,12 @@ export type Box = { o: V3; a: number };
 /** a point of a turned box: u = to its right, v = toward the lens (m) */
 export const inBox = (b: Box, u: number, y: number, v: number): V3 => { const a = (b.a * Math.PI) / 180; return [b.o[0] + Math.cos(a) * u + Math.sin(a) * v, b.o[1] + y, b.o[2] - Math.sin(a) * u + Math.cos(a) * v]; };
 /** the rivals' box (right), the judge's box (left): their fronts look at the stage */
-export const RIVAL: Box = { o: [2.75, 0, -1.9], a: -60 }, JUDGE: Box = { o: [-2.55, 0, -2.45], a: 48 };
+export const RIVAL: Box = { o: [2.62, 0, -2.12], a: -60 }, JUDGE: Box = { o: [-2.55, 0, -2.45], a: 48 };
 export const BOXW = { top: 1.86, z: 0.34, row2: 0.62 };
 /** the paper counter: its top hides every hip; the low front step carries the animals */
-export const COUNTER = { x: 1.9, z0: 0.3, z1: 0.62, top: 0.99, step: 0.5, z2: 1.3 };
+export const COUNTER = { x: 1.9, z0: 0.3, z1: 0.5, top: 0.99, step: 0.5, z2: 1.05 };
 /** the gala: MINI's foot-light wall, the show stage behind him */
-export const MINI_P: V3 = [0.36, 0, 0.04], GCHAIR: V3 = [-0.42, 0.86, -0.62];
+export const MINI_P: V3 = [0.36, 0, 0.04], GCHAIR: V3 = [-0.42, 0.86, -1.0];
 
 // ================================================================ THE CHAIR ================================================================
 /** the eight blocks [w, h, d] (m, before CH.s) */
@@ -145,13 +145,13 @@ const HOME: { p: V3; r: V3 }[] = [
 ];
 /** the pile it falls into */
 const PILE: { p: V3; r: V3 }[] = [
-  { p: [-0.44, 0.09, 0.24], r: [0, 0.5, 1.571] }, { p: [0.52, 0.09, 0.22], r: [0, -0.6, 1.571] }, { p: [-0.4, 0.09, -0.24], r: [1.571, -0.4, 0] }, { p: [0.44, 0.085, -0.3], r: [0, 0.9, 0] },
-  { p: [0.0, 0.1, 0.03], r: [0, 0.35, 0.05] }, { p: [-0.05, 0.27, -0.08], r: [-1.42, 0.3, 0.02] }, { p: [0.06, 0.42, 0.0], r: [0, -0.5, 0.12] }, { p: [0.2, 0.24, 0.24], r: [0, 0.8, 1.45] },
+  { p: [-0.36, 0.09, 0.24], r: [0, 0.5, 1.571] }, { p: [0.38, 0.09, 0.25], r: [0, -0.6, 1.571] }, { p: [-0.34, 0.09, -0.2], r: [1.571, -0.4, 0] }, { p: [0.36, 0.085, -0.22], r: [0, 0.9, 0] },
+  { p: [0.0, 0.1, 0.03], r: [0, 0.35, 0.05] }, { p: [-0.05, 0.27, -0.08], r: [-1.42, 0.3, 0.02] }, { p: [0.0, 0.42, 0.0], r: [0, -0.22, 0.12] }, { p: [0.14, 0.24, 0.24], r: [0, 0.4, 1.45] },
 ];
 /** the restack: every block's landing (0 = frame 0 of the film); the last one at BEAT.lastSlam */
 export const STACK_LAND = [-4.5, -3.2, -4, -2.4, 0, 3, BEAT.lastSlam, 5], STACK_ORDER = [0, 2, 1, 3, 4, 5, 7, 6];
 const FLY = 6.2;
-export const CH = { s: 1.12, p: [0.5, STAGE.top, -0.62] as V3, yaw: 0.36 };
+export const CH = { s: 1.05, p: [0.46, STAGE.top, -0.92] as V3, yaw: 0.36 };
 /** the whole chair's sway (rad, + = it tips to the right): it wobbles all the time like a living thing */
 export const wobbleAt = (f: number): number => {
   if (f >= 797) { const c = smooth((f - 797) / 3); return f < BEAT.leafLand ? 0.03 * cycSin(f, 1) * (1 - c) + 0.004 * c : f < BEAT.fall ? 0.05 * Math.sin((f - 804) * 2.2) : 0; }
@@ -186,8 +186,8 @@ export const chairAt = (f: number): Bk[] => {
 /** the leaf: a small flat square one. It falls in big lazy swings and lands on the seat (world, m) */
 export const leafAt = (f: number): { p: V3; r: V3 } | null => {
   if (f < BEAT.leaf0 || f >= 843) return null; const L = BEAT.leafLand, seat: V3 = [CH.p[0] - 0.02, CH.p[1] + 0.455 * CH.s, CH.p[2] + 0.1];
-  if (f <= L) { const u = (f - BEAT.leaf0) / (L - BEAT.leaf0), v = 1 - u, s = Math.sin(v * 9.4); return { p: [seat[0] + 0.3 * s * Math.min(1, v * 2.4), seat[1] + 2.05 * v + 0.05 * Math.abs(s) * v, seat[2] + 0.1 * v], r: [-1.25 + 0.5 * v, 0.6 + 2.2 * v, 0.62 * Math.cos(v * 9.4) * Math.min(1, v * 3)] }; }
-  const d = clamp01((f - BEAT.fall) / 6), hop = f >= BEAT.fall ? 0.16 * 4 * clamp01((f - BEAT.fall) / 11) * (1 - clamp01((f - BEAT.fall) / 11)) : 0; return { p: [seat[0] + 0.1 * d, seat[1] - 0.012 * (f - L < 2 ? 1 : 0) + hop + (-0.455 * CH.s + 0.575) * d, seat[2] + 0.02 * d], r: [-1.35, 0.6 + 0.9 * d, 0.1 * d] };
+  if (f <= L) { const u = (f - BEAT.leaf0) / (L - BEAT.leaf0), v = 1 - u, s = Math.sin(v * 9.4); return { p: [seat[0] + 0.3 * s * Math.min(1, v * 2.4), seat[1] + 0.05 + 2.0 * v + 0.05 * Math.abs(s) * v, seat[2] + 0.1 * v], r: [-0.95 + 0.55 * v, 0.25 + 0.5 * Math.cos(v * 9.4) * Math.min(1, v * 3), 0.12 + 0.62 * Math.cos(v * 9.4) * Math.min(1, v * 3)] }; }
+  const d = clamp01((f - BEAT.fall) / 6), hop = f >= BEAT.fall ? 0.16 * 4 * clamp01((f - BEAT.fall) / 11) * (1 - clamp01((f - BEAT.fall) / 11)) : 0; return { p: [seat[0] + 0.1 * d, seat[1] + 0.05 - 0.012 * (f - L < 2 ? 1 : 0) + hop + (-0.455 * CH.s + 0.575) * d, seat[2] + 0.02 * d], r: [-0.95, 0.25 - 0.5 * d, 0.12 + 0.2 * d] };
 };
 /** THE SCORE [the number, the flap 0 .. 1 (1 = shown), the number before it] */
 export const scoreAt = (f: number): { s: string; k: number; was: string } => { const at0 = f >= 700 && f < 843 ? BEAT.flip01 : BEAT.zero2; if (f >= BEAT.flip01 && f < 843) return { s: "0.1", k: clamp01((f - at0) / 3.5), was: "0.0" }; return f >= at0 && f < 188 ? { s: "0.0", k: clamp01((f - at0) / 4), was: "0.0" } : { s: "0.0", k: 1, was: "0.0" }; };
@@ -205,11 +205,13 @@ export const popAt = (f: number, d: number) => (f >= 261 ? 1 : f < 227 ? 0 : whi
 export type Beast = "frog" | "bird" | "ele";
 /** fold: 0 a flat square sheet .. 1 a packet; open: 0 the packet .. 1 the finished animal (overshoots); droop 0..1; pride 0..1 (grows); look, lid, happy, tilt, sq, hop, fall = m above its place (the gliding sheet), sway */
 export type BeastSt = { w: Beast; p: V3; s: number; fold: number; open: number; droop: number; pride: number; look: [number, number]; lid: number; happy: number; tilt: number; sq: number; hop: number; fall: number; sway: number };
-const BX: [Beast, number, number][] = [["bird", -0.53, 0.42], ["frog", 0.0, 0.47], ["ele", 0.55, 0.46]];
+/** where the animals sit (z on the low step) */
+export const BZ = 0.76;
+const BX: [Beast, number, number][] = [["bird", -0.47, 0.34], ["frog", 0.0, 0.37], ["ele", 0.48, 0.36]];
 export const beastsAt = (id: number, f: number): BeastSt[] => {
   const s = SHOTS[id - 1]; if (s.place !== "paper" || id === 11) return [];
   return BX.map(([w, x, z], i) => {
-    const o: BeastSt = { w, p: at(PAPER, x, COUNTER.step + 0.012, 0.98), s: z, fold: 1, open: 1, droop: 0, pride: 0, look: [0, 0], lid: 0, happy: 0, tilt: 0, sq: 0, hop: 0, fall: 0, sway: 0 }, d = [2, 0, 4][i];
+    const o: BeastSt = { w, p: at(PAPER, x, COUNTER.step + 0.012, BZ), s: z, fold: 1, open: 1, droop: 0, pride: 0, look: [0, 0], lid: 0, happy: 0, tilt: 0, sq: 0, hop: 0, fall: 0, sway: 0 }, d = [2, 0, 4][i];
     if (id === 8) { const L = BEAT.sheets + d, u = clamp01((f - 231 - d) / (L - 231 - d)); o.fold = 0; o.open = 0; o.fall = 2.6 * (1 - u * (2 - u) * 0.5 - 0.5 * u); o.sway = Math.sin((1 - u) * 7 + i * 2) * (1 - u); o.sq = ring(f, L, -0.1, 3, 0.9); return o; }
     if (id === 9) { const F0 = BEAT.fold0 + 1.5 * d; o.fold = clamp01((f - F0) / 34); o.open = 0; const q = hopA(f, 300 + 2 * d, 0.07, 7, 3, 0.16), q2 = hopA(f, 311 + d, 0.05, 6, 2, 0.13); o.hop = q.y + q2.y; o.sq = q.sq + q2.sq + ring(f, F0 + 34, -0.12, 3, 0.9); o.tilt = f > F0 + 34 ? 0.05 * Math.sin((f - F0) * 0.7) : 0; return o; }
     if (id === 10) { const U = BEAT.ugly + [3, 0, 5][i], g = f - U, j = f < U ? smooth((f - 322) / 8) : 0; o.open = Math.max(0, whip(f, U - 1, 5, 0, 0.3)); o.hop = f < U ? 0.02 * j * Math.abs(Math.sin(f * 0.9 + i)) : 0.1 * Math.max(0, Math.sin(Math.PI * clamp01(g / 7))); o.tilt = 0.06 * j * Math.sin(f * 1.1 + i * 2) + (g > 7 ? 0.05 * Math.sin((f - U) * 0.35 + i) : 0); o.sq = -0.12 * win(f, U - 4, U + 1, 3, 1) + ring(f, U + 7, -0.1, 3, 0.9); o.happy = g > 9 && i !== 0 ? 1 : 0; o.look = [k1(f, [[U + 4, 0], [U + 7, [0.7, 0, -0.7][i]], [U + 14, 0]]), 0]; return o; }
@@ -220,6 +222,9 @@ export const beastsAt = (id: number, f: number): BeastSt[] => {
 };
 /** THE PRICE BOARD: which number, the flap 0 .. 1 */
 export const priceAt = (f: number): { s: string; k: number; was: string } => (f < BEAT.cents ? { s: "?", k: 1, was: "?" } : f < BEAT.price23 - 2 ? { s: "5\u00a2", k: clamp01((f - BEAT.cents) / 4), was: "?" } : { s: "23\u00a2", k: clamp01((f - BEAT.price23 + 2) / 4), was: "5\u00a2" });
+
+/** the price board stands up like a pop-up picture in its two shots (12, 14); else it lies folded behind the counter */
+export const boardAt = (f: number) => (f >= 405 && f < 441 ? whip(f, 403, 7, 0, 0.12) : f >= 484 && f < 525 ? whip(f, 481, 6, 0, 0.14) : 0);
 
 // ================================================================ THE GALA ================================================================
 /** the rolling platform with the chair: x (m from its place) */
@@ -237,10 +242,10 @@ export const FOLKS: Folk[] = ["bean", "mini", "r0", "r1", "r2", "c0", "c1", "c2"
 export const isSol = (w: Who) => w[0] === "c" || w[0] === "r";
 export const SIZE: Record<Who, number> = { bean: 1.15, mini: 1.12, r0: 1.3, r1: 1.34, r2: 1.27, c0: 1.16, c1: 1.18, c2: 1.14, c3: 1.17, c4: 1.12, c5: 1.14, c6: 1.1, c7: 1.13, str0: 1.12, str1: 1.08, mk0: 1.1, mk1: 1.06 };
 /** the boxes' seats: u (m to the right), row */
-const RSEAT: Partial<Record<Who, [number, number]>> = { r0: [-0.74, 0], r1: [0, 0], r2: [0.74, 0], c4: [-1.1, 1], c5: [-0.37, 1], c6: [0.37, 1], c7: [1.1, 1] }, JSEAT: Partial<Record<Who, [number, number]>> = { c0: [-1.62, 0], c1: [-1.05, 0], c2: [1.05, 0], c3: [1.62, 0] };
+const RSEAT: Partial<Record<Who, [number, number]>> = { r0: [-0.68, 0], r1: [0, 0], r2: [0.68, 0], c4: [-1.1, 1], c5: [-0.37, 1], c6: [0.37, 1], c7: [1.1, 1] }, JSEAT: Partial<Record<Who, [number, number]>> = { c0: [-1.62, 0], c1: [-1.12, 0], c2: [1.12, 0], c3: [1.62, 0] };
 export const inShot = (id: number): Who[] => {
-  const s = SHOTS[id - 1]; if (s.place === "gala") return ["mini"]; if (s.place === "paper") return id === 8 || id === 9 || id === 13 || id === 14 ? ["mk0", "mk1"] : id === 11 || id === 12 ? ["str0", "str1"] : [];
-  if (id === 4 || id === 19) return ["c4", "c5", "c6", "c7", "r0", "r1", "r2"]; if (id === 6) return ["c1", "c2", "bean"]; if (id === 20 || id === 23) return ["c0", "c1", "c2", "c3"]; if (id === 3) return []; return ["bean"];
+  const s = SHOTS[id - 1]; if (s.place === "gala") return ["mini"]; if (s.place === "paper") return id === 8 || id === 9 || id === 10 || id === 13 || id === 14 ? ["mk0", "mk1"] : id === 11 || id === 12 ? ["str0", "str1"] : [];
+  if (id === 4 || id === 19) return ["r0", "r1", "r2"]; if (id === 6) return ["bean"]; if (id === 20 || id === 23) return ["c1", "c2"]; if (id === 3) return []; return ["bean"];
 };
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
@@ -255,7 +260,7 @@ export const seatAt = (who: Who, id: number): V3 => { const s = SHOTS[id - 1]; f
 export type HopDef = { w: Who; f: number; h: number; n: number; an: number; sq: number };
 export const HOPS: HopDef[] = [
   { w: "bean", f: BEAT.you, h: 0.09, n: 8, an: 4, sq: 0.15 }, { w: "bean", f: BEAT.built + 2, h: 0.05, n: 7, an: 3, sq: 0.12 }, { w: "bean", f: BEAT.love, h: 0.08, n: 8, an: 4, sq: 0.15 },
-  { w: "mk0", f: 238, h: 0.05, n: 7, an: 3, sq: 0.12 }, { w: "mk1", f: 241, h: 0.05, n: 7, an: 3, sq: 0.12 }, { w: "mk0", f: 487, h: 0.1, n: 9, an: 3, sq: 0.16 }, { w: "mk1", f: 489, h: 0.1, n: 9, an: 3, sq: 0.16 }, { w: "mk0", f: 505, h: 0.06, n: 8, an: 3, sq: 0.12 }, { w: "mk1", f: 508, h: 0.06, n: 8, an: 3, sq: 0.12 },
+  { w: "mk0", f: 238, h: 0.05, n: 7, an: 3, sq: 0.12 }, { w: "mk1", f: 241, h: 0.05, n: 7, an: 3, sq: 0.07 }, { w: "mk0", f: 487, h: 0.1, n: 9, an: 3, sq: 0.16 }, { w: "mk1", f: 489, h: 0.1, n: 9, an: 3, sq: 0.08 }, { w: "mk0", f: 505, h: 0.06, n: 8, an: 3, sq: 0.12 }, { w: "mk1", f: 508, h: 0.06, n: 8, an: 3, sq: 0.07 },
   { w: "mini", f: 535, h: 0.06, n: 8, an: 4, sq: 0.13 }, { w: "mini", f: 583, h: 0.05, n: 7, an: 3, sq: 0.12 }, { w: "mini", f: BEAT.frameLand, h: 0.09, n: 9, an: 0, sq: 0.16 }, { w: "bean", f: 744, h: 0.05, n: 7, an: 3, sq: 0.11 },
 ];
 /** ONE-OFF EVENTS [frame, kick 0..1.6, what, shots]: camera bump + a hit in the sound */
@@ -348,13 +353,14 @@ const maker = (w: "mk0" | "mk1", f: number): Pose => {
   const p = placeOf(w, f); if (!p) return OFF; const o = P0(p), sd = w === "mk0" ? 1 : -1, d = w === "mk0" ? 0 : 3, id = shotAt(f).id; o.blush = 1;
   if (id === 8) { o.look = [T(f, [[227, -0.8 * sd], [236, 0.2], [244 + d, 0]]), T(f, [[227, -0.4], [236, -0.9], [246, -0.3], [250, 0.85]])]; o.pitch = 0.4 * o.look[1]; o.turn = 0.28 * o.look[0]; o.mouth = "o"; o.mk = 0.6; o.eyeK = 0.5; o.brow = 12; return o; }
   if (id === 9) { const c = Math.sin((f - 261) * 0.42 + d); o.look = [0.25 * sd, 0.9]; o.pitch = 0.45; o.brow = 2; o.mouth = f < 296 ? "purse" : "grin"; o.mk = 0.85; o.cheek = 0.2; o.lean = 0.035 * c; o.tilt = -0.05 * c; o.sq = 0.02 * Math.sin((f - 261) * 0.84 + d); arms(o, 0.035, 0.035 + 0.025 * c); if (f > 299) { const z = smooth((f - 299 - d) / 4); o.pitch = 0.45 * (1 - z); o.look = [0.6 * sd * z, 0.9 * (1 - z)]; o.brow = 2 + 9 * z; o.turn = 0.22 * sd * z; o.sq += 0.04 * z; if (f > 311) o.happy = 1; } return o; }
+  if (id === 10) { const U = BEAT.ugly + 1 + d, z = smooth((f - U) / 3), q = smooth((f - U - 11) / 4); o.mouth = f < U ? "grin" : f < U + 11 ? "o" : "wobble"; o.mk = 0.8; o.look = [0, f < U ? 0.8 : 0.75 * (1 - q) + 0.7 * sd * 0]; if (f > U + 11) o.look = [0.7 * sd * q, 0.15]; o.turn = 0.2 * sd * q; o.eyeK = 0.2 + 0.7 * z * (1 - 0.5 * q); o.brow = 6 + 9 * z; o.pitch = 0.3 * (1 - z); o.sq = 0.03 * Math.sin(f * 0.7 + d) * (1 - z) + 0.05 * win(f, U, U + 9, 2, 4); o.shrug = 0.06 * z; o.lean = -0.03 * sd * z; return o; }
   if (id === 13) { const M = 449 + d; o.mouth = "o"; o.mk = 0.5; o.brow = 12; o.eyeK = 0.4; o.look = [0, 0.6]; melt(o, f - M, sd * 0.5); if (f >= M) { o.look = [0.35 * sd, T(f, [[449, 0.7], [466, 0.7], [472, 0]])]; o.pitch = 0.2; } return o; }
   const C = BEAT.price23; if (f < C) { melt(o, 40, sd * 0.4); o.look = [0, -0.7]; o.mouth = "o"; o.mk = 0.7; return o; } proud(o, f + 5 * d); o.happy = f > C + 4 && (f < 510 + d || f > 516 + d) ? 1 : 0; o.eyeK = 0.5; if (!o.happy) o.look = [0, 0.6]; return o;
 };
 /** the snooty rivals and the crowd: they sneer, they gasp, they follow the wobble ... they melt */
 const guest = (w: Folk, f: number): Pose => {
   const p = placeOf(w, f); if (!p) return OFF; const id = shotAt(f).id, n = FOLKS.indexOf(w), h = (q: number) => hash2(n + 3, q), o = P0(p), riv = w[0] === "r"; o.lean = 0.012 * cycSin(f, 0.5, h(1)); o.tilt = 0.02 * cycSin(f, 0.5, h(2)); o.blush = 0.6;
-  if (id === 4) { const q = wobbleAt(f - 1) / 0.15, g = smooth((f - BEAT.tok1 + 2 - 3 * h(3)) / 3); o.look = [0.85 * q, 0.75]; o.turn = 0.34 * q; o.lean = 0.11 * q; o.tilt = 0.12 * q; o.pitch = 0.2; o.mouth = riv ? (f < BEAT.tok1 ? "frown" : f < 95 ? "o" : "wobble") : "o"; o.mk = 0.35 + 0.4 * g; o.eyeK = 0.15 + 0.6 * g; o.brow = 3 + 10 * g; o.lidL = o.lidR = riv ? 0.35 * (1 - g) : 0; o.shrug = 0.05 * g; return o; }
+  if (id === 4) { const q = wobbleAt(f - 1) / 0.15, g = smooth((f - BEAT.tok1 + 2 - 3 * h(3)) / 3); o.look = [0.85 * q, 0.75]; o.turn = 0.3 * q; o.lean = 0.06 * q; o.tilt = 0.08 * q; o.pitch = 0.2; o.mouth = riv ? (f < BEAT.tok1 ? "frown" : f < 95 ? "o" : "wobble") : "o"; o.mk = 0.35 + 0.4 * g; o.eyeK = 0.15 + 0.6 * g; o.brow = 3 + 10 * g; o.lidL = o.lidR = riv ? 0.35 * (1 - g) : 0; o.shrug = 0.05 * g; return o; }
   if (id === 19) { const M = BEAT.your + 4 * h(4); if (f < M) { o.lidL = o.lidR = riv ? 0.3 : 0.12; o.mouth = riv ? "frown" : "flat"; o.mk = 0.7; o.look = [0, 0.7]; o.pitch = 0.2; o.brow = 2; return o; } melt(o, f - M, w === "r1" ? 0 : h(5) > 0.5 ? 0.5 : -0.5); o.look = [0.2 * (h(6) - 0.5), 0.5]; o.tilt = 0.12 * Math.sin((f - M) * 0.3 + n); o.happy = h(7) > 0.72 && f > M + 7 ? 1 : 0; if (o.happy) o.goo = 0; return o; }
   if (id === 20) { melt(o, 20 + f - 710 + 4 * h(4), h(5) > 0.5 ? 0.5 : -0.5); o.look = [w === "c0" || w === "c1" ? 0.4 : -0.4, 0.4]; o.hop = 0.035 * Math.abs(Math.sin(f * 0.3 + n)); if (h(7) > 0.6) { o.happy = 1; o.goo = 0; o.mouth = "grin"; } return o; }
   if (id === 23) { const z = smooth((f - BEAT.flip01 - 2 - h(4)) / 2); o.look = [w === "c0" || w === "c1" ? 0.5 : -0.5, -0.3]; o.eyeK = 0.4 + 0.5 * z; o.brow = 8 + 8 * z; o.mouth = "o"; o.mk = 0.4 + 0.5 * z; o.hop = 0.05 * Math.max(0, Math.sin(Math.PI * clamp01((f - BEAT.flip01 - 2) / 6))); return o; }
@@ -362,12 +368,12 @@ const guest = (w: Folk, f: number): Pose => {
   o.look = [w === "c1" ? -0.5 : -0.7, 0.55]; o.turn = -0.2; o.mouth = h(5) > 0.5 ? "crook" : "flat"; o.mk = 0.7; o.bL = 9; o.lidL = o.lidR = 0.2; return o;
 };
 /** ordinary blinks */
-const BL: Partial<Record<Who, number[]>> = { bean: [20, 41, 103, 142, 152, 182, 214, 223, 657, 672, 736, 749, 763, 777, 801], mini: [531, 551, 570, 590, 600, 634, 641], str0: [380, 412], str1: [369, 413], mk0: [232, 285, 474, 480], mk1: [234, 281, 467, 481] };
+const BL: Partial<Record<Who, number[]>> = { bean: [20, 41, 103, 142, 152, 182, 214, 223, 657, 672, 736, 749, 763, 777], mini: [531, 551, 570, 590, 600, 634, 641], str0: [380, 412], str1: [369, 413], mk0: [232, 285, 474, 480], mk1: [234, 281, 467, 481] };
 /** (contract) the pose at t seconds */
 export const poseAt = (who: Who, t: number): Pose => {
   const f = Math.round(t * FPS * 1000) / 1000, o = who === "bean" ? bean(f) : who === "mini" ? mini(f) : who === "str0" || who === "str1" ? stranger(who, f) : who === "mk0" || who === "mk1" ? maker(who, f) : guest(who, f); if (!o.on) return o;
   if (!hookSide(f)) for (const h of HOPS) if (h.w === who) { const [a, b] = cutAt(h.f), q = f >= a && f < b ? hopA(f, h.f, h.h, h.n, h.an, h.sq) : { y: 0, sq: 0 }; o.hop += q.y; o.sq += q.sq; }
-  if (o.happy < 0.1) for (const p of BL[who] ?? [77 + 3 * (FOLKS.indexOf(who) % 4), 157 + 5 * (FOLKS.indexOf(who) % 4), 692 + 2 * (FOLKS.indexOf(who) % 2), 714 + 4 * (FOLKS.indexOf(who) % 4)]) { const b = lidEnv(f, p, 1, 1, 1); o.lidL = Math.max(o.lidL, b); o.lidR = Math.max(o.lidR, b); }
+  if (o.happy < 0.1) for (const p of BL[who] ?? [692 + 2 * (FOLKS.indexOf(who) % 2), 714 + 4 * (FOLKS.indexOf(who) % 4)]) { const b = lidEnv(f, p, 1, 1, 1); o.lidL = Math.max(o.lidL, b); o.lidR = Math.max(o.lidR, b); }
   if (!(f >= BEAT.leafLand && f < BEAT.proud)) o.sq += 0.006 * cycSin(f, 1, ALL.indexOf(who) * 0.29); return o;
 };
 
@@ -396,31 +402,31 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
   return { f, pos: Q, look: [Q[0] - Math.sin(a) * Math.cos(pt) * d, Q[1] + Math.sin(pt) * d, Q[2] - Math.cos(a) * Math.cos(pt) * d], fov, roll: o.roll ?? 0, ease: o.ease };
 };
 const KY = HEAD_Y * SIZE.bean, A = (x: number, z = 0): V3 => at(ARENA, x, 0, z), P = (x: number, z = 0): V3 => at(PAPER, x, 0, z), G = (x: number, z = 0): V3 => at(GALA, x, 0, z);
-const HOOK: CK[] = [FR(-60, A(0.09), 1.44, 0.56, 40, 0, { hy: KY, cy: 1.66 }), FR(60, A(0.09), 1.44, 0.56, 40, 0, { hy: KY, cy: 1.66, ease: "lin" })];
+const HOOK: CK[] = [FR(-60, A(0.01), 1.42, 0.56, 40, 0, { hy: KY, cy: 1.66 }), FR(60, A(0.01), 1.42, 0.56, 40, 0, { hy: KY, cy: 1.66, ease: "lin" })];
 const JD: V3 = inBox(JUDGE, 0, 0, 0), RV: V3 = inBox(RIVAL, 0, 0, 0); void RV;
 export const CAMS: Record<number, CK[]> = {
   1: HOOK,
-  2: [FR(25, A(0.2), 2.5, 0.63, 40, 0, { hy: KY, cy: 1.3 }), FR(46, A(0.2), 2.42, 0.63, 40, 0, { hy: KY, cy: 1.3, ease: "push" })],
+  2: [FR(25, A(0.42), 3.3, 0.66, 40, 0, { hy: KY, cy: 1.35 }), FR(46, A(0.42), 3.12, 0.66, 40, 0, { hy: KY, cy: 1.35, ease: "push" })],
   3: [FR(46, [CH.p[0], 0, CH.p[2]], 1.5, 0.52, 40, 10, { hy: 1.4, cy: 1.5 }), FR(73, [CH.p[0], 0, CH.p[2]], 1.36, 0.52, 40, 4, { hy: 1.4, cy: 1.5, ease: "push" })],
-  4: [FR(73, [CH.p[0], 0, CH.p[2]], 1.56, 0.62, 40, -60, { hy: 1.4, cy: 1.5 }), FR(100, [CH.p[0], 0, CH.p[2]], 1.5, 0.62, 40, -60, { hy: 1.4, cy: 1.5, ease: "push" })],
-  5: [FR(100, A(-0.12), 1.36, 0.47, 40, -6, { hy: KY, cy: 1.5 }), FR(146, A(-0.12), 1.24, 0.47, 40, -3, { hy: KY, cy: 1.5, ease: "push" })],
-  6: [FR(146, A(-0.12, -0.2), 1.44, 0.6, 40, 48, { hy: KY, cy: 1.6 }), FR(188, A(-0.12, -0.2), 1.38, 0.6, 40, 48, { hy: KY, cy: 1.6, ease: "push" })],
-  7: [FR(188, A(0.1), 1.84, 0.5, 40, 0, { hy: KY, cy: 1.95 }), FR(227, A(0.1), 1.74, 0.5, 40, 0, { hy: KY, cy: 1.95, ease: "push" })],
-  8: [FR(227, P(0), 1.9, 0.5, 40, 0, { cy: 1.5 }), FR(261, P(0), 1.74, 0.5, 40, 0, { cy: 1.5, ease: "push" })],
-  9: [FR(261, P(0), 1.72, 0.4, 40, 4, { cy: 1.55 }), FR(321, P(0), 1.6, 0.4, 40, 0, { cy: 1.55, ease: "push" })],
-  10: [FR(321, P(0, 0.98), 1.62, 0.5, 40, 0, { hy: 0.76, cy: 0.95 }), FR(336, P(0, 0.98), 1.62, 0.5, 40, 0, { hy: 0.76, cy: 0.95, ease: "push" }), FR(360, P(0, 0.98), 1.52, 0.5, 40, 0, { hy: 0.76, cy: 0.95, ease: "hit" })],
+  4: [FR(73, [CH.p[0], 0, CH.p[2]], 1.62, 0.54, 40, -60, { hy: 1.4, cy: 1.35 }), FR(100, [CH.p[0], 0, CH.p[2]], 1.56, 0.54, 40, -60, { hy: 1.4, cy: 1.35, ease: "push" })],
+  5: [FR(100, A(-0.02), 1.38, 0.47, 40, -4, { hy: KY, cy: 1.5 }), FR(146, A(-0.04), 1.27, 0.47, 40, -2, { hy: KY, cy: 1.5, ease: "push" })],
+  6: [FR(146, A(-0.13, -0.25), 1.52, 0.54, 40, 58, { hy: KY, cy: 0.96 }), FR(188, A(-0.13, -0.25), 1.46, 0.54, 40, 58, { hy: KY, cy: 0.96, ease: "push" })],
+  7: [FR(188, A(0.1), 1.84, 0.5, 40, 0, { hy: KY, cy: 1.62 }), FR(227, A(0.1), 1.74, 0.5, 40, 0, { hy: KY, cy: 1.62, ease: "push" })],
+  8: [FR(227, P(0), 1.86, 0.44, 40, 0, { cy: 1.5 }), FR(261, P(0), 1.74, 0.44, 40, 0, { cy: 1.5, ease: "push" })],
+  9: [FR(261, P(0), 1.72, 0.4, 40, 4, { cy: 1.5 }), FR(321, P(0), 1.62, 0.4, 40, 0, { cy: 1.5, ease: "push" })],
+  10: [FR(321, P(0, BZ), 1.42, 0.65, 40, 0, { hy: 0.72, cy: 1.2 }), FR(336, P(0, BZ), 1.42, 0.65, 40, 0, { hy: 0.72, cy: 1.2, ease: "push" }), FR(360, P(0, BZ), 1.5, 0.65, 40, 0, { hy: 0.72, cy: 1.2, ease: "hit" })],
   11: [FR(360, P(0), 1.5, 0.5, 40, -5, { cy: 1.4 }), FR(405, P(0), 1.4, 0.5, 40, 0, { cy: 1.4, ease: "push" })],
-  12: [FR(405, P(0), 1.84, 0.46, 40, 0, { cy: 1.45 }), FR(441, P(0), 1.76, 0.46, 40, 0, { cy: 1.45, ease: "push" })],
-  13: [FR(441, P(0), 1.62, 0.4, 40, 5, { cy: 1.5 }), FR(484, P(0), 1.5, 0.4, 40, 1, { cy: 1.5, ease: "push" })],
-  14: [FR(484, P(0), 1.84, 0.46, 40, 0, { cy: 1.45 }), FR(525, P(0), 1.76, 0.46, 40, 0, { cy: 1.45, ease: "push" })],
+  12: [FR(405, P(0), 1.84, 0.44, 40, 0, { cy: 1.45 }), FR(441, P(0), 1.76, 0.44, 40, 0, { cy: 1.45, ease: "push" })],
+  13: [FR(441, P(0), 1.66, 0.39, 40, 4, { cy: 1.5 }), FR(484, P(0), 1.58, 0.39, 40, 1, { cy: 1.5, ease: "push" })],
+  14: [FR(484, P(0), 1.84, 0.44, 40, 0, { cy: 1.45 }), FR(525, P(0), 1.76, 0.44, 40, 0, { cy: 1.45, ease: "push" })],
   15: [FR(525, G(0), 1.84, 0.54, 40, 0, { hy: KY, cy: 1.6 }), FR(577, G(0), 1.72, 0.54, 40, 0, { hy: KY, cy: 1.6, ease: "push" })],
-  16: [FR(577, G(0.1), 1.36, 0.5, 40, 6, { hy: KY, cy: 1.5 }), FR(611, G(0.1), 1.28, 0.5, 40, 6, { hy: KY, cy: 1.5, ease: "push" })],
-  17: [FR(611, G(-0.02), 1.8, 0.54, 40, 0, { hy: KY, cy: 1.6 }), FR(644, G(-0.02), 1.72, 0.54, 40, 0, { hy: KY, cy: 1.6, ease: "push" })],
-  18: [FR(644, A(0.1), 1.56, 0.5, 40, 0, { hy: KY, cy: 1.9 }), FR(689, A(0.09), 1.44, 0.5, 40, 0, { hy: KY, cy: 1.9, ease: "push" })],
-  19: [FR(689, [CH.p[0], 0, CH.p[2]], 1.56, 0.62, 40, -60, { hy: 1.4, cy: 1.5 }), FR(710, [CH.p[0], 0, CH.p[2]], 1.5, 0.62, 40, -60, { hy: 1.4, cy: 1.5, ease: "push" })],
-  20: [FR(710, JD, 2.3, 0.5, 40, 48, { hy: 2.5, cy: 2.3 }), FR(731, JD, 2.2, 0.5, 40, 48, { hy: 2.5, cy: 2.3, ease: "push" })],
-  21: [FR(731, A(0.1), 1.8, 0.55, 40, 0, { hy: KY, cy: 1.85 }), FR(797, A(0.1), 1.72, 0.55, 40, 0, { hy: KY, cy: 1.85, ease: "push" })],
-  22: [FR(797, A(0.09), 1.5, 0.5, 40, 0, { hy: KY, cy: 1.75 }), FR(831, A(0.09), 1.44, 0.5, 40, 0, { hy: KY, cy: 1.75, ease: "push" })],
+  16: [FR(577, G(0.02), 1.46, 0.5, 40, 3, { hy: KY, cy: 1.5 }), FR(611, G(0.03), 1.38, 0.5, 40, 3, { hy: KY, cy: 1.5, ease: "push" })],
+  17: [FR(611, G(-0.06), 1.84, 0.54, 40, 0, { hy: KY, cy: 1.6 }), FR(644, G(-0.05), 1.76, 0.54, 40, 0, { hy: KY, cy: 1.6, ease: "push" })],
+  18: [FR(644, A(0.03), 1.56, 0.5, 40, 0, { hy: KY, cy: 2.05 }), FR(689, A(0.03), 1.46, 0.5, 40, 0, { hy: KY, cy: 2.05, ease: "push" })],
+  19: [FR(689, [CH.p[0], 0, CH.p[2]], 1.62, 0.54, 40, -60, { hy: 1.4, cy: 1.35 }), FR(710, [CH.p[0], 0, CH.p[2]], 1.56, 0.54, 40, -60, { hy: 1.4, cy: 1.35, ease: "push" })],
+  20: [FR(710, JD, 3.1, 0.54, 40, 48, { hy: 2.5, cy: 2.3 }), FR(731, JD, 3.0, 0.54, 40, 48, { hy: 2.5, cy: 2.3, ease: "push" })],
+  21: [FR(731, A(0.1), 1.8, 0.55, 40, 0, { hy: KY, cy: 2.05 }), FR(797, A(0.1), 1.72, 0.55, 40, 0, { hy: KY, cy: 2.05, ease: "push" })],
+  22: [FR(797, A(0.03), 1.54, 0.5, 40, 0, { hy: KY, cy: 2.05 }), FR(831, A(0.03), 1.46, 0.5, 40, 0, { hy: KY, cy: 2.05, ease: "push" })],
   23: [FR(831, JD, 1.9, 0.5, 40, 48, { hy: 2.55, cy: 2.3 }), FR(843, JD, 1.84, 0.5, 40, 48, { hy: 2.55, cy: 2.3, ease: "push" })],
   24: [{ ...HOOK[0], f: 843 }, { ...HOOK[1], f: 852 }],
 };
@@ -448,5 +454,5 @@ export const camAt = (id: number, f: number): Cam => {
 /** the focus point (world) + the lens blur: the hero is always the sharp thing */
 export const dofAt = (id: number, _f: number): { cInf: number; focus: V3; grade?: number } => {
   const s = SHOTS[id - 1]; if (id === 20 || id === 23) return { cInf: 0.0008, focus: at(JD, 0, 2.4, 0) }; if (id === 4 || id === 19) return { cInf: 0.0003, focus: inBox(RIVAL, 0, 2.4, 0.5) }; if (id === 3) return { cInf: 0.001, focus: at(CH.p, 0, 0.4, 0) }; if (id === 6) return { cInf: 0.0003, focus: [BEAN_P[0], 1.4, BEAN_P[2]] };
-  if (id === 10) return { cInf: 0.0012, focus: at(PAPER, 0, 0.7, 0.98) }; const O = s.place === "gala" ? GALA : s.place === "paper" ? PAPER : ARENA; return { cInf: id === 2 ? 0.0002 : 0.0007, focus: at(O, 0, 1.4, 0) };
+  if (id === 10) return { cInf: 0.0012, focus: at(PAPER, 0, 0.7, BZ) }; const O = s.place === "gala" ? GALA : s.place === "paper" ? PAPER : ARENA; return { cInf: id === 2 ? 0.0002 : 0.0007, focus: at(O, 0, 1.4, 0) };
 };

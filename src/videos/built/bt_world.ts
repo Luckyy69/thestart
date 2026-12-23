@@ -89,9 +89,9 @@ export class World {
     const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, LK.shadowMin, 220);
     this.sun.position.copy(focus).addScaledVector(sunDir, 500); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera;
-    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 1100; sc.updateProjectionMatrix();
+    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 455; sc.far = 545; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
-    this.sun.shadow.radius = 7; this.sun.shadow.intensity = 0.7;
+    this.sun.shadow.radius = 7; this.sun.shadow.intensity = 0.95;
     TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
     TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...LK.bounce); TONE.uSat.value = LK.sat;
     // the form gradient is keyed on the card's UV, but BEAN's cards are WINDOW cards (cropped + zoomed), so it fell on

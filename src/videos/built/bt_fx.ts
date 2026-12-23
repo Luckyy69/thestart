@@ -51,8 +51,8 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 4) for (const [q, x] of [[BEAT.tok1, 1], [BEAT.tok2, -1], [BEAT.tok3, 1]]) burst([c[0] + 0.24 * x * 0.5, c[1] + 0.04, c[2] + 0.27 * x * 0.87], f - q, 5, 0.18, 0.1, 0.13, 10, q);
   if (id === 22) { roll([c[0], c[1] + 0.02, c[2] + 0.25], 0.7, 0.34, f - BEAT.fall - 5, 9, 6); burst([c[0], c[1] + 0.3, c[2]], f - BEAT.fall - 1, 9, 0.6, 0.3, 0.22, 14, 12); }
   // ---- the sheets land, the packets pop open
-  if (id === 8) [2, 0, 4].forEach((d, i) => roll([PAPER[0] + [-0.53, 0, 0.55][i], COUNTER.step + 0.02, 1.0], 0.2, 0.13, f - BEAT.sheets - d, i + 40, 2));
-  if (id === 10) [3, 0, 5].forEach((d, i) => burst([PAPER[0] + [-0.53, 0, 0.55][i], COUNTER.step + 0.2, 0.92], f - BEAT.ugly - d, 9, 0.36, 0.34, 0.2, 13, i + 50));
+  if (id === 8) [2, 0, 4].forEach((d, i) => roll([PAPER[0] + [-0.47, 0, 0.48][i], COUNTER.step + 0.02, 0.84], 0.2, 0.13, f - BEAT.sheets - d, i + 40, 2));
+  if (id === 10) [3, 0, 5].forEach((d, i) => roll([PAPER[0] + [-0.47, 0, 0.48][i], COUNTER.step + 0.02, 0.84], 0.26, 0.15, f - BEAT.ugly - d, i + 50, 3));
   if (id === 15) for (let q = BEAT.roll0; q < BEAT.rollStop; q += 4) burst([GALA[0] + GCHAIR[0] - 2.4 * Math.pow(1 - (q - BEAT.roll0) / (BEAT.rollStop - BEAT.roll0), 1.7) - 0.45, GCHAIR[1] + 0.06, -0.3], f - q, 3, 0.15, 0.1, 0.15, 12, q);
   if (id === 17) roll([GALA[0] + GCHAIR[0], GCHAIR[1] + 0.02, -0.1], 1.2, 0.36, f - BEAT.frameLand, 81, 6);
   return out;
