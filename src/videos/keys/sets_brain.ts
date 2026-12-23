@@ -30,7 +30,7 @@ export class Library {
     for (const x of [-1.58, 1.58]) { b.rbox(L, 0.3, 0.05, 0.24, 0.015, TRS(x, 1.24, ZB + 0.2), "#e8a02e"); n.add(rbox(0.22, 0.2, 0.18, 0.02), this.lamp, TRS(x, 1.36, ZB + 0.2)); b.rbox(L, 0.28, 0.04, 0.24, 0.015, TRS(x, 1.48, ZB + 0.2), "#e8a02e"); }
     b.build(this.root, true); n.build(this.root, false, NOINK); table(this.root, DESK, clothTex("B", "#4a2a72", "#a884e8", "#8060c0"), ["#a86a5a", "#d9966a"], "#ffcf5a", 2);
     const t = new Bat(); for (const [x, s] of [[-1.0, 1], [1.02, -1]]) { [["#c2506a", 0.42], ["#ffd23a", 0.38], ["#4f6ad0", 0.4]].forEach(([c, w], i) => t.rbox(L, w as number, 0.065, 0.28, 0.012, TRS(x, DESK.top + 0.034 + i * 0.067, 0.62, s * 0.12 * (i - 1)), c as string)); } t.rbox(L, 0.3, 0.02, 0.2, 0.006, TRS(0.44, DESK.top + 0.01, 0.72, 0.2), "#fff1dc"); t.build(this.root, true); void mixH;
-    this.g = new Glows(this.root, [-1.58, 1.58].map((x) => ({ p: new THREE.Vector3(BRAIN[0] + x, 1.36, ZB + 0.3), s: 1.9 })), 0.4, true); this.kg = new Glows(this.root, [{ p: new THREE.Vector3(KEYPIC[0], KEYPIC[1], GAL_Z + 0.03), s: 3.4 }, { p: new THREE.Vector3(KEYPIC[0], KEYPIC[1], GAL_Z + 0.3), s: 1.4 }], 0.4, true);
+    this.g = new Glows(this.root, [-1.58, 1.58].map((x) => ({ p: new THREE.Vector3(BRAIN[0] + x, 1.36, ZB + 0.3), s: 1.9 })), 0.4, true); this.kg = new Glows(this.root, [{ p: new THREE.Vector3(KEYPIC[0], KEYPIC[1], GAL_Z - 0.06), s: 3.6 }, { p: new THREE.Vector3(KEYPIC[0], KEYPIC[1], GAL_Z + 0.3), s: 1.4 }], 0.4, true);
   }
   update(f: number) {
     const w = new THREE.Color("#ffb45a"), k = wakeAt(f), P = BEAT.picture, wd = wordAt(f); this.g.col(0, w, 0.45 * (1 + 0.05 * cycSin(f, 1))); this.g.col(1, w, 0.45 * (1 + 0.05 * cycSin(f, 1, 0.4))); this.g.commit(true); void wd; void smooth;

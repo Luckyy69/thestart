@@ -35,11 +35,11 @@ export class LightFx {
       if (hk && g < 50) [-9, 4, 17, 30, 43].forEach((q, i) => fling(q + 1, 26, i + 2, 1.25)); if (id === 2) fling(BEAT.shout, 40, 9, 1.8); if (id === 6 && f >= 666) { fling(BEAT.smart, 40, 12, 1.8); fling(BEAT.smart + 13, 24, 13, 1.2); }
     } this.snow.end();
     // CONFETTI + gold chips: thrown, slowed by the air, sinking, turning
-    this.conf.start(); for (const [a, k] of confettiAt(id, f)) if (a > 0) for (let i = 0; i < (k === 2 ? 170 : 130); i++) {
+    this.conf.start(); for (const [a, k] of confettiAt(id, f)) if (a > 0) for (let i = 0; i < (k === 2 ? 200 : 170); i++) {
       const q = (j: number) => hash2(i + 31 * k, j), t = a / 30, dr = 1 - Math.exp(-3.4 * t), th = q(1) * 6.283; let x: number, y: number, z: number;
       if (k === 0) { const r = 0.4 + 1.0 * q(2); x = STUDY[0] - 0.4 + Math.cos(th) * r * dr; y = 0.95 + (0.6 + 1.5 * q(4)) * dr - 0.95 * t * t - 0.3 * t; z = -0.35 - 0.75 * q(6) * dr; }
       else if (k === 1) { const r = 0.5 + 0.8 * q(2); x = BRAIN[0] + Math.cos(th) * r * dr; y = KEYPIC[1] + Math.sin(th) * r * dr * 0.9 - 0.75 * t * t; z = GAL_Z + 0.2 + 0.7 * q(6) * dr; }
       else { const r = 0.6 + 1.5 * q(2); x = 0.2 + Math.cos(th) * r * dr; y = 1.1 + (0.5 + 1.7 * q(4)) * dr - 0.9 * t * t; z = -0.4 - 1.3 * q(6) * dr; }
-      const s = 0.05 * (0.6 + 0.7 * q(7)) * smooth(a / 2) * (1 - smooth((t - 1.2) / 0.5)); if (y < 0.03 || s < 0.003) continue; this.conf.put(x, y, z, s, a * (0.12 + 0.2 * q(8)) + i, a * 0.17 + i, i, C(k === 1 || (k === 2 && i % 3) ? GOLD[i % 4] : CONF[i % 6])); } this.conf.end(); void P;
+      const s = (k === 1 ? 0.05 : 0.07) * (0.6 + 0.7 * q(7)) * smooth(a / 2) * (1 - smooth((t - 1.2) / 0.5)); if (y < 0.03 || s < 0.003) continue; this.conf.put(x, y, z, s, a * (0.12 + 0.2 * q(8)) + i, a * 0.17 + i, i, C(k === 1 || (k === 2 && i % 3) ? GOLD[i % 4] : CONF[i % 6])); } this.conf.end(); void P;
   }
 }

@@ -1,7 +1,7 @@
 // OWNER: cast. Every ACTOR of "Keys" as window cards (ink outlines), pure functions of (shot id, t): BEAN, PAL, ADA, MINI in layers (cast_ke_body.ts), the red panda (cast_ke_panda.ts), the useless things on the wall +
 // the yellow duck (cast_ke_things.ts), the keys when they move on their own (cast_ke_keys.ts). CONTRACTS (overlays read these): headAt, headR, headScr, castAt, castOn, Who.
 import { Stage, CamInfo, prepStage } from "../bridge/cast";
-import { V3, Who, Folk, SIZE, SHOTS, ALL, thingsAt, keysAt, duckAt, inShot, STUDY, barsAt, bubbleKAt, whip, ring, BEAT } from "./story";
+import { V3, Who, Folk, SIZE, SHOTS, ALL, thingsAt, keysAt, duckAt, inShot, poseAt, FPS, STUDY, barsAt, bubbleKAt, whip, ring, BEAT } from "./story";
 import { actAt } from "./cast_ke_act";
 import { camB, unitW, ndc, nearer, Card, visH } from "./fx_cam";
 import { UM, F, fkey, camOf, lightOf, windowed, local, glow, BB } from "./cast_ke_kit";
@@ -40,7 +40,7 @@ export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "gold
   }
   // the two search bars over their heads + ADA's bubble with the picture and its name
   if (SHOTS[id - 1].place === "study" && f >= 390) {
-    const q = barsAt(f), k = f < 444 ? whip(f, 390, 7, 0, 0.14) : 1; for (const [x, v, c, sd] of [[-0.4, q.ada, q.ada >= 1 ? "#ffcf34" : "#5fd06a", 1], [0.4, q.pal, "#ff8a3c", 2]] as [number, number, string, number][]) { const full = v >= 1, s = k * (full ? 1 + ring(f, BEAT.full, 0.16, 5, 0.7) : 1); if (s < 0.03) continue; windowed(out.places, B, `beanBar|${fkey([x, v, s, c])}`, faceK([STUDY[0] + x * 0.98, 1.74, 0.05], C), bbOf([U(-0.44, -0.12), U(0.44, 0.12)], 0), (p) => { const o = U(0, 0); p.g.save(); p.g.translate(o[0], o[1]); p.g.scale(s, s); drawBar(p, 0.62 * UM, 0.125 * UM, v, c); p.g.restore(); }, { shadow: false, cap: 800, ink: 1 }); void sd; }
+    const q = barsAt(f), k = f < 444 ? whip(f, 390, 7, 0, 0.14) : 1; for (const [x, v, c, sd] of [[-0.4, q.ada, q.ada >= 1 ? "#ffcf34" : "#5fd06a", 1], [0.4, q.pal, "#ff8a3c", 2]] as [number, number, string, number][]) { const full = v >= 1, s = k * (full ? 1 + ring(f, BEAT.full, 0.16, 5, 0.7) : 1); if (s < 0.03) continue; windowed(out.places, B, `beanBar|${fkey([x, v, s, c])}`, faceK([STUDY[0] + x * 0.98, 1.75 + 0.9 * poseAt(sd === 1 ? "ada" : "pal", f / FPS).hop, 0.05], C), bbOf([U(-0.44, -0.12), U(0.44, 0.12)], 0), (p) => { const o = U(0, 0); p.g.save(); p.g.translate(o[0], o[1]); p.g.scale(s, s); drawBar(p, 0.62 * UM, 0.125 * UM, v, c); p.g.restore(); }, { shadow: false, cap: 800, ink: 1 }); }
     const b = bubbleKAt(f); if (b > 0.03) windowed(out.places, B, `beanBub|${fkey(b)}|${f < 424 ? 0 : f}`, faceK([STUDY[0] - 0.33, 2.14, 0.04], C), bbOf([U(-0.42, -0.4), U(0.42, 0.33)], 0), (p) => { const o = U(0, 0); p.g.save(); p.g.translate(o[0], o[1]); p.g.scale(b, b); drawBubble(p, 0.64 * UM, 0.44 * UM); p.g.restore(); }, { shadow: false, cap: 1280, ink: 1 });
   }
   for (const w of ALL) {
