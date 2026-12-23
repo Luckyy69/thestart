@@ -13,12 +13,12 @@ export const NP = 9;
 export const SP = { uSp: { value: Array.from({ length: NP }, () => new THREE.Vector4(0, 0, 1, 0)) }, uDim: { value: new THREE.Vector3(1, 1, 1) } };
 export const POOL = `uniform vec4 uSp[${NP}]; uniform vec3 uDim;
 float poolAt( vec3 w ){ float m = 0.0; for ( int i = 0; i < ${NP}; i++ ) { if ( uSp[ i ].w > 0.0 ) { float d = length( vec2( w.x - uSp[ i ].x, 0.92 * ( w.z - uSp[ i ].y ) ) ) / uSp[ i ].z; m = max( m, uSp[ i ].w * ( 1.0 - smoothstep( 0.8, 1.14, d ) ) ); } } return m; }`;
-const patch = (m: THREE.MeshLambertMaterial, key: string, rim: number, grain: boolean, glow = 0) => {
+const patch = (m: THREE.MeshLambertMaterial, key: string, rim: number, grain: boolean, glow = 0, keep = 0) => {
   const base = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { base.call(m, sh, r); Object.assign(sh.uniforms, SP);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWp;").replace("#include <begin_vertex>", "#include <begin_vertex>\n{ vec4 q0 = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\nq0 = instanceMatrix * q0;\n#endif\nvWp = ( modelMatrix * q0 ).xyz; }");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vWp;\n${NOISE}\n${POOL}`).replace("#include <aomap_fragment>", `{ float pk = poolAt( vWp ); vec3 pc = mix( uDim, vec3( 1.0 ) + ( vec3( 1.0 ) - uDim ) * vec3( 0.5, 0.36, 0.1 ), pk ); reflectedLight.directDiffuse *= pc; reflectedLight.indirectDiffuse *= pc; totalEmissiveRadiance *= mix( vec3( 1.0 ), uDim, 0.4 * ( 1.0 - pk ) ); }\n` + RIM(rim)).replace("#include <color_fragment>", `#include <color_fragment>\n{ vec3 w = vWp; float px = length( fwidth( w ) ) * 0.6, fi = 1.0 - smoothstep( 0.02, 0.07, px ), mi = 1.0 - smoothstep( 0.1, 0.35, px ); vec2 q = vec2( w.x + 0.7 * w.z, w.y );
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vWp;\n${NOISE}\n${POOL}`).replace("#include <aomap_fragment>", `{ float pk = max( poolAt( vWp ), ${keep.toFixed(2)} ); vec3 pc = mix( uDim, vec3( 1.0 ) + ( vec3( 1.0 ) - uDim ) * vec3( 0.5, 0.36, 0.1 ), pk ); reflectedLight.directDiffuse *= pc; reflectedLight.indirectDiffuse *= pc; totalEmissiveRadiance *= mix( vec3( 1.0 ), uDim, 0.4 * ( 1.0 - pk ) ); }\n` + RIM(rim)).replace("#include <color_fragment>", `#include <color_fragment>\n{ vec3 w = vWp; float px = length( fwidth( w ) ) * 0.6, fi = 1.0 - smoothstep( 0.02, 0.07, px ), mi = 1.0 - smoothstep( 0.1, 0.35, px ); vec2 q = vec2( w.x + 0.7 * w.z, w.y );
       ${grain ? `float a = gn( q * vec2( 1.7, 2.6 ) + 5.0 ), b = gn( vec2( q.x * 5.2 + 11.0, w.y * 7.0 + 2.0 * gn( q * 1.3 ) ) ), c = gn( vec2( w.x, w.z ) * 7.0 + w.y * 5.0 ); diffuseColor.rgb *= 1.0 + mi * ( 0.16 * ( a - 0.5 ) ) + fi * ( 0.1 * ( smoothstep( 0.35, 0.65, b ) - 0.5 ) + 0.08 * ( c - 0.5 ) );` : ""}
-      ${glow ? `totalEmissiveRadiance += diffuseColor.rgb * ${glow.toFixed(3)};` : ""} }`); }; m.customProgramCacheKey = () => "crLand" + key + rim + grain + glow; return m;
+      ${glow ? `totalEmissiveRadiance += diffuseColor.rgb * ${glow.toFixed(3)};` : ""} }`); }; m.customProgramCacheKey = () => "crLand" + key + rim + grain + glow + "|" + keep; return m;
 };
 let LM: THREE.MeshLambertMaterial | null = null, CM: THREE.MeshLambertMaterial | null = null;
 export const landMat = () => (LM = LM ?? patch(twoTone(new THREE.MeshLambertMaterial({ vertexColors: true })), "L", 0.7, true));
@@ -26,3 +26,6 @@ export const cleanMat = () => (CM = CM ?? patch(twoTone(new THREE.MeshLambertMat
 const TM = new Map<string, THREE.MeshLambertMaterial>();
 /** a painted map (repeating) */
 export const texMat = (map: THREE.Texture, glow = 0) => { const k = map.uuid + glow; let m = TM.get(k); if (!m) { m = patch(twoTone(new THREE.MeshLambertMaterial({ map })), "T", 0.4, false, glow); TM.set(k, m); } return m; };
+let FM: THREE.MeshLambertMaterial | null = null;
+/** the flying cake: it keeps most of its colour outside the pools of light */
+export const flyMat = () => (FM = FM ?? patch(twoTone(new THREE.MeshLambertMaterial({ vertexColors: true })), "F", 0.5, false, 0.1, 0.62));

@@ -123,7 +123,7 @@ const moust = (p: Pen, s: HeadS, col: string) => { const m = W(s, 0, 0.345), k =
 /** the sleep mask, pushed up on the forehead: one wide soft rectangle, two calm painted eyelids */
 const sleepMask = (p: Pen, s: HeadS) => {
   const b: P2[] = []; for (let i = 0; i <= 18; i++) { const u = (i / 18) * 2 - 1; b.push(W(s, 1.0 * u, -0.72 + 0.34 * Math.pow(Math.abs(u), 2.4))); } p.g.lineCap = "round"; p.stroke(b, 0.17 * a, INK); p.stroke(b, 0.1 * a, "#ffd23c");
-  const c = W(s, 0, -0.74); local(p, c[0], c[1] - 0.05 * s.hy * a, 0.05 * s.hl, () => { const q = rrect(-0.62 * a, -0.25 * a, 0.62 * a, 0.23 * a, 0.17 * a); p.shadedFill(q, "#2fb4d0", "#1a7ca4", s.lt, 0.7 * a, 0.3); p.poly(q, null, 5); p.g.lineCap = "round"; for (const sd of [-1, 1]) p.stroke(thru([sd * 0.3 * a - 0.15 * a, -0.02 * a], [sd * 0.3 * a, 0.08 * a], [sd * 0.3 * a + 0.15 * a, -0.02 * a], 10), 6.5, "#0d3f5e"); }, Math.max(0.85, sxAt(s, 0)), 1);
+  const c = W(s, 0, -0.79); local(p, c[0], c[1] - 0.05 * s.hy * a, 0.05 * s.hl, () => { const q = rrect(-0.62 * a, -0.25 * a, 0.62 * a, 0.23 * a, 0.17 * a); p.shadedFill(q, "#2fb4d0", "#1a7ca4", s.lt, 0.7 * a, 0.3); p.poly(q, null, 5); p.g.lineCap = "round"; for (const sd of [-1, 1]) { p.stroke(thru([sd * 0.3 * a - 0.16 * a, -0.04 * a], [sd * 0.3 * a, 0.1 * a], [sd * 0.3 * a + 0.16 * a, -0.04 * a], 12), 6, "#c8f4ff"); }; }, Math.max(0.85, sxAt(s, 0)), 1);
 };
 /** MINI's headset: a flat band over the crown + one square cushion over each ear (no microphone) */
 const headset = (p: Pen, s: HeadS) => {

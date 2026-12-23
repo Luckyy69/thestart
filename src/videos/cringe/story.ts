@@ -118,21 +118,21 @@ export const GREET_X = -0.24, CRATER_X = 1.04;
 /** the long buffet table in front of him [x0, x1, z0, z1, top] */
 export const TABLE = { x0: -5.4, x1: 0.49, z0: 0.34, z1: 0.96, top: 0.6 };
 /** the desk of the brain, the lectern of the study, the desk of the thinkers */
-export const DESK = { x0: -1.8, x1: 1.8, z0: 0.34, z1: 1.04, top: 0.64 }, LECT = { x0: -1.6, x1: 1.6, z0: 0.34, z1: 0.92, top: 0.62 };
+export const DESK = { x0: -1.8, x1: 1.8, z0: 0.34, z1: 1.04, top: 0.7 }, LECT = { x0: -1.6, x1: 1.6, z0: 0.34, z1: 0.92, top: 0.62 };
 /** the big red PLAY button on the desk */
-export const BUTTON: V3 = [400.52, 0.64, 0.68];
+export const BUTTON: V3 = [400.52, 0.7, 0.68];
 /** THE BED: his head's base; the shelf with the owl; the moon window */
-export const OWL_BED: V3 = [200.6, 1.9, -0.55], OWL_TREE: V3 = [-1.55, 2.02, -1.9], WINB = { p: [199.42, 2.34, -0.96] as V3, w: 0.7, h: 0.7 };
+export const OWL_BED: V3 = [200.56, 1.785, -0.58], OWL_TREE: V3 = [-1.0, 2.02, -2.95], WINB = { p: [199.42, 2.34, -0.96] as V3, w: 0.7, h: 0.7 };
 /** THE AMPHITHEATRE: 3 rows x 4 seats, each in front of its own square light panel */
-export const COLS = [-0.84, -0.28, 0.28, 0.84], ROWS = [0, 1, 2];
-export const SEATS: { x: number; y: number; z: number; r: number; c: number }[] = ROWS.flatMap((r) => COLS.map((x, c) => ({ x: x * (1 + 0.09 * r), y: 0.16 + 0.7 * r, z: -1.75 - 0.6 * r, r, c })));
-export const TILE: V3 = [600, 4.02, -3.2];
+export const COLS = [-0.84, -0.28, 0.28, 0.84], ROWS = [0, 1, 2], ROW_H = 0.58;
+export const SEATS: { x: number; y: number; z: number; r: number; c: number }[] = ROWS.flatMap((r) => COLS.map((x, c) => ({ x: x * (1 + 0.09 * r) + (r % 2 ? 0.1 : -0.1), y: 0.16 + ROW_H * r, z: -1.75 - 0.6 * r, r, c })));
+export const TILE: V3 = [600, 3.62, -3.2];
 
 /** THE TRUTH (637 - 677) is played square to a lens that looks at the cake from the left: C1 = its middle on the lawn; TR(s, u) = s m to the right, u m toward the lens */
 const TYAW = -33, TA = (TYAW * Math.PI) / 180, C1: [number, number] = [-0.3, 1.75], TR = (s: number, u: number): [number, number] => [C1[0] + Math.cos(TA) * s + Math.sin(TA) * u, C1[1] - Math.sin(TA) * s + Math.cos(TA) * u];
 /** its front hedge, the lady's square mirror, the shoe that somebody is looking for (both stand on the hedge) */
 export const HEDGE = { x: TR(0, 0.44)[0], z: TR(0, 0.44)[1], yaw: TA, top: 0.7, d: 0.36 };
-export const MIRROR: V3 = [TR(0.56, 0.42)[0], 0.7, TR(0.56, 0.42)[1]], SHOE: V3 = [TR(0.6, 0.44)[0], 0.7, TR(0.6, 0.44)[1]];
+export const MIRROR: V3 = [TR(0.625, 0.42)[0], 0.7, TR(0.625, 0.42)[1]], SHOE: V3 = [TR(0.66, 0.44)[0], 0.7, TR(0.66, 0.44)[1]];
 
 // ================================================================ THE CAST ================================================================
 export type Folk = "bean" | "mini" | "pal" | "ada" | "g0" | "g1" | "g2" | "g3" | "g4" | "g5" | "g6" | "g7" | "g8" | "g9" | "g10" | "g11";
@@ -142,11 +142,13 @@ export const STUDENTS: Folk[] = ["g9", "g3", "g11", "g1", "g6", "ada", "g5", "g4
 export const FOLKS: Folk[] = ["bean", "mini", "pal", "ada", "g0", "g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9", "g10", "g11"], ALL: Who[] = [...FOLKS, "owl"];
 export const SIZE: Record<Who, number> = { bean: 1, mini: 1, pal: 1.02, ada: 0.97, g0: 0.98, g1: 1.05, g2: 1, g3: 1.02, g4: 0.95, g5: 1.03, g6: 0.98, g7: 1, g8: 1.02, g9: 0.93, g10: 1, g11: 0.97, owl: 1 };
 /** the guests' spots [x, z]: MEMORY = the hook + the replay, STARE = the nightmare (they loom), TRUTH = what really happened */
-const MEM: Partial<Record<Folk, [number, number]>> = { g0: [-1.02, -1.5], g1: [0.02, -1.75], g2: [-0.52, -2.5], g3: [-1.62, -2.6], g4: [-2.2, -1.6], g6: [0.5, -3.3] };
-const STARE: Partial<Record<Folk, [number, number, number, number]>> = { g0: [0.12, -1.5, 0.5, 1.35], g1: [2.0, -1.45, 0.62, 1.35], g2: [0.72, -2.3, 1.05, 1.5], g3: [1.72, -2.35, 1.45, 1.5], g4: [-0.1, -2.5, 1.3, 1.45], g6: [2.35, -2.5, 1.35, 1.45] };
-const TRUTH: Partial<Record<Folk, [number, number]>> = { g1: TR(-0.47, 0), g2: TR(0.16, 0.02), g0: TR(-0.42, 0), g3: TR(0.24, 0.02) };
-const SAWP: Partial<Record<Folk, [number, number]>> = { g0: [-0.35, -0.72], g1: [0.32, -1.6], g2: [-0.75, -1.9], g4: [0.05, -2.9], g3: [2.02, 0.86], g6: [-1.3, -2.8] };
-export const inShot = (id: number): Who[] => { const s = SHOTS[id - 1]; if (id === 1 || id === 4) return ["g6", "g3", "g2", "g4", "g1", "g0", "bean"]; if (id === 13) return ["g3", "g4", "g6", "g2", "g0", "g1", "bean"]; if (id === 14) return ["g6", "g4", "g2", "g1", "g0", "g3", "bean", "owl"]; if (s.place === "bed") return ["bean", "owl"]; if (s.place === "brain") return ["mini"]; if (s.place === "row") return ["ada", "g5", "g7"]; return [...STUDENTS, "pal"]; };
+const MEM: Partial<Record<Folk, [number, number]>> = { g0: [-0.06, -1.3], g2: [0.1, -2.35], g1: [-0.5, -2.6] };
+const STARE: Partial<Record<Folk, [number, number, number, number]>> = { g0: [0.46, -1.5, 0.42, 1.3], g1: [1.64, -1.45, 0.5, 1.3], g2: [0.5, -2.35, 1.12, 1.45], g3: [1.62, -2.4, 1.16, 1.45], g4: [1.06, -3.0, 1.72, 1.5] };
+const TRUTH: Partial<Record<Folk, [number, number]>> = { g1: TR(-0.5, 0), g2: TR(0.24, 0.02), g0: TR(-0.44, 0), g3: TR(0.28, 0.02) };
+/** slots of the SAW picture: s = m from the middle of the frame (in the plane of BEAN), D = m behind him (yaw 25, 4.05 m) */
+const SV = (s: number, D: number): [number, number] => { const L = (s * (4.05 + D)) / 4.05; return [CRATER_X + 0.906 * L - 0.423 * D, -0.423 * L - 0.906 * D]; };
+const SAWP: Partial<Record<Folk, [number, number]>> = { g0: SV(-0.56, 0.8), g1: SV(-0.2, 2.2), g4: SV(-0.6, 2.7) };
+export const inShot = (id: number): Who[] => { const s = SHOTS[id - 1]; if (id === 1 || id === 4) return ["g1", "g2", "g0", "bean"]; if (id === 13) return ["g4", "g3", "g2", "g0", "g1", "bean"]; if (id === 14) return ["g4", "g2", "g1", "g0", "g3", "bean", "owl"]; if (s.place === "bed") return ["bean", "owl"]; if (s.place === "brain") return ["mini"]; if (s.place === "row") return ["ada", "g5", "g7"]; return [...STUDENTS, "pal"]; };
 /** where BEAN stands d frames after the impact */
 const beanX = (d: number) => k1(d, [[-13, GREET_X], [-9, GREET_X - 0.07], [0, -0.12], [6, CRATER_X - 0.1], [11, CRATER_X + 0.02], [15, CRATER_X]]);
 /** frames since the crash of this picture (NaN = none) */
@@ -160,7 +162,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
   if (pl === "row") { const i = ["ada", "g5", "g7"].indexOf(w); return i === (f < 499 ? 0 : f < 516 ? 1 : 2) ? [ROW[0] + 4 * i, 0, 0] : undefined; }
   if (pl === "study") {
     if (w === "pal") { if (s === 9 || (s === 10 && f < BEAT.phew)) return undefined; return [STUDY[0] + (s === 8 ? palX(f) : 0), 0, 0]; }
-    const i = STUDENTS.indexOf(w as Folk); return i < 0 ? undefined : [STUDY[0] + SEATS[i].x, SEATS[i].y, SEATS[i].z];
+    const i = STUDENTS.indexOf(w as Folk); return i < 0 || (s === 12 && SEATS[i].r === 1) ? undefined : [STUDY[0] + SEATS[i].x, SEATS[i].y, SEATS[i].z];
   }
   if (pl !== "party") return undefined; if (s === 13) { const q = STARE[w as Folk]; return q && [q[0], q[2], q[1]]; }
   const q = s === 14 ? (f < 677 ? (f < 657 ? (w === "g1" || w === "g2") : (w === "g0" || w === "g3")) ? TRUTH[w as Folk] : undefined : SAWP[w as Folk]) : MEM[w as Folk]; return q && [q[0], 0, q[1]];
@@ -208,11 +210,11 @@ export const stareAt = (f: number): number => { if (hookSide(f)) return smooth((
 /** THE POOLS OF LIGHT on the ground [x, z, radius, strength]; dim = the world outside them */
 export const spotsAt = (f: number): { s: [number, number, number, number][]; dim: V3 } => {
   const k = stareAt(f), hk = hookSide(f), p = hk ? "party" : shotAt(f).place; if (p !== "party") return { s: [], dim: [1, 1, 1] }; const b = placeOf("bean", f)![0];
-  if (!hk && f >= 637) { const o: [number, number, number, number][] = [[b, 0, 0.62, 1]]; for (const g of GUESTS) { const q = placeOf(g, f); if (q) o.push([q[0], q[2], 0.44, 1]); } return { s: o, dim: [0.66, 0.68, 0.86] }; }
+  if (!hk && f >= 637) { const o: [number, number, number, number][] = [[b, 0, 0.62, 1]]; for (const g of GUESTS) { const q = placeOf(g, f); if (q) o.push([q[0], q[2], 0.6, 1]); } return { s: o, dim: [0.66, 0.68, 0.86] }; }
   const d = f >= 582 && !hk ? 0.62 : 0.5; return { s: [[b, 0, 0.8, k]], dim: [1 - (1 - 0.6 * d) * k, 1 - (1 - 0.5 * d) * k, 1 - (1 - 0.95 * d) * k] };
 };
 /** how dark a figure stands (0 = in the light .. 1) */
-export const shadeOf = (w: Who, f: number): number => { if (w === "bean") return 0; const k = stareAt(f); return (f >= 582 && f < 637 ? 0.5 : 0.42) * k; };
+export const shadeOf = (w: Who, f: number): number => { if (w === "bean") return 0; if (!hookSide(f) && f >= 362 && f < 475) { const i = STUDENTS.indexOf(w as Folk); return i < 0 ? 0 : (f < 429 ? 0.5 : 0.4) * (1 - clamp01(litAt(i, f))) * (f < 429 ? smooth((f - 361) / 5) : f < 464 ? 1 : 0.35); } const k = stareAt(f); return (f >= 582 && f < 637 ? 0.42 : 0.36) * k; };
 /** the moon: 0 behind the cloud .. 1 out */
 export const moonAt = (f: number) => (f >= 704 && f < VT - 100 ? 1 : f < 213 || f >= 250 ? 0 : smooth((f - BEAT.moon) / (BEAT.silver - BEAT.moon)));
 
@@ -226,7 +228,7 @@ export const feedAt = (f: number): number | null => {
   return null;
 };
 export type Rect4 = { x: number; y: number; w: number; h: number; r: number; k: number; kind: "thought" | "screen"; full: number };
-const THO = { x: 238, y: 262, w: 604, h: 604 }, SCR = { x: 66, y: 276, w: 676, h: 676 };
+const THO = { x: 238, y: 262, w: 604, h: 604 }, SCR = { x: 70, y: 292, w: 578, h: 578 };
 /** the big flat picture over the bed, 1080 x 1920 px: a square thought (54-86) / the owl's screen (781-828, which grows until it IS the frame) */
 export const rectAt = (f: number): Rect4 | null => {
   const L = (A: { x: number; y: number; w: number; h: number }, u: number) => ({ x: A.x * (1 - u), y: A.y * (1 - u), w: A.w + (1080 - A.w) * u, h: A.h + (1920 - A.h) * u });
@@ -261,7 +263,7 @@ export const owlAt = (f: number): Owl => {
   if (f < 86) { o.turn = -0.35; o.look = [-0.7, 0.1]; return o; }
   if (f < 213) { o.turn = -0.5; o.look = [-0.6, 0.45]; return o; }
   if (f < 250) { const u = whip(f, BEAT.owlTurn, 7, 0.08, 0.06); o.turn = -0.8 * (1 - u); o.look = [-0.7 * (1 - u), 0.1]; o.lid = 0.5 + 0.35 * lidEnv(f, 244, 1, 1, 1); return o; }
-  if (f < 704) { o.s = 0.5; o.turn = k1(f, [[677, 0.55], [689, 0.55], [694, 0]]); o.look = [k1(f, [[677, 0.7], [689, 0.7], [694, 0]]), k1(f, [[677, 0.5], [689, 0.5], [694, 0.1]])]; o.lid = 0.45; return o; }
+  if (f < 704) { o.s = 0.62; o.turn = k1(f, [[677, 0.55], [689, 0.55], [694, 0]]); o.look = [k1(f, [[677, 0.7], [689, 0.7], [694, 0]]), k1(f, [[677, 0.5], [689, 0.5], [694, 0.1]])]; o.lid = 0.45; return o; }
   o.turn = k1(f, [[704, -0.1], [728, -0.1], [733, -0.55], [752, -0.55], [757, 0]]); o.look = [k1(f, [[704, 0], [728, 0], [733, -0.7], [752, -0.7], [757, 0]]), k1(f, [[728, 0], [733, 0.4], [752, 0.4], [757, 0.05]])];
   if (f >= 778) { const D = BEAT.screenDrop; o.turn = k1(f, [[778, 0], [781, -0.1], [787, -0.6], [797, -0.6], [801, 0]]); o.look = [k1(f, [[778, 0], [787, -0.8], [797, -0.8], [801, 0]]), 0.05]; o.sq += -0.12 * win(f, D - 2, D + 3, 2, 3) + ring(f, BEAT.screenLand, 0.07, 3, 0.9); o.lid = 0.5 + 0.12 * smooth((f - 801) / 3); o.tilt = 0.05 * smooth((f - 801) / 4); }
   return o;
@@ -395,21 +397,21 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 };
 const X = (x: number, z = 0): V3 => [x, 0, z], NX = (x: number): V3 => at(BED, x, 0, 0), BX = (x: number): V3 => at(BRAIN, x, 0, 0), SX = (x: number, y = 0, z = 0): V3 => at(STUDY, x, y, z), RX = (i: number): V3 => at(ROW, 4 * i, 0, 0);
 /** THE HOOK camera (the memory clock) */
-const HOOK_K: CK[] = [FR(-40, X(-0.02), 1.13, 0.5, 40, -20, { cy: 1.36 }), FR(10, X(-0.04), 1.13, 0.5, 40, -20, { cy: 1.36, ease: "lin" }), FR(24, X(0.93), 1.2, 0.5, 40, 4, { cy: 1.42, ease: "in" }), FR(33, X(0.86), 1.16, 0.53, 40, 10, { cy: 1.46, ease: "hit" }), FR(90, X(0.86), 1.06, 0.53, 40, 13, { cy: 1.46, ease: "lin" })];
+const HOOK_K: CK[] = [FR(-40, X(-0.06), 1.13, 0.5, 40, -20, { cy: 1.36 }), FR(9, X(-0.1), 1.13, 0.5, 40, -20, { cy: 1.36, ease: "lin" }), FR(16, X(-0.13), 1.15, 0.5, 40, -18, { cy: 1.38, ease: "in" }), FR(25, X(0.9), 1.24, 0.5, 40, 4, { cy: 1.42, ease: "in" }), FR(33, X(0.86), 1.16, 0.53, 40, 10, { cy: 1.46, ease: "hit" }), FR(90, X(0.86), 1.06, 0.53, 40, 13, { cy: 1.46, ease: "lin" })];
 export const CAMS: Record<number, CK[]> = {
   2: [FR(54, NX(0), 1.56, 0.6, 40, 0, { cy: 2.05 }), FR(86, NX(0), 1.5, 0.6, 40, 0, { cy: 2.02, ease: "push" })],
   3: [FR(86, BX(0.06), 1.62, 0.55, 42, -4, { cy: 1.5 }), FR(110, BX(0.06), 1.56, 0.55, 42, -2, { cy: 1.48, ease: "push" })],
   4: [FR(110, X(0.72), 1.95, 0.5, 46, -26, { cy: 0.95 }), FR(134, X(0.92), 1.6, 0.47, 46, -20, { cy: 1.0, ease: "hit" })],
-  5: [FR(134, NX(0.13), 1.36, 0.55, 40, 0, { cy: 1.9 }), FR(164, NX(0.12), 1.3, 0.55, 40, 0, { cy: 1.88, ease: "push" })],
+  5: [FR(134, NX(0.06), 1.4, 0.55, 40, 0, { cy: 1.9 }), FR(164, NX(0.06), 1.34, 0.55, 40, 0, { cy: 1.88, ease: "push" })],
   6: [FR(164, BX(0), 1.62, 0.56, 42, 5, { cy: 1.42 }), FR(188, BX(0), 1.56, 0.56, 42, 2, { cy: 1.42, ease: "push" })],
-  7: [FR(188, NX(-0.13), 1.34, 0.54, 40, 5, { cy: 1.86 }), FR(213, NX(-0.12), 1.24, 0.54, 40, 4, { cy: 1.84, ease: "push" }), FR(213, NX(0.02), 1.66, 0.62, 42, -3, { cy: 1.9 }), FR(250, NX(0.02), 1.6, 0.62, 42, -2, { cy: 1.88, ease: "push" })],
+  7: [FR(188, NX(0.04), 1.4, 0.55, 40, 3, { cy: 1.86 }), FR(213, NX(0.04), 1.32, 0.55, 40, 2, { cy: 1.84, ease: "push" }), FR(213, NX(0.02), 1.66, 0.62, 42, -3, { cy: 1.9 }), FR(250, NX(0.02), 1.6, 0.62, 42, -2, { cy: 1.88, ease: "push" })],
   8: [FR(250, SX(0), 1.72, 0.47, 42, -5, { cy: 1.62 }), FR(302, SX(0), 1.62, 0.47, 42, 0, { cy: 1.6, ease: "push" }), FR(302, SX(0), 1.26, 0.47, 40, 3, { cy: 1.42 }), FR(335, SX(0), 1.2, 0.47, 40, 1, { cy: 1.42, ease: "push" }), FR(341, SX(0), 1.5, 0.425, 42, -2, { cy: 1.36, ease: "hit" }), FR(362, SX(0), 1.46, 0.425, 42, 0, { cy: 1.36, ease: "push" })],
-  9: [FR(362, SX(0, 0, -1.9), 2.42, 0.54, 40, 0, { hy: 2.1, cy: 2.5 }), FR(429, SX(0, 0, -1.9), 2.34, 0.54, 40, 0, { hy: 2.1, cy: 2.5, ease: "push" })],
-  10: [FR(429, SX(0, 0, -1.9), 2.4, 0.54, 40, -4, { hy: 2.1, cy: 2.5 }), FR(464, SX(0, 0, -1.9), 2.34, 0.54, 40, -1, { hy: 2.1, cy: 2.5, ease: "push" }), FR(464, SX(0), 1.36, 0.44, 40, -5, { cy: 1.36 }), FR(475, SX(0), 1.32, 0.44, 40, -4, { cy: 1.36, ease: "push" })],
-  11: [FR(475, RX(0), 1.3, 0.57, 40, -3, { cy: 1.4 }), FR(499, RX(0), 1.22, 0.57, 40, 0, { cy: 1.4, ease: "push" }), FR(499, RX(1), 1.3, 0.57, 40, 3, { cy: 1.4 }), FR(516, RX(1), 1.22, 0.57, 40, 1, { cy: 1.4, ease: "push" }), FR(516, RX(2), 1.3, 0.57, 40, -3, { cy: 1.4 }), FR(534, RX(2), 1.22, 0.57, 40, -1, { cy: 1.4, ease: "push" })],
-  12: [FR(534, SX(0), 1.66, 0.6, 42, 3, { cy: 1.75 }), FR(582, SX(0), 1.58, 0.6, 42, 0, { cy: 1.72, ease: "push" })],
-  13: [FR(582, X(CRATER_X), 1.42, 0.545, 42, 0, { cy: 1.2 }), FR(637, X(CRATER_X), 1.18, 0.545, 42, 0, { cy: 1.2, ease: "push" })],
-  14: [FR(637, X(C1[0], C1[1]), 1.64, 0.56, 40, TYAW, { cy: 2.4 }), FR(657, X(C1[0], C1[1]), 1.58, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(657, X(C1[0], C1[1]), 1.64, 0.56, 40, TYAW, { cy: 2.4 }), FR(677, X(C1[0], C1[1]), 1.58, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(677, X(0.72), 1.66, 0.5, 40, 8, { cy: 1.75 }), FR(704, X(0.74), 1.56, 0.5, 40, 6, { cy: 1.72, ease: "push" })],
+  9: [FR(362, SX(0, 0, -1.9), 2.4, 0.52, 40, 0, { hy: 2.0, cy: 2.2 }), FR(429, SX(0, 0, -1.9), 2.32, 0.52, 40, 0, { hy: 2.0, cy: 2.2, ease: "push" })],
+  10: [FR(429, SX(0, 0, -1.9), 2.4, 0.52, 40, -4, { hy: 2.0, cy: 2.2 }), FR(464, SX(0, 0, -1.9), 2.32, 0.52, 40, -1, { hy: 2.0, cy: 2.2, ease: "push" }), FR(464, SX(0), 1.36, 0.44, 40, -5, { cy: 1.36 }), FR(475, SX(0), 1.32, 0.44, 40, -4, { cy: 1.36, ease: "push" })],
+  11: [FR(475, RX(0), 1.56, 0.525, 40, -3, { cy: 1.36 }), FR(499, RX(0), 1.48, 0.525, 40, 0, { cy: 1.36, ease: "push" }), FR(499, RX(1), 1.56, 0.525, 40, 3, { cy: 1.36 }), FR(516, RX(1), 1.48, 0.525, 40, 1, { cy: 1.36, ease: "push" }), FR(516, RX(2), 1.56, 0.525, 40, -3, { cy: 1.36 }), FR(534, RX(2), 1.48, 0.525, 40, -1, { cy: 1.36, ease: "push" })],
+  12: [FR(534, SX(0), 1.68, 0.505, 42, 3, { cy: 1.2 }), FR(582, SX(0), 1.6, 0.505, 42, 0, { cy: 1.2, ease: "push" })],
+  13: [FR(582, X(CRATER_X), 1.46, 0.55, 42, 0, { cy: 1.2 }), FR(637, X(CRATER_X), 1.3, 0.55, 42, 0, { cy: 1.2, ease: "push" })],
+  14: [FR(637, X(C1[0], C1[1]), 1.64, 0.56, 40, TYAW, { cy: 2.4 }), FR(657, X(C1[0], C1[1]), 1.58, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(657, X(C1[0], C1[1]), 1.64, 0.56, 40, TYAW, { cy: 2.4 }), FR(677, X(C1[0], C1[1]), 1.58, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(677, X(CRATER_X - 0.12), 1.66, 0.52, 40, 25, { cy: 1.78 }), FR(704, X(CRATER_X - 0.1), 1.57, 0.52, 40, 24, { cy: 1.76, ease: "push" })],
   15: [FR(704, NX(0.1), 1.62, 0.585, 40, 0, { cy: 1.95 }), FR(778, NX(0.1), 1.54, 0.585, 40, 0, { cy: 1.92, ease: "push" }), FR(778, NX(0.14), 1.6, 0.625, 40, 0, { cy: 2.0 }), FR(828, NX(0.14), 1.56, 0.625, 40, 0, { cy: 2.0, ease: "push" })],
 };
 const mix3 = mix;

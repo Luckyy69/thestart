@@ -2,7 +2,7 @@
 // small cubes, round soft blobs of icing. What stays is a crater with a jagged square rim; the upper tiers lean over. Pure function of the frame: closed-form ballistics, no state. Nothing ever crosses a face (deflect).
 import * as THREE from "three";
 import { Bat, TRS } from "./cr_bat";
-import { cleanMat } from "./cr_mat";
+import { cleanMat, flyMat } from "./cr_mat";
 import { rbox, merge, tint, sph } from "./cr_pkit";
 import { mixH } from "./cr_skit";
 import { TIERS, BREAK, CELL, CR_PAL as P, hash2, crashAt, trembleAt, clamp01, smooth, inShot, FPS } from "./story";
@@ -15,7 +15,7 @@ const rimH = (i: number, k: number) => (k === 5 ? 0.6 + 0.09 * (hash2(i, 31) > 0
 type Bit = { p: [number, number, number]; v: [number, number, number]; r: [number, number, number]; s: number };
 const fly = (x: number, y: number, z: number, i: number, boost = 1): Bit => {
   const h = (q: number) => hash2(i, q), dx = x - H0[0] - 0.35, dy = y - H0[1] + 0.4, dz = z - H0[2] + 0.05, l = Math.hypot(dx, dy, dz) || 1, sp = (1.5 + 2.6 * h(1)) * boost;
-  return { p: [x, y, z], v: [(dx / l) * sp + (h(2) - 0.55) * 2.2, 1.5 + 3.3 * h(3) + (dy / l) * sp * 0.7, (dz / l) * sp * 0.75 + (h(4) - 0.62) * 1.5], r: [(h(5) - 0.5) * 14, (h(6) - 0.5) * 10, (h(7) - 0.5) * 14], s: 0.72 + 0.4 * h(8) };
+  return { p: [x, y, z], v: [(dx / l) * sp + (h(2) - 0.55) * 2.2, 1.5 + 3.3 * h(3) + (dy / l) * sp * 0.7, (dz / l) * sp * 0.75 + (h(4) - 0.62) * 1.5], r: [(h(5) - 0.5) * 14, (h(6) - 0.5) * 10, (h(7) - 0.5) * 14], s: 0.66 + 0.4 * h(8) };
 };
 export class Cake {
   root = new THREE.Group(); private whole = new THREE.Group(); private broken = new THREE.Group(); private up = new THREE.Group(); private ch: THREE.InstancedMesh[] = []; private bl: THREE.InstancedMesh; private bits: Bit[] = []; private blobs: Bit[] = []; private M = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private v = new THREE.Vector3(); private sc = new THREE.Vector3();
@@ -42,11 +42,11 @@ export class Cake {
     this.up.position.set(TIERS[1][0] + 0.2, 0.92, -1.9); for (const m of this.up.children) { (m as THREE.Mesh).geometry.translate(-this.up.position.x, 0, 1.9); }
     // THE FLYING PIECES
     const slab = (w0: number, y0: number, h: number, c: string) => tint(rbox(w0, h, w0, 0.014, 2).translate(0, y0 + h / 2, 0), c); const cube = (t: string, f: string) => merge([slab(0.2, -0.1, 0.075, SP1), slab(0.203, -0.028, 0.032, f), slab(0.2, 0.0, 0.066, SP0), slab(0.214, 0.06, 0.05, t)].map((g) => g), true);
-    this.ch = [cube(P.rasp, P.turq), cube(P.turq, P.rasp), cube(P.lemon, P.rasp)].map((g) => { const m = new THREE.InstancedMesh(g, L, N1); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; this.root.add(m); return m; });
+    this.ch = [cube(P.rasp, P.turq), cube(P.turq, P.rasp), cube(P.lemon, P.rasp)].map((g) => { const m = new THREE.InstancedMesh(g, flyMat(), N1); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; this.root.add(m); return m; });
     for (let i = 0; i < BREAK.nx; i++) for (let j = 0; j < BREAK.ny; j++) for (let k = 0; k < BREAK.nz; k++) { const y = (j + 0.5) * BREAK.h; if (y < rimH(i, k)) continue; this.bits.push(fly(BREAK.x0 + (i + 0.5) * CELL, y, BREAK.z0 + (k + 0.5) * CELL, i * 37 + j * 7 + k * 61)); }
     for (let i = 0; i < 130; i++) { const h = (q: number) => hash2(i + 900, q), f = fly(0.55 + 0.9 * h(11), 0.3 + 0.6 * h(12), -0.5 + 0.9 * h(13), i + 900, 1.45); f.s = 0.3 + 0.22 * h(14); this.bits.push(f); }
-    for (let i = 0; i < N2; i++) { const h = (q: number) => hash2(i + 400, q), f = fly(0.6 + 0.8 * h(11), 0.4 + 0.5 * h(12), -0.4 + 0.8 * h(13), i + 400, 1.6); f.s = 0.045 + 0.06 * h(14) * h(15); this.blobs.push(f); }
-    const pm = new THREE.InstancedMesh(tint(sph(1, 0, 0, 0, 1, 1, 1, 18), "#ffffff"), L, N2); pm.frustumCulled = false; pm.castShadow = true; for (let i = 0; i < N2; i++) pm.setColorAt(i, new THREE.Color([P.rasp, P.turq, P.lemon, "#ff5a96"][i % 4])); this.root.add(pm); this.bl = pm;
+    for (let i = 0; i < N2; i++) { const h = (q: number) => hash2(i + 400, q), f = fly(0.6 + 0.8 * h(11), 0.4 + 0.5 * h(12), -0.4 + 0.8 * h(13), i + 400, 1.6); f.s = 0.032 + 0.05 * h(14) * h(15); if (f.v[2] > 0.2) f.v[2] *= 0.3; this.blobs.push(f); }
+    const pm = new THREE.InstancedMesh(tint(sph(1, 0, 0, 0, 1, 1, 1, 18), "#ffffff"), flyMat(), N2); pm.frustumCulled = false; pm.castShadow = true; for (let i = 0; i < N2; i++) pm.setColorAt(i, new THREE.Color([P.rasp, P.turq, P.lemon, "#ff5a96"][i % 4])); this.root.add(pm); this.bl = pm;
   }
   update(id: number, f: number) {
     const t = crashAt(f), on = t >= 0; this.whole.visible = !on; this.broken.visible = on; const tr = trembleAt(f), k = on ? smooth(t / 0.24) : 0, wob = on ? Math.exp(-t * 2.2) * Math.sin(t * 13) : 0; this.up.rotation.set(0.03 * k + 0.02 * wob, 0, 0.12 * k + 0.055 * wob + tr); this.whole.rotation.z = 0; this.up.position.y = 0.92 + (on ? 0.1 * Math.sin(Math.PI * clamp01(t / 0.3)) : 0);
@@ -56,7 +56,7 @@ export class Cake {
       // the time it lies on the ground (or on the long table) from then on
       const th = (q.v[1] + Math.sqrt(q.v[1] * q.v[1] + 2 * G * Math.max(0, q.p[1] - r0))) / G, u = Math.min(t, th), land = t >= th; let x = q.p[0] + q.v[0] * u, y = q.p[1] + q.v[1] * u - 0.5 * G * u * u, z = q.p[2] + q.v[2] * u; const inCake = x > 0.5 && z < 0.55 && y < 0.95; if (land && (inCake || (z > 0.3 && z < 1 && x < 0.6))) return false; if (y < 0.72 && z > 0.3 && z < 1.0 && x < 0.55) return false;
       let g = blob ? 1 : smooth(t / 0.05); for (const h of men) { const [a, b, d] = ndc(B, [x, y, z]); if (d > h.d - 0.02) continue; const dx = a - h.x, dy = (b - h.y) * (16 / 9), l = Math.hypot(dx, dy) || 1e-4, R = h.r + 0.5 * (blob ? q.s : 0.16 * q.s) / (d * B.th * 0.5625), l2 = Math.pow(Math.pow(l, 5) + Math.pow(R, 5), 0.2), c = l2 / l; if (l2 - l > 0.002) { const W = fromNdc(B, h.x + dx * c, h.y + (dy * c) / (16 / 9), d); [x, y, z] = W; } }
-      if (blob) { const st = land ? 0.4 : 1; this.q.identity(); this.sc.set(q.s * (land ? 1.3 : 1), q.s * st, q.s * (land ? 1.3 : 1)); } else { const a = Math.min(u, 0.42) + Math.max(0, u - 0.42) * 0.7; if (land) this.e.set(0, q.r[1] * a, 0); else this.e.set(q.r[0] * a, q.r[1] * a, q.r[2] * a); this.q.setFromEuler(this.e); this.sc.setScalar(q.s * g); }
+      if (blob) { const st = land ? 0.4 : 1; this.q.identity(); this.sc.set(q.s * (land ? 1.3 : 1), q.s * st * 0.86, q.s * (land ? 1.3 : 1)); } else { const a = Math.min(u, 0.42) + Math.max(0, u - 0.42) * 0.7; if (land) this.e.set(0, q.r[1] * a, 0); else this.e.set(q.r[0] * a, q.r[1] * a, q.r[2] * a); this.q.setFromEuler(this.e); this.sc.setScalar(q.s * g); }
       this.M.compose(this.v.set(x, y, z), this.q, this.sc); m.setMatrixAt(i, this.M); return true;
     };
     if (on) this.bits.forEach((q, i) => { const v = i % 3; if (put(this.ch[v], n[v], q, 0.1 * q.s, false)) n[v]++; }); this.ch.forEach((m, v) => { m.count = n[v]; m.visible = n[v] > 0; m.instanceMatrix.needsUpdate = true; });

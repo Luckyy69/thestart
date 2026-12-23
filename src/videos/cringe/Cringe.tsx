@@ -16,6 +16,7 @@ import { grab } from "./cr_feed";
 import { paintScreen } from "./cr_screen";
 import { WORDS } from "./words";
 import { Bubble } from "./cr_bubble";
+import { Dream } from "./cr_dream";
 import { Captions } from "../common/Captions";
 import { Watermark } from "../common/Watermark";
 import { HookText } from "../common/HookText";
@@ -74,7 +75,7 @@ const Inner: React.FC<{ kit: Kit; live: React.MutableRefObject<Live> }> = ({ kit
     const { f, views, over } = live.current, cam = camera as THREE.PerspectiveCamera; gl.getSize(sz); composer.setSize(sz.x, sz.y, false);
     const shoot = (id: number, q: number) => {
       world.update(id, q, cam, scene); noInkFallback(world.root); world.root.updateMatrixWorld(true);
-      const d = dofAt(id, q); cam.getWorldDirection(fwd); fpt.set(...d.focus); fx.lens.focus = Math.max(0.05, fpt.sub(cam.position).dot(fwd)); fx.lens.cInf = d.cInf; gradeFor(fx.grade, "golden"); fx.grade.amount = GRADE_STRENGTH.golden * (d.grade ?? 1); fx.grain.seed = f;
+      const d = dofAt(id, q); cam.getWorldDirection(fwd); fpt.set(...d.focus); fx.lens.focus = Math.max(0.05, fpt.sub(cam.position).dot(fwd)); fx.lens.cInf = d.cInf; gradeFor(fx.grade, "golden"); fx.grade.amount = GRADE_STRENGTH.golden * (d.grade ?? 0.72); fx.grain.seed = f;
       composer.render();
     };
     const c = feedAt(f); if (c !== null) { shoot(1, VT + c); grab(gl.domElement); }
@@ -127,6 +128,7 @@ export const CringeShort: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#2f86dc" }}>
       <Picture kit={kit} />
+      {P.noOverlays ? null : <Dream />}
       {P.noOverlays ? null : <Bubble />}
       {P.noHook ? null : <HookText lines={HOOK_LINES} out={HOOK_OUT} top={HOOK_TOP} size={HOOK_SIZE} wordGap={HOOK_WORD_GAP} pulseAt={HOOK_PULSE} pulseBounce />}
       {P.noCaptions || !capsOn(f) ? null : <Captions words={CAP_WORDS} y={capY(f)} strong={capStrong(f)} />}

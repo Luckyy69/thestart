@@ -127,7 +127,7 @@ const torso = (p: Pen, s: Sit) => {
         const V: P2[] = [[tx * 0.4 - M(0.13), -RY], [tx * 0.4 + M(0.13), -RY], [tx * 0.4 + M(0.128), RY], [tx * 0.4 - M(0.128), RY]]; p.poly(V, K.c2, ink); const n: P2[] = [[tx * 0.4 - M(0.085), -RY], [tx * 0.4 + M(0.085), -RY], [tx * 0.6, -M(0.1)]]; p.poly(n, "#fff0d0", ink); glow(p, tx * 0.4 - M(0.05), M(0.02), M(0.12), "#fff2b0", 0.45);
         for (const sd of [-1, 1]) { const e = tx * 0.4 + sd * M(0.128); if (F0 === "jacket") p.poly([[e - sd * M(0.045), -RY], [e + sd * M(0.06), -RY], [e + sd * M(0.06), -M(0.1)], [e - sd * M(0.002), -M(0.045)]], mul(c0, [1.12, 1.1, 1.06]), ink); }
       }
-      if (F0 === "hamster") hamster(p, tx, -M(0.045), M(0.292), s.f);
+      if (F0 === "hamster") hamster(p, tx, -M(0.03), M(0.37), s.f);
       band(M(0.25), M(0.12), rgba(c1, 0.5));
     });
     p.clip(pts, () => { const g = p.g; g.save(); g.scale(1, 0.55); glow(p, tx * 0.6, -RY / 0.55, RX * 0.95, "#3a1450", 0.42); g.restore(); });
