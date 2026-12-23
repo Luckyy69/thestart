@@ -54,7 +54,7 @@ export class Hall {
     this.storm = new CloudCards(R, "pvSto", A, 420, 0, "#7f8cd0", "#4c569c", "#2f356e", "#1a1c44", 0); this.candy = new CloudCards(R, "pvCan", [[-34, 9, 26], [-19, 20, 24], [-9, 8, 20], [2, 24, 26], [12, 9, 22], [22, 20, 24], [33, 10, 26], [-5, 38, 30], [18, 40, 30]], 410, 0, "#ffffff", "#ffe2f0", "#ffb4d8", "#c89cf4", 1); this.white = new CloudCards(R, "pvGol", [[-24, 6, 24], [-13, 13, 22], [10, 8, 20], [21, 13, 24], [32, 6, 26]], 400, 0, "#fff3c0", "#ffc27a", "#f08a7a", "#a45a9c", 2);
     this.sun = new Glows(R, [{ p: new THREE.Vector3(0, 0, 0), s: 1 }, { p: new THREE.Vector3(0, 0, 0), s: 1 }], 0.3, true);
     // ---- THE GOLDEN FRAME of the family portrait
-    const F = new Bat(), fw = 1.42, fh = 1.88, bw = 0.105, bl = 0.18, fz = 0; F.rbox(G, fw, bl, 0.07, 0.03, TRS(0, bl / 2, fz), "#ffc23a", 4); F.rbox(G, fw, bw * 1.2, 0.07, 0.03, TRS(0, fh - bw * 0.6, fz), "#ffc23a", 4); for (const s of [-1, 1]) F.rbox(G, bw, fh, 0.065, 0.03, TRS(s * (fw - bw) / 2, fh / 2, fz), "#ffc23a", 4);
+    const F = new Bat(), fw = 1.5, fh = 1.96, bw = 0.105, bl = 0.18, fz = 0; F.rbox(G, fw, bl, 0.07, 0.03, TRS(0, bl / 2, fz), "#ffc23a", 4); F.rbox(G, fw, bw * 1.2, 0.07, 0.03, TRS(0, fh - bw * 0.6, fz), "#ffc23a", 4); for (const s of [-1, 1]) F.rbox(G, bw, fh, 0.065, 0.03, TRS(s * (fw - bw) / 2, fh / 2, fz), "#ffc23a", 4);
     F.rbox(G, fw - 0.2, bl * 0.56, 0.03, 0.02, TRS(0, bl / 2, 0.032), "#b8641e", 3); for (const [x, y] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { F.rbox(G, 0.2, 0.2, 0.09, 0.035, TRS(x * (fw / 2 - 0.065), y ? fh - 0.065 : bl / 2, 0), "#ffd65a", 4); F.rbox(G, 0.1, 0.1, 0.04, 0.02, TRS(x * (fw / 2 - 0.065), y ? fh - 0.065 : bl / 2, 0.04, 0, 0, Math.PI / 4), "#ff5f9e", 3); } F.build(this.frame, true); R.add(this.frame);
     void NOINK; void canvasTex; void FPS;
   }
@@ -63,7 +63,7 @@ export class Hall {
     const gold = m.gold ?? 0, candy = m.pastel ?? 0, sto = (m.storm ?? 0) + (m.dusk ?? 0) + gold; this.storm.part = 260 * pt; this.storm.update(T * 3, W.clone().lerp(new THREE.Color("#ffb08a"), 0.55 * gold).lerp(new THREE.Color("#c86a9a"), 0.35 * (m.dusk ?? 0)), sto * (1 - 0.85 * smooth((pt - 0.5) * 2))); this.candy.update(T * 3, W, candy); this.white.update(T * 3, W, gold * smooth((pt - 0.4) / 0.6));
     const sk = gold * smooth((pt - 0.2) / 0.7), sx = gate ? K2[0] - 34 : -52; this.sun.pos(0, new THREE.Vector3(sx, 78, -300), 150); this.sun.pos(1, new THREE.Vector3(sx, 78, -299), 34); this.sun.col(0, new THREE.Color("#ff9a3a"), 0.85 * sk); this.sun.col(1, new THREE.Color("#fff0b0"), 3.2 * sk); this.sun.commit(sk > 0.01);
     for (const q of this.ban) { const k = bannerK(q.x, q.y, q.z + 3.2, f), k0 = bannerK(q.x, q.y, q.z + 3.2, f - 3); q.g.rotation.y = Math.PI * (k + 0.14 * (k - k0) * (1 - Math.abs(2 * k - 1)) + 0.03 * Math.sin(f * 0.11 + q.x * 3) * (k > 0.99 || k < 0.01 ? 1 : 0)); }
-    const F = frameAt(f); this.frame.visible = F.on; if (F.on) { this.frame.position.set(0.1, 0.775 + F.y, 1.02); this.frame.rotation.z = F.rot; }
+    const F = frameAt(f); this.frame.visible = F.on; if (F.on) { this.frame.position.set(0.13, 0.74 + F.y, 1.02); this.frame.rotation.z = F.rot; }
     void ring; void flipAt;
   }
 }

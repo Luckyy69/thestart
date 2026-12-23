@@ -111,14 +111,14 @@ export const K1: V3 = [0, 0, 0], K2: V3 = [3.6, 0, 0], BRAIN: V3 = [400, 0, 0], 
 /** THE BALUSTRADE in front of the king: his trousers never show; its top + front are the calm strip under the words */
 export const RAIL = { z0: 0.34, z1: 0.94, top: 0.86 };
 /** THE WALL LEDGE at the right (x0 .. x1), the puppy's own place on it */
-export const LEDGE = { x0: 0.5, x1: 1.75, z0: -0.24, z1: 0.24, top: 0.98 };
-export const PUP: V3 = [0.7, 1.05, 0];
+export const LEDGE = { x0: 0.57, x1: 1.75, z0: -0.24, z1: 0.24, top: 0.98 };
+export const PUP: V3 = [0.77, 1.05, 0];
 /** the tiers of the army: base height, depth, the wall in front (its top + depth) */
 export const TIER = [{ y: 0.55, z: -1.7, wt: 1.2, wz: -1.38 }, { y: 0.99, z: -2.35, wt: 1.66, wz: -2.04 }];
 const TX0 = [-1.0, -0.58, 0.58, 1.0], TX1 = [-1.14, -0.7, -0.25, 0.25, 0.7, 1.14];
 /** THE TOP STEP with the old dog */
 export const DAIS: V3 = [0, 2.5, -3.0];
-export const DESK = { x0: -1.8, x1: 1.8, z0: 0.34, z1: 1.04, top: 0.73 };
+export const DESK = { x0: -1.8, x1: 1.8, z0: 0.34, z1: 1.04, top: 0.77 };
 /** the bench: front step, back step */
 export const STEP = [{ y: 0.84, z: 0 }, { y: 1.2, z: -0.46 }];
 
@@ -411,9 +411,9 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 };
 const KY = HEAD_Y * SIZE.bean, NY = HEAD_Y * SIZE.knight, H = (x: number): V3 => at(K1, x, 0, 0), G = (x: number): V3 => at(K2, x, 0, 0), Yd = (x: number, z = 0): V3 => at(YARD, x, 0, z), Bn = (x: number, z = 0): V3 => at(BENCH, x, 0, z), Bx = (x: number): V3 => at(BRAIN, x, 0, 0);
 export const CAMS: Record<number, CK[]> = {
-  1: [FR(-30, H(0.2), 1.5, 0.565, 40, 0, { hy: KY, cy: 1.42 }), FR(14, H(0.2), 1.43, 0.57, 40, 0, { hy: KY, cy: 1.42, ease: "lin" }), FR(24, H(0.2), 1.42, 0.57, 40, 0, { hy: KY, cy: 1.44, ease: "lin" }), FR(61, H(0.2), 1.36, 0.57, 40, 0, { hy: KY, cy: 1.46, ease: "push" })],
+  1: [FR(-30, H(0.23), 1.5, 0.565, 40, 0, { hy: KY, cy: 1.42 }), FR(14, H(0.23), 1.47, 0.57, 40, 0, { hy: KY, cy: 1.42, ease: "lin" }), FR(24, H(0.23), 1.47, 0.57, 40, 0, { hy: KY, cy: 1.44, ease: "lin" }), FR(61, H(0.24), 1.44, 0.57, 40, 0, { hy: KY, cy: 1.46, ease: "push" })],
   2: [FR(61, H(0.12), 1.82, 0.55, 40, -4, { hy: KY, cy: 1.5 }), FR(96, H(0.12), 1.76, 0.55, 40, -2, { hy: KY, cy: 1.5, ease: "push" })],
-  3: [FR(96, H(0.17), 1.42, 0.48, 40, 6, { hy: KY, cy: 1.5 }), FR(121, H(0.17), 1.34, 0.48, 40, 4, { hy: KY, cy: 1.5, ease: "push" })],
+  3: [FR(96, H(0.22), 1.5, 0.485, 40, 5, { hy: KY, cy: 1.5 }), FR(121, H(0.23), 1.44, 0.485, 40, 3, { hy: KY, cy: 1.5, ease: "push" })],
   4: [FR(121, H(0.05), 1.84, 0.545, 40, 0, { hy: KY, cy: 1.5 }), FR(160, H(0.05), 1.78, 0.545, 40, 0, { hy: KY, cy: 1.5, ease: "push" })],
   5: [FR(160, G(0), 1.82, 0.54, 42, -5, { hy: KY, cy: 1.35 }), FR(203, G(0), 1.62, 0.525, 42, -2, { hy: KY, cy: 1.35, ease: "push" })],
   6: [FR(203, Yd(0), 1.68, 0.555, 40, -5, { cy: 1.42 }), FR(259, Yd(0), 1.6, 0.555, 40, 0, { cy: 1.42, ease: "push" })],
@@ -422,15 +422,15 @@ export const CAMS: Record<number, CK[]> = {
   9: [FR(371, Bn(0), 1.96, 0.565, 40, 4, { hy: 1.5, cy: 1.5 }), FR(411, Bn(0), 1.88, 0.565, 40, 0, { hy: 1.5, cy: 1.5, ease: "push" })],
   10: [FR(411, Bn(0), 1.84, 0.555, 40, -2, { hy: 1.5, cy: 1.62 }), FR(443, Bn(0), 1.78, 0.555, 40, 0, { hy: 1.5, cy: 1.62, ease: "push" })],
   11: [FR(443, Bn(0, -0.46), 1.44, 0.375, 40, 0, { hy: 1.6, cy: 1.6 }), FR(487, Bn(0, -0.46), 1.34, 0.37, 40, 0, { hy: 1.6, cy: 1.6, ease: "push" })],
-  12: [FR(487, H(0.17), 1.42, 0.475, 40, -4, { hy: KY, cy: 1.5 }), FR(528, H(0.17), 1.34, 0.475, 40, -2, { hy: KY, cy: 1.5, ease: "push" })],
+  12: [FR(487, H(0.22), 1.5, 0.485, 40, -4, { hy: KY, cy: 1.5 }), FR(528, H(0.23), 1.44, 0.485, 40, -2, { hy: KY, cy: 1.5, ease: "push" })],
   13: [FR(528, Bx(0), 1.72, 0.565, 42, 4, { cy: 1.45 }), FR(574, Bx(0), 1.62, 0.56, 42, 1, { cy: 1.45, ease: "push" })],
-  14: [FR(574, Bx(0), 1.36, 0.525, 40, -2, { cy: 1.42 }), FR(600, Bx(0), 1.3, 0.52, 40, 0, { cy: 1.42, ease: "push" })],
+  14: [FR(574, Bx(0), 1.46, 0.53, 40, -2, { cy: 1.42 }), FR(600, Bx(0), 1.4, 0.53, 40, 0, { cy: 1.42, ease: "push" })],
   15: [FR(600, Bx(0), 1.7, 0.585, 42, 0, { cy: 1.45 }), FR(634, Bx(0), 1.64, 0.585, 42, 0, { cy: 1.45, ease: "push" })],
-  16: [FR(634, G(0), 1.72, 0.57, 40, 5, { hy: KY, cy: 1.5 }), FR(677, G(0), 1.6, 0.56, 40, 2, { hy: KY, cy: 1.5, ease: "push" })],
-  17: [FR(677, H(0.1), 1.92, 0.57, 40, 0, { hy: KY, cy: 1.5 }), FR(716, H(0.1), 1.84, 0.57, 40, 0, { hy: KY, cy: 1.5, ease: "push" })],
+  16: [FR(634, G(0), 1.72, 0.55, 40, 5, { hy: KY, cy: 1.5 }), FR(677, G(0), 1.6, 0.535, 40, 2, { hy: KY, cy: 1.5, ease: "push" })],
+  17: [FR(677, H(0.13), 2.02, 0.57, 40, 0, { hy: KY, cy: 1.5 }), FR(716, H(0.13), 1.95, 0.57, 40, 0, { hy: KY, cy: 1.5, ease: "push" })],
   18: [FR(716, G(0), 1.72, 0.565, 40, -3, { hy: KY, cy: 1.35 }), FR(757, G(0), 1.66, 0.565, 40, -1, { hy: KY, cy: 1.35, ease: "push" }), FR(776, G(0.06), 1.72, 0.565, 40, 0, { hy: KY, cy: 1.35, ease: "push" })],
   19: [FR(776, H(0.1), 2.04, 0.47, 42, 3, { hy: NY, cy: 1.5 }), FR(796, H(0.1), 1.96, 0.47, 42, 1, { hy: NY, cy: 1.5, ease: "push" }), FR(810, H(0.1), 2.0, 0.48, 42, 0, { hy: NY, cy: 1.55, ease: "push" })],
-  20: [FR(810, H(0.07), 2.36, 0.5, 42, 0, { hy: 1.72, cy: 1.5 }), FR(826, H(0.07), 2.28, 0.5, 42, 0, { hy: 1.72, cy: 1.5, ease: "push" })],
+  20: [FR(810, H(0.035), 2.52, 0.5, 42, 0, { hy: 1.72, cy: 1.5 }), FR(826, H(0.035), 2.46, 0.5, 42, 0, { hy: 1.72, cy: 1.5, ease: "push" })],
   21: [FR(826, DAIS, 1.86, 0.47, 38, 0, { hy: 0.44, cy: 0.62 }), FR(840, DAIS, 1.76, 0.47, 38, 0, { hy: 0.44, cy: 0.62, ease: "push" })],
 };
 const mix3 = mix;

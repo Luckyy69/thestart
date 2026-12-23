@@ -6,9 +6,8 @@ import { blockMat } from "./pv_mat";
 import { V3, VOICE, BEAT, BLASTS, BENCH, SHOTS, hash2, smooth, clamp01, speakersAt, beastsAt, stairBorn, restAt, k1, ring } from "./story";
 import { headW } from "./pv_cast";
 import { headTop } from "./pv_things";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 type K = 0 | 1 | 2; const N = [190, 60, 40];
-const heart = () => { const M = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."], q: THREE.BufferGeometry[] = []; M.forEach((r, j) => [...r].forEach((c, i) => { if (c === "X") { const g = new THREE.BoxGeometry(0.144, 0.144, 0.24); g.translate((i - 3) * 0.143, (2.5 - j) * 0.143, 0); q.push(g); } })); return mergeGeometries(q); };
+const heart = () => { const s = new THREE.Shape(), u = 0.2; [[-1.5, 2], [-0.5, 2], [-0.5, 1.2], [0.5, 1.2], [0.5, 2], [1.5, 2], [1.5, 1.2], [2.5, 1.2], [2.5, -0.4], [1.6, -0.4], [1.6, -1.4], [0.7, -1.4], [0.7, -2.3], [-0.7, -2.3], [-0.7, -1.4], [-1.6, -1.4], [-1.6, -0.4], [-2.5, -0.4], [-2.5, 1.2], [-1.5, 1.2]].forEach(([x, y], q) => (q ? s.lineTo(x * u, y * u) : s.moveTo(x * u, y * u))); s.closePath(); return extrude(s, 0.26, 0.035, 2); };
 const star = () => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 0.28 : 0.5; if (i) s.lineTo(Math.cos(a) * r, Math.sin(a) * r); else s.moveTo(Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); return extrude(s, 0.24, 0.04, 3); };
 /** the stair: from the right of his mouth up over his head to the crown's lower edge */
 const STAIR: [number, number][] = [[0.35, 1.36], [0.46, 1.5], [0.53, 1.67], [0.53, 1.86], [0.44, 2.04], [0.28, 2.18], [0.08, 2.26]];
@@ -24,7 +23,7 @@ export class Quads {
   private joy(c: V3, f: number, f0: number, n: number, rx: number, ry: number, L: number, s: number, seed: number, dz = 0.5) { const g0 = f - f0; if (g0 < 0) return; for (let j = 0; j < n; j++) { const h = (q: number) => hash2(j + seed * 9, q), g = g0 - 3 * h(1), life = L * (0.7 + 0.3 * h(2)); if (g < 0 || g >= life) continue; const u = g / life, e = 1 - Math.pow(1 - u, 2.2), a = (j / n) * 2 - 1 + 0.12 * (h(3) - 0.5), k: K = h(4) < 0.42 ? 0 : h(4) < 0.76 ? 1 : 2; this.put(k, [c[0] + a * rx * e, c[1] + ry * (0.55 + 0.6 * h(5)) * (1 - 0.45 * a * a) * e - 0.25 * u * u, c[2] - dz * h(6)], s * (k ? 1.35 : 0.9) * (0.7 + 0.6 * h(7)) * smooth((g + 0.6) / 4) * (1 - smooth((u - 0.6) / 0.4)), 0.5 * Math.sin(g * 0.16 + j), k === 1 ? ["#ff4f86", "#ff7ad0", "#ff5a5a"][j % 3] : k === 2 ? ["#ffd23c", "#fff0a0"][j % 2] : VOICE[j % 8]); } }
   update(id: number, f: number) {
     this.n = [0, 0, 0]; const pl = SHOTS[id - 1].place;
-    if (id === 1) this.babble(1, f, "bean", BEAT.melt + 4, 3, 21, 1, 0.42, 0.42, 0.085);
+    if (id === 1) this.babble(1, f, "bean", BEAT.melt + 4, 3, 21, 1, 0.36, 0.56, 0.085);
     if (id === 2) { STAIR.forEach(([x, y], i) => { const b = stairBorn(i), g = f - b; if (g < 0) return; const w = (i % 2 ? 0.02 : -0.02) * Math.sin(f * 0.5 + i); this.put(0, [x + w, y + 0.012 * Math.sin(f * 0.6 + i * 0.9), 0.22 - (i > 5 ? 0.12 : 0)], (0.125 + 0.012 * i) * (g < 3 ? 1.18 * smooth(g / 3) : 1 + ring(g, 3, 0.18, 2.4, 1)), 0.1 * Math.sin(i * 2 + f * 0.2), VOICE[i % 8]); }); this.babble(2, f, "bean", 61, 4, 14, 1, 0.2, 0.14, 0.07, 69); }
     if (id === 3) STAIR.forEach(([x, y], i) => { const g = f - 96, u = clamp01(g / (6 + i * 0.6)); this.put(0, [x + 0.12 * u * (i % 2 ? 1 : 0.4), y - 0.32 * u * u, 0.22 - (i > 5 ? 0.12 : 0)], (0.125 + 0.012 * i) * (1 - smooth((u - 0.35) / 0.65)), u * (i % 2 ? 1 : -1), VOICE[i % 8]); });
     if (pl === "yard" || pl === "bench") {
@@ -36,9 +35,9 @@ export class Quads {
     }
     if (id === 12) { this.babble(12, f, "bean", BEAT.burst + 3, 2.4, 20, 1, 0.42, 0.5, 0.09); this.joy([0, 1.75, -0.35], f, BEAT.burst, 26, 0.85, 0.75, 22, 0.11, 7, 0.3); }
     if (id === 15) this.joy([400, 2.2, -0.62], f, BEAT.baby + 1, 22, 1.0, 0.75, 26, 0.12, 5, 0.2);
-    if (id === 17) this.joy([0.1, 1.7, -0.5], f, BEAT.parent, 24, 0.8, 1.2, 25, 0.11, 6, 0.3);
+    if (id === 17) this.joy([0.1, 2.7, -3.3], f, BEAT.parent, 26, 1.6, 1.35, 25, 0.21, 6, 0.3);
     if (id === 19) this.babble(19, f, "knight", BEAT.melt2 + 1, 1.6, 16, 1, 0.35, 0.4, 0.1);
-    if (id === 20) { for (const [q, s] of [[803, 11], [811, 12], [818, 13]] as [number, number][]) this.joy([0.05, 1.9, -0.5], f, q, 24, 1.3, 1.45, 26, 0.17, s, 0.3); }
+    if (id === 20) { for (const [q, s] of [[803, 11], [811, 12], [818, 13]] as [number, number][]) this.joy([0, 2.7, -3.35], f, q, 24, 1.9, 1.7, 26, 0.26, s, 0.2); }
     void k1; this.m.forEach((m, i) => { m.count = this.n[i]; m.visible = this.n[i] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
   }
 }
