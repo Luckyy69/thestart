@@ -7,7 +7,7 @@ import { landMat, sandMat, waterMat, POND_U } from "./sets_ground";
 import { bush, tuft, blossom, mixH } from "./sets_mokit";
 import { rbox } from "./props_kit";
 import { NOINK } from "../bridge/ink";
-import { A, B, C, ROCK, LEDGE, HILL, POND, MO_PAL as P, terrAt, hash2, nightAt, shotAt, cycSin } from "./story";
+import { A, B, C, ROCK, LEDGE, HILL, POND, MO_PAL as P, terrAt, hash2, nightAt, shotAt, cycSin, hookSide } from "./story";
 import { Glows } from "./lightfx_kit";
 /** a wide weathered slab: a superellipse plan with stepped strata, a flat top at y = top (its colour bands are baked) */
 export const slab = (rx: number, rz: number, top: number, foot: number, seed: number, flare = 0.3) => {
@@ -22,7 +22,7 @@ export const slab = (rx: number, rz: number, top: number, foot: number, seed: nu
 const LAMP: [number, number][] = [[-1.75, -4.4], [1.7, -6.2], [-1.6, -9.2], [1.9, -12.4], [-1.4, -16], [2.0, -20.4], [-1.3, -25], [1.7, -30], [-6.6, -1.6], [-0.9, -3.4]];
 const LAMP_C: [number, number][] = [[12.4, -2.4], [20.6, -3.4], [11, 1.2]];
 export class Near {
-  root = new THREE.Group(); private pond: THREE.Mesh; private g: Glows; private lm = new THREE.MeshBasicMaterial({ color: "#ffd873", fog: false }); private C = new THREE.Color("#ffb45a"); private L: [number, number][];
+  root = new THREE.Group(); private pond: THREE.Mesh; private front = new THREE.Group(); private g: Glows; private lm = new THREE.MeshBasicMaterial({ color: "#ffd873", fog: false }); private C = new THREE.Color("#ffb45a"); private L: [number, number][];
   constructor() {
     const xs = spread(24, 0.3, 260, 1.09, 14), zs: number[] = []; for (let z = 14; z > -70; z -= z > 6 ? 0.6 : z > -16 ? 0.3 : 0.6) zs.push(z); { let z = -70, s = 0.7; while (z > -260) { s *= 1.12; z -= s; zs.push(z); } } const c0 = new THREE.Color(P.sand), c1 = new THREE.Color(P.sandHi), c2 = new THREE.Color(P.sandLo);
     const grid = heightGrid(xs.map((x) => x + 3), zs, terrAt, (x, z, y, c) => { const dx = terrAt(x + 0.4, z) - terrAt(x - 0.4, z), dz = terrAt(x, z + 0.4) - terrAt(x, z - 0.4); c.copy(c0).lerp(c1, sm(0.35 + 0.35 * y - 0.8 * dx)); c.lerp(c2, sm(0.9 * dx + 0.35 * dz) * 0.45); const p = Math.hypot((x - POND[0]) / (POND[2] * 1.25), (z - POND[1]) / (POND[3] * 1.4)); c.lerp(new THREE.Color("#8f8a4a"), 0.75 * sm((1.12 - p) / 0.3)); c.lerp(c2, 0.35 * sm((-z - 80) / 90)); }, 4);
@@ -32,6 +32,8 @@ export class Near {
     // THE PHOTO ROCK (+ small slabs leaning on it), THE LEDGE behind the two-shots
     b.add(slab(ROCK.rx, ROCK.rz, ROCK.top, -0.1, 3, 0.26), L, TRS(ROCK.c[0], ROCK.c[1], ROCK.c[2])); rk(1.65, -0.9, 0.55, 0.42, 0.34, 8, 0.3); rk(-1.5, -1.9, 0.62, 0.42, 0.3, 5, -0.2);
     b.add(slab(LEDGE.rx, LEDGE.rz, LEDGE.top, -0.2, 11, 0.3), L, TRS(B[0] + LEDGE.off[0], 0, B[2] + LEDGE.off[2])); rk(B[0] - 1.75, B[2] - 2.0, 0.85, 0.5, 0.95, 21, 0.2); rk(B[0] + 1.9, B[2] - 2.6, 0.9, 0.55, 0.7, 17, -0.2);
+    // the hook only: a low step in front of BEAN, so the rock hides him with one clean edge
+    { const h = new Bat(); h.add(slab(0.62, 0.36, 0.6, -0.1, 6, 0.2), L, TRS(-0.5, 0, 0.5)); h.build(this.front, true); this.root.add(this.front); }
     // boulders further out, bigger with the distance (never two alike side by side)
     const RK: number[][] = [[-4.4, -5.6, 1.3, 0.8, 1.0], [3.6, -5.2, 0.9, 0.7, 0.55], [5.2, -8.4, 1.7, 1.0, 1.25], [-6.4, -11, 2.2, 1.2, 1.7], [-3.4, -13.6, 0.9, 0.7, 0.5], [3.4, -15.4, 1.0, 0.7, 0.6], [15.2, -14, 2.2, 1.3, 1.6], [-10.6, -6.4, 2.4, 1.4, 2.1], [-12.5, -17, 3.4, 1.8, 2.7], [4.4, -26.5, 1.8, 1.0, 1.1], [-4.8, -27.5, 2.0, 1.1, 1.2], [10.6, 2.9, 1.0, 0.7, 0.6], [19.9, 3.4, 1.2, 0.8, 0.85], [22.6, -5.5, 1.8, 1.1, 1.4], [8.6, -3.6, 1.6, 1.0, 1.1]];
     RK.forEach(([x, z, rx, rz, h], i) => rk(x, z, rx, rz, h, i * 2.3 + 1, (hash2(i, 4) - 0.5) * 0.8));
@@ -55,7 +57,7 @@ export class Near {
     this.g = new Glows(this.root, this.L.map(([x, z]) => ({ p: new THREE.Vector3(x, G(x, z) + 0.32, z), s: 1.9, bias: 0.25 })), 0.6, true); void A; void mixH;
   }
   update(f: number) {
-    const on = shotAt(f).place === "desert"; this.root.visible = on; if (!on) return; const n = nightAt(f); POND_U.uT.value = 2 * cycSin(f, 1 / 32) + 2; POND_U.uN.value = n;
+    const on = shotAt(f).place === "desert"; this.root.visible = on; if (!on) return; this.front.visible = hookSide(f); const n = nightAt(f); POND_U.uT.value = 2 * cycSin(f, 1 / 32) + 2; POND_U.uN.value = n;
     this.lm.color.set("#ffc95e").multiplyScalar(0.95 + 0.55 * n); this.L.forEach((_q, i) => this.g.col(i, this.C, (0.16 + 0.55 * n) * (1 + 0.08 * cycSin(f, 1, i * 0.37)))); this.g.commit(true);
   }
 }

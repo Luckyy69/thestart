@@ -1,6 +1,6 @@
 // OWNER: cast. BEAN, PAL, ADA of "Moon": each ONE character on THREE camera-exact layers of the same card (BODY: top + head + face; LAP: the short chunky legs + round
 // shoes, standing only; HANDS: sleeves + round mittens), on the plane through his base (seatK). Card units = metres x UM about his live base. EVERYTHING they do comes from ONE record (cast_mo_act actAt).
-//   COSTUMES: BEAN the explorer (teal shirt, ONE mustard stripe, dark sand trousers, dark boots, the flat hat), PAL coral sweater, ADA + PAL in lab coats.
+//   COSTUMES: BEAN the explorer (teal shirt, ONE mustard stripe, violet trousers, dark boots, the flat hat), PAL coral sweater, ADA + PAL in lab coats.
 // RULES: rest = both arms RELAXED at the sides; NOBODY HOLDS ANYTHING; hands NEVER at the face, belly, hips; no lone digit, no raised mitten; closed mouths only (a small dark "o").
 import { Pen, INK, blobPts, mul } from "../bridge/toon";
 import { P2, rgba, glow, local, thru, rrect, WHITE, cl01, lerp, alpha, INKS, UM, ik3, L_UP, L_FORE, V3u, HEAD_K, B_A, SKIN_B, SH_SKIN, Proj, rotH, sm, camOf, F } from "./cast_mo_kit";
@@ -13,7 +13,7 @@ import { FOLK } from "./cast_mo_head";
 const P = { cuff: "#ffffff" };
 /** costume: top, top shade, trouser block, trouser shade, collar, shoe, shoe shade */
 const COS: Record<Costume, [string, string, string, string, string, string, string]> = {
-  bean: ["#20b2a6", "#127c80", "#c08f55", "#855632", "#ffe7bd", "#6a4238", "#3d2430"], pal: ["#ff7a62", "#d44a52", "#5a6fd8", "#3a479e", "#fff1dc", "#ffcf4a", "#cc962c"], ada: ["#9a70fa", "#6b46cc", "#48a6b4", "#2e7488", "#fff1dc", "#ff8fb8", "#c95a88"],
+  bean: ["#20b2a6", "#127c80", "#7a62d8", "#4f3da0", "#ffe7bd", "#6a4238", "#3d2430"], pal: ["#ff7a62", "#d44a52", "#5a6fd8", "#3a479e", "#fff1dc", "#ffcf4a", "#cc962c"], ada: ["#9a70fa", "#6b46cc", "#48a6b4", "#2e7488", "#fff1dc", "#ff8fb8", "#c95a88"],
   coatA: ["#fbf7ff", "#b9b4e6", "#7a62d8", "#4f3da0", "#ffcf4a", "#ff8a6a", "#c9533f"], coatP: ["#fff8ee", "#c9b4d8", "#5a6fd8", "#3a479e", "#ff7a62", "#ffcf4a", "#cc962c"],
 };
 /** the bottom of the top (m from the hip): sweaters end AT THE HIP, the lab coat a hand lower; its top edge sits under the chin */
