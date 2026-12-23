@@ -22,7 +22,7 @@ export const HOOK_OUT = 54, HOOK_TOP = 0.122, HOOK_BOTTOM = 0.285, HOOK_SIZE = 1
 export const HOOK_PULSE = [22];
 export const CAP_OFF: [number, number] = [0, 54];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, TOTAL + 1, 0.785]];
+export const CAP_Y: [number, number, number][] = [[0, 250, 0.785], [250, 475, 0.8], [475, 534, 0.785], [534, 704, 0.805], [704, TOTAL + 1, 0.785]];
 /** THE LOOP grid: 828 frames = 64 beats = 16 bars of 4/4 at 139.13 BPM; beat k starts at frame k * BEAT_P = sample k * BEAT_SAMPLES (20700, exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -34,7 +34,7 @@ export const BEAT = {
   brain: WF.your, rewind: 88, rewound: 99, jump: 93, play: WF.plays, crash2: 114, sliceOn2: 127, bed: WF.right, show: WF.sleep,
   quiet: 188, asleep: 198, peek: 205, weird: WF.now, moon: 216, silver: 232, owlTurn: 234,
   study: WF.in, enter: WF.students, entered: 300, wear: WF.wear, tshirt: WF.tshirt, dream: WF.they, lamps: 368, half: WF.half, noticed: WF.noticed,
-  real: WF.but, clack1: 438, clack2: 445, clack3: 452, quarter: WF.quarter, phew: 464,
+  real: WF.but, clack1: 438, clack2: 445, clack3: 452, quarter: WF.quarter, phew: 475,
   hair: WF.everyone, nose: WF.probably, shoes: WF.busy, crowd: WF.worrying, themselves: WF.themselves,
   recap: WF.so, shame: WF.forget, truth: WF.most, crash3: 646, truth2: 657, hatHit: 668, saw: WF.saw, glance: 691, sliceOff: 693, sliceGone: 702,
   end: WF.has, bubble: WF.happened, tell: WF.tell, labelsOff: 773, laugh: 778, screenDrop: 781, screenLand: 787, flat: 799, back: 802, runUp: 810, grow: 812, endF: TOTAL,
@@ -64,7 +64,7 @@ export const XFADE: Record<number, number> = {};
 /** light turns per shot [id, from, to, f0, f1] */
 export const LOOK_RAMPS: [number, Look, Look, number, number][] = [[1, "gold", "stare", 37, 42], [4, "gold", "stare", 119, 126], [7, "night", "silver", BEAT.moon + 2, BEAT.silver]];
 /** every hard change of picture */
-export const CUTS = [54, 86, 110, 134, 164, 188, 213, 250, 302, 362, 429, 464, 475, 499, 516, 534, 582, 637, 657, 677, 704, 778];
+export const CUTS = [54, 86, 110, 134, 164, 188, 213, 250, 302, 362, 429, 475, 499, 516, 534, 582, 637, 657, 677, 704, 778];
 export type View = { id: number; clip: "full" };
 /** THE MEMORY CLOCK as virtual frames */
 export const VT = 1000;
@@ -125,14 +125,14 @@ export const BUTTON: V3 = [400.52, 0.7, 0.68];
 export const OWL_BED: V3 = [200.56, 1.785, -0.58], OWL_TREE: V3 = [-1.0, 2.02, -2.95], WINB = { p: [199.42, 2.34, -0.96] as V3, w: 0.7, h: 0.7 };
 /** THE AMPHITHEATRE: 3 rows x 4 seats, each in front of its own square light panel */
 export const COLS = [-0.84, -0.28, 0.28, 0.84], ROWS = [0, 1, 2], ROW_H = 0.58;
-export const SEATS: { x: number; y: number; z: number; r: number; c: number }[] = ROWS.flatMap((r) => COLS.map((x, c) => ({ x: x * (1 + 0.09 * r) + (r % 2 ? 0.1 : -0.1), y: 0.16 + ROW_H * r, z: -1.75 - 0.6 * r, r, c })));
-export const TILE: V3 = [600, 3.62, -3.2];
+export const SEATS: { x: number; y: number; z: number; r: number; c: number }[] = ROWS.flatMap((r) => COLS.map((x, c) => ({ x: x * (1 + 0.03 * r) + (r % 2 ? 0.08 : -0.08), y: 0.16 + ROW_H * r, z: -1.75 - 0.6 * r, r, c })));
+export const TILE: V3 = [600, 3.5, -3.2];
 
 /** THE TRUTH (637 - 677) is played square to a lens that looks at the cake from the left: C1 = its middle on the lawn; TR(s, u) = s m to the right, u m toward the lens */
 const TYAW = -33, TA = (TYAW * Math.PI) / 180, C1: [number, number] = [-0.3, 1.75], TR = (s: number, u: number): [number, number] => [C1[0] + Math.cos(TA) * s + Math.sin(TA) * u, C1[1] - Math.sin(TA) * s + Math.cos(TA) * u];
 /** its front hedge, the lady's square mirror, the shoe that somebody is looking for (both stand on the hedge) */
 export const HEDGE = { x: TR(0, 0.44)[0], z: TR(0, 0.44)[1], yaw: TA, top: 0.7, d: 0.36 };
-export const MIRROR: V3 = [TR(0.625, 0.42)[0], 0.7, TR(0.625, 0.42)[1]], SHOE: V3 = [TR(0.66, 0.44)[0], 0.7, TR(0.66, 0.44)[1]];
+export const MIRROR: V3 = [TR(0.59, 0.42)[0], 0.7, TR(0.59, 0.42)[1]], SHOE: V3 = [TR(0.66, 0.44)[0], 0.7, TR(0.66, 0.44)[1]];
 
 // ================================================================ THE CAST ================================================================
 export type Folk = "bean" | "mini" | "pal" | "ada" | "g0" | "g1" | "g2" | "g3" | "g4" | "g5" | "g6" | "g7" | "g8" | "g9" | "g10" | "g11";
@@ -142,13 +142,13 @@ export const STUDENTS: Folk[] = ["g9", "g3", "g11", "g1", "g6", "ada", "g5", "g4
 export const FOLKS: Folk[] = ["bean", "mini", "pal", "ada", "g0", "g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9", "g10", "g11"], ALL: Who[] = [...FOLKS, "owl"];
 export const SIZE: Record<Who, number> = { bean: 1, mini: 1, pal: 1.02, ada: 0.97, g0: 0.98, g1: 1.05, g2: 1, g3: 1.02, g4: 0.95, g5: 1.03, g6: 0.98, g7: 1, g8: 1.02, g9: 0.93, g10: 1, g11: 0.97, owl: 1 };
 /** the guests' spots [x, z]: MEMORY = the hook + the replay, STARE = the nightmare (they loom), TRUTH = what really happened */
-const MEM: Partial<Record<Folk, [number, number]>> = { g0: [-0.06, -1.3], g2: [0.1, -2.35], g1: [-0.5, -2.6] };
-const STARE: Partial<Record<Folk, [number, number, number, number]>> = { g0: [0.46, -1.5, 0.42, 1.3], g1: [1.64, -1.45, 0.5, 1.3], g2: [0.5, -2.35, 1.12, 1.45], g3: [1.62, -2.4, 1.16, 1.45], g4: [1.06, -3.0, 1.72, 1.5] };
-const TRUTH: Partial<Record<Folk, [number, number]>> = { g1: TR(-0.5, 0), g2: TR(0.24, 0.02), g0: TR(-0.44, 0), g3: TR(0.28, 0.02) };
+const MEM: Partial<Record<Folk, [number, number]>> = { g0: [0.31, -1.45], g2: [0.0, -2.3], g1: [-0.54, -3.3] };
+const STARE: Partial<Record<Folk, [number, number, number, number]>> = { g0: [0.46, -1.5, 0.16, 1.3], g1: [1.64, -1.45, 0.5, 1.3], g2: [0.5, -2.35, 0.76, 1.45], g3: [1.62, -2.4, 1.16, 1.45], g4: [1.06, -3.0, 1.72, 1.5] };
+const TRUTH: Partial<Record<Folk, [number, number]>> = { g1: TR(-0.5, 0), g2: TR(0.24, 0.02), g0: TR(-0.42, 0), g3: TR(0.28, 0.02) };
 /** slots of the SAW picture: s = m from the middle of the frame (in the plane of BEAN), D = m behind him (yaw 25, 4.05 m) */
 const SV = (s: number, D: number): [number, number] => { const L = (s * (4.05 + D)) / 4.05; return [CRATER_X + 0.906 * L - 0.423 * D, -0.423 * L - 0.906 * D]; };
-const SAWP: Partial<Record<Folk, [number, number]>> = { g0: SV(-0.56, 0.8), g1: SV(-0.2, 2.2), g4: SV(-0.6, 2.7) };
-export const inShot = (id: number): Who[] => { const s = SHOTS[id - 1]; if (id === 1 || id === 4) return ["g1", "g2", "g0", "bean"]; if (id === 13) return ["g4", "g3", "g2", "g0", "g1", "bean"]; if (id === 14) return ["g4", "g2", "g1", "g0", "g3", "bean", "owl"]; if (s.place === "bed") return ["bean", "owl"]; if (s.place === "brain") return ["mini"]; if (s.place === "row") return ["ada", "g5", "g7"]; return [...STUDENTS, "pal"]; };
+const SAWP: Partial<Record<Folk, [number, number]>> = { g3: SV(-0.79, 0.3), g1: SV(-0.4, 1.7) };
+export const inShot = (id: number): Who[] => { const s = SHOTS[id - 1]; if (id === 1) return ["g1", "g2", "g0", "bean"]; if (id === 4) return ["bean"]; if (id === 13) return ["g4", "g3", "g2", "g0", "g1", "bean"]; if (id === 14) return ["g2", "g1", "g0", "g3", "bean", "owl"]; if (s.place === "bed") return ["bean", "owl"]; if (s.place === "brain") return ["mini"]; if (s.place === "row") return ["ada", "g5", "g7"]; return [...STUDENTS, "pal"]; };
 /** where BEAN stands d frames after the impact */
 const beanX = (d: number) => k1(d, [[-13, GREET_X], [-9, GREET_X - 0.07], [0, -0.12], [6, CRATER_X - 0.1], [11, CRATER_X + 0.02], [15, CRATER_X]]);
 /** frames since the crash of this picture (NaN = none) */
@@ -214,7 +214,7 @@ export const spotsAt = (f: number): { s: [number, number, number, number][]; dim
   const d = f >= 582 && !hk ? 0.62 : 0.5; return { s: [[b, 0, 0.8, k]], dim: [1 - (1 - 0.6 * d) * k, 1 - (1 - 0.5 * d) * k, 1 - (1 - 0.95 * d) * k] };
 };
 /** how dark a figure stands (0 = in the light .. 1) */
-export const shadeOf = (w: Who, f: number): number => { if (w === "bean") return 0; if (!hookSide(f) && f >= 362 && f < 475) { const i = STUDENTS.indexOf(w as Folk); return i < 0 ? 0 : (f < 429 ? 0.5 : 0.4) * (1 - clamp01(litAt(i, f))) * (f < 429 ? smooth((f - 361) / 5) : f < 464 ? 1 : 0.35); } const k = stareAt(f); return (f >= 582 && f < 637 ? 0.42 : 0.36) * k; };
+export const shadeOf = (w: Who, f: number): number => { if (w === "bean") return 0; if (!hookSide(f) && f >= 362 && f < 475) { const i = STUDENTS.indexOf(w as Folk); return i < 0 ? 0 : (f < 429 ? 0.5 : 0.4) * (1 - clamp01(litAt(i, f))) * (f < 429 ? smooth((f - 361) / 5) : 1); } const k = stareAt(f); return (f >= 582 && f < 637 ? 0.42 : 0.36) * k; };
 /** the moon: 0 behind the cloud .. 1 out */
 export const moonAt = (f: number) => (f >= 704 && f < VT - 100 ? 1 : f < 213 || f >= 250 ? 0 : smooth((f - BEAT.moon) / (BEAT.silver - BEAT.moon)));
 
@@ -247,7 +247,7 @@ const HALF = [0, 2, 5, 7, 8, 10], KEEP = [0, 5, 10], HON = [368, 370, 372, 374, 
 export const litAt = (i: number, f: number): number => { if (f < 362 || f >= 475 || f >= VT - 100) return 0; const h = HALF.indexOf(i); if (h < 0) return 0; if (f < 429) return whip(f, HON[h] - 1, 4, 0, 0.35); const q = [7, 2, 8].indexOf(i); if (q < 0) return 1; const F = [BEAT.clack1, BEAT.clack2, BEAT.clack3][q]; return f < F ? 1 : f < F + 1 ? 0.45 : 0; };
 void KEEP;
 /** THE NUMBER over the crowd: y = m above its place, n = 0: 1/2, 1: 1/4, flip 0..1 */
-export const tileAt = (f: number): { on: boolean; y: number; n: 0 | 1; flip: number; sq: number } => { if (f < 370 || f >= 475) return { on: false, y: 9, n: 0, flip: 0, sq: 0 }; const L = BEAT.half, u = clamp01((f - L + 8) / 8); return { on: true, y: f < L ? 2.2 * (1 - u * u) : 0, n: f >= 455 ? 1 : 0, flip: win(f, 451, 459, 4, 4), sq: f < 429 ? ring(f, L, -0.16, 3, 0.9) : ring(f, BEAT.quarter, -0.12, 3, 0.9) }; };
+export const tileAt = (f: number): { on: boolean; y: number; n: 0 | 1; flip: number; sq: number } => { if (f < 370 || f >= 475) return { on: false, y: 9, n: 0, flip: 0, sq: 0 }; const L = BEAT.half, u = clamp01((f - L + 8) / 8); return { on: true, y: f < L ? 2.2 * (1 - u * u) : 0, n: f >= 454 ? 1 : 0, flip: win(f, 450, 458, 4, 4), sq: f < 429 ? ring(f, L, -0.16, 3, 0.9) : ring(f, BEAT.quarter, -0.12, 3, 0.9) }; };
 
 // ================================================================ THE THOUGHTS ================================================================
 /** a square thought bubble: k = its size 0..1; what it shows */
@@ -405,13 +405,13 @@ export const CAMS: Record<number, CK[]> = {
   5: [FR(134, NX(0.06), 1.4, 0.55, 40, 0, { cy: 1.9 }), FR(164, NX(0.06), 1.34, 0.55, 40, 0, { cy: 1.88, ease: "push" })],
   6: [FR(164, BX(0), 1.62, 0.56, 42, 5, { cy: 1.42 }), FR(188, BX(0), 1.56, 0.56, 42, 2, { cy: 1.42, ease: "push" })],
   7: [FR(188, NX(0.04), 1.4, 0.55, 40, 3, { cy: 1.86 }), FR(213, NX(0.04), 1.32, 0.55, 40, 2, { cy: 1.84, ease: "push" }), FR(213, NX(0.02), 1.66, 0.62, 42, -3, { cy: 1.9 }), FR(250, NX(0.02), 1.6, 0.62, 42, -2, { cy: 1.88, ease: "push" })],
-  8: [FR(250, SX(0), 1.72, 0.47, 42, -5, { cy: 1.62 }), FR(302, SX(0), 1.62, 0.47, 42, 0, { cy: 1.6, ease: "push" }), FR(302, SX(0), 1.26, 0.47, 40, 3, { cy: 1.42 }), FR(335, SX(0), 1.2, 0.47, 40, 1, { cy: 1.42, ease: "push" }), FR(341, SX(0), 1.5, 0.425, 42, -2, { cy: 1.36, ease: "hit" }), FR(362, SX(0), 1.46, 0.425, 42, 0, { cy: 1.36, ease: "push" })],
-  9: [FR(362, SX(0, 0, -1.9), 2.4, 0.52, 40, 0, { hy: 2.0, cy: 2.2 }), FR(429, SX(0, 0, -1.9), 2.32, 0.52, 40, 0, { hy: 2.0, cy: 2.2, ease: "push" })],
-  10: [FR(429, SX(0, 0, -1.9), 2.4, 0.52, 40, -4, { hy: 2.0, cy: 2.2 }), FR(464, SX(0, 0, -1.9), 2.32, 0.52, 40, -1, { hy: 2.0, cy: 2.2, ease: "push" }), FR(464, SX(0), 1.36, 0.44, 40, -5, { cy: 1.36 }), FR(475, SX(0), 1.32, 0.44, 40, -4, { cy: 1.36, ease: "push" })],
+  8: [FR(250, SX(0), 1.8, 0.52, 42, -5, { cy: 1.62 }), FR(302, SX(0), 1.7, 0.52, 42, 0, { cy: 1.6, ease: "push" }), FR(302, SX(0), 1.36, 0.52, 40, 3, { cy: 1.42 }), FR(335, SX(0), 1.3, 0.52, 40, 1, { cy: 1.42, ease: "push" }), FR(341, SX(0), 1.6, 0.47, 42, -2, { cy: 1.36, ease: "hit" }), FR(362, SX(0), 1.55, 0.47, 42, 0, { cy: 1.36, ease: "push" })],
+  9: [FR(362, SX(0, 0, -1.9), 2.4, 0.49, 40, 0, { hy: 2.0, cy: 2.2 }), FR(429, SX(0, 0, -1.9), 2.32, 0.49, 40, 0, { hy: 2.0, cy: 2.2, ease: "push" })],
+  10: [FR(429, SX(0, 0, -1.9), 2.4, 0.49, 40, -4, { hy: 2.0, cy: 2.2 }), FR(475, SX(0, 0, -1.9), 2.3, 0.49, 40, -1, { hy: 2.0, cy: 2.2, ease: "push" })],
   11: [FR(475, RX(0), 1.56, 0.525, 40, -3, { cy: 1.36 }), FR(499, RX(0), 1.48, 0.525, 40, 0, { cy: 1.36, ease: "push" }), FR(499, RX(1), 1.56, 0.525, 40, 3, { cy: 1.36 }), FR(516, RX(1), 1.48, 0.525, 40, 1, { cy: 1.36, ease: "push" }), FR(516, RX(2), 1.56, 0.525, 40, -3, { cy: 1.36 }), FR(534, RX(2), 1.48, 0.525, 40, -1, { cy: 1.36, ease: "push" })],
-  12: [FR(534, SX(0), 1.68, 0.505, 42, 3, { cy: 1.2 }), FR(582, SX(0), 1.6, 0.505, 42, 0, { cy: 1.2, ease: "push" })],
-  13: [FR(582, X(CRATER_X), 1.46, 0.55, 42, 0, { cy: 1.2 }), FR(637, X(CRATER_X), 1.3, 0.55, 42, 0, { cy: 1.2, ease: "push" })],
-  14: [FR(637, X(C1[0], C1[1]), 1.64, 0.56, 40, TYAW, { cy: 2.4 }), FR(657, X(C1[0], C1[1]), 1.58, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(657, X(C1[0], C1[1]), 1.64, 0.56, 40, TYAW, { cy: 2.4 }), FR(677, X(C1[0], C1[1]), 1.58, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(677, X(CRATER_X - 0.12), 1.66, 0.52, 40, 25, { cy: 1.78 }), FR(704, X(CRATER_X - 0.1), 1.57, 0.52, 40, 24, { cy: 1.76, ease: "push" })],
+  12: [FR(534, SX(0), 1.72, 0.55, 42, 3, { cy: 1.2 }), FR(582, SX(0), 1.64, 0.55, 42, 0, { cy: 1.2, ease: "push" })],
+  13: [FR(582, X(CRATER_X), 1.46, 0.57, 42, 0, { cy: 1.2 }), FR(637, X(CRATER_X), 1.3, 0.57, 42, 0, { cy: 1.2, ease: "push" })],
+  14: [FR(637, X(C1[0], C1[1]), 1.76, 0.56, 40, TYAW, { cy: 2.4 }), FR(657, X(C1[0], C1[1]), 1.7, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(657, X(C1[0], C1[1]), 1.76, 0.56, 40, TYAW, { cy: 2.4 }), FR(677, X(C1[0], C1[1]), 1.7, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(677, X(CRATER_X - 0.27), 1.84, 0.53, 40, 25, { cy: 1.78 }), FR(704, X(CRATER_X - 0.25), 1.76, 0.53, 40, 24, { cy: 1.76, ease: "push" })],
   15: [FR(704, NX(0.1), 1.62, 0.585, 40, 0, { cy: 1.95 }), FR(778, NX(0.1), 1.54, 0.585, 40, 0, { cy: 1.92, ease: "push" }), FR(778, NX(0.14), 1.6, 0.625, 40, 0, { cy: 2.0 }), FR(828, NX(0.14), 1.56, 0.625, 40, 0, { cy: 2.0, ease: "push" })],
 };
 const mix3 = mix;
@@ -431,9 +431,12 @@ const camKey = (ks: CK[], f: number): Cam => {
 const segKeys = (id: number, f: number): CK[] => { const [a, b] = cutAt(f, id), K = CAMS[id], q = K.filter((k) => k.f >= a && k.f <= b); const i0 = q.findIndex((k, i) => k.f === a && !(q[i + 1] && q[i + 1].f === a)); let j = q.length; if (q.length > 1 && q[j - 1].f === b && q[j - 2].f === b) j--; const r = q.slice(Math.max(0, i0), j); return r.length > 1 ? r : K; };
 /** the camera without bumps */
 export const camPlain = (id: number, f: number): Cam => (hookSide(f) ? camKey(HOOK_K, clockOf(f)) : camKey(segKeys(id, f), f));
+/** THE CAMERAMAN keeps BEAN's face inside the picture while he slides, falls and pops up: a sideways step (share of the picture's width) per frame of the hook / of the second crash */
+const STEP1 = [0, -0.014, -0.026, -0.039, -0.051, -0.063, -0.076, -0.089, -0.102, -0.115, -0.129, -0.141, -0.142, -0.125, -0.097, -0.067, -0.037, -0.008, 0.022, 0.051, 0.08, 0.11, 0.139, 0.169, 0.2, 0.231, 0.261, 0.278, 0.274, 0.257, 0.237, 0.217, 0.196, 0.173, 0.147, 0.12, 0.094, 0.069, 0.047, 0.029, 0.015, 0.006, 0.0], STEP2 = [-0.038, -0.011, 0.015, 0.039, 0.064, 0.089, 0.114, 0.139, 0.162, 0.176, 0.179, 0.175, 0.17, 0.166, 0.163, 0.16, 0.157, 0.154, 0.152, 0.151, 0.149, 0.148, 0.147, 0.147];
 export const camAt = (id: number, f0: number): Cam => {
   let c = camPlain(id, f0); const hk = hookSide(f0), f = clockOf(f0), dist = len(sub(c.look, c.pos)), [a, b] = hk ? [-60, 90] : cutAt(f0, id); let s = 0;
   for (const e of EVENTS) { const d = f - e.f; if (e.in.includes(hk ? 1 : id) && d >= 0 && d < 10 && e.f >= a && e.f < b) s -= 0.0085 * e.kick * Math.exp(-d / 2.6) * Math.cos(d * 1.25); }   // CAMERA BUMPS: straight from EVENTS
+  { const T0 = hk ? STEP1 : id === 4 ? STEP2 : null, q = hk ? f : f0 - 110; if (T0 && q > 0 && (id === 4 || q < T0.length)) { const i = Math.min(T0.length - 1, Math.floor(q)), k = T0[i] + ((T0[i + 1] ?? T0[i]) - T0[i]) * (q - i), F = sub(c.look, c.pos), hl = Math.hypot(F[0], F[2]), m = (2 * k * dist * Math.tan((c.fov * Math.PI) / 360) * 0.5625) / hl; c = { ...c, look: at(c.look, -F[2] * m, 0, F[0] * m), pos: at(c.pos, -F[2] * m, 0, F[0] * m) }; } }
   if (s) { const k = (c.fov / 40) * s; c = { ...c, look: at(c.look, 0, -k * dist, 0), pos: at(c.pos, 0, -k * dist * 0.35, 0) }; }
   return c;
 };
