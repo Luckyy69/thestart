@@ -146,7 +146,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
   if (w === "bean") return id === 1 ? kingIn(f) : id === 20 ? [-0.55, 0, 0.14] : O;
   if (w === "knight") return id === 18 ? farKnight(f) : id === 20 ? [0.52, 0, -0.06] : [-0.2, 0, -0.5 * (1 - smooth((f - 774) / 6))];
   if (w === "mini") return O; if (w === "pal") return at(O, -0.4, 0, 0); if (w === "ada") return at(O, 0.4, 0, 0);
-  const n = +w.slice(1), T = w[0] === "e" ? TIER[1] : TIER[n < 4 ? 0 : 1], x = w[0] === "e" ? TX1[n] : n < 4 ? TX0[n] : TX1[n - 4]; return at(O, id === 21 && w[0] === "s" ? x * 1.32 : x, T.y, T.z);
+  const n = +w.slice(1), T = w[0] === "e" ? TIER[1] : TIER[n < 4 ? 0 : 1], x = w[0] === "e" ? TX1[n] : n < 4 ? TX0[n] : TX1[n - 4]; return at(O, id === 21 ? x * 1.36 : x, T.y, T.z);
 };
 export const growOf = (_w: Who, _f: number) => 1;
 export const seatAt = (who: Who, id: number): V3 => { const s = SHOTS[id - 1]; for (let f = s.a; f < s.b; f += 5) { const p = placeOf(who, f); if (p) return p; } return [0, -50, 0]; };
@@ -271,8 +271,8 @@ export const pressAt = (f: number) => (f < BEAT.press0 ? 1 : f < BEAT.baby ? k1(
 export const labelAt = (f: number) => (f < BEAT.baby - 1 || f >= 634 ? 0 : k1(f, [[607, 0.4], [609, 1.16], [612, 0.95], [615, 1]]));
 /** three square question lamps */
 export const lampAt = (i: number, f: number) => (f < 574 || f >= 634 ? 0 : f < BEAT.baby ? whip(f, [BEAT.q1, BEAT.q2, BEAT.q3][i] - 1, 4, 0, 0.3) : 1);
-/** THE GOLDEN FRAME of the family portrait: m above its place */
-export const frameAt = (f: number): { on: boolean; y: number; rot: number } => { if (f < 677 || f >= 716) return { on: false, y: 9, rot: 0 }; const L = BEAT.frameLand, u = clamp01((f - 677) / (L - 677)); return { on: true, y: f < L ? 3.6 * (1 - u * u) : Math.abs(ring(f, L, 0.05, 2.4, 1.1)), rot: f < L ? 0.05 * (1 - u) : ring(f, L, 0.012, 3, 1) }; };
+/** THE GOLDEN FRAME of the family portrait: it closes in from outside the picture (scale k about its middle), so no bar ever crosses a face; m above its place while it settles */
+export const frameAt = (f: number): { on: boolean; y: number; rot: number; k: number } => { if (f < 677 || f >= 716) return { on: false, y: 9, rot: 0, k: 1 }; const L = BEAT.frameLand, u = clamp01((f - 677) / (L - 677)); return { on: true, y: f < L ? 0 : Math.abs(ring(f, L, 0.03, 2.4, 1.1)), rot: f < L ? 0.04 * (1 - u) : ring(f, L, 0.012, 3, 1), k: f < L ? 1 + 1.5 * (1 - Math.pow(u, 1.6)) : 1 - 0.02 * Math.abs(ring(f, L, 1, 2.4, 1.1)) }; };
 
 /** the slow clock 0..1 over the loop */
 export const loopT = (f: number) => loopF(f) / TOTAL;

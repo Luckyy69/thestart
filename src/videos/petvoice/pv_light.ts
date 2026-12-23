@@ -13,6 +13,6 @@ export class LightFx {
     // the soft light in the middle of the wave: it runs out with it
     const w = flipAt(f), on = hall && w.r > 0.2 && w.r < 20; this.gl.pos(0, V(w.c[0], w.c[1], w.c[2] - 0.5), on ? Math.min(7, 2.6 * w.r) : 1); this.gl.col(0, C("#ff9ad0"), on ? 0.3 * Math.min(1, w.r) * Math.max(0, 1 - w.r / 9) : 0); this.gl.commit(on);
     this.mo.visible = hall; if (!hall) return; const m = skyMix(id, f), a = 2 * Math.PI * loopT(f), q = new THREE.Quaternion(), M = new THREE.Matrix4(), ox = S.place === "gate" ? 3.6 : 0, c = C("#8f9cf0").multiplyScalar((m.storm ?? 0) + (m.dusk ?? 0)).add(C("#fff4c8").multiplyScalar(m.pastel ?? 0)).add(C("#ffd070").multiplyScalar(m.gold ?? 0)); (this.mo.material as THREE.MeshBasicMaterial).color.copy(c);
-    for (let i = 0; i < 56; i++) { const h = (k: number) => hash2(i, k); M.compose(V(ox + (h(1) - 0.5) * 4 + 0.2 * Math.sin(a * (2 + (i % 3)) + i), 1.3 + 3 * h(2) + 0.14 * Math.sin(a * (3 + (i % 2)) + 2 * i), -0.8 - 3.2 * h(3)), q, V(1, 1, 1).multiplyScalar(0.014 + 0.02 * h(4))); this.mo.setMatrixAt(i, M); } this.mo.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < 56; i++) { const h = (k: number) => hash2(i, k); M.compose(V(ox + (h(1) - 0.5) * 4 + 0.2 * Math.sin(a * (2 + (i % 3)) + i), 1.3 + 3 * h(2) + 0.14 * Math.sin(a * (3 + (i % 2)) + 2 * i), -3.5 - 0.5 * h(3)), q, V(1, 1, 1).multiplyScalar(0.014 + 0.02 * h(4))); this.mo.setMatrixAt(i, M); } this.mo.instanceMatrix.needsUpdate = true;
   }
 }
