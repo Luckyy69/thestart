@@ -147,7 +147,7 @@ const STARE: Partial<Record<Folk, [number, number, number, number]>> = { g0: [0.
 const TRUTH: Partial<Record<Folk, [number, number]>> = { g1: TR(-0.5, 0), g2: TR(0.24, 0.02), g0: TR(-0.42, 0), g3: TR(0.28, 0.02) };
 /** slots of the SAW picture: s = m from the middle of the frame (in the plane of BEAN), D = m behind him (yaw 25, 4.05 m) */
 const SV = (s: number, D: number): [number, number] => { const L = (s * (4.05 + D)) / 4.05; return [CRATER_X + 0.906 * L - 0.423 * D, -0.423 * L - 0.906 * D]; };
-const SAWP: Partial<Record<Folk, [number, number]>> = { g3: SV(-0.79, 0.3), g1: SV(-0.4, 1.7) };
+const SAWP: Partial<Record<Folk, [number, number]>> = { g3: SV(-0.79, 0.3), g1: SV(-0.44, 1.9) };
 export const inShot = (id: number): Who[] => { const s = SHOTS[id - 1]; if (id === 1) return ["g1", "g2", "g0", "bean"]; if (id === 4) return ["bean"]; if (id === 13) return ["g4", "g3", "g2", "g0", "g1", "bean"]; if (id === 14) return ["g2", "g1", "g0", "g3", "bean", "owl"]; if (s.place === "bed") return ["bean", "owl"]; if (s.place === "brain") return ["mini"]; if (s.place === "row") return ["ada", "g5", "g7"]; return [...STUDENTS, "pal"]; };
 /** where BEAN stands d frames after the impact */
 const beanX = (d: number) => k1(d, [[-13, GREET_X], [-9, GREET_X - 0.07], [0, -0.12], [6, CRATER_X - 0.1], [11, CRATER_X + 0.02], [15, CRATER_X]]);
@@ -372,7 +372,7 @@ export const poseAt = (who: Who, t: number): Pose => {
 };
 
 // ---------------- labels + ending ----------------
-export const BUBBLE_SCR: [number, number, number] = [0.5, 0.232, 0.065], TELL_SCR: [number, number, number] = [0.5, 0.79, 0.06];
+export const BUBBLE_SCR: [number, number, number] = [0.47, 0.215, 0.058], TELL_SCR: [number, number, number] = [0.5, 0.79, 0.06];
 export const BUB_WIN: [number, number] = [706, 777], TELL_WIN: [number, number] = [738, 777];
 export const bubbleAt = (t: number) => labelFrom(t * FPS, BUB_WIN[0], WF.happened, BEAT.labelsOff, 4);
 export const arrowAt = (t: number) => { const f = t * FPS; return { k: labelFrom(f, TELL_WIN[0] - 0.6, WF.tell + 4, BEAT.labelsOff, 4), bob: f > 747 && f < 777 ? Math.abs(Math.sin(((f - 747) / (BEAT_P / 1.5)) * Math.PI)) : 0 }; };
@@ -406,13 +406,13 @@ export const CAMS: Record<number, CK[]> = {
   6: [FR(164, BX(0), 1.62, 0.56, 42, 5, { cy: 1.42 }), FR(188, BX(0), 1.56, 0.56, 42, 2, { cy: 1.42, ease: "push" })],
   7: [FR(188, NX(0.04), 1.4, 0.55, 40, 3, { cy: 1.86 }), FR(213, NX(0.04), 1.32, 0.55, 40, 2, { cy: 1.84, ease: "push" }), FR(213, NX(0.02), 1.66, 0.62, 42, -3, { cy: 1.9 }), FR(250, NX(0.02), 1.6, 0.62, 42, -2, { cy: 1.88, ease: "push" })],
   8: [FR(250, SX(0), 1.8, 0.52, 42, -5, { cy: 1.62 }), FR(302, SX(0), 1.7, 0.52, 42, 0, { cy: 1.6, ease: "push" }), FR(302, SX(0), 1.36, 0.52, 40, 3, { cy: 1.42 }), FR(335, SX(0), 1.3, 0.52, 40, 1, { cy: 1.42, ease: "push" }), FR(341, SX(0), 1.6, 0.47, 42, -2, { cy: 1.36, ease: "hit" }), FR(362, SX(0), 1.55, 0.47, 42, 0, { cy: 1.36, ease: "push" })],
-  9: [FR(362, SX(0, 0, -1.9), 2.4, 0.49, 40, 0, { hy: 2.0, cy: 2.2 }), FR(429, SX(0, 0, -1.9), 2.32, 0.49, 40, 0, { hy: 2.0, cy: 2.2, ease: "push" })],
+  9: [FR(362, SX(0, 0, -1.9), 2.62, 0.485, 40, 0, { hy: 2.0, cy: 2.2 }), FR(429, SX(0, 0, -1.9), 2.54, 0.485, 40, 0, { hy: 2.0, cy: 2.2, ease: "push" })],
   10: [FR(429, SX(0, 0, -1.9), 2.4, 0.49, 40, -4, { hy: 2.0, cy: 2.2 }), FR(475, SX(0, 0, -1.9), 2.3, 0.49, 40, -1, { hy: 2.0, cy: 2.2, ease: "push" })],
   11: [FR(475, RX(0), 1.56, 0.525, 40, -3, { cy: 1.36 }), FR(499, RX(0), 1.48, 0.525, 40, 0, { cy: 1.36, ease: "push" }), FR(499, RX(1), 1.56, 0.525, 40, 3, { cy: 1.36 }), FR(516, RX(1), 1.48, 0.525, 40, 1, { cy: 1.36, ease: "push" }), FR(516, RX(2), 1.56, 0.525, 40, -3, { cy: 1.36 }), FR(534, RX(2), 1.48, 0.525, 40, -1, { cy: 1.36, ease: "push" })],
   12: [FR(534, SX(0), 1.72, 0.55, 42, 3, { cy: 1.2 }), FR(582, SX(0), 1.64, 0.55, 42, 0, { cy: 1.2, ease: "push" })],
   13: [FR(582, X(CRATER_X), 1.46, 0.57, 42, 0, { cy: 1.2 }), FR(637, X(CRATER_X), 1.3, 0.57, 42, 0, { cy: 1.2, ease: "push" })],
-  14: [FR(637, X(C1[0], C1[1]), 1.76, 0.56, 40, TYAW, { cy: 2.4 }), FR(657, X(C1[0], C1[1]), 1.7, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(657, X(C1[0], C1[1]), 1.76, 0.56, 40, TYAW, { cy: 2.4 }), FR(677, X(C1[0], C1[1]), 1.7, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(677, X(CRATER_X - 0.27), 1.84, 0.53, 40, 25, { cy: 1.78 }), FR(704, X(CRATER_X - 0.25), 1.76, 0.53, 40, 24, { cy: 1.76, ease: "push" })],
-  15: [FR(704, NX(0.1), 1.62, 0.585, 40, 0, { cy: 1.95 }), FR(778, NX(0.1), 1.54, 0.585, 40, 0, { cy: 1.92, ease: "push" }), FR(778, NX(0.14), 1.6, 0.625, 40, 0, { cy: 2.0 }), FR(828, NX(0.14), 1.56, 0.625, 40, 0, { cy: 2.0, ease: "push" })],
+  14: [FR(637, X(C1[0], C1[1]), 1.76, 0.56, 40, TYAW, { cy: 2.4 }), FR(657, X(C1[0], C1[1]), 1.7, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(657, X(C1[0], C1[1]), 1.76, 0.56, 40, TYAW, { cy: 2.4 }), FR(677, X(C1[0], C1[1]), 1.7, 0.56, 40, TYAW + 1, { cy: 2.38, ease: "push" }), FR(677, X(CRATER_X - 0.31), 1.86, 0.53, 40, 25, { cy: 1.78 }), FR(704, X(CRATER_X - 0.29), 1.78, 0.53, 40, 24, { cy: 1.76, ease: "push" })],
+  15: [FR(704, NX(0.1), 1.62, 0.615, 40, 0, { cy: 1.95 }), FR(778, NX(0.1), 1.54, 0.615, 40, 0, { cy: 1.92, ease: "push" }), FR(778, NX(0.14), 1.6, 0.625, 40, 0, { cy: 2.0 }), FR(828, NX(0.14), 1.56, 0.625, 40, 0, { cy: 2.0, ease: "push" })],
 };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

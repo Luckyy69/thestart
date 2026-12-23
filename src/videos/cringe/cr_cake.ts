@@ -55,7 +55,7 @@ export class Cake {
     const B: CamB = camB(id, f), men = on && t < 5 ? inShot(id).filter((w) => castOn(id, f / FPS, w)).map((w) => { const [x, y, r] = headScr(id, f / FPS, w); return { x: x / 720 - 1, y: 1 - y / 1280, r: (r * 1.42) / 720, d: ndc(B, headAt(id, f / FPS, w))[2] }; }).filter((h) => isFinite(h.x)) : [];
     const n = [0, 0, 0], put = (m: THREE.InstancedMesh, i: number, q: Bit, r0: number, blob: boolean) => {
       // the time it lies on the ground (or on the long table) from then on
-      const th = (q.v[1] + Math.sqrt(q.v[1] * q.v[1] + 2 * G * Math.max(0, q.p[1] - r0))) / G, u = Math.min(t, th), land = t >= th; let x = q.p[0] + q.v[0] * u, y = q.p[1] + q.v[1] * u - 0.5 * G * u * u, z = q.p[2] + q.v[2] * u; const inCake = x > 0.5 && z < 0.55 && y < 0.95; if (land && (inCake || (z > 0.3 && z < 1 && x < 0.6))) return false; if (y < 0.72 && z > 0.3 && z < 1.0 && x < 0.55) return false;
+      const th = (q.v[1] + Math.sqrt(q.v[1] * q.v[1] + 2 * G * Math.max(0, q.p[1] - r0))) / G, u = Math.min(t, th), land = t >= th; let x = q.p[0] + q.v[0] * u, y = q.p[1] + q.v[1] * u - 0.5 * G * u * u, z = q.p[2] + q.v[2] * u; const inCake = x > 0.5 && z < 0.55 && y < 0.95; if (id === 14 && f >= 677 && f < 704 && z < -1.1 && !land) return false; if (land && (inCake || (z > 0.3 && z < 1 && x < 0.6))) return false; if (y < 0.72 && z > 0.3 && z < 1.0 && x < 0.55) return false;
       let g = blob ? 1 : smooth(t / 0.05); for (const h of men) { const [a, b, d] = ndc(B, [x, y, z]); if (d > h.d - 0.02) continue; const dx = a - h.x, dy = (b - h.y) * (16 / 9), l = Math.hypot(dx, dy) || 1e-4, R = h.r + 0.5 * (blob ? q.s : 0.16 * q.s) / (d * B.th * 0.5625), l2 = Math.pow(Math.pow(l, 5) + Math.pow(R, 5), 0.2), c = l2 / l; if (l2 - l > 0.002) { const W = fromNdc(B, h.x + dx * c, h.y + (dy * c) / (16 / 9), d); [x, y, z] = W; } }
       // the drawn people are flat cards: a piece near their plane goes clearly behind it (or before it), along the line of sight
       for (const h of men) { const [a, b, d] = ndc(B, [x, y, z]), dl = d - h.d, dx = (a - h.x) / (1.55 * h.r), dy0 = ((h.y - b) * (16 / 9)) / h.r, dy = dy0 < 0 ? dy0 / 1.2 : Math.max(0, dy0 - 4.2) / 1.2, w = 1 - smooth((Math.hypot(dx, dy) - 1) / 0.5); if (w <= 0 || Math.abs(dl) > 0.6) continue; const e = 0.34 * Math.exp(-Math.abs(dl) / 0.2) * w * (dl > -0.05 ? 1 : -0.7), q0 = fromNdc(B, a, b, d + e); [x, y, z] = q0; }
@@ -63,6 +63,6 @@ export class Cake {
       this.M.compose(this.v.set(x, y, z), this.q, this.sc); m.setMatrixAt(i, this.M); return true;
     };
     if (on) this.bits.forEach((q, i) => { const v = i % 3; if (put(this.ch[v], n[v], q, 0.1 * q.s, false)) n[v]++; }); this.ch.forEach((m, v) => { m.count = n[v]; m.visible = n[v] > 0; m.instanceMatrix.needsUpdate = true; });
-    const z0 = new THREE.Matrix4().makeScale(0, 0, 0); if (on) this.blobs.forEach((q, i) => { if (!put(this.bl, i, q, q.s * 0.4, true)) this.bl.setMatrixAt(i, z0); }); this.bl.visible = on; this.bl.instanceMatrix.needsUpdate = true; void mixH;
+    const z0 = new THREE.Matrix4().makeScale(0, 0, 0); if (on) this.blobs.forEach((q, i) => { if (!put(this.bl, i, q, q.s * 0.4, true)) this.bl.setMatrixAt(i, z0); }); this.bl.visible = on && !(id === 14 && f >= 677 && f < 704); this.bl.instanceMatrix.needsUpdate = true; void mixH;
   }
 }

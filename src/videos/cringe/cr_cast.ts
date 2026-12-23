@@ -47,7 +47,7 @@ export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "gold
     if (pl === "bed") continue;   // (in bed: the head and the collar, nothing else exists)
     windowed(out.places, B, `beanLap|${w}|${id}|${key}`, nearer(K, C, lapDz(q, id)), bbOf(lapPts(s), 0.04 * UM), (p) => drawSitLap(p, s), { shadow: false, cap: 1600 });
     windowed(out.places, B, `beanHands|${w}|${id}|${key}`, nearer(K, C, HAND_DZ), bbOf(handPts(s), 0.04 * UM), (p) => drawSitHands(p, s), { shadow: false, cap: 2048 });
-    const k = thoughtAt(q, f), th = THINK[q]; if (k > 0.03 && th && pl !== "party") { const big = pl === "row", S0 = (big ? 0.66 : 0.4) * k, h = headAt(id, t, w); thing(`Think|${w}|${big ? Math.round(f) : Math.round(f / 2)}`, big ? [h[0] + 0.02, h[1] + (w === "ada" ? 0.36 : 0.39), h[2] - 0.05] : [h[0], h[1] + 0.35, h[2] + 0.12], S0, 0.03 * Math.sin(f * 0.14 + s.hip[0] * 9 + ALL.indexOf(w)), 0, (p) => drawThought(p, q, th, big ? f : 2 * Math.round(f / 2), big), [0.6, 1.1, 0.12], big ? 2048 : 1024, undefined, 1); }
+    const k = thoughtAt(q, f), th = THINK[q]; if (k > 0.03 && th && pl !== "party") { const big = pl === "row", S0 = (big ? 0.66 : 0.4) * k, h = headAt(id, t, w); thing(`Think|${w}|${big ? Math.round(f) : Math.round(f / 2)}`, big ? [h[0] + 0.02, h[1] + (w === "ada" ? 0.335 : 0.365), h[2] - 0.05] : [h[0], h[1] + 0.35, h[2] + 0.12], S0, 0.03 * Math.sin(f * 0.14 + s.hip[0] * 9 + ALL.indexOf(w)), 0, (p) => drawThought(p, q, th, big ? f : 2 * Math.round(f / 2), big), [0.6, 1.1, 0.12], big ? 2048 : 1024, undefined, 1); }
   }
   void VT; void FPS; return out;
 };

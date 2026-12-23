@@ -26,7 +26,7 @@ export const LOOKS: Record<Look, LookDef> = {
   stare: L(stareL, ["#d86a9a", "#9a4aa8", "#5f3aa4", "#3a2c8c", "#201c68"], [0, 4, 11, 20, 36], 1.2, ["#7a4aa8", 7, 90], 28, 30, [0.1, 0.03, 0.1]),
   truth: L(truthL, ["#fff0b0", "#ffd48a", "#ffb8a0", "#8fb8f0", "#4a90f0"], [0, 4, 11, 20, 36], 1.2, ["#ffd8a4", 10, 150], 40, 30, [0.14, 0.1, 0.06]),
   night: L(nightL, flat("#1c2c70"), E, 1.16, [nightL.fog, 12, 70], 40, 50, [0.08, 0.05, 0.1]),
-  silver: L(silverL, flat("#3a62c0"), E, 1.14, [silverL.fog, 12, 70], 142, 46, [0.04, 0.08, 0.16]),
+  silver: L(silverL, flat("#3a62c0"), E, 1.14, [silverL.fog, 12, 70], 40, 50, [0.04, 0.08, 0.16]),
   brain: L(brainL, flat("#1d3568"), E, 1.15, [brainL.fog, 12, 80], 128, 46, [0.06, 0.07, 0.12]),
   show: L(showL, flat("#7a1f6a"), E, 1.18, [showL.fog, 12, 80], 70, 52, [0.14, 0.03, 0.1]),
   study: L(studyL, flat("#a8dcf4"), E, 1.16, [studyL.fog, 14, 90], 42, 52, [0.1, 0.09, 0.08]),

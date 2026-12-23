@@ -52,6 +52,5 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     burst([0.5, 0.5, 0.62], s, 8, 0.45, 0.3, 0.26, 20, 71, "rasp", -0.15); burst([1.3, 0.72, 0.62], s, 8, 0.5, 0.24, 0.26, 20, 75, "turq", 0.2);
   }
   if (id === 3 && !hk) burst([BUTTON[0], BUTTON[1] + 0.05, BUTTON[2]], f - BEAT.play, 7, 0.26, 0.12, 0.14, 13, 81, "lemon");
-  if (id === 10 && !hk) [7, 2, 8].forEach((i, q) => { const F0 = [BEAT.clack1, BEAT.clack2, BEAT.clack3][q], s = SEATS[i]; burst([STUDY[0] + s.x, s.y + 1.72, s.z - 0.1], f - F0, 5, 0.22, 0.12, 0.13, 12, 90 + q, "white"); });
-  void STUDENTS; void thoughtAt; void litAt; return out;
+  void SEATS; void STUDY; void STUDENTS; void thoughtAt; void litAt; return out;
 };
