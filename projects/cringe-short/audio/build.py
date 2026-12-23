@@ -36,6 +36,7 @@ def timing():
     c, m = live(CUES, "cues.json"), live(os.path.join(HERE, "moves.mjs"), "moves.json")
     if JIT:                                           # a test: the same events, up to 2 frames elsewhere (everything on one frame moves together; what sits on a word or a cut stays on it)
         rj = rng(int(JIT)); keep = set(c["words"].values()) | set(c["cuts"]) | {s["a"] for s in c["shots"]} | {828}; mp = {f: int(rj.integers(-2, 3)) for f in range(1, 828)}
+        for f in mp: mp[f] = 0 if any(f < q <= f + mp[f] + 1 or f + mp[f] <= q <= f for q in c["cuts"]) else mp[f]      # (never over a cut: the picture cannot do that either)
         def mv(q):
             if isinstance(q, dict): return {k: (v if k in ("n", "h", "an", "sq", "kick", "in", "seat", "gain", "high", "who", "w", "id") else mv(v)) for k, v in q.items()}
             if isinstance(q, list): return [mv(x) for x in q]
@@ -139,7 +140,7 @@ STUCK = [(0, 81), (.5, 78), (.75, 76), (1, 80), (1.5, 81), (2, 78), (2.25, 76), 
 sect(mus2, BED, SHOW, lambda b: (box(b, STUCK, BED, BP * .92), cpad(b, (42, 49, 57), BED, SHOW, .015, 480), [M(b, G.tock(r_(), (820, 640)[i % 2], .06), f, .040, -.5) for i, f in enumerate(np.arange(BED + BP / 2, SHOW - 2, BP / 2))]), .3, .5)
 # THE SHOW: BEST OF CRINGE. A cheesy fanfare in B flat on his own hops, a drum roll of light bulbs, ba-dum ... and dead
 def show(b):
-    h2, h3 = (HOPM[-1]["f"], HOPM[-1]["land"] or QUIET - 2) if HOPM else (SHOW + 13, SHOW + 22); hs = [(SIGN, (58, 65, 70, 74), .20), *[(SIGN + (h2 - SIGN) * k, m, .10) for k, m in ((.36, (58, 65, 70, 77)), (.58, (58, 67, 70, 77)), (.79, (60, 65, 69, 77)))], (h2, (58, 67, 75, 79), .24), ((h2 + h3) / 2, (57, 65, 72, 81), .13), (h3 - .3, (58, 65, 74, 82), .5)]
+    h2, h3 = (HOPM[-1]["f"], min(HOPM[-1]["land"] or QUIET - 2, QUIET - 2)) if HOPM else (SHOW + 13, SHOW + 22); hs = [(SIGN, (58, 65, 70, 74), .20), *[(SIGN + (h2 - SIGN) * k, m, .10) for k, m in ((.36, (58, 65, 70, 77)), (.58, (58, 67, 70, 77)), (.79, (60, 65, 69, 77)))], (h2, (58, 67, 75, 79), .24), ((h2 + h3) / 2, (57, 65, 72, 81), .13), (h3 - .3, (58, 65, 74, 82), .5)]
     for f, ms, d in hs:
         for i, m in enumerate(ms): M(b, add(nrm(I.brass(m, r_(), d + .05, 1.3)), .75 * nrm(I.organ(m + 12, r_(), d + .04))), f, .105, -.5 + .33 * i)
         M(b, I.dbass(34 if f != h2 else 39, r_(), .25), f, .17); M(b, I.snare(r_()), f, .05, .2)
@@ -352,7 +353,7 @@ for a in C["cuts"]:
     if min(abs(a - q) for q in QUIETC) <= 1 or min(abs(a - x) for x in own_) <= 1: continue
     woosh(a, a - 6, a + 7, .11, 900, 4600, (-1) ** nc * .25, f"cut {a}"); nc += 1
 # the loop: the run-up comes out of the owl's tiny loudspeaker and grows with the screen until it IS the hook
-k_ = np.interp(FR, [RUN - 4, GROW, TOTAL - 5, TOTAL], [0, .02, 1, 1]) ** 1.2 * (FR >= RUN - 4); pick = mus * (FR >= RUN - 4); mus = mus - pick; sp_ = bp(pick.mean(0), 380, 3900, 2); mus = mus + pick * k_ * np.interp(FR, [GROW, TOTAL - 8, TOTAL - 2, TOTAL], [1, 1.35, 1.35, 1]) + np.stack([sp_ * 1.0, sp_ * .75]) * (1 - k_) * .22 * (FR >= RUN - 4)
+k_ = np.interp(FR, [RUN - 4, max(GROW, RUN + 2), TOTAL - 5, TOTAL], [0, .02, 1, 1]) ** 1.6 * (FR >= RUN - 4); pick = mus * (FR >= RUN - 4); mus = mus - pick; sp_ = bp(pick.mean(0), 380, 3900, 2); mus = mus + pick * k_ * np.interp(FR, [GROW, TOTAL - 8, TOTAL - 2, TOTAL], [1, 1.35, 1.35, 1]) + np.stack([sp_ * 1.0, sp_ * .75]) * (1 - k_) * .22 * (FR >= RUN - 4)
 
 # ============================ AMBIENCE + ROOMS ============================
 place = C["frames"]["place"]; sm = lambda x: ndimage.uniform_filter1d(np.interp(FR, np.arange(TOTAL), x), ns(.03), mode="wrap")

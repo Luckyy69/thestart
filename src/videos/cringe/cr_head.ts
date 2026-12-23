@@ -130,8 +130,8 @@ const headset = (p: Pen, s: HeadS) => {
   const y = -0.03 * a * s.hy, b = [...thru([-1.12 * a, 0.0], [-0.98 * a, -1.04 * a + y], [-0.05 * a, -1.12 * a + y], 14), ...thru([-0.05 * a, -1.12 * a + y], [0.9 * a, -1.04 * a + y], [1.02 * a, 0.0], 14).slice(1)]; p.g.lineCap = "round"; p.g.lineJoin = "round"; p.stroke(b, 0.2 * a, INK); p.stroke(b, 0.13 * a, "#ff6d42"); p.stroke(b.slice(6, 13), 0.04 * a, rgba("#ffd9a0", 0.9));
   for (const sd of [-1, 1]) { const x = (C0 + Math.sin((sd * Math.PI) / 2 + s.yaw) * 1.08) * a, w = 0.19 * a * (1 - 0.2 * sd * s.yaw * -1); local(p, x, 0.06 * a, 0, () => { p.shadedFill(rrect(-w, -0.29 * a, w, 0.29 * a, 0.09 * a), "#ffd23c", "#d8862a", s.lt, 0.3 * a, 0.3); p.poly(rrect(-w, -0.29 * a, w, 0.29 * a, 0.09 * a), null, 5); p.poly(rrect(-w * 0.5, -0.15 * a, w * 0.5, 0.15 * a, 0.05 * a), "#ff6d42", 3.6); }); }
 };
-/** spinach-green cream: one flat soft square-ish dollop that sits on the bridge + the tip of the nose, a little swirl on it */
-const gooOn = (p: Pen, k: number) => local(p, 0, -9, -0.08, () => { const q = blobPts(0, 0, { a: 33, b: 19, nTop: 2.6, nBot: 2.6, egg: 0, asym: 0.1, rot: 0, noise: 0.05, seed: 5 }, 44); p.shadedFill(q, "#58d23a", "#23923a", -2.3, 30, 0.35); p.poly(q, null, 5); p.g.lineCap = "round"; p.stroke(thru([-16, 3], [0, -9], [17, 0], 10), 5, "#c4ff8a"); }, k);
+/** a small square crumb of the layer cake that landed on the nose */
+const gooOn = (p: Pen, k: number) => local(p, 0, -10, -0.14, () => { const q = rrect(-26, -20, 26, 20, 7); p.shadedFill(q, "#4a6bff", "#2f3fc4", -2.3, 30, 0.35); p.poly(rrect(-26, -5, 26, 6, 1), "#ffd23c", 0); p.poly(q, null, 5); }, k);
 /** one eye at (0, 0): the soft dark dot -> the round white wide eye; lid = a real puffy skin eyelid; happy = "^" */
 export const eye = (p: Pen, s: Pick<HeadS, "wide" | "happy" | "look">, lid0: number, cute: number, lidCol = CUR.lid, pupil = 1) => {
   const lid = cl01(lid0), wk = cl01(s.wide), h = cl01(s.happy), g = p.g, lk = s.look; g.lineCap = "round";
