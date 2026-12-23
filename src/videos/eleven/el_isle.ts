@@ -1,5 +1,6 @@
 // OWNER: lead (sets). THE ISLAND: one low warm rock with a flat top in an endless sea, a boxy hut made of crates, one clump of big broad leaves; far away a flat strip of coral sand. And everything the world does to show 11:11 there: the whale, the square clouds, the stars, the shells on the beach, the sun.
 import * as THREE from "three";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Bat, TRS } from "./el_bat";
 import { cleanMat, landMat, NOISE } from "./el_mat";
 import { extrude, rbox, canvasTex } from "./el_pkit";
@@ -15,12 +16,14 @@ import { lookAtC } from "./el_ship";
 import { hookSide, SEA, ROCK, LEDGE, EL_PAL as P, boxAt, boxesAt, whaleAt, cloudsAt, starsAt, sunAt, beachAt, hash2, shotAt, smooth, V3, loopT } from "./story";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const H = hash2;
+/** smooth normals; the hair-thin triangles a triangulated outline can hold are left out (their own normals are noise: they would print specks of ink) */
+const smoothRock = (g: THREE.BufferGeometry) => { const p = (g.index ? g.toNonIndexed() : g).getAttribute("position"), o: number[] = [], a = V(0, 0, 0), b = V(0, 0, 0), c = V(0, 0, 0); for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); const l = Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)), h = V(0, 0, 0).crossVectors(b.clone().sub(a), c.clone().sub(a)).length() / Math.max(1e-9, l); if (h > 3e-4) o.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); } const r = new THREE.BufferGeometry(); r.setAttribute("position", new THREE.Float32BufferAttribute(o, 3)); return toCreasedNormals(r, 0.7); };
 /** a flat-topped rock: the outline [x, z], its top and its foot; light on top, deep raspberry at the foot */
 const rock = (b: Bat, pts: [number, number][], y0: number, y1: number, top: string, side: string, foot: string, hole?: [number, number, number, number], bev = 0.05) => {
   const s = new THREE.Shape(), n = pts.length, md = (a: [number, number], c: [number, number]) => [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]; const m0 = md(pts[n - 1], pts[0]); s.moveTo(m0[0], -m0[1]);
   pts.forEach((p, i) => { const q = pts[(i + 1) % n], a = pts[(i + n - 1) % n], k = 0.72, e0 = [p[0] + (a[0] - p[0]) * (1 - k) * 0.5, p[1] + (a[1] - p[1]) * (1 - k) * 0.5], e1 = [p[0] + (q[0] - p[0]) * (1 - k) * 0.5, p[1] + (q[1] - p[1]) * (1 - k) * 0.5]; s.lineTo(e0[0], -e0[1]); s.quadraticCurveTo(p[0], -p[1], e1[0], -e1[1]); });
   if (hole) { const h = new THREE.Path(); h.moveTo(hole[0], -hole[2]); h.lineTo(hole[0], -hole[3]); h.lineTo(hole[1], -hole[3]); h.lineTo(hole[1], -hole[2]); h.closePath(); s.holes.push(h); }
-  const g = extrude(s, y1 - y0, bev, 3); g.rotateX(-Math.PI / 2); g.translate(0, (y0 + y1) / 2, 0); g.computeVertexNormals();
+  const g0 = extrude(s, y1 - y0, bev, 5); g0.rotateX(-Math.PI / 2); g0.translate(0, (y0 + y1) / 2, 0); const g = smoothRock(g0);
   const N = g.getAttribute("normal"), Q = g.getAttribute("position"), A = new Float32Array(Q.count * 3), T = new THREE.Color(top), S = new THREE.Color(side), F = new THREE.Color(foot), c = new THREE.Color();
   for (let i = 0; i < Q.count; i++) { const u = Math.max(0, Math.min(1, (Q.getY(i) - y0) / (y1 - y0))), up = Math.max(0, N.getY(i)); c.copy(F).lerp(S, Math.min(1, u * 1.35)).lerp(T, up * up); A.set([c.r, c.g, c.b], i * 3); }
   g.setAttribute("color", new THREE.BufferAttribute(A, 3)); b.add(g, landMat());
@@ -28,7 +31,7 @@ const rock = (b: Bat, pts: [number, number][], y0: number, y1: number, top: stri
 /** ONE BIG BROAD LEAF: a wide blade that fans out of the rock (no trunk, no stalk), turned to the lens; a = its lean (rad from the vertical), curl = how far its end hangs */
 const leaf = (b: Bat, at: V3, a: number, len: number, w: number, curl: number, c0: string, c1: string) => {
   const NU = 18, pos: number[] = [], col: number[] = [], idx: number[] = [], A = new THREE.Color(c0), B = new THREE.Color(c1), c = new THREE.Color(); let x = at[0], y = at[1];
-  for (let i = 0; i <= NU; i++) { const u = i / NU, th = a + curl * u * u, dx = Math.sin(th), dy = Math.cos(th), W = w * Math.min(1, 0.42 + 2.6 * u) * Math.pow(Math.max(0, 1 - Math.pow(u, 5)), 0.5); for (let j = 0; j <= 4; j++) { const v = j / 2 - 1; pos.push(x + dy * v * W, y - dx * v * W, at[2] + 0.12 * u - 0.05 * Math.abs(v)); c.copy(A).lerp(B, Math.abs(v) < 0.1 ? 1 : v < 0 ? 0.62 : 0.3).lerp(B, 0.3 * u); col.push(c.r, c.g, c.b); } x += (dx * len) / NU; y += (dy * len) / NU; }
+  for (let i = 0; i <= NU; i++) { const u = i / NU, th = a + curl * u * u, dx = Math.sin(th), dy = Math.cos(th), W = w * Math.min(1, 0.42 + 2.6 * u) * Math.pow(Math.max(0, 1 - Math.pow(u, 2.4)), 0.8); for (let j = 0; j <= 4; j++) { const v = j / 2 - 1; pos.push(x + dy * v * W, y - dx * v * W, at[2] + 0.12 * u - 0.05 * Math.abs(v)); c.copy(A).lerp(B, Math.abs(v) < 0.1 ? 1 : v < 0 ? 0.62 : 0.3).lerp(B, 0.3 * u); col.push(c.r, c.g, c.b); } x += (dx * len) / NU; y += (dy * len) / NU; }
   for (let i = 0; i < NU; i++) for (let j = 0; j < 4; j++) { const p = i * 5 + j, e = p + 5; idx.push(p, p + 1, e, e, p + 1, e + 1); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); b.add(g, cleanMat());
 };
 /** the island (used for the real one and nothing else) */
@@ -36,6 +39,9 @@ export const buildRock = (b: Bat) => {
   const { x0, x1, z1, zb } = LEDGE;
   rock(b, [[x0 - 0.12, 0.5], [x0 + 0.1, z1 + 0.16], [-0.6, z1 + 0.1], [0.5, z1 + 0.2], [x1 - 0.1, z1 + 0.1], [x1 + 0.16, 0.2], [x1 + 0.06, zb + 0.4], [0.9, zb - 0.1], [-0.5, zb - 0.04], [x0 - 0.06, zb + 0.2]], SEA - 0.5, ROCK - 0.15, "#e07a72", "#b84a70", "#7c2a66", [-0.4, 0.4, -0.32, 0.34], 0.06);
   rock(b, [[x0 + 0.06, 0.4], [x0 + 0.3, z1 - 0.02], [-0.5, z1], [0.7, z1 + 0.02], [x1 - 0.24, z1 - 0.06], [x1, 0.1], [x1 - 0.1, zb + 0.5], [0.8, zb + 0.08], [-0.5, zb + 0.12], [x0 + 0.1, zb + 0.4]], ROCK - 0.17, ROCK, "#ffa48c", "#d05e74", "#a43e70", [-0.38, 0.38, -0.3, LEDGE.z0], 0.035);
+  // (a second skin 3 mm under each top: a hair of a gap between two facets never shows anything but rock)
+  rock(b, [[x0 - 0.12, 0.5], [x0 + 0.1, z1 + 0.166], [-0.6, z1 + 0.106], [0.5, z1 + 0.206], [x1 - 0.1, z1 + 0.106], [x1 + 0.16, 0.2], [x1 + 0.06, zb + 0.4], [0.9, zb - 0.1], [-0.5, zb - 0.04], [x0 - 0.06, zb + 0.2]], SEA - 0.5, ROCK - 0.153, "#e07a72", "#b84a70", "#7c2a66", [-0.4, 0.4, -0.32, 0.34], 0.014);
+  rock(b, [[x0 + 0.06, 0.4], [x0 + 0.3, z1 - 0.014], [-0.5, z1 + 0.006], [0.7, z1 + 0.026], [x1 - 0.24, z1 - 0.054], [x1, 0.1], [x1 - 0.1, zb + 0.5], [0.8, zb + 0.08], [-0.5, zb + 0.12], [x0 + 0.1, zb + 0.4]], ROCK - 0.17, ROCK - 0.003, "#ffa48c", "#d05e74", "#a43e70", [-0.38, 0.38, -0.3, LEDGE.z0], 0.014);
 };
 export class Isle {
   root = new THREE.Group(); private set = new THREE.Group(); private lid = new THREE.Group(); private sea: Sea; private wave: HeroWave; private clocks: Clocks; private hero: Clocks;
@@ -76,7 +82,7 @@ void main(){ vec2 p = w.xz - vec2( 30.0, 0.0 ); float n = gn( p * vec2( 1.5, 1.0
   vec3 c = mix( s0, s1, smoothstep( 0.35, 0.65, gn( p * vec2( 0.8, 2.6 ) + 11.0 ) ) * 0.8 ); float wet = 1.0 - smoothstep( 0.5, 0.62, p.y + 0.1 * n ); c = mix( c, mix( c, wt, 0.42 ), wet );
   float f = 0.012; vec3 aq = mix( a0, a1, smoothstep( 0.0, -1.7, d + 0.2 * n ) ); aq = mix( aq, lp, 0.35 * smoothstep( 0.52, 0.6, gn( p * vec2( 2.2, 4.0 ) + uT * 0.3 ) ) ); c = mix( c, c * vec3( 0.72, 0.62, 0.78 ), ( 1.0 - smoothstep( 0.0, 0.05, d - 0.03 ) ) * step( 0.0, d ) ); c = mix( aq, c, smoothstep( -f, f, d ) ); c = mix( c, lp, smoothstep( -0.1 - f, -0.1 + f, d ) * ( 1.0 - smoothstep( -f, f, d ) ) ); gl_FragColor = vec4( c, 1.0 ); }` });
     const sp = new THREE.Mesh(new THREE.PlaneGeometry(40, 60), bm); sp.rotation.x = -Math.PI / 2; sp.position.set(30, 0, -14); sp.layers.set(NOINK); sp.frustumCulled = false; this.beach.add(sp);
-    const sb = new Bat(), kx = 0.82, kz = 1.3, SC = ["#fff8e8", "#ffffff", "#fff0cc", "#fff8e8"]; L.forEach(({ r }, i) => { const w = (r[2] - r[0]) * kx, hh = (r[3] - r[1]) * kz, ny = hh > 0.3 * kz ? 3 : 2; for (let a = 0; a < 2; a++) for (let c = 0; c < (ny === 3 ? 3 : 1); c++) { const rows = ny === 3 ? 3 : 1, sw = w / 2, sh = hh / rows, k = i * 7 + a * 3 + c; sb.add(ramp(rbox(sw * 0.96, 0.05, sh * 0.96, 0.02, 3), TRS(30 + ((r[0] - L.w / 2) * kx) + (a + 0.5) * sw, 0.022, -0.02 + (r[1] - 0.5) * kz + (c + 0.5) * sh, 0.05 * (H(k, 2) - 0.5)), mixH(SC[k % 4], "#e0a0a0", 0.25), SC[k % 4]), C); } }); sb.build(this.beach, true);
+    const sb = new Bat(), kx = 0.76, kz = 1.26, SC = ["#fff8e8", "#ffffff", "#fff0cc", "#fff8e8"]; L.forEach(({ r }, i) => { const w = (r[2] - r[0]) * kx, hh = (r[3] - r[1]) * kz, ny = hh > 0.3 * kz ? 3 : 2; for (let a = 0; a < 2; a++) for (let c = 0; c < (ny === 3 ? 3 : 1); c++) { const rows = ny === 3 ? 3 : 1, sw = w / 2, sh = hh / rows, k = i * 7 + a * 3 + c; sb.add(ramp(rbox(sw * 0.96, 0.05, sh * 0.96, 0.02, 3), TRS(30 + ((r[0] - L.w / 2) * kx) + (a + 0.5) * sw, 0.022, -0.02 + (r[1] - 0.5) * kz + (c + 0.5) * sh, 0.05 * (H(k, 2) - 0.5)), mixH(SC[k % 4], "#e0a0a0", 0.25), SC[k % 4]), C); } }); sb.build(this.beach, true);
   }
   update(id: number, f: number, cam: THREE.PerspectiveCamera, sea: string[]) {
     const hk = hookSide(f), sid = hk ? 1 : id, s2 = sid === 2, M = new THREE.Matrix4(), q = cam.quaternion, col = new THREE.Color(), night = sid === 5 || sid === 6; void shotAt;

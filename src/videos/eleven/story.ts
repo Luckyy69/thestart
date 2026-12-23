@@ -153,14 +153,14 @@ export const seatAt = (who: Who, id: number): V3 => { const s = SHOTS[id - 1]; f
 /** HOPS [who, take-off, height m, frames in the air, crouch frames, squash] (landing = f + n; hook = hook clock) */
 export type HopDef = { w: Who; f: number; h: number; n: number; an: number; sq: number };
 export const HOPS: HopDef[] = [
-  { w: "bean", f: BEAT.land + 1, h: 0.07, n: 7, an: 0, sq: 0.16 },
+  { w: "bean", f: BEAT.land + 1, h: 0.04, n: 7, an: 0, sq: 0.1 },
   { w: "bean", f: 80, h: 0.04, n: 6, an: 1, sq: 0.12 },
   { w: "bean", f: 242, h: 0.035, n: 6, an: 2, sq: 0.1 }, { w: "bean", f: BEAT.ovenDing, h: 0.035, n: 6, an: 2, sq: 0.1 },
-  { w: "mini", f: 366, h: 0.07, n: 8, an: 3, sq: 0.14 }, { w: "mini", f: 377, h: 0.05, n: 7, an: 2, sq: 0.12 },
-  { w: "mini", f: BEAT.special, h: 0.05, n: 9, an: 4, sq: 0.14 },
-  { w: "mini", f: BEAT.proud - 6, h: 0.06, n: 8, an: 3, sq: 0.14 },
-  { w: "mini", f: 578, h: 0.08, n: 9, an: 1, sq: 0.15 }, { w: "mini", f: 591, h: 0.06, n: 8, an: 2, sq: 0.13 },
-  { w: "bean", f: 692, h: 0.05, n: 8, an: 3, sq: 0.13 }, { w: "bean", f: BEAT.horn + 1, h: 0.05, n: 7, an: 0, sq: 0.13 },
+  { w: "mini", f: 366, h: 0.05, n: 8, an: 3, sq: 0.1 }, { w: "mini", f: 377, h: 0.04, n: 7, an: 2, sq: 0.08 },
+  { w: "mini", f: BEAT.special, h: 0.05, n: 9, an: 4, sq: 0.1 },
+  { w: "mini", f: BEAT.proud - 6, h: 0.05, n: 8, an: 3, sq: 0.1 },
+  { w: "mini", f: 578, h: 0.06, n: 9, an: 1, sq: 0.1 }, { w: "mini", f: 591, h: 0.045, n: 8, an: 2, sq: 0.09 },
+  { w: "bean", f: 692, h: 0.045, n: 8, an: 3, sq: 0.09 }, { w: "bean", f: BEAT.horn + 1, h: 0.04, n: 7, an: 0, sq: 0.09 },
 ];
 /** ONE-OFF EVENTS [frame, kick 0..1.6, what, shots]: camera bump + a hit in the sound (hook = hook clock) */
 export type Ev = { f: number; kick: number; id: string; in: number[] };
@@ -220,8 +220,8 @@ export const crabAt = (f0: number): Crab => {
   if (id === 5) { o.on = true; o.p = [-0.72, ROCK, 0.3]; o.s = 1.25; o.look = [0.2, 0]; return o; }
   if (id === 6) { o.on = true; o.p = CRAB_M; o.lid = 0.55 + 0.45 * Math.max(lidEnv(f, BEAT.crabBlink, 3, 3, 3), 0); o.look = [k1(f, [[128, 0.7], [134, 0.7], [138, 0]]), k1(f, [[128, -0.5], [134, -0.5], [138, 0.05]])]; return o; }
   if (id === 7) { o.on = true; o.p = CRAB_M; o.look = [k1(f, [[172, 0], [176, 0.8]]), 0]; o.lid = 0.45 + 0.55 * lidEnv(f, 168, 2, 1, 2); return o; }
-  if (id === 19) { o.on = true; o.p = CRAB_M; o.look = [k1(f, [[607, 0], [612, 0.8], [641, 0.8], [645, 0]]), 0.1]; o.lid = 0.5 + 0.5 * lidEnv(f, 652, 2, 1, 2); return o; }
-  if (id === 20) { const L = BEAT.lastBox; o.on = true; o.s = 1.5; o.p = [-0.02, WALL.y0 + WALL.ny * (BOX.h * WALL.s + 0.008), WALL.z + 0.02]; o.look = [k1(f, [[672, 0], [677, 0.85], [L + 4, 0.85], [L + 8, 0]]), k1(f, [[676, 0], [680, -0.8], [L - 1, 0.1]])]; o.hop = 0.07 * Math.sin(Math.PI * clamp01((f - L) / 8)); o.sq += ring(f, L + 8, -0.12, 3, 0.9); return o; }
+  if (id === 19) { o.on = true; o.p = CRAB_H; o.look = [k1(f, [[607, 0], [612, 0.8], [641, 0.8], [645, 0]]), 0.1]; o.lid = 0.5 + 0.5 * lidEnv(f, 652, 2, 1, 2); return o; }
+  if (id === 20) { const L = BEAT.lastBox; o.on = true; o.s = 1.5; o.p = [-0.02, WALL.y0 + WALL.ny * (BOX.h * WALL.s + 0.008), WALL.z + 0.02]; o.look = [k1(f, [[672, 0], [677, 0.85], [L + 4, 0.85], [L + 8, 0]]), k1(f, [[676, 0], [680, -0.8], [L - 1, 0.1]])]; o.hop = 0.05 * Math.sin(Math.PI * clamp01((f - L) / 8)); o.sq += ring(f, L + 8, -0.12, 3, 0.9); return o; }
   if (id === 21) { o.on = false; return o; }
   if (id === 22) { const L = BEAT.crabPlop; o.on = true; o.p = CRAB_M; o.hop = dropY(f, L, 1.5, 6, 0.04); o.sq += ring(f, L, -0.16, 3, 0.9); o.look = [k1(f, [[788, 0], [792, 0.5], [800, 0.5], [804, 0]]), k1(f, [[788, 0], [792, -0.8], [800, -0.8], [804, 0.05]])]; o.time = f < BEAT.crabClock12 ? "11:11" : "11:12"; o.lid = 0.45 + 0.55 * lidEnv(f, 809, 2, 1, 2); return o; }
   return o;
@@ -273,8 +273,8 @@ export const CASE: V3 = [0.34, DESK.top, 0.56];
 /** the glass cube over the cushion: m above its place */
 export const glassAt = (f: number) => dropY(f, BEAT.keeps, 1.7, 7, 0.03);
 /** THE CASES on the walls: grid of the back wall (columns x rows), 0 dark .. 1 lit (> 1 the pop) */
-export const GRID = { nx: 5, ny: 8, c: 0.92, z: -6.5, y0: 1.08 };
-const EARLY: Record<string, number> = { "1,2": BEAT.lit1, "3,1": BEAT.lit2, "1,1": BEAT.lit3, "3,2": BEAT.lit4 };
+export const GRID = { nx: 5, ny: 9, c: 0.92, r: 0.74, z: -6.5, y0: 0.98 };
+const EARLY: Record<string, number> = { "1,2": BEAT.lit1, "3,2": BEAT.lit2, "1,1": BEAT.lit3, "3,1": BEAT.lit4 };
 export const litAt = (i: number, j: number, f: number): number => { if (f < 509 || f >= 607) return 0; const e = EARLY[`${i},${j}`]; if (e !== undefined && f >= e - 1) return f >= 577 ? 1 : whip(f, e - 1.5, 4, 0, 0.35); if (f < 577) return 0; const d = Math.hypot(i - 2, j - 1.5); return whip(f, 575.5 + 1.9 * d, 5, 0, 0.3); };
 /** the pools of light on the museum floor / desk [x, z, radius, strength]; dim = the hall outside them */
 export const spotsAt = (f: number): { s: [number, number, number, number][]; dim: V3 } => {
@@ -285,7 +285,7 @@ export const shadeOf = (_w: Who, _f: number): number => 0;
 
 // ================================================================ THE RESCUE SHIP ================================================================
 /** the ship's side: L = its length, H = the hull over the sea; deck = the feet of the passengers over the sea, pz = how far they stand behind the rail; grow = their size */
-export const SHIP = { L: 13, H: 4.35, deck: 3.5, pz: -0.34, grow: 1.16, z: -7.5, px: [-1.98, -1.32, -0.66, 0, 0.66, 1.32, 1.98], dig: 3.0 };
+export const SHIP = { L: 13, H: 4.35, deck: 3.42, pz: -0.34, grow: 1.1, z: -7.5, px: [-1.98, -1.32, -0.66, 0, 0.66, 1.32, 1.98], dig: 3.0 };
 export const shipAt = (f: number): { on: boolean; p: V3; yaw: number; roll: number } => {
   if (f < 777 || f >= TOTAL) return { on: false, p: [0, -50, 0], yaw: 0, roll: 0 }; const S0 = BEAT.shipStop, G = BEAT.shipGo, u = clamp01((f - 777) / (S0 - 777)), x = f < S0 ? 7.6 * Math.pow(1 - u, 2.3) : f < G ? 0 : -0.042 * Math.pow(f - G, 2.0) ;
   return { on: x > -17, p: [x, SEA + 0.035 * Math.sin(f * 0.17), SHIP.z], yaw: f < G ? 0 : -0.1 * smooth((f - G) / 14), roll: 0.006 * Math.sin(f * 0.17 + 1) + ring(f, S0, 0.012, 5, 0.6) };
@@ -366,7 +366,7 @@ const BL: Partial<Record<Who, number[]>> = { bean: [-15, -9, 33, 45, 137, 148, 1
 export const poseAt = (who: Who, t: number): Pose => {
   const f = Math.round(t * FPS * 1000) / 1000; if (who === "crab") return OFF; const o = who === "bean" ? beanAct(f) : who === "mini" ? miniAct(f) : passAct(who, f); if (!o.on) return o;
   const g = clockOf(f), hk = hookSide(f);
-  for (const h of HOPS) if (h.w === who && (hk ? h.f < 60 : h.f >= 60)) { const [a, b] = hk ? [C0, 51] : cutAt(h.f + h.n), q = g >= a && g < b ? hopA(g, h.f, h.h, h.n, h.an, h.sq) : { y: 0, sq: 0 }; o.hop += q.y; o.sq += q.sq; }
+  for (const h of HOPS) if (h.w === who && (hk ? h.f < 60 : h.f >= 60)) { const [a, b] = hk ? [C0, 51] : cutAt(h.f + h.n), q = g >= a && g < b ? hopA(g, h.f, h.h, h.n, h.an, h.sq) : { y: 0, sq: 0 }; o.hop += q.y; o.sq += 0.72 * q.sq; }
   if (o.happy < 0.1) for (const p of BL[who] ?? []) { const b = lidEnv(g, p, 1, 1, 1); o.lidL = Math.max(o.lidL, b); o.lidR = Math.max(o.lidR, b); }
   o.sq += 0.006 * cycSin(f, 1, ALL.indexOf(who) * 0.29); return o;
 };
@@ -404,20 +404,20 @@ export const CAMS: Record<number, CK[]> = {
   4: [FR(74, X(0), 1.57, 0.53, 44, 4, { cy: 1.42 }), FR(92, X(0), 1.52, 0.53, 44, 2, { cy: 1.42, ease: "push" })],
   5: [FR(92, [0, ROCK, 0.1], 5.4, 0.62, 40, 0, { cy: 1.5 }), FR(128, [0, ROCK, 0.1], 5.0, 0.62, 40, 0, { cy: 1.5, ease: "push" })],
   6: [FR(128, X(0), 1.57, 0.53, 44, -3, { cy: 1.42 }), FR(153, X(0), 1.48, 0.53, 44, 0, { cy: 1.42, ease: "push" })],
-  7: [FR(153, X(0), 1.57, 0.52, 40, 0, { cy: 1.42 }), FR(188, X(0), 1.36, 0.505, 40, 0, { cy: 1.4, ease: "push" })],
-  8: [FR(188, CX(0), 1.6, 0.525, 42, -5, { cy: 1.42 }), FR(214, CX(0), 1.55, 0.525, 42, -2, { cy: 1.42, ease: "push" })],
-  9: [FR(214, CX(1), 1.6, 0.525, 42, 4, { cy: 1.42 }), FR(240, CX(1), 1.55, 0.525, 42, 1, { cy: 1.42, ease: "push" })],
+  7: [FR(153, X(0), 1.57, 0.52, 40, 0, { cy: 1.42 }), FR(188, X(0), 1.46, 0.515, 40, 0, { cy: 1.4, ease: "push" })],
+  8: [FR(188, CX(0), 1.56, 0.525, 42, -5, { cy: 1.42 }), FR(214, CX(0), 1.5, 0.525, 42, -2, { cy: 1.42, ease: "push" })],
+  9: [FR(214, CX(1), 1.56, 0.525, 42, 4, { cy: 1.42 }), FR(240, CX(1), 1.5, 0.525, 42, 1, { cy: 1.42, ease: "push" })],
   10: [FR(240, CX(2), 1.56, 0.525, 42, -4, { cy: 1.42 }), FR(279, CX(2), 1.48, 0.525, 42, 0, { cy: 1.42, ease: "push" })],
   11: [FR(279, CX(3), 1.56, 0.525, 42, 4, { cy: 1.42 }), FR(315, CX(3), 1.48, 0.525, 42, 0, { cy: 1.42, ease: "push" })],
   12: [FR(315, MX(0), 1.56, 0.49, 40, -3, { cy: 1.45 }), FR(362, MX(0), 1.48, 0.49, 40, 0, { cy: 1.45, ease: "push" })],
-  13: [FR(362, MX(0.24), 1.62, 0.5, 42, 4, { cy: 1.3 }), FR(389, MX(0.24), 1.55, 0.5, 42, 1, { cy: 1.3, ease: "push" })],
+  13: [FR(362, MX(0.24), 1.56, 0.5, 42, 4, { cy: 1.3 }), FR(389, MX(0.24), 1.5, 0.5, 42, 1, { cy: 1.3, ease: "push" })],
   14: [FR(389, MX(0.0), 1.56, 0.48, 40, 3, { cy: 1.5 }), FR(424, MX(0.0), 1.42, 0.48, 40, 0, { cy: 1.5, ease: "push" })],
   15: [FR(424, MX(0.2), 1.17, 0.455, 40, 0, { cy: 1.5 }), FR(468, MX(0.2), 1.12, 0.455, 40, 0, { cy: 1.5, ease: "push" })],
   16: [FR(468, MX(0.0), 1.57, 0.47, 40, -4, { cy: 1.55 }), FR(509, MX(0.0), 1.5, 0.47, 40, -1, { cy: 1.55, ease: "push" })],
   17: [FR(509, MX(0), 1.158, 0.455, 40, 0, { cy: 1.5 }), FR(577, MX(0), 1.08, 0.455, 40, 0, { cy: 1.5, ease: "push" })],
-  18: [FR(577, MX(0), 1.12, 0.54, 62, 0, { cy: 1.3 }), FR(589, MX(0), 1.6, 0.54, 62, 0, { cy: 1.3, ease: "hit" }), FR(607, MX(0), 1.64, 0.54, 62, 0, { cy: 1.3, ease: "lin" })],
-  19: [FR(607, X(0), 1.57, 0.52, 40, 4, { cy: 1.5 }), FR(660, X(0.02), 1.42, 0.51, 40, 1, { cy: 1.5, ease: "push" })],
-  20: [FR(660, X(0), 1.62, 0.535, 42, 0, { cy: 1.5 }), FR(717, X(0), 1.55, 0.535, 42, 0, { cy: 1.5, ease: "push" })],
+  18: [FR(577, MX(0), 1.12, 0.54, 62, 0, { cy: 1.3 }), FR(589, MX(0), 1.53, 0.54, 62, 0, { cy: 1.3, ease: "hit" }), FR(607, MX(0), 1.55, 0.54, 62, 0, { cy: 1.3, ease: "lin" })],
+  19: [FR(607, X(0), 1.28, 0.445, 40, 3, { cy: 1.5 }), FR(660, X(0.0), 1.18, 0.44, 40, 0, { cy: 1.5, ease: "push" })],
+  20: [FR(660, X(0), 1.56, 0.525, 42, 0, { cy: 1.5 }), FR(717, X(0), 1.5, 0.525, 42, 0, { cy: 1.5, ease: "push" })],
   21: [FR(717, X(0), 1.5, 0.53, 40, 0, { cy: 1.35 }), FR(777, X(0), 1.42, 0.53, 40, 0, { cy: 1.35, ease: "push" })],
   22: [FR(777, X(0), 1.57, 0.6, 44, 0, { cy: 1.3 }), FR(818, X(0), 1.5, 0.6, 44, 0, { cy: 1.3, ease: "push" })],
 };
@@ -445,6 +445,6 @@ export const camAt = (id: number, f0: number): Cam => {
 /** the focus point (world) + the lens blur: the hero is always the sharp thing */
 export const dofAt = (id: number, f: number): { cInf: number; focus: V3; grade?: number } => {
   if (hookSide(f)) return { cInf: 0.0006, focus: [0, HEAD_Y, 0.1] }; const s = SHOTS[id - 1];
-  if (s.place === "museum") return { cInf: id === 18 ? 0.0002 : id === 17 ? 0.0004 : 0.0006, focus: [400, HEAD_Y, 0.1] }; if (s.place === "city") return { cInf: 0.0005, focus: [CITY[0] + STAGE_D * (id - 8), HEAD_Y, 0] };
+  if (s.place === "museum") return { cInf: id === 18 ? 0.0002 : id === 17 ? 0.0004 : 0.0011, focus: [400, HEAD_Y, 0.1] }; if (s.place === "city") return { cInf: 0.0005, focus: [CITY[0] + STAGE_D * (id - 8), HEAD_Y, 0] };
   if (id === 2) return { cInf: 0.0001, focus: [30, 0, 0] }; if (id === 5) return { cInf: 0.0001, focus: [0, 2, 0] }; return { cInf: id === 20 || id === 21 ? 0.0005 : 0.00025, focus: [0, HEAD_Y, 0] };
 };

@@ -15,7 +15,7 @@ export class Clocks {
     const { w, h } = BOX, d = kind === "box" ? BOX.d : 0.075, L = cleanMat(), bot = kind === "box" ? 0.02 : 0;
     const parts = [tint(PL(rbox(w, h - bot, d, kind === "box" ? 0.035 : 0.022, 4), 0, (h + bot) / 2, 0), "#ffffff")]; if (kind === "box") for (const s of [-1, 1]) parts.push(tint(PL(rbox(0.09, 0.04, d * 0.8, 0.008, 2), s * w * 0.32, 0.02, 0), "#6a5a9a"));
     this.yf = (h + bot) / 2; this.shell = new THREE.InstancedMesh(merge(parts, true), L, max);
-    this.rim = new THREE.InstancedMesh(tint(PL(rbox(w * 0.88, (h - bot) * 0.84, 0.024, 0.014, 3), 0, this.yf, d / 2), "#fff2d4"), L, max); this.g = new THREE.PlaneGeometry(w * 0.79, (h - bot) * 0.72); this.g.translate(0, this.yf, d / 2 + 0.0135);
+    this.rim = new THREE.InstancedMesh(tint(PL(rbox(w * 0.88, (h - bot) * 0.84, 0.044, 0.014, 3), 0, this.yf, d / 2), "#fff2d4"), L, max); this.g = new THREE.PlaneGeometry(w * 0.79, (h - bot) * 0.72); this.g.translate(0, this.yf, d / 2 + 0.0235);
     for (const m of [this.shell, this.rim]) { m.castShadow = shadow; m.receiveShadow = true; m.frustumCulled = false; m.setColorAt(0, this.c.set("#ffffff")); parent.add(m); } this.shell.instanceColor!.needsUpdate = true;
   }
   private screen(t: string) { let m = this.scr.get(t); if (!m) { m = new THREE.InstancedMesh(this.g, new THREE.MeshBasicMaterial({ map: timeTex(t), fog: false }), this.max); m.setColorAt(0, this.c.set("#ffffff")); m.frustumCulled = false; m.layers.set(NOINK); this.parent.add(m); this.scr.set(t, m); } return m; }
