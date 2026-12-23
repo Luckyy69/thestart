@@ -1,5 +1,5 @@
 #!/bin/bash
-# "Keys" (MintShort) final 2K render: chunks (explicit STARTS), concat, mux the mix.
+# "Mint" (MintShort) final 2K render: chunks (explicit STARTS), concat, mux the mix.
 # --concurrency=3 (4 crashed the GPU process before: keep 3).
 # Cold-tab fix (see out/fixasleep.sh): the first ~4 frames a fresh Remotion tab renders come out with the wrong lighting,
 # so every chunk with a > 0 renders (a-4)..b and the first P=4 frames are dropped when re-encoding (yuvj420p, full range,
