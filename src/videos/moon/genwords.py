@@ -1,5 +1,5 @@
 import json, re, unicodedata, sys
-W = json.load(open('/home/user/moon-short/voice/words.json'))
+W = json.load(open('/home/user/queue-short/voice/words.json'))
 def key(w):
     s = unicodedata.normalize('NFKD', w).encode('ascii', 'ignore').decode().lower()
     return re.sub(r'[^a-z0-9]', '', s)
@@ -19,9 +19,9 @@ def obj(vals, fmt):
     return "{\n" + "\n".join(lines) + "\n}"
 last = W[-1]
 out = []
-out.append(f"// GENERATED from /home/user/moon-short/voice/words.json ({len(W)} words, last word \"{last['w']}\" ends {last['e']:.2f} s = frame {round(last['e']*30)}; voice.wav 27.20 s,")
-out.append("// the pause is already in it before \"Now the weird part\" (WF.now 172). Do not edit by hand (regenerate: python3 src/videos/moon/genwords.py src/videos/moon/words.ts).")
-out.append("// WORDS feeds the captions (common/Captions.tsx: the words AS SPOKEN; Moon.tsx CAP_WORDS snaps the cut / switch words + trims hangs at caption-Y")
+out.append(f"// GENERATED from /home/user/queue-short/voice/words.json ({len(W)} words, last word \"{last['w']}\" ends {last['e']:.2f} s = frame {round(last['e']*30)}; voice.wav 27.20 s,")
+out.append("// the pause is already in it before \"Now the weird part\" (WF.now 202). Do not edit by hand (regenerate: python3 src/videos/queue/genwords.py src/videos/queue/words.ts).")
+out.append("// WORDS feeds the captions (common/Captions.tsx: the words AS SPOKEN; Queue.tsx CAP_WORDS snaps the cut / switch words + trims hangs at caption-Y")
 out.append("// changes); W = word start times in SECONDS, keyed by the lower-cased ASCII-folded word (punctuation + apostrophes dropped: \"cant\"); repeats get a")
 out.append("// numeric suffix in order (you2, ...). WF = the same cues as FRAMES (round(s*30)), WE = word ENDS (s), WEF = word END frames.")
 out.append("// Repeats: " + ", ".join(reps))

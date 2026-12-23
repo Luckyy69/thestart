@@ -91,6 +91,7 @@ import { BlocksShort, BLOCKS_FRAMES } from "./videos/blocks/Blocks";
 import { EggShort, EGG_FRAMES } from "./videos/egg/Egg";
 import { ParkingShort, PARKING_FRAMES } from "./videos/parking/Parking";
 import { QueueShort, QUEUE_FRAMES } from "./videos/queue/Queue";
+import { MoonShort, MOON_FRAMES } from "./videos/moon/Moon";
 import { PhotoShort, PHOTO_FRAMES } from "./videos/photo/Photo";
 import { CheeseShort, CHEESE_FRAMES } from "./videos/cheese/Cheese";
 import { EscalatorShort, ESCALATOR_FRAMES } from "./videos/escalator/Escalator";
@@ -238,6 +239,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="EggShort" component={EggShort} durationInFrames={EGG_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ParkingShort" component={ParkingShort} durationInFrames={PARKING_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="QueueShort" component={QueueShort} durationInFrames={QUEUE_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="MoonShort" component={MoonShort} durationInFrames={MOON_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="PhotoShort" component={PhotoShort} durationInFrames={PHOTO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CheeseShort" component={CheeseShort} durationInFrames={CHEESE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="EscalatorShort" component={EscalatorShort} durationInFrames={ESCALATOR_FRAMES} fps={30} width={1080} height={1920} />
