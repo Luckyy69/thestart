@@ -30,7 +30,7 @@ export const BPM = (60 * FPS) / BEAT_P;
 /** named beat frames (WF = the words) */
 export const BEAT = {
   stomp1: 4, stomp2: 14, see: 16, melt: WF.this, flipFull: 46, up0: WF.up, crownUp: 90, crownDown: 102, notice: 106, still: WF.ridiculous, helm: 143,
-  weird: WF.now, fix: 164, part0: 164, sun: 186, study: WF.in, scientists: WF.scientists, power: 249, played: WF.played, silly: WF.silly,
+  weird: WF.now, fix: 164, part0: 164, sun: 186, study: WF.in, scientists: WF.scientists, power: 249, spkLand: 211, played: WF.played, silly: WF.silly,
   puppies: WF.puppies, earsUp: 306, loved: WF.loved, dogs: WF.but, blast2: 377, care: WF.care, which: WF.which, slide: 474, slideOff: 484,
   why: WF.so, burst: WF.do3, brain: WF.because, picIn: WF.sees, picStop: 558, thinks: WF.and2, q1: 582, q2: 588, q3: 594, press0: 602, baby: WF.baby, pressUp: 613, bonnet: 611,
   notWeird: WF.so2, brows: WF.weird2, parentCut: WF.youre2, frameLand: 687, parent: WF.parent, dogCrown: 700,
@@ -154,7 +154,7 @@ export const seatAt = (who: Who, id: number): V3 => { const s = SHOTS[id - 1]; f
 /** HOPS [who, take-off, height m, frames in the air, crouch frames, squash] (landing = f + n) */
 export type HopDef = { w: Who; f: number; h: number; n: number; an: number; sq: number };
 export const HOPS: HopDef[] = [
-  { w: "bean", f: BEAT.fix, h: 0.05, n: 7, an: 3, sq: 0.12 }, { w: "ada", f: BEAT.scientists, h: 0.05, n: 8, an: 4, sq: 0.13 }, { w: "pal", f: BEAT.scientists + 5, h: 0.05, n: 8, an: 4, sq: 0.13 },
+  { w: "bean", f: BEAT.fix, h: 0.05, n: 7, an: 3, sq: 0.12 }, { w: "pal", f: BEAT.spkLand + 1, h: 0.07, n: 7, an: 0, sq: 0.15 }, { w: "ada", f: BEAT.spkLand + 2, h: 0.07, n: 7, an: 0, sq: 0.15 }, { w: "ada", f: BEAT.scientists, h: 0.05, n: 8, an: 4, sq: 0.13 }, { w: "pal", f: BEAT.scientists + 5, h: 0.05, n: 8, an: 4, sq: 0.13 },
   { w: "mini", f: 551, h: 0.05, n: 8, an: 3, sq: 0.12 }, { w: "mini", f: BEAT.baby + 3, h: 0.12, n: 10, an: 0, sq: 0.18 }, { w: "mini", f: 623, h: 0.05, n: 8, an: 2, sq: 0.12 }, { w: "bean", f: 728, h: 0.04, n: 7, an: 3, sq: 0.1 },
 ];
 /** ONE-OFF EVENTS [frame, kick 0..1.6, what, shots]: camera bump + a hit in the sound */
@@ -162,7 +162,7 @@ export type Ev = { f: number; kick: number; id: string; in: number[] };
 export const EVENTS: Ev[] = [
   { f: -6, kick: 0.9, id: "stomp", in: [1] }, { f: BEAT.stomp1, kick: 1.0, id: "stomp", in: [1] }, { f: BEAT.stomp2, kick: 1.5, id: "STOMP", in: [1] }, { f: BEAT.melt, kick: 0.5, id: "MELT", in: [1] },
   { f: BEAT.up0, kick: 0.5, id: "UP", in: [2] }, { f: BEAT.crownDown, kick: 0.6, id: "crownland", in: [3] }, { f: BEAT.still, kick: 0, id: "RIDICULOUS", in: [4] }, { f: BEAT.helm, kick: 0, id: "helmclank", in: [4] },
-  { f: BEAT.fix + 7, kick: 0.3, id: "dignity", in: [5] }, { f: BEAT.power, kick: 0.3, id: "power", in: [6] }, { f: BEAT.played + 1, kick: 0.8, id: "BLAST", in: [7] }, { f: BEAT.silly, kick: 0.6, id: "BLAST", in: [7] }, { f: 286, kick: 0.5, id: "BLAST", in: [7] },
+  { f: BEAT.fix + 7, kick: 0.3, id: "dignity", in: [5] }, { f: BEAT.spkLand, kick: 1.2, id: "speakerland", in: [6] }, { f: BEAT.power, kick: 0.3, id: "power", in: [6] }, { f: BEAT.played + 1, kick: 0.8, id: "BLAST", in: [7] }, { f: BEAT.silly, kick: 0.6, id: "BLAST", in: [7] }, { f: 286, kick: 0.5, id: "BLAST", in: [7] },
   { f: BEAT.earsUp, kick: 0.2, id: "earsup", in: [8] }, { f: BEAT.loved, kick: 1.3, id: "LOVED", in: [8] }, { f: BEAT.blast2, kick: 0.9, id: "BLAST", in: [9] }, { f: 398, kick: 0.6, id: "BLASTNORMAL", in: [9] },
   { f: 415, kick: 0.4, id: "BLASTNORMAL", in: [10] }, { f: BEAT.care, kick: 0.6, id: "BLAST", in: [10] }, { f: BEAT.slideOff, kick: 0, id: "squareplop", in: [11] },
   { f: BEAT.burst, kick: 0.9, id: "BURST", in: [12] }, { f: BEAT.picStop, kick: 0.4, id: "picture", in: [13] }, { f: BEAT.q1, kick: 0, id: "tick", in: [14] }, { f: BEAT.q2, kick: 0, id: "tick", in: [14] }, { f: BEAT.q3, kick: 0, id: "tick", in: [14] },
@@ -202,7 +202,7 @@ export const crownAt = (f: number): { up: number; rot: number; sq: number } => {
 };
 
 /** THE STAIR of coloured squares under the crown (shot 2): how many steps, the frame step i pops up; restAt = a square comes to rest on this grown-up dog's head */
-export const STAIR_N = 7, stairBorn = (i: number) => 71 + 1.95 * i;
+export const STAIR_N = 6, stairBorn = (i: number) => 71 + 2.2 * i;
 export const restAt: Record<"old" | "dogA" | "dogB" | "dogC", number> = { old: 395.5, dogA: 388, dogB: 390.5, dogC: 393 };
 
 // ================================================================ THE ANIMALS ================================================================
@@ -252,9 +252,11 @@ export const BLASTS: { f: number; silly: boolean; n: number; id: number }[] = [
   { f: 259, silly: true, n: 14, id: 7 }, { f: 274, silly: true, n: 13, id: 7 }, { f: 286, silly: true, n: 14, id: 7 }, { f: 300, silly: true, n: 20, id: 8 }, { f: 322, silly: true, n: 16, id: 8 }, { f: 343, silly: true, n: 28, id: 8 },
   { f: BEAT.blast2, silly: true, n: 18, id: 9 }, { f: 398, silly: false, n: 13, id: 9 }, { f: 414, silly: false, n: 10, id: 10 }, { f: 425, silly: true, n: 16, id: 10 }, { f: 447, silly: false, n: 11, id: 11 }, { f: 460, silly: true, n: 12, id: 11 },
 ];
+/** shot 6: THE GIANT SPEAKER drops onto its block (lands at BEAT.spkLand, two small bounces) */
+export const spkDrop = (f: number) => { const L = BEAT.spkLand; if (f < L) { const u = clamp01((f - 201) / (L - 201)); return 2.5 * (1 - u * u); } const a = (f - L) / 6, b = (f - L - 6) / 4; return a < 1 ? 0.5 * a * (1 - a) : b < 1 ? 0.14 * b * (1 - b) : 0; };
 const loud = (f: number, id: number, silly: boolean) => BLASTS.reduce((a, b) => (b.id === id && b.silly === silly ? Math.max(a, win(f, b.f - 1, b.f + b.n, 2, 5)) : a), 0);
 export const speakersAt = (id: number, f: number): Spk[] => {
-  if (id === 6 || id === 7) return [{ p: at(YARD, 0, 2.3, -1.1), s: 1, silly: true, k: id === 6 ? 0.25 * win(f, BEAT.power, 259, 2, 3) : loud(f, 7, true), on: id === 6 ? smooth((f - BEAT.power + 1) / 2) : 1 }];
+  if (id === 6 || id === 7) return [{ p: at(YARD, 0, 2.3 + (id === 6 ? spkDrop(f) : 0), -1.1), s: 1, silly: true, k: id === 6 ? 0.25 * win(f, BEAT.power, 259, 2, 3) : loud(f, 7, true), on: id === 6 ? smooth((f - BEAT.power + 1) / 2) : 1 }];
   if (id === 8) return [{ p: at(BENCH, 0, 2.2, -1.3), s: 0.74, silly: true, k: loud(f, 8, true), on: 1 }];
   if (id >= 9 && id <= 11) return [{ p: at(BENCH, -0.6, 2.74, -1.3), s: 0.7, silly: false, k: loud(f, id, false), on: 1 }, { p: at(BENCH, 0.6, 2.74, -1.3), s: 0.7, silly: true, k: loud(f, id, true), on: 1 }]; return [];
 };
@@ -417,7 +419,7 @@ export const CAMS: Record<number, CK[]> = {
   4: [FR(121, H(0.05), 1.84, 0.545, 40, 0, { hy: KY, cy: 1.5 }), FR(160, H(0.05), 1.78, 0.545, 40, 0, { hy: KY, cy: 1.5, ease: "push" })],
   5: [FR(160, G(0), 1.82, 0.54, 42, -5, { hy: KY, cy: 1.35 }), FR(203, G(0), 1.62, 0.525, 42, -2, { hy: KY, cy: 1.35, ease: "push" })],
   6: [FR(203, Yd(0), 1.68, 0.555, 40, -5, { cy: 1.42 }), FR(259, Yd(0), 1.6, 0.555, 40, 0, { cy: 1.42, ease: "push" })],
-  7: [FR(259, Yd(0, -1.1), 1.66, 0.345, 40, 7, { hy: 2.5, cy: 2.0 }), FR(300, Yd(0, -1.1), 1.54, 0.345, 40, 2, { hy: 2.5, cy: 2.0, ease: "push" })],
+  7: [FR(259, Yd(0, -1.1), 1.86, 0.36, 40, 9, { hy: 2.5, cy: 2.0 }), FR(274, Yd(0, -1.1), 1.72, 0.355, 40, 6, { hy: 2.5, cy: 2.0, ease: "push" }), FR(286, Yd(0, -1.1), 1.6, 0.35, 40, 2, { hy: 2.5, cy: 2.0, ease: "push" }), FR(300, Yd(0, -1.1), 1.48, 0.345, 40, 0, { hy: 2.5, cy: 2.0, ease: "push" })],
   8: [FR(300, Bn(0), 1.5, 0.53, 40, -2, { cy: 1.5 }), FR(338, Bn(0), 1.44, 0.53, 40, 0, { cy: 1.5, ease: "push" }), FR(345, Bn(0), 1.58, 0.53, 40, 0, { cy: 1.46, ease: "hit" }), FR(371, Bn(0), 1.54, 0.53, 40, 2, { cy: 1.46, ease: "push" })],
   9: [FR(371, Bn(0), 1.96, 0.565, 40, 4, { hy: 1.5, cy: 1.5 }), FR(411, Bn(0), 1.88, 0.565, 40, 0, { hy: 1.5, cy: 1.5, ease: "push" })],
   10: [FR(411, Bn(0), 1.84, 0.555, 40, -2, { hy: 1.5, cy: 1.62 }), FR(443, Bn(0), 1.78, 0.555, 40, 0, { hy: 1.5, cy: 1.62, ease: "push" })],
