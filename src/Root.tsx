@@ -96,6 +96,7 @@ import { SandwichShort, SANDWICH_FRAMES } from "./videos/sandwich/Sandwich";
 import { KeysShort, KEYS_FRAMES } from "./videos/keys/Keys";
 import { MintShort, MINT_FRAMES } from "./videos/mint/Mint";
 import { CringeShort, CRINGE_FRAMES } from "./videos/cringe/Cringe";
+import { CrunchShort, CRUNCH_FRAMES } from "./videos/crunch/Crunch";
 import { PhotoShort, PHOTO_FRAMES } from "./videos/photo/Photo";
 import { CheeseShort, CHEESE_FRAMES } from "./videos/cheese/Cheese";
 import { EscalatorShort, ESCALATOR_FRAMES } from "./videos/escalator/Escalator";
@@ -248,6 +249,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="KeysShort" component={KeysShort} durationInFrames={KEYS_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="MintShort" component={MintShort} durationInFrames={MINT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CringeShort" component={CringeShort} durationInFrames={CRINGE_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="CrunchShort" component={CrunchShort} durationInFrames={CRUNCH_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="PhotoShort" component={PhotoShort} durationInFrames={PHOTO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CheeseShort" component={CheeseShort} durationInFrames={CHEESE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="EscalatorShort" component={EscalatorShort} durationInFrames={ESCALATOR_FRAMES} fps={30} width={1080} height={1920} />

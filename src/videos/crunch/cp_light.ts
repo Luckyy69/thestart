@@ -1,0 +1,39 @@
+// OWNER: lead. Light + small flying things (NOINK, soft or square, nothing blinks): contact shadows under everything that stands, THE CRUMBS of every crunch (square, golden), the FLOWERS of the ovation (round heads, no stalks), the
+// square SOUND WAVES (control room, chip, brain), the flash in the air behind a crunch. Pure functions of the frame.
+import * as THREE from "three";
+import { hash2, SHOTS, BEAT, clockOf, hookSide, smooth, V3, viewsAt, chipsAt, bagAt, flopAt, RAIL, TABLE, placeOf, poseAt, FPS, CRUNCHES, lastCrunch, flowerClock, flowersAt, LEVEL, CTRL, HERO, BRAIN, SPK_X, STAGE, HOG_B, clamp01 } from "./story";
+import { Glows, ShadePool } from "./cp_glow";
+import { Quads } from "./cp_quads";
+import { canvasTex } from "./cp_pkit";
+import { drawCrumb, drawFlower } from "./cp_things";
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), C = (h: string) => new THREE.Color(h);
+const atlas = () => canvasTex("cpBits", 512, 384, (g) => {
+  for (let v = 0; v < 4; v++) for (const [r, d] of [[0, drawCrumb], [1, drawFlower]] as [number, typeof drawCrumb][]) { g.save(); g.translate(v * 128, r * 128); d(g, v); g.restore(); }
+  const rr = (x: number, w: number) => { g.beginPath(); g.roundRect(x + 64 - w / 2, 256 + 64 - w / 2, w, w, 14); }; g.fillStyle = "#ffffff"; rr(0, 96); g.fill(); g.strokeStyle = "#ffffff"; g.lineWidth = 15; rr(128, 92); g.stroke();
+});
+export class LightFx {
+  root = new THREE.Group(); private sh: ShadePool[]; private gl: Glows; private q: Quads; private add: Quads; private W = C("#ffffff");
+  constructor() { this.sh = Array.from({ length: 12 }, () => new ShadePool(this.root)); this.gl = new Glows(this.root, [0, 1, 2].map(() => ({ p: V(0, 0, 0), s: 1 })), 0.2, true); this.q = new Quads(this.root, 460, atlas(), 4, 3, 8); this.add = new Quads(this.root, 330, atlas(), 4, 3, 6, false); }
+  update(id: number, _t: number, f: number, cam: THREE.PerspectiveCamera) {
+    const wv = V(0, 0, 0), wm = (x: number, y: number, z: number) => { wv.set(x, y, z).project(cam); return wv.x < 0 && wv.y > 0.7; };   // (the watermark corner stays clear)
+    const hk = hookSide(f), sid = viewsAt(f)[0].id, pl = SHOTS[sid - 1].place, c = hk ? clockOf(f) : f, sc = C(pl === "opera" ? "#7a1a50" : pl === "lab" ? "#a85a4a" : pl === "brain" ? "#5a2a80" : "#4a30a0"); let n = 0; const put = (x: number, y: number, z: number, rx: number, rz: number, k: number) => { if (n < this.sh.length && k > 0.02) this.sh[n++].set(V(x, y, z), rx, rz, sc, k); };
+    const Y = (pl === "opera" ? RAIL.top : TABLE.top) + 0.004, up = (y: number) => Math.max(0, 1 - Math.max(0, y - Y - 0.03) / 0.22);
+    for (const q of chipsAt(f)) put(q.p[0] - 0.01, Y + (pl === "lab" || pl === "brain" ? 0.036 : 0), q.p[2] + 0.02, q.s * 0.62, q.s * 0.34, 0.8 * up(q.p[1])); const b = bagAt(f); if (b.on && pl === "opera") put(b.p[0] - 0.01, Y, b.p[2] + 0.03, b.s * 0.86, b.s * 0.46, 0.8); const fl = flopAt(f); if (fl.on && fl.drape > 0.3) put(fl.p[0], Y, fl.p[2] - 0.1, fl.w * 0.6, 0.12, 0.6 * fl.drape); const hq = placeOf("hog", f); if (hq && pl === "opera") { const h = poseAt("hog", f / FPS).hop; put(hq[0] - 0.02, hq[1] + 0.006, hq[2] + 0.04, 0.27, 0.15, 0.85 * Math.max(0.2, 1 - 4 * h)); }
+    for (; n < this.sh.length; n++) this.sh[n].set(V(0, -90, 0), 1, 1, sc, 0);
+    const Q = this.q, A = this.add; Q.start(); A.start();
+    // ---- THE CRUMBS: thrown sideways in wide arcs (never up over a face: the high ones start behind the head)
+    CRUNCHES.forEach((k, ci) => { if (!k.in.includes(sid) || c < k.f) return; const g = c - k.f; if ((k.f < 65 && c >= 65 && hk) || g > 62) return; const pw = 0.62 + 0.42 * k.p, hog = k.who === "hog", u0 = hog ? 0.62 : 1;
+      for (let i = 0; i < k.n; i++) { const h = (q: number) => hash2(i + 100 * ci, q), back = i % 3 === 0 && k.p > 0.5, sd = i % 2 ? 1 : -1, el = back ? 0.5 + 0.95 * h(1) : -0.3 + 0.72 * h(1), sp = (1.3 + 3.1 * h(2)) * pw * u0 * (back ? 1.15 : 1), t = g / 30, dr = (1 - Math.exp(-2.4 * t)) / 2.4, vx = Math.cos(el) * sp * sd, vy = Math.sin(el) * sp + 0.5, x = k.at[0] + sd * 0.07 * u0 + vx * dr, y = k.at[1] + (back ? 0.05 : -0.02) + vy * dr - 3.6 * t * t * (0.7 + 0.3 * h(3)), z = back ? k.at[2] - 0.66 - 0.5 * h(4) * dr : k.at[2] + (h(4) - 0.35) * 0.9 * dr, floor = hog ? HOG_B[1] + 0.02 : 0.735;
+        let yy = y; const lands = !back && z > 0.4 && Math.abs(x) < 2 && !hog; if (lands && y < floor) yy = floor; if (!lands && y < -1.4) continue; const big = i % 7 === 0 ? 1.7 : 1, s = (k.p > 0.5 ? 0.034 : 0.02) * (0.6 + 0.7 * h(5)) * big * u0 * (hog ? 1.25 : 1) * Math.min(1, 0.4 + g * 0.35) * (lands && y < floor ? 1 - smooth((g - 40) / 14) : 1); if (!wm(x, yy, z)) Q.put(x, yy, z, s, s, (h(6) - 0.5) * 16 * Math.min(t, lands ? 0.55 : 9) + h(7) * 6, i % 4, 0, this.W); } });
+    // ---- THE FLOWERS rain down, behind him and over the house
+    if (flowersAt(f) > 0 && pl === "opera") { const g = flowerClock(f); for (let i = 0; i < 150; i++) { const h = (q: number) => hash2(i + 900, q), z = i % 4 === 0 ? -0.5 - 0.6 * h(1) : -1.2 - 7.5 * h(1) ** 1.3, d = 3.2 - z, t = (g - 17 * h(2) - 1) / 30; if (t < 0) continue; const y = 1.5 + 0.42 * d - (2.3 + 0.36 * d) * t - 0.8 * t * t, x = 0.3 + (h(3) - 0.5) * 0.46 * d + 0.1 * Math.sin(g * 0.13 + 6 * h(4)); if (y < 0.7 - 0.32 * d || (z > -1.15 && (Math.abs(x) < 0.4 || Math.abs(x - 0.72) < 0.32))) continue; const s = (0.085 + 0.05 * h(5)) * (1 + 0.1 * d); if (!wm(x, y, z)) Q.put(x, y, z, s, s, g * 0.09 * (h(6) - 0.5) * 3 + 6 * h(7), i % 4, 1, this.W); } }
+    // ---- THE SOUND, made of squares
+    const ring = (o: V3, R: number, m: number, s: number, col: THREE.Color, al: number, cell = 0, ry = 1) => { for (let i = 0; i < m * 4; i++) { const u = ((i % m) + 0.5) / m, e = Math.floor(i / m), a = -1 + 2 * u, [x, y] = [[a, 1], [1, -a], [-a, -1], [-1, a]][e]; A.put(o[0] + x * R, o[1] + y * R * ry, o[2], s, s, 0, cell, 2, col, al); } };
+    if (pl === "ctrl") { const o: V3 = [CTRL[0], LEVEL.p[1], LEVEL.p[2] - 0.13]; for (const [F0, p] of [[BEAT.wave, 0.6], [BEAT.up, 1], [BEAT.up + 5, 1], [BEAT.up + 10, 1]] as [number, number][]) { const g = f - F0; if (g < 0 || g > 22) continue; const R = 0.7 + 0.1 * g; ring(o, R, Math.round(5 + R * 3), 0.13 * p, C(F0 < 380 ? "#5ff0b0" : g < 5 ? "#ffd23a" : "#ff6a3a"), 0.9 * p * (1 - smooth((g - 6) / 15)), 0, 0.85); } }
+    if (pl === "lab" && f >= BEAT.fresher - 1) for (const d of [0, 6, 12]) { const g = f - BEAT.fresher - d; if (g < 0 || g > 20) continue; ring([HERO[0], 1.0, -0.4], 0.2 + 0.075 * g, 6 + Math.round(g / 3), 0.09, C(d ? "#ffd23a" : "#fff0a0"), 0.9 * (1 - smooth((g - 5) / 14))); }
+    if (pl === "brain") for (let w = 0; w < 9; w++) { const loud = f >= BEAT.loud && f < 597, F0 = loud ? BEAT.loud + w * 3.2 : BEAT.listens - 8 + w * 13.4, g = f - F0; if ((!loud && (f < BEAT.listens - 8 || f > BEAT.loud)) || g < 0) continue; const L = loud ? 15 : 24, u = g / L; if (u >= 1) continue; for (const s of [-1, 1]) { const x = BRAIN[0] + s * (SPK_X * 1.02 - (SPK_X * 1.02 - 0.33) * u), R = (loud ? 0.12 : 0.08) + 0.1 * (1 - u) * (loud ? 1.5 : 1); A.put(x, 1.27 + 0.02 * Math.sin(g * 0.4), -0.12, R * 2.1, R * 2.1, 0, 1, 2, C(w % 2 ? "#ffd23a" : loud ? "#fff0a0" : "#8af4e0"), 0.95 * smooth(u * 6) * (1 - smooth((u - 0.6) / 0.4))); } }
+    Q.end(); A.end();
+    // ---- the air behind a crunch lights up for a moment; the soft light of the medal
+    const { g, p, c: K } = lastCrunch(f), k = K ? Math.exp(-g / 4.5) * smooth((g + 1) / 2) * p : 0; if (K) this.gl.pos(0, V(K.at[0], K.at[1] + 0.1, K.at[2] - 0.75), (K.who === "hog" ? 1.6 : 2.6) + 0.35 * Math.min(g, 12)); this.gl.col(0, C("#ffdc90"), 0.62 * clamp01(k)); const md = f >= BEAT.medal && f < 729 ? Math.exp(-(f - BEAT.medal) / 10) : 0; this.gl.pos(1, V(0.2, 1.0, 0.25), 0.9); this.gl.col(1, C("#ffe28a"), 0.6 * md); this.gl.pos(2, V(STAGE.x1 - 1.5, 0, STAGE.z), 1); this.gl.col(2, C("#000000"), 0); this.gl.commit(k > 0.01 || md > 0.01); void id;
+  }
+}
