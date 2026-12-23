@@ -29,7 +29,7 @@ export class LightFx {
     // ITS PRIVATE SNOWSTORM: a swirl from its own cloud, only round itself
     const k = stormAt(f); if (k > 0.01) for (let i = 0; i < 150; i++) { const h = (q: number) => hash2(i + 50, q), u = ((f - BEAT.storm) / (16 + 9 * h(1)) + h(2)) % 1, a = h(3) * 6.283 + (f - BEAT.storm) * 0.2 * (0.7 + 0.6 * h(4)) + u * 2, r = 0.15 + 0.25 * h(5) + 0.05 * Math.sin(u * 6); if (h(6) > k * 1.3) continue; S.put(PENG_C[0] + Math.cos(a) * r, PENG_C[1] + 0.98 - 0.96 * u, PENG_C[2] + 0.02 + Math.sin(a) * r * 0.62, 0.04 * (0.6 + 0.8 * h(7)) * smooth(u / 0.08) * smooth((1 - u) / 0.08), i % 3 ? wh : bl); }
     // the field: slow golden motes
-    if (pl === "field") for (let i = 0; i < 60; i++) { const h = (q: number) => hash2(i, q); S.put(FIELD[0] + (h(1) - 0.5) * 4 + 0.2 * Math.sin(f * 0.02 + i), 0.4 + 2.2 * h(2) + 0.12 * Math.sin(f * 0.03 + 2 * i), 0.6 - 7 * h(3), 0.02 + 0.03 * h(4), C("#ffe98a")); }
+    if (pl === "field") for (let i = 0; i < 60; i++) { const h = (q: number) => hash2(i, q); S.put(FIELD[0] + (h(1) - 0.5) * 4 + 0.2 * Math.sin(f * 0.02 + i), 0.4 + 2.2 * h(2) + 0.12 * Math.sin(f * 0.03 + 2 * i), -0.9 - 5.5 * h(3), 0.016 + 0.024 * h(4), C("#ffe98a")); }
     this.fl.end();
     // the flash of the freeze; the heat behind him
     const fl = hk && c >= BEAT.freeze ? Math.exp(-(c - BEAT.freeze) / 3.2) * smooth((c - BEAT.freeze + 1) / 2) : 0; this.gl.pos(0, V(0, 1.2, -0.35), 2.2 + 5 * (1 - fl)); this.gl.col(0, C("#bfeeff"), 1.15 * fl); this.gl.pos(1, V(PENG_C[0], PENG_C[1] + 0.5, PENG_C[2] - 0.25), 1.5); this.gl.col(1, C("#a8e4ff"), 0.5 * k); this.gl.commit(fl > 0.01 || k > 0.01); void loopF; void TOTAL; void cycSin; void ([] as V3[]);

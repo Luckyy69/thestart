@@ -7,8 +7,7 @@ import { ramp, mixH, CloudCards } from "./my_skit";
 import { canvasTex, rbox, sph } from "./my_pkit";
 import { NOINK } from "../bridge/ink";
 import { BATH, SINK, WINB, hash2, loopT } from "./story";
-import { leafGeo } from "./my_field";
-import { rimMat } from "./my_noise";
+import { leafGeo, lm as leafMat } from "./my_field";
 import { Glows } from "./my_glow";
 const wallTex = () => canvasTex("myBathTile", 256, 256, (g) => { const c = ["#c8f2ea", "#b4e8e2", "#d8f8f0", "#bdeee6"]; g.fillStyle = "#f4fffb"; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = c[(i * 3 + j * 5 + (i * j) % 3) % 4]; g.fillRect(i * 64 + 3, j * 64 + 3, 58, 58); g.fillStyle = "rgba(255,255,255,0.5)"; g.fillRect(i * 64 + 8, j * 64 + 8, 26, 5); } }, true);
 const bandTex = () => canvasTex("myBathBand", 256, 256, (g) => { g.fillStyle = "#1f9aa8"; g.fillRect(0, 0, 256, 256); for (const [x, y] of [[64, 64], [192, 64], [64, 192], [192, 192]]) { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = "#fff4d8"; g.fillRect(-34, -34, 68, 68); g.fillStyle = "#ff9a6a"; g.fillRect(-16, -16, 32, 32); g.restore(); } }, true);
@@ -29,7 +28,7 @@ export class Bath {
     // the wash table
     { const D = SINK, w = D.x1 - D.x0, cz = (D.z0 + D.z1) / 2, d = D.z1 - D.z0; b.add(ramp(rbox(w, 0.12, d, 0.035, 4), TRS(0, D.top - 0.06, cz), "#ffe8c8", "#fffaf0"), L); b.box(L, D.x0 + 0.03, 0, D.z0 + 0.03, D.x1 - 0.03, D.top - 0.1, D.z1 - 0.04, "#1f8a9a"); const g = new THREE.PlaneGeometry(w, D.top - 0.12), uv = g.getAttribute("uv"); for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * w / 0.42, uv.getY(i) * (D.top - 0.12) / 0.42); t.add(g, bm, TRS(0, (D.top - 0.12) / 2, D.z1 - 0.034)); b.box(L, D.x0, D.top - 0.15, D.z1 - 0.04, D.x1, D.top - 0.12, D.z1 - 0.004, "#ff9a6a"); }
     // a wide leafy bowl at the right end, folded towels
-    b.lathe(L, [[0, 0], [0.12, 0], [0.18, 0.05], [0.2, 0.12], [0.185, 0.12], [0, 0.09]], TRS(1.5, SINK.top, 0.62), 32, "#ff8a5c"); const lm = rimMat("myLeaf", {}); for (let i = 0; i < 11; i++) b.add(leafGeo(0.3 + 0.05 * hash2(i, 2), 0.76, 0.4, "#1f9a5a", "#8ae05a", i, 18, 8), lm, TRS(1.5, SINK.top + 0.1 + 0.03 * (i % 3), 0.62, i * 0.95, -0.25 - 0.18 * (i % 3))); void mixH;
+    b.lathe(L, [[0, 0], [0.12, 0], [0.18, 0.05], [0.2, 0.12], [0.185, 0.12], [0, 0.09]], TRS(1.5, SINK.top, 0.62), 32, "#ff8a5c"); const lm = leafMat(); for (let i = 0; i < 11; i++) b.add(leafGeo(0.3 + 0.05 * hash2(i, 2), 0.76, 0.4, "#1f9a5a", "#8ae05a", i, 18, 8), lm, TRS(1.5, SINK.top + 0.1 + 0.03 * (i % 3), 0.62, i * 0.95, -0.25 - 0.18 * (i % 3))); void mixH;
     b.build(R, true); t.build(R, true); n.build(R); this.c = new CloudCards(R, "myBath", [[6, 6, 16], [22, 10, 22], [14, 17, 16]], 60, 1, "#ffffff", "#f4fcff", "#c0e4f8", "#90c4ec", 0); this.g = new Glows(R, [{ p: new THREE.Vector3(BATH[0] + wx, wy, Z + 0.3), s: 2.3 }], 0.3, true);
   }
   update(f: number) { this.c.update(loopT(f) * 2, new THREE.Color("#ffffff"), 1); this.g.col(0, new THREE.Color("#fff4c8"), 0.16); this.g.commit(true); }
