@@ -12,13 +12,14 @@ const INK_W = 11;
 /** the drawn HEDGEHOG icon (centre 0, 0; size s): a wide brush, a cream face, a monocle, a square bow tie */
 const HogIcon: React.FC<{ s: number }> = ({ s }) => (
   <g strokeLinecap="round" strokeLinejoin="round" stroke={P.bubbleInk} strokeWidth={Math.max(4, s * 0.1)}>
-    {Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1.1 - (1.2 * i) / 10), d = 0.17, q = (b: number, r: number) => `${Math.cos(b) * r * s} ${-Math.sin(b) * r * 0.9 * s}`; return <path key={i} d={`M${q(a - d, 0.56)} L${q(a, 1.04)} L${q(a + d, 0.56)} Z`} fill={i % 2 ? "#8a4c3a" : "#a35f42"} />; })}
-    <path d={`M${-0.62 * s} ${0.05 * s} A${0.62 * s} ${0.6 * s} 0 0 1 ${0.62 * s} ${0.05 * s} Z`} fill="#8a4c3a" />
-    <rect x={-0.66 * s} y={-0.42 * s} width={1.32 * s} height={0.96 * s} rx={0.44 * s} fill={P.hogFace} />
-    {[-1, 1].map((d) => <circle key={d} cx={d * 0.27 * s} cy={-0.05 * s} r={0.1 * s} fill={P.bubbleInk} stroke="none" />)}
-    <circle cx={0.27 * s} cy={-0.05 * s} r={0.24 * s} fill="none" stroke="#e89a1a" strokeWidth={s * 0.09} />
-    <rect x={-0.1 * s} y={0.12 * s} width={0.2 * s} height={0.14 * s} rx={0.06 * s} fill={P.bubbleInk} stroke="none" />
-    <rect x={-0.34 * s} y={0.5 * s} width={0.68 * s} height={0.28 * s} rx={0.06 * s} fill="#e8243c" />
+    <g strokeWidth={s * 0.07}>{Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1.12 - (1.24 * i) / 10), d = 0.27, q = (b: number, r: number) => `${Math.cos(b) * r * s} ${-Math.sin(b) * r * 0.92 * s}`; return <path key={i} d={`M${q(a - d, 0.6)} L${q(a, 1.12)} L${q(a + d, 0.6)} Z`} fill={i % 2 ? "#a35f42" : "#c07a50"} />; })}</g>
+    <ellipse cx={0} cy={0.06 * s} rx={0.76 * s} ry={0.66 * s} fill="#a35f42" stroke="none" />
+    <ellipse cx={0} cy={0.14 * s} rx={0.62 * s} ry={0.44 * s} fill={P.hogFace} strokeWidth={s * 0.06} />
+    {[-1, 1].map((d) => <circle key={"c" + d} cx={d * 0.42 * s} cy={0.24 * s} r={0.11 * s} fill="#ff8a8a" stroke="none" />)}
+    {[-1, 1].map((d) => <circle key={d} cx={d * 0.27 * s} cy={0.02 * s} r={0.1 * s} fill={P.bubbleInk} stroke="none" />)}
+    <circle cx={0.27 * s} cy={0.02 * s} r={0.22 * s} fill="none" stroke="#e89a1a" strokeWidth={s * 0.09} />
+    <rect x={-0.1 * s} y={0.2 * s} width={0.2 * s} height={0.14 * s} rx={0.06 * s} fill={P.bubbleInk} stroke="none" />
+    <rect x={-0.34 * s} y={0.6 * s} width={0.68 * s} height={0.28 * s} rx={0.06 * s} fill="#e8243c" />
   </g>
 );
 const Chevron: React.FC<{ dr: number }> = ({ dr }) => (

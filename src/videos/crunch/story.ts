@@ -22,7 +22,7 @@ export const HOOK_OUT = 75, HOOK_TOP = 0.122, HOOK_BOTTOM = 0.285, HOOK_SIZE = 1
 export const HOOK_PULSE = [12, 47];
 export const CAP_OFF: [number, number] = [0, 82];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 65, 0.79], [65, 103, 0.81], [103, 146, 0.8], [146, 190, 0.81], [190, 255, 0.79], [255, 313, 0.81], [313, 344, 0.79], [344, 371, 0.745], [371, 403, 0.79], [403, 487, 0.775], [487, 628, 0.81], [628, 729, 0.79], [729, TOTAL + 1, 0.81]];
+export const CAP_Y: [number, number, number][] = [[0, 65, 0.79], [65, 103, 0.81], [103, 146, 0.8], [146, 190, 0.81], [190, 255, 0.79], [255, 313, 0.81], [313, 344, 0.79], [344, 371, 0.745], [371, 403, 0.81], [403, 487, 0.775], [487, 628, 0.81], [628, 729, 0.79], [729, TOTAL + 1, 0.81]];
 /** THE LOOP grid: 852 frames = 64 beats = 16 bars of 4/4 at 135.21 BPM; beat k starts at frame k * BEAT_P = sample k * BEAT_SAMPLES (21300, exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -251,7 +251,7 @@ export const guestAt = (s: Seat, f0: number): Guest => {
   const jolt = (t0: number, p: number) => { const q = f - t0 - d; if (q < 0 || q > 40) return; const n = 9 + 3 * p; if (q < n) { const u = q / n; y += 0.2 * p * 4 * u * (1 - u); sq += 0.1 * Math.cos(u * Math.PI); } else sq += -0.14 * Math.exp(-(q - n) / 2.4) * Math.cos((q - n) * 0.9);
     const N = 13 + 9 * p; if (q < N) { const u = q / N; wigY += (0.34 + 0.2 * s.ph) * p * 4 * u * (1 - u); wigR += (s.i % 2 ? 1 : -1) * (0.3 + 0.35 * s.ph) * Math.sin(Math.PI * u) * p; } else wigR += (s.i % 2 ? 1 : -1) * 0.12 * Math.exp(-(q - N) / 5) * Math.cos((q - N) * 0.8); };
   if (hk) { if (f < 65) jolt(BEAT.bite1, 0.75); else jolt(BEAT.bite2, 1.25); } else if (f >= 789 && f < 817) jolt(BEAT.crunch, 1.5); else if (f >= 680 && f < 729) jolt(BEAT.medal, 0.5);
-  if (m === "clap") { const k = hk ? 1 - smooth((f + 7) / 7) : smooth((f - BEAT.rise + 2 - 5 * s.ph) / 5), w = f0 * 0.62 + 6.28 * s.ph; y += (s.near ? 0 : 0.3) * k + 0.1 * k * Math.abs(Math.sin(w)); sq += 0.05 * k * Math.sin(2 * w); rot += 0.1 * k * Math.sin(w); if (!hk && s.i % 3 === 0) { const q = (f - BEAT.rise - 3 - 5 * s.ph) / 21; if (q > 0 && q < 1) { wigY += (s.near ? 0.7 : 1.3) * 4 * q * (1 - q); wigR += (s.i % 2 ? 1 : -1) * 6.283 * smooth(q); } } }
+  if (m === "clap") { const k = hk ? 1 - smooth((f + 7) / 7) : smooth((f - BEAT.rise + 2 - 5 * s.ph) / 5), w = f0 * 0.62 + 6.28 * s.ph; y += (s.near ? 0 : 0.3) * k + 0.1 * k * Math.abs(Math.sin(w)); sq += 0.05 * k * Math.sin(2 * w); rot += 0.1 * k * Math.sin(w); if (!hk && s.i % 3 === 0) { const q = (f - BEAT.rise - 3 - 5 * s.ph) / 21; if (q > 0 && q < 1) { const big = !s.near && [0, 1, 3, 7].includes(s.v); wigY += (big ? (s.p[1] > 3.5 ? 0.45 : 1.0) : 0.16) * 4 * q * (1 - q); if (big) wigR += (s.i % 2 ? 1 : -1) * 6.283 * smooth(q); } } }
   if (s.near) y += 1.42 * nearAt(s, f0);
   if (m === "yuck") { sq -= 0.05; rot += 0.05 * Math.sin(f0 * 0.7 + 7 * s.ph) * win(f, 146, 176, 3, 12); } if (m === "happy") y += 0.03 * Math.abs(Math.sin(f0 * 0.24 + 6 * s.ph));
   return { mood: side(m), sx, y, sq, rot, wigY, wigR };
