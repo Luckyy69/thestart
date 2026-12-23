@@ -1,7 +1,7 @@
 // OWNER: agent b (overlays). THE ENDING (shot 8). NO FOLLOW SIGN.
-//   THE COMMENT BUBBLE (story bubbleAt; BUBBLE_SCR): white speech bubble, thick ink rim, a tail toward BEAN's head, "HAPPENED / TO YOU?" stacked + a DRAWN round FOX sticker on its
-//     top-right corner. SETTLED ON "happened" 722, held to 771. Clear of every face + the watermark corner.
-//   THE CHEVRON (story arrowAt; TELL_SCR): "TELL ME" on a yellow tag + a ROUND disc with a fat rounded down chevron: SETTLED ON "Tell" 750, bouncing on the beat, held to 771.
+//   THE COMMENT BUBBLE (story bubbleAt; BUBBLE_SCR): white speech bubble, thick ink rim, a tail toward BEAN's head, "HAPPENED / TO YOU?" stacked + a DRAWN round CAPYBARA sticker on its top-right corner.
+//     SETTLED ON "happened" 731, held to 776. Clear of every face + the watermark corner.
+//   THE CHEVRON (story arrowAt; TELL_SCR): "TELL ME" on a yellow tag + a ROUND disc with a fat rounded down chevron, bouncing on the beat, held to 776.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { bubbleAt, arrowAt, ovOp, SA_PAL, BUBBLE_SCR, TELL_SCR, BUB_WIN, TELL_WIN, FPS } from "./story";
@@ -10,15 +10,17 @@ import { headScr } from "./cast";
 
 const P = SA_PAL;
 const INK_W = 11;
-/** the drawn FOX icon (centre 0, 0; size s): a domed star shell with a wide friendly face right in front of it */
-const FoxIcon: React.FC<{ s: number }> = ({ s }) => (
+/** the drawn CAPYBARA icon (centre 0, 0; size s): a wide calm block of a head with its little orange */
+const CapyIcon: React.FC<{ s: number }> = ({ s }) => (
   <g strokeLinecap="round" strokeLinejoin="round" stroke={P.bubbleInk} strokeWidth={Math.max(4, s * 0.1)}>
-    {[-1, 1].map((d) => <path key={d} d={`M${d * 0.2 * s} ${-0.22 * s} Q ${d * 0.52 * s} ${-1.12 * s} ${d * 0.86 * s} ${-0.82 * s} Q ${d * 0.92 * s} ${-0.3 * s} ${d * 0.6 * s} ${0.04 * s} Z`} fill={P.capyDk} />)}
-    <path d={`M0 ${-0.4 * s} Q ${0.62 * s} ${-0.42 * s} ${0.88 * s} ${0.28 * s} Q ${0.5 * s} ${0.74 * s} 0 ${0.8 * s} Q ${-0.5 * s} ${0.74 * s} ${-0.88 * s} ${0.28 * s} Q ${-0.62 * s} ${-0.42 * s} 0 ${-0.4 * s} Z`} fill="#ff9a3a" />
-    <ellipse cx={0} cy={0.46 * s} rx={0.42 * s} ry={0.27 * s} fill={P.capyMuz} stroke="none" />
-    {[-1, 1].map((d) => <circle key={d} cx={d * 0.36 * s} cy={0.08 * s} r={0.11 * s} fill={P.bubbleInk} stroke="none" />)}
-    <ellipse cx={0} cy={0.34 * s} rx={0.13 * s} ry={0.09 * s} fill={P.bubbleInk} stroke="none" />
-    <path d={`M${-0.16 * s} ${0.52 * s} Q 0 ${0.62 * s} ${0.16 * s} ${0.52 * s}`} fill="none" />
+    {[-1, 1].map((d) => <rect key={d} x={d * 0.62 * s - 0.16 * s} y={-0.5 * s} width={0.32 * s} height={0.3 * s} rx={0.12 * s} fill={P.capy} />)}
+    <ellipse cx={0} cy={-0.6 * s} rx={0.27 * s} ry={0.21 * s} fill={P.orange} />
+    <path d={`M${0.02 * s} ${-0.8 * s} Q ${0.2 * s} ${-0.98 * s} ${0.36 * s} ${-0.8 * s} Q ${0.2 * s} ${-0.7 * s} ${0.02 * s} ${-0.8 * s} Z`} fill="#4fb34a" strokeWidth={Math.max(3, s * 0.06)} />
+    <rect x={-0.78 * s} y={-0.4 * s} width={1.56 * s} height={1.14 * s} rx={0.36 * s} fill={P.capy} />
+    <rect x={-0.52 * s} y={0.02 * s} width={1.04 * s} height={0.64 * s} rx={0.26 * s} fill={P.capyMuz} />
+    <rect x={-0.2 * s} y={0.1 * s} width={0.4 * s} height={0.14 * s} rx={0.06 * s} fill={P.bubbleInk} stroke="none" />
+    {[-1, 1].map((d) => <path key={d} d={`M${d * 0.56 * s - 0.12 * s} ${-0.08 * s} L${d * 0.56 * s + 0.12 * s} ${-0.08 * s}`} fill="none" />)}
+    <path d={`M${-0.15 * s} ${0.43 * s} Q 0 ${0.52 * s} ${0.15 * s} ${0.43 * s}`} fill="none" />
   </g>
 );
 const Chevron: React.FC<{ dr: number }> = ({ dr }) => (
@@ -83,7 +85,7 @@ const lay = (): Lay => {
   const bubR = { x0: bx - bw / 2, x1: bx + bw / 2 + over, y0: by - bh / 2 - top, y1: by + bh / 2 + bot };
   // "TELL ME" (agent b): the LOW band between the chins and the caption band, over the two bodies (soft: a two-shot leaves no body-free
   // lane 0.8 of the frame wide), never on a face or the comment bubble; centred under the gap between the two heads
-  const hb = faceOf("bean", 750, E2), hp = faceOf("pal", 750, E2), tcx = isFinite(hb[0] + hp[0]) ? (hb[0] + hp[0]) / 2 : TELL_SCR[0] * OW;
+  const hb = faceOf("bean", 750, E2), hp = faceOf("mom", 750, E2), tcx = isFinite(hb[0] + hp[0]) ? (hb[0] + hp[0]) / 2 : TELL_SCR[0] * OW;
   const tq = solve("tell|body", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR, ...bodiesT], { minY: TELL_MIN, down: 0.8, quiet: true });
   const pt = tq.ok ? { ...tq } : { ...solve("tell", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR], { minY: TELL_MIN, down: 0.8, w: [...wT, 40] }) };
   pt.y = Math.min(pt.y, 0.8 * OH);
@@ -128,11 +130,11 @@ export const Bubble: React.FC = () => {
               );
             })()}
             {Q_LINES.map((ln, i) => { const lw = textW(ln, fsForCap(cap)) * L.sx; return <Word key={i} s={ln} x={-lw / 2 + ((PADL - PADR) / 2) * cap} y={4 + (i - 0.5) * Q_LINE * cap} cap={cap} fill={P.bubbleInk} sx={L.sx} />; })}
-            {/* the drawn FOX sticker on the top-right corner */}
+            {/* the drawn CAPYBARA sticker on the top-right corner */}
             <g transform={`translate(${bw / 2 - SX * es} ${-bh / 2 - SY * es}) rotate(10)`}>
               <circle cx={6} cy={10} r={SR * es} fill={P.bubbleInk} opacity={0.28} />
               <circle r={SR * es} fill="#ffd23a" stroke={P.bubbleRim} strokeWidth={INK_W} />
-              <FoxIcon s={es * 0.98} />
+              <CapyIcon s={es * 0.9} />
             </g>
           </g>
         ) : null}

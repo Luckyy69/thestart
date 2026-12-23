@@ -13,6 +13,7 @@ import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../bridge/grade";
 import { Kit } from "../bridge/build";
 import { TOTAL, CUTS, CAP_OFF, CAP_Y, HOOK_LINES, HOOK_OUT, HOOK_TOP, HOOK_PULSE, HOOK_SIZE, HOOK_WORD_GAP, TELL_WIN, viewsAt, View, dofAt, irisAt, seamAt } from "./story";
 import { WORDS } from "./words";
+import { camB, ndc } from "./fx_cam";
 import { Bubble } from "./ov_bubble";
 import { Captions } from "../common/Captions";
 import { Watermark } from "../common/Watermark";
@@ -49,7 +50,7 @@ const INK = "#1c1433";
 const compose = (cv: HTMLCanvasElement, src: HTMLCanvasElement, clip: View["clip"], f: number) => {
   if (cv.width !== src.width || cv.height !== src.height) { cv.width = src.width; cv.height = src.height; } const g = cv.getContext("2d") as CanvasRenderingContext2D, W = cv.width, H = cv.height, u = W / 1080;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.save(); g.lineJoin = "round";
-  if (clip === "iris") { const o = irisAt(f), x = o.x * W, y = o.y * H, r = o.r * W; g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); g.drawImage(src, 0, 0); g.restore(); g.beginPath(); g.arc(x, y, r + 5 * u, 0, 7); g.lineWidth = 22 * u; g.strokeStyle = INK; g.stroke(); g.beginPath(); g.arc(x, y, r + 20 * u, 0, 7); g.lineWidth = 12 * u; g.strokeStyle = "#ffd98a"; g.stroke(); return; }
+  if (clip === "iris") { const o = irisAt(f), [nx, ny] = ndc(camB(3, f), o.p), x = (0.5 + 0.5 * nx) * W, y = (0.5 - 0.5 * ny) * H, r = o.r * W; g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); g.drawImage(src, 0, 0); g.restore(); g.beginPath(); g.arc(x, y, r + 5 * u, 0, 7); g.lineWidth = 22 * u; g.strokeStyle = INK; g.stroke(); g.beginPath(); g.arc(x, y, r + 20 * u, 0, 7); g.lineWidth = 12 * u; g.strokeStyle = "#ffd98a"; g.stroke(); return; }
   const s = seamAt(f) * H, dy = Math.min(0, s - 0.5 * H), tilt = 0.012 * H; if (s <= 0) { g.restore(); return; }   // (the upper half slides in from above)
   g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, s - tilt); g.lineTo(0, s + tilt); g.closePath(); g.clip(); g.drawImage(src, 0, dy); g.restore(); for (const [w, c] of [[26, INK], [12, "#fff3dc"]] as [number, string][]) { g.beginPath(); g.moveTo(-20, s + tilt); g.lineTo(W + 20, s - tilt); g.lineWidth = w * u; g.strokeStyle = c; g.stroke(); }
 };

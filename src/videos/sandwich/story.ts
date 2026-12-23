@@ -131,7 +131,7 @@ export const placeOf = (w: Who, f0: number): V3 | undefined => {
   if (w === "bean") return hk ? (f < 46 ? [-0.27, 0, 0] : [-0.44, 0, -0.55]) : f < 137 ? [-0.44, 0, 0] : f < 189 ? [-0.02, 0, 0] : f < 206 ? undefined : f < 243 ? [0.3, 0, 0] : f < 339 ? [0, 0, 0] : f < 511 ? undefined : f < 721 ? [0, 0, 0] : f < 796 ? [-0.44, 0, 0] : undefined;
   if (w === "mom") return hk ? (f < 46 ? [0.36, 0, -0.62] : [0.2, 0, 0]) : f < 137 ? [0.44, 0, 0] : f >= 721 && f < 796 ? [0.44, 0, 0] : undefined;
   if (w === "pal") return f >= 339 && f < 511 ? LAB : undefined;
-  return f >= BEAT.iris0 && f < 339 ? DIN : f >= 552 && f < 627 ? DIN : f >= 627 && f < 681 ? at(DIN, -0.36, 0, 0) : f >= 681 && f < 721 ? DIN : undefined;
+  return f >= BEAT.iris0 && f < 339 ? DIN : f >= 552 && f < 627 ? at(DIN, -0.17, 0, 0) : f >= 627 && f < 681 ? at(DIN, -0.36, 0, 0) : f >= 681 && f < 721 ? DIN : undefined;
 };
 export const seatAt = (who: Who, id: number): V3 => { const s = SHOTS[id - 1]; for (let f = s.a; f < s.b; f += 5) { const p = placeOf(who, f); if (p) return p; } return [0, -50, 0]; };
 
@@ -141,7 +141,7 @@ export const HOPS: HopDef[] = [
   { w: "bean", f: 126, h: 0.05, n: 7, an: 2, sq: 0.1 }, { w: "mom", f: 126, h: 0.05, n: 7, an: 2, sq: 0.1 },
   { w: "bean", f: 318, h: 0.08, n: 8, an: 3, sq: 0.13 }, { w: "mini", f: 318, h: 0.08, n: 8, an: 3, sq: 0.13 },
   { w: "pal", f: BEAT.burp, h: 0.05, n: 7, an: 4, sq: 0.14 },
-  { w: "bean", f: BEAT.new, h: 0.2, n: 13, an: 7, sq: 0.2 }, { w: "mini", f: BEAT.new, h: 0.22, n: 13, an: 7, sq: 0.2 },
+  { w: "bean", f: BEAT.new, h: 0.14, n: 12, an: 7, sq: 0.13 }, { w: "mini", f: BEAT.new, h: 0.09, n: 12, an: 7, sq: 0.11 },
   { w: "mom", f: 731, h: 0.05, n: 7, an: 3, sq: 0.12 }, { w: "bean", f: 761, h: 0.05, n: 7, an: 3, sq: 0.12 }, { w: "bean", f: 782, h: 0.045, n: 6, an: 1, sq: 0.1 }, { w: "mom", f: 783, h: 0.04, n: 6, an: 1, sq: 0.1 },
 ];
 /** ONE-OFF EVENTS [frame, kick 0..1.6, what, shots]: camera bump + a thud in the sound */
@@ -226,7 +226,7 @@ export const sandsAt = (id: number, f0: number): Sand[] => {
   if (id === 7) {
     const f = f0;
     if (f < 608) {      // one more ghost lands: "again?"
-      const L = BEAT.ghostLast, u = (f - (L - 12)) / 12, slot = at(DIN, 0.33, PT, PZ); if (u > 0) out.push(SD("gh9", u < 1 ? [slot[0] + 0.75 * (1 - u), slot[1] + 0.95 * (1 - u * u), slot[2]] : slot, { ghost: true, sq: u < 1 ? 0.06 : ring(f, L, -0.17, 2.6, 0.9) + ring(f, BEAT.bored + 3, 0.12, 3, 0.9) - 0.08 * smooth((f - 598) / 5), lean: -0.2 * Math.max(0, 1 - u), face: f < BEAT.bored ? FC({ mouth: "smile", mk: 0.6, blush: 0.4, look: [-0.8 * smooth((f - 570) / 3), -0.3] }) : FC({ mouth: "o", mk: 0.3, look: [-0.9, 0], worry: 8, eyeK: 0.4, blush: 0.3 }) }));
+      const L = BEAT.ghostLast, u = (f - (L - 12)) / 12, slot = at(DIN, 0.36, PT, PZ); if (u > 0) out.push(SD("gh9", u < 1 ? [slot[0] + 0.75 * (1 - u), slot[1] + 0.95 * (1 - u * u), slot[2]] : slot, { ghost: true, sq: u < 1 ? 0.06 : ring(f, L, -0.17, 2.6, 0.9) + ring(f, BEAT.bored + 3, 0.12, 3, 0.9) - 0.08 * smooth((f - 598) / 5), lean: -0.2 * Math.max(0, 1 - u), face: f < BEAT.bored ? FC({ mouth: "smile", mk: 0.6, blush: 0.4, look: [-0.8 * smooth((f - 570) / 3), -0.3] }) : FC({ mouth: "o", mk: 0.3, look: [-0.9, 0], worry: 8, eyeK: 0.4, blush: 0.3 }) }));
     } else {            // THE STAR: through the doors, three hops down the carpet, up on the table
       const S0 = at(DIN, DOOR.x, DOOR.stage, DOOR.z - 0.5), st = [S0, at(DIN, 0.42, DOOR.stage, DOOR.z + 0.55), at(DIN, 0.42, 0.02, -2.2), at(DIN, 0.4, 0.02, -0.9), at(DIN, 0.3, PT, PZ)] as V3[], ft = [BEAT.enter, 648, 655, 662, BEAT.arrive], hh = [0.12, 0.2, 0.26, 0.42];
       if (f >= BEAT.doors) { let p = st[0], sq = 0; if (f >= ft[4]) { p = st[4]; sq = ring(f, ft[4], -0.2, 3.4, 0.85); } else for (let i = 0; i < 4; i++) if (f >= ft[i]) { p = jump(f, ft[i], ft[i + 1], st[i], st[i + 1], hh[i]); const v = clamp01((f - ft[i]) / (ft[i + 1] - ft[i])); sq = -0.16 * Math.exp(-v * 7) + 0.1 * Math.sin(v * Math.PI); }
@@ -247,7 +247,7 @@ export const platesAt = (id: number, f0: number): V3[] => {
   const f = clockOf(f0), Y = TABLE.top; if (id === 1 || (id === 8 && f0 >= BEAT.loopCut)) return [[f < 46 ? 0.13 : -0.16, Y, PZ]];
   if (id === 2) return f0 < 137 ? [[-0.27, Y, PZ], [0.27, Y, PZ]] : f0 < 189 ? [[-0.3, Y, PZ], [0.29, Y, PZ]] : [];
   if (id === 3) return f0 < 243 ? [] : [[-0.24, Y, PZ]]; if (id === 6) return [[0.24, Y, PZ]]; if (id === 9) return [[-0.24, Y, PZ]]; if (id === 8) return f0 < 796 ? [[0, Y, PZ]] : [];
-  if (id === 4) return [at(DIN, -0.27, Y, PZ), at(DIN, 0.27, Y, PZ)]; if (id === 7) return f0 < 608 ? [at(DIN, 0.33, Y, PZ)] : [at(DIN, 0.3, Y, PZ)]; return [];
+  if (id === 4) return [at(DIN, -0.27, Y, PZ), at(DIN, 0.27, Y, PZ)]; if (id === 7) return f0 < 608 ? [at(DIN, 0.36, Y, PZ)] : [at(DIN, 0.3, Y, PZ)]; return [];
 };
 /** a plate jumps with a landing (m) */
 export const plateHop = (id: number, f: number) => EVENTS.reduce((a, e) => a + (e.in.includes(id) && f >= e.f && f < e.f + 9 && !hookSide(f) ? 0.016 * e.kick * Math.abs(Math.sin((f - e.f) * 0.9)) * Math.exp(-(f - e.f) / 2.5) : 0), 0);
@@ -443,7 +443,7 @@ export const SA_PAL = {
   ink: "#1c1433", eyeWhite: "#ffffff", pupil: "#2a1a20", oMouth: "#4a1a2a",
   crust: "#c97a35", crustDk: "#8f4d24", crumb: "#ffe3a6", crumbHi: "#fff3cf", toast: "#f3bb68", salad: "#6cc644", saladDk: "#2f8a3a", tomato: "#f2513f", cheese: "#ffc72e", cheeseDk: "#e8941e",
   bushDk: "#1f6a5c", bushHi: "#9adf72", grassLo: "#2a7a5e", grassHi: "#a8dc62", petals: ["#ffb3cf", "#ff8fb8", "#ffd6e4", "#fff0f4"],
-  bubbleBg: "#ffffff", bubbleInk: "#241736", bubbleRim: "#241736", chevron: "#ffd23a", chevronInk: "#241736", capy: "#b97745", capyHi: "#e0a468", capyDk: "#7d4a30", capyMuz: "#d49a63", orange: "#ff9a24",
+  bubbleBg: "#ffffff", bubbleInk: "#241736", bubbleRim: "#241736", chevron: "#ffd23a", chevronInk: "#241736", capy: "#cf9258", capyHi: "#f2bf80", capyDk: "#8a5434", capyMuz: "#ecbd84", orange: "#ff9a24",
 };
 
 // ---------------- CAMERAS (every character shot is framed by HEAD WIDTH) ----------------
@@ -456,6 +456,7 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
   const phi = Math.atan((hy - cy) / d), psi = Math.atan((0.5 - fy) * 2 * Tn), pt = phi - psi, Q: V3 = [p[0] + Math.sin(a) * d, p[1] + cy, p[2] + Math.cos(a) * d];
   return { f, pos: Q, look: [Q[0] - Math.sin(a) * Math.cos(pt) * d, Q[1] + Math.sin(pt) * d, Q[2] - Math.cos(a) * Math.cos(pt) * d], fov, roll: o.roll ?? 0, ease: o.ease };
 };
+const EYE3: V3 = [0.073, 1.33, 0];
 const CAPF: V3 = [CAPY[0], 0, CAPY[2]];
 /** THE HOOK camera (wrapped clock -13 .. 78; cut at 46) */
 const HOOK_A: CK[] = [FR(-13, [0.03, 0, 0], 1.26, 0.5, 46, 1.5, { cy: 1.5 }), FR(28, [0.0, 0, 0], 1.2, 0.5, 46, 0, { cy: 1.48, ease: "push" }), FR(46, [-0.02, 0, 0], 1.17, 0.5, 46, -1, { cy: 1.48, ease: "push" })];
@@ -465,18 +466,18 @@ export const CAMS: Record<number, CK[]> = {
     FR(137, [-0.02, 0, 0], 1.3, 0.4, 44, 4, { cy: 1.5 }), FR(150, [-0.02, 0, 0], 1.25, 0.4, 44, 3, { cy: 1.5 }), FR(189, [-0.02, 0, 0], 1.19, 0.4, 44, 1, { cy: 1.48, ease: "push" }),
     FR(189, CAPF, 0.92, 0.5, 40, -3, { hy: 1.12, cy: 1.22 }), FR(206, CAPF, 0.88, 0.5, 40, -2, { hy: 1.12, cy: 1.22, ease: "push" })],
   3: [FR(206, [0.76, 0, 0], 1.66, 0.5, 42, 2, { cy: 1.4 }), FR(243, [0.76, 0, 0], 1.6, 0.5, 42, 0, { cy: 1.38, ease: "push" }),
-    FR(243, [-0.06, 0, 0], 1.28, 0.4, 44, -5, { cy: 1.52 }), FR(252, [-0.06, 0, 0], 1.22, 0.4, 44, -4, { cy: 1.5 }), FR(264, [-0.05, 0, 0], 1.17, 0.4, 44, -2, { cy: 1.48, ease: "push" }), FR(286, [0.0615, 0, 0], 0.075, 0.5, 44, 0, { hy: 1.292, cy: 1.292, ease: "dive" }),
-    FR(311, [-0.17, 0, 0], 1.44, 0.22, 44, -2, { cy: 1.5 }), FR(339, [-0.17, 0, 0], 1.38, 0.22, 44, -1, { cy: 1.5, ease: "push" })],
-  4: [FR(272, DIN, 0.86, 0.47, 46, 5, { cy: 1.4 }), FR(290, DIN, 1.34, 0.42, 46, 2, { cy: 1.55 }), FR(310, DIN, 1.28, 0.42, 46, 0, { cy: 1.55, ease: "push" }), FR(316, at(DIN, -0.17, 0, 0), 1.42, 0.7, 44, 0, { cy: 1.5, ease: "in" }), FR(339, at(DIN, -0.17, 0, 0), 1.38, 0.7, 44, 1, { cy: 1.5, ease: "push" })],
+    FR(243, [-0.06, 0, 0], 1.28, 0.4, 44, -5, { cy: 1.52 }), FR(252, [-0.06, 0, 0], 1.22, 0.4, 44, -4, { cy: 1.5 }), FR(264, [-0.05, 0, 0], 1.17, 0.4, 44, -2, { cy: 1.48, ease: "push" }), FR(286, [EYE3[0], 0, 0], 0.09, 0.5, 44, 0, { hy: EYE3[1], cy: EYE3[1], ease: "dive" }),
+    FR(311, [-0.12, 0, 0], 1.56, 0.25, 44, -2, { cy: 1.5 }), FR(339, [-0.12, 0, 0], 1.51, 0.25, 44, -1, { cy: 1.5, ease: "push" })],
+  4: [FR(272, DIN, 0.86, 0.47, 46, 5, { cy: 1.4 }), FR(290, DIN, 1.34, 0.42, 46, 2, { cy: 1.55 }), FR(310, DIN, 1.28, 0.42, 46, 0, { cy: 1.55, ease: "push" }), FR(316, at(DIN, 0, 0, 0), 1.53, 0.66, 44, 0, { cy: 1.5, ease: "in" }), FR(339, at(DIN, 0, 0, 0), 1.49, 0.66, 44, 1, { cy: 1.5, ease: "push" })],
   5: [FR(339, LAB, 1.56, 0.5, 42, 5, { cy: 1.5 }), FR(383, LAB, 1.46, 0.57, 42, 1, { cy: 1.45 }), FR(383, LAB, 1.34, 0.585, 44, 0, { cy: 1.42 }), FR(444, LAB, 1.28, 0.585, 44, 0, { cy: 1.42, ease: "push" }),
     FR(444, at(LAB, 0.02, 0, 0), 1.5, 0.42, 44, -3, { cy: 1.55 }), FR(480, at(LAB, 0.02, 0, 0), 1.42, 0.42, 44, -2, { cy: 1.55, ease: "push" }), FR(480, at(LAB, 0.03, 0, 0), 1.12, 0.33, 44, 1, { cy: 1.45 }), FR(511, at(LAB, 0.03, 0, 0), 1.06, 0.33, 44, 0, { cy: 1.43, ease: "push" })],
   6: [FR(511, [0.05, 0, 0], 1.32, 0.4, 44, 4, { cy: 1.5 }), FR(538, [0.05, 0, 0], 1.2, 0.41, 44, 2, { cy: 1.48 }), FR(552, [0.05, 0, 0], 1.1, 0.42, 44, 1, { cy: 1.46, ease: "push" }), FR(608, [0.05, 0, 0], 1.16, 0.4, 44, -1, { cy: 1.48 }), FR(627, [0.05, 0, 0], 1.12, 0.4, 44, 0, { cy: 1.48, ease: "push" })],
   7: [FR(552, DIN, 1.6, 0.42, 46, -4, { cy: 1.6 }), FR(588, DIN, 1.46, 0.42, 46, -1, { cy: 1.55, ease: "push" }), FR(598, at(DIN, 0.03, 0, 0), 1.26, 0.52, 46, 0, { cy: 1.4, hy: 1.0, ease: "in" }), FR(608, at(DIN, 0.03, 0, 0), 1.23, 0.52, 46, 0, { cy: 1.4, hy: 1.0, ease: "push" }),
     FR(627, at(DIN, 0.06, 0, 0), 1.72, 0.47, 46, 3, { cy: 1.75 }), FR(645, at(DIN, 0.06, 0, 0), 1.66, 0.46, 46, 2, { cy: 1.75 }), FR(681, at(DIN, 0.02, 0, 0), 1.44, 0.43, 46, 0, { cy: 1.62, ease: "push" }),
-    FR(681, at(DIN, 0.13, 0, 0), 1.4, 0.7, 44, 1, { cy: 1.5 }), FR(696, at(DIN, 0.13, 0, 0), 1.32, 0.7, 44, 1, { cy: 1.5 }), FR(721, at(DIN, 0.13, 0, 0), 1.3, 0.7, 44, 0, { cy: 1.5, ease: "push" })],
+    FR(681, at(DIN, 0.1, 0, 0), 1.56, 0.65, 44, 1, { cy: 1.5 }), FR(696, at(DIN, 0.1, 0, 0), 1.52, 0.65, 44, 1, { cy: 1.5 }), FR(721, at(DIN, 0.1, 0, 0), 1.5, 0.65, 44, 0, { cy: 1.5, ease: "push" })],
   8: [FR(721, [0, 0, 0], 1.66, 0.5, 42, -4, { cy: 1.5 }), FR(733, [0, 0, 0], 1.6, 0.5, 42, -2, { cy: 1.48 }), FR(780, [0, 0, 0], 1.57, 0.5, 42, 0, { cy: 1.48, ease: "push" }),
     FR(780, [0.02, 0, 0], 1.56, 0.42, 42, 3, { cy: 1.62 }), FR(796, [0.06, 0, 0], 1.52, 0.42, 42, 2, { cy: 1.6, ease: "push" }), FR(796, CAPF, 0.9, 0.5, 40, -3, { hy: 1.12, cy: 1.22 }), FR(815, CAPF, 0.84, 0.5, 40, -2, { hy: 1.12, cy: 1.22, ease: "push" })],
-  9: [FR(681, [-0.17, 0, 0], 1.4, 0.225, 44, -1, { cy: 1.5 }), FR(696, [-0.17, 0, 0], 1.32, 0.235, 44, -1, { cy: 1.5 }), FR(721, [-0.17, 0, 0], 1.3, 0.235, 44, 0, { cy: 1.5, ease: "push" })],
+  9: [FR(681, [-0.12, 0, 0], 1.56, 0.26, 44, -1, { cy: 1.5 }), FR(696, [-0.12, 0, 0], 1.52, 0.265, 44, -1, { cy: 1.5 }), FR(721, [-0.12, 0, 0], 1.5, 0.265, 44, 0, { cy: 1.5, ease: "push" })],
 };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -506,5 +507,5 @@ export const dofAt = (id: number, f: number): { cInf: number; focus: V3; grade?:
   const pl = SHOTS[id - 1].place; if (pl === "terrace" && ((f >= 189 && f < 206) || (f >= 796 && f < 815))) return { cInf: 0.003, focus: at(CAPF, 0, 1.12, 0.2) };
   const p = placeOf(pl === "diner" ? "mini" : pl === "lab" ? "pal" : "bean", f) ?? [0, 0, 0]; return { cInf: pl === "terrace" ? 0.0014 : 0.002, focus: at(p, 0, HEAD_Y, 0) };
 };
-/** the centre of the iris (screen fractions) and its radius (fraction of the width) as the lens dives into his eye */
-export const irisAt = (f: number): { x: number; y: number; r: number } => { const u = clamp01((f - BEAT.iris0) / (BEAT.iris1 - BEAT.iris0)); return { x: 0.5, y: 0.5, r: 0.04 + 1.15 * Math.pow(u, 2.2) }; };
+/** his screen-right pupil in shot 3 (world): the lens dives into it, the iris of the diner opens in it (radius = a fraction of the width) */
+export const irisAt = (f: number): { p: V3; r: number } => { const u = clamp01((f - BEAT.iris0) / (BEAT.iris1 - BEAT.iris0)); return { p: EYE3, r: 0.035 + 1.2 * Math.pow(u, 2.3) }; };

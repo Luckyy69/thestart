@@ -18,3 +18,6 @@ export const landMat = () => {
       diffuseColor.rgb *= 1.0 + mi * ( 0.2 * ( a - 0.5 ) ) + fi * ( 0.16 * ( smoothstep( 0.35, 0.65, b ) - 0.5 ) + 0.1 * ( c - 0.5 ) ); vec2 k = floor( vec2( q.x * 21.0, ( w.y + w.z * 0.6 ) * 21.0 ) ); float sp = gh( k ); vec2 f = fract( vec2( q.x * 21.0, ( w.y + w.z * 0.6 ) * 21.0 ) ) - 0.5; diffuseColor.rgb *= 1.0 + fi * ( 1.0 - smoothstep( 0.14, 0.34, length( f ) ) ) * ( step( 0.94, sp ) * 0.28 - step( sp, 0.07 ) * 0.25 ); }`); }; m.customProgramCacheKey = () => "saLandRim"; return m;
 };
 
+/** clean painted surfaces indoors (no grain): two-tone + the soft light rim */
+let CM: THREE.MeshLambertMaterial | null = null;
+export const cleanMat = () => { if (CM) return CM; const m = (CM = twoTone(new THREE.MeshLambertMaterial({ vertexColors: true }))), base = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { base.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", RIM(0.5)); }; m.customProgramCacheKey = () => "saClean"; return m; };

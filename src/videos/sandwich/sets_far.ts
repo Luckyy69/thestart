@@ -23,7 +23,7 @@ const layer = (D: number, base: number, list: Peak[], c: Q, seed: number) => {
     fragmentShader: `uniform float uD, sd, sn; uniform vec3 a, b, haze, na, nb, nhaze; varying vec2 vU; varying float vT; ${NOISE}
     void main(){ float az = vU.x, e = vU.y, dp = vT - e;
       // spurs run down from the crest, leaning to one side: a lit flank, a shaded flank; tufts of forest in both
-      float sp = n2( vec2( az * 0.85 + dp * 0.42 + sd * 3.0, dp * 0.16 + sd ) ) * 0.68 + n2( vec2( az * 2.3 + dp * 0.8 + sd, dp * 0.5 ) ) * 0.32, f = smoothstep( 0.42, 0.58, sp );
+      float sp = n2( vec2( az * 0.85 + dp * 0.42 + sd * 3.0, dp * 0.16 + sd ) ) * 0.68 + n2( vec2( az * 2.3 + dp * 0.8 + sd, dp * 0.5 ) ) * 0.32, f = smoothstep( 0.36, 0.64, sp );
       float tr = n2( vec2( az * 9.0 + sd, e * 11.0 ) ) * 0.6 + n2( vec2( az * 21.0, e * 24.0 + sd ) ) * 0.4; vec3 L = mix( a, na, uD ), S = mix( b, nb, uD ), H = mix( haze, nhaze, uD ), c = mix( S, L, f );
       c *= 0.88 + 0.26 * smoothstep( 0.35, 0.7, tr ); float ln = sn * smoothstep( 0.0, 1.0, vT - 8.2 + 1.8 * ( n2( vec2( az * 3.0, 1.0 ) ) - 0.5 ) ) * smoothstep( 2.6 + 1.6 * n2( vec2( az * 2.6, 7.0 ) ), 0.6, dp ); c = mix( c, mix( mix( vec3( 0.5, 0.56, 0.95 ), vec3( 1.0, 0.93, 0.85 ), f ), mix( vec3( 0.25, 0.3, 0.7 ), vec3( 0.62, 0.58, 0.95 ), f ), uD ), ln );
       c = mix( c, mix( vec3( 1.0, 0.88, 0.6 ), vec3( 1.0, 0.66, 0.6 ), uD ), ( 1.0 - smoothstep( 0.02, 0.16, dp ) ) * mix( 0.6, 0.35, uD ) ); c = mix( c, H, 0.9 * ( 1.0 - smoothstep( -0.3, 3.4, e + 0.7 * ( n2( vec2( az * 0.35 + sd, 2.0 ) ) - 0.5 ) ) ) ); gl_FragColor = vec4( c, 1.0 ); }` });
