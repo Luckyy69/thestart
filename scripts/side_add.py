@@ -13,4 +13,5 @@ subprocess.run(['cp', th, f'{D}/v/{k}-thumb.png'], check=True)
 p = f'{D}/videos.json'; L = json.load(open(p)) if os.path.exists(p) else []
 L = [v for v in L if v['id'] != k]
 L.insert(0, dict(id=k, title=title, description=desc, comment=com, date=date, size=os.path.getsize(mp4), thumb=f'v/{k}.jpg', png=f'v/{k}-thumb.png', parts=parts))
+json.dump(L[:1], open(f'{D}/one.json', 'w'), ensure_ascii=False, indent=1)  # its own page (an artifact holds 256 MiB); the hub entry then gets "link"
 json.dump(L, open(p, 'w'), ensure_ascii=False, indent=1); print(k, len(parts), 'parts')
