@@ -107,7 +107,7 @@ for i, q in enumerate(HOUSE):
     S(add(nrm(G.cloth(r_(), .75, 90, 700, 6)), .3 * nrm(G.cloth(r_(), .6, 500, 2600, 9))), q["curtainsFrom"], .20 + .08 * p, -.45, "the curtains billow", "start")
     if q["wigsLand"] is not None:
         S(add(*(at(nrm(add(nrm(G.flap(r_(), .1, 250, 1300)), .8 * THUMP(190, 95, .12, .03))) * a, dt) for dt, a in ((0, 1), (.075, .7), (.13, .5)))), q["wigsLand"], .12 + .05 * p if not last else .40, .3, "wigs land: pff, pff, pff")
-    if i == 0: S(G.creak(r_(), .3, 170, 250, 42), f + 28, .12, .5, "the old wood creaks", "start")
+    if i == 0: S(G.creak(r_(), .3, 400, 540, 48), f + 28, .12, .5, "the old wood creaks", "start")
 # ---- the other events of the picture, by name
 for q in EV:
     f, i = q["f"], q["id"]
@@ -143,12 +143,12 @@ S(add(*(at(nrm(G.tock(r_(), 620 + 60 * (j % 2), .05)) * (.6 + .1 * j), .055 * j)
 S(add(nrm(slide(70, 91, F(BITE2 - 67) * .95, .15, 1.4)), .5 * nrm(G.flap(r_(), .1, 900, 3600))), 65, .17, -.15, "up it goes again", "start"); S(add(nrm(G.cloth(r_(), .4, 350, 1900, 3)), .7 * nrm(G.creak(r_(), .26, 340, 460, 60))), 96, .20, .35, "they are not amused", "start")
 # ---- the soft chip
 S(add(*(at(nrm(lp(G.flap(r_(), .07, 350, 1700), 2500)) * (.6 + .12 * j), .085 * j) for j in range(max(1, int((FLP - 3 - FLY) / 2.6))))), FLY, .17, -.1, "something soft flies by: fap fap fap"); S(add(nrm(slide(74, 81, .16, .1)), .4 * nrm(G.flap(r_(), .07, 700, 2600))), FLUP, .10, -.1, "up", "start")
-S(add(.7 * nrm(slide(64, 52, F(13), .1, 1.2)), .6 * nrm(G.creak(r_(), F(12), 210, 140, 26))), SAG, .13, 0, "... it sags", "start")
+S(add(.7 * nrm(slide(64, 52, F(13), .1, 1.2)), .6 * nrm(G.creak(r_(), F(12), 620, 430, 38))), SAG, .13, 0, "... it sags", "start")
 S(shape(colored(ns(F(DRAINED - YUCK - 2)), r_(), .6), lambda T, Fq: np.exp(-.5 * (np.log2(np.maximum(Fq[:, None], 20) / (3600 * .1 ** (T / F(DRAINED - YUCK - 2)))[None, :]) / .5) ** 2), 1024, 256) * np.linspace(1, .3, ns(F(DRAINED - YUCK - 2))), YUCK + 2, .13, 0, "the colours drain out", "start")
 S(add(nrm(bloop(520, 260, .13, .04)), .6 * nrm(G.quills(r_(), .18, 90)), .4 * nrm(G.flap(r_(), .1, 500, 2200))), CURL, .20, .4, "the hedgehog rolls up")
 # ---- the lights go down, the moon
 S(add(nrm(G.clack(r_(), .62)), .8 * THUMP(150, 48, .5, .10), at(.35 * nrm(slide(50, 31, .8, .3, .6)), .03)), DARK, .42, 0, "ka-chunk: the house lights go down")
-S(G.creak(r_(), F(MOONUP - MOON), 190, 250, 21), MOON, .16, -.45, "somebody winches up the moon", "start"); S(ting(98, .9), MOONUP, .15, -.35, "ting: there it is")
+S(add(*(at(nrm(G.tock(r_(), 760 + 22 * j, .06)) * (.8 + .2 * (j % 2)), .052 * j) for j in range(max(2, int(F(MOONUP - MOON) / .052))))), MOON, .12, -.45, "somebody winches up the moon", "start"); S(ting(98, .9), MOONUP, .15, -.35, "ting: there it is")
 # ---- the study
 for j, f in enumerate(MV["chipUp"]): S(add(nrm(slide(69 + 3 * (j % 2), 79 + 3 * (j % 2), .22, .12)), .4 * nrm(G.flap(r_(), .06, 900, 3000))), f, .12, (-.35, .35, 0)[min(j, 2)], "a chip hops up", "start")
 for j, f in enumerate(MV["chipDown"]):
@@ -168,7 +168,7 @@ S(add(nrm(bloop(420, 840, .12, .04)), .5 * nrm(ting(86, .5))), LISTENS, .16, 0, 
 for j, f in enumerate(MV["flips"]):
     if not taken(f): S(nrm(G.flap(r_(), .07, 600, 2800)), f, .14, (-.4, 0, .4)[j], "a tile flips")
 # ---- noisy eater ... the medal
-S(add(nrm(G.cloth(r_(), .55, 250, 1700, 4)), .5 * nrm(G.creak(r_(), .3, 180, 240, 38))), C["noisy"]["houseStares"], .20, .2, "rows and rows stand up and stare", "start"); S(add(nrm(I.pizz(51, r_(), .4)), .7 * nrm(G.creak(r_(), .16, 300, 420, 80))), GLARE, .20, .3, "that look")
+S(add(nrm(G.cloth(r_(), .55, 250, 1700, 4)), .5 * nrm(G.creak(r_(), .3, 430, 540, 46))), C["noisy"]["houseStares"], .20, .2, "rows and rows stand up and stare", "start"); S(add(nrm(I.pizz(51, r_(), .4)), .7 * nrm(G.creak(r_(), .16, 480, 620, 80))), GLARE, .20, .3, "that look")
 S(G.quills(r_(), .4, 90), 653, .13, .4, "the hedgehog bristles", "start"); S(add(nrm(ting(91, .9)), .6 * nrm(I.harp(75, r_(), .8))), GOLD, .19, 0, "golden light")
 MF = C["noisy"]["medalFly"]; S(slide(96, 74, F(MEDAL - MF) * .95, .14, 1.5, .25), MF, .12, 0, "something golden comes flying", "start")
 # ---- people hop and land, heads turn, eyes blink
@@ -191,7 +191,7 @@ for f in MV["bob"]:
     if not taken(f): S(G.tock(r_(), 980), f, .11, 0, "the chevron bounces")
 # ---- THE LAST LAUGH: nobody makes a sound. The hedgehog looks left. Right. At us
 for f, m, p, t_ in ((SEEL, 1250, -.5, "it looks left. tk"), (SEER, 1050, .5, "it looks right. tk"), (SEEUS, 850, 0, "it looks at us. tk")): S(add(nrm(pip(m)), .5 * nrm(squeak(86, 88 if p <= 0 else 84, .06))), f, .022, p, t_)
-S(G.creak(r_(), .16, 200, 230, 34), LAUGH + 5, .02, -.8, "somewhere a chair", "start")
+S(G.creak(r_(), .16, 560, 660, 52), LAUGH + 5, .02, -.8, "somewhere a chair", "start")
 S(add(nrm(G.paper(r_(), .2)), .5 * nrm(slide(74, 84, .24, .1))), EAT0, .028, .2, "one chip leaves the bag", "start")
 # ---- THE OVATION: single claps, more and more of them, through the loop cut into the first frames of the film
 d_ = F(TOTAL - RISE + 9); u_ = lambda f: float((f - RISE) / (TOTAL - RISE + 9)); CL = [(0, .5), (u_(RISE + 4), .75), (u_(RISE + 9), 1), (u_(TOTAL - 4), 1), (u_(TOTAL), .7), (u_(TOTAL + 3), .3), (u_(TOTAL + 6), .05), (u_(TOTAL + 7), 0), (1, 0)]
@@ -344,21 +344,21 @@ def balance(steps=26, floor=1.0, aim=2.0, cap=7.0): # THE SCRIPT FINDS ITS OWN G
     if not JIT: json.dump({key: [round(20 * np.log10(s_[3] / q), 3), round(d_, 3)] for key, s_, q, d_ in zip(KEY, SY, G0, DIP)}, open(GF, "w"))
     print(f"balance: {it + 1} rounds, {len(lift)} of {len(SY)} effects adjusted (gain dB, band dip dB):", [(float(a_), float(b_), c_, d_) for a_, b_, c_, d_ in sorted(lift, key=lambda q: -abs(q[0]))[:12]]); return DRYSFX, sfx, bed, g, B, aud
 DRYSFX, sfx, bed, g, B, aud = balance()
-raw = v + B; W_ = np.interp(FR - CRU, [-.4, -.1, 4.5, 9], [0, 1, 1, 0]); raw = raw + circ(lambda z: signal.sosfiltfilt(SO15, z, axis=-1), W_ * (.76 * np.tanh(raw / .60) - raw))      # the biggest crunch: all its layers squeezed into one block, so that the limiter need not turn it down
+raw = v + B; W_ = np.interp(FR - CRU, [-.4, -.1, 4.5, 9], [0, 1, 1, 0]); raw = raw + circ(lambda z: signal.sosfiltfilt(SO15, z, axis=-1), W_ * (.72 * np.tanh(raw / .64) - raw))      # the biggest crunch: all its layers squeezed into one block, so that the limiter need not turn it down
 CEIL = float(os.environ.get("CEIL", -2.1))
 def limit(x): x = x * 10 ** (-.4 * W_ / 20); return circ(lambda z: limiter(z, CEIL, 0.003, 0.06, 0.002), x)
 gain = 0.0; AG = np.zeros(N // 480)                  # AG: a few dB less, for some milliseconds, exactly where the AAC encoder of the final film would overshoot
 def aac(x):                                          # the way the film is muxed: AAC 256k and back
     with tempfile.TemporaryDirectory() as td:
         q = ["ffmpeg", "-loglevel", "error", "-y"]; write_wav(td + "/x.wav", x); subprocess.run(q + ["-i", td + "/x.wav", "-c:a", "aac", "-b:a", "256k", td + "/a.m4a"], check=True); subprocess.run(q + ["-i", td + "/a.m4a", "-c:a", "pcm_s24le", td + "/a.wav"], check=True); return read_wav(td + "/a.wav")[0]
-for round_ in range(8):
-    agc = 10 ** (np.interp(np.arange(N), np.arange(len(AG)) * 480 + 240, ndimage.gaussian_filter1d(ndimage.minimum_filter1d(AG, 5, mode="wrap"), 1.0, mode="wrap")) / 20)
+for round_ in range(14):
+    agc = 10 ** (np.interp(np.arange(N), np.arange(len(AG)) * 480 + 240, ndimage.gaussian_filter1d(ndimage.minimum_filter1d(AG, 3, mode="wrap"), .7, mode="wrap")) / 20)
     for _ in range(16):
         mix = limit(raw * 10 ** (gain / 20)) * agc; l = integrated(mix); gain += -15.0 - l
         if abs(l + 15) < 0.01: break
     y_ = aac(mix)[:, :N]; y_ = np.pad(y_, ((0, 0), (0, N - y_.shape[1]))); up_ = 20 * np.log10(np.abs(signal.resample_poly(y_, 4, 1, axis=-1)).max(0)[:N * 4].reshape(-1, 1920).max(1) + EPS); over = np.maximum(up_ + 1.75, 0)
     if over.max() == 0: break
-    AG -= np.where(over > 0, over + .2, 0)
+    AG -= np.where(over > 0, np.minimum(.55 * over + .1, .8), 0)
 print(f"AAC guard: {round_ + 1} round(s), deepest {AG.min():.1f} dB at frame {int(np.argmin(AG)) * 480 / SPF:.0f}")
 g_ = 10 ** (gain / 20)
 
