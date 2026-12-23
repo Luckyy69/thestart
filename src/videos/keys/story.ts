@@ -216,8 +216,8 @@ export const BOUNCE: [number, number, number][] = [[483, -1.9, 2.12], [490, -0.7
 export const wordAt = (f: number): WordS => {
   const off: WordS = { on: false, p: [0, -20, 0], s: 1, r: [0, 0, 0], sq: 0, glow: 0 };
   if (f >= BEAT.shout - 1 && f < 157) {
-    const g = f - BEAT.shout, u = clamp01((g + 1) / 6), e = 1 - Math.pow(1 - u, 2.2), out = smooth((f - 149) / 7), p: V3 = [0.42 - 0.01 * e - 1.2 * out, 1.22 + 0.93 * e + 1.1 * out, 0.34 - 0.2 * e - 7 * out];
-    return { on: out < 0.98, p, s: (0.1 + 0.87 * whip(f, BEAT.shout - 2, 7, 0, 0.14)) * (1 + ring(f, BEAT.loud, 0.09, 4, 0.8)) * (1 - 0.4 * out), r: [0, 0.16 + 0.1 * Math.sin(g * 0.25), 0.03 * Math.sin(g * 0.4) + ring(f, BEAT.loud, 0.04, 4, 0.9)], sq: ring(f, BEAT.shout + 6, -0.1, 3, 0.9), glow: 1 };
+    const g = f - BEAT.shout, u = clamp01((g + 1) / 6), e = 1 - Math.pow(1 - u, 2.2), out = smooth((f - 149) / 7), p: V3 = [0.42 - 0.01 * e - 0.62 * out, 1.22 + 0.93 * e + 0.12 * out, 0.34 - 0.2 * e - 0.5 * out];
+    return { on: out < 0.98, p, s: (0.1 + 0.87 * whip(f, BEAT.shout - 2, 7, 0, 0.14)) * (1 + ring(f, BEAT.loud, 0.09, 4, 0.8)) * (1 - 0.95 * out), r: [0, 0.16 + 0.1 * Math.sin(g * 0.25), 0.03 * Math.sin(g * 0.4) + ring(f, BEAT.loud, 0.04, 4, 0.9)], sq: ring(f, BEAT.shout + 6, -0.1, 3, 0.9), glow: 1 };
   }
   if (f >= BEAT.brain && f < BEAT.picture) {
     let i = 0; while (i < BOUNCE.length - 2 && f >= BOUNCE[i + 1][0]) i++; const [a, x0, y0] = BOUNCE[i], [b, x1, y1] = BOUNCE[i + 1], u = clamp01((f - a) / (b - a)), h = i === 2 ? 0.34 : 0.16, s1 = smooth((f - BEAT.wake - 7) / 9), land = f >= BEAT.wake;
@@ -235,7 +235,7 @@ export const bubbleKAt = (f: number) => (f < BEAT.name - 5 || f >= 444 ? 0 : whi
 /** THE DUCK: hidden in the mess ... named: she glows, grows, hops down to ADA */
 export const duckAt = (f: number): { p: V3; s: number; rot: number; sq: number; glow: number } => {
   const g = smooth((f - BEAT.spot + 3) / 5), J0 = 446, J1 = BEAT.full; if (f < J0) return { p: DUCK_B, s: 0.3 + 0.17 * whip(f, BEAT.spot - 3, 8, 0.1, 0.2), rot: -0.16 + 0.12 * Math.sin((f - BEAT.spot) * 0.7) * g * Math.exp(-Math.max(0, f - BEAT.spot) / 9), sq: ring(f, BEAT.spot, 0.12, 3, 0.9) - 0.1 * smooth((f - 442) / 3), glow: g };
-  if (f < J1) { const u = (f - J0) / (J1 - J0); const q = jump(f, J0, J1, DUCK_B, DUCK_D, 0.12), sx = smooth(u * 2.4); q[0] = DUCK_B[0] + (DUCK_D[0] - DUCK_B[0]) * sx; q[2] = DUCK_B[2] + (DUCK_D[2] - DUCK_B[2]) * smooth(u * 1.7); return { p: q, s: 0.47 - 0.24 * smooth(u * 1.9), rot: -0.16 * (1 - u), sq: 0.08, glow: 1 }; }
+  if (f < J1) { const u = (f - J0) / (J1 - J0); const q = jump(f, J0, J1, DUCK_B, DUCK_D, 0.12), sx = smooth(u * 2.4); q[0] = DUCK_B[0] + (DUCK_D[0] - DUCK_B[0]) * sx + 0.07 * Math.sin(Math.PI * u); q[2] = DUCK_B[2] + (DUCK_D[2] - DUCK_B[2]) * smooth(u * 1.7); return { p: q, s: 0.47 - 0.24 * smooth(u * 1.9), rot: -0.16 * (1 - u), sq: 0.08, glow: 1 }; }
   return { p: at(DUCK_D, 0, 0.05 * Math.abs(Math.sin(clamp01((f - BEAT.full - 9) / 8) * Math.PI)), 0), s: 0.23, rot: 0.05 * Math.sin(f * 0.35), sq: ring(f, J1, -0.24, 3, 0.9) + ring(f, BEAT.full + 17, -0.12, 3, 0.9), glow: 0.8 };
 };
 

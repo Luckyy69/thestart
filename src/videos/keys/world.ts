@@ -1,4 +1,4 @@
-// OWNER: lead. The "Keys" world: sky + light rig per LOOK (looks.ts), then every module's update(id, f, cam): sets.ts (terrace, diner, lab), lightfx.ts, then the cast + FX cards. update() may run twice in
+// OWNER: lead. The "Keys" world: sky + light rig per LOOK (looks.ts), then every module's update(id, f, cam): sets.ts (porch, study, brain), lightfx.ts, then the cast + FX cards. update() may run twice in
 // one frame (two views: story viewsAt): everything is a pure function of (shot id, frame).
 // THE KEY LIGHT is a WORLD bearing (LookDef.sunAz: deg, atan2(z, x) toward the light; 90 = from the lens side) + sunEl.
 import * as THREE from "three";
