@@ -105,7 +105,7 @@ export const DOOR = { x0: 0.12, x1: 1.06, h: 1.98, lock: [0.95, 1.1] as [number,
 export const PANDA_W: V3 = [0.87, 0.75, 0.5], PANDA_D: V3 = [1.27, 0.66, -1.24];
 /** THE BOARD of the study and the DUCK's place on it; where she lands: on the desk before ADA */
 export const BOARD = { z: -1.5, x0: -2.3, x1: 2.3, y0: 0.55, y1: 4.35 };
-export const DUCK_B: V3 = [200.36, 2.12, -1.44], DUCK_D: V3 = [200.0, 0.735, 0.62];
+export const DUCK_B: V3 = [200.36, 2.12, -1.44], DUCK_D: V3 = [200.0, 0.735, 0.88];
 /** THE PICTURES in his head: [x, y] of every square frame (z = GAL_Z); KEYPIC = the big one in the middle */
 export const GAL_Z = -1.35, KEYPIC: V3 = [400, 2.2, -1.28];
 export const GAL: [number, number, string][] = [
@@ -189,7 +189,7 @@ export const thingsAt = (id: number, f0: number): Thing[] => {
 export type KeyS = { mode: "hat" | "free" | "none"; strap: number; p: V3; s: number; rot: number; sq: number; glow: number };
 const jump = (f: number, f0: number, f1: number, A: V3, B: V3, h: number): V3 => { const u = clamp01((f - f0) / (f1 - f0)), q = mix(A, B, u); q[1] += 4 * h * u * (1 - u); return q; };
 /** where they lie on the snow between the two (698 - 774), and the hops along the wall towards the lock */
-export const KEY_LIE: V3 = [0.52, 0.8, 0.6];
+export const KEY_LIE: V3 = [0.55, 0.8, 0.6];
 const LIE = -1.12;
 export const keysAt = (f0: number): KeyS => {
   const o = (q: Partial<KeyS>): KeyS => ({ mode: "free", strap: 0, p: [0, 0, 0], s: 0.3, rot: LIE, sq: 0, glow: 0, ...q }), f = hookSide(f0) ? clockOf(f0) : f0;
@@ -201,7 +201,7 @@ export const keysAt = (f0: number): KeyS => {
   }
   if (f < BEAT.laugh) return o({ p: at(KEY_LIE, 0, 0.012 * Math.abs(cycSin(f, 0.5)), 0), s: 0.32, glow: 0.8, sq: ring(f, 709, -0.12, 3, 0.9) + ring(f, 739, -0.12, 3, 0.9) + 0.015 * cycSin(f, 1), rot: LIE + 0.05 * cycSin(f, 0.5) });
   // the last laugh: hop ... hop ... (that was the door) ... and they fall flat
-  const K0: V3 = [0.5, 0.8, 0.6], K1: V3 = [0.62, 0.8, 0.56], K2: V3 = [0.74, 0.8, 0.52], a = BEAT.hop1, b = BEAT.hop2, L1 = a + 7, L2 = b + 7, sg = smooth((f - BEAT.open - 1) / 5);
+  const K0: V3 = [0.57, 0.8, 0.6], K1: V3 = [0.67, 0.8, 0.56], K2: V3 = [0.75, 0.8, 0.52], a = BEAT.hop1, b = BEAT.hop2, L1 = a + 7, L2 = b + 7, sg = smooth((f - BEAT.open - 1) / 5);
   const p = f < a ? K0 : f < L1 ? jump(f, a, L1, K0, K1, 0.13) : f < b ? K1 : f < L2 ? jump(f, b, L2, K1, K2, 0.15) : K2, air = (f > a && f < L1) || (f > b && f < L2);
   return o({ p: [p[0], p[1] - 0.03 * sg, p[2]], s: 0.32, glow: 0.8 - 0.5 * sg, sq: (air ? 0.12 : 0) - 0.16 * win(f, a - 4, a + 0.5, 3, 1) - 0.18 * win(f, b - 4, b + 0.5, 3, 1) + ring(f, L1, -0.16, 2, 1) + ring(f, L2, -0.18, 2.4, 0.95) - 0.06 * sg, rot: LIE + (air ? 0.35 : 0) + 0.12 * win(f, b - 3, b + 1, 2, 1) - 0.3 * sg });
 };
@@ -216,8 +216,8 @@ export const BOUNCE: [number, number, number][] = [[483, -1.9, 2.12], [490, -0.7
 export const wordAt = (f: number): WordS => {
   const off: WordS = { on: false, p: [0, -20, 0], s: 1, r: [0, 0, 0], sq: 0, glow: 0 };
   if (f >= BEAT.shout - 1 && f < 157) {
-    const g = f - BEAT.shout, u = clamp01((g + 1) / 6), e = 1 - Math.pow(1 - u, 2.2), out = smooth((f - 149) / 7), p: V3 = [0.42 + 0.01 * e - 1.2 * out, 1.22 + 0.93 * e + 1.1 * out, 0.34 - 0.2 * e - 7 * out];
-    return { on: out < 0.98, p, s: (0.1 + 0.96 * whip(f, BEAT.shout - 2, 7, 0, 0.14)) * (1 + ring(f, BEAT.loud, 0.09, 4, 0.8)) * (1 - 0.4 * out), r: [0, 0.16 + 0.1 * Math.sin(g * 0.25), 0.03 * Math.sin(g * 0.4) + ring(f, BEAT.loud, 0.04, 4, 0.9)], sq: ring(f, BEAT.shout + 6, -0.1, 3, 0.9), glow: 1 };
+    const g = f - BEAT.shout, u = clamp01((g + 1) / 6), e = 1 - Math.pow(1 - u, 2.2), out = smooth((f - 149) / 7), p: V3 = [0.42 - 0.01 * e - 1.2 * out, 1.22 + 0.93 * e + 1.1 * out, 0.34 - 0.2 * e - 7 * out];
+    return { on: out < 0.98, p, s: (0.1 + 0.87 * whip(f, BEAT.shout - 2, 7, 0, 0.14)) * (1 + ring(f, BEAT.loud, 0.09, 4, 0.8)) * (1 - 0.4 * out), r: [0, 0.16 + 0.1 * Math.sin(g * 0.25), 0.03 * Math.sin(g * 0.4) + ring(f, BEAT.loud, 0.04, 4, 0.9)], sq: ring(f, BEAT.shout + 6, -0.1, 3, 0.9), glow: 1 };
   }
   if (f >= BEAT.brain && f < BEAT.picture) {
     let i = 0; while (i < BOUNCE.length - 2 && f >= BOUNCE[i + 1][0]) i++; const [a, x0, y0] = BOUNCE[i], [b, x1, y1] = BOUNCE[i + 1], u = clamp01((f - a) / (b - a)), h = i === 2 ? 0.34 : 0.16, s1 = smooth((f - BEAT.wake - 7) / 9), land = f >= BEAT.wake;
@@ -235,8 +235,8 @@ export const bubbleKAt = (f: number) => (f < BEAT.name - 5 || f >= 444 ? 0 : whi
 /** THE DUCK: hidden in the mess ... named: she glows, grows, hops down to ADA */
 export const duckAt = (f: number): { p: V3; s: number; rot: number; sq: number; glow: number } => {
   const g = smooth((f - BEAT.spot + 3) / 5), J0 = 446, J1 = BEAT.full; if (f < J0) return { p: DUCK_B, s: 0.3 + 0.17 * whip(f, BEAT.spot - 3, 8, 0.1, 0.2), rot: -0.16 + 0.12 * Math.sin((f - BEAT.spot) * 0.7) * g * Math.exp(-Math.max(0, f - BEAT.spot) / 9), sq: ring(f, BEAT.spot, 0.12, 3, 0.9) - 0.1 * smooth((f - 442) / 3), glow: g };
-  if (f < J1) { const u = (f - J0) / (J1 - J0); const q = jump(f, J0, J1, DUCK_B, DUCK_D, 0.12), sx = smooth(u * 2.4); q[0] = DUCK_B[0] + (DUCK_D[0] - DUCK_B[0]) * sx; q[2] = DUCK_B[2] + (DUCK_D[2] - DUCK_B[2]) * smooth(u * 1.7); return { p: q, s: 0.47 - 0.2 * smooth(u * 1.9), rot: -0.16 * (1 - u), sq: 0.08, glow: 1 }; }
-  return { p: at(DUCK_D, 0, 0.05 * Math.abs(Math.sin(clamp01((f - BEAT.full - 9) / 8) * Math.PI)), 0), s: 0.27, rot: 0.05 * Math.sin(f * 0.35), sq: ring(f, J1, -0.24, 3, 0.9) + ring(f, BEAT.full + 17, -0.12, 3, 0.9), glow: 0.8 };
+  if (f < J1) { const u = (f - J0) / (J1 - J0); const q = jump(f, J0, J1, DUCK_B, DUCK_D, 0.12), sx = smooth(u * 2.4); q[0] = DUCK_B[0] + (DUCK_D[0] - DUCK_B[0]) * sx; q[2] = DUCK_B[2] + (DUCK_D[2] - DUCK_B[2]) * smooth(u * 1.7); return { p: q, s: 0.47 - 0.24 * smooth(u * 1.9), rot: -0.16 * (1 - u), sq: 0.08, glow: 1 }; }
+  return { p: at(DUCK_D, 0, 0.05 * Math.abs(Math.sin(clamp01((f - BEAT.full - 9) / 8) * Math.PI)), 0), s: 0.23, rot: 0.05 * Math.sin(f * 0.35), sq: ring(f, J1, -0.24, 3, 0.9) + ring(f, BEAT.full + 17, -0.12, 3, 0.9), glow: 0.8 };
 };
 
 // ================================================================ THE LIBRARY ================================================================
@@ -400,7 +400,7 @@ const X = (x: number): V3 => [x, 0, 0], SX = (x: number): V3 => at(STUDY, x, 0, 
 /** THE HOOK camera (wrapped clock -12 .. 83; cut at 50) */
 const HOOK_A: CK[] = [FR(-12, X(0.04), 1.32, 0.485, 34, 8, { cy: 1.5 }), FR(50, X(0.04), 1.24, 0.495, 34, 5, { cy: 1.5, ease: "push" })];
 const HOOK_B: CK[] = [FR(50, at(PANDA_W, 0.02, 0, 0), 0.98, 0.56, 36, -5, { hy: 0.36, cy: 0.52 }), FR(83, at(PANDA_W, 0.0, 0, 0), 0.88, 0.555, 36, -3, { hy: 0.36, cy: 0.5, ease: "push" })];
-const CB = 0.45, CV = 0.3;
+const CB = 0.435, CV = 0.3;
 export const CAMS: Record<number, CK[]> = {
   2: [FR(83, X(0), 1.36, 0.45, 36, 8, { cy: 1.5 }), FR(95, X(0), 1.26, 0.45, 36, 7, { cy: 1.48 }), FR(117, X(0), 1.2, 0.45, 36, 5, { cy: 1.46, ease: "push" }),
     FR(117, X(CV), 1.64, 0.535, 38, 26, { cy: 1.42 }), FR(157, X(CV), 1.6, 0.535, 38, 24, { cy: 1.42, ease: "push" }),
@@ -413,7 +413,7 @@ export const CAMS: Record<number, CK[]> = {
   5: [FR(485, BX(0), 1.6, 0.555, 42, -4, { cy: 1.56 }), FR(522, BX(0), 1.55, 0.55, 42, 0, { cy: 1.56, ease: "push" }), FR(522, BX(0), 1.5, 0.535, 42, 3, { cy: 1.56 }), FR(566, BX(0), 1.43, 0.525, 42, 0, { cy: 1.55, ease: "push" })],
   6: [FR(566, X(0), 1.1, 0.475, 34, 4, { cy: 1.36 }), FR(596, X(0), 1.03, 0.47, 34, 2, { cy: 1.34, ease: "push" }), FR(596, X(0), 1.36, 0.33, 36, -2, { cy: 1.62 }), FR(621, X(0), 1.32, 0.34, 36, 0, { cy: 1.6, ease: "push" }),
     FR(621, X(0.05), 1.18, 0.47, 34, 3, { cy: 1.42 }), FR(666, X(0.06), 1.1, 0.47, 34, 1, { cy: 1.4, ease: "push" }), FR(666, X(CV), 1.64, 0.55, 40, 28, { cy: 1.36 }), FR(698, X(CV), 1.6, 0.55, 40, 26, { cy: 1.36, ease: "push" })],
-  7: [FR(698, X(CB), 1.66, 0.53, 38, -3, { cy: 1.5 }), FR(710, X(CB), 1.63, 0.53, 38, -3.5, { cy: 1.48 }), FR(774, X(CB), 1.6, 0.53, 38, -5, { cy: 1.48, ease: "push" }), FR(774, X(0.47), 1.66, 0.44, 38, -5, { cy: 1.62 }), FR(816, X(0.47), 1.63, 0.44, 38, -4.5, { cy: 1.6, ease: "push" })],
+  7: [FR(698, X(CB), 1.66, 0.53, 38, -3, { cy: 1.5 }), FR(710, X(CB), 1.63, 0.53, 38, -3.5, { cy: 1.48 }), FR(774, X(CB), 1.6, 0.53, 38, -5, { cy: 1.48, ease: "push" }), FR(774, X(0.45), 1.7, 0.44, 38, -5, { cy: 1.62 }), FR(816, X(0.45), 1.68, 0.44, 38, -4.5, { cy: 1.6, ease: "push" })],
 };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
