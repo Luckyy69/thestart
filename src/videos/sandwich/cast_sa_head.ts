@@ -79,7 +79,7 @@ const palHair = (p: Pen, s: HeadS) => {
 };
 /** MOM: a warm brown side parting over the forehead and ONE wide, low knot lying on the back of her head (behind the cap); her square reading glasses are pushed up on the hair */
 const momKnot = (p: Pen, s: HeadS) => {
-  const c = FOLK.mom[3], x = (0.02 - 0.42 * Math.sin(s.yaw) + 0.5 * s.hl) * a, y = (-0.99 - 0.13 * s.hy) * a;
+  const c = FOLK.mom[3], x = (0.02 - 0.42 * Math.sin(s.yaw) + 0.5 * s.hl) * a, y = (-1.1 - 0.13 * s.hy) * a;
   p.shadedFill(blobPts(x, y, { a: 0.62 * a, b: 0.3 * a, nTop: 2.3, nBot: 2.2, egg: 0, asym: 0, rot: 0, noise: 0, seed: 1 }, 48), c, mul(c, SH_HAIR), s.lt, 0.5 * a, 0.35); p.ell(x, y, 0.62 * a, 0.3 * a, null, 5);
   p.stroke(thru([x - 0.46 * a, y + 0.04 * a], [x - 0.12 * a, y - 0.2 * a], [x + 0.36 * a, y - 0.12 * a], 12), 0.07 * a, rgba(FOLK.mom[4], 0.9)); p.stroke(thru([x - 0.3 * a, y + 0.13 * a], [x + 0.05 * a, y - 0.03 * a], [x + 0.46 * a, y + 0.03 * a], 12), 0.03 * a, rgba("#3f2014", 0.45));
   const X = x, Y = y + 0.24 * a; p.poly(rrect(X - 0.5 * a, Y - 0.06 * a, X + 0.5 * a, Y + 0.08 * a, 0.05 * a), "#ff6b57", 4.5);   // (a flat coral band round its foot)

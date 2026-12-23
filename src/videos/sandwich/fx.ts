@@ -53,7 +53,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 2) { if (f < 137) for (const s of [-1, 1]) LANDS.twins.forEach((L, i) => roll([s * 0.27, Y, Zp], 0.34, i === 4 ? 0.2 : 0.12, f - L, 11 + i + s, i === 4 ? 3 : 2)); else roll([-0.3, Y, Zp], 0.34, 0.16, f - BEAT.boring - 3, 23, 3, 0.03, 1, "grey"); }
   if (id === 3 && f >= 243) LANDS.own.forEach((L, i) => roll([-0.24, Y, Zp], 0.34, i === 4 ? 0.2 : 0.12, f - L, 31 + i, i === 4 ? 3 : 2));
   if (id === 5) { roll([LAB[0], Y - 0.02, 0.9], 0.62, 0.22, f - BEAT.bowlLand, 41, 3); if (f >= BEAT.pop && f < BEAT.pop + 7) for (let j = 0; j < 9; j++) { const a = j * 0.7, e = 1 - Math.pow(1 - (f - BEAT.pop) / 7, 2); pf([LAB[0] + Math.cos(a) * (0.25 + 0.34 * e), 2.02 + Math.sin(a) * (0.1 + 0.2 * e), 0.02], 0.3 * (1 - 0.3 * e), j, 1 - (f - BEAT.pop) / 7.2, 0.8, "ghost"); } }
-  if (id === 7 && f >= 627) { [648, 655, 662].forEach((L, i) => roll([200.42, i ? 0.03 : 0.23, [-3.85, -2.2, -0.9][i]], 0.45, 0.3, f - L, 51 + i, 3, 0.06)); roll([200.3, Y, Zp], 0.34, 0.24, f - BEAT.arrive, 57, 4); roll([200.3, Y, Zp], 0.34, 0.14, f - 711, 59, 2); }
+  if (id === 7 && f >= 627) { [648, 655, 662].forEach((L, i) => roll([200.42, i ? 0.03 : 0.23, [-3.85, -2.2, -0.9][i]], 0.45, 0.3, f - L, 51 + i, 3, 0.06)); roll([200.34, Y, Zp], 0.34, 0.24, f - BEAT.arrive, 57, 4); roll([200.34, Y, Zp], 0.34, 0.14, f - 711, 59, 2); }
   if (id === 9) roll([-0.24, Y, Zp], 0.34, 0.2, f - 700, 61, 3);
   if (id === 7 && f >= BEAT.bored && f < 608) roll([200, Y, 0.42], 0.4, 0.2, f - BEAT.bored - 3, 63, 3, 0.03, 1, "grey");
   // THE GHOSTS: pale blue, glowing sandwiches (their poof when they melt into him)

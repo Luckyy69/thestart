@@ -128,7 +128,7 @@ export const inShot = (id: number): Who[] => (id === 1 || id === 2 || id === 8 ?
 /** where everybody stands at frame f (undefined = not in the film now) */
 export const placeOf = (w: Who, f0: number): V3 | undefined => {
   const hk = hookSide(f0), f = hk ? clockOf(f0) : f0;
-  if (w === "bean") return hk ? (f < 46 ? [-0.25, 0, 0] : [-0.37, 0, -0.55]) : f < 137 ? [-0.44, 0, 0] : f < 189 ? [-0.02, 0, 0] : f < 206 ? undefined : f < 243 ? [0.36, 0, 0] : f < 339 ? [0, 0, 0] : f < 511 ? undefined : f < 721 ? [0, 0, 0] : f < 780 ? [-0.43, 0, 0] : f < 796 ? [-0.41, 0, 0] : undefined;
+  if (w === "bean") return hk ? (f < 46 ? [-0.25, 0, 0] : [-0.35, 0, -0.55]) : f < 137 ? [-0.44, 0, 0] : f < 189 ? [-0.02, 0, 0] : f < 206 ? undefined : f < 243 ? [0.36, 0, 0] : f < 339 ? [0, 0, 0] : f < 511 ? undefined : f < 721 ? [0, 0, 0] : f < 780 ? [-0.43, 0, 0] : f < 796 ? [-0.41, 0, 0] : undefined;
   if (w === "mom") return hk ? (f < 46 ? [0.38, 0, -0.62] : [0.3, 0, 0]) : f < 137 ? [0.44, 0, 0] : f >= 721 && f < 796 ? [f < 780 ? 0.43 : 0.41, 0, 0] : undefined;
   if (w === "pal") return f >= 339 && f < 511 ? LAB : undefined;
   return f >= BEAT.iris0 && f < 339 ? DIN : f >= 552 && f < 627 ? at(DIN, -0.17, 0, 0) : f >= 627 && f < 681 ? at(DIN, -0.36, 0, 0) : f >= 681 && f < 721 ? DIN : undefined;
@@ -228,7 +228,7 @@ export const sandsAt = (id: number, f0: number): Sand[] => {
     if (f < 608) {      // one more ghost lands: "again?"
       const L = BEAT.ghostLast, u = (f - (L - 12)) / 12, slot = at(DIN, 0.36, PT, PZ); if (u > 0) out.push(SD("gh9", u < 1 ? [slot[0] + 0.75 * (1 - u), slot[1] + 0.95 * (1 - u * u), slot[2]] : slot, { ghost: true, sq: u < 1 ? 0.06 : ring(f, L, -0.17, 2.6, 0.9) + ring(f, BEAT.bored + 3, 0.12, 3, 0.9) - 0.08 * smooth((f - 598) / 5), lean: -0.2 * Math.max(0, 1 - u), face: f < BEAT.bored ? FC({ mouth: "smile", mk: 0.6, blush: 0.4, look: [-0.8 * smooth((f - 570) / 3), -0.3] }) : FC({ mouth: "o", mk: 0.3, look: [-0.9, 0], worry: 8, eyeK: 0.4, blush: 0.3 }) }));
     } else {            // THE STAR: through the doors, three hops down the carpet, up on the table
-      const S0 = at(DIN, DOOR.x, DOOR.stage, DOOR.z - 0.5), st = [S0, at(DIN, 0.42, DOOR.stage, DOOR.z + 0.55), at(DIN, 0.42, 0.02, -2.2), at(DIN, 0.4, 0.02, -0.9), at(DIN, 0.3, PT, PZ)] as V3[], ft = [BEAT.enter, 648, 655, 662, BEAT.arrive], hh = [0.12, 0.2, 0.26, 0.42];
+      const S0 = at(DIN, DOOR.x, DOOR.stage, DOOR.z - 0.5), st = [S0, at(DIN, 0.42, DOOR.stage, DOOR.z + 0.55), at(DIN, 0.42, 0.02, -2.2), at(DIN, 0.4, 0.02, -0.9), at(DIN, 0.34, PT, PZ)] as V3[], ft = [BEAT.enter, 648, 655, 662, BEAT.arrive], hh = [0.12, 0.2, 0.26, 0.42];
       if (f >= BEAT.doors) { let p = st[0], sq = 0; if (f >= ft[4]) { p = st[4]; sq = ring(f, ft[4], -0.2, 3.4, 0.85); } else for (let i = 0; i < 4; i++) if (f >= ft[i]) { p = jump(f, ft[i], ft[i + 1], st[i], st[i + 1], hh[i]); const v = clamp01((f - ft[i]) / (ft[i + 1] - ft[i])); sq = -0.16 * Math.exp(-v * 7) + 0.1 * Math.sin(v * Math.PI); }
         const j = f >= BEAT.new - 5 ? jump(f, BEAT.new, BEAT.new + 12, st[4], st[4], 0.16) : p; out.push(SD("star", j, { s: T(f, [[634, 1.45], [662, 1.3], [670, 1]]), sq: sq + 0.02 * cycSin(f, 1) + (f >= 691 ? T(f, [[691, 0], [696, -0.16], [699, 0.14], [709, 0.04], [711, -0.14], [715, 0.03], [718, 0]]) : 0), lean: 0.05 * cycSin(f, 0.5), glow: 1, face: FC({ happy: f < 672 ? 0 : win(f, 674, 722, 3, 1), mouth: "grin", mk: 1, brow: 6, look: [-0.2, -0.1], eyeK: 0.2 }) })); }
     }
@@ -247,7 +247,7 @@ export const platesAt = (id: number, f0: number): V3[] => {
   const f = clockOf(f0), Y = TABLE.top; if (id === 1 || (id === 8 && f0 >= BEAT.loopCut)) return [[f < 46 ? 0.13 : -0.12, Y, PZ]];
   if (id === 2) return f0 < 137 ? [[-0.27, Y, PZ], [0.27, Y, PZ]] : f0 < 189 ? [[-0.3, Y, PZ], [0.29, Y, PZ]] : [];
   if (id === 3) return f0 < 243 ? [] : [[-0.24, Y, PZ]]; if (id === 6) return [[0.24, Y, PZ]]; if (id === 9) return [[-0.24, Y, PZ]]; if (id === 8) return f0 < 796 ? [[0, Y, PZ]] : [];
-  if (id === 4) return [at(DIN, -0.27, Y, PZ), at(DIN, 0.27, Y, PZ)]; if (id === 7) return f0 < 608 ? [at(DIN, 0.36, Y, PZ)] : [at(DIN, 0.3, Y, PZ)]; return [];
+  if (id === 4) return [at(DIN, -0.27, Y, PZ), at(DIN, 0.27, Y, PZ)]; if (id === 7) return f0 < 608 ? [at(DIN, 0.36, Y, PZ)] : [at(DIN, 0.34, Y, PZ)]; return [];
 };
 /** a plate jumps with a landing (m) */
 export const plateHop = (id: number, f: number) => EVENTS.reduce((a, e) => a + (e.in.includes(id) && f >= e.f && f < e.f + 9 && !hookSide(f) ? 0.016 * e.kick * Math.abs(Math.sin((f - e.f) * 0.9)) * Math.exp(-(f - e.f) / 2.5) : 0), 0);
