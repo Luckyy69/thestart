@@ -128,8 +128,8 @@ export const inShot = (id: number): Who[] => (id === 1 || id === 2 || id === 8 ?
 /** where everybody stands at frame f (undefined = not in the film now) */
 export const placeOf = (w: Who, f0: number): V3 | undefined => {
   const hk = hookSide(f0), f = hk ? clockOf(f0) : f0;
-  if (w === "bean") return hk ? (f < 46 ? [-0.31, 0, 0] : [-0.35, 0, -0.55]) : f < 137 ? [-0.44, 0, 0] : f < 189 ? [-0.02, 0, 0] : f < 206 ? undefined : f < 243 ? [0.36, 0, 0] : f < 339 ? [0, 0, 0] : f < 511 ? undefined : f < 721 ? [0, 0, 0] : f < 780 ? [-0.43, 0, 0] : f < 796 ? [-0.41, 0, 0] : undefined;
-  if (w === "mom") return hk ? (f < 46 ? [0.45, 0, -0.62] : [0.3, 0, 0]) : f < 137 ? [0.44, 0, 0] : f >= 721 && f < 796 ? [f < 780 ? 0.43 : 0.41, 0, 0] : undefined;
+  if (w === "bean") return hk ? (f < 46 ? [-0.31, 0, 0] : [-0.365, 0, -0.55]) : f < 137 ? [-0.44, 0, 0] : f < 189 ? [-0.02, 0, 0] : f < 206 ? undefined : f < 243 ? [0.36, 0, 0] : f < 339 ? [0, 0, 0] : f < 511 ? undefined : f < 721 ? [0, 0, 0] : f < 780 ? [-0.43, 0, 0] : f < 796 ? [-0.41, 0, 0] : undefined;
+  if (w === "mom") return hk ? (f < 46 ? [0.45, 0, -0.62] : [0.35, 0, 0]) : f < 137 ? [0.44, 0, 0] : f >= 721 && f < 796 ? [f < 780 ? 0.43 : 0.41, 0, 0] : undefined;
   if (w === "pal") return f >= 339 && f < 511 ? LAB : undefined;
   return f >= BEAT.iris0 && f < 339 ? DIN : f >= 552 && f < 627 ? at(DIN, -0.17, 0, 0) : f >= 627 && f < 681 ? at(DIN, -0.36, 0, 0) : f >= 681 && f < 721 ? DIN : undefined;
 };
@@ -460,7 +460,7 @@ const EYE3: V3 = [0.073, 1.33, 0];
 const CAPF: V3 = [CAPY[0], 0, CAPY[2]];
 /** THE HOOK camera (wrapped clock -13 .. 78; cut at 46) */
 const HOOK_A: CK[] = [FR(-13, [0.0, 0, 0], 1.36, 0.5, 46, 1.5, { cy: 1.5 }), FR(28, [-0.02, 0, 0], 1.31, 0.5, 46, 0, { cy: 1.48, ease: "push" }), FR(46, [-0.03, 0, 0], 1.28, 0.5, 46, -1, { cy: 1.48, ease: "push" })];
-const HOOK_B: CK[] = [FR(46, [0.05, 0, 0], 1.3, 0.52, 46, -3, { cy: 1.42 }), FR(52, [0.06, 0, 0], 1.2, 0.545, 46, -2, { cy: 1.4, ease: "in" }), FR(78, [0.06, 0, 0], 1.17, 0.54, 46, -1, { cy: 1.4, ease: "push" })];
+const HOOK_B: CK[] = [FR(46, [0.04, 0, 0], 1.4, 0.52, 46, -3, { cy: 1.42 }), FR(52, [0.035, 0, 0], 1.29, 0.545, 46, -2, { cy: 1.4, ease: "in" }), FR(78, [0.035, 0, 0], 1.26, 0.54, 46, -1, { cy: 1.4, ease: "push" })];
 export const CAMS: Record<number, CK[]> = {
   2: [FR(78, [0, 0, 0], 1.6, 0.44, 42, 0, { cy: 1.5 }), FR(88, [0, 0, 0], 1.54, 0.44, 42, 0, { cy: 1.48 }), FR(137, [0, 0, 0], 1.51, 0.44, 42, 0, { cy: 1.46, ease: "push" }),
     FR(137, [-0.02, 0, 0], 1.3, 0.4, 44, 4, { cy: 1.5 }), FR(150, [-0.02, 0, 0], 1.25, 0.4, 44, 3, { cy: 1.5 }), FR(189, [-0.02, 0, 0], 1.19, 0.4, 44, 1, { cy: 1.48, ease: "push" }),

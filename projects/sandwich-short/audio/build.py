@@ -273,7 +273,7 @@ for s_ in MV["sands"]:
         if z is None and f not in C["cuts"]: S(bloop(520, 1050, .1, 1, .03), f, .10, (.3, -.3)[int(w[2:]) % 2], "a ghost hops into MINI")
         continue
     if np.abs(evs - f).min() > 1 and f not in HOPS3: hopS(f, .20, f"{w} hops up", p, 1.35)
-    if z and np.abs(evs - z).min() > 1: S(add(nrm(flop()), .45 * nrm(plate())), z, .36 if NEW < z < END else .22, p, f"{w} lands on the plate")
+    if z and np.abs(evs - z).min() > 1: S(add(nrm(flop()), .45 * nrm(plate())), z, .55 if NEW < z < END else .22, p, f"{w} lands on the plate")
 for g_h in C["ghosts"]: S(add(nrm(puff(.16, 2600, .035)), .6 * nrm(slide(79, 91, .14, .05))), g_h["melt"], .10, g_h["side"] * .2, "the ghost melts away: pff")
 for b_ in MV["bites"]: S(crunch(), b_["f"], .44, 0, "BITE: a dry crunch"); S(puff(.18, 3200, .04), b_["f"] + 1, .10, .1, "a crumb puff")
 # the star's way in: each hop is a note of the tune (up a skip, down, up)
