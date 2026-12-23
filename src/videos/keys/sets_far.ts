@@ -54,7 +54,7 @@ export class Far {
     Ls.forEach(([D, b, l, c], i) => this.sky.add(layer(D, b, l, c, i * 7.7 + 2)));
     this.c1 = new CloudCards(this.sky, "keBlue", [[-14, 21, 14], [18, 24, 13], [-36, 24, 16], [-52, 20, 14], [38, 22, 17]], 900, 0, "#ffd8d0", "#e8b0d8", "#9a94e8", "#5a74d4", -0.75);
     this.S = Array.from({ length: 220 }, (_, i) => [-75 + 125 * hash2(i, 1), 13 + 42 * hash2(i, 2), 4 + 9 * Math.pow(hash2(i, 3), 4), hash2(i, 4)]); this.st = new Glows(this.root, this.S.map(([az, el, s]) => ({ p: new THREE.Vector3(Math.sin(az * DEG) * Math.cos(el * DEG) * 850, Math.sin(el * DEG) * 850, -Math.cos(az * DEG) * Math.cos(el * DEG) * 850), s })), 0.5, true); this.st.mesh.renderOrder = -0.8;
-    this.A = [curtain(830, 3.1, 17, 27, 0.4), curtain(820, 11.7, 23, 26, 2.1), curtain(810, 23.3, 30, 25, 4.0)]; this.A.forEach((m) => this.sky.add(m));
+    this.A = [curtain(830, 3.1, 11, 24, 0.4), curtain(820, 11.7, 17, 25, 2.1), curtain(810, 23.3, 24, 25, 4.0)]; this.A.forEach((m) => this.sky.add(m));
   }
   update(id: number, f: number, cam: THREE.PerspectiveCamera) {
     const d = auroraAt(id, f), W = col("#ffffff"); this.sky.position.set(cam.position.x, cam.position.y - 1.2, cam.position.z); (this.st.mat.uniforms.uOff.value as THREE.Vector3).copy(this.sky.position); U.uD.value = d; void joyAt;

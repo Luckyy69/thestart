@@ -18,7 +18,7 @@ export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
 
 export const HOOK_LINES = ["SAY THIS", "WHEN YOU LOSE", "*YOUR KEYS*"];
-export const HOOK_OUT = 77, HOOK_TOP = 0.125, HOOK_BOTTOM = 0.285, HOOK_SIZE = 108, HOOK_WORD_GAP = 0.14;
+export const HOOK_OUT = 77, HOOK_TOP = 0.125, HOOK_BOTTOM = 0.285, HOOK_SIZE = 104, HOOK_WORD_GAP = 0.14;
 export const HOOK_PULSE = [20, 52];
 export const CAP_OFF: [number, number] = [0, 83];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
@@ -52,7 +52,7 @@ export const XFADE: Record<number, number> = {};
 /** light turns per shot [id, from, to, f0, f1]. Causes: the northern lights; the found keys light the whole village */
 export const LOOK_RAMPS: [number, Look, Look, number, number][] = [[3, "blue", "aurora", 241, 262], [6, "aurora", "joy", 672, 680]];
 /** every hard change of picture */
-export const CUTS = [50, 83, 117, 157, 192, 236, 282, 329, 387, 444, 485, 522, 566, 596, 621, 666, 698, 774, 816];
+export const CUTS = [50, 83, 117, 157, 192, 236, 282, 329, 365, 444, 485, 522, 566, 596, 621, 666, 698, 774, 816];
 export type View = { id: number; clip: "full" };
 export const viewsAt = (f: number): View[] => { const s = SHOTS.find((q) => f >= q.a && f < q.b); return [{ id: s && f >= 0 ? s.id : 1, clip: "full" }]; };
 export const shotAt = (f: number) => SHOTS[viewsAt(f)[0].id - 1];
@@ -102,7 +102,7 @@ export const DESK = { x0: -1.6, x1: 1.6, z0: 0.34, z1: 1.04, top: 0.72 };
 export const CABIN = { z: -1.6, x0: -0.14, eave: 2.42 };
 export const DOOR = { x0: 0.12, x1: 1.06, h: 1.98, lock: [0.95, 1.1] as [number, number] };
 /** the RED PANDA's two seats: on the end of the snowy wall, and (the last laugh) on the snowy crate right beside the door */
-export const PANDA_W: V3 = [0.9, 0.75, 0.5], PANDA_D: V3 = [1.27, 0.66, -1.24];
+export const PANDA_W: V3 = [0.87, 0.75, 0.5], PANDA_D: V3 = [1.27, 0.66, -1.24];
 /** THE BOARD of the study and the DUCK's place on it; where she lands: on the desk before ADA */
 export const BOARD = { z: -1.5, x0: -2.3, x1: 2.3, y0: 0.55, y1: 4.35 };
 export const DUCK_B: V3 = [200.36, 2.12, -1.44], DUCK_D: V3 = [200.0, 0.735, 0.62];
@@ -134,7 +134,7 @@ export const HOPS: HopDef[] = [
   { w: "bean", f: BEAT.shout, h: 0.06, n: 8, an: 4, sq: 0.15 }, { w: "panda", f: BEAT.shout + 1, h: 0.05, n: 6, an: 0, sq: 0.1 },
   { w: "ada", f: BEAT.name, h: 0.05, n: 7, an: 4, sq: 0.12 }, { w: "ada", f: BEAT.full, h: 0.1, n: 9, an: 4, sq: 0.14 }, { w: "ada", f: BEAT.full + 13, h: 0.05, n: 8, an: 3, sq: 0.1 },
   { w: "mini", f: BEAT.picture, h: 0.07, n: 9, an: 4, sq: 0.13 }, { w: "mini", f: BEAT.brain + 58, h: 0.04, n: 7, an: 3, sq: 0.09 },
-  { w: "bean", f: BEAT.smart, h: 0.17, n: 13, an: 6, sq: 0.17 }, { w: "panda", f: 676, h: 0.1, n: 9, an: 3, sq: 0.14 }, { w: "panda", f: 689, h: 0.04, n: 7, an: 2, sq: 0.1 },
+  { w: "bean", f: BEAT.smart, h: 0.17, n: 13, an: 6, sq: 0.12 }, { w: "panda", f: 676, h: 0.1, n: 9, an: 3, sq: 0.14 }, { w: "panda", f: 689, h: 0.04, n: 7, an: 2, sq: 0.1 },
   { w: "bean", f: 709, h: 0.05, n: 7, an: 3, sq: 0.12 }, { w: "panda", f: 739, h: 0.045, n: 7, an: 3, sq: 0.12 },
 ];
 /** ONE-OFF EVENTS [frame, kick 0..1.6, what, shots]: camera bump + a thud in the sound */
@@ -156,7 +156,7 @@ export type Thing = { key: string; k: Kind; p: V3; s: number; rot: number; sq: n
 export const PILE: [Kind, number, number, number, number, number, number, number][] = [
   ["clock", -0.4, 0.74, 0.47, 0.27, -0.1, 0, -99], ["radio", 0.34, 0.74, 0.47, 0.28, 0.08, 0, -99], ["cushion", -0.02, 0.73, 0.5, 0.27, 0.04, 1, -99],
   ["cup", -0.33, 0.73, 0.74, 0.2, -0.12, 0, -99], ["sock", -0.1, 0.735, 0.78, 0.22, 0.25, 0, -99], ["book", 0.15, 0.73, 0.76, 0.21, -0.06, 0, -99],
-  ["shoe", 0.38, 0.73, 0.75, 0.22, 0.05, 0, 0], ["teapot", -0.41, 0.97, 0.47, 0.2, 0.12, 2, 13], ["duck", 0.33, 0.965, 0.47, 0.2, -0.1, 0, 26], ["cap", -0.03, 0.9, 0.5, 0.22, 0.1, 3, 39], ["fish", 0.51, 0.745, 0.89, 0.2, 0.15, 0, BEAT.plop],
+  ["shoe", 0.38, 0.73, 0.75, 0.22, 0.05, 0, 0], ["teapot", -0.41, 0.97, 0.47, 0.2, 0.12, 2, 13], ["duck", 0.42, 0.965, 0.47, 0.2, -0.1, 0, 26], ["cap", 0.13, 0.845, 0.74, 0.2, 0.1, 3, 39], ["fish", 0.51, 0.745, 0.89, 0.2, 0.15, 0, BEAT.plop],
 ];
 /** the frames in which something lands on the pile */
 export const PLOPS = PILE.map((q) => q[7]).filter((f) => f >= 0);
@@ -173,7 +173,7 @@ export const thingsAt = (id: number, f0: number): Thing[] => {
   PILE.forEach(([k, x, y, z, s, r, col, L], i) => {
     const u = (f - (L - N_AIR)) / N_AIR; if (u <= 0 || (!hk && f >= 698 && x > 0.25)) return; let p: V3 = [x, y, z], rot = r, sq = 0, lit = 0;
     if (u < 1) {      // out of his coat BEHIND a shoulder, up in a wide arc round him, down on the pile
-      const sd = x < -0.2 ? -1 : 1, ax = i === 10 ? 0.62 : 0.6, w = Math.sin(Math.PI * Math.min(1, u * 1.08)); p = [sd * 0.12 * (1 - u) + (x - sd * 0) * smooth((u - 0.55) / 0.45) + sd * (ax - 0.12 * 0) * w * (1 - 0.55 * smooth((u - 0.6) / 0.4)) * (1 - smooth((u - 0.8) / 0.2)), 1.02 + (y - 1.02) * u * u + 4 * 0.42 * u * (1 - u), -0.12 + (z + 0.12) * smooth((u - 0.35) / 0.5)];
+      const sd = x < -0.2 ? -1 : 1, ax = i === 10 ? 0.62 : 0.6, w = Math.sin(Math.PI * Math.min(1, u * 1.08)); p = [sd * 0.12 * (1 - u) + (x - sd * 0) * smooth((u - 0.7) / 0.3) + sd * (ax - 0.12 * 0) * w * (1 - 0.55 * smooth((u - 0.6) / 0.4)) * (1 - smooth((u - 0.8) / 0.2)), 1.02 + (y - 1.02) * u * u + 4 * 0.42 * u * (1 - u), -0.12 + (z + 0.12) * smooth((u - 0.35) / 0.5)];
       rot = r - sd * 2.2 * (1 - u); sq = 0.06; if (i === 10) p = [0.1 + (x - 0.1) * smooth(u * 1.1), 1.5 + (y - 1.5) * u * u + 0.5 * u * (1 - u), z - 0.3 * (1 - u)];
     } else if (L >= 0) sq = ring(f, L, -0.24, 3, 0.95);
     if (hk || f < 83) for (const q of PLOPS) if (q !== L && f >= q && f < q + 9) { const d = f - q; p = [p[0], p[1] + 0.02 * Math.abs(Math.sin(d * 0.75)) * Math.exp(-d / 3.5) * (1 + 0.6 * hash2(i, 3)), p[2]]; rot += 0.05 * Math.sin(d * 0.9 + i) * Math.exp(-d / 3.5); }
@@ -196,8 +196,8 @@ export const keysAt = (f0: number): KeyS => {
   if (hookSide(f0) || f < 282) return o({ mode: "hat" }); if (f < 566) return o({ mode: "none" });
   if (f < BEAT.smart) return o({ mode: "hat", strap: f < 621 ? 0 : whip(f, BEAT.drop - 1, 7, 0.02, 0.22), glow: smooth((f - BEAT.drop) / 6) });
   if (f < BEAT.end) {               // up they jump, as big as the sky, a wobble, and down on the flat top of his hat
-    const A: V3 = [0.46, 1.3, 0.12], T0: V3 = [0.46, 2.2, 0.16], B: V3 = [0.02, 1.71, 0.12]; if (f < 684) { const u = clamp01((f - 673) / 8), e = 1 - (1 - u) * (1 - u); return o({ p: mix(A, T0, e), s: 0.3 + 0.56 * whip(f, 672, 7, 0, 0.18), rot: -0.75 + 0.3 * Math.sin((f - 673) * 0.42) * Math.exp(-(f - 673) / 9), sq: 0.08 * (1 - u), glow: 1 }); }
-    const u = clamp01((f - 684) / (BEAT.hatLand - 684)); return o({ p: jump(f, 684, BEAT.hatLand, T0, B, 0.06), s: 0.86 - 0.54 * smooth(u), rot: -0.75 + (LIE + 0.75) * smooth(u), sq: f < BEAT.hatLand ? 0.05 : ring(f, BEAT.hatLand, -0.22, 2.6, 0.95), glow: 1 });
+    const A: V3 = [0.46, 1.3, 0.12], T0: V3 = [0.56, 2.08, 0.16], B: V3 = [0.02, 1.71, 0.12]; if (f < 684) { const u = clamp01((f - 673) / 8), e = 1 - (1 - u) * (1 - u); return o({ p: mix(A, T0, e), s: 0.3 + 0.5 * whip(f, 672, 7, 0, 0.18), rot: -0.75 + 0.3 * Math.sin((f - 673) * 0.42) * Math.exp(-(f - 673) / 9), sq: 0.08 * (1 - u), glow: 1 }); }
+    const u = clamp01((f - 684) / (BEAT.hatLand - 684)); return o({ p: jump(f, 684, BEAT.hatLand, T0, B, 0.06), s: 0.8 - 0.48 * smooth(u), rot: -0.75 + (LIE + 0.75) * smooth(u), sq: f < BEAT.hatLand ? 0.05 : ring(f, BEAT.hatLand, -0.22, 2.6, 0.95), glow: 1 });
   }
   if (f < BEAT.laugh) return o({ p: at(KEY_LIE, 0, 0.012 * Math.abs(cycSin(f, 0.5)), 0), s: 0.32, glow: 0.8, sq: ring(f, 709, -0.12, 3, 0.9) + ring(f, 739, -0.12, 3, 0.9) + 0.015 * cycSin(f, 1), rot: LIE + 0.05 * cycSin(f, 0.5) });
   // the last laugh: hop ... hop ... (that was the door) ... and they fall flat
@@ -210,17 +210,17 @@ export const keysAt = (f0: number): KeyS => {
 /** KEYS as a big gold 3D word: p = its middle (world), s = scale (1 = 1.2 m wide), rot [x, y, z], sq; glow */
 export type WordS = { on: boolean; p: V3; s: number; r: V3; sq: number; glow: number };
 /** THE ECHOES of the mountains [frame, x, y, z, scale] */
-export const ECHOES: [number, number, number, number, number][] = [[131, -3.2, 2.5, -7, 1.7], [139, 0.2, 3.9, -12, 2.4], [146, -6.2, 4.6, -20, 3.2]];
+export const ECHOES: [number, number, number, number, number][] = [[131, -1.74, 1.46, -2.2, 0.58], [139, 0.48, 1.6, -1.2, 0.42], [146, -2.29, 2.12, -3.2, 0.5]];
 /** the word's bounces from picture to picture [frame, x, y] (library place) */
-export const BOUNCE: [number, number, number][] = [[483, -1.9, 2.5], [490, -0.7, 2.44], [498, 0.72, 2.5], [BEAT.wake, 0, 2.42]];
+export const BOUNCE: [number, number, number][] = [[483, -1.9, 2.12], [490, -0.72, 2.24], [498, 0.72, 2.3], [BEAT.wake, 0, 2.42]];
 export const wordAt = (f: number): WordS => {
   const off: WordS = { on: false, p: [0, -20, 0], s: 1, r: [0, 0, 0], sq: 0, glow: 0 };
   if (f >= BEAT.shout - 1 && f < 157) {
-    const g = f - BEAT.shout, u = clamp01((g + 1) / 6), e = 1 - Math.pow(1 - u, 2.2), out = smooth((f - 149) / 7), p: V3 = [0.24 + 0.19 * e - 1.2 * out, 1.22 + 0.93 * e + 1.1 * out, 0.34 - 0.2 * e - 7 * out];
+    const g = f - BEAT.shout, u = clamp01((g + 1) / 6), e = 1 - Math.pow(1 - u, 2.2), out = smooth((f - 149) / 7), p: V3 = [0.42 + 0.01 * e - 1.2 * out, 1.22 + 0.93 * e + 1.1 * out, 0.34 - 0.2 * e - 7 * out];
     return { on: out < 0.98, p, s: (0.1 + 0.96 * whip(f, BEAT.shout - 2, 7, 0, 0.14)) * (1 + ring(f, BEAT.loud, 0.09, 4, 0.8)) * (1 - 0.4 * out), r: [0, 0.16 + 0.1 * Math.sin(g * 0.25), 0.03 * Math.sin(g * 0.4) + ring(f, BEAT.loud, 0.04, 4, 0.9)], sq: ring(f, BEAT.shout + 6, -0.1, 3, 0.9), glow: 1 };
   }
   if (f >= BEAT.brain && f < BEAT.picture) {
-    let i = 0; while (i < BOUNCE.length - 2 && f >= BOUNCE[i + 1][0]) i++; const [a, x0, y0] = BOUNCE[i], [b, x1, y1] = BOUNCE[i + 1], u = clamp01((f - a) / (b - a)), h = i === 2 ? 0.5 : 0.34, s1 = smooth((f - BEAT.wake - 7) / 9), land = f >= BEAT.wake;
+    let i = 0; while (i < BOUNCE.length - 2 && f >= BOUNCE[i + 1][0]) i++; const [a, x0, y0] = BOUNCE[i], [b, x1, y1] = BOUNCE[i + 1], u = clamp01((f - a) / (b - a)), h = i === 2 ? 0.34 : 0.16, s1 = smooth((f - BEAT.wake - 7) / 9), land = f >= BEAT.wake;
     return { on: s1 < 0.97, p: [400 + x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + 4 * h * u * (1 - u) - 0.2 * s1, GAL_Z + 0.42 - 0.24 * s1], s: 0.62 * (1 - 0.9 * s1), r: [0.1, 0.25 * Math.cos(u * Math.PI) * (land ? 0 : 1), land ? 0 : -0.16 * Math.cos(u * Math.PI) * (i % 2 ? 1 : -1)], sq: (i > 0 ? ring(f, a, -0.24, 2.2, 1) : 0) + (land ? ring(f, BEAT.wake, -0.26, 3, 0.9) : 0.06 * Math.sin(u * Math.PI)), glow: 1 };
   }
   return off;
@@ -400,20 +400,20 @@ const X = (x: number): V3 => [x, 0, 0], SX = (x: number): V3 => at(STUDY, x, 0, 
 /** THE HOOK camera (wrapped clock -12 .. 83; cut at 50) */
 const HOOK_A: CK[] = [FR(-12, X(0.04), 1.32, 0.485, 34, 8, { cy: 1.5 }), FR(50, X(0.04), 1.24, 0.495, 34, 5, { cy: 1.5, ease: "push" })];
 const HOOK_B: CK[] = [FR(50, at(PANDA_W, 0.02, 0, 0), 0.98, 0.56, 36, -5, { hy: 0.36, cy: 0.52 }), FR(83, at(PANDA_W, 0.0, 0, 0), 0.88, 0.555, 36, -3, { hy: 0.36, cy: 0.5, ease: "push" })];
-const CB = 0.38, CV = 0.3;
+const CB = 0.42, CV = 0.3;
 export const CAMS: Record<number, CK[]> = {
   2: [FR(83, X(0), 1.36, 0.45, 36, 8, { cy: 1.5 }), FR(95, X(0), 1.26, 0.45, 36, 7, { cy: 1.48 }), FR(117, X(0), 1.2, 0.45, 36, 5, { cy: 1.46, ease: "push" }),
     FR(117, X(CV), 1.64, 0.535, 38, 26, { cy: 1.42 }), FR(157, X(CV), 1.6, 0.535, 38, 24, { cy: 1.42, ease: "push" }),
     FR(157, X(0.0), 1.57, 0.5, 38, 27, { cy: 1.5 }), FR(192, X(0.0), 1.52, 0.5, 38, 25, { cy: 1.5, ease: "push" }),
-    FR(192, X(CB), 1.62, 0.46, 36, -8, { cy: 1.5 }), FR(236, X(CB), 1.57, 0.46, 36, -6, { cy: 1.5, ease: "push" })],
-  3: [FR(236, X(0), 1.57, 0.58, 40, 26, { cy: 1.35 }), FR(262, X(0), 1.57, 0.595, 40, 23, { cy: 1.3, ease: "push" }), FR(282, X(0), 1.55, 0.6, 40, 22, { cy: 1.28, ease: "push" })],
+    FR(192, X(CB), 1.62, 0.46, 36, -5, { cy: 1.5 }), FR(236, X(CB), 1.58, 0.46, 36, -4, { cy: 1.5, ease: "push" })],
+  3: [FR(236, X(-0.16), 1.57, 0.57, 40, 34, { cy: 1.35 }), FR(262, X(-0.16), 1.57, 0.575, 40, 32, { cy: 1.32, ease: "push" }), FR(282, X(-0.16), 1.55, 0.58, 40, 31, { cy: 1.28, ease: "push" })],
   4: [FR(282, SX(0), 1.6, 0.52, 40, 6, { cy: 1.5 }), FR(329, SX(0), 1.57, 0.53, 40, 2, { cy: 1.5, ease: "push" }),
-    { f: 329, pos: [198.75, 3.05, 1.2], look: [198.9, 3.0, -1.5], fov: 40 }, { f: 355, pos: [200.7, 2.7, 1.5], look: [200.6, 2.55, -1.5], fov: 40, ease: "in" }, FR(374, SX(0), 1.6, 0.58, 40, 0, { cy: 1.6, ease: "in" }), FR(387, SX(0), 1.58, 0.58, 40, 0, { cy: 1.6, ease: "push" }),
-    FR(387, SX(0), 1.6, 0.545, 40, -3, { cy: 1.5 }), FR(444, SX(0), 1.57, 0.545, 40, -1, { cy: 1.5, ease: "push" }), FR(444, SX(0), 1.6, 0.47, 38, 3, { cy: 1.55 }), FR(485, SX(0), 1.57, 0.47, 38, 1, { cy: 1.52, ease: "push" })],
+    { f: 329, pos: [198.75, 3.05, 1.2], look: [198.9, 3.0, -1.5], fov: 40 }, { f: 365, pos: [200.65, 2.75, 1.6], look: [200.55, 2.6, -1.5], fov: 40, ease: "in" },
+    FR(365, SX(0), 1.6, 0.545, 40, -4, { cy: 1.5 }), FR(444, SX(0), 1.55, 0.545, 40, -1, { cy: 1.5, ease: "push" }), FR(444, SX(0.02), 1.62, 0.47, 38, 3, { cy: 1.55 }), FR(485, SX(0.02), 1.6, 0.47, 38, 1, { cy: 1.52, ease: "push" })],
   5: [FR(485, BX(0), 1.6, 0.555, 42, -4, { cy: 1.56 }), FR(522, BX(0), 1.55, 0.55, 42, 0, { cy: 1.56, ease: "push" }), FR(522, BX(0), 1.5, 0.535, 42, 3, { cy: 1.56 }), FR(566, BX(0), 1.43, 0.525, 42, 0, { cy: 1.55, ease: "push" })],
   6: [FR(566, X(0), 1.1, 0.475, 34, 4, { cy: 1.36 }), FR(596, X(0), 1.03, 0.47, 34, 2, { cy: 1.34, ease: "push" }), FR(596, X(0), 1.36, 0.33, 36, -2, { cy: 1.62 }), FR(621, X(0), 1.32, 0.34, 36, 0, { cy: 1.6, ease: "push" }),
-    FR(621, X(0.05), 1.18, 0.47, 34, 3, { cy: 1.42 }), FR(666, X(0.06), 1.1, 0.47, 34, 1, { cy: 1.4, ease: "push" }), FR(666, X(CV), 1.64, 0.57, 40, 26, { cy: 1.36 }), FR(698, X(CV), 1.6, 0.57, 40, 24, { cy: 1.36, ease: "push" })],
-  7: [FR(698, X(CB), 1.66, 0.53, 38, -4, { cy: 1.5 }), FR(710, X(CB), 1.63, 0.53, 38, -5, { cy: 1.48 }), FR(774, X(CB), 1.6, 0.53, 38, -7, { cy: 1.48, ease: "push" }), FR(774, X(0.47), 1.66, 0.44, 38, -5, { cy: 1.62 }), FR(816, X(0.47), 1.63, 0.44, 38, -4.5, { cy: 1.6, ease: "push" })],
+    FR(621, X(0.05), 1.18, 0.47, 34, 3, { cy: 1.42 }), FR(666, X(0.06), 1.1, 0.47, 34, 1, { cy: 1.4, ease: "push" }), FR(666, X(CV), 1.64, 0.57, 40, 28, { cy: 1.36 }), FR(698, X(CV), 1.6, 0.57, 40, 26, { cy: 1.36, ease: "push" })],
+  7: [FR(698, X(CB), 1.66, 0.53, 38, -3, { cy: 1.5 }), FR(710, X(CB), 1.63, 0.53, 38, -3.5, { cy: 1.48 }), FR(774, X(CB), 1.6, 0.53, 38, -5, { cy: 1.48, ease: "push" }), FR(774, X(0.47), 1.66, 0.44, 38, -5, { cy: 1.62 }), FR(816, X(0.47), 1.63, 0.44, 38, -4.5, { cy: 1.6, ease: "push" })],
 };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -440,6 +440,6 @@ export const camAt = (id: number, f: number): Cam => {
 };
 /** the focus point (world) + the lens blur: the hero is always the sharp thing */
 export const dofAt = (id: number, f: number): { cInf: number; focus: V3; grade?: number } => {
-  const g = hookSide(f) ? clockOf(f) : f; if (id === 1 && g >= 50) return { cInf: 0.0022, focus: at(PANDA_W, 0, 0.36, 0) }; if (f >= 329 && f < 374) return { cInf: 0.0006, focus: [200, 2.4, BOARD.z] }; if (f >= 774 && f < 816) return { cInf: 0.0006, focus: [0.4, 1.2, -0.6] };
+  const g = hookSide(f) ? clockOf(f) : f; if (id === 1 && g >= 50) return { cInf: 0.0022, focus: at(PANDA_W, 0, 0.36, 0) }; if (f >= 329 && f < 365) return { cInf: 0.0006, focus: [200, 2.4, BOARD.z] }; if (f >= 774 && f < 816) return { cInf: 0.0006, focus: [0.4, 1.2, -0.6] };
   const pl = SHOTS[id - 1].place, p = pl === "study" ? STUDY : pl === "brain" ? BRAIN : PORCH; return { cInf: pl === "porch" ? 0.0012 : 0.001, focus: at(p, 0, HEAD_Y, 0) };
 };
