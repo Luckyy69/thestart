@@ -33,23 +33,25 @@ const FARS: [number, number, Mesa[]][] = [
   [270, 0.7, [[-26, 7, 4.2, 2.8], [-10.5, 3.6, 1.6, 2.4], [14, 4, 2.2, 2.6], [30, 8, 4.6, 2.6]]],
 ];
 export class Far {
-  root = new THREE.Group(); private cl: CloudCards; private cl2: CloudCards; private st: Glows; private S: number[][]; private z = 0; private sun: Glows; private stars: THREE.Group; private c = new THREE.Color();
+  root = new THREE.Group(); private cl: CloudCards; private cl2: CloudCards; private cl3: CloudCards; private st: Glows; private S: number[][]; private z = 0; private sun: Glows; private neb: Glows; private NB: [number, number, number, string, number][]; private stars: THREE.Group; private c = new THREE.Color();
   constructor() {
     const Q = [{ a: "#f59a72", b: "#b45a86", band: "#ffc690", haze: "#ffb489", na: "#6a5fd0", nb: "#3a3a9c", nband: "#8a78dc", nhaze: "#a465c4" }, { a: "#ee7f58", b: "#96467a", band: "#ffb47a", haze: "#fba182", na: "#5450bc", nb: "#2c2f88", nband: "#7468cc", nhaze: "#7f55b8" }, { a: "#dd6a4a", b: "#793a6c", band: "#f9a060", haze: "#ef8c78", na: "#443fa4", nb: "#232672", nband: "#6156b4", nhaze: "#6448a8" }];
     FARS.forEach(([D, b, l], i) => this.root.add(layer(D, b, l, Q[i], i * 11.3 + 2)));
     this.cl = new CloudCards(this.root, "moDusk", [[-17, 7.5, 17], [15, 6.6, 15], [-5, 12.5, 9], [30, 10, 20], [-34, 11, 20], [9, 17, 8]], 900, 0, "#ffe9b4", "#ffad8a", "#d9689c", "#7f4fbc", -0.75);
     this.cl2 = new CloudCards(this.root, "moNight", [[-16, 6.6, 16], [17, 7.6, 17], [2, 5.4, 10], [32, 11, 20], [-33, 10, 20], [-8, 27, 10], [13, 33, 9]], 905, 0, "#ffe0b8", "#a79af4", "#5a54cc", "#2e2c8e", -0.74);
+    this.cl3 = new CloudCards(this.root, "moNight", [[-2.6, 8.6, 3.4], [3.6, 12.2, 3], [1.2, 17.2, 3.2], [8.6, 16.0, 3], [3.4, 24.6, 3.4], [8.6, 22.3, 2.8], [4.6, 19.0, 2.4], [-2.2, 4.4, 3]], 903, 0, "#ffe0b8", "#a79af4", "#5a54cc", "#2e2c8e", -0.73);
     // STARS: many tiny, a few big ones; a loose milky band
-    this.S = Array.from({ length: 640 }, (_, i) => { const mw = i % 3 === 0, az = mw ? -50 + 100 * hash2(i, 1) : -65 + 130 * hash2(i, 1), el = mw ? 26 + az * 0.45 + 9 * (hash2(i, 2) + hash2(i, 5) - 1) : 5 + 55 * hash2(i, 2); return [az, el, 3.4 + 9 * Math.pow(hash2(i, 3), 5) + (i % 41 === 0 ? 9 : 0), hash2(i, 4)]; });
+    this.S = Array.from({ length: 900 }, (_, i) => { if (i >= 640) return [-6 + 20 * hash2(i, 1), 6 + 24 * hash2(i, 2), 2.6 + 7 * Math.pow(hash2(i, 3), 4), hash2(i, 4)]; const mw = i % 3 === 0, az = mw ? -50 + 100 * hash2(i, 1) : -65 + 130 * hash2(i, 1), el = mw ? 26 + az * 0.45 + 9 * (hash2(i, 2) + hash2(i, 5) - 1) : 5 + 55 * hash2(i, 2); return [az, el, 3.4 + 9 * Math.pow(hash2(i, 3), 5) + (i % 41 === 0 ? 9 : 0), hash2(i, 4)]; });
     this.stars = new THREE.Group(); this.root.add(this.stars); this.st = new Glows(this.stars, this.S.map(([az, el, s]) => ({ p: this.dir(az, el, 850), s })), 0.5, true); this.st.mesh.renderOrder = -0.8;
+    this.NB = Array.from({ length: 30 }, (_, i) => { const az = -42 + 84 * hash2(i, 61); return [az, 27 + az * 0.45 + 11 * (hash2(i, 62) - 0.5), 130 + 170 * hash2(i, 63), ["#c04ae0", "#3a7af0", "#ff6ab0", "#28b0d8"][i % 4], 0.05 + 0.08 * hash2(i, 64)]; }); this.neb = new Glows(this.stars, this.NB.map(([az, el, s]) => ({ p: this.dir(az, el, 880), s })), 0.5, true); this.neb.mesh.renderOrder = -0.9;
     this.sun = new Glows(this.root, [{ p: this.dir(-13.4, 2.6, 560), s: 260 }, { p: this.dir(-13.4, 2.4, 560), s: 70 }, { p: this.dir(-9, 1.8, 560), s: 120 }], 0.5, true); this.sun.mesh.renderOrder = -0.6;
   }
   private dir(az: number, el: number, D: number) { return new THREE.Vector3(Math.sin(az * DEG) * Math.cos(el * DEG) * D, Math.sin(el * DEG) * D, -Math.cos(az * DEG) * Math.cos(el * DEG) * D); }
   update(f: number, cam: THREE.PerspectiveCamera) {
-    const on = shotAt(f).place === "desert"; this.root.visible = on; if (!on) return; const n = nightAt(f), T = (((f % 816) + 816) % 816) / 30; this.root.position.set(cam.position.x, 0, cam.position.z); for (const q of [this.st, this.sun]) (q.mat.uniforms.uOff.value as THREE.Vector3).copy(this.root.position); U.uN.value = n; U.uHi.value = hillsAt(f) + 0.4 * n;
-    this.cl.update(0.35 * T, this.c.set("#ffffff"), 1 - n); this.cl2.update(0.35 * T, this.c.set("#ffffff"), 0.9 * n);
+    const on = shotAt(f).place === "desert"; this.root.visible = on; if (!on) return; const n = nightAt(f), T = (((f % 816) + 816) % 816) / 30; this.root.position.set(cam.position.x, 0, cam.position.z); for (const q of [this.st, this.sun, this.neb]) (q.mat.uniforms.uOff.value as THREE.Vector3).copy(this.root.position); U.uN.value = n; U.uHi.value = hillsAt(f) + 0.4 * n;
+    this.cl.update(0.35 * T, this.c.set("#ffffff"), 1 - n); const zm = cam.fov < 15; this.cl2.update(0.35 * T, this.c.set("#ffffff"), zm ? 0 : 0.9 * n); this.cl3.update(0.1 * T, this.c.set("#ffffff"), zm ? 0.92 : 0);
     const zf = Math.pow(cam.fov / 42, 0.75); if (Math.abs(zf - this.z) > 0.01) { this.z = zf; this.S.forEach((q, i) => this.st.pos(i, this.dir(q[0], q[1], 850), q[2] * zf)); }
-    this.S.forEach((q, i) => { const tw = 0.62 + 0.38 * cycSin(f, 0.25 * (1 + (i % 5)), q[3]), k = (0.16 + 1.25 * n) * tw * Math.min(1, (q[1] - 3) / 7); this.c.set(i % 5 === 0 ? "#ffdca0" : i % 5 === 1 ? "#a9c8ff" : "#fff4e4"); this.st.col(i, this.c, k); }); this.st.commit(true);
-    const s = sunAt(f); this.sun.col(0, col("#ff9a4a"), 0.55 * s); this.sun.col(1, col("#ffe6a0"), 1.5 * s); this.sun.col(2, col("#ff7a5a"), 0.4 * s); this.sun.commit(s > 0.01);
+    this.S.forEach((q, i) => { const tw = 0.62 + 0.38 * cycSin(f, 0.25 * (1 + (i % 5)), q[3]), k = (0.16 + 1.25 * n) * tw * Math.min(1, (q[1] - 3) / 7); this.c.set(i % 5 === 0 ? "#ffdca0" : i % 5 === 1 ? "#a9c8ff" : "#fff4e4"); this.st.col(i, this.c, k); }); this.st.commit(true); this.NB.forEach((q, i) => this.neb.col(i, this.c.set(q[3]), q[4] * (0.25 + 1.5 * n))); this.neb.commit(true);
+    const s = sunAt(f); this.sun.col(0, col("#ff9a4a"), 0.8 * s); this.sun.col(1, col("#ffe6a0"), 1.5 * s); this.sun.col(2, col("#ff7a5a"), 0.4 * s); this.sun.commit(s > 0.01);
   }
 }

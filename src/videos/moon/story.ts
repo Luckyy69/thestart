@@ -23,7 +23,7 @@ export const HOOK_OUT = 58, HOOK_TOP = 0.125, HOOK_BOTTOM = 0.285, HOOK_SIZE = 1
 export const HOOK_PULSE = [13, 39];
 export const CAP_OFF: [number, number] = [0, 58];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 61, 0.8], [61, 109, 0.8], [109, 172, 0.8], [172, 205, 0.8], [205, 239, 0.8], [239, 303, 0.8], [303, 411, 0.8], [411, 442, 0.79], [442, 508, 0.8], [508, 562, 0.8], [562, 636, 0.81], [636, 711, 0.8], [711, TOTAL + 1, 0.8]];
+export const CAP_Y: [number, number, number][] = [[0, 61, 0.8], [61, 109, 0.8], [109, 172, 0.8], [172, 205, 0.81], [205, 239, 0.81], [239, 303, 0.8], [303, 411, 0.815], [411, 442, 0.745], [442, 508, 0.8], [508, 562, 0.81], [562, 636, 0.81], [636, 674, 0.8], [674, 711, 0.81], [711, TOTAL + 1, 0.8]];
 /** THE LOOP grid: 816 frames = 64 beats = 16 bars of 4/4 at 141.18 BPM (or 32 half-time beats at 70.6); beat k starts at frame k * BEAT_P = sample k * BEAT_SAMPLES (20400, exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -96,9 +96,9 @@ export const HEAD_Y = 1.28;
 export const A: V3 = [0, 0, 0], B: V3 = [-3.4, 0, 3], C: V3 = [15, 0, 7], LAB: V3 = [200, 0, 0];
 /** THE PHOTO ROCK (centre, half width, half depth, top); the box camera and the leaning print on it */
 export const ROCK = { c: at(A, 0.52, 0, -0.22) as V3, rx: 0.78, rz: 0.56, top: 0.66 };
-export const BOX: V3 = [0.27, 0.66, -0.3], BOX_S: V3 = [0.44, 0.38, 0.3], PRINT: V3 = [0.27, 0.665, 0.07], PRINT_S = 0.46, PRINT_TILT = 0.2;
+export const BOX: V3 = [0.17, 0.66, -0.3], BOX_S: V3 = [0.44, 0.38, 0.3], PRINT: V3 = [0.17, 0.665, 0.07], PRINT_S = 0.46, PRINT_TILT = 0.2;
 /** the pea moon in the print (0..1 from the print's top left corner) + its size (fraction of the print) */
-export const PEA: [number, number, number] = [0.715, 0.3, 0.17];
+export const PEA: [number, number, number] = [0.71, 0.3, 0.2];
 /** THE LEDGE behind the two-shots (B and C have the same rock): centre offset, half width, top */
 export const LEDGE = { off: [0, 0, -1.15] as V3, rx: 0.95, rz: 0.5, top: 0.8 };
 /** the ground: calm where people stand, dunes further out, the town's plateau */
@@ -166,9 +166,9 @@ export const rollAt = (f: number): number => { if (f < 570 || f >= 636) return 0
 export type House = { x: number; z: number; w: number; h: number; d: number; c: number; ry: number; k: number };
 const H = (x: number, z: number, w: number, h: number, d: number, c: number, ry: number, k: number): House => ({ x, z, w, h, d, c, ry, k });
 export const HOUSES: House[] = [
-  H(-3.3, -38, 3.0, 2.5, 2.8, 0, 0.3, 1), H(3.5, -38.8, 3.1, 2.9, 2.8, 1, -0.3, 2), H(-3.5, -43.4, 3.0, 3.1, 2.8, 2, 0.28, 2), H(3.4, -44.2, 2.9, 2.5, 2.8, 3, -0.26, 1), H(-3.6, -48.8, 3.1, 2.7, 2.8, 1, 0.22, 1), H(3.6, -49.6, 3.2, 3.2, 2.8, 0, -0.22, 2),
+  H(-3.3, -38, 3.0, 2.5, 2.8, 0, 0.3, 1), H(3.5, -38.8, 3.1, 2.9, 2.8, 1, -0.3, 2), H(-1.2, -55, 3.4, 2.6, 3, 3, 0.1, 1), H(2.6, -55.6, 3.0, 3.0, 3, 2, -0.1, 0), H(-3.5, -43.4, 3.0, 3.1, 2.8, 2, 0.28, 2), H(3.4, -44.2, 2.9, 2.5, 2.8, 3, -0.26, 1), H(-3.6, -48.8, 3.1, 2.7, 2.8, 1, 0.22, 1), H(3.6, -49.6, 3.2, 3.2, 2.8, 0, -0.22, 2),
   H(-7.4, -40.4, 3.2, 3.2, 3, 3, 0.16, 2), H(7.8, -41, 3.2, 2.5, 3, 2, -0.18, 1), H(-7.9, -46.6, 3.3, 2.6, 3, 0, 0.12, 1), H(8.0, -47.4, 3.1, 3.4, 3, 1, -0.12, 2), H(-11.8, -42, 3.2, 2.6, 3, 1, 0.2, 1), H(12.2, -42.6, 3.4, 3.0, 3, 0, -0.2, 2),
-  H(-12.4, -48.4, 3.2, 3.3, 3, 2, 0.1, 2), H(12.6, -49, 3.2, 2.7, 3, 3, -0.1, 1), H(-1.2, -55, 3.4, 2.6, 3, 3, 0.1, 1), H(2.6, -55.6, 3.0, 3.0, 3, 2, -0.1, 0), H(-16.6, -45, 3.3, 2.8, 3, 0, 0.24, 1), H(17, -45.6, 3.4, 3.2, 3, 1, -0.24, 2),
+  H(-12.4, -48.4, 3.2, 3.3, 3, 2, 0.1, 2), H(12.6, -49, 3.2, 2.7, 3, 3, -0.1, 1), H(-16.6, -45, 3.3, 2.8, 3, 0, 0.24, 1), H(17, -45.6, 3.4, 3.2, 3, 1, -0.24, 2),
 ];
 /** the frame house i lights up in "sees houses and hills" (one after another on the beat's quarters) */
 export const LIGHT_F = HOUSES.map((_h, i) => Math.round(442 + i * (BEAT_P / 4)));
@@ -182,40 +182,40 @@ export const hillsAt = (f: number) => (f >= 442 && f < 508 ? win(f, 458, 486, 4,
 
 /** THE MOON per picture [from, to, reference frame (-1 = glued to the lens), keys [f, x, y, d]]: x, y = screen fractions of its centre, d = its diameter as a fraction of the frame width, seen by the UNROLLED camera of
  *  the reference frame. MOON_TRUE = its true size (the photo's pea). */
-export const MOON_TRUE = 0.056;
+export const MOON_TRUE = 0.068;
 export type MoonSeg = { a: number; b: number; ref: number; K: number[][] };
 export const MOONK: MoonSeg[] = [
-  { a: -12, b: 61, ref: 0, K: [[-14, 0.55, 0.51, 0.8], [33, 0.54, 0.4, 0.84], [37, 0.54, 0.408, 0.8], [42, 0.53, 0.372, 0.99], [46, 0.53, 0.378, 0.945], [61, 0.53, 0.372, 0.965]] },
-  { a: 61, b: 109, ref: 61, K: [[61, 0.66, 0.31, 0.6], [109, 0.66, 0.3, 0.6]] },
+  { a: -12, b: 61, ref: 0, K: [[-14, 0.54, 0.53, 0.8], [33, 0.54, 0.435, 0.82], [37, 0.54, 0.445, 0.78], [42, 0.53, 0.405, 0.99], [46, 0.53, 0.412, 0.94], [61, 0.53, 0.405, 0.96]] },
+  { a: 61, b: 109, ref: 61, K: [[61, 0.67, 0.335, 0.6], [109, 0.67, 0.325, 0.6]] },
   { a: 109, b: 140, ref: 109, K: [[109, 0.5, -0.5, 0.5]] },
-  { a: 140, b: 172, ref: 140, K: [[140, 0.56, 0.31, 0.6], [172, 0.56, 0.305, 0.6]] },
-  { a: 172, b: 205, ref: 172, K: [[172, 0.56, 0.32, 0.56], [205, 0.56, 0.315, 0.56]] },
+  { a: 140, b: 172, ref: 140, K: [[140, 0.6, 0.33, 0.6], [172, 0.6, 0.325, 0.6]] },
+  { a: 172, b: 205, ref: 172, K: [[172, 0.54, 0.31, 0.56], [205, 0.54, 0.305, 0.56]] },
   { a: 205, b: 239, ref: 205, K: [[205, 0.67, 0.27, 0.44], [213, 0.67, 0.27, 0.46], [216, 0.67, 0.272, 0.3], [219, 0.67, 0.272, 0.15], [223, 0.67, 0.272, MOON_TRUE], [239, 0.67, 0.272, MOON_TRUE]] },
-  { a: 239, b: 303, ref: -1, K: [[239, 0.5, 0.42, 0.56], [303, 0.5, 0.42, 0.56]] },
-  { a: 303, b: 411, ref: 303, K: [[303, 0.2, 0.42, 0.21], [319, 0.2, 0.42, 0.21]] },   // (the rest: arcAt)
-  { a: 411, b: 442, ref: 411, K: [[411, 0.79, 0.3, 0.2], [442, 0.79, 0.3, 0.2]] },
+  { a: 239, b: 303, ref: -1, K: [[239, 0.5, 0.42, 0.61], [303, 0.5, 0.42, 0.61]] },
+  { a: 303, b: 411, ref: 303, K: [[303, 0.23, 0.355, 0.2], [319, 0.23, 0.355, 0.2]] },   // (the rest: arcAt)
+  { a: 411, b: 442, ref: 411, K: [[411, 0.77, 0.27, 0.2], [442, 0.77, 0.27, 0.2]] },
   { a: 442, b: 508, ref: -1, K: [[442, 0.5, 0.345, 0.27], [460, 0.5, 0.345, 0.27], [463, 0.5, 0.34, 0.36], [466, 0.5, 0.343, 0.33], [472, 0.5, 0.343, 0.33], [475, 0.5, 0.335, 0.44], [478, 0.5, 0.338, 0.41], [485, 0.5, 0.338, 0.41], [488, 0.5, 0.33, 0.54], [491, 0.5, 0.332, 0.5], [499, 0.5, 0.332, 0.5], [502, 0.5, 0.32, 0.66], [505, 0.5, 0.324, 0.62], [508, 0.5, 0.324, 0.62]] },
   { a: 508, b: 562, ref: 508, K: [[508, 0.53, 0.33, 0.6], [514, 0.53, 0.33, 0.63], [528, 0.53, 0.33, 0.66], [533, 0.53, 0.335, 0.6], [537, 0.52, 0.31, 1.36], [541, 0.52, 0.315, 1.22], [545, 0.52, 0.312, 1.27], [562, 0.52, 0.312, 1.26]] },
   { a: 562, b: 636, ref: 562, K: [[562, 0.5, 0.36, 0.6], [608, 0.5, 0.36, 0.6], [612, 0.5, 0.36, 0.66], [616, 0.5, 0.37, 0.3], [621, 0.5, 0.375, 0.1], [625, 0.5, 0.375, 0.125], [636, 0.5, 0.375, 0.12]] },
   { a: 636, b: 711, ref: 636, K: [[636, 0.5, -0.6, 0.3]] },
   { a: 711, b: 750, ref: 711, K: [[711, 0.5, 0.41, 0.2], [750, 0.5, 0.405, 0.2]] },
-  { a: 750, b: 776, ref: 750, K: [[750, 0.5, 0.4, 0.2], [776, 0.5, 0.4, 0.2]] },
+  { a: 750, b: 776, ref: 750, K: [[750, 0.13, 0.373, 0.15], [776, 0.13, 0.373, 0.15]] },
   { a: 776, b: 804, ref: 776, K: [[776, 0.17, 0.27, 0.2], [804, 0.17, 0.268, 0.2]] },
 ];
 export const moonSeg = (f: number): MoonSeg => { const g = hookSide(f) ? clockOf(f) : f; return MOONK.find((s) => g >= s.a && g < s.b) ?? MOONK[0]; };
 /** LOW MOON, HIGH MOON: the path of shot 4 (u 0 low .. 1 high), the stamps it leaves behind, the two framed moons side by side */
-export const ARC_D = 0.21, STAMPS = [0, 0.3, 0.62];
-export const arcP = (u: number): [number, number] => { const s = 1 - u; return [s * s * 0.2 + 2 * s * u * 0.22 + u * u * 0.77, s * s * 0.42 + 2 * s * u * 0.13 + u * u * 0.205]; };
+export const ARC_D = 0.2, STAMPS = [0, 0.38, 0.7];
+export const arcP = (u: number): [number, number] => { const s = 1 - u; return [s * s * 0.23 + 2 * s * u * 0.36 + u * u * 0.76, s * s * 0.355 + 2 * s * u * 0.165 + u * u * 0.215]; };
 export const arcU = (f: number) => (f < BEAT.go ? 0 : whip(f, BEAT.go - 5, 23, 0.03, 0.02));
 /** 0 = they stand where they stood .. 1 = side by side */
 export const sideK = (f: number) => whip(f, BEAT.slide - 3, BEAT.same - BEAT.slide + 2, 0.04, 0.05);
 /** the shown moon at f: x, y, d (reference-screen units) */
 export const moonShown = (f: number): [number, number, number] => {
-  if (f >= 303 && f < 411) { const [x, y] = arcP(arcU(f)), k = sideK(f), bob = f < BEAT.go ? 0.006 * Math.sin((f - 303) * 0.35) : 0; return [x + (0.735 - x) * k, y + bob + (0.3 - y) * k, ARC_D + (0.275 - ARC_D) * k]; }
+  if (f >= 303 && f < 411) { const [x, y] = arcP(arcU(f)), k = sideK(f), bob = f < BEAT.go ? 0.006 * Math.sin((f - 303) * 0.35) : 0; return [x + (0.755 - x) * k, y + bob + (0.27 - y) * k, ARC_D + (0.255 - ARC_D) * k]; }
   const g = hookSide(f) ? clockOf(f) : f, s = moonSeg(f); return keys(g, s.K) as [number, number, number];
 };
 /** the second (low) moon of the comparison: undefined before it wakes */
-export const lowMoon = (f: number): [number, number, number] | undefined => { if (f < 303 || f >= 411) return undefined; const [x, y] = arcP(0), k = sideK(f); return [x + (0.265 - x) * k, y + (0.3 - y) * k, ARC_D + (0.275 - ARC_D) * k]; };
+export const lowMoon = (f: number): [number, number, number] | undefined => { if (f < 303 || f >= 411) return undefined; const [x, y] = arcP(0), k = sideK(f); return [x + (0.245 - x) * k, y + (0.27 - y) * k, ARC_D + (0.255 - ARC_D) * k]; };
 
 /** THE LAST LAUGH: up 0..1 = the rolled-up fox over the crest, ear 0..1, eye 0..1 */
 export const laughAt = (f: number): { on: boolean; up: number; ear: number; eye: number; br: number } => ({ on: f >= BEAT.laugh && f < BEAT.loopCut, up: f < BEAT.rise ? 0 : 1 - Math.pow(1 - clamp01((f - BEAT.rise) / 13), 2.4), ear: f < BEAT.ears ? 0 : whip(f, BEAT.ears - 2, 5, 0.1, 0.3), eye: smooth((f - BEAT.eye) / 2), br: Math.sin((f - 776) * 0.3) });
@@ -242,10 +242,10 @@ const TWO = 0.43;
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const s = WHERE(f), hk = hookSide(f), lg = (o: V3, x = 0): V3 => at(o, LEDGE.off[0] + x, LEDGE.top, LEDGE.off[2] + 0.06);
   if (s === "A") {
-    if (w === "bean") return hk ? at(A, -0.1, 0, 0) : f < 109 ? at(A, -0.4, 0, 0) : f < 140 ? undefined : at(A, -0.42, 0, 0);
-    if (w === "fox") return hk ? [0.82, ROCK.top, -0.42] : f < 109 ? [0.76, ROCK.top, -0.2] : f >= 140 && f < 172 ? [0.76, ROCK.top, -0.02] : undefined; return undefined;
+    if (w === "bean") return hk ? at(A, -0.02, 0, 0) : f < 109 ? at(A, -0.4, 0, 0) : f < 140 ? undefined : at(A, -0.42, 0, 0);
+    if (w === "fox") return hk ? [0.74, ROCK.top, 0.06] : f < 109 ? [0.68, ROCK.top, -0.14] : f >= 140 && f < 172 ? [0.7, ROCK.top, 0.02] : undefined; return undefined;
   }
-  if (s === "B") { if (f >= 411 && f < 442) return w === "bean" ? at(B, -0.1, 0, 0) : undefined; if (w === "bean") return at(B, -TWO, 0, 0); if (w === "pal") return f >= 508 && f < 562 ? undefined : at(B, TWO, 0, 0); if (w === "fox") return f >= 508 && f < 562 ? lg(B, 0.42) : lg(B); return undefined; }
+  if (s === "B") { if (f >= 411 && f < 442) return w === "bean" ? at(B, -0.1, 0, 0) : undefined; if (w === "bean") return at(B, f >= 508 && f < 562 ? -0.3 : -TWO, 0, 0); if (w === "pal") return f >= 508 && f < 562 ? undefined : at(B, TWO, 0, 0); if (w === "fox") return f >= 508 && f < 562 ? lg(B, 0.42) : lg(B); return undefined; }
   if (s === "C") return w === "bean" ? at(C, -TWO, 0, 0) : w === "pal" ? at(C, TWO, 0, 0) : undefined;
   if (s === "T") return w === "fox" ? [WALL_P[0], WALL_P[1] + 0.55, WALL_P[2]] : undefined;
   if (s === "L") return w === "ada" ? at(LAB, -0.47, 0, 0) : w === "pal" ? at(LAB, 0.47, 0, 0) : w === "fox" ? at(LAB, 0, 0.72, -0.95) : undefined;
@@ -254,7 +254,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
 /** eyes + head toward the moon in shot 4 (a tennis match): hx = the head's own screen x; lag frames */
 const follow = (o: Pose, f: number, hx: number, lag: number, amp = 1) => {
   const g = Math.max(303, f - lag), [mx, my] = moonShown(g), l = lowMoon(g)!, sw = g >= 372 ? 0.5 + 0.5 * Math.sin((g - 372) * 0.3 - 1.2) : 1, x = g < 362 ? mx : l[0] + (mx - l[0]) * sw, y = g < 362 ? my : l[1] + (my - l[1]) * sw, dx = Math.max(-1, Math.min(1, (x - hx) * 1.9));
-  o.turn = 0.62 * dx * amp; o.look = [0.95 * dx, Math.max(-0.95, (y - 0.6) * 2.4)]; o.pitch = -0.55; o.tilt = 0.09 * dx; o.lean = 0.05 * dx * amp; o.bend = 0.03 * dx;
+  o.turn = 0.62 * dx * amp; o.look = [0.95 * dx, Math.max(-0.95, (y - 0.56) * 2.6)]; o.pitch = -0.55; o.tilt = 0.09 * dx; o.lean = 0.05 * dx * amp; o.bend = 0.03 * dx;
 };
 const T = k1;
 const beanAct = (f0: number): Pose => {
@@ -291,7 +291,7 @@ const beanAct = (f0: number): Pose => {
   }
   if (f < 562) {                  // he holds his breath with the moon ... GIANT
     const h = smooth((f - 510) / 6) * (1 - smooth((f - 532) / 2)), g = whip(f, BEAT.giant, 6, 0, 0.35), k = f >= 533 ? 1 : 0; o.cheek = h; o.shrug = 0.034 * h + 0.03 * win(f, 533, 548, 2, 9); o.turn = T(f, [[508, 0.45], [533, 0.4], [537, 0.1], [548, 0.3], [562, 0.35]]); o.look = [T(f, [[508, 0.8], [533, 0.8], [537, 0.2], [547, 0.7]]), T(f, [[508, -0.6], [533, -0.5], [537, 0], [547, -0.9]])]; o.wide = 1; o.eyeK = 0.3 + 0.1 * h + 0.7 * smooth((f - 533) / 3) - 0.2 * smooth((f - 546) / 6);
-    o.mouth = f < 511 ? "smile" : f < 533 ? "flat" : f < 549 ? "o" : "grin"; o.mk = f < 533 ? 0.1 : 0.9; o.brow = 4 + 5 * h + 9 * smooth((f - 533) / 3); o.lean = 0.045 * h - 0.17 * g + 0.004 * Math.sin(f * 2.3) * h; o.bend = 0.04 * h - 0.11 * g; o.tilt = 0.05 * h - 0.12 * g; o.sq = -0.03 * h; o.hat = 0.85 * k * smooth((f - 533) / 3) * (1 - smooth((f - 541) / 6)); o.fly = 0.8 * k * (1 - smooth((f - 538) / 10)); o.aR = [0.02 * k, 0.04 * k * (1 - smooth((f - 545) / 8))]; o.aL = [...o.aR] as [number, number]; return o;
+    o.mouth = f < 511 ? "smile" : f < 533 ? "flat" : f < 549 ? "o" : "grin"; o.mk = f < 533 ? 0.1 : 0.9; o.brow = 4 + 5 * h + 9 * smooth((f - 533) / 3); o.lean = 0.045 * h - 0.1 * g + 0.004 * Math.sin(f * 2.3) * h; o.bend = 0.04 * h - 0.07 * g; o.tilt = 0.05 * h - 0.1 * g; o.sq = -0.03 * h; o.hat = 0.85 * k * smooth((f - 533) / 3) * (1 - smooth((f - 541) / 6)); o.fly = 0.8 * k * (1 - smooth((f - 538) / 10)); o.aR = [0.02 * k, 0.04 * k * (1 - smooth((f - 545) / 8))]; o.aL = [...o.aR] as [number, number]; return o;
   }
   if (f < 636) {                  // the picture turns: he has noticed nothing; the hat has
     const r = clamp01(rollAt(f) / Math.PI), up = smooth((r - 0.45) / 0.4); o.fly = up; o.hatOn = f < BEAT.hatOff; o.hat = 0.25 * smooth((r - 0.35) / 0.3); o.turn = T(f, [[562, 0.05], [590, 0], [594, 0.0], [602, 0.05], [611, 0.05], [616, 0.32], [624, 0.35], [629, 0.4], [636, 0.4]]); o.look = [T(f, [[562, 0], [592, 0], [596, 0.1], [610, 0.1], [614, 0.7], [624, 0.7], [629, 0.8]]), T(f, [[562, 0.03], [591, 0.03], [595, -0.95], [602, -0.95], [606, 0.03], [610, 0.03], [614, -0.7], [624, -0.6], [629, 0.03]])]; o.wide = 1; o.lidL = o.lidR = 0.26 * (1 - smooth((f - 610) / 3));
@@ -316,8 +316,8 @@ const palAct = (f: number): Pose => {
 /** WHO ATTACKS when: [who, frame]: a lean over with the whole body; the other one answers */
 export const ARGUE: { w: Folk; f: number }[] = [{ w: "ada", f: 642 }, { w: "pal", f: 659 }, { w: "ada", f: 676 }, { w: "pal", f: 683 }, { w: "ada", f: 691 }, { w: "pal", f: 692 }];
 const argue = (w: Folk, f: number, o: Pose): Pose => {
-  const sd = w === "ada" ? 1 : -1, n = f - 636; let k = 0, r = 0; for (const q of ARGUE) { const e = q.w === w ? whip(f, q.f - 3, 8, 0.35, 0.2) * (1 - smooth((f - q.f - 13) / 6)) : 0, z = q.w !== w ? whip(f, q.f + 1, 6, 0, 0.2) * (1 - smooth((f - q.f - 12) / 6)) : 0; if (Math.abs(e) > Math.abs(k)) k = e; if (Math.abs(z) > Math.abs(r)) r = z; } const last = smooth((f - 690) / 4); r *= 1 - last; k = Math.max(k, last * (0.85 + 0.15 * Math.sin((f - 690) * 0.9 + (sd > 0 ? 0 : 1.5))));
-  o.costume = w === "ada" ? "coatA" : "coatP"; o.turn = sd * (0.36 + 0.22 * k - 0.2 * r); o.look = [sd * 0.85, 0.02 - 0.2 * k]; o.wide = 1; o.eyeK = 0.1 + 0.3 * Math.max(0, k); o.brow = 2 - 10 * Math.max(0, k) + 10 * r; o.lean = sd * (0.03 + 0.11 * k - 0.07 * r); o.bend = sd * (0.07 * k - 0.05 * r); o.tilt = sd * (0.09 * k - 0.1 * r) + 0.03 * Math.sin(n * 0.8) * k; o.shrug = 0.03 * k + 0.012 * r; o.sq = 0.03 * k - 0.02 * r; o.neck = 0.012 * k;
+  const sd = w === "ada" ? 1 : -1, n = f - 636; let k = 0, r = 0; for (const q of ARGUE) { const e = q.w === w ? whip(f, q.f - 3, 8, 0.35, 0.2) * (1 - smooth((f - q.f - 13) / 6)) : 0, z = q.w !== w ? whip(f, q.f + 1, 6, 0, 0.2) * (1 - smooth((f - q.f - 12) / 6)) : 0; if (Math.abs(e) > Math.abs(k)) k = e; if (Math.abs(z) > Math.abs(r)) r = z; } const last = smooth((f - 690) / 4); r *= 1 - last; k = Math.max(k, last * (0.6 + 0.3 * Math.sin((f - 690) * 0.9 + (sd > 0 ? 0 : 1.5))));
+  o.costume = w === "ada" ? "coatA" : "coatP"; o.turn = sd * (0.36 + 0.22 * k - 0.2 * r); o.look = [sd * 0.85, 0.02 - 0.2 * k]; o.wide = 1; o.eyeK = 0.1 + 0.3 * Math.max(0, k); o.brow = 2 - 10 * Math.max(0, k) + 10 * r; o.lean = sd * (0.02 + 0.062 * k - 0.06 * r); o.bend = sd * (0.04 * k - 0.045 * r); o.tilt = sd * (0.05 * k - 0.1 * r) + 0.03 * Math.sin(n * 0.8) * k; o.shrug = 0.03 * k + 0.012 * r; o.sq = 0.03 * k - 0.02 * r; o.neck = 0.012 * k;
   o.mouth = k > 0.4 ? (Math.floor(n / 4) % 2 ? "o" : "frown") : r > 0.4 ? "purse" : "flat"; o.mk = 0.75; o.happy = r > 0.5 && !last ? smooth((r - 0.5) / 0.3) * 0 : 0; o.lidL = o.lidR = 0.42 * Math.max(0, r); o.aR = [0.012 * k, 0.03 * k]; o.aL = [...o.aR] as [number, number]; o.cheek = 0.25 * Math.max(0, k); return o;
 };
 const adaAct = (f: number): Pose => { const p = placeOf("ada", f); if (!p) return OFF; return argue("ada", f, P0(p, { costume: "coatA", hatOn: false })); };
@@ -339,7 +339,7 @@ const foxAct = (f0: number): Pose => {
   const z = smooth((f - 716) / 14), n = win(f, 727, 748, 6, 5); o.lidL = o.lidR = 0.3 + 0.45 * z; o.look = [0, 0.3]; o.ear = 0.25 + 0.45 * z; o.tilt = 0.14 * Math.sin((f - 711) * 0.12); o.pitch = 0.5 * z; o.sq = -0.06 * z + 0.08 * n; o.mouth = n > 0.4 ? "o" : "smile"; o.mk = n > 0.4 ? 0.5 : 0.4; o.happy = n > 0.5 ? 1 : 0; o.tail = 0.1; o.lean = 0.05 * Math.sin((f - 711) * 0.12); return o;
 };
 /** ordinary blinks */
-const BL: Partial<Record<Who, number[]>> = { bean: [6, 27, 104, 146, 183, 203, 232, 309, 351, 377, 415, 515, 569, 588, 621, 714, 744, 763], pal: [178, 197, 306, 344, 386, 581, 604, 720, 726, 752, 772], ada: [640, 656, 671], fox: [10, 30, 105, 142, 162, 180, 200, 315, 348, 380, 450, 468, 494, 510, 566, 590, 621, 645, 664, 690] };
+const BL: Partial<Record<Who, number[]>> = { bean: [6, 27, 104, 146, 183, 200, 214, 309, 351, 377, 415, 515, 569, 588, 621, 714, 744, 763], pal: [178, 197, 306, 344, 386, 581, 604, 720, 726, 752, 772], ada: [640, 656, 671], fox: [10, 30, 105, 142, 162, 180, 200, 315, 348, 380, 450, 468, 494, 510, 566, 590, 621, 645, 664, 690] };
 /** (contract) the pose at t seconds */
 export const poseAt = (who: Who, t: number): Pose => {
   const f = Math.round(t * FPS * 1000) / 1000, o = who === "bean" ? beanAct(f) : who === "pal" ? palAct(f) : who === "ada" ? adaAct(f) : foxAct(f); if (!o.on) return o;
@@ -353,13 +353,13 @@ export const seatAt = (who: Who, id: number): V3 => { const s = SHOTS[id - 1]; f
 
 // ---------------- the moon's face ----------------
 export type MoonFace = { turn: number; look: [number, number]; lid: number; happy: number; brow: number; mouth: MouthK; mk: number; cheek: number; blush: number; tilt: number; sq: number; eyeK: number; pitch: number };
-const MF = (o: Partial<MoonFace> = {}): MoonFace => ({ turn: 0, look: [0, 0.1], lid: 0.38, happy: 0, brow: 0, mouth: "smile", mk: 0.55, cheek: 0, blush: 0.7, tilt: 0, sq: 0, eyeK: 0, pitch: 0, ...o });
+const MF = (o: Partial<MoonFace> = {}): MoonFace => ({ turn: 0, look: [0, 0.1], lid: 0.32, happy: 0, brow: 0, mouth: "smile", mk: 0.55, cheek: 0, blush: 0.7, tilt: 0, sq: 0, eyeK: 0, pitch: 0, ...o });
 const MBL = [18, 98, 154, 180, 200, 234, 248, 286, 309, 351, 400, 432, 455, 482, 548, 570, 590, 630, 656, 700, 722, 742, 760, 781];
 /** the hero moon (and THE LAB's board moon from 636 to 711) */
 export const moonFace = (f0: number): MoonFace => {
   const f = hookSide(f0) ? clockOf(f0) : f0; let o = MF();
-  if (hookSide(f0)) o = MF({ look: [T(f, [[-12, -0.3], [44, -0.3], [50, 0.6], [61, 0.6]]), T(f, [[-12, 0.5], [44, 0.6], [61, 0.75]])], lid: T(f, [[-12, 0.4], [30, 0.34], [37, 0.5], [41, 0.1], [50, 0.3]]), brow: T(f, [[-12, 0], [36, 0], [41, 9], [61, 4]]), mouth: f < 40 ? "smile" : "grin", mk: 0.7, sq: T(f, [[33, 0], [37, -0.05], [41, 0.05], [45, -0.02], [49, 0]]), turn: T(f, [[-12, -0.12], [44, -0.12], [52, 0.12]]), blush: 0.8 });
-  else if (f < 172) o = MF({ look: [T(f, [[61, -0.3], [72, 0.0], [84, 0.0], [92, -0.4], [140, -0.5], [172, -0.4]]), 0.6], turn: -0.1, eyeK: 0.5 * win(f, 76, 90, 1, 6), lid: f >= 76 && f < 88 ? 0.05 : 0.36, mouth: f >= 72 && f < 90 ? "grin" : "smile" });
+  if (hookSide(f0)) o = MF({ pitch: -1.1, look: [T(f, [[-12, -0.3], [44, -0.3], [50, 0.6], [61, 0.6]]), T(f, [[-12, 0.5], [44, 0.6], [61, 0.75]])], lid: T(f, [[-12, 0.4], [30, 0.34], [37, 0.5], [41, 0.1], [50, 0.3]]), brow: T(f, [[-12, 0], [36, 0], [41, 9], [61, 4]]), mouth: f < 40 ? "smile" : "grin", mk: 0.7, sq: T(f, [[33, 0], [37, -0.05], [41, 0.05], [45, -0.02], [49, 0]]), turn: T(f, [[-12, -0.12], [44, -0.12], [52, 0.12]]), blush: 0.8 });
+  else if (f < 172) o = MF({ pitch: -0.9, look: [T(f, [[61, -0.3], [72, 0.0], [84, 0.0], [92, -0.4], [140, -0.5], [172, -0.4]]), 0.6], turn: -0.1, eyeK: 0.5 * win(f, 76, 90, 1, 6), lid: f >= 76 && f < 88 ? 0.05 : 0.36, mouth: f >= 72 && f < 90 ? "grin" : "smile" });
   else if (f < 205) o = MF({ look: [T(f, [[172, -0.7], [188, -0.7], [194, 0]]), 0.4], turn: T(f, [[172, -0.35], [188, -0.35], [195, 0]]), lid: 0.3, brow: 4 * smooth((f - 188) / 4) });
   else if (f < 239) { const c = smooth((f - 213) / 3); o = MF({ look: [-0.35, 0.55], turn: -0.12, eyeK: 0.6 * c, lid: 0.35 * (1 - c), mouth: f < 213 ? "smile" : "o", mk: 0.5, brow: 7 * c, cheek: win(f, 211, 216, 2, 3), blush: 0.7 + 0.3 * c }); }
   else if (f < 303) {             // NO: a shy shake of the head ... the frame fits, and fits, and fits
@@ -409,20 +409,20 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 const DIR = (f: number, pos: V3, az: number, el: number, fov: number, ease?: CK["ease"]): CK => { const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180; return { f, pos, look: [pos[0] + Math.sin(a) * Math.cos(e) * 10, pos[1] + Math.sin(e) * 10, pos[2] - Math.cos(a) * Math.cos(e) * 10], fov, ease }; };
 const PC: V3 = [PRINT[0], PRINT[1], PRINT[2]];
 /** THE HOOK camera (wrapped clock -12 .. 61) */
-const HOOK_CAM: CK[] = [FR(-12, at(A, 0.22, 0, 0), 1.3, 0.6, 46, 0, { cy: 1.75 }), FR(33, at(A, 0.22, 0, 0), 1.34, 0.6, 46, -1.5, { cy: 1.75, ease: "lin" }), FR(46, at(A, 0.22, 0, 0), 1.44, 0.595, 46, -2.5, { cy: 1.75, ease: "in" }), FR(61, at(A, 0.22, 0, 0), 1.42, 0.595, 46, -3, { cy: 1.75, ease: "push" })];
+const HOOK_CAM: CK[] = [FR(-12, at(A, 0.25, 0, 0), 1.32, 0.605, 46, 0, { cy: 1.5 }), FR(33, at(A, 0.25, 0, 0), 1.36, 0.605, 46, -1.5, { cy: 1.5, ease: "lin" }), FR(46, at(A, 0.25, 0, 0), 1.45, 0.6, 46, -2.5, { cy: 1.5, ease: "in" }), FR(61, at(A, 0.25, 0, 0), 1.43, 0.6, 46, -3, { cy: 1.5, ease: "push" })];
 export const CAMS: Record<number, CK[]> = {
-  2: [FR(61, at(A, 0.12, 0, 0), 1.7, 0.52, 42, -7, { cy: 1.72 }), FR(77, at(A, 0.12, 0, 0), 1.6, 0.52, 42, -4, { cy: 1.68 }), FR(109, at(A, 0.13, 0, 0), 1.64, 0.52, 42, -3, { cy: 1.68, ease: "push" }),
+  2: [FR(61, at(A, 0.06, 0, 0), 1.7, 0.52, 42, -7, { cy: 1.5 }), FR(77, at(A, 0.06, 0, 0), 1.6, 0.52, 42, -4, { cy: 1.48 }), FR(109, at(A, 0.06, 0, 0), 1.64, 0.52, 42, -3, { cy: 1.48, ease: "push" }),
     FR(109, PC, 0.62, 0.47, 40, 4, { hy: 0.23, cy: 0.36 }), FR(117, PC, 0.6, 0.47, 40, 3, { hy: 0.23, cy: 0.36 }), FR(122, PC, 0.475, 0.45, 40, 1, { hy: 0.235, cy: 0.32, ease: "in" }), FR(140, PC, 0.465, 0.45, 40, 0, { hy: 0.235, cy: 0.32, ease: "push" }),
-    FR(140, at(A, 0.13, 0, 0), 1.7, 0.52, 44, 3, { cy: 1.7 }), FR(172, at(A, 0.13, 0, 0), 1.62, 0.52, 44, 1, { cy: 1.66, ease: "push" })],
-  3: [FR(172, at(B, 0, 0, 0), 1.64, 0.6, 42, 5, { cy: 1.6 }), FR(205, at(B, 0, 0, 0), 1.6, 0.6, 42, 2, { cy: 1.6, ease: "push" }),
-    FR(205, at(A, -0.03, 0, 0), 1.42, 0.56, 42, 5, { cy: 1.6 }), FR(239, at(A, -0.03, 0, 0), 1.38, 0.56, 42, 4, { cy: 1.6, ease: "push" }),
+    FR(140, at(A, 0.06, 0, 0), 1.7, 0.52, 44, 3, { cy: 1.5 }), FR(172, at(A, 0.06, 0, 0), 1.62, 0.52, 44, 1, { cy: 1.48, ease: "push" })],
+  3: [FR(172, at(B, 0, 0, 0), 1.64, 0.59, 42, 3, { cy: 1.5 }), FR(205, at(B, 0, 0, 0), 1.6, 0.59, 42, 1, { cy: 1.6, ease: "push" }),
+    FR(205, at(A, -0.08, 0, 0), 1.42, 0.56, 42, 5, { cy: 1.6 }), FR(239, at(A, -0.08, 0, 0), 1.38, 0.56, 42, 4, { cy: 1.6, ease: "push" }),
     DIR(239, [0, 2.4, 2], 0, 3.2, 9.5), DIR(256, [0, 2.4, 2], 0, 3.4, 9.5, "push"), DIR(263, [0, 2.4, 2], 1.6, 8.2, 9.5, "in"), DIR(266, [0, 2.4, 2], 1.6, 8.3, 9.5, "push"), DIR(272, [0, 2.4, 2], 3.6, 14.2, 9.5, "in"), DIR(275, [0, 2.4, 2], 3.6, 14.3, 9.5, "push"), DIR(281, [0, 2.4, 2], 6, 21.5, 9.5, "in"), DIR(303, [0, 2.4, 2], 6.1, 21.9, 9.5, "push")],
-  4: [FR(303, at(B, 0, 0, 0), 1.6, 0.645, 50, 3, { cy: 1.35 }), FR(411, at(B, 0, 0, 0), 1.57, 0.645, 50, 0, { cy: 1.35, ease: "push" })],
-  5: [FR(411, at(B, 0.12, 0, 0), 1.24, 0.56, 46, -8, { cy: 1.5 }), FR(422, at(B, 0.1, 0, 0), 1.2, 0.56, 46, -7, { cy: 1.5 }), FR(442, at(B, 0.08, 0, 0), 1.08, 0.56, 46, -4, { cy: 1.48, ease: "push" }),
-    DIR(442, [0.1, TOWN_Y + 1.5, -29], 0, 1.0, 52), DIR(508, [-0.1, TOWN_Y + 1.15, -35.6], 0, 2.2, 52, "push"),
+  4: [FR(303, at(B, 0, 0, 0), 1.6, 0.6, 50, 0, { cy: 1.35 }), FR(411, at(B, 0, 0, 0), 1.57, 0.6, 50, 0, { cy: 1.35, ease: "push" })],
+  5: [FR(411, at(B, 0.12, 0, 0), 1.24, 0.56, 46, -5, { cy: 1.5 }), FR(422, at(B, 0.1, 0, 0), 1.2, 0.56, 46, -5, { cy: 1.5 }), FR(442, at(B, 0.08, 0, 0), 1.08, 0.56, 46, -4, { cy: 1.48, ease: "push" }),
+    DIR(442, [0.05, TOWN_Y + 1.35, -30], 0, 5.0, 52), DIR(508, [0.0, TOWN_Y + 1.05, -36], 0, 6.0, 52, "push"),
     FR(508, at(B, 0.06, 0, 0), 1.6, 0.6, 46, -4, { cy: 1.5 }), FR(533, at(B, 0.06, 0, 0), 1.52, 0.6, 46, -3, { cy: 1.5, ease: "push" }), FR(538, at(B, 0.04, 0, 0), 1.66, 0.6, 46, -1, { cy: 1.5, ease: "in" }), FR(562, at(B, 0.04, 0, 0), 1.63, 0.6, 46, 0, { cy: 1.5, ease: "push" })],
-  6: [FR(562, at(B, 0, 0, 0), 1.6, 0.645, 44, 2, { cy: 1.5 }), FR(594, at(B, 0, 0, 0), 1.64, 0.645, 44, 0, { cy: 1.5 }), FR(636, at(B, 0, 0, 0), 1.6, 0.645, 44, -1, { cy: 1.5, ease: "push" })],
-  7: [FR(636, at(LAB, 0, 0, 0), 1.72, 0.58, 40, 6, { cy: 1.6 }), FR(674, at(LAB, 0, 0, 0), 1.66, 0.58, 40, 3, { cy: 1.6 }), FR(674, at(LAB, 0, 0, 0), 1.6, 0.6, 52, -8, { cy: 1.35 }), FR(711, at(LAB, 0, 0, 0), 1.54, 0.6, 52, -4, { cy: 1.35, ease: "push" })],
+  6: [FR(562, at(B, 0, 0, 0), 1.6, 0.61, 44, 1, { cy: 1.5 }), FR(575, at(B, 0, 0, 0), 1.58, 0.61, 44, 0.6, { cy: 1.5 }), FR(586, at(B, 0, 0, 0), 1.88, 0.6, 44, 0.3, { cy: 1.5, ease: "in" }), FR(599, at(B, 0, 0, 0), 1.62, 0.61, 44, 0, { cy: 1.5, ease: "in" }), FR(636, at(B, 0, 0, 0), 1.6, 0.61, 44, -1, { cy: 1.5, ease: "push" })],
+  7: [FR(636, at(LAB, 0, 0, 0), 1.72, 0.58, 40, 1.5, { cy: 1.6 }), FR(674, at(LAB, 0, 0, 0), 1.66, 0.58, 40, 0, { cy: 1.6 }), FR(674, at(LAB, 0, 0, 0), 1.6, 0.59, 48, -3, { cy: 1.35 }), FR(711, at(LAB, 0, 0, 0), 1.56, 0.59, 48, -1, { cy: 1.35, ease: "push" })],
   8: [FR(711, at(B, 0, 0, 0), 1.6, 0.56, 42, -6, { cy: 1.65 }), FR(750, at(B, 0, 0, 0), 1.57, 0.56, 42, -3, { cy: 1.65 }),
     FR(750, at(C, 0, 0, 0), 1.6, 0.52, 48, 4, { cy: 1.5 }), FR(776, at(C, 0, 0, 0), 1.57, 0.52, 48, 2, { cy: 1.5 }),
     FR(776, at(C, 0, 0, 0), 1.64, 0.655, 42, 0, { cy: 1.62 }), FR(804, at(C, 0, 0, 0), 1.58, 0.655, 42, 0, { cy: 1.62, ease: "push" })],

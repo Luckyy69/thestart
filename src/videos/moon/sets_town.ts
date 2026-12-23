@@ -7,7 +7,7 @@ import { ramp, mixH, mul } from "./sets_mokit";
 import { rbox } from "./props_kit";
 import { NOINK } from "../bridge/ink";
 import { HOUSES, House, houseAt, MO_PAL as P, terrAt, TOWN_Y, WALL_P, hash2, nightAt, shotAt, cycSin, win } from "./story";
-import { Glows } from "./lightfx_kit";
+import { Glows, Pool } from "./lightfx_kit";
 const RUG = ["#ff6f61", "#1fa7a0", "#ffc637", "#9a70fa"];
 type HG = { g: THREE.Group; m: THREE.MeshBasicMaterial; gl: THREE.Vector3 };
 const build = (h: House, i: number): HG => {
@@ -32,7 +32,7 @@ const build = (h: House, i: number): HG => {
 };
 const LAMPS: [number, number][] = [[-1.35, -36.2], [1.5, -37], [-1.5, -41], [1.65, -42.2], [-1.55, -46.6], [1.6, -47.6], [-5.6, -36.4], [6.0, -36.8], [-10, -37.6], [10.4, -38]];
 export class Town {
-  root = new THREE.Group(); private h: HG[]; private g: Glows; private lm = new THREE.MeshBasicMaterial({ color: "#ffd873", fog: false }); private A = new THREE.Color("#3a2a5c"); private Bc = new THREE.Color("#ffc95e"); private C = new THREE.Color("#ffb45a");
+  root = new THREE.Group(); private h: HG[]; private g: Glows; private pools: Pool[]; private lm = new THREE.MeshBasicMaterial({ color: "#ffd873", fog: false }); private A = new THREE.Color("#3a2a5c"); private Bc = new THREE.Color("#ffc95e"); private C = new THREE.Color("#ffb45a"); private V = new THREE.Vector3();
   constructor() {
     this.h = HOUSES.map(build); for (const q of this.h) this.root.add(q.g); const b = new Bat(), lb = new Bat(), L = landMat();
     for (const [x, z] of LAMPS) { const y = terrAt(x, z); b.rbox(L, 0.5, 0.26, 0.5, 0.06, TRS(x, y + 0.1, z), "#b8603f"); b.rbox(L, 0.42, 0.07, 0.42, 0.02, TRS(x, y + 0.27, z), "#5a3040"); lb.box(this.lm, x - 0.15, y + 0.3, z - 0.15, x + 0.15, y + 0.6, z + 0.15); b.rbox(L, 0.44, 0.09, 0.44, 0.03, TRS(x, y + 0.64, z), "#5a3040"); for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(L, x + sx * 0.16 - 0.022, y + 0.28, z + sz * 0.16 - 0.022, x + sx * 0.16 + 0.022, y + 0.62, z + sz * 0.16 + 0.022, "#5a3040"); }
@@ -41,11 +41,11 @@ export class Town {
     // flat stepping stones along the street
     for (let i = 0; i < 26; i++) { const z = -33.4 - i * 0.95, x = 0.5 * (hash2(i, 3) - 0.5) + (i % 2 ? 0.42 : -0.4); b.rbox(L, 0.62 + 0.2 * hash2(i, 5), 0.07, 0.5, 0.03, TRS(x, terrAt(x, z) + 0.01, z, hash2(i, 7)), mixH("#e8a878", "#f7d2a4", hash2(i, 9))); }
     b.build(this.root, true); lb.build(this.root, false, NOINK);
-    this.g = new Glows(this.root, [...this.h.map((q) => ({ p: q.gl, s: 4.6 })), ...LAMPS.map(([x, z]) => ({ p: new THREE.Vector3(x, terrAt(x, z) + 0.45, z), s: 2.4 }))], 0.6, true);
+    this.pools = this.h.map(() => new Pool(this.root)); this.g = new Glows(this.root, [...this.h.map((q) => ({ p: q.gl, s: 6.2 })), ...LAMPS.map(([x, z]) => ({ p: new THREE.Vector3(x, terrAt(x, z) + 0.45, z), s: 2.4 }))], 0.6, true);
   }
   update(f: number, _cam: THREE.PerspectiveCamera) {
     const on = shotAt(f).place === "desert"; this.root.visible = on; if (!on) return; const n = nightAt(f);
-    this.h.forEach((q, i) => { const s = houseAt(i, f), h = HOUSES[i], fl = 1 + 0.05 * cycSin(f, 0.5 + (i % 3) * 0.25, hash2(i, 3)); q.g.scale.set(1 - 0.35 * s.hop, 1 + s.hop, 1 - 0.35 * s.hop); q.g.rotation.set(-0.35 * Math.abs(s.bend), h.ry, -s.bend); q.m.color.copy(this.A).lerp(this.Bc, s.lit).multiplyScalar(0.75 + (0.35 + 0.45 * n) * s.lit * fl); this.g.col(i, this.C, s.lit * fl * (0.1 + 0.32 * n) * (1 + 1.6 * Math.max(0, s.hop * 10 - 0.2))); });
+    this.h.forEach((q, i) => { const s = houseAt(i, f), h = HOUSES[i], fl = 1 + 0.05 * cycSin(f, 0.5 + (i % 3) * 0.25, hash2(i, 3)); q.g.scale.set(1 - 0.35 * s.hop, 1 + s.hop, 1 - 0.35 * s.hop); q.g.rotation.set(-0.35 * Math.abs(s.bend), h.ry, -s.bend); q.m.color.copy(this.A).lerp(this.Bc, s.lit).multiplyScalar(0.75 + (0.35 + 0.45 * n) * s.lit * fl); this.pools[i].set(this.V.set(q.gl.x, terrAt(h.x, h.z) + 0.05, q.gl.z + 0.7), 2.6, 1.9, this.C, s.lit * n * 0.55 * fl); this.g.col(i, this.C, s.lit * fl * (0.12 + 0.62 * n) * (1 + 1.6 * Math.max(0, s.hop * 10 - 0.2))); });
     LAMPS.forEach((_q, i) => this.g.col(this.h.length + i, this.C, (0.18 + 0.5 * n) * (1 + 0.08 * cycSin(f, 1, i * 0.3)))); this.lm.color.copy(this.Bc).multiplyScalar(1.05 + 0.4 * n); this.g.commit(true); void win; void TOWN_Y;
   }
 }
