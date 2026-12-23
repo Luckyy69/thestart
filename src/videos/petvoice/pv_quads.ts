@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { rbox, extrude } from "./pv_pkit";
 import { blockMat } from "./pv_mat";
-import { V3, VOICE, BEAT, BLASTS, BENCH, SHOTS, hash2, smooth, clamp01, speakersAt, beastsAt, k1, ring } from "./story";
+import { V3, VOICE, BEAT, BLASTS, BENCH, SHOTS, hash2, smooth, clamp01, speakersAt, beastsAt, stairBorn, restAt, k1, ring } from "./story";
 import { headW } from "./pv_cast";
 import { headTop } from "./pv_things";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -25,14 +25,14 @@ export class Quads {
   update(id: number, f: number) {
     this.n = [0, 0, 0]; const pl = SHOTS[id - 1].place;
     if (id === 1) this.babble(1, f, "bean", BEAT.melt + 4, 3, 21, 1, 0.42, 0.42, 0.085);
-    if (id === 2) { STAIR.forEach(([x, y], i) => { const b = 71 + i * 1.95, g = f - b; if (g < 0) return; const w = (i % 2 ? 0.02 : -0.02) * Math.sin(f * 0.5 + i); this.put(0, [x + w, y + 0.012 * Math.sin(f * 0.6 + i * 0.9), 0.22 - (i > 5 ? 0.12 : 0)], (0.125 + 0.012 * i) * (g < 3 ? 1.18 * smooth(g / 3) : 1 + ring(g, 3, 0.18, 2.4, 1)), 0.1 * Math.sin(i * 2 + f * 0.2), VOICE[i % 8]); }); this.babble(2, f, "bean", 61, 4, 14, 1, 0.2, 0.14, 0.07, 69); }
+    if (id === 2) { STAIR.forEach(([x, y], i) => { const b = stairBorn(i), g = f - b; if (g < 0) return; const w = (i % 2 ? 0.02 : -0.02) * Math.sin(f * 0.5 + i); this.put(0, [x + w, y + 0.012 * Math.sin(f * 0.6 + i * 0.9), 0.22 - (i > 5 ? 0.12 : 0)], (0.125 + 0.012 * i) * (g < 3 ? 1.18 * smooth(g / 3) : 1 + ring(g, 3, 0.18, 2.4, 1)), 0.1 * Math.sin(i * 2 + f * 0.2), VOICE[i % 8]); }); this.babble(2, f, "bean", 61, 4, 14, 1, 0.2, 0.14, 0.07, 69); }
     if (id === 3) STAIR.forEach(([x, y], i) => { const g = f - 96, u = clamp01(g / (6 + i * 0.6)); this.put(0, [x + 0.12 * u * (i % 2 ? 1 : 0.4), y - 0.32 * u * u, 0.22 - (i > 5 ? 0.12 : 0)], (0.125 + 0.012 * i) * (1 - smooth((u - 0.35) / 0.65)), u * (i % 2 ? 1 : -1), VOICE[i % 8]); });
     if (pl === "yard" || pl === "bench") {
       for (const b of BLASTS) if (b.id === id) for (const s of speakersAt(id, f)) if (s.silly === b.silly) { const big = id === 7; this.ringOut([s.p[0], s.p[1] - (big ? 0 : 0.02), s.p[2]], big ? 0.72 : 0.66 * s.s, big ? 1.35 : id === 8 ? 1.25 : 0.98, f - b.f, big ? 20 : 22, b.silly ? 20 : 14, big ? 0.15 : 0.12 * (0.6 + s.s * 0.6), b.silly, b.f); if (b.silly && !big) this.ringOut([s.p[0], s.p[1], s.p[2] - 0.05], 0.66 * s.s, id === 8 ? 1.2 : 0.95, f - b.f - 6, 20, 16, 0.09, true, b.f + 1); }
       if (id === 6) this.ringOut(speakersAt(6, f)[0].p, 0.74, 1.05, f - BEAT.power, 14, 16, 0.08, true, 1);
       if (id === 8) for (const [q, s] of [[BEAT.loved, 1], [354, 2], [362, 3]] as [number, number][]) this.joy([BENCH[0], 1.25, -0.72], f, q, s === 1 ? 34 : 18, 0.95, 1.35, 27, 0.13, s, 0.4);
       // the squares that came to rest on the grown-up dogs
-      if (id >= 9) for (const d of beastsAt(id, f)) { const i = ["old", "dogA", "dogB", "dogC"].indexOf(d.w); const L = 388 + 2.5 * [3, 0, 1, 2][i], S0 = d.w === "old" ? 0.15 : 0.1, top = d.p[1] + (headTop(d.w) / 100) * d.s * (1 + d.sq) + S0 * 0.42; if (f < L - 11) continue; const u = clamp01((f - L + 11) / 11), sl = d.w === "old" && id === 11 ? smooth((f - BEAT.slide) / 7) : 0, fall = d.w === "old" && id === 11 ? Math.max(0, f - BEAT.slide - 6) : 0; if (fall > 9) continue; this.put(0, [d.p[0] + (d.w === "old" ? 0.04 : 0.02) + (1 - u) * 0.25 + sl * 0.52, top + (id === 9 && f < L ? 0.8 * (1 - u * u) : 0) - 0.12 * sl * sl - 0.022 * fall * fall, d.p[2] + 0.05 + 0.12 * sl], S0 * (id === 9 ? smooth((f - L + 11) / 5) : 1) * (1 - smooth((fall - 6) / 3)), (id === 9 ? ring(f, L, 0.2, 3, 0.9) + (1 - u) * 1.2 : 0) + 0.06 * (i - 1.5) - 1.1 * sl, VOICE[[2, 0, 4, 6][i]]); }
+      if (id >= 9) for (const d of beastsAt(id, f)) { const i = ["old", "dogA", "dogB", "dogC"].indexOf(d.w); const L = restAt[d.w as "old"], S0 = d.w === "old" ? 0.15 : 0.1, top = d.p[1] + (headTop(d.w) / 100) * d.s * (1 + d.sq) + S0 * 0.42; if (f < L - 11) continue; const u = clamp01((f - L + 11) / 11), sl = d.w === "old" && id === 11 ? smooth((f - BEAT.slide) / 7) : 0, fall = d.w === "old" && id === 11 ? Math.max(0, f - BEAT.slide - 6) : 0; if (fall > 9) continue; this.put(0, [d.p[0] + (d.w === "old" ? 0.04 : 0.02) + (1 - u) * 0.25 + sl * 0.52, top + (id === 9 && f < L ? 0.8 * (1 - u * u) : 0) - 0.12 * sl * sl - 0.022 * fall * fall, d.p[2] + 0.05 + 0.12 * sl], S0 * (id === 9 ? smooth((f - L + 11) / 5) : 1) * (1 - smooth((fall - 6) / 3)), (id === 9 ? ring(f, L, 0.2, 3, 0.9) + (1 - u) * 1.2 : 0) + 0.06 * (i - 1.5) - 1.1 * sl, VOICE[[2, 0, 4, 6][i]]); }
     }
     if (id === 12) { this.babble(12, f, "bean", BEAT.burst + 3, 2.4, 20, 1, 0.42, 0.5, 0.09); this.joy([0, 1.75, -0.35], f, BEAT.burst, 26, 0.85, 0.75, 22, 0.11, 7, 0.3); }
     if (id === 15) this.joy([400, 2.2, -0.62], f, BEAT.baby + 1, 22, 1.0, 0.75, 26, 0.12, 5, 0.2);

@@ -201,6 +201,10 @@ export const crownAt = (f: number): { up: number; rot: number; sq: number } => {
   if (f >= 810 && f < 826) return { up: 0.03 * Math.abs(Math.sin((f - 810) * 0.4)), rot: 0.06 * Math.sin((f - 810) * 0.4), sq: 0 }; return { up: 0, rot: 0, sq: 0 };
 };
 
+/** THE STAIR of coloured squares under the crown (shot 2): how many steps, the frame step i pops up; restAt = a square comes to rest on this grown-up dog's head */
+export const STAIR_N = 7, stairBorn = (i: number) => 71 + 1.95 * i;
+export const restAt: Record<"old" | "dogA" | "dogB" | "dogC", number> = { old: 395.5, dogA: 388, dogB: 390.5, dogC: 393 };
+
 // ================================================================ THE ANIMALS ================================================================
 export type Beast = "puppy" | "pupB" | "pupC" | "pupD" | "pupE" | "old" | "dogA" | "dogB" | "dogC";
 /** st: p = its foot (world), s = height (m); ear -1 .. 1 (0 = flat on the head, 1 = lifted), eyeK 0..1 (they grow), lid 0..1, look, happy 0..1, tilt, sq, hop, turn, hat = the tiny crown (m above; null = none), jig = the jowls wobble */
