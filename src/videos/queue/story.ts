@@ -27,7 +27,7 @@ export const HOOK_OUT = 58, HOOK_TOP = 0.125, HOOK_BOTTOM = 0.285, HOOK_SIZE = 1
 export const HOOK_PULSE = [15, 31];
 export const CAP_OFF: [number, number] = [0, 58];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts): every camera is framed so that the word lies on the plain sweater under the mittens, on a suitcase or on the floor */
-export const CAP_Y: [number, number, number][] = [[0, 62, 0.8], [62, 89, 0.8], [89, 123, 0.765], [123, 160, 0.78], [160, 202, 0.765], [202, 233, 0.78], [233, 269, 0.765], [269, 299, 0.78], [299, 376, 0.78], [376, 430, 0.78], [430, 455, 0.78], [455, 502, 0.765], [502, 554, 0.78], [554, 609, 0.765], [609, 631, 0.78], [631, 688, 0.8], [688, 716, 0.81], [716, 747, 0.78], [747, TOTAL + 1, 0.765]];
+export const CAP_Y: [number, number, number][] = [[0, 62, 0.8], [62, 89, 0.8], [89, 123, 0.775], [123, 160, 0.77], [160, 202, 0.81], [202, 233, 0.78], [233, 269, 0.765], [269, 299, 0.78], [299, 323, 0.76], [323, 376, 0.78], [376, 430, 0.765], [430, 455, 0.78], [455, 502, 0.765], [502, 554, 0.78], [554, 609, 0.765], [609, 631, 0.78], [631, 688, 0.8], [688, 716, 0.81], [716, 747, 0.78], [747, TOTAL + 1, 0.765]];
 /** THE LOOP grid: 846 frames = 64 beats = 16 bars of 4/4 at 136.17 BPM (or 32 half-time beats at 68.1); beat k starts at frame k * BEAT_P = sample k * BEAT_SAMPLES (21150, exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -106,7 +106,7 @@ export const WIN_Z = -17, WIN_W = 10, WIN_H = 5.9, PLANET: V3 = [3, 9, -62], PLA
 export const BEAN_CINE: V3 = at(CINE, -0.33, 0, 0), SCREEN_C: V3 = at(CINE, 0.85, 2.75, -3.6), SCREEN_R = 2.15;
 /** AUDITORIUM: the viewers' stand points (two broad steps: row 0 on the floor, row 1 on STEP_H) */
 export const STEP_H = 0.5, STEP_Z = -0.85;
-export const AUD_AT = { pal: at(AUD, -0.42, 0, 0), ada: at(AUD, 0.42, 0, 0), kid: at(AUD, 0.68, STEP_H, -1.5), turtle: at(AUD, -0.1, STEP_H, -1.5) } as const;
+export const AUD_AT = { pal: at(AUD, -0.42, 0, 0), ada: at(AUD, 0.42, 0, 0), kid: at(AUD, 0.82, STEP_H, -1.5), turtle: at(AUD, -0.1, STEP_H, -1.5) } as const;
 
 // ================================================================ THE TABLE ================================================================
 export type Folk = "bean" | "bean2" | "bean3" | "pal" | "ada" | "bo" | "kid";
@@ -126,7 +126,7 @@ export const MOVES: [Lane, number, number, number, number?][] = [
   [0, 10, 18, 0.02], [1, -30, 130, 0.03], [1, 36, 130, 0.03], [2, 40, 130, 0.066],                                   // HOOK: his line creeps once and dies; the OTHER one runs from the very first frame and runs faster from 36
   [1, 100, 152, 0.05, 1], [0, 157, 203, 0.082], [2, 170, 203, 0.03],                                                 // SWITCH: turquoise runs ... stops DEAD at 152; 157 his OLD line starts to run like a river
   [2, 226, 300, 0.034], [0, 376, 440, 0.052], [2, 380, 440, 0.058],                                                  // PAL: coral glides behind them; THE BRAIN: both neighbours run
-  [1, 622, 690, 0.084, 8], [0, 684, 726, 0.075], [1, 690, 712, 0.012],                                               // HE PASSES five people; then one passes HIM
+  [1, 622, 690, 0.084, 8], [0, 684, 726, 0.075], [1, 690, 712, 0.012],                                               // HE PASSES four people; then one passes HIM
   [0, 740, 812, 0.024],
 ];
 const ramp = (f: number, a: number, b: number, i: number, o: number) => (f <= a || f >= b ? 0 : Math.min(1, (f - a) / i, (b - f) / o));
@@ -171,7 +171,7 @@ export const RIDERS: Rider[] = [
   // THE STOP: before the turquoise gate
   R("bean", 1, NEAR_Z, 152, 123, 160),
   // THE RIVER: his old yellow line
-  R("bean", 1, FAR_Z, 160, 160, 233), R("al1", 0, FAR_Z - 0.5, 160, 160, 202), R("al3", 0, FAR_Z - 1.55, 160, 160, 202), R("turtle", 0, FAR_Z - 2.65, 160, 160, 202),
+  R("bean", 1, FAR_Z, 160, 160, 233), R("al1", 0, FAR_Z - 0.35, 160, 160, 202), R("al3", 0, FAR_Z - 1.6, 160, 160, 202), R("turtle", 0, FAR_Z - 2.65, 160, 160, 202),
   // THE STATION TURNS
   R("pal", 0, FAR_Z - 1.5, 202, 202, 233),
   // PAL
@@ -179,13 +179,13 @@ export const RIDERS: Rider[] = [
   // THE BRAIN
   R("bean", 1, FAR_Z, 376, 376, 430), R("turtle", 0, FAR_Z - 4.0, 376, 376, 430),
   // WHO YOU PASS: five sad ones stand in the coral line, BEAN glides past them all
-  R("bean", 1, FAR_Z, 688, 631, 747), R("ada", 2, FAR_Z - 4.1, 631, 631, 688), R("bo", 2, FAR_Z - 3.15, 631, 631, 688), R("al3", 2, FAR_Z - 2.2, 631, 631, 688), R("kid", 2, FAR_Z - 1.25, 631, 631, 688), R("al2", 2, FAR_Z - 0.3, 631, 631, 688),
+  R("bean", 1, FAR_Z, 688, 631, 747), R("ada", 2, FAR_Z - 4.1, 631, 631, 688), R("bo", 2, FAR_Z - 3.15, 631, 631, 688), R("al3", 2, FAR_Z - 1.75, 631, 631, 688), R("al2", 2, FAR_Z - 0.3, 631, 631, 688),
   R("turtle", 0, FAR_Z - 1.8, 688, 688, 747),
   // THE END: BEAN + PAL; the turtle glides by between their heads
-  R("bean", 1, FAR_Z, 747, 747, 806), R("pal", 2, FAR_Z, 747, 747, 806), R("turtle", 0, FAR_Z - 4.25, 747, 747, 806),
+  R("bean", 1, FAR_Z, 747, 747, 806), R("pal", 2, FAR_Z, 747, 747, 806), R("turtle", 0, FAR_Z - 4.25, 747, 747, 786),
 ];
 /** (derived) the five frames in which BEAN passes a sad one (the z's meet) */
-export const PASSES = (): { w: Who; f: number }[] => ["ada", "bo", "al3", "kid", "al2"].map((w) => { for (let f = 631; f < 700; f++) if (riderZ("bean", f)! >= riderZ(w as Who, f)!) return { w: w as Who, f }; return { w: w as Who, f: -1 }; });
+export const PASSES = (): { w: Who; f: number }[] => ["ada", "bo", "al3", "al2"].map((w) => { for (let f = 631; f < 700; f++) if (riderZ("bean", f)! >= riderZ(w as Who, f)!) return { w: w as Who, f }; return { w: w as Who, f: -1 }; });
 export const riderOf = (w: Who, f0: number): Rider | undefined => { const hk = hookSide(f0), f = hk ? clockOf(f0) : f0; return RIDERS.find((r) => r.w === w && f >= r.a && f < r.b && (hk ? r.b <= 89 : r.a >= 89)); };
 export const riderZ = (w: Who, f: number): number | undefined => { const r = riderOf(w, f); return r ? r.z + laneAt(r.lane, f).s - laneAt(r.lane, r.ref).s : undefined; };
 
@@ -280,7 +280,7 @@ const beanAct = (f0: number): Pose => {
     o.mouth = f < 101 ? "flat" : f < 112 ? "o" : "grin"; o.mk = f < 112 ? 0.5 : 1; o.wide = win(f, 99, 114, 3, 3); o.happy = smooth((f - 115) / 3); return o;
   }
   if (f < 160) {                  // the smile STAYS while the rest of the face dies
-    const d = smooth((f - 153) / 5); o.lean = f < 152 ? 0.03 * Math.sin((f - 123) * 0.32) : 0.14 * Math.exp(-(f - 152) / 3.5) * Math.cos((f - 152) * 0.8); o.sq += jolt(f, 152, 0.07); o.happy = 1 - smooth((f - 151) / 1.5); o.brow = T(f, [[123, 6], [151, 8], [154, 12], [159, -2]]); o.mouth = "grin"; o.mk = 1; o.wide = 0.9 * smooth((f - 151) / 2); o.pitch = -0.35 * smooth((f - 152) / 5); o.look = [0, -0.55 * d]; o.eyeK = 0.25 * d; o.pupil = 1 - 0.3 * d; o.tilt = 0.05 * d; return o;
+    const d = smooth((f - 153) / 5); o.lean = f < 152 ? 0.03 * Math.sin((f - 123) * 0.32) : 0.08 * Math.exp(-(f - 152) / 3.5) * Math.cos((f - 152) * 0.8); o.sq += jolt(f, 152, 0.07); o.happy = 1 - smooth((f - 151) / 1.5); o.brow = T(f, [[123, 6], [151, 8], [154, 12], [159, -2]]); o.mouth = "grin"; o.mk = 1; o.wide = 0.9 * smooth((f - 151) / 2); o.pitch = -0.35 * smooth((f - 152) / 5); o.look = [0, -0.55 * d]; o.eyeK = 0.25 * d; o.pupil = 1 - 0.3 * d; o.tilt = 0.05 * d; return o;
   }
   if (f < 202) {                  // SILENCE: frozen smile, only the eyes ride along with his old line; the turtle; the smile falls
     const e = smooth((f - 176) / 6); o.mouth = f < 178 ? "grin" : f < 188 ? "flat" : "wobble"; o.mk = f < 178 ? 0.9 : 0.6; o.wide = 1; o.eyeK = 0.35 + 0.3 * smooth((f - 184) / 6); o.pupil = 0.8; o.turn = -T(f, [[160, 0.1], [164, 0.25], [176, 0.4], [184, 0.75], [198, 0.95]]);
@@ -325,7 +325,8 @@ const palAct = (f: number): Pose => {
 /** THE VIEWERS: calm ... then more and more jealous of the next lane. It is on the RIGHT of the disc = on THEIR right = SCREEN-LEFT for us, who look at them from the screen: everybody leans to screen-left */
 const viewer = (w: Who, f: number, o: Pose): Pose => {
   const i = ["pal", "ada", "kid"].indexOf(w), j = f < 502 ? 0 : k1(f, [[554 + i, 0.05], [563 + i, 0.35], [571, 0.35], [578 + i, 0.65], [587, 0.7], [594, 0.7], [597, 1.1], [602, 1], [609, 1]]);
-  o.wide = 0.5 + 0.5 * j; o.eyeK = 0.65 * j; o.lean = -0.2 * j; o.tilt = -0.14 * j; o.turn = f < 502 ? 0.35 * Math.sin((f - 455) * 0.13 + i) : -0.65 * j; o.look = f < 502 ? [0.6 * Math.sin((f - 455) * 0.19 + i * 1.3), 0.1] : [-0.95 * j, 0.05]; o.mouth = f < 502 ? (i % 2 ? "smile" : "flat") : j < 0.5 ? "flat" : j < 0.95 ? "wobble" : "o"; o.mk = 0.5; o.brow = f < 502 ? 4 : j < 0.95 ? -8 * j : 12; o.cheek = 0.5 * j; o.blush = 0.6 + 0.4 * j; return o;
+  const w0 = win(f, 455, 520, 6, 2), g = Math.sin((f - 459 - 1.5 * i) * 0.224), s0 = Math.sign(g) * Math.pow(Math.abs(g), 0.6) * w0;   // (the test: all heads follow the cars left, right, left, like at a tennis match)
+  o.wide = 0.5 + 0.5 * j; o.eyeK = 0.65 * j; o.lean = f < 502 ? 0.045 * s0 : -0.2 * j; o.tilt = f < 502 ? 0.05 * s0 : -0.14 * j; o.turn = f < 502 ? 0.55 * s0 : -0.65 * j; o.look = f < 502 ? [0.9 * s0, 0.08] : [-0.95 * j, 0.05]; o.mouth = f < 502 ? (i % 2 ? "smile" : "flat") : j < 0.5 ? "flat" : j < 0.95 ? "wobble" : "o"; o.mk = 0.5; o.brow = f < 502 ? 4 : j < 0.95 ? -8 * j : 12; o.cheek = 0.5 * j; o.blush = 0.6 + 0.4 * j; return o;
 };
 const familyAct = (w: "ada" | "bo" | "kid", f: number): Pose => {
   const p = placeOf(w, f); if (!p) return OFF; const o = P0(p, { costume: w, mouth: "smile", mk: 0.4 }); if (shotAt(f).id === 4) return viewer(w, f, o);
@@ -368,10 +369,10 @@ export const seatAt = (who: Who, id: number): V3 => { const s = SHOTS[id - 1]; f
 
 // ---------------- labels + ending ----------------
 export const BUBBLE_SCR: [number, number, number] = [0.5, 0.215, 0.065], TELL_SCR: [number, number, number] = [0.5, 0.79, 0.06];
-/** the ending's windows: the bubble 752-801 (settled on "happened" 758), TELL ME 780-801 (settled on "Tell" 786), all gone at 806 */
-export const BUB_WIN: [number, number] = [752, 805], TELL_WIN: [number, number] = [780, 805];
+/** the ending's windows: the bubble 752-801 (settled on "happened" 758), TELL ME 786-801 (it pops ON the cut + the word "Tell" 786, settled at 790: the picture before has the sweaters there), all gone at 806 */
+export const BUB_WIN: [number, number] = [752, 805], TELL_WIN: [number, number] = [786, 805];
 export const bubbleAt = (t: number) => labelFrom(t * FPS, BUB_WIN[0], WF.happened, BEAT.labelsOff, 4);
-export const arrowAt = (t: number) => { const f = t * FPS; return { k: labelFrom(f, TELL_WIN[0], WF.tell, BEAT.labelsOff, 4), bob: f > 787 && f < 805 ? Math.abs(Math.sin(((f - 787) / (BEAT_P / 1.5)) * Math.PI)) : 0 }; };
+export const arrowAt = (t: number) => { const f = t * FPS; return { k: labelFrom(f, TELL_WIN[0] - 0.6, WF.tell + 5, BEAT.labelsOff, 4), bob: f > 791 && f < 805 ? Math.abs(Math.sin(((f - 791) / (BEAT_P / 1.5)) * Math.PI)) : 0 }; };
 
 // ---------------- palette ----------------
 export const QU_PAL = {
@@ -408,30 +409,30 @@ const HOOK_CAM: CK[] = [FR(-12, LN(0, 0.36), 1.27, 0.56, 50, 4, { cy: 2.1 }), FR
   FR(62, LN(0, 0.42), 1.57, 0.4, 46, -25, { cy: 2.15 }), FR(89, LN(0, 0.44), 1.54, 0.4, 46, -27, { cy: 2.1 })];
 export const CAMS: Record<number, CK[]> = {
   2: [FR(89, LN(0, 0.12), 1.54, 0.5, 50, 12, { cy: 1.75 }), FR(101, LN(0, 0.16), 1.5, 0.5, 50, 10, { cy: 1.72 }), FR(113, LN(1, 0), 1.5, 0.5, 50, 6, { cy: 1.7, ease: "in" }), FR(123, LN(1, 0), 1.46, 0.5, 50, 5, { cy: 1.7 }),
-    FR(123, LN(1, 0, NEAR_Z - 1.3), 1.56, 0.625, 34, 0, { cy: 1.45 }), FR(152, LN(1, 0, NEAR_Z), 1.6, 0.62, 34, 0, { cy: 1.42, ease: "push" }), FR(160, LN(1, 0, NEAR_Z), 1.58, 0.62, 34, 0, { cy: 1.42 }),   // THE GATE over him falls asleep
+    FR(123, LN(1, 0, NEAR_Z), 1.68, 0.615, 34, 0, { cy: 1.42 }), FR(152, LN(1, 0, NEAR_Z), 1.6, 0.63, 34, 0, { cy: 1.42, ease: "push" }), FR(160, LN(1, 0, NEAR_Z), 1.58, 0.63, 34, 0, { cy: 1.42 }),   // THE GATE over him falls asleep
     FR(160, LN(1, -0.44), 1.57, 0.5, 46, 13, { cy: 2.0 }), FR(202, LN(1, -0.42), 1.48, 0.5, 46, 16, { cy: 2.0, ease: "push" })],                                             // THE RIVER
   3: [FR(202, LN(1, -0.2), 1.56, 0.67, 36, 9, { cy: 0.8 }), FR(233, LN(1, -0.24), 1.54, 0.67, 36, 1, { cy: 0.8, ease: "push" }),                                   // THE PLANET slides over the sun
-    FR(233, LN(1, -0.475), 1.6, 0.5, 44, -20, { cy: 1.95 }), FR(269, LN(1, -0.475), 1.56, 0.5, 44, -23, { cy: 1.95 }),                                               // PAL + BEAN, the turtle between them
+    FR(233, LN(1, -0.475), 1.6, 0.5, 44, -21, { cy: 1.65 }), FR(269, LN(1, -0.475), 1.56, 0.5, 44, -23, { cy: 1.65 }),                                               // PAL + BEAN, the turtle between them
     FR(269, LN(1, 0, NEAR_Z), 3.3, 0.42, 40, -5, { cy: 2.4 }), FR(287, LN(1, 0, NEAR_Z), 3.2, 0.42, 40, -2, { cy: 2.4 }), FR(299, LN(1, 0, NEAR_Z), 1.6, 0.6, 40, 0, { cy: 1.6, ease: "in" }),                          // three gates wake, one BEAN before each
-    FR(299, LN(1, 0, NEAR_Z), 1.16, 0.62, 60, 8, { cy: 1.45 }), FR(323, LN(1, 0, NEAR_Z), 1.08, 0.62, 60, 4, { cy: 1.45, ease: "push" }),
-    FR(323, LN(1, 0, NEAR_Z), 3.2, 0.42, 40, 0, { cy: 2.7 }), FR(344, LN(1, 0, NEAR_Z), 3.12, 0.42, 40, 0, { cy: 2.7, ease: "push" }),                             // 1 of 3, three times
-    FR(344, LN(1, 0.0, NEAR_Z), 3.24, 0.42, 40, 9, { cy: 2.7 }), FR(358, LN(1, 0.0, NEAR_Z), 3.18, 0.42, 40, 8, { cy: 2.7, ease: "push" }),
-    FR(358, LN(1, 0.0, NEAR_Z), 3.24, 0.42, 40, -9, { cy: 2.7 }), FR(376, LN(1, 0.0, NEAR_Z), 3.18, 0.42, 40, -8, { cy: 2.7, ease: "push" }),
+    FR(299, LN(1, 0, NEAR_Z), 1.16, 0.485, 60, 8, { cy: 1.45 }), FR(323, LN(1, 0, NEAR_Z), 1.1, 0.48, 60, 4, { cy: 1.45, ease: "push" }),
+    FR(323, LN(1, 0, NEAR_Z), 3.24, 0.42, 40, 7, { cy: 2.7 }), FR(344, LN(1, 0, NEAR_Z), 3.18, 0.42, 40, 6, { cy: 2.7, ease: "push" }),                             // 1 of 3, three times
+    FR(344, LN(1, 0.0, NEAR_Z), 3.24, 0.42, 40, -4, { cy: 2.5 }), FR(358, LN(1, 0.0, NEAR_Z), 3.18, 0.42, 40, -3, { cy: 2.7, ease: "push" }),
+    FR(358, LN(1, 0.0, NEAR_Z), 3.24, 0.42, 40, -7, { cy: 2.7 }), FR(376, LN(1, 0.0, NEAR_Z), 3.18, 0.42, 40, -5, { cy: 2.7, ease: "push" }),
     FR(376, LN(1, -0.16), 1.3, 0.64, 48, 6, { cy: 1.75 }), FR(430, LN(1, -0.13), 1.04, 0.61, 48, 11, { cy: 1.8, ease: "push" })],                                         // THE BRAIN: the push
   4: [FR(430, at(BEAN_CINE, 0.2, 0, 0), 1.2, 0.62, 56, -6, { cy: 1.42 }), FR(455, at(BEAN_CINE, 0.2, 0, 0), 1.12, 0.62, 56, -1, { cy: 1.42 }),
     FR(455, at(AUD, 0.03, 0, 0), 1.6, 0.5, 48, 0, { cy: 2.15 }), FR(502, at(AUD, 0.03, 0, 0), 1.54, 0.5, 48, 3, { cy: 2.15 }),
-    FR(502, SCREEN_C, 4.0, 0.47, 34, -7, { hy: 0, cy: 0.5 }), FR(529, SCREEN_C, 3.7, 0.47, 34, -3, { hy: 0, cy: 0.4 }), FR(554, SCREEN_C, 2.9, 0.47, 34, 3, { hy: 0, cy: 0.2, ease: "push" }),
+    FR(502, SCREEN_C, 4.0, 0.47, 34, -7, { hy: 0, cy: 0.5 }), FR(527, SCREEN_C, 3.3, 0.47, 34, -2, { hy: 0, cy: 0.35, ease: "in" }), FR(554, SCREEN_C, 3.2, 0.47, 34, -1, { hy: 0, cy: 0.33, ease: "push" }),
     FR(554, at(AUD, 0, 0, 0), 1.57, 0.5, 44, 3, { cy: 2.15 }), FR(587, at(AUD, -0.08, 0, 0), 1.55, 0.5, 44, 0, { cy: 2.15, ease: "push" }),
-    FR(587, at(AUD, -0.2, 0, 0), 1.59, 0.5, 58, -9, { cy: 2.2 }), FR(609, at(AUD, -0.24, 0, 0), 1.57, 0.5, 58, -5, { cy: 2.2 }),
+    FR(587, at(AUD, -0.14, 0, 0), 1.6, 0.5, 58, 0, { cy: 2.2 }), FR(609, at(AUD, -0.18, 0, 0), 1.58, 0.5, 58, 2, { cy: 2.2 }),
     FR(609, at(AUD_AT.turtle, 0, T_CASE[1], 0), 1.04, 0.58, 40, 8, { hy: 0.28, cy: 0.5 }), FR(631, at(AUD_AT.turtle, 0, T_CASE[1], 0), 0.92, 0.57, 40, 3, { hy: 0.28, cy: 0.45, ease: "push" })],
   // (631 .. 732: the camera RIDES with BEAN: rideZ)
-  5: [FR(631, LN(1, 0.46, 0), 1.6, 0.5, 48, -7, { cy: 2.15 }), FR(688, LN(1, 0.46, 0), 1.54, 0.5, 48, -11, { cy: 2.1, ease: "push" }),
+  5: [FR(631, LN(1, 0.41, 0), 1.6, 0.5, 48, 4, { cy: 2.3 }), FR(688, LN(1, 0.41, 0), 1.55, 0.5, 48, 3, { cy: 2.25, ease: "push" }),
     FR(688, LN(1, -0.42, 0), 1.5, 0.41, 46, 12, { cy: 2.0 }), FR(716, LN(1, -0.38, 0), 1.38, 0.39, 46, 16, { cy: 1.95, ease: "push" }),
     FR(716, LN(1, 0, 0), 0.98, 0.58, 62, 0, { cy: 1.3 }), FR(732, LN(1, 0, 0), 0.86, 0.575, 62, 0, { cy: 1.3, ease: "push" }),
     FR(732, [0, 0, 0], 1.12, 0.57, 40, 17, { hy: 0.28, cy: 0.6 }), FR(747, [0, 0, 0], 1.02, 0.57, 40, 13, { hy: 0.28, cy: 0.6, ease: "push" })],
   6: [FR(747, LN(1, 0.475), 1.6, 0.5, 44, 20, { cy: 1.95 }), FR(786, LN(1, 0.475), 1.56, 0.5, 44, 23, { cy: 1.95 }),
-    FR(786, LN(1, 0.475), 1.58, 0.435, 56, -10, { cy: 1.6 }), FR(806, LN(1, 0.475), 1.56, 0.435, 56, -7, { cy: 1.6 }),
-    FR(806, LN(0, 0.42, NEAR_Z), 2.0, 0.5, 23, 5, { cy: 1.9 }), FR(834, LN(0, 0.42, NEAR_Z), 1.9, 0.5, 23, 2, { cy: 1.9, ease: "push" })],                           // THE LAST LAUGH
+    FR(786, LN(1, 0.425), 1.62, 0.45, 56, -10, { cy: 1.6 }), FR(806, LN(1, 0.475), 1.6, 0.45, 56, -7, { cy: 1.6 }),
+    FR(806, LN(0, 0.42, NEAR_Z), 2.0, 0.5, 23, -1, { cy: 1.9 }), FR(834, LN(0, 0.42, NEAR_Z), 1.9, 0.5, 23, -1, { cy: 1.9, ease: "push" })],                           // THE LAST LAUGH
 };
 const mix3 = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

@@ -20,9 +20,9 @@ const suit = (b: Batch, w: number, h: number, d: number, x: number, y: number, z
 };
 /** the riding cases [lane, z at the shot's start, from, to, which]: always at least half a metre of air to a rider */
 const RIDE: [Lane, number, number, number, number][] = [
-  [2, FAR_Z - 1.7, -12, 89, 0], [1, FAR_Z - 5.4, -12, 89, 1], [2, FAR_Z - 5.4, -12, 89, 2], [1, FAR_Z - 4.7, 89, 123, 0], [2, FAR_Z - 2.3, 89, 123, 1],
-  [0, FAR_Z - 3.95, 160, 202, 0], [0, FAR_Z - 5.0, 160, 202, 2], [0, FAR_Z - 6.2, 160, 202, 1], [2, FAR_Z - 2.6, 233, 269, 1], [2, FAR_Z - 5.4, 233, 269, 2],
-  [0, FAR_Z - 4.6, 376, 430, 2], [2, FAR_Z - 3.9, 376, 430, 0], [0, FAR_Z - 7.6, 631, 747, 0], [0, FAR_Z - 5.2, 747, 806, 0],
+  [2, FAR_Z - 1.7, -12, 89, 0], [1, FAR_Z - 5.4, -12, 89, 1], [2, FAR_Z - 7.2, -12, 89, 2], [1, FAR_Z - 4.7, 89, 123, 0], [2, FAR_Z - 5.2, 89, 123, 1],
+  [0, FAR_Z - 3.95, 160, 202, 0], [0, FAR_Z - 5.0, 160, 202, 2], [0, FAR_Z - 6.2, 160, 202, 1], [2, FAR_Z - 7.0, 233, 269, 1], [2, FAR_Z - 5.7, 233, 269, 2],
+  [0, FAR_Z - 5.5, 376, 430, 2], [2, FAR_Z - 3.9, 376, 430, 0], [0, FAR_Z - 7.6, 631, 747, 0], [0, FAR_Z - 5.7, 747, 806, 0],
 ];
 export class Luggage {
   root = new THREE.Group(); private hall = new THREE.Group(); private tc = new THREE.Group(); private ride: THREE.Group[] = []; private glow: THREE.Mesh;

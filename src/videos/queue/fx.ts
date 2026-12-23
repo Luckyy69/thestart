@@ -45,8 +45,8 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     }
   };
   // THE DUST of every landing, stop, winning hop: off EVENTS / HOPS, at the feet (the turtle never makes any)
-  if (!hookSide(f)) for (const h of HOPS) { const g = f - h.f - h.n; if (g >= 0 && CUTS.some((c) => c > h.f + h.n && c <= f)) continue; const q = h.quiet ? undefined : poseAt(h.w, t); if (!q || !q.on || h.w === "kid" || g < 0 || shotAt(h.f).id !== id) continue; const p0 = poseAt(h.w, (h.f + h.n) / FPS).p; roll(p0, 0.56, 0.32 + 1.6 * h.h, g, h.f, h.h > 0.3 ? 6 : 3, h.h > 0.3 ? 0.4 : 0.16); }
-  const go = f - BEAT.stop; if (S.id === 2 && f < 160) roll(poseAt("bean", t).p, 0.62, 0.55, go, 5, 5, 0.4);
+  if (!hookSide(f)) for (const h of HOPS) { const g = f - h.f - h.n; if (g >= 0 && CUTS.some((c) => c > h.f + h.n && c <= f)) continue; const q = h.quiet ? undefined : poseAt(h.w, t); if (!q || !q.on || h.w === "kid" || g < 0 || shotAt(h.f).id !== id) continue; const p0 = poseAt(h.w, (h.f + h.n) / FPS).p; roll(p0, h.h > 0.3 ? 0.95 : 0.6, 0.24 + 0.5 * h.h, g, h.f, h.h > 0.3 ? 7 : 3, 0.12, 0.6); }
+  const go = f - BEAT.stop; if (S.id === 2 && f < 160) roll(poseAt("bean", t).p, 0.7, 0.36, go, 5, 4, 0.14, 0.6);
   // (the glass comes down: one small bank rolls out before the outer pillar, never at BEAN's shoes behind it or at the turtle)
   if (S.id === 6 && f >= BEAT.shut && f < BEAT.loopCut) { const g = f - BEAT.shut; for (const sd of [-1]) for (let j = 0; j < 3; j++) { const k = g / (10 + 3 * j); if (k >= 1) continue; const e = 1 - Math.pow(1 - k, 3), r = [0.12, 0.085, 0.06][j] * (0.6 + 0.4 * e); pf([LANE_X[0] + sd * (GATE.open / 2 + 0.08 + [0.02, 0.09, 0.14][j] + 0.16 * e), r * 0.6 + 0.05 * e, GATE.z + GATE.d / 2 + 0.12 + 0.05 * j], r * 2.2, j, Math.min(1, (g + 1) / 2) * (1 - smooth((k - 0.4) / 0.6)), 0.76); } }
   // THE SPARKLES belong to THE WINNER alone: round lights that rise behind his own shoulders, inside his own column, never over a face, never near a neighbour
