@@ -109,18 +109,18 @@ export const SINK = { x0: -1.8, x1: 1.8, z0: 0.34, z1: 1.02, top: 0.72 };
 export const BLOCK = { x0: 0.42, x1: 1.78, z0: -2.1, z1: -0.24, top: 0.8 };
 export const PENG_A: V3 = [0.86, 0.8, -1.62], PENG_B: V3 = [0.7, 0.8, -0.56], PENG_C: V3 = [0.8, 0.8, -0.56], BOWL: V3 = [1.19, 0.8, -0.56];
 /** where the glass and THE MINT stand on the wall in the hook; BEAN's mouth */
-export const GLASS0: V3 = [0.33, 0.725, 0.72], MINT0: V3 = [-0.3, 0.725, 0.72], MOUTH: V3 = [0.0, 1.165, 0.24];
+export const GLASS0: V3 = [0.33, 0.725, 0.72], GLASS1: V3 = [0.43, 0.725, 0.46], MINT0: V3 = [-0.3, 0.725, 0.72], MOUTH: V3 = [0.0, 1.165, 0.24];
 /** the sensors' shelves: 4 columns x 3 rows; the walkway in front; the square display */
 export const BOX_S = 0.4, COLS = [-0.675, -0.225, 0.225, 0.675], ROWS = [0.66, 1.18, 1.7], BOX_Z = -0.16, WALK = { y: 0.16, z: 0.36 };
 export const BOXES: { x: number; y: number; c: number; r: number }[] = ROWS.flatMap((y, r) => COLS.map((x, c) => ({ x, y, c, r })));
-export const DISP: V3 = [200, 2.56, -0.34], DISP_B: V3 = [400, 2.33, -1.18];
+export const DISP: V3 = [200, 2.56, -0.34], DISP_B: V3 = [400, 2.62, -1.2];
 /** where the ICE word lands: on the long console behind MINI */
-export const ICE_Y = 1.84, ICE_Z = -0.92;
+export const ICE_Y = 1.985, ICE_Z = -0.92;
 /** THE HERO LEAF of the field (its middle, world): oil drops glow on it, it puffs */
 export const HLEAF: V3 = [598.45, 0.92, -0.35];
 /** the bathroom: the window (centre, half width, half height), the toothpaste box on the table */
 export const WINB: { p: V3; w: number; h: number } = { p: [800.62, 1.66, -1.4], w: 0.33, h: 0.36 };
-export const PASTE: V3 = [799.63, 0.725, 0.62];
+export const PASTE: V3 = [799.66, 0.725, 0.62];
 
 // ================================================================ THE CAST ================================================================
 export type Folk = "bean" | "mini";
@@ -131,7 +131,7 @@ export const inShot = (id: number): Who[] => { const p = SHOTS[id - 1].place; re
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f0: number): V3 | undefined => {
   const f = hookSide(f0) ? clockOf(f0) : f0, isle = f < 252 || f >= 721;
-  if (w === "bean") return isle ? (f >= 110 && f < 144 ? undefined : f >= 786 ? [-0.06, 0, 0] : ISLE) : f >= 619 && f < 721 ? BATH : undefined;
+  if (w === "bean") return isle ? (f >= 110 && f < 144 ? undefined : ISLE) : f >= 619 && f < 721 ? BATH : undefined;
   if (w === "penguin") { if (!isle || (f >= 74 && f < 82) || (f >= 110 && f < 144)) return undefined; if (f < 110) return PENG_A; if (f < 721) return PENG_B; const u = smooth((f - BEAT.slideP) / (BEAT.laugh - BEAT.slideP)), v = smooth((f - BEAT.laugh) / 5); return f < BEAT.slideP ? PENG_B : [PENG_B[0] + (PENG_C[0] - PENG_B[0]) * (0.55 * u + 0.45 * v), PENG_B[1], PENG_B[2]]; }
   return f >= 388 && f < 495 ? BRAIN : undefined;
 };
@@ -166,6 +166,7 @@ export const freezeAt = (id: number, f0: number): { x: number; z: number; r: num
   const none = { x: 0, z: 0, r: -1, k: 0 }; if (hookSide(f0)) { const f = clockOf(f0); return f < BEAT.freeze ? none : { x: 0, z: 0.1, r: 0.45 * Math.exp((f - BEAT.freeze) * 0.42), k: 1 }; }
   if (id === 2) return f0 >= BEAT.thawed ? none : { x: 0, z: 0, r: 1e4, k: 1 - smooth((f0 - BEAT.thaw) / (BEAT.thawed - BEAT.thaw)) };
   if (id === 4) return f0 < BEAT.on ? { ...none, x: 200 } : { x: 200.3, z: 0.3, r: 0.25 * Math.exp((f0 - BEAT.on) * 0.2), k: 1 };
+  if (id === 9 && f0 >= BEAT.storm) return { x: PENG_C[0], z: PENG_C[2], r: 0.52 * smooth((f0 - BEAT.storm) / 8), k: 1 };
   return none;
 };
 /** BEAN's own ice: 0 none .. 1 (snow on the hat, blue nose) */
@@ -189,30 +190,30 @@ export const glassAt = (f0: number): Glass => {
   if (hk) {
     const H = BEAT.glassHop, U: V3 = [0.1, 1.035, 0.33]; if (f < H) { G.sq += -0.2 * win(f, H - 7, H + 1, 5, 1); G.lid = f > H - 9 ? 0.1 : 0.45; return G; }
     G.mouth = "o"; G.lid = 0; const up = smooth((f - H) / (BEAT.glassUp - H)), off = smooth((f - BEAT.glassOff) / (BEAT.glassLand - BEAT.glassOff)), k = up * (1 - off), h = 0.05 * Math.sin(Math.PI * up) + 0.05 * Math.sin(Math.PI * off);
-    G.p = [GLASS0[0] + (U[0] - GLASS0[0]) * smooth(k), GLASS0[1] + (U[1] - GLASS0[1]) * k + h, GLASS0[2] + (U[2] - GLASS0[2]) * k]; G.rot = -1.02 * smooth((f - BEAT.glassUp + 5) / 7) * (1 - smooth((f - BEAT.glassOff + 1) / 5)); G.lev = LEV0 + (LEV1 - LEV0) * smooth((f - BEAT.glassTip) / 9);
+    const S0 = f < BEAT.glassOff ? GLASS0 : GLASS1; G.p = [S0[0] + (U[0] - S0[0]) * smooth(k), S0[1] + (U[1] - S0[1]) * k + h, S0[2] + (U[2] - S0[2]) * k]; G.rot = -1.02 * smooth((f - BEAT.glassUp + 5) / 7) * (1 - smooth((f - BEAT.glassOff + 1) / 5)); G.lev = LEV0 + (LEV1 - LEV0) * smooth((f - BEAT.glassTip) / 9);
     G.sq = f < BEAT.glassLand ? 0.1 * win(f, H, H + 6, 1, 4) + 0.08 * win(f, BEAT.glassOff + 1, BEAT.glassLand, 2, 2) : ring(f, BEAT.glassLand, -0.22, 2.6, 0.95); if (f >= BEAT.glassLand) { G.mouth = "smile"; G.lid = 0.2; } return G;
   }
-  G.lev = LEV1; if (f < 144) { G.p = [0, 0.725, 0.55]; G.s = 0.34; G.mouth = "flat"; G.sweat = 1; G.lid = k1(f, [[110, 0.5], [118, 0.5], [121, 0.35], [140, 0.5]]); G.look = [k1(f, [[110, -0.9], [117, -0.9], [121, 0.9], [127, 0.9], [131, 0]]), 0.05]; G.rot = 0.09 * Math.sin((f - 131) * 0.72) * win(f, 130, 143, 2, 5); G.sq += -0.035 * smooth((f - 134) / 8); return G; }
-  if (f < 252 || f >= 721) { G.on = !(f >= 786); if (f >= 168 && f < 215) G.p = [0.5, 0.725, 0.52]; G.look = [-0.9, f > 178 && f < 215 ? 0.1 : -0.2]; return G; }
+  G.lev = LEV1; if (f < 144) { G.p = [0, 0.725, 0.55]; G.s = 0.3; G.mouth = "flat"; G.sweat = 1; G.lid = k1(f, [[110, 0.5], [118, 0.5], [121, 0.35], [140, 0.5]]); G.look = [k1(f, [[110, -0.9], [117, -0.9], [121, 0.9], [127, 0.9], [131, 0]]), 0.05]; G.rot = 0.09 * Math.sin((f - 131) * 0.72) * win(f, 130, 143, 2, 5); G.sq += -0.035 * smooth((f - 134) / 8); return G; }
+  if (f < 252 || f >= 721) {  if (f < 252) G.p = [0.56, 0.725, 0.5]; else G.on = false; G.look = [-0.9, f > 178 && f < 215 ? 0.1 : -0.2]; return G; }
   return { ...G, on: false };
 };
 
 // ================================================================ THE MINT ================================================================
 /** the smug square sweet: p = its base centre (world), s = its height (m), gl 0 glasses on .. 1 slid down (his eyes show), wink 0..1, grin 0..1, turn -1..1 */
 export type MintS = { on: boolean; p: V3; s: number; rot: number; sq: number; gl: number; wink: number; grin: number; turn: number };
-export const SLIDE_X = (f: number) => k1(f, [[322, -1.12], [BEAT.mintStop, -0.7], [BEAT.slide - 1, -0.7], [363, 0.68]]);
+export const SLIDE_X = (f: number) => k1(f, [[322, -1.12], [BEAT.mintStop, -0.62], [BEAT.slide - 1, -0.62], [363, 0.6]]);
 export const mintAt = (f0: number): MintS => {
   const hk = hookSide(f0), f = hk ? clockOf(f0) : f0, off: MintS = { on: false, p: [0, -30, 0], s: 0.2, rot: 0, sq: 0, gl: 0, wink: 0, grin: 1, turn: 0 }, o: MintS = { ...off, on: true };
   if (hk) {                         // he bounces on the wall ... hop, a curl round the cheek ... and he is gone in a soft green puff before the shut mouth
     if (f >= BEAT.mintIn) return off; const H = BEAT.mintHop, b = Math.abs(Math.sin(((f + 12) / 9.5) * Math.PI)); o.p = [MINT0[0], MINT0[1] + (f < H - 2.5 ? 0.05 * b : 0), MINT0[2]]; o.rot = f < H ? 0.12 * Math.sin((f + 12) * 0.33) : 0; o.turn = 0.5; o.sq = f < H - 3 ? 0.09 * (b - 0.4) : -0.2 * win(f, H - 4, H + 1, 3, 1);
-    if (f >= H) { const u = (f - H) / (BEAT.mintIn - H), A = o.p, C: V3 = [-0.5, 1.42, 0.42], v = 1 - u; o.p = [0, 1, 2].map((i) => v * v * [MINT0[0], MINT0[1], MINT0[2]][i] + 2 * u * v * C[i] + u * u * [MOUTH[0] - 0.02, MOUTH[1] - 0.05, MOUTH[2]][i]) as V3; void A; o.s = 0.2 * (1 - 0.72 * smooth((u - 0.5) / 0.5)); o.rot = -0.2 * Math.sin(u * Math.PI) + 5.4 * smooth((u - 0.1) / 0.9) * 0; o.sq = 0.12 * (1 - u); } return o;
+    if (f >= H) { const u = (f - H) / (BEAT.mintIn - H), A = o.p, C: V3 = [-0.63, 1.22, 0.42], v = 1 - u; o.p = [0, 1, 2].map((i) => v * v * [MINT0[0], MINT0[1], MINT0[2]][i] + 2 * u * v * C[i] + u * u * [MOUTH[0] - 0.02, MOUTH[1] - 0.05, MOUTH[2]][i]) as V3; void A; o.s = 0.2 * (1 - 0.72 * smooth((u - 0.5) / 0.5)); o.rot = -0.2 * Math.sin(u * Math.PI) + 5.4 * smooth((u - 0.1) / 0.9) * 0; o.sq = 0.12 * (1 - u); } return o;
   }
   if (f >= BEAT.trickHop - 3 && f < 215) {   // TRICKED: he hops in along the wall, leans over to us, the glasses slide down, one wink
     const a = BEAT.trickHop - 3, L = BEAT.trick, A: V3 = [-1.25, 0.725, 0.66], M: V3 = [-0.66, 0.725, 0.66], B: V3 = [-0.27, 0.725, 0.68]; o.s = 0.4; o.p = f < a + 5 ? jump(f, a - 1, a + 5, A, M, 0.1) : f < L ? jump(f, a + 5, L, M, B, 0.16) : B; const le = whip(f, L - 1, 8, 0.05, 0.3);
     o.rot = (f < L ? 0.12 * Math.sin((f - a) * 0.6) : 0) + 0.2 * le; o.sq = f < L ? 0.08 : ring(f, L, -0.2, 3, 0.9) + 0.012 * cycSin(f, 1); o.gl = whip(f, 190, 6, 0, 0.15); o.wink = win(f, BEAT.wink, BEAT.wink + 9, 2, 3); o.turn = f < L ? 0.7 : k1(f, [[L, 0.4], [L + 4, 0]]); o.grin = 1; return o;
   }
   if (f >= 322 && f < 388) {        // he strolls in along the walkway, stops, looks at us ... and slides along the row
-    const x = f < 365 ? SLIDE_X(f) : 0.66, go = win(f, 321, BEAT.mintStop, 1, 3), sl = win(f, BEAT.slide, 364, 3, 4), st = Math.abs(Math.sin((f - 322) * 0.5)); o.s = 0.42; o.p = [200 + x, WALK.y + 0.045 * st * go, WALK.z]; o.rot = 0.1 * Math.sin((f - 322) * 0.5) * go - 0.24 * sl + ring(f, 364, 0.14, 4, 0.8) + (f >= 365 ? 0.08 : 0); o.sq = 0.06 * (st - 0.5) * go - 0.14 * win(f, BEAT.slide - 6, BEAT.slide + 1, 4, 2) + 0.05 * sl + ring(f, BEAT.mintStop, -0.1, 3, 0.9) + (f >= 366 ? 0.05 * Math.abs(Math.sin((f - 366) * 0.42)) - 0.02 : 0); o.turn = f < BEAT.mintStop - 1 ? 0.7 : f < BEAT.slide - 2 ? k1(f, [[BEAT.mintStop - 1, 0.7], [BEAT.mintStop + 2, 0]]) : f < 363 ? 0.75 : 0; o.gl = win(f, BEAT.mintStop, BEAT.slide, 3, 3) * 0.8; o.grin = 1; return o;
+    const x = f < 365 ? SLIDE_X(f) : 0.6, go = win(f, 321, BEAT.mintStop, 1, 3), sl = win(f, BEAT.slide, 364, 3, 4), st = Math.abs(Math.sin((f - 322) * 0.5)); o.s = 0.42; o.p = [200 + x, WALK.y + 0.045 * st * go, WALK.z]; o.rot = 0.1 * Math.sin((f - 322) * 0.5) * go - 0.24 * sl + ring(f, 364, 0.14, 4, 0.8) + (f >= 365 ? 0.08 : 0); o.sq = 0.06 * (st - 0.5) * go - 0.14 * win(f, BEAT.slide - 6, BEAT.slide + 1, 4, 2) + 0.05 * sl + ring(f, BEAT.mintStop, -0.1, 3, 0.9) + (f >= 366 ? 0.05 * Math.abs(Math.sin((f - 366) * 0.42)) - 0.02 : 0); o.turn = f < BEAT.mintStop - 1 ? 0.7 : f < BEAT.slide - 2 ? k1(f, [[BEAT.mintStop - 1, 0.7], [BEAT.mintStop + 2, 0]]) : f < 363 ? 0.75 : 0; o.gl = win(f, BEAT.mintStop, BEAT.slide, 3, 3) * 0.8; o.grin = 1; return o;
   }
   if (f >= BEAT.eat0 - 5 && f < BEAT.eat) { // one mint of the bowl (a plain one, no face): hop ... gone before the shut beak
     const u = clamp01((f - BEAT.eat0) / (BEAT.eat - BEAT.eat0)), pg = PENG_C, B: V3 = [pg[0] + 0.02, pg[1] + 0.27, pg[2] + 0.22]; o.p = jump(f, BEAT.eat0, BEAT.eat, [BOWL[0] - 0.05, BOWL[1] + 0.2, BOWL[2] + 0.1], B, 0.14); o.s = 0.13 * (1 - 0.6 * smooth((u - 0.6) / 0.4)); o.rot = -1.2 * u; o.sq = f < BEAT.eat0 ? -0.2 * win(f, BEAT.eat0 - 5, BEAT.eat0 + 1, 3, 1) : 0.1; o.grin = -1; return o;
@@ -227,7 +228,7 @@ export type BoxS = { on: number; hop: number; sq: number; rot: number; lid: numb
 export const boxAt = (i: number, f: number): BoxS => {
   const F = ON_F[i], h = (q: number) => hash2(i + 3, q), g = f - F, on = smooth((g + 1) / 2), br = Math.sin(f * 0.17 + 6.28 * h(1)); let hop = 0, sq = 0.028 * br * (1 - on) + ring(f, F, 0.17, 3, 0.85), rot = (0.06 * (h(2) - 0.5) + 0.02 * Math.sin(f * 0.085 + 6 * h(3))) * (1 - on) + ring(f, F, 0.09 * (i % 2 ? 1 : -1), 4, 0.8);
   if (g >= 0 && g < 9) hop = 0.075 * Math.sin((g / 9) * Math.PI); if (f >= BEAT.winter && f < 388) { const d = f - BEAT.winter; hop += 0.045 * Math.abs(Math.sin(d * 0.52)); sq -= 0.06 * Math.exp(-d / 2); }
-  let lid = 1 - on; if (i === 5) lid = Math.min(lid, 1 - 0.5 * win(f, 312, 321, 2, 2)); if (i === 5 && f < 322) { sq = 0.05 * Math.sin((f - 299) * 0.3); rot = 0.05 * Math.sin((f - 299) * 0.3 + 0.8); }
+  let lid = 1 - on; if (i === 1) lid = Math.min(lid, 1 - 0.5 * win(f, 312, 321, 2, 2)); if (i === 1 && f < 322) { sq = 0.05 * Math.sin((f - 299) * 0.3); rot = 0.05 * Math.sin((f - 299) * 0.3 + 0.8); }
   return { on, hop, sq, rot, lid, look: g < 5 ? [0, 0] : [clamp01(0.5 + 0.5 * Math.sin(f * 0.3 + i)) * 1.2 - 0.6, 0], mouth: g < 0 ? "sleep" : g < 9 ? "o" : "grin", br };
 };
 /** the square display: 0 sun .. 1 snowflake (a flip), face: 0 none; the brain's display always shows a cheerful sun */
@@ -256,7 +257,7 @@ export const beetlesAt = (f: number): Beetle[] => {
   if (f < 495 || f >= 619) return [];
   return ARMY.map(([x, z, s, k], i) => {
     const h = (q: number) => hash2(i, q), B = BEAT.bugs, st = f * 0.62 + (i % 2) * Math.PI; const o: Beetle = { i, kind: k, p: [600 + x, 0, z], s, back: false, hop: 0, sq: 0, rot: 0, step: st, eye: 0, look: [0, -0.1], mouth: "grin", dizzy: 0, helmet: 0 };
-    if (f < 528) { o.p = [600 + x * 0.9 + 0.1, 0, -9.5 + z + 0.075 * (f - 495)]; o.hop = 0.05 * Math.abs(Math.sin(st)); o.rot = 0.09 * Math.sin(st); return o; }
+    if (f < 528) { o.p = [600 + x * 0.9 + 0.1, 0, -7.6 + z + 0.075 * (f - 495)]; o.hop = 0.05 * Math.abs(Math.sin(st)); o.rot = 0.09 * Math.sin(st); return o; }
     const go = Math.min(f, 591), z1 = z - 0.03 * (591 - go), stop = smooth((f - 589) / 3); o.p = [600 + x, 0, z1]; o.hop = 0.055 * Math.abs(Math.sin(st)) * (1 - stop); o.rot = 0.09 * Math.sin(st) * (1 - stop); o.sq = 0.06 * (Math.abs(Math.sin(st)) - 0.5) * (1 - stop);
     if (f >= 589) { o.look = [k1(f, [[589, 0], [591, -0.9], [B + 2, -0.9], [B + 5, 0]]), -0.3]; o.eye = smooth((f - 591) / 3); if (f >= 591) o.mouth = "o"; }
     const J = B + 0.35 * (i % 5); if (f >= J) { const d = f - J; o.hop = 0.14 * Math.sin(clamp01(d / 7) * Math.PI); o.sq = ring(f, J, 0.18, 3, 0.8); o.helmet = 0.5 * Math.sin(clamp01(d / 8) * Math.PI); o.mouth = "wobble"; }
@@ -365,7 +366,7 @@ const miniAct = (f: number): Pose => {
   const s = smooth((f - 453) / 4); o.eyeK = 0.9 - 0.55 * s; o.pupil = 0.75 + 0.2 * s; o.brow = T(f, [[446, 16], [453, 12], [460, 6], [470, 8], [BEAT.tipped, 14], [486, 1]]); o.worry = 9 * (1 - s); o.mouth = f < 455 ? "wobble" : "flat"; o.mk = 0.6; o.turn = T(f, [[446, 0.05], [452, 0.3], [463, 0.28], [469, 0.02], [BEAT.tipped + 1, 0.0], [495, 0]]); o.look = [T(f, [[446, 0], [451, 0.6], [463, 0.55], [467, 0]]), T(f, [[446, 0], [451, -0.95], [463, -0.9], [467, 0.02], [BEAT.tipped, 0.02], [495, 0.02]])]; o.pitch = T(f, [[446, 0], [452, -0.55], [463, -0.5], [469, 0]]); arms(o, 0.04 * (1 - s), 0.055 * (1 - smooth((f - 456) / 10))); o.shrug = 0.045 * (1 - smooth((f - 457) / 9)); o.lidL = o.lidR = 0.4 * smooth((f - 466) / 5) * (1 - win(f, BEAT.tipped - 1, 487, 1, 3)); o.sq = ring(f, BEAT.tipped, -0.04, 3, 0.9) - 0.025 * smooth((f - 470) / 8); o.tilt = T(f, [[446, 0.02], [453, 0.05], [470, 0.04], [495, 0.06]]); o.blush = 0.9; return o;
 };
 /** ordinary blinks */
-const BL: Partial<Record<Who, number[]>> = { bean: [-9, 38, 74, 163, 185, 196, 212, 218, 239, 660, 666, 686, 700, 719, 728, 749, 770, 790, 802, 827], mini: [447, 466, 478, 490], penguin: [] };
+const BL: Partial<Record<Who, number[]>> = { bean: [-9, 38, 74, 163, 185, 196, 212, 218, 239, 660, 666, 719, 728, 749, 770, 790, 802, 827], mini: [447, 466, 478, 490], penguin: [] };
 /** (contract) the pose at t seconds */
 export const poseAt = (who: Who, t: number): Pose => {
   const f = Math.round(t * FPS * 1000) / 1000, o = who === "bean" ? beanAct(f) : who === "penguin" ? pengAct(f) : miniAct(f); if (!o.on) return o;
@@ -401,25 +402,25 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 const X = (x: number): V3 => [x, 0, 0], RX = (x: number, y = 0): V3 => at(ROOM, x, y, 0), BX = (x: number): V3 => at(BRAIN, x, 0, 0), FX = (x: number, y: number, z: number): V3 => at(FIELD, x, y, z), TX = (x: number): V3 => at(BATH, x, 0, 0);
 /** THE HOOK camera (wrapped clock -12 .. 109; cut at 74) */
 const HOOK_A: CK[] = [FR(-12, X(0.05), 1.15, 0.5, 40, -3, { cy: 1.46 }), FR(74, X(0.05), 1.1, 0.505, 40, -1, { cy: 1.46, ease: "push" })];
-const HOOK_B: CK[] = [FR(74, X(0.0), 0.86, 0.46, 40, 0, { cy: 1.42 }), FR(82, X(0.0), 0.83, 0.46, 40, 0, { cy: 1.42, ease: "push" }), FR(88, X(0.17), 1.17, 0.41, 44, -2, { cy: 1.5, ease: "hit" }), FR(110, X(0.17), 1.15, 0.41, 44, -1, { cy: 1.5, ease: "push" })];
+const HOOK_B: CK[] = [FR(74, X(0.03), 0.99, 0.45, 40, 0, { cy: 1.44 }), FR(82, X(0.03), 0.95, 0.45, 40, 0, { cy: 1.44, ease: "push" }), FR(88, X(0.17), 1.17, 0.41, 44, -2, { cy: 1.5, ease: "hit" }), FR(110, X(0.17), 1.15, 0.41, 44, -1, { cy: 1.5, ease: "push" })];
 export const CAMS: Record<number, CK[]> = {
   2: [FR(110, X(0.0), 0.72, 0.5, 40, 6, { hy: 0.9, cy: 1.02 }), FR(144, X(0.0), 0.68, 0.5, 40, 3, { hy: 0.9, cy: 1.0, ease: "push" }),
     FR(144, X(0.24), 1.6, 0.5, 40, -3, { cy: 1.5 }), FR(168, X(0.24), 1.57, 0.5, 40, -2, { cy: 1.5, ease: "push" }),
-    FR(168, X(0.17), 1.56, 0.47, 40, 2, { cy: 1.42 }), FR(215, X(0.15), 1.5, 0.47, 40, 0, { cy: 1.4, ease: "push" })],
+    FR(168, X(0.13), 1.62, 0.47, 40, 2, { cy: 1.42 }), FR(215, X(0.12), 1.56, 0.47, 40, 0, { cy: 1.4, ease: "push" })],
   3: [FR(215, X(0.3), 1.6, 0.5, 42, -11, { cy: 1.44 }), FR(252, X(0.28), 1.55, 0.5, 42, -9, { cy: 1.42, ease: "push" })],
   4: [FR(252, RX(-0.36), 1.3, 0.42, 40, -4, { hy: 1.4 }), FR(299, RX(0.3), 1.26, 0.42, 40, 3, { hy: 1.4, ease: "in" }),
-    FR(299, RX(-0.225), 0.7, 0.44, 38, 0, { hy: 1.4 }), FR(322, RX(-0.225), 0.66, 0.44, 38, 0, { hy: 1.4, ease: "push" }),
+    FR(299, RX(-0.225), 0.7, 0.46, 38, 0, { hy: 0.87 }), FR(322, RX(-0.225), 0.66, 0.46, 38, 0, { hy: 0.87, ease: "push" }),
     FR(322, RX(-0.28), 1.32, 0.53, 40, 0, { hy: 0.62, cy: 0.95 }), FR(346, RX(-0.28), 1.3, 0.53, 40, 0, { hy: 0.62, cy: 0.95, ease: "push" }), FR(365, RX(0.27), 1.28, 0.53, 40, 0, { hy: 0.62, cy: 0.95, ease: "in" }),
     FR(365, RX(0), 1.86, 0.4, 42, 0, { hy: 1.62 }), FR(388, RX(0), 1.8, 0.4, 42, 0, { hy: 1.62, ease: "push" })],
-  5: [FR(388, BX(0), 1.62, 0.55, 42, -4, { cy: 1.52 }), FR(446, BX(0), 1.55, 0.545, 42, 0, { cy: 1.52, ease: "push" })],
-  6: [FR(446, BX(0), 1.6, 0.56, 42, 3, { cy: 1.5 }), FR(495, BX(0), 1.5, 0.555, 42, 0, { cy: 1.5, ease: "push" })],
+  5: [FR(388, BX(0), 1.64, 0.51, 42, -4, { cy: 1.56 }), FR(446, BX(0), 1.57, 0.51, 42, 0, { cy: 1.56, ease: "push" })],
+  6: [FR(446, BX(0), 1.62, 0.52, 42, 3, { cy: 1.55 }), FR(495, BX(0), 1.55, 0.52, 42, 0, { cy: 1.55, ease: "push" })],
   7: [{ f: 495, pos: [599.4, 1.05, 3.9], look: [600.1, 1.0, -4], fov: 44 }, { f: 528, pos: [599.85, 0.85, 2.7], look: [600.15, 0.95, -4], fov: 44, ease: "push" },
     { f: 528, pos: [598.87, 1.5, 2.3], look: [598.45, 0.95, -0.4], fov: 38 }, { f: 556, pos: [598.72, 1.42, 1.95], look: [598.42, 0.93, -0.4], fov: 38, ease: "push" },
-    FR(556, FX(0.02, 0, 0.4), 1.62, 0.6, 42, 0, { hy: 0.28, cy: 0.62 }), FR(589, FX(0.02, 0, 0.4), 1.56, 0.6, 42, 0, { hy: 0.28, cy: 0.6, ease: "push" }),
-    FR(589, FX(-0.1, 0, 0.4), 1.8, 0.62, 42, 5, { hy: 0.28, cy: 0.78 }), FR(619, FX(-0.12, 0, 0.4), 1.74, 0.62, 42, 4, { hy: 0.28, cy: 0.76, ease: "push" })],
-  8: [FR(619, TX(0), 1.6, 0.48, 40, 5, { cy: 1.5 }), FR(656, TX(0), 1.55, 0.48, 40, 2, { cy: 1.48, ease: "push" }), FR(656, TX(0.0), 1.24, 0.47, 38, -4, { cy: 1.46 }), FR(685, TX(0.0), 1.2, 0.47, 38, -2, { cy: 1.45, ease: "push" }),
-    FR(685, TX(0.02), 1.16, 0.47, 40, 0, { cy: 1.46 }), FR(721, TX(0.02), 1.1, 0.47, 40, 0, { cy: 1.45, ease: "push" })],
-  9: [FR(721, X(0.3), 1.62, 0.53, 40, -3, { cy: 1.48 }), FR(733, X(0.3), 1.6, 0.53, 40, -3.5, { cy: 1.47 }), FR(786, X(0.3), 1.57, 0.53, 40, -5, { cy: 1.47, ease: "push" }), FR(786, X(0.47), 1.62, 0.44, 40, -4, { cy: 1.52 }), FR(834, X(0.49), 1.56, 0.44, 40, -3, { cy: 1.5, ease: "push" })],
+    FR(556, FX(0.02, 0, 0.4), 1.6, 0.64, 42, 0, { hy: 0.28, cy: 0.66 }), FR(589, FX(0.02, 0, 0.4), 1.54, 0.64, 42, 0, { hy: 0.28, cy: 0.64, ease: "push" }),
+    FR(589, FX(-0.1, 0, 0.4), 1.8, 0.65, 42, 5, { hy: 0.28, cy: 0.82 }), FR(619, FX(-0.12, 0, 0.4), 1.74, 0.65, 42, 4, { hy: 0.28, cy: 0.8, ease: "push" })],
+  8: [FR(619, TX(0), 1.6, 0.45, 40, 5, { cy: 1.5 }), FR(656, TX(0), 1.55, 0.45, 40, 2, { cy: 1.48, ease: "push" }), FR(656, TX(-0.05), 1.26, 0.41, 38, -3, { cy: 1.48 }), FR(685, TX(-0.05), 1.22, 0.41, 38, -1, { cy: 1.47, ease: "push" }),
+    FR(685, TX(-0.04), 1.2, 0.41, 40, 0, { cy: 1.48 }), FR(721, TX(-0.04), 1.16, 0.41, 40, 0, { cy: 1.47, ease: "push" })],
+  9: [FR(721, X(0.3), 1.62, 0.53, 40, -3, { cy: 1.48 }), FR(733, X(0.3), 1.6, 0.53, 40, -3.5, { cy: 1.47 }), FR(786, X(0.3), 1.57, 0.53, 40, -5, { cy: 1.47, ease: "push" }), FR(786, X(0.42), 1.62, 0.44, 40, -4, { cy: 1.52 }), FR(834, X(0.44), 1.56, 0.44, 40, -3, { cy: 1.5, ease: "push" })],
 };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

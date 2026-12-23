@@ -14,7 +14,7 @@ type Q = [number, number][];
 const I: Q = [[0, 0], [0.86, 0], [0.86, 0.36], [0.64, 0.36], [0.64, 0.84], [0.86, 0.84], [0.86, 1.2], [0, 1.2], [0, 0.84], [0.22, 0.84], [0.22, 0.36], [0, 0.36]];
 const C: Q = [[0.14, 0], [0.98, 0], [0.98, 0.36], [0.38, 0.36], [0.38, 0.84], [0.98, 0.84], [0.98, 1.2], [0.14, 1.2], [0, 1.06], [0, 0.14]];
 const E: Q = [[0, 0], [0.94, 0], [0.94, 0.32], [0.38, 0.32], [0.38, 0.45], [0.82, 0.45], [0.82, 0.75], [0.38, 0.75], [0.38, 0.88], [0.94, 0.88], [0.94, 1.2], [0, 1.2]];
-const UL = 0.4, WD = [0.86, 0.98, 0.94];
+const UL = 0.47, WD = [0.86, 0.98, 0.94];
 /** THE WORD: three blocks of clear ice with a snow edge on top */
 class Word {
   g = new THREE.Group(); private l: THREE.Group[]; private gl: Glows;
@@ -28,7 +28,7 @@ class Word {
   update(f: number) { const w = wordAt(f); this.g.visible = w.on; this.gl.col(0, new THREE.Color("#7fd8ff"), w.on ? 0.3 * w.glow : 0); this.gl.commit(w.on); if (!w.on) return; this.g.position.set(w.p[0] - BRAIN[0], w.p[1], w.p[2]); this.g.rotation.set(...w.r); this.g.scale.set(w.s * (1 - 0.5 * w.sq), w.s * (1 + w.sq), w.s); this.gl.pos(0, new THREE.Vector3(w.p[0] - BRAIN[0], w.p[1], w.p[2] - 0.1)); const e = this.l[2], a = -1.42 * w.tip, W = (WD[2] * UL) / 2, H = 0.6 * UL, k = Math.max(0, Math.min(1, w.tip)); e.rotation.z = a; e.position.x = (WD[0] + WD[1] + 0.16 + WD[2] / 2 - (WD[0] + WD[1] + WD[2] + 0.16) / 2) * UL + 0.11 * k; e.position.y = k <= 0 ? 0 : Math.abs(Math.cos(a)) * H + Math.abs(Math.sin(a)) * W - H; }
 }
 /** the console's lid: the word stands here */
-const LID = 1.6;
+const LID = 1.7;
 export class Brain {
   root = new THREE.Group(); private disp: Display; private word: Word; private lamp = new THREE.MeshBasicMaterial({ color: "#7a2a4a", fog: false }); private g: Glows; private bt: THREE.MeshBasicMaterial[] = []; private pap: { m: THREE.Mesh; x: number; y: number; z: number; r: number }[] = [];
   constructor() {
@@ -44,7 +44,7 @@ export class Brain {
     { const D = DESK, w = D.x1 - D.x0, cz = (D.z0 + D.z1) / 2, d = D.z1 - D.z0; b.add(ramp(rbox(w, 0.13, d, 0.035, 4), TRS(0, D.top - 0.065, cz), "#d88a5a", "#f0b078"), L); b.add(ramp(rbox(w - 0.06, D.top - 0.12, d - 0.08, 0.02, 2), TRS(0, (D.top - 0.12) / 2, cz), "#5a2f6a", "#9a4a78"), L); for (let i = -3; i <= 3; i++) { b.rbox(L, 0.42, 0.34, 0.04, 0.02, TRS(i * 0.48, D.top - 0.36, D.z1 - 0.03), "#b85a80", 3); b.rbox(L, 0.12, 0.05, 0.04, 0.012, TRS(i * 0.48, D.top - 0.36, D.z1), "#ffd23a"); } }
     // papers: flat square stacks at both ends (boxy)
     for (const [x, m] of [[-0.98, 7], [1.0, 6]]) for (let i = 0; i < m; i++) b.rbox(L, 0.34, 0.03, 0.27, 0.006, TRS(x + 0.02 * (hash2(i, x) - 0.5), DESK.top + 0.016 + i * 0.031, 0.62, 0.3 * (hash2(i, 3 + x) - 0.5)), ["#ffffff", "#fff1dc", "#dff0ff"][i % 3], 1);
-    b.build(R, true); n.build(R, false, NOINK); this.disp = new Display(R, 0.86, "#ff8a5c"); this.disp.g.position.set(DISP_B[0] - BRAIN[0], DISP_B[1], DISP_B[2]); this.word = new Word(R); this.g = new Glows(R, [{ p: new THREE.Vector3(0, 2.98, ZB + 0.4), s: 5.2 }, { p: new THREE.Vector3(0, 2.98, ZB + 0.3), s: 2.2 }, { p: new THREE.Vector3(DISP_B[0] - BRAIN[0], DISP_B[1], DISP_B[2] + 0.1), s: 2.4 }], 0.3, true); (this.g.mat.uniforms.uOff.value as THREE.Vector3).set(...BRAIN);
+    b.build(R, true); n.build(R, false, NOINK); this.disp = new Display(R, 0.8, "#ff8a5c"); this.disp.g.position.set(DISP_B[0] - BRAIN[0], DISP_B[1], DISP_B[2]); this.word = new Word(R); this.g = new Glows(R, [{ p: new THREE.Vector3(0, 2.98, ZB + 0.4), s: 5.2 }, { p: new THREE.Vector3(0, 2.98, ZB + 0.3), s: 2.2 }, { p: new THREE.Vector3(DISP_B[0] - BRAIN[0], DISP_B[1], DISP_B[2] + 0.1), s: 2.4 }], 0.3, true); (this.g.mat.uniforms.uOff.value as THREE.Vector3).set(...BRAIN);
     // loose sheets thrown up by the crash (they lie at the back before and after)
     const pm = new THREE.MeshLambertMaterial({ color: "#ffffff", side: THREE.DoubleSide, emissive: new THREE.Color("#a8b0d0"), emissiveIntensity: 0.6 }); for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.15), pm); m.layers.set(NOINK); m.frustumCulled = false; R.add(m); this.pap.push({ m, x: hash2(i, 1) * 2.4 - 1.2, y: 0, z: -0.62 - 0.2 * hash2(i, 2), r: hash2(i, 3) * 6 }); }
   }

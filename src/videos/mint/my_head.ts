@@ -86,12 +86,12 @@ const drawHat = (p: Pen, s: HeadS) => {
     }
   });
 };
-/** THE FOAM MOUSTACHE: strongly mint-green, neat, only on the upper lip: two leaf-like points, small round bubbles; it never drips */
+/** THE FOAM MOUSTACHE: strongly mint-green, neat, only on the upper lip: two leaf-like halves with a turned-up point, a soft scalloped foam edge, a few round bubbles; it never drips */
 const foamMo = (p: Pen, s: HeadS) => {
-  const m = W(s, 0, 0.345), k = s.foam, nz = Math.sin(s.yaw) * 6, kx = Math.max(0.86, sxAt(s, 0)); local(p, m[0] + nz, m[1] + 1.5 * s.pitch, 0, () => {
-    for (const sd of [-1, 1]) local(p, sd * 3, 0, sd * (-0.05 + s.foamW), () => {
-      const L = 0.66 * a, H = 0.2 * a, top = thru([0, -H * 0.5], [sd * L * 0.42, -H * 1.0], [sd * L, -H * 0.72], 16), bot = thru([sd * L, -H * 0.72], [sd * L * 0.5, H * 0.92], [0, H * 0.62], 16), bump = (q: P2[], am: number) => q.map(([x, y], i): P2 => [x, y + am * Math.abs(Math.sin(i * 1.18))]), q: P2[] = [...bump(top, -5), ...bump(bot, 5).slice(1)];
-      p.shadedFill(q, MY_PAL.foam, MY_PAL.foamDk, s.lt, L * 0.7, 0.35); p.clip(q, () => { for (let i = 0; i < 9; i++) { const u = (i + 0.6) / 9.5, x = sd * L * u, y = (i % 2 ? -0.3 : 0.12) * H; p.ell(x, y, 7.5 - 2.5 * u, 6.5 - 2.2 * u, rgba(MY_PAL.foamHi, 0.75), 2); p.dot(x - 2, y - 2.4, 1.8, "#ffffff"); } p.stroke(thru([sd * 4, 0], [sd * L * 0.5, -H * 0.18], [sd * L * 0.9, -H * 0.6], 10), 4, rgba("#0b7a4c", 0.5)); }); p.poly(q, null, 5);
+  const m = W(s, 0, 0.325), k = s.foam, nz = Math.sin(s.yaw) * 6, kx = Math.max(0.86, sxAt(s, 0)); local(p, m[0] + nz, m[1] + 1.5 * s.pitch, 0, () => {
+    for (const sd of [-1, 1]) local(p, 0, 0, sd * s.foamW, () => {
+      const L = 0.64 * a, H = 0.165 * a, top = thru([0, -H * 0.42], [sd * L * 0.42, -H * 0.98], [sd * L, H * 0.02], 18), bot = thru([sd * L, H * 0.02], [sd * L * 0.52, H * 0.98], [0, H * 0.66], 18), bump = (q: P2[], am: number) => q.map(([x, y], i): P2 => [x, y + am * Math.abs(Math.sin(i * 0.52)) * Math.sin((Math.PI * i) / (q.length - 1)) ** 0.5]), q: P2[] = [...bump(top, -4), ...bump(bot, 5).slice(1)];
+      p.shadedFill(q, "#35e092", "#0fa565", s.lt, L * 0.75, 0.3); p.clip(q, () => { p.stroke(thru([sd * 8, H * 0.1], [sd * L * 0.45, H * 0.02], [sd * L * 0.92, H * 0.06], 10), 4.5, rgba("#b4ffd8", 0.95)); p.stroke(thru([sd * 12, -H * 0.42], [sd * L * 0.4, -H * 0.72], [sd * L * 0.74, -H * 0.36], 10), 6, rgba("#c8ffe2", 0.7)); for (const [u, y, r] of [[0.3, 0.5, 4.5], [0.56, 0.42, 3.4]]) p.ell(sd * L * u, H * y, r, r, rgba("#c8ffe2", 0.9), 0); }); p.poly(q, null, 5);
     });
   }, k * kx, k);
 };

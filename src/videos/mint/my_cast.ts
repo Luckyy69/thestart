@@ -36,7 +36,7 @@ export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "gold
   const mi = mintAt(f); if (mi.on) thing(`Mint|${fkey({ ...mi, p: 0 })}`, mi.p, mi.s, mi.rot, mi.sq, (p) => drawMint(p, mi), [1.0, 1.4, 0.35], 1600);
   if (pl === "room") BOXES.forEach((b, i) => { const s = boxAt(i, f), w = smooth((f - BEAT.on - 6 - 4 * b.r) / 14); thing(`Box${i}|${fkey(s)}|${fkey(w)}`, [ROOM[0] + b.x, b.y + s.hop, BOX_Z], BOX_S * 0.94, s.rot, s.sq, (p) => drawBox(p, i, s, w), [0.72, 1.25, 0.12], 1024); });
   for (const b of beetlesAt(f)) { const k = { ...b, p: 0, hop: 0, sq: 0, rot: 0, s: 0, i: 0, step: Math.round((b.step % 6.2832) * 8) / 8 }; thing(`Bug|${fkey(k)}`, [b.p[0], b.p[1] + b.hop, b.p[2]], b.s, b.rot, b.sq, (p) => drawBeetle(p, { ...b, step: k.step }), [0.95, 1.55, 0.25], b.p[2] < -3 ? 400 : 1024); }
-  if (pl === "bath") { const q = pasteAt(f); thing(`Paste|${fkey(q)}`, PASTE, 0.235, q.rot, q.sq, (p) => drawPaste(p, q.turn, q.gl, 0), [0.95, 1.25, 0.2], 1280); } void foamAt; void FPS;
+  if (pl === "bath") { const q = pasteAt(f); thing(`Paste|${fkey(q)}`, PASTE, 0.205, q.rot, q.sq, (p) => drawPaste(p, q.turn, q.gl, 0), [0.95, 1.25, 0.2], 1280); } void foamAt; void FPS;
   for (const w of ALL) {
     if (!castOn(id, t, w)) continue; const [nx, , d] = ndc(B, headAt(id, t, w)); if (d < 0.05 || Math.abs(nx) > 3) continue;
     if (w === "penguin") { const o = actAt("penguin", t), s = pengState(o, f, lt); windowed(out.places, B, `beanPeng|${id}|${fkey({ ...s, br: Math.round(s.br * 1000), o: { ...o, p: 0 } })}|${rim[0]}`, faceK(o.p, C), bbOf(pengPts(s), 0.05 * UM), (p) => drawPenguin(p, s, rim[0]), { shadow: false, cap: 2048 }); continue; }

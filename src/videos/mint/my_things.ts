@@ -32,8 +32,8 @@ export const drawGlass = (p: Pen, s: Glass) => {
     p.poly(rrect(-w + 9, -90, -w + 21, -18, 6), rgba("#ffffff", 0.75), 0); p.poly(rrect(w - 14, -80, w - 8, -30, 3), rgba("#ffffff", 0.45), 0);
   });
   p.poly(o, null, 6.5); p.poly(rrect(-w - 3, -106, w + 3, -92, 7), "#f4feff", 5);
-  if (s.sweat > 0.5) local(p, 37, -73, 0.12, () => sunny(p, 13.5, 0, 0.2));
-  const e: E3 = { wide: 0.95, happy: 0, look: s.look }, y = -50; for (const sd of [-1, 1]) eyeAt(p, sd * 21 + 3 * s.look[0], y, 0.52, e, s.lid, "#a8e6f4"); if (s.lid > 0.2 && s.mouth === "flat") for (const sd of [-1, 1]) p.stroke([[sd * 13 + 3 * s.look[0], y - 21], [sd * 31 + 3 * s.look[0], y - 21]], 4.6, "#1f6a9c");
+  if (s.sweat > 0.5) local(p, 41, -80, 0.12, () => sunny(p, 11, 0, 0.2));
+  const e: E3 = { wide: 0.95, happy: 0, look: s.look }, y = -45; for (const sd of [-1, 1]) eyeAt(p, sd * 21 + 3 * s.look[0], y, 0.52, e, s.lid, "#a8e6f4"); if (s.lid > 0.2 && s.mouth === "flat") for (const sd of [-1, 1]) p.stroke([[sd * 13 + 3 * s.look[0], y - 21], [sd * 31 + 3 * s.look[0], y - 21]], 4.6, "#1f6a9c");
   mth(p, 3 * s.look[0], y + 27, 0.52, s.mouth === "flat" ? "flat" : s.mouth === "o" ? "o" : "smile", s.mouth === "o" ? 0.3 : 0.8);
 };
 
@@ -91,13 +91,13 @@ export const drawPenguin = (p: Pen, s: PengS, rim: string) => {
 export const drawBox = (p: Pen, i: number, s: BoxS, winter: number) => {
   const on = s.on, w = 50, o = rrect(-w, -90, w, -5, 14), c0 = mixc(["#4a72c8", "#416abf", "#5480cf"][i % 3], ["#38b8ff", "#2ea8fb", "#4cc4ff"][i % 3], on), c1 = mixc("#27407e", "#1668d0", on);
   // the flat square lamp on its lid
-  const lamp = rrect(-24, -106, 24, -88, 5); p.poly(lamp, mixc("#55648c", "#eaffff", on), 5); if (on > 0.3) p.poly(rrect(-19, -102, 19, -96, 3), "#ffffff", 0); else p.poly(rrect(-19, -102, 4, -98, 2), rgba("#a8b8e0", 0.7), 0);
+  p.poly(rrect(-34, -96, 34, -84, 3), mixc("#22356e", "#1450a8", on), 5); const lamp = rrect(-28, -110, 28, -92, 4); p.poly(lamp, mixc("#8a98c4", "#e4ffff", on), 5); p.poly(rrect(-23, -106, on > 0.3 ? 23 : -4, -101, 2), on > 0.3 ? "#ffffff" : "#c4d0f0", 0);
   for (const sd of [-1, 1]) p.ell(sd * 28, -4, 15, 6.5, mixc("#2c3f78", "#1450a8", on), 4.6);
   p.poly(o.map(([x, y]): P2 => [x + 7, y + 2.5]), c1, 5.5); p.shadedFill(o, c0, c1, -2.3, 82, 0.35); p.clip(o, () => { p.poly(rrect(-w + 6, -85, w - 22, -79, 3), rgba("#ffffff", 0.32), 0); if (winter > 0.02) p.poly([...Array.from({ length: 15 }, (_, k): P2 => [-w + (k / 14) * 2 * w, -90 + (8 + 7 * Math.abs(Math.sin(k * 1.3 + i))) * winter]), [w, -100], [-w, -100]], "#ffffff", 4); }); p.poly(o, null, 6);
   // the snowflake badge
-  local(p, 0, -24, 0, () => { const q = rrect(-17, -16, 17, 16, 7); p.poly(q, mixc("#31508f", "#1f7be8", on), 3.6); flake(p, 12.5, mixc("#a9bfe6", "#ffffff", on), 3.6); });
-  const e: E3 = { wide: 0.95, happy: 0, look: s.look }; for (const sd of [-1, 1]) { eyeAt(p, sd * 20, -61, 0.5, e, s.lid, mixc("#5f86d6", "#9fdcff", on)); p.ell(sd * 36, -48, 6.5, 4.2, rgba("#ff9fb8", 0.6), 0); }
-  mth(p, 0, -47, 0.42, s.mouth === "sleep" ? "o" : s.mouth === "o" ? "o" : "grin", s.mouth === "sleep" ? 0.05 + 0.12 * (0.5 + 0.5 * s.br) : s.mouth === "o" ? 0.8 : 0.75);
+  local(p, 0, -21, 0, () => { const q = rrect(-15, -13.5, 15, 13.5, 6); p.poly(q, mixc("#31508f", "#1f7be8", on), 3.6); flake(p, 10.5, mixc("#a9bfe6", "#ffffff", on), 3.6); });
+  const e: E3 = { wide: 0.95, happy: 0, look: s.look }; for (const sd of [-1, 1]) { eyeAt(p, sd * 21, -65, 0.5, e, s.lid, mixc("#5f86d6", "#9fdcff", on)); p.ell(sd * 37, -51, 6.5, 4.2, rgba("#ff9fb8", 0.6), 0); }
+  mth(p, 0, -50, 0.42, s.mouth === "sleep" ? "o" : s.mouth === "o" ? "o" : "grin", s.mouth === "sleep" ? 0.05 + 0.12 * (0.5 + 0.5 * s.br) : s.mouth === "o" ? 0.8 : 0.75);
 };
 
 // ---------------- A BEETLE (seen from the front, or its broad back) ----------------
@@ -113,7 +113,7 @@ export const drawBeetle = (p: Pen, b: Beetle) => {
     mth(p, 0, -18, 0.4, b.mouth === "grin" ? "grin" : b.mouth, 0.8);
   }
   // the tiny square helmet
-  local(p, 0, -84 - 22 * b.helmet, 0.12 * Math.sin(st) * (0.4 + b.helmet), () => { p.poly(rrect(-27, -3, 27, 7, 4), "#0c6a50", 4.6); const q = rrect(-20, -22, 20, 2, 7); p.shadedFill(q, "#2fc47c", "#0f7f5a", -2.3, 24, 0.35); p.poly(q, null, 4.8); p.poly(rrect(-6, -16, 6, -5, 2), "#ffe14a", 3); });
+  local(p, 0, -84 - 22 * b.helmet, 0.12 * Math.sin(st) * (0.4 + b.helmet), () => { p.poly(rrect(-28, -3, 28, 6, 4), "#5f74a8", 4.6); const q = rrect(-20, -22, 20, 2, 7); p.shadedFill(q, "#b8c8ec", "#6f84b8", -2.3, 24, 0.35); p.poly(q, null, 4.8); p.poly(rrect(-13, -17, 1, -13, 2), "#eef4ff", 0); });
 };
 
 // ---------------- THE TOOTHPASTE BOX (flat, wide, square corners): the leaf turns to him ----------------

@@ -30,8 +30,8 @@ const seaMat = () => new THREE.ShaderMaterial({ uniforms: LK, fog: false, vertex
     c *= 0.84 + 0.32 * wv; float cr = smoothstep( 0.6, 0.69, wv ) * ( 1.0 - 0.6 * k ); c = mix( c, mix( vec3( 0.75, 1.0, 0.95 ), vec3( 0.95, 0.62, 0.72 ), uD ), 0.6 * cr );
     vec3 ice = mix( vec3( 0.24, 0.62, 0.92 ), vec3( 0.84, 0.96, 1.0 ), smoothstep( 0.42, 0.62, wv ) ); ice = mix( ice, vec3( 0.05, 0.34, 0.74 ), 0.6 * ( 1.0 - smoothstep( 0.0, 0.045, abs( w1 - 0.47 ) ) ) * fi ); ice = mix( ice, vec3( 0.82, 0.95, 1.0 ), k * 0.6 ); c = mix( c, ice, z.x ); c += vec3( 0.55, 0.85, 1.0 ) * 0.8 * z.y;
     float gl = smoothstep( 0.52, 0.62, gn( vec2( p.x * 0.7 * s + 3.0, p.y * 2.2 * s - uT ) ) ) * exp( - pow( ( p.x - uX * D ) / ( 0.7 + 0.05 * D ), 2.0 ) ); c += vec3( 1.0, 0.72, 0.34 ) * gl * 0.9 * uS * ( 1.0 - 0.75 * z.x ) * fi; gl_FragColor = vec4( c, 1.0 ); }` });
-/** the sun stands here (deg to the right) */
-const SUN_AZ = 7.4;
+/** the sun stands here (deg to the right; shot 3 looks further round) */
+let SUN_AZ = 7.4;
 export class Far {
   root = new THREE.Group(); private sky = new THREE.Group(); private c1: CloudCards; private c2: CloudCards; private sun: THREE.Mesh; private g: Glows; private st: Glows; private S: number[][]; private sails: THREE.Group[] = [];
   constructor() {
@@ -47,7 +47,7 @@ export class Far {
   }
   private dir(az: number, el: number, D: number) { return new THREE.Vector3(Math.sin(az * DEG) * Math.cos(el * DEG) * D, Math.sin(el * DEG) * D, -Math.cos(az * DEG) * Math.cos(el * DEG) * D); }
   update(id: number, f: number, cam: THREE.PerspectiveCamera) {
-    const d = duskAt(id, f), T = loopT(f) * 28, e = sunEl(id, f), z = freezeAt(id, f), I = z.r < 0 ? 0 : z.k * smooth((Math.log(Math.max(1, z.r)) - 2) / 2.2), W = col("#ffffff"), hk = hookSide(f); this.sky.position.set(cam.position.x, cam.position.y - 0.3, cam.position.z); for (const q of [this.g, this.st]) (q.mat.uniforms.uOff.value as THREE.Vector3).copy(this.sky.position); U.uD.value = d; U.uI.value = I;
+    SUN_AZ = id === 3 && !hookSide(f) ? 16.2 : 7.4; const d = duskAt(id, f), T = loopT(f) * 28, e = sunEl(id, f), z = freezeAt(id, f), I = z.r < 0 ? 0 : z.k * smooth((Math.log(Math.max(1, z.r)) - 2) / 2.2), W = col("#ffffff"), hk = hookSide(f); this.sky.position.set(cam.position.x, cam.position.y - 0.3, cam.position.z); for (const q of [this.g, this.st]) (q.mat.uniforms.uOff.value as THREE.Vector3).copy(this.sky.position); U.uD.value = d; U.uI.value = I;
     const g = f % 846, fT = hk && g < 400 && g > 88 ? 88 : f; LK.uT.value = 1.1 * cycSin(fT, 1 / 8) + 0.6 * cycSin(fT, 1 / 16, 0.2); LK.uS.value = smooth((e - 0.5) / 3); LK.uX.value = Math.tan(SUN_AZ * DEG);
     const p = this.dir(SUN_AZ, e, 900); this.sun.position.copy(p); this.sun.lookAt(this.sky.position.clone()); ((this.sun.material as THREE.ShaderMaterial).uniforms.uH.value as number) = smooth((5 - e) / 4); this.g.pos(0, p); this.g.pos(1, p); this.g.col(0, col(I > 0.5 ? "#a8e0ff" : "#ffa850"), 0.62 - 0.3 * d); this.g.col(1, col(I > 0.5 ? "#e8f8ff" : "#ffdf98"), 0.6 * smooth((e + 0.6) / 3)); this.g.commit(true);
     this.c1.update(0.25 * T, W.clone().lerp(col("#cfeaff"), I), 1 - d); this.c2.update(0.25 * T, W, 0.97 * d); this.S.forEach((q, i) => this.st.col(i, W, 0.7 * d * (0.7 + 0.3 * cycSin(f, 0.25 * (1 + (i % 4)), q[3])))); this.st.commit(d > 0.02); this.sails.forEach((q, i) => { q.rotation.z = 0.05 * cycSin(fT, 0.25, i * 0.3); });
