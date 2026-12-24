@@ -73,7 +73,8 @@ export class World {
   }
 
   /** the key light's direction (unit, toward the light): a world bearing, the same in every shot of a place */
-  private shotSun(L: LookDef): THREE.Vector3 { return keyDir(L); }
+  /** (the sun of the reverse shots stands where the picture shows it: straight over the end of the street) */
+  private shotSun(L: LookDef, id: number): THREE.Vector3 { return keyDir(id === 2 || id === 22 ? { sunAz: 86, sunEl: 21 } : id === 8 ? { sunAz: 76, sunEl: 21 } : L); }
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
@@ -87,7 +88,7 @@ export class World {
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     cam.layers.enable(NOINK);
     // ---- light rig ----
-    const sunDir = this.shotSun(LK);
+    const sunDir = this.shotSun(LK, id);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
     const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, LK.shadowMin, 220);

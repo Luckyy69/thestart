@@ -51,7 +51,7 @@ export class Street {
     // ---- the ground
     const gd = new THREE.PlaneGeometry(2 * HX + 4, DECK.z - WALL_Z, 6, 10); gd.rotateX(-Math.PI / 2); gd.translate(0, 0, (DECK.z + WALL_Z) / 2); const gm = new THREE.Mesh(gd, texMat(sandTex())); gm.receiveShadow = true; R.add(gm);
     const dk = new THREE.PlaneGeometry(2 * HX, FAR_Z + 12 - DECK.z, 4, 24), uv = dk.getAttribute("uv"); for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * ((FAR_Z + 12 - DECK.z) / 3.2)); dk.rotateX(-Math.PI / 2); dk.translate(0, DECK.y, (FAR_Z + 12 + DECK.z) / 2); const dm = new THREE.Mesh(dk, texMat(deckTex())); dm.receiveShadow = true; R.add(dm);
-    { const b = new Bat(); blk(b, -HX, HX, 0, DECK.y - 0.085, DECK.z + 0.05, DECK.z + 0.3, ["#8e3a26", "#b45430"], 0.01); blk(b, -HX, HX, DECK.y - 0.1, DECK.y + 0.002, DECK.z - 0.02, DECK.z + 0.3, ["#d07634", "#f0a050"], 0.02); outline(b.build(R, true), 0.004); }
+    { const b = new Bat(); blk(b, -HX, HX, 0, DECK.y - 0.085, DECK.z + 0.05, DECK.z + 0.3, ["#8e3a26", "#b45430"], 0.01); blk(b, -HX, HX, DECK.y - 0.1, DECK.y + 0.002, DECK.z - 0.02, DECK.z + 0.3, ["#d07634", "#f0a050"], 0.02); outline(b.build(R, false), 0.004); }   // (it throws no shadow: the ground belongs to the shadows of the sheets)
     // ---- the houses
     for (const [list, dir, y0, G] of [[LEFT, 1, 0, this.left], [RIGHT, -1, 0, this.right], [UPL, 1, DECK.y, this.left], [UPR, -1, DECK.y, this.right]] as [House[], number, number, THREE.Group][]) for (const h of list) this.house(G, h, dir, y0);
     // ---- the calm yellow wall at the end of the lower street (the giant shadow falls on it)
@@ -62,7 +62,7 @@ export class Street {
     { const b = new Bat(), x = -HX, w = 0.66, y0 = 1.8, y1 = 2.65; blk(b, x - 0.02, x + 0.07, y0 - 0.09, y1 + 0.09, PZ - w - 0.09, PZ + w + 0.09, "#ffd45a", 0.03); outline(b.build(this.left, true), 0.006); const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * w, y1 - y0), texMat(heroTex(), 0.1)); m.rotation.y = Math.PI / 2; m.position.set(x + 0.075, (y0 + y1) / 2, PZ); m.layers.set(NOINK); m.receiveShadow = true; this.left.add(m); }
     this.sheet = new Sheet3(R, SHEET.w, SHEET.h, SHEET.c);
     this.cabinet(); this.glass = new Dyn(984, 756); this.glassM = new THREE.MeshBasicMaterial({ map: this.glass.tex, fog: false }); this.panel();
-    this.aGeo = new SheetGeo(SHEET.w, SHEET.h, SHEET.c); this.army = new THREE.InstancedMesh(this.aGeo.geo, sheetMat(sheetTex()), ARMY.rows * ARMY.cols); this.army.castShadow = true; this.army.frustumCulled = false; R.add(this.army);
+    this.aGeo = new SheetGeo(SHEET.w, SHEET.h, SHEET.c); this.army = new THREE.InstancedMesh(this.aGeo.geo, sheetMat(sheetTex()), ARMY.rows * ARMY.cols); this.army.castShadow = true; this.army.frustumCulled = false; this.army.layers.set(NOINK); R.add(this.army);
   }
   private house(G: THREE.Object3D, h: House, dir: number, y0: number) {
     const b = new Bat(), x = -dir * HX, bx = (a0: number, a1: number, y: number, yy: number, z0: number, z1: number, c: Two | string, r = 0.02) => blk(b, x + dir * a0, x + dir * a1, y0 + y, y0 + yy, z0, z1, c, r), w = h.z1 - h.z0, m = (h.z0 + h.z1) / 2;

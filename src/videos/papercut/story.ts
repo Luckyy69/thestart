@@ -31,7 +31,7 @@ export const BPM = (60 * FPS) / BEAT_P;
 /** named beat frames (WF = the words) */
 export const BEAT = {
   land: 0, still: 10, twitch: 16, paper: WF.paper, snap: 32, wind: 40, lift: 44, touch: 49, nothing: 51, scream: 57, hat: 59, stagger: 69, sword: WF.sword, wall: 101, slump: 108,
-  cab: 116, cabStop: 130, cabBump: 132, mag: 143, zoom1: 147, zoom2: 151, zoom3: 155, crumbOut: 158, crumb: 164, nod: 169, sink: 178, sunGone: 197, blue: 203, why: WF.why, dive: 238,
+  cab: 116, cabStop: 130, cabBump: 132, mag: 143, zoom1: 147, zoom2: 151, zoom3: 155, crumbOut: 158, crumb: 164, nod: 169, sink: 178, sunGone: 194, blue: 203, why: WF.why, dive: 238,
   city: 259, gate: WF.fingertips, packed: WF.packed, peek: 312, layers: 328, sheetIn: 337, tick: WF.shallow, stuck: 366, hatch: 375, sheetOff: 377, open0: 384, open1: 399, inside: 400, lab: 419, board: 432, window: 471, jelly: 484,
   thin: 507, thinTouch: 532, thinFold: WF.bends, thinFlop: 552, thick: 564, bump1: 578, bump2: WF.cut2, thickRest: 613, perfect: 624, lookOver: 639, lookBack: 649, journal: 655, jLand: 661, open: 687, slice: 693, sliced: 699, desk: 705, down: 706, step: 712,
   street: 721, bubble: WF.happened, tell: WF.tell, wind2: 750, bend: 755, lies: 765, proud: 768, labelsOff: 778, dark: 780, creep: 784, turn: 786, reveal: 791, shock: 794, pull: 796, full: 805, lean: 806, leap: 813, endF: TOTAL,
@@ -139,13 +139,13 @@ export const paperAt = (f: number): Sheet => {
   if (id === 1) { o.lean = swing(f, 0, 0.16, 4, 0.8) - 0.0; o.bend = ring(f, 0, -0.5, 3.2, 0.9); o.roll = ring(f, 0, 0.1, 3, 0.8); o.p = [PB[0], PB[1] + 0.05 * Math.max(0, Math.sin(clamp01((f - 1) / 5) * Math.PI)) * (f > 0 ? 1 : 0), PB[2]]; return o; }
   if (id === 2) { const w = smooth((f - BEAT.wind + 1) / 3); o.lean = 0.1 * w; o.bend = 0.25 * w; return o; }
   if (id === 3) { // a breath of wind: it lifts off, drifts past the outside of his sleeve and away down the street
-    const u = clamp01((f - BEAT.lift) / 16), K: number[][] = [[42, 0.3, 0.62, 1.15], [BEAT.lift, 0.3, 0.63, 1.12], [47, 0.42, 0.74, 0.6], [BEAT.touch, 0.45, 0.76, 0.22], [52, 0.52, 0.84, -0.35], [57, 0.8, 1.02, -1.8], [64, 1.35, 1.35, -5], [69, 1.6, 1.5, -8]], q = l3(f, K);
-    o.p = q; o.lean = 0.12 + 0.5 * Math.sin(u * 5.2) * smooth(u * 3); o.bend = 0.35 * Math.sin(f * 0.55); o.yaw = 1.0 * smooth((f - BEAT.lift) / 5) + 0.3 * Math.sin(f * 0.3) * u; o.roll = 0.25 * Math.sin(f * 0.42) * u; return o;
+    const u = clamp01((f - BEAT.lift) / 16), K: number[][] = [[42, 0.3, 0.62, 1.15], [BEAT.lift, 0.3, 0.63, 1.12], [47, 0.42, 0.74, 0.6], [BEAT.touch, 0.45, 0.76, 0.22], [52, 0.62, 0.84, -0.2], [57, 1.15, 0.98, -0.9], [61, 1.9, 1.1, -1.7], [69, 3, 1.5, -3]], q = l3(f, K);
+    o.p = q; o.lean = 0.12 + 0.5 * Math.sin(u * 5.2) * smooth(u * 3); o.bend = 0.35 * Math.sin(f * 0.55); o.yaw = 1.0 * smooth((f - BEAT.lift) / 5) + 0.3 * Math.sin(f * 0.3) * u; o.roll = 0.25 * Math.sin(f * 0.42) * u; o.on = f < 60; return o;
   }
   if (id >= 4 && id <= 7) { o.on = false; return o; }
   if (id === 8) { o.p = [0, DECK.y, 1.15]; o.bend = 0.05 * Math.sin((f - 175) * 0.2); return o; }
   if (id === 9) { o.on = false; return o; }
-  if (id === 22) { o.p = [0, DECK.y, 1.44]; o.yaw = 0.95; const a = smooth((f - BEAT.bend) / 8), b = f < BEAT.bend + 3 ? 0 : Math.pow(clamp01((f - BEAT.bend - 3) / (BEAT.lies - BEAT.bend - 3)), 2), w = 0.12 * win(f, BEAT.wind2, BEAT.bend + 2, 2, 2) * Math.sin(f * 1.1); o.bend = 1.5 * a * (1 - b) + w + 0.12 * Math.max(0, swing(f, BEAT.lies, 1, 3, 0.9)); o.lean = 0.1 * a + (Math.PI / 2 - 0.1) * b; return o; }
+  if (id === 22) { o.p = [0, DECK.y + 0.008, 1.44]; o.yaw = 0.95; const a = smooth((f - BEAT.bend) / 8), b = f < BEAT.bend + 3 ? 0 : Math.pow(clamp01((f - BEAT.bend - 3) / (BEAT.lies - BEAT.bend - 3)), 2), w = 0.12 * win(f, BEAT.wind2, BEAT.bend + 2, 2, 2) * Math.sin(f * 1.1); o.bend = 1.5 * a * (1 - b) + w + 0.12 * Math.max(0, swing(f, BEAT.lies, 1, 3, 0.9)); o.lean = 0.1 * a + (Math.PI / 2 - 0.1) * b; return o; }
   if (id === 24) { o.p = [0, DECK.y, 1.5]; o.lean = Math.PI / 2; return o; }
   if (id === 23) { o.on = false; return o; }
   return { ...o, on: false };
@@ -162,7 +162,7 @@ export const glowAt = (f: number): { l: V3; k: number } => {
   return { l: [0, 5, 5], k: 0 };
 };
 /** THE SUN: bearing (deg from + z towards + x), elevation, radius (deg), how far it still shines */
-export const sunAt = (f: number): { az: number; el: number; r: number; k: number } => { const id = shotAt(f).id; if (id === 8 || id === 9 || id === 23) return { az: 0, el: -12, r: 3.4, k: 0 }; if (id === 2) return { az: 1, el: 0.6 + 0.7 * smooth((f - BEAT.snap) / 4), r: 5.2, k: 1 }; if (id === 24) return { az: 7, el: 3.4, r: 4.6, k: 1 }; return { az: 0, el: 6, r: 4.2, k: 1 }; };
+export const sunAt = (f: number): { az: number; el: number; r: number; k: number } => { const id = shotAt(f).id; if (id === 8 || id === 9 || id === 23) return { az: 0, el: -12, r: 3.4, k: 0 }; if (id === 2) return { az: 1, el: 0.6 + 0.7 * smooth((f - BEAT.snap) / 4), r: 5.2, k: 1 }; if (id === 24) return { az: -7, el: 3.4, r: 4.6, k: 1 }; return { az: 0, el: 6, r: 4.2, k: 1 }; };
 /** THE SHUTTERS: the frames in which the big flaps fall shut one after the other (left row from + z to - z; the right row follows) */
 export const SHUT: number[] = [71, 75, 79, 83, 87];
 export const shutAt = (f: number, i: number): number => { const g = loopF(f); if (g < SHUT[i] - 3 || g >= BEAT.street) return 0; if (g < SHUT[i]) return Math.pow((g - SHUT[i] + 3) / 3, 2); return 1 - 0.16 * Math.abs(Math.sin((g - SHUT[i]) * 0.9)) * Math.exp(-(g - SHUT[i]) / 3); };
@@ -230,7 +230,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
     if (id === 1) return [-0.13, 0, 0]; if (id === 3) return [-0.1, 0, 0]; if (id === 4) return reel(f);
     if (id === 5) return [-2.85, 0, l1(f, [[90, PZ + 0.3], [BEAT.wall, PZ + 0.06], [115, PZ + 0.03]])];
     if (id === 6 || id === 7 || id === 9) return [MX, 0, MZ + 0.36];
-    if (id === 22) return [0, 0, 0.52]; return [0, 0, 0];
+    if (id === 22) return [0, 0, 0.54]; return [0, 0, 0];
   }
   if (w === "doc") return [MX, CAB.step, MZ - 0.4 - (id === 6 ? rollCab(f).d : 0)];
   const sd = w === "s1" ? -1 : 1, st = id === 21 ? 0.15 * whip(f, BEAT.step + (w === "s1" ? 0 : 2), 6, 0.05, 0.08) : 0; return at(LAB, sd * ((id === 19 ? 0.34 : id >= 16 && id <= 20 ? 0.45 : 0.37) + st), 0, SCI_Z);
@@ -384,12 +384,12 @@ export const CAMS: Record<number, CK[]> = {
   19: [FR(624, LB(0, SCI_Z), 1.32, 0.45, 40, 0, { cy: 1.35 }), FR(655, LB(0, SCI_Z), 1.24, 0.45, 40, 0, { cy: 1.35, ease: "push" })],
   20: [FR(655, LB(0, SCI_Z), 1.6, 0.31, 40, 0, { cy: 1.7 }), FR(705, LB(0, SCI_Z), 1.55, 0.31, 40, 0, { cy: 1.7, ease: "push" })],
   21: [FR(705, LB(0, SCI_Z), 1.5, 0.49, 40, 0, { cy: 1.45 }), FR(721, LB(0, SCI_Z), 1.56, 0.49, 40, 0, { cy: 1.45, ease: "push" })],
-  22: [FR(721, [0, 0, 0.95], 1.66, 0.51, 44, -90, { cy: 1.2 }), FR(779, [0, 0, 0.95], 1.6, 0.51, 44, -90, { cy: 1.2, ease: "push" })],
+  22: [FR(721, [0, 0, 0.95], 1.66, 0.51, 44, -90, { cy: 1.85 }), FR(779, [0, 0, 0.95], 1.62, 0.51, 44, -90, { cy: 1.85, ease: "push" })],
   23: [FR(779, X(0), 1.2, 0.5, 40, 0, { cy: 1.0 }), FR(791, X(0), 1.16, 0.5, 40, 0, { cy: 1.0, ease: "push" })],
   24: [FR(791, X(0), 1.2, 0.5, 44, 180, { cy: 1.15 }), FR(BEAT.pull, X(0), 1.16, 0.5, 44, 180, { cy: 1.15, ease: "lin" }), FR(BEAT.full, X(0, 0), 2.5, 0.33, 44, 180, { cy: 2.1 }), FR(TOTAL, X(0, 0), 2.4, 0.33, 44, 180, { cy: 2.1, ease: "push" })],
 };
 /** shot 4: the lens runs along the houses with him; he stays left of the middle */
-const reelCam = (f: number): Cam => { const z = l1(f, [[69, -1.05], [90, -4.75]]), k = FR(f, [-2.0, 0, z], 1.62, 0.5, 40, 78, { cy: 1.55 }); return { pos: k.pos, look: k.look, fov: k.fov, roll: 0.025 * Math.sin((f - 69) * 0.42) }; };
+const reelCam = (f: number): Cam => { let z = -0.1; for (let i = -4; i <= 4; i++) z += reel(f + i)[2] / 9; const k = FR(f, [-2.0, 0, z], 1.62, 0.5, 40, 78, { cy: 1.55 }); return { pos: k.pos, look: k.look, fov: k.fov, roll: 0.025 * Math.sin((f - 69) * 0.42) }; };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const len = (a: V3) => Math.hypot(a[0], a[1], a[2]);

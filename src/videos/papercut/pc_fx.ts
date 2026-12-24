@@ -43,7 +43,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     }
   };
   // ---- a sheet of paper lands like a giant: a rolling bank of dust on the boards
-  if (id === 1) { const p = paperAt(0).p; roll([p[0], p[1] + 0.005, p[2] + 0.03], SHEET.w * 1.1, 0.17, f - BEAT.land + 1, 5, 6, 0.05, 1.1, "dust"); }
+  if (id === 1) { const p = paperAt(0).p; roll([p[0], p[1] + 0.005, p[2] + 0.03], SHEET.w * 1.1, 0.17, f - BEAT.land + 1, 5, 6, 0.05, 1.1, "dust", 1); }
   // ---- the whole street full of them takes off
   if (id === 24) for (const x of [-1.6, 0, 1.6]) roll([x, 0.02, -1.7], 0.5, 0.22, f - BEAT.leap + 1, 61 + Math.round(x * 3), 3, 0.05, 1, "dust");
   // ---- dust behind his reeling feet

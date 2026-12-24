@@ -116,13 +116,13 @@ const torso = (p: Pen, s: Sit) => {
     p.shadedFill(pts, c0, c1, s.lt, RX, 0.25);
     p.clip(pts, () => {
       // soft wool light: a lit shoulder, a warm bounce low on the far side, the chin's shadow
-      glow(p, Math.cos(s.lt) * RX * 0.5, -RY * 0.42, RX * 0.85, "#fff2d8", 0.4); glow(p, -Math.cos(s.lt) * RX * 0.9, RY * 0.7, RX * 0.9, s.rimC, 0.3);
+      glow(p, Math.cos(s.lt) * RX * 0.5, -RY * 0.42, RX * 0.85, "#fff2d8", 0.4); if (cosOf(s.who, s.cos).f !== "poncho") glow(p, -Math.cos(s.lt) * RX * 0.9, RY * 0.7, RX * 0.9, s.rimC, 0.3);
       // (soft stripes that follow the round belly)
       const band = (y: number, h: number, col: string) => { const q: P2[] = []; for (let i = 0; i <= 16; i++) { const u = (i / 16) * 2 - 1; q.push([u * RX * 1.08, y + M(0.035) * (1 - u * u)]); } for (let i = 16; i >= 0; i--) { const u = (i / 16) * 2 - 1; q.push([u * RX * 1.08, y + h + M(0.035) * (1 - u * u)]); } p.poly(q, col, 0); };
       const K = cosOf(s.who, s.cos), F0 = K.f, ink = 4.4;
       if (F0 === "poncho") {   // two dark bands and between them ONE row of big squares; everything as straight as the hem
         const sq = M(0.088), yb = RY - M(0.35), dx = tx * 0.9; p.poly([[-RX * 2, yb - M(0.034)], [RX * 2, yb - M(0.034)], [RX * 2, yb + sq + M(0.034)], [-RX * 2, yb + sq + M(0.034)]], "#0a4a72", 0); for (let i = -3; i <= 3; i++) { const x = i * sq * 1.62 + dx; p.poly(rrect(x - sq / 2, yb, x + sq / 2, yb + sq, 4), i % 2 ? "#ff7a4a" : K.c2, 4); } p.poly([[-RX * 2, RY - M(0.014)], [RX * 2, RY - M(0.014)], [RX * 2, RY + 9], [-RX * 2, RY + 9]], K.c2, 0);
-        for (const sd of [-1, 1]) p.stroke(thru([sd * M(0.075) + dx, -RY + M(0.09)], [sd * M(0.1) + dx, -M(0.04)], [sd * M(0.105) + dx, yb - M(0.05)], 10), 5, rgba(c1, 0.55));
+        for (const sd of [-1, 1]) p.stroke(thru([sd * M(0.075) + dx, -RY + M(0.09)], [sd * M(0.09) + dx, -RY + M(0.14)], [sd * M(0.1) + dx, yb - M(0.055)], 10), 5, rgba(c1, 0.55));
       }
       if (F0 === "stripe") band(M(-0.004), M(0.062), K.c2);
       if (F0 === "stripes") for (let i = 0; i < 4; i++) band(M(-0.16 + 0.105 * i), M(0.045), K.c2);
@@ -234,12 +234,12 @@ const legs = (p: Pen, s: Sit) => {
   const far = s.lR[1] > s.lL[1] ? 0 : 1, order = s.lR[0] - s.lL[0] > 0.24 ? [1, 0] : [far, 1 - far];
   const paint = (pts: P2[]) => p.clip(pts, () => {
     const g = p.g, A = Q(lit * W, 0.3), Z = Q(-lit * W, 0.3), q = g.createLinearGradient(A[0], A[1], Z[0], Z[1]); q.addColorStop(0, rgba("#fff6e0", 0.42)); q.addColorStop(0.26, rgba("#fff6e0", 0.04)); q.addColorStop(0.5, rgba(C[3], 0)); q.addColorStop(1, rgba(C[3], 1)); g.fillStyle = q; g.fillRect(A[0] - 900, A[1] - 900, 1800, 1800);
-    const y = HIP_Y + hemOf(s); for (const [d, a] of [[0.075, 0.16], [0.05, 0.2], [0.026, 0.26]]) p.poly([Q(-W, y + 0.05), Q(W, y + 0.05), Q(W, y - d), Q(-W, y - d)], rgba("#1c0c40", a), 0);
+    const y = HIP_Y + hemOf(s); { const a0 = Q(0, y), a1 = Q(0, y - 0.09), h = g.createLinearGradient(a0[0], a0[1], a1[0], a1[1]); h.addColorStop(0, rgba("#1c0c40", 0.55)); h.addColorStop(1, rgba("#1c0c40", 0)); g.fillStyle = h; g.fillRect(a0[0] - 900, a0[1] - 60, 1800, M(0.09) + 60); }
   });
   const foot = (q: { sd: number; f: P2 }) => {
     const sd = q.sd, sq = s.shoeSq, up = q.f[1], air = Math.max(sm(s.floor / 0.1), sm(up / 0.12)), x = sd * 0.112 + q.f[0]; p.poly([Q(x - 0.084, up + 0.112), Q(x + 0.084, up + 0.112), Q(x + 0.084, up + yb - 0.004), Q(x - 0.084, up + yb - 0.004)], mul(C[2], [1.16, 1.14, 1.06]), 4.4);
     const sc = Q(x, up + 0.055 - 0.012 * air), rx = M(0.115) * (1 + 0.16 * sq), ry = M(0.075) * (1 - 0.24 * sq);
-    local(p, sc[0], sc[1], s.lean * air + sd * 0.16 * air, () => { p.ell(0, ry * 0.42, rx * 1.04, ry * 0.5, "#fff4e2", 4.4); p.ell(0, 0, rx, ry, C[5], 5); p.clip(blobPts(0, 0, { a: rx, b: ry, nTop: 2, nBot: 2, egg: 0, asym: 0, rot: 0, noise: 0, seed: 1 }, 40), () => { p.ell(0, ry * 0.95, rx * 1.1, ry * 0.7, rgba(C[6], 0.75), 0); p.poly(rrect(-rx * 0.62, -ry * 1.1, rx * 0.62, -ry * 0.34, 3), rgba(C[6], 0.55), 0); }); p.ell(-rx * 0.38, -ry * 0.22, rx * 0.3, ry * 0.18, rgba(WHITE, 0.6), 0); p.ell(0, 0, rx, ry, null, 5); });
+    local(p, sc[0], sc[1], s.lean * air + sd * 0.16 * air, () => { p.ell(0, ry * 0.42, rx * 1.04, ry * 0.5, C[6], 4.4); p.ell(0, 0, rx, ry, C[5], 5); p.clip(blobPts(0, 0, { a: rx, b: ry, nTop: 2, nBot: 2, egg: 0, asym: 0, rot: 0, noise: 0, seed: 1 }, 40), () => { p.ell(0, ry * 0.95, rx * 1.1, ry * 0.7, rgba(C[6], 0.75), 0); }); p.ell(-rx * 0.38, -ry * 0.22, rx * 0.3, ry * 0.18, rgba(WHITE, 0.6), 0); p.ell(0, 0, rx, ry, null, 5); });
   };
   for (const i of order) { p.poly(L[i].pts, C[2], 5); paint(L[i].pts); foot(L[i]); }
   // (above the split: one plain front, no line down the middle)
