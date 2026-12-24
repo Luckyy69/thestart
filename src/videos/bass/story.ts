@@ -190,6 +190,10 @@ export const raftAt = (r: Raft, f: number): { y: number; rx: number; rz: number 
 export const CROWD_R = ["lady", "giant", "teen", "biz", "curl"];
 /** the last laugh: the crowd is gone (under the water) and rises on its rafts when the lights come back */
 export const crowdUp = (r: Raft, f: number): number => { const i = CROWD_R.indexOf(r.id); if (i < 0 || !hookSide(f)) return 0; const c = clockOf(f), t = BEAT.rise - TOTAL + 0.7 * i; return c >= 4 ? 0 : -3.6 * (1 - whip(c, t, 10, 0, 0.05)); };
+/** 0 .. 1: how far a figure of the crowd may dance again after its raft has surfaced (hook clock) */
+export const riseK = (id: string, c: number): number => { const i = CROWD_R.indexOf(id); return i < 0 ? 1 : smooth((c - (BEAT.rise - TOTAL + 0.7 * i + 8.5)) / 5); };
+/** THE BOARD OF THE BASS DESK: the word only in the hippo's own close-ups, where nothing can ever cover a letter; everywhere else the square ripple */
+export const boardWord = (f: number): boolean => !hookSide(f) && [2, 6, 14].includes(shotAt(f).id);
 
 // ================================================================ THE HIPPO, THE BASS DESK ================================================================
 /** p = its waterline point; sink (m) = how far its head has gone down; lid 0 .. 1; look [x, y] */
@@ -390,7 +394,7 @@ const crowdAct = (w: Folk, f: number): Pose => {
   if (w === "lady") { o.mouth = "grin"; }
   const wonder = (z: number) => { o.look = [0, 0.03]; o.brow = 5 + 8 * z; o.worry = 7 * z; o.eyeK = 0.45 * z; o.mouth = z > 0.5 ? (w === "teen" || w === "biz" ? "wobble" : "o") : o.mouth; if (w === "teen") { o.lidL = o.lidR = 0.42 * (1 - z); } o.shrug += 0.045 * z; };
   const frozen = (F: number, b0: number) => { b = b0; const z = smooth((f - F) / 4); o.eyeK = 0.5 * z; o.brow = 4 + 6 * z; o.mouth = w === "teen" || w === "biz" ? "flat" : "o"; o.mk = 0.7; o.lidL = o.lidR = o.lidL * (1 - z); o.look = [T(f, [[F, 0], [F + 5, 0], [F + 8, 0.85], [F + 13, 0.85], [F + 16, -0.85]]), 0]; };
-  if (id === 1) k = c < 0 ? smooth((c + 12) / 8) : 1; if (id === 2) { const d = Math.hypot(p[0] - HIP.x, p[2] - HIP.z), t0 = BEAT.press1 + (d / 7) * BEAT_P; k = smooth((f - t0) / 6); const z = win(f, t0 - 1, t0 + 9, 2, 4); o.look = [0, 0.8 * z]; o.eyeK = 0.5 * z; o.brow += 8 * z; }
+  if (id === 1) k = riseK(w, c);   /* nobody hops before the raft under him has come up */ if (id === 2) { const d = Math.hypot(p[0] - HIP.x, p[2] - HIP.z), t0 = BEAT.press1 + (d / 7) * BEAT_P; k = smooth((f - t0) / 6); const z = win(f, t0 - 1, t0 + 9, 2, 4); o.look = [0, 0.8 * z]; o.eyeK = 0.5 * z; o.brow += 8 * z; }
   if (id === 4 && f >= BEAT.lightsOff) { frozen(BEAT.lightsOff, { lady: 7.48, giant: 7.5, teen: 8.0, biz: 7.0, curl: 7.1 }[w as "lady"]); } if (id === 5 || id === 6) { b = 7.0; o.brow = 8; o.mouth = "o"; }
   if (id === 13 && f >= BEAT.off2) frozen(BEAT.off2, 28.45); if (id === 14) k = smooth((f - BEAT.press2 - 12) / 8); if (id === 15) { if (w === "biz") k = 0.55; else k = f < BEAT.twelve - 8 ? 0.55 : 1.15; o.look = w === "biz" && f > BEAT.twelve + 4 ? [0.9, -0.2] : [0, 0.03]; if (w === "curl" && f > BEAT.twelve) { o.mouth = "grin"; o.brow = 10; if (f > 506) o.happy = 1; } if (w === "biz" && f > BEAT.twelve + 4) o.brow = 9; }
   if (id === 16) { k = 0.7; wonder(smooth((f - 526) / 3)); }
@@ -443,7 +447,7 @@ export const CAMS: Record<number, CK[]> = {
   3: [PT(79, [0.2, 4.6, 11.5], [0, -0.6, -8]), PT(104, [0, 5.4, 12.5], [0, -0.4, -8], 40, "push")],
   4: [PT(104, [-3.95, 2.0, -3.4], [-4.0, 0.8, -15]), PT(131, [-3.95, 1.95, -4.0], [-4.0, 0.82, -15], 40, "push")],
   5: [FR(131, RB("bean"), 1.62, 0.295, { cy: 1.5 }), FR(168, RB("bean"), 1.57, 0.295, { cy: 1.5, ease: "push" })],
-  6: [FR(168, HP, 3.3, 0.6, { hy: 0, cy: 1.5, yaw: -36 }), FR(203, HP, 2.4, 0.6, { hy: 0.02, cy: 0.42, yaw: -36, ease: "in" })],
+  6: [FR(168, HP, 3.3, 0.6, { hy: 0, cy: 1.5, yaw: -36 }), FR(203, HP, 2.85, 0.6, { hy: 0.02, cy: 0.42, yaw: -36, ease: "in" })],
   7: [PT(203, [0, 6.2, 9.5], [0, -1.4, -8]), PT(218, [0, 5.2, 8.5], [0, -1.2, -8], 40, "push")],
   8: [FR(218, RB("lady"), 1.72, 0.32, { cy: 1.25 }), FR(242, RB("lady"), 1.64, 0.315, { cy: 1.25, ease: "push" })],
   9: [FR(242, RX("lab"), 1.6, 0.42, { cy: 1.45 }), FR(270, RX("lab"), 1.52, 0.42, { cy: 1.35, ease: "push" })],
@@ -456,8 +460,8 @@ export const CAMS: Record<number, CK[]> = {
   16: [FR(526, [-24, 0, 0.2], 1.98, 0.56, { cy: 1.6 }), FR(545, [-24, 0, 0.2], 1.92, 0.56, { cy: 1.6, ease: "push" })],
   17: [FR(545, RX("post"), 1.158, 0.4, { cy: 1.6 }), FR(564, RX("post"), 1.13, 0.4, { cy: 1.6, ease: "push" })],
   18: [FR(564, RX("lab"), 1.7, 0.42, { cy: 1.45 }), FR(590, RX("lab"), 1.62, 0.42, { cy: 1.35, ease: "push" })],
-  19: [FR(590, ROOM, 1.86, 0.36, { cy: 1.0 }), FR(619, ROOM, 1.82, 0.36, { cy: 1.0, ease: "push" })],
-  20: [FR(619, ROOM, 1.82, 0.36, { cy: 1.0 }), FR(665, ROOM, 1.8, 0.36, { cy: 1.0, ease: "push" })],
+  19: [FR(590, ROOM, 1.86, 0.378, { cy: 1.0 }), FR(619, ROOM, 1.82, 0.378, { cy: 1.0, ease: "push" })],
+  20: [FR(619, ROOM, 1.82, 0.378, { cy: 1.0 }), FR(665, ROOM, 1.8, 0.378, { cy: 1.0, ease: "push" })],
   21: [FR(665, RX("post"), 1.158, 0.42, { cy: 1.7 }), FR(712, RX("post"), 1.12, 0.42, { cy: 1.7, ease: "push" })],
   22: [FR(712, RB("bean"), 1.68, 0.325, { cy: 1.3 }), FR(753, RB("bean"), 1.66, 0.325, { cy: 2.7, ease: "push" })],
   23: [FR(753, RX("lab"), 1.74, 0.505, { cy: 1.45 }), FR(805, RX("lab"), 1.66, 0.505, { cy: 1.35, ease: "push" })],
