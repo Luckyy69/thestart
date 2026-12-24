@@ -41,7 +41,7 @@ export class Phone {
   }
   update(_id: number, f: number, _L: LookDef, cam: THREE.Camera) {
     const s = phoneAt(f), y = BX.h + 0.055 + s.y; this.lid.rotation.x = -1.75 * Math.max(0, Math.min(1.1, s.lid)); this.body.visible = !s.in; if (s.in) { this.gl.commit(false); return; }
-    const yw = Math.atan2(cam.position.x - BOX[0], cam.position.z - BOX[2]); this.body.position.set(0, y, 0); this.body.rotation.set(0, Math.max(-0.5, Math.min(0.5, yw * 0.8)) * Math.max(0, Math.min(1, (s.y + 0.25) / 0.2)), -s.r); this.body.scale.set(1 - 0.5 * s.sq, 1 + s.sq, 1); this.foot.position.y = s.foot; this.foot.rotation.x = -s.foot * 5;
+    const yw = Math.atan2(cam.position.x - BOX[0], cam.position.z - BOX[2]); this.body.position.set(0, y, 0); this.body.rotation.set(0, Math.max(-0.5, Math.min(0.5, yw * 0.8)) * Math.max(0, Math.min(1, (s.y + 0.25) / 0.2)), -s.r); this.body.scale.set(1 - 0.5 * s.sq, 1 + s.sq, 1); this.foot.position.y = s.foot; this.foot.rotation.x = -s.foot * 14;
     this.dyn.set(fkey(s), (g) => face(g, s)); const q = 1 + 0.12 * Math.max(0, s.big); this.scr.color.setRGB(q, q, q); this.gl.pos(0, new THREE.Vector3(BOX[0], y + 0.26, BOX[2] - 0.1)); this.gl.col(0, new THREE.Color(s.mad > 0.5 ? "#ff3a6a" : "#5a8aff"), s.y > -0.1 ? 0.1 * s.num + 0.15 * Math.max(0, s.big) : 0); this.gl.commit(true);
   }
 }
