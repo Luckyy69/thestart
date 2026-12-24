@@ -25,7 +25,7 @@ export const CAP_OFF: [number, number] = [0, 57], CAP_END = 646;
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
 export const CAP_Y: [number, number, number][] = [[0, 489, 0.785], [489, 526, 0.765], [526, 636, 0.785], [636, TOTAL + 1, 0.752]];
 /** the caption's middle per picture [from, to, x] */
-export const CAP_X: [number, number, number][] = [[489, 502, 0.36], [502, 526, 0.46], [557, 575, 0.27], [636, TOTAL + 1, 0.7]];
+export const CAP_X: [number, number, number][] = [[489, 502, 0.36], [502, 526, 0.46], [526, 557, 0.295], [557, 575, 0.27], [636, TOTAL + 1, 0.7]];
 /** THE LOOP grid: 732 frames = 60 beats = 15 bars of 4/4 at 147.5 BPM; beat k starts at frame k * 12.2 = sample k * 19520 (exact) */
 export const LOOP_N = 30, BEATS = 60;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -191,9 +191,9 @@ export const CROOK: V3 = [3.42, 1.3, -0.72], WAIT: V3 = [-6, 0, 0];
 
 // ================================================================ THE MAP ================================================================
 /** the side view: the gate, the middle of the calm stretch, the END (raft centre when it stands at the cliff), the edge */
-export const MP = { gate: -1.36, mid: -0.16, end: 0.9, edge: 1.3, s: 0.52, y: 0.16 };
+export const MP = { gate: -2.75, start: -1.75, mid: -0.62, end: 0.92, edge: 1.32, s: 0.52, y: 0.16, side: 0.84 };   // side = a sign stands this far left of where he stops
 export const mapAt = (f: number): { x: number; tip: number; red: number; green: number } => {
-  const a = smooth((f - BEAT.mapGo) / (BEAT.end - BEAT.mapGo)), x1 = -0.98 + (MP.end + 0.98) * (1 - Math.pow(1 - a, 1.25)), b = whip(f, BEAT.rew, BEAT.middle - BEAT.rew - 1, 0.03, 0.06);
+  const a = smooth((f - BEAT.mapGo) / (BEAT.end - BEAT.mapGo)), x1 = MP.start + (MP.end - MP.start) * (1 - Math.pow(1 - a, 1.25)), b = whip(f, BEAT.rew, BEAT.middle - BEAT.rew - 1, 0.03, 0.06);
   return { x: x1 + (MP.mid - MP.end) * b, tip: 0.09 * win(f, BEAT.end - 4, BEAT.end + 6, 4, 6) - 0.05 * win(f, BEAT.rew + 2, BEAT.middle, 4, 5) + swing(f, BEAT.middle - 1, -0.04, 4, 0.7), red: f < BEAT.end ? 0 : f < BEAT.rew + 6 ? pop(f, BEAT.end, 5) : 1 - smooth((f - BEAT.rew - 6) / 4), green: f < BEAT.middle ? 0 : pop(f, BEAT.middle, 5) };
 };
 
@@ -294,7 +294,7 @@ const beanAct = (f: number): Pose => {
     o.sq += ring(f, L, 0.05, 4, 0.8) + 0.015 * Math.sin(f * 1.8) * m; o.tilt = 0.05 * m; o.wet = 0.9 * m; o.hop = 0.04 * Math.max(0, Math.sin(clamp01((f - L) / 6) * Math.PI)); o.aR = o.aL = [0.04 * k * (1 - m), 0.05 * k * (1 - m)]; return o;
   }
   if (id === 16) { // the end ... the middle
-    const e = BEAT.end, m = smooth((f - BEAT.middle) / 3), s = win(f, e, BEAT.rew + 6, 3, 3), v = f < e ? 1 - smooth((f - 588) / 8) : 0; o.blow = 0.6 * v; o.eyeK = 0.5 + 0.55 * s - 0.2 * m; o.brow = 8 + 8 * s; o.worry = 8 * s; o.mouth = f < e - 2 ? "grin" : m > 0.4 ? "grin" : "o"; o.mk = 1; o.lean = T(f, [[575, 0.04], [588, -0.02], [e, 0.16], [e + 7, -0.04], [BEAT.rew + 4, 0.1], [BEAT.middle, -0.08], [BEAT.middle + 6, 0]]); o.look = [T(f, [[575, 0.5], [e, 0.6], [e + 5, 0], [BEAT.rew + 2, -0.5], [BEAT.middle, 0]]), 0]; o.turn = T(f, [[575, 0.2], [e, 0.2], [e + 5, 0], [BEAT.rew + 3, -0.24], [BEAT.middle + 2, 0]]); o.happy = f > BEAT.middle + 6 ? 1 : 0; o.blush = 1.1; o.pitch = -0.1 * m; o.pupil = 1 - 0.3 * s; return o;
+    const e = BEAT.end, m = smooth((f - BEAT.middle) / 3), s = win(f, e, BEAT.rew + 6, 3, 3), v = f < e ? 1 - smooth((f - 588) / 8) : 0; o.blow = 0.6 * v; o.eyeK = 0.5 + 0.55 * s - 0.2 * m; o.brow = 8 + 8 * s; o.worry = 8 * s; o.mouth = f < e - 2 ? "grin" : m > 0.4 ? "grin" : "o"; o.mk = 1; o.lean = T(f, [[575, 0.04], [588, -0.02], [e, 0.16], [e + 7, -0.04], [BEAT.rew + 4, 0.1], [BEAT.middle, -0.08], [BEAT.middle + 6, 0]]); o.look = [T(f, [[575, 0.5], [e, 0.6], [e + 5, -0.4], [BEAT.rew + 2, -0.5], [BEAT.middle, -0.5]]), 0]; o.turn = T(f, [[575, 0.2], [e, 0.2], [e + 5, 0], [BEAT.rew + 3, -0.24], [BEAT.middle + 2, 0]]); o.happy = f > BEAT.middle + 6 ? 1 : 0; o.blush = 1.1; o.pitch = -0.1 * m; o.pupil = 1 - 0.3 * s; return o;
   }
   // 17: bliss ... silence ... something is not right
   const b = 1 - smooth((f - BEAT.pop) / 2), k = clamp01((f - BEAT.pop) / 3), q = smooth((f - BEAT.turn) / 5), z = win(f, 676, 690, 5, 4);
@@ -363,6 +363,8 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 const L0 = (x: number, y: number, z: number): V3 => at(LAB, x, y, z), H0 = (x: number, y: number, z: number): V3 => at(HALL, x, y, z), MP0 = (x: number, y: number): V3 => at(MAP, x, y, 0);
 /** the picture of frame 731 = the picture of frame 0 */
 const HOOK_CAM = (f: number, ease?: CK["ease"]): CK => FR(f, [0.1, 0, BZ], 1.36, 0.475, 40, 0, { cy: 1.2, ease });
+/** the cliff picture stands on this point beside BEAN (the camera drifts back a little while the edge rushes in) */
+const CLIFF_AT: V3 = [1.77, 0, BZ];
 export const CAMS: Record<number, CK[]> = {
   1: [HOOK_CAM(0), HOOK_CAM(5, "lin"), FR(26, [0.13, 0, BZ], 1.36, 0.475, 40, 0, { cy: 1.2, ease: "push" })],
   2: [FR(26, [BX, 0, -0.02], 1.6, 0.45, 60, 90, { cy: 1.5 }), FR(57, [BX, 0, -0.02], 1.5, 0.45, 60, 90, { cy: 1.42, ease: "push" })],
@@ -371,15 +373,15 @@ export const CAMS: Record<number, CK[]> = {
   5: [FR(150, [-0.03, 0, BZ], 1.72, 0.3, 40, 0, { cy: 1.05 }), FR(BEAT.dive, [-0.03, 0, BZ], 1.6, 0.3, 40, 0, { cy: 1.02, ease: "push" }), FR(187, [TV.x, 0, TV.z], 0.185, 0.5, 40, 0, { hy: TV.y, cy: TV.y, ease: "in" })],
   6: [FR(187, H0(0.05, 0, 0), 2.35, 0.525, 50, 0, { hy: 0.8, cy: 1.1 }), FR(204, H0(0.05, 0, 0), 2.3, 0.525, 50, 0, { hy: 0.8, cy: 1.1, ease: "push" }), FR(209, H0(0.02, 0, 0), 2.1, 0.535, 50, 0, { hy: 0.8, cy: 1.1, ease: "hit" }), FR(219, H0(0.02, 0, 0), 2.05, 0.535, 50, 0, { hy: 0.8, cy: 1.1, ease: "lin" })],
   7: [FR(219, H0(0.1, 0, 0.35), 1.64, 0.465, 66, 6, { hy: 0.8, cy: 0.98 }), FR(259, H0(0.06, 0, 0.35), 1.54, 0.465, 66, 6, { hy: 0.8, cy: 0.98, ease: "push" })],
-  8: [FR(259, L0(-1.6, 0, 0.2), 1.72, 0.28, 40, 0, { cy: 1.2 }), FR(268, L0(-1.58, 0, 0.2), 1.7, 0.28, 40, 0, { cy: 1.2, ease: "lin" }), FR(BEAT.truck, L0(0, 0, FOLK_Z), 1.98, 0.33, 40, 0, { cy: 1.15, ease: "in" }), FR(351, L0(0, 0, FOLK_Z), 1.9, 0.33, 40, 0, { cy: 1.15, ease: "push" })],
+  8: [FR(259, L0(-1.8, 0, 0.2), 1.72, 0.28, 40, 0, { cy: 1.2 }), FR(274, L0(-1.79, 0, 0.2), 1.68, 0.28, 40, 0, { cy: 1.2, ease: "lin" }), FR(281, L0(0, 0, FOLK_Z), 1.99, 0.33, 40, 0, { cy: 1.15, ease: "in" }), FR(351, L0(0, 0, FOLK_Z), 1.9, 0.33, 40, 0, { cy: 1.15, ease: "push" })],
   9: [FR(351, L0(0.02, 0, FOLK_Z), 1.92, 0.275, 44, 22, { cy: 1.25 }), FR(379, L0(0.02, 0, FOLK_Z), 1.86, 0.28, 44, 22, { cy: 1.25, ease: "push" })],
   10: [FR(379, L0(-2.52, 0, 0.75), 1.66, 0.28, 40, 6, { cy: 1.0 }), FR(428, L0(-2.52, 0, 0.75), 1.6, 0.28, 40, 6, { cy: 1.0, ease: "push" })],
   11: [FR(428, L0(WAIT[0], 0, -0.1), 1.92, 0.435, 40, 0, { cy: 1.15 }), FR(465, L0(WAIT[0], 0, -0.1), 1.84, 0.435, 40, 0, { cy: 1.15, ease: "push" })],
   12: [FR(465, L0(0, 0, FOLK_Z), 1.96, 0.33, 40, 0, { cy: 1.15 }), FR(489, L0(0, 0, FOLK_Z), 1.88, 0.33, 40, 0, { cy: 1.15, ease: "push" })],
   13: [FR(489, L0(3.02, 0, -0.36), 1.26, 0.48, 40, 0, { cy: 1.2 }), FR(502, L0(3.02, 0, -0.36), 1.22, 0.48, 40, 0, { cy: 1.2, ease: "push" })],
   14: [FR(502, [BX, 0, BZ - 0.06], 1.3, 0.48, 58, 74, { cy: 1.3 }), FR(526, [BX, 0, BZ - 0.06], 1.22, 0.48, 58, 74, { cy: 1.3, ease: "push" })],
-  15: [FR(526, [1.72, 0, 0], 8.2, 0.3, 40, -12, { hy: 0.6, cy: 3.4 }), FR(BEAT.swoop - 2, [1.72, 0, 0], 7.95, 0.3, 40, -12, { hy: 0.6, cy: 3.3, ease: "lin" }), FR(BEAT.face, [BX + 0.97, 0, BZ], 1.48, 0.485, 64, -40, { cy: 1.3, ease: "in" }), FR(575, [BX + 0.97, 0, BZ], 1.45, 0.485, 64, -40, { cy: 1.3, ease: "push" })],
-  16: [FR(575, MP0(0.02, 0), 3.5, 0.5, 40, 0, { hy: 0.6, cy: 1.2 }), FR(636, MP0(0.02, 0), 3.38, 0.5, 40, 0, { hy: 0.6, cy: 1.2, ease: "push" })],
+  15: [FR(526, CLIFF_AT, 2.95, 0.335, 40, -34, { cy: 1.12 }), FR(BEAT.swoop - 2, CLIFF_AT, 2.86, 0.335, 40, -34, { cy: 1.12, ease: "lin" }), FR(BEAT.face, [BX + 0.97, 0, BZ], 1.48, 0.485, 64, -40, { cy: 1.3, ease: "in" }), FR(575, [BX + 0.97, 0, BZ], 1.45, 0.485, 64, -40, { cy: 1.3, ease: "push" })],
+  16: [FR(575, MP0(-0.33, 0), 2.12, 0.675, 40, 0, { hy: MP.y, cy: 0.95 }), FR(636, MP0(-0.33, 0), 2.06, 0.675, 40, 0, { hy: MP.y, cy: 0.95, ease: "push" })],
   17: [FR(636, [0.1, 0, BZ], 1.42, 0.505, 40, 0, { cy: 1.2 }), FR(BEAT.push, [0.1, 0, BZ], 1.4, 0.5, 40, 0, { cy: 1.2, ease: "push" }), HOOK_CAM(716, "in"), HOOK_CAM(TOTAL, "lin")],
 };
 const mix3 = mix;
@@ -397,7 +399,7 @@ const camKey = (ks: CK[], f: number): Cam => {
 /** the roll of the picture (rad) */
 export const rollAt = (f: number): number => { const id = shotAt(f).id; if (id === 2 || id === 14) return 0.022 * Math.sin((f - (id === 2 ? 26 : 502)) * 0.32); return 0; };
 /** the camera without bumps (before the cliff it stands still beside the TRACK: the raft shoots into the picture) */
-export const camPlain = (id: number, f: number): Cam => { const c = camKey(CAMS[id], f); if (id === 15) { const d = edgeAt(f) - EDGE; c.pos = at(c.pos, d, 0, 0); c.look = at(c.look, d, 0, 0); } return { ...c, roll: rollAt(f) }; };
+export const camPlain = (id: number, f: number): Cam => { const c = camKey(CAMS[id], f); if (id === 15) { const d = -0.75 * (1 - smooth((f - 526) / (BEAT.edge - 526))); c.pos = at(c.pos, d, 0, 0); c.look = at(c.look, d, 0, 0); } if (id === 16) { let d = 0; for (let i = -3; i <= 3; i++) d += mapAt(f + i).x / 7; c.pos = at(c.pos, d, 0, 0); c.look = at(c.look, d, 0, 0); } return { ...c, roll: rollAt(f) }; };
 export const camAt = (id: number, f: number): Cam => {
   let c = camPlain(id, f); const dist = len(sub(c.look, c.pos)); let s = 0;
   for (const e of EVENTS) { const d = f - e.f; if (e.in.includes(id) && d >= 0 && d < 10) s -= 0.0085 * e.kick * Math.exp(-d / 2.6) * Math.cos(d * 1.25); }   // CAMERA BUMPS: straight from EVENTS

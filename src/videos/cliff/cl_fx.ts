@@ -44,10 +44,10 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   };
   // ---- the square brakes: two banks of cloud under the raft
   if (id === 4) for (const x of [-1.5, 1.7]) roll([x, -0.45, 1.2], 0.3, 0.26, f - BEAT.stop, 23 + Math.round(x * 4), 4, 0.05, 1.2, "night");
-  if (id === 15) for (const x of [0.4, 1.5]) roll([x, -0.5, 1.2], 0.4, 0.34, f - BEAT.edge, 31 + Math.round(x * 4), 4, 0.05, 1.2, "pink");
+  if (id === 15) for (const x of [2.1]) roll([x, -0.45, 0.1], 0.4, 0.3, f - BEAT.edge, 31 + Math.round(x * 4), 4, 0.05, 1.2, "white");
   // ---- the blind lands; the three come home
   if (id === 12) [BEAT.in1, BEAT.in2, BEAT.in3].forEach((F, i) => roll(at(LAB, PIC.x[i], PIC.y + 0.02, DESK.z + 0.06), PIC.t * 3, 0.11, f - F, 53 + i, 3, 0.03, 1, "gold"));
   // ---- the map: the end, the middle
-  if (id === 16) { roll(at(MAP, MP.end + 0.3, MP.y - 0.12, 0.6), 0.3, 0.16, f - BEAT.end, 61, 3, 0.03, 1, "pink"); roll(at(MAP, MP.mid, MP.y - 0.12, 0.62), 0.9, 0.16, f - BEAT.middle, 67, 3, 0.03, 1, "white"); }
+  if (id === 16) { roll(at(MAP, MP.end + 0.3, MP.y - 0.12, 0.6), 0.3, 0.16, f - BEAT.end, 61, 3, 0.03, 1, "white"); roll(at(MAP, MP.mid, MP.y - 0.12, 0.62), 0.9, 0.16, f - BEAT.middle, 67, 3, 0.03, 1, "white"); }
   void placeOf; void smooth; return out;
 };

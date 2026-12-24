@@ -16,7 +16,7 @@ const hallL = mk({ lit: [1.24, 1.0, 1.02], shade: [0.42, 0.32, 0.86], lift: [0.0
 const labL = mk({ lit: [1.4, 1.34, 1.18], shade: [0.68, 0.72, 1.0], lift: [0.05, 0.05, 0.09], charTint: [1.03, 1.0, 0.98], sideTint: [0.95, 0.97, 1.03], charShade: 0.95, lambert: 0.3, sunCol: "#fff4d8", sunI: 2.9, sky: "#e8f4ff", ground: "#fff0b0", hemiI: 1, fog: "#c8ecff" });
 const dimL = mk({ ...labL, lit: [0.34, 0.42, 0.92], shade: [0.2, 0.24, 0.66], charTint: [0.92, 0.95, 1.06] });
 const cliffL = mk({ lit: [0.98, 0.76, 1.3], shade: [0.34, 0.24, 0.84], lift: [0.04, 0.02, 0.16], charTint: [1.0, 0.95, 1.02], sideTint: [0.94, 0.9, 1.08], charShade: 0.94, sunCol: "#ffc0e0", sunI: 2.7, sky: "#b08aff", ground: "#ff7ab0", hemiI: 1, fog: "#6a3ac0" });
-const mapL = mk({ lit: [1.5, 1.32, 1.06], shade: [0.62, 0.56, 0.96], lift: [0.05, 0.03, 0.1], lambert: 0.25, sunCol: "#fff0d0", sunI: 2.9, sky: "#fff0e0", ground: "#ffb0c0", hemiI: 1, fog: "#ffd8c0" });
+const mapL = mk({ lit: [1.5, 1.32, 1.06], charTint: [1.0, 0.98, 0.92], sideTint: [0.96, 0.92, 1.02], shade: [0.62, 0.56, 0.96], lift: [0.05, 0.03, 0.1], lambert: 0.25, sunCol: "#fff0d0", sunI: 2.9, sky: "#fff0e0", ground: "#ffb0c0", hemiI: 1, fog: "#ffd8c0" });
 const L = (light: LightPreset, c: string[], e: number[], sat: number, fog: [string, number, number], sunAz: number, sunEl: number, bounce: C3): Omit<LookDef, "cl" | "tr"> => ({ light, sky: { c, e }, fog, sat, bounce, sunAz, sunEl, near: 0.05, shadowMin: 9, cardGain: 1.03, pano: [] });
 const E = [-8, 4, 11, 20, 40], flat = (c: string) => [c, c, c, c, c];
 type Rest = { cl: [string, string, string]; tr: [string, string, string] };
