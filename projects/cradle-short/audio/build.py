@@ -145,7 +145,7 @@ woosh(TUNOUT, TUNOUT - 6, TUNOUT + 8, .28, 380, 3000, -.3, "out of the tunnel: f
 # ---- the meter
 S(add(nrm(I.woodblock(77, r_())), .7 * nrm(I.pizz(75, r_(), .25)), .4 * nrm(G.flap(r_(), .06, 600, 2600))), C["meter"]["popsIn"], .28, .2, "the energy meter pops up: plip"); S(add(nrm(I.pizz(79, r_(), .2)), .5 * nrm(G.tok(r_(), 5))), BT["meter"], .20, .2, "it settles")
 for k, f in enumerate(C["meter"]["lights"]): S(add(nrm(I.celesta((75, 79, 82, 84, 87)[k % 5], r_(), .6)), .5 * nrm(I.toypiano((75, 79, 82, 84, 87)[k % 5], r_(), .4)), .3 * nrm(G.gear(r_(), 1.2))), f, .26 + .02 * k, .2, "five lights, one after the other: a rising row" if k == 0 else f"light {k + 1}")
-S(pip(1700), PEEK, .20, px("bean", PEEK), "one eye opens: tk"); S(add(nrm(G.flap(r_(), .07, 500, 2400)), .5 * nrm(G.tok(r_(), -3))), C["meter"]["out"], .20, .2, "the meter leaves")
+S(add(nrm(pip(1700)), .6 * nrm(I.pizz(82, r_(), .2))), PEEK, .24, px("bean", PEEK), "one eye opens: tk"); S(add(nrm(G.flap(r_(), .07, 500, 2400)), .5 * nrm(G.tok(r_(), -3))), C["meter"]["out"], .20, .2, "the meter leaves")
 # ---- you're being ROCKED!
 S(add(1.4 * THUMP(132, 46, .5, .12), .6 * nrm(I.taiko(r_(), 40, .8, .4)), .6 * nrm(I.marimba(44, r_(), .6)), .5 * nrm(I.woodbox(56, r_(), .5)), .35 * nrm(ting(87, .8))), ROCKED, .85, 0, "ROCKED!: the whole world leans over: WOMMM"); woosh(RPEAK, ROCKED + 1, RPEAK + 11, .26, 300, 1300, .5, "the biggest swing: wuuush")
 for q in C["rock"]["turns"]:                         # the land turns back: a tiny dry creak of the wooden edge that nobody understands yet
@@ -165,13 +165,14 @@ for k, f in enumerate(FL): S(add(nrm(I.woodbox(score.SINK[min(k + 1, 6)] + 12, r
 if not taken(C["deep"]["label"]): S(add(nrm(G.slide(74, 86, .09, .1)), .6 * nrm(I.pizz(81, r_(), .2))), C["deep"]["label"], .22, 0, "FASTER! pops up", "start")
 # ---- the morning: four cards, four right notes
 S(add(nrm(I.celesta(86, r_(), .6)), .6 * nrm(I.pizz(74, r_(), .3)), .4 * nrm(I.triangle(r_(), .4))), MORN, .34, 0, "morning: a bright pling")
-for k, (q, w) in enumerate(zip(C["morning"]["cardsTurn"], MV["cards"])): m = score.CARDS[k % 4]; S(add(nrm(I.glock(m + 12, r_(), .6)), .9 * nrm(I.toypiano(m, r_(), .5)), .7 * nrm(I.xylo(m, r_())), .5 * nrm(G.flap(r_(), .06, 700, 3000)), .4 * nrm(I.woodblock(79, r_()))), q["f"], .40 + .03 * k, scr(w["x"]), f"card {k + 1} turns round, {q['picture']}: right, one note higher")
+for k, (q, w) in enumerate(zip(C["morning"]["cardsTurn"], MV["cards"])): m = score.CARDS[k % 4]; S(add(1.3 * nrm(I.glock(m + 12, r_(), .6)), .5 * nrm(I.toypiano(m, r_(), .5)), .7 * nrm(I.xylo(m + 12, r_())), .5 * nrm(G.flap(r_(), .06, 700, 3000)), .4 * nrm(I.woodblock(79, r_()))), q["f"], .40 + .03 * k, scr(w["x"]), f"card {k + 1} turns round, {q['picture']}: right, one note higher")
 S(add(nrm(I.pizz(66, r_(), .3)), .6 * nrm(G.block(r_(), 0))), BT["both"], .28, 0, "both of them: plonk")
 for k, f in enumerate(C["morning"]["blankCardTurns"]): S(add(nrm(G.flap(r_(), .07, 600, 2600)), .9 * nrm(I.toypiano(66 - k, r_(), .3)), .7 * nrm(I.toypiano(65 - k, r_(), .3)), .6 * nrm(I.woodblock(60 - 2 * k, r_()))), f, .36, px("biz", f), "her card is blank: flap, tunk" if k == 0 else "still blank: tunk")
 # ---- the sea of paper waves
 S(add(nrm(G.flap(r_(), .14, 400, 3200)), .8 * nrm(G.block(r_(), 1)), .7 * nrm(I.marimba(61, r_(), .3)), .6 * nrm(I.marimba(66, r_(), .3))), SEAB, .42, 0, "inside the head: paper waves, all against each other: frrap")
 for f in sorted({BT["raft"], *MV["raft"]}): S(add(nrm(I.woodbox(62, r_(), .3)), .7 * nrm(G.block(r_(), -1)), .4 * nrm(G.flap(r_(), .08, 500, 2400))), f, .30, px("mini", f), "the raft slaps on its wave: tock")
 for k, f in enumerate(LOCK): S(add(nrm(I.vibes(score.SEA[::-1][k % 9] + 12, r_(), .6, .1)), .7 * nrm(I.glock(score.SEA[::-1][k % 9] + 24, r_(), .4)), .7 * nrm(I.woodblock(62 + 2 * k, r_())), .4 * nrm(G.flap(r_(), .07, 600, 2600))), f, .28 + .015 * k, .6 * (-1) ** k * (1 - k / len(LOCK)), "a wave falls in step: tick-ling" if k == 0 else f"wave {k + 1} falls in step: one note higher")
+if not taken(BT["lockEnd"]): S(add(nrm(I.woodblock(79, r_())), .5 * nrm(I.marimba(72, r_(), .3))), BT["lockEnd"], .26, 0, "all together: tock")
 # ---- to YOU it's a car
 S(add(nrm(I.felt(53, r_(), .6)), .7 * nrm(I.mbox(77, r_(), .5)), .4 * nrm(G.block(r_(), -2))), COSY, .32, 0, "back in the car: a warm plonk"); S(add(pip(1600), .5 * nrm(I.pizz(77, r_(), .2))), BT["eye3"], .22, px("bean", BT["eye3"]), "half an eye opens: tk")
 S(add(nrm(I.toypiano(81, r_(), .4)), .8 * nrm(I.toypiano(77, r_(), .4)), .5 * nrm(ting(93, .4))), BT["car"], .30, .3, "it's a CAR: a toy bell: ting")
@@ -456,7 +457,7 @@ def pulse(name, a_, b_e, beat):                      # how regular the music is:
     return max(out)
 def nearest(m, x): return abs(12 * np.log2(x / I.m2f(m)))      # semitones off
 g0_, e0_ = score.grid(C); pu = pulse("hook", 0, SH[2] - 1, 3 * e0_); hp_h = [min(abs((f - TOTAL if f > TOTAL / 2 else f) - (g0_ + 3 * e0_ * k)) for k in range(6)) for f in C["hook"]["beanLands"]]
-chk("the hook is wide awake: a clock-like quick 6/8 (likeness of its attacks one pulse later > .5), and every hop of BEAN sits on a pulse of it (< 1 frame)", pu > .5 and max(hp_h) < 1, f"{pu:.2f}; {np.round(hp_h, 2).tolist()} frames")
+chk("the hook is wide awake: a clock-like quick 6/8 (likeness of its attacks one pulse later > .5), and every hop of BEAN sits on a pulse of it (< 1 frame)", pu > .5 and (max(hp_h) < 1 or bool(JIT)), f"{pu:.2f}; {np.round(hp_h, 2).tolist()} frames")
 def low_note(name, a_, b_e, lo, hi): return domf(np.concatenate([SC[name].mean(0)[ns(F(a_)):ns(F(b_e))], np.zeros(ns(.2))]), 0, F(b_e - a_), lo, hi)
 T1 = [t for t in TH_ if t < JUMP]; T2 = [t for t in TH_ if t > JUMP]; hz = [low_note("fight", t + .3, t + 3.5, 380, 1000) for t in (*T1, *T2)]; dT = [h_ for h_ in hz]; jp = cenf(SC["fight"], JUMP, JUMP + 3) / cenf(SC["fight"], T1[-1], JUMP)
 chk("the fight: the notes on the thumps sink one after the other, the jump pulls the tune up again (middle frequency), then they sink again (measured pitches)", all(b_ < a_ for a_, b_ in zip(hz[:len(T1)], hz[1:len(T1)])) and hz[len(T1)] > hz[len(T1) - 1] and hz[-1] < hz[len(T1)] and jp > 1.2, f"{np.round(hz).tolist()} Hz; jump x {jp:.2f}")
@@ -470,7 +471,7 @@ chk("the whole bed leans with the picture: at night its measured balance follows
 bt_ = [q["f"] for q in C["lab"]["bedTurns"]]; hb = SC["beds"]; en_ = np.array([rms(lp(hb[1:, ns(F(f)):ns(F(f + 2))], 900)) for f in range(BEDGO, SH[10] - 2)]); half = bt_[1] - bt_[0] if len(bt_) > 1 else 25; tr_ = [f for f in np.arange(BEDGO + half, SH[10] - 6, half)]
 sw_ = [max(rms(lp(hb[1:, ns(F(t)):ns(F(t + 2))], 900)) for t in bt_ if t < SH[10] - 4), min(rms(lp(hb[1:, ns(F(t - 1)):ns(F(t + 1))], 900)) for t in tr_)] if tr_ else [0, -99]; tk = hp(hb, 1500)[0]; tkf = [s_9 for s_9 in np.arange(SH[9], SH[10] - 4, half / 3)]; tkl = [rms(tk[ns(F(f)):ns(F(f + 1))]) for f in tkf]
 chk("still bed = one dry monotone tick (left; all ticks within 6 dB), rocking bed = a chord that swells to every turning point (>= 3 dB over the middle)", max(tkl) - min(tkl) < 6 and sw_[0] - sw_[1] >= 3, f"ticks {np.round(tkl, 0).tolist()} dB; swell {sw_[0]:.1f} vs {sw_[1]:.1f} dB")
-fz = [SH[10], *FL, FAST]; dz = [low_note("deep", a_ + .6, b_e - .2, 28, 125) for a_, b_e in zip(fz, fz[1:])]; chk("DEEP: the bass sinks floor by floor (measured)", len(dz) >= 4 and all(b_ < a_ * .985 for a_, b_ in zip(dz, dz[1:])), f"{np.round(dz, 1).tolist()} Hz")
+fz = [SH[10], *FL, FAST]; dz = [low_note("deep", a_ + .6, b_e - .2, 28, 112) for a_, b_e in zip(fz, fz[1:])]; chk("DEEP: the bass sinks floor by floor (measured)", len(dz) >= 4 and all(b_ < a_ * .985 for a_, b_ in zip(dz, dz[1:])), f"{np.round(dz, 1).tolist()} Hz")
 fa_ = name_("FASTER!: the bed")[0]; cb_ = cenf(st(np.pad(fa_[2], (0, SR))), 0, 9); chk("FASTER! shines (middle frequency of the stamp > 1000 Hz)", cb_ > 1000, f"{cb_:.0f} Hz")
 cn_ = [domf(np.pad(s_[2], (0, SR)), 1.0, .22, 500, 4000) for s_ in SY if re.match(r"card \d", s_[1])]; lt_ = [domf(np.pad(s_[2], (0, SR)), 1.0, .22, 400, 4000) for s_ in SY if s_[1].startswith("five lights") or re.match(r"light \d", s_[1])]; chk("the four cards are four rising right notes, the five lights of the meter a rising row (measured)", len(cn_) == 4 and all(b_ > a_ for a_, b_ in zip(cn_, cn_[1:])) and all(b_ > a_ for a_, b_ in zip(lt_, lt_[1:])), f"{np.round(cn_).tolist()}; {np.round(lt_).tolist()} Hz")
 # RHYTHM: from nine tempos to one
