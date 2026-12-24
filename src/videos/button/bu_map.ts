@@ -13,7 +13,7 @@ export class MapTown {
   root = new THREE.Group(); private own: Cab; private lamps: THREE.InstancedMesh; private halo: THREE.InstancedMesh; private L: { r: number; c: number; x: number; z: number }[] = [];
   constructor() {
     const R = this.root, C = cleanMat(), fl = new Bat(), b = new Bat(), h = new Bat(), X0 = -((MAPR.nx - 1) / 2) * MAPR.dx, W = 17; R.position.set(...MAP);
-    strip(fl, -W, W, -70, 16, -0.03, "#4a4494"); const HC = ["#ff8a5c", "#38b8b0", "#ff7a98", "#ffb84e", "#6a7ae0"];
+    strip(fl, -W, W, -70, 16, -0.03, "#4a4494"); const HC = ["#a87ad0", "#d07ab4", "#8a70d0", "#b880cc", "#7a78d8"];
     for (let k = -1; k < MAPR.rows / 2; k++) { const zn = MAPR.z0 - k * MAPR.per, zf = zn - 3.4;   // one avenue: its near kerb (zn) and its far kerb (zf); a house block behind the far kerb
       strip(fl, -W, W, zf - 3.6, zf + 0.62, 0, "#c79cc4"); strip(fl, -W, W, zf + 0.62, zf + 0.76, 0.002, "#ffe6cc"); strip(fl, -W, W, zn - 0.76, zn - 0.62, 0.002, "#ffe6cc"); strip(fl, -W, W, zn - 0.62, zn + 0.1, 0.0, "#c79cc4");
       for (let i = -4; i <= 4; i++) { const w = 2.7, x = i * 3.5, z = zf - 1.75, H = k < 0 ? 0 : 0.9 + 0.5 * hash2(i + 9, k + 3), c = HC[(((i * 2 + k * 3) % 5) + 5) % 5], c2 = HC[(((i * 2 + k * 3 + 2) % 5) + 5) % 5]; if (k < 0 || k >= MAPR.rows / 2) continue; const g = new THREE.BoxGeometry(w, H, 1.35); h.add(g, C, TRS(x, H / 2, z), mixH(c, "#4a2a80", 0.12)); h.add(rbox(w + 0.2, 0.2, 1.55, 0.06, 2), C, TRS(x, H + 0.1, z), c2); }

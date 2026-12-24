@@ -10,7 +10,7 @@ import { sheet, Cab } from "./bu_cab";
 import { Duck } from "./bu_duck";
 import { Glows, Pool } from "./bu_glow";
 import { NOINK } from "../bridge/ink";
-import { PANEL, PLATE, CAB, K0, K1, K2, cabAt, shutAt, signAt, greenAt, panelRock, duskAt, cloudX, duckAt, hamAt, shotAt, hookSide, BU_PAL as P, satAt } from "./story";
+import { PANEL, PLATE, CAB, K0, K1, K2, cabAt, shutAt, signAt, greenAt, panelRock, duskAt, cloudX, duckAt, hamAt, shotAt, hookSide, BU_PAL as P, satAt, smooth } from "./story";
 type Two = [string, string];
 const dk = (h: string, k = 0.35): Two => [mixH(h, "#5a2a78", k), h];
 /** flat ground strips cut into short pieces (long triangles crack) */
@@ -21,7 +21,7 @@ export const fieldTex = (green: boolean, on: boolean) => canvasTex(`buField${gre
 export class Panel {
   root = new THREE.Group(); private F: THREE.Mesh[] = []; private gl: Glows;
   constructor(parent: THREE.Object3D, public w: number = PANEL.w, h: number = PANEL.h) {
-    const C = cleanMat(), b = new Bat(); blk(b, -w / 2, w / 2, -h / 2, h / 2, -0.09, 0.06, ["#1c1648", "#2f2a72"], 0.05, C, 4); blk(b, -0.2, 0.2, h / 2 - 0.02, PANEL.beam - PANEL.y + 0.05, -0.06, 0.02, ["#d0607c", "#e88088"], 0.02, C, 3); outline(b.build(this.root, true), 0.006);
+    const C = cleanMat(), b = new Bat(); blk(b, -w / 2, w / 2, -h / 2, h / 2, -0.09, 0.06, ["#1c1648", "#2f2a72"], 0.05, C, 4); blk(b, -0.2, 0.2, h / 2 - 0.02, PANEL.beam - PANEL.y + 0.05, -0.06, 0.02, ["#ee8c98", "#ffa49c"], 0.02, C, 3); outline(b.build(this.root, true), 0.006);
     const s = h * 0.76; { const q = new Bat(); for (const e of [-1, 1]) q.add(card(s + 0.03, s + 0.03, 0.05), C, TRS(e * w * 0.235, 0, 0.0615), "#0c0818"); q.build(this.root, false, NOINK); }
     for (const [green, on] of [[false, false], [false, true], [true, false], [true, true]] as [boolean, boolean][]) { const m = new THREE.Mesh(card(s, s, 0.045), new THREE.MeshBasicMaterial({ map: fieldTex(green, on), fog: false })), uv = m.geometry.getAttribute("uv"), p = m.geometry.getAttribute("position"); for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / s + 0.5, p.getY(i) / s + 0.5); m.position.set((green ? 1 : -1) * w * 0.235, 0, 0.0635); m.layers.set(NOINK); m.renderOrder = 1; this.root.add(m); this.F.push(m); }
     this.gl = new Glows(parent, [{ p: new THREE.Vector3(PANEL.x - w * 0.235, PANEL.y, PANEL.z + 0.1), s: 1.35, bias: 0.05 }, { p: new THREE.Vector3(PANEL.x + w * 0.235, PANEL.y, PANEL.z + 0.1), s: 1.35, bias: 0.05 }], 0.2, true); parent.add(this.root); this.root.position.set(PANEL.x, PANEL.y, PANEL.z);
@@ -71,8 +71,8 @@ export class City {
     this.pools = Array.from({ length: 5 }, () => new Pool(R)); this.cab = new Cab(R, true); this.cab.root.position.set(CAB.x, 0, CAB.z); this.duck = new Duck(R); void P; void sheet; void satAt;
   }
   update(f: number) {
-    const id = shotAt(f).id, hk = hookSide(f), d = duskAt(f), k = 1 - d, back = id === 5 && f >= 190; this.vista.visible = !(id === 5 && f >= 204); this.rear.visible = back; this.side.visible = back; const c = cabAt(f); this.cab.update(c, 1, 0); if (this.cab.room) { this.cab.room.root.visible = id === 5 && f >= 190; if (this.cab.room.root.visible) this.cab.room.update(hamAt(f), c.press); }
-    this.duck.update(duckAt(f)); this.duck.snow.visible = false; this.panel.update(greenAt(f), panelRock(f), 1); this.panel.root.visible = !(id === 5 && f >= 200);
+    const id = shotAt(f).id, hk = hookSide(f), d = duskAt(f), k = 1 - d, back = id === 5 && f >= 190; this.vista.visible = !(id === 5 && f >= 204); this.rear.visible = back; this.side.visible = back; const c = cabAt(f); this.cab.update(c, 1, 0); this.cab.behind(id === 5 && f >= 190); if (this.cab.room) { if (this.cab.room.root.visible) this.cab.room.update(hamAt(f), c.press); }
+    this.duck.update(duckAt(f)); this.duck.snow.visible = false; this.panel.update(greenAt(f), panelRock(f), id === 14 ? 1 + 1.3 * smooth((f - 684) / 4) * (0.75 + 0.25 * Math.cos((f - 688) * 0.47)) : 1); this.panel.root.visible = !(id === 5 && f >= 200);
     for (const s of this.shuts) s.g.rotation.y = s.s * -1.9 * shutAt(f, s.i) * 0.8; const piv = this.sign.userData.piv as THREE.Group; piv.rotation.z = signAt(f) * 0.9; piv.visible = false; this.plate.position.y = -0.03 * (id === 4 ? c.press : 0);
     this.glass.color.set("#86cfe0").lerp(new THREE.Color("#ffd66a"), d).multiplyScalar(1 + 0.12 * d); this.sun.visible = this.halo.mesh.visible = !(id === 5 && f >= 204); this.halo.col(0, new THREE.Color("#ffb45a"), 0.62 * k); this.halo.commit(this.sun.visible); const cx = cloudX(f); this.cloud.visible = cx > -1.99 && f < 204 && !hk; this.cloud.position.set(4 + 92 * cx, 24, -140);
     // slow steam from the flat grating: round soft breaths, no edge

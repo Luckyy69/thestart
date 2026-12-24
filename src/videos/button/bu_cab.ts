@@ -64,20 +64,22 @@ export class Room {
 }
 export class Cab {
   /** root = where it stands; tilt = the wobble (about its foot) */
-  root = new THREE.Group(); private tilt = new THREE.Group(); private plate = new THREE.Group(); private pm: THREE.MeshLambertMaterial; private lm: THREE.MeshLambertMaterial; room: Room | null = null; private RED = new THREE.Color("#f0283c"); private OFFC = new THREE.Color("#5a2a4a"); private HOT = new THREE.Color("#ff7a5a");
+  root = new THREE.Group(); private tilt = new THREE.Group(); private plate = new THREE.Group(); private pm: THREE.MeshLambertMaterial; private lm: THREE.MeshLambertMaterial; private closed = new THREE.Group(); private opened = new THREE.Group(); room: Room | null = null; private RED = new THREE.Color("#f0283c"); private OFFC = new THREE.Color("#5a2a4a"); private HOT = new THREE.Color("#ff7a5a");
   constructor(parent: THREE.Object3D, room = false) {
     const C = glowMat(0.26), b = new Bat(), { w, h, d } = CAB, X = w / 2, Z = d / 2, t = 0.05, inner = new THREE.Group(); inner.rotation.y = CAB.yaw; this.tilt.add(inner); this.root.add(this.tilt); parent.add(this.root);
     // the shell: one closed yellow box, open at the back
-    { const g = rbox(w, h - 0.09, 0.07, 0.035, 4); g.translate(0, 0.05 + (h - 0.09) / 2, Z - 0.035); b.add(ramp(g, TRS(0, 0, 0), YEL[0], YEL[1]), C); }
-    for (const s of [-1, 1]) blk(b, s * X - (s > 0 ? t : 0), s * X + (s < 0 ? t : 0), 0.05, h - 0.04, -Z, Z - 0.02, YEL, 0.02, C, 3);
-    if (!room) blk(b, -X + 0.01, X - 0.01, 0.06, h - 0.05, -Z + 0.005, -Z + 0.05, YEL, 0.02, C, 3);
-    blk(b, -X - 0.03, X + 0.03, -0.01, 0.1, -Z - 0.03, Z + 0.03, ["#c4561a", "#e87a20"], 0.03, C, 4); blk(b, -X - 0.035, X + 0.035, h - 0.08, h, -Z - 0.035, Z + 0.035, CAPC, 0.035, C, 5); outline(b.build(inner, true), 0.004);
+    // (seen from the front it is ONE solid box: no seam anywhere; the open shell takes over behind it)
+    blk(b, -X - 0.03, X + 0.03, -0.01, 0.1, -Z - 0.03, Z + 0.03, ["#c4561a", "#f08a28"], 0.03, C, 4); blk(b, -X - 0.035, X + 0.035, h - 0.08, h, -Z - 0.035, Z + 0.035, CAPC, 0.035, C, 5);
+    const solid = (g: THREE.Group) => { const q = new Bat(); blk(q, -X, X, 0.05, h - 0.04, -Z, Z, YEL, 0.035, C, 4); outline(q.build(g, true), 0.004); }, open = (g: THREE.Group) => { const q = new Bat(); { const p = rbox(w, h - 0.09, 0.07, 0.03, 4); p.translate(0, 0.05 + (h - 0.09) / 2, Z - 0.035); q.add(ramp(p, TRS(0, 0, 0), YEL[0], YEL[1]), C); } for (const s of [-1, 1]) blk(q, s * (X - 0.004) - (s > 0 ? t : 0), s * (X - 0.004) + (s < 0 ? t : 0), 0.05, h - 0.04, -Z, Z - 0.03, YEL, 0.02, C, 3); outline(q.build(g, true), 0.004); };
+    outline(b.build(inner, true), 0.004); solid(this.closed); inner.add(this.closed); if (room) { open(this.opened); this.opened.visible = false; inner.add(this.opened); }
     // the dark field round the plate, then the plate itself
     { const q = new Bat(); q.add(card(CAB.plate + 0.1, CAB.plate + 0.1, 0.06), C, TRS(CAB.px, CAB.py, Z + 0.003), "#140a24"); q.add(card(CAB.plate + 0.08, CAB.plate + 0.08, 0.052), C, TRS(CAB.px, CAB.py, Z + 0.005), "#fff0cc"); q.add(card(CAB.plate + 0.02, CAB.plate + 0.02, 0.05), C, TRS(CAB.px, CAB.py, Z + 0.007), "#3a1230"); q.build(inner, false, NOINK); }
     this.pm = lampMat("#f0283c", 0.18); { const g = rbox(CAB.plate, CAB.plate, 0.12, 0.045, 5), m = new THREE.Mesh(g, this.pm); m.castShadow = true; m.receiveShadow = true; outline([m], 0.004); this.plate.add(m); const s = new THREE.Mesh(card(CAB.plate * 0.6, 0.045, 0.02), new THREE.MeshBasicMaterial({ color: "#ff9a94", fog: false })); s.position.set(-0.05, CAB.plate * 0.36, 0.0615); s.layers.set(NOINK); this.plate.add(s); } inner.add(this.plate);
     this.lm = lampMat("#fff0b0", 0.4); { const m = new THREE.Mesh(rbox(0.36, 0.06, 0.26, 0.02, 4), this.lm); m.position.set(0, h + 0.025, 0); m.castShadow = true; outline([m], 0.003); inner.add(m); }
     if (room) this.room = new Room(inner); void mixH;
   }
+  /** the back is seen: the open shell + the living room */
+  behind(on: boolean) { this.closed.visible = !on; this.opened.visible = on; if (this.room) this.room.root.visible = on; }
   /** press 0..1, rock (rad), hop, sq; lamp 0..1 = the light in the plate; on = 0 .. 1: is it alive at all */
   update(o: { press: number; rock: number; hop?: number; sq: number; lamp: number }, on = 1, top = 0) {
     this.tilt.rotation.z = -o.rock; this.tilt.position.y = o.hop ?? 0; this.tilt.scale.set(1 - 0.5 * o.sq, 1 + o.sq, 1); this.plate.position.set(CAB.px, CAB.py, CAB.d / 2 + 0.035 - 0.055 * o.press);
