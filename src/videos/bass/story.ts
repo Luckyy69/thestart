@@ -24,7 +24,7 @@ export const HOOK_OUT = 66, HOOK_TOP = 0.118, HOOK_BOTTOM = 0.3, HOOK_SIZE = 112
 export const HOOK_PULSE = [30];
 export const CAP_OFF: [number, number] = [0, 66];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 48, 0.8], [48, 79, 0.8], [79, 104, 0.8], [104, 131, 0.79], [131, 168, 0.8], [168, 203, 0.8], [203, 218, 0.8], [218, 242, 0.805], [242, 270, 0.76], [270, 312, 0.78], [312, 345, 0.76], [345, 424, 0.805], [424, 463, 0.8], [463, 526, 0.8], [526, 545, 0.8], [545, 564, 0.8], [564, 590, 0.76], [590, 665, 0.8], [665, 712, 0.8], [712, 753, 0.805], [753, TOTAL + 1, 0.785]];
+export const CAP_Y: [number, number, number][] = [[0, 48, 0.8], [48, 79, 0.8], [79, 104, 0.8], [104, 131, 0.79], [131, 168, 0.8], [168, 203, 0.8], [203, 218, 0.8], [218, 242, 0.805], [242, 270, 0.76], [270, 312, 0.78], [312, 345, 0.76], [345, 424, 0.805], [424, 463, 0.8], [463, 526, 0.8], [526, 545, 0.8], [545, 564, 0.808], [564, 590, 0.76], [590, 665, 0.8], [665, 712, 0.808], [712, 753, 0.805], [753, TOTAL + 1, 0.785]];
 /** THE BEAT: 852 frames = 57 beats; beat k starts at frame k * 14.947 = sample k * 23915.79 */
 export const LOOP_N = 57, BEATS = 57, BEAT0 = 0;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -138,7 +138,7 @@ export type Raft = { id: string; x: number; z: number; w: number; d: number; c: 
 export const RAFTS: Raft[] = [
   { id: "bean", x: 0, z: 0, w: 1.42, d: 1.0, c: 0, kind: "plain" },
   { id: "lady", x: -1.9, z: -8.5, w: 1.42, d: 1.1, c: 1, kind: "plain" }, { id: "giant", x: -4.7, z: -14, w: 2.0, d: 1.5, c: 2, kind: "plain" }, { id: "teen", x: 3.5, z: -19, w: 1.42, d: 1.1, c: 3, kind: "plain" }, { id: "biz", x: -2.0, z: -17, w: 1.42, d: 1.1, c: 4, kind: "plain" }, { id: "curl", x: -0.1, z: -21.5, w: 1.42, d: 1.1, c: 5, kind: "plain" },
-  { id: "post", x: 15, z: 0, w: 1.5, d: 1.4, c: 0, kind: "counter" }, { id: "lab", x: -8.6, z: 0, w: 2.6, d: 1.4, c: 4, kind: "counter" }, { id: "test", x: 8.6, z: 0, w: 2.9, d: 1.0, c: 0, kind: "plain" },
+  { id: "post", x: 17.5, z: 0, w: 1.5, d: 1.4, c: 0, kind: "counter" }, { id: "lab", x: -8.6, z: 0, w: 2.6, d: 1.4, c: 4, kind: "counter" }, { id: "test", x: 8.6, z: 0, w: 2.9, d: 1.0, c: 0, kind: "plain" },
   { id: "sc0", x: 21.53, z: 0, w: 0.88, d: 1.1, c: 4, kind: "wall" }, { id: "sc1", x: 22.47, z: 0, w: 0.88, d: 1.1, c: 1, kind: "wall" }, { id: "group", x: -24, z: -0.2, w: 2.9, d: 2.2, c: 2, kind: "tier" },
 ];
 export const raftOf = (id: string) => RAFTS.find((r) => r.id === id)!;
@@ -242,7 +242,7 @@ const spot = (w: Who, f: number): { r: string; x: number; y?: number; z?: number
   if (w === "bean") return id === 12 ? { r: "test", x: -0.68, z: FWD } : id === 11 || id === 18 || id === 23 ? { r: "lab", x: 0 } : id === 1 || id === 3 || id === 4 || id === 5 || id === 7 || id === 22 ? { r: "bean", x: 0, z: FWD } : id === 17 || id === 21 ? { r: "post", x: 0 } : undefined;
   if (w === "res1" || w === "res2") { const s = w === "res1" ? -1 : 1; return id === 9 ? { r: "lab", x: 0.36 * s } : id === 11 || id === 18 || id === 23 ? { r: "lab", x: 0.59 * s, z: -0.2 } : undefined; }
   if (id === 13) return w === "teen" ? { r: "test", x: 0.93, z: FWD } : undefined;
-  if (id === 15) return w === "biz" ? { r: "sc0", x: 0.04 } : w === "curl" ? { r: "sc1", x: -0.05 } : undefined;
+  if (id === 15) return w === "biz" ? { r: "sc0", x: 0.09 } : w === "curl" ? { r: "sc1", x: -0.05 } : undefined;
   if (id === 16) { const Q: Partial<Record<Folk, [number, number]>> = { biz: [-0.76, 1], giant: [0.0, 1], curl: [0.78, 1], lady: [-0.4, 0], teen: [0.4, 0] }, q = Q[w as Folk]!; return { r: "group", x: q[0], y: q[1] ? TIER.y - (w === "giant" ? 0.42 : 0) : 0, z: q[1] ? TIER.z : 0.2 }; }
   if ([1, 2, 3, 4, 7, 8, 17, 21, 22].includes(id)) return { r: w, x: 0, z: FWD }; return id === 5 || id === 6 || id === 14 ? { r: w, x: 0, z: FWD } : undefined;
 };
@@ -479,7 +479,7 @@ const camKey = (ks: CK[], f: number): Cam => {
 export const camPlain = (id: number, f: number): Cam => { if (hookSide(f)) return camKey(HOOK_K, clockOf(f)); const c = camKey(CAMS[id], f); if (id !== 22) return c; const y = LIFT * smooth((f - BEAT.lift - 0.5) / (BEAT.liftTop - BEAT.lift)) + 0.15 * win(f, 719, 731, 4, 4); return { ...c, pos: at(c.pos, 0, y, 0), look: at(c.look, 0, y, 0) }; };
 export const camAt = (id: number, f0: number): Cam => {
   let c = camPlain(id, f0); const hk = hookSide(f0), f = clockOf(f0), dist = Math.min(8, len(sub(c.look, c.pos))); let s = 0;
-  for (const e of EVENTS) { const d = f - e.f; if (e.in.includes(hk ? 1 : id) && d >= 0 && d < 10) s -= 0.0085 * e.kick * Math.exp(-d / 2.6) * Math.cos(d * 1.25); }   // CAMERA BUMPS: straight from EVENTS
+  for (const e of EVENTS) { const d = f - e.f; if (e.in.includes(hk ? 1 : id) && d >= 0 && d < 10) s -= 0.0075 * e.kick * Math.exp(-d / 3.2) * Math.cos(d * 0.8); }   // CAMERA BUMPS: straight from EVENTS
   if (s) { const k = (c.fov / 40) * s; c = { ...c, look: at(c.look, 0, -k * dist, 0), pos: at(c.pos, 0, -k * dist * 0.35, 0) }; }
   return c;
 };
