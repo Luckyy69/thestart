@@ -127,7 +127,7 @@ export const CAR: V3 = [0, 0, 0], LAB: V3 = [200, 0, 0], INNER: V3 = [400, 0, 0]
 /** the long table in front of him; the window wall behind him (window w x h, one every WALLP metres) */
 export const TABLE = { x0: -5, x1: 5, z0: 0.3, z1: 0.98, top: 0.8 }, WALLZ = -1.7, WIN = { w: 1.56, y0: 0.98, y1: 2.5, p: 2.1 };
 /** the badger's place, the dessert's place in the car */
-export const BADGER_P: V3 = [-0.93, 0, -0.6], CAKE_P: V3 = [0.86, 0, -0.72], CAKE_S = 0.76;
+export const BADGER_P: V3 = [-1.0, 0, -0.6], CAKE_P: V3 = [0.86, 0, -0.72], CAKE_S = 0.76;
 /** the house with two floors: the stomach's floor = 0, its ceiling, the rail of the brain cinema */
 export const HOUSE = { ceil: 0.96, rail0: 1.04, rail1: 1.5, screen: [1.56, 3.95] as [number, number], zs: -2.3 };
 /** the control room's dais with the red button (x, the height of the dais, w, h, d) */
@@ -143,7 +143,7 @@ export const inShot = (id: number): Who[] => { switch (id) { case 2: case 22: re
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = hookSide(f) ? (f < 100 ? 1 : 23) : shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
   if (w === "badger") return BADGER_P;
-  if (w === "bean") { if (id !== 2 && id !== 22) return [0, 0, 0]; const t = trainAt(f), x = TRAIN.bx - TRAIN.px, y = TRAIN.by, c = Math.cos(t.tilt), n = Math.sin(t.tilt); return at(OUT, TRAIN.px + x * c - y * n, t.y + x * n + y * c, -0.42); }
+  if (w === "bean") { if (id === 3 || id === 21) return [0.07, 0, 0]; if (id !== 2 && id !== 22) return [0, 0, 0]; const t = trainAt(f), x = TRAIN.bx - TRAIN.px, y = TRAIN.by, c = Math.cos(t.tilt), n = Math.sin(t.tilt); return at(OUT, TRAIN.px + x * c - y * n, t.y + x * n + y * c, -0.42); }
   if (w === "mini") return id === 9 || id === 10 ? at(INNER, 0, 0.32, 0) : at(CTRL, -0.4, 0, 0);
   if (w === "lady") return at(AISLE, -0.62, 0, 0); if (w === "gent") return at(AISLE, 0.62, 0, 0.02);
   if (w === "r0") return id === 14 ? at(LAB, STATION * 3 - 0.43, 0, 0) : at(LAB, -0.37, 0, 0); if (w === "r1") return at(LAB, 0.37, 0, 0.02);
@@ -416,7 +416,7 @@ const HOOK_K: CK[] = [FR(C0, X(0.0), 1.18, 0.5, 40, -2, { cy: 1.42, hy: FY }), F
 export const UP = 276;
 export const CAMS: Record<number, CK[]> = {
   2: [FR(39, OU(-0.15), 4.9, 0.6, 40, 0, { cy: 1.7, hy: 1.5 }), FR(57, OU(-0.15), 4.6, 0.6, 40, 0, { cy: 1.7, hy: 1.5, ease: "push" })],
-  3: [FR(57, X(-0.31), 1.6, 0.45, 40, 0, { cy: 1.5, hy: FY }), FR(88, X(-0.31), 1.57, 0.45, 40, 0, { cy: 1.5, hy: FY, ease: "push" })],
+  3: [FR(57, X(-0.33), 1.6, 0.45, 40, 0, { cy: 1.5, hy: FY }), FR(88, X(-0.33), 1.57, 0.45, 40, 0, { cy: 1.5, hy: FY, ease: "push" })],
   4: [FR(88, X(0.02), 1.158, 0.47, 40, 0, { cy: 1.4, hy: FY }), FR(101, X(0.04), 1.12, 0.47, 40, 0, { cy: 1.4, hy: FY, ease: "push" })],
   5: [FR(101, AI(0), 2.1, 0.575, 44, 0, { cy: 1.45 }), FR(129, AI(0), 1.95, 0.575, 44, 0, { cy: 1.45, ease: "push" })],
   6: [FR(129, X(0.18), 1.57, 0.45, 40, 0, { cy: 1.45, hy: FY }), FR(162, X(0.16), 1.47, 0.45, 40, 0, { cy: 1.45, hy: FY, ease: "push" })],
@@ -430,11 +430,11 @@ export const CAMS: Record<number, CK[]> = {
   14: [FR(467, LX(3, 0), 1.55, 0.5, 40, 0, { cy: 1.42 }), FR(484, LX(3, 0), 1.55, 0.5, 40, 0, { cy: 1.42, ease: "lin" }), FR(495, LX(3, 0), 1.6, 0.545, 40, 0, { cy: 1.42, ease: "hit" }), FR(531, LX(3, 0), 1.58, 0.545, 40, 0, { cy: 1.42, ease: "lin" })],
   15: [FR(531, CT(0), 1.57, 0.47, 40, 0, { cy: 1.45 }), FR(577, CT(0), 1.52, 0.47, 40, 0, { cy: 1.45, ease: "push" })],
   16: [FR(577, CT(0), 1.57, 0.47, 40, 0, { cy: 1.5 }), FR(625, CT(0), 1.52, 0.47, 40, 0, { cy: 1.5, ease: "push" })],
-  17: [FR(625, X(0.04), 1.57, 0.46, 40, 0, { cy: 1.5 }), FR(677, X(0.04), 1.52, 0.46, 40, 0, { cy: 1.5, ease: "push" })],
+  17: [FR(625, X(0.0), 1.57, 0.46, 40, 0, { cy: 1.5 }), FR(677, X(0.0), 1.52, 0.46, 40, 0, { cy: 1.5, ease: "push" })],
   18: [FR(677, X(0.08), 1.2, 0.47, 40, 0, { cy: 1.4 }), FR(713, X(0.1), 1.12, 0.47, 40, 0, { cy: 1.4, ease: "push" })],
   19: [FR(713, X(0.03), 1.57, 0.46, 40, 0, { cy: 1.75 }), FR(748, X(0.03), 1.53, 0.46, 40, 0, { cy: 1.75, ease: "push" })],
   20: [FR(748, X(0.03), 1.57, 0.495, 40, 0, { cy: 1.6 }), FR(786, X(0.03), 1.54, 0.495, 40, 0, { cy: 1.6, ease: "push" }), FR(803, X(0.03), 1.68, 0.507, 40, 0, { cy: 1.6, ease: "in" })],
-  21: [FR(803, X(-0.31), 1.6, 0.46, 40, 0, { cy: 1.5, hy: FY }), FR(836, X(-0.31), 1.57, 0.46, 40, 0, { cy: 1.5, hy: FY, ease: "push" })],
+  21: [FR(803, X(-0.33), 1.6, 0.46, 40, 0, { cy: 1.5, hy: FY }), FR(836, X(-0.33), 1.57, 0.46, 40, 0, { cy: 1.5, hy: FY, ease: "push" })],
   22: [FR(836, OU(-0.15), 4.7, 0.6, 40, 0, { cy: 1.7, hy: 1.5 }), FR(845, OU(-0.15), 4.6, 0.6, 40, 0, { cy: 1.7, hy: 1.5, ease: "lin" })],
 };
 const mix3 = mix;

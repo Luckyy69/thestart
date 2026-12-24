@@ -54,7 +54,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- THE PUFF: thin again
   if (id === 7) { const g = f - BEAT.room; for (const sd of [-1, 1]) for (let j = 0; j < 9; j++) { const h = (q: number) => hash2(j + sd * 17, q), k = g / (15 + 6 * h(1)); if (g < 0 || k >= 1) continue; const e = 1 - Math.pow(1 - k, 3); pf([sd * (0.3 + 0.085 * (j % 5) + (0.24 + 0.2 * h(2)) * e), 0.86 + (j > 4 ? 0.1 : 0) + 0.05 * h(3) + 0.05 * e, 0.16 + 0.1 * h(4)], (0.24 + 0.12 * h(5)) * (0.75 + 0.5 * e), j, 1 - smooth((k - 0.35) / 0.65), 0.8, "white"); } }
   // ---- the crates, the crate marked 2
-  if (id === 17) { roll([-0.47, TABLE.top + 0.01, 0.74], 0.36, 0.11, f - BEAT.second, 31, 3, 0.02, 1, "white"); burst([-0.47, TABLE.top + 0.16, 0.6], f - BEAT.no2 - 1, 4, 0.24, 0.2, 0.13, 16, 33, "white"); }
+  if (id === 17) { roll([-0.52, TABLE.top + 0.01, 0.74], 0.36, 0.11, f - BEAT.second, 31, 3, 0.02, 1, "white"); burst([-0.52, TABLE.top + 0.16, 0.6], f - BEAT.no2 - 1, 4, 0.24, 0.2, 0.13, 16, 33, "white"); }
   // ---- the courses land
   // ---- the button
   if (id === 16) { const L = f - BEAT.reset; roll([CTRL[0] + BUTTON.x, DAIS.top + 0.03, DAIS.z1 - 0.06], 0.9, 0.17, L, 51, 5, 0.03, 1.3, "white"); burst([CTRL[0] + BUTTON.x, 1.5, 0.3], L, 9, 0.5, 0.3, 0.16, 18, 53, "gold"); }
