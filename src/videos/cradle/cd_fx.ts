@@ -1,7 +1,7 @@
 // OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story): round soft clouds only: the dust of the landing car, small puffs behind the wheels, the soft ground of deep sleep.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, BEAT, inShot, hash2, smooth, shotAt, carAt, nightAt, speedOf, CAR, TH, DEEP, BEDS } from "./story";
+import { V3, FPS, BEAT, inShot, hash2, smooth, shotAt, carAt, nightAt, speedOf, CAR, TH, DEEP, BEDS, sinkAt, FLOOR_H } from "./story";
 import { F, rgba } from "./cd_kit";
 import { camB, ndc, visH } from "./cd_cam";
 import { castOn, headAt, headScr } from "./cd_cast";
@@ -13,6 +13,8 @@ const LOBES: [number, number, number][][] = [
   [[52, 148, 32], [84, 114, 38], [128, 88, 40], [170, 112, 38], [202, 146, 32], [128, 136, 52]],
   [[78, 146, 32], [112, 116, 38], [156, 110, 36], [184, 144, 32], [130, 146, 36]],
 ];
+/** the clouds of deep sleep [floor, x, y over its foot, width, shape] */
+const CLOUDS: [number, number, number, number, number][] = [[2, 0.85, -0.5, 0.7, 0], [2, -0.85, -1.4, 0.6, 1], [3, -0.85, -0.6, 0.8, 1], [3, 0.9, -1.5, 0.7, 0], [4, 0.85, -0.5, 0.8, 1], [4, -0.9, -1.4, 0.8, 0], [5, -0.9, -0.4, 0.8, 0], [5, 0.9, -1.2, 0.8, 1], [6, -0.92, 0.75, 0.85, 1], [6, 0.95, 0.95, 0.8, 0], [6, -0.75, 0.12, 0.9, 0], [6, 0.8, 0.08, 1.0, 1]];
 type Tint = "dust" | "gold" | "white" | "night" | "pink" | "cyan" | "violet";
 const TINT: Record<Tint, [string, string, string]> = { dust: ["#fff2dc", "#ffd4a8", "#d8906a"], gold: ["#fff9c8", "#ffe05a", "#f0a030"], white: ["#ffffff", "#f0ecff", "#a8a8e8"], night: ["#d0ccff", "#9a90ec", "#5a50b8"], pink: ["#ffeaf4", "#ffb4d4", "#e86aa4"], violet: ["#ffffff", "#dccbff", "#9a78f0"], cyan: ["#ecffff", "#a8f0f4", "#4ab8cc"] };
 /** one cloud: a clean flat silhouette painted with soft light only: a lit top melting into a warm body + a tinted foot, no line, no rim */
@@ -48,6 +50,8 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 3) TH.forEach((t, i) => roll([-0.46, 0.04, CAR.side + 0.1], 0.3, 0.1, f - t, 20 + i, 2, 0.03, 1, "dust"));
   // ---- little puffs that stay behind on the road
   if (shotAt(f).place === "land" && id !== 16 && id !== 18 && speedOf(f) > 0.05 && (id !== 2 || f > BEAT.land)) for (let j = 0; j < 4; j++) { const p = 7, s0 = Math.floor(f / p) * p - j * p, g = f - s0, k = g / 26; if (k >= 1 || shotAt(s0).id !== shotAt(f).id) continue; pf([carAt(f).x + CAR.x0 - 0.1 - 0.05 * g, 0.1 + 0.1 * k, 0.42], 0.24 * (0.6 + 0.9 * k), (s0 / p) & 3, 0.85 * (1 - k), 0.8, nightAt(f) > 0.5 ? "night" : "dust"); }
+  // ---- soft clouds hang between the deeper floors; a bank of them lies round the bed at the bottom
+  if (id === 10) for (const [j, x, y, w, v] of CLOUDS) { const wy = sinkAt(f) + BEDS.piv + 0.2 - j * FLOOR_H + y; if (wy > -1.2 && wy < 3) pf([DEEP[0] + x + 0.02 * Math.sin(f * 0.06 + j + x), wy, -1.1], w, v, 1, 0.66, "violet"); }
   // ---- the bed comes to rest on the ground of deep sleep
   if (id === 10) { roll([DEEP[0], BEDS.piv + 0.24, 0.95], 0.9, 0.3, f - BEAT.bottom, 41, 4, 0.05, 1.3, "cyan"); }
   return out;
