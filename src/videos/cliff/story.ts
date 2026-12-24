@@ -156,7 +156,7 @@ export const tileAt = (f: number): { x: number; y: number; r: number } => {
 /** the picture wall trembles (m) */
 export const wallShake = (f: number) => (shotAt(f).id === 1 ? ring(f, 0, 0.022, 3, 1.7) : 0);
 /** THE TV: num = the episode's number, hall = the brain through the screen, beav = the foreman himself, off */
-export const tvAt = (f: number): { m: "num" | "beav" | "hall" | "off"; n: number; k: number } => { const id = shotAt(f).id, n = epAt(f); if (id === 1) return { m: "beav", n, k: 1 }; if (id === 5) return { m: f < BEAT.dark - 4 ? "num" : "hall", n, k: 1 + 0.35 * smooth((f - 150) / 14) }; if (id === 17) return f < BEAT.lampOff ? { m: "num", n: 24, k: 1 } : f < BEAT.tv ? { m: "off", n, k: 0 } : { m: "beav", n, k: 1 }; return { m: "num", n, k: 1 }; };
+export const tvAt = (f: number): { m: "num" | "beav" | "hall" | "off"; n: number; k: number } => { const id = shotAt(f).id, n = epAt(f); if (id === 1) return { m: "beav", n, k: 1 }; if (id === 5) return { m: f < BEAT.dark - 4 ? "num" : "hall", n, k: 1 + 0.35 * smooth((f - 150) / 14) }; if (id === 17) return f < BEAT.lampOff ? { m: "num", n: 24, k: 1 } : f < BEAT.tv ? { m: "off", n, k: 0 } : { m: "beav", n, k: 1 }; if (id === 16 && f >= BEAT.rew + 4) return { m: "off", n, k: 0 }; return { m: "num", n, k: 1 }; };
 /** the square lamp 0..1 */
 export const lampAt = (f: number) => (shotAt(f).id === 17 ? (f < BEAT.lampOff ? 1 : smooth((f - BEAT.pop - 3) / 4)) : 1);
 /** THE SUN and THE MOON: bearing (deg from + z towards + x), elevation, radius (deg), strength */
@@ -335,10 +335,10 @@ export const poseAt = (who: Who, t: number): Pose => {
   return o;
 };
 /** the beaver on the TV screen: he stares at the hole; when the tile lands: bliss */
-export const tvBeav = (f: number): Pose => { const o = P0([0, 0, 0]), id = shotAt(f).id; lids(o, 0.2); o.mouth = "flat"; if (id === 17) { o.look = [T(f, [[BEAT.tv, 0], [BEAT.tv + 4, 0], [BEAT.tv + 7, -0.15]]), T(f, [[BEAT.tv + 3, 0.1], [BEAT.tv + 7, -1]])]; o.turn = -0.05; o.pitch = -0.3 * smooth((f - BEAT.tv - 3) / 4); o.eyeK = 0.35; o.pupil = 0.75; o.brow = 6; o.lidL = 0.2 + 0.45 * Math.max(lidEnv(f, 709, 1, 1, 1), lidEnv(f, 724, 1, 1, 1)); return o; } const k = smooth((f - 1) / 2); o.look = [-0.15 * (1 - k), -1 + 1.0 * k]; o.pitch = -0.3 * (1 - k); o.eyeK = 0.35 * (1 - k); o.pupil = 0.75 + 0.25 * k; o.brow = 6 * (1 - k); if (f > 3) { o.happy = 1; o.pitch = -0.2; o.mouth = "smile"; } return o; };
+export const tvBeav = (f: number): Pose => { const o = P0([0, 0, 0]), id = shotAt(f).id; lids(o, 0.1); o.mouth = "flat"; if (id === 17) { o.look = [T(f, [[BEAT.tv, 0], [BEAT.tv + 4, 0], [BEAT.tv + 7, -0.15]]), T(f, [[BEAT.tv + 3, 0.1], [BEAT.tv + 7, -0.5]])]; o.turn = -0.05; o.pitch = -0.3 * smooth((f - BEAT.tv - 3) / 4); o.eyeK = 0.35; o.pupil = 0.75; o.brow = 6; o.lidL = 0.1 + 0.45 * Math.max(lidEnv(f, 709, 1, 1, 1), lidEnv(f, 724, 1, 1, 1)); return o; } const k = smooth((f - 1) / 2); o.look = [-0.15 * (1 - k), -0.5 + 0.5 * k]; o.pitch = -0.3 * (1 - k); o.eyeK = 0.35 * (1 - k); o.pupil = 0.75 + 0.25 * k; o.brow = 6 * (1 - k); if (f > 3) { o.happy = 1; o.pitch = -0.2; o.mouth = "smile"; } return o; };
 
 // ---------------- labels + ending ----------------
-export const BUBBLE_SCR: [number, number, number] = [0.47, 0.19, 0.052], TELL_SCR: [number, number, number] = [0.5, 0.79, 0.054];
+export const BUBBLE_SCR: [number, number, number] = [0.47, 0.183, 0.052], TELL_SCR: [number, number, number] = [0.5, 0.79, 0.054];
 export const BUB_WIN: [number, number] = [643, 697], TELL_WIN: [number, number] = [668, 697];
 export const bubbleAt = (t: number) => labelFrom(t * FPS, BUB_WIN[0], WF.happened + 4, BEAT.labelsOff - 4, 4);
 export const arrowAt = (t: number) => { const f = t * FPS; return { k: labelFrom(f, TELL_WIN[0] - 0.6, WF.tell + 3, BEAT.labelsOff - 4, 4), bob: f > 674 && f < 688 ? Math.abs(Math.sin(((f - 674) / (BEAT_P / 1.5)) * Math.PI)) : 0 }; };
@@ -378,9 +378,9 @@ export const CAMS: Record<number, CK[]> = {
   12: [FR(465, L0(0, 0, FOLK_Z), 1.96, 0.33, 40, 0, { cy: 1.15 }), FR(489, L0(0, 0, FOLK_Z), 1.88, 0.33, 40, 0, { cy: 1.15, ease: "push" })],
   13: [FR(489, L0(3.02, 0, -0.36), 1.26, 0.48, 40, 0, { cy: 1.2 }), FR(502, L0(3.02, 0, -0.36), 1.22, 0.48, 40, 0, { cy: 1.2, ease: "push" })],
   14: [FR(502, [BX, 0, BZ - 0.06], 1.3, 0.48, 58, 74, { cy: 1.3 }), FR(526, [BX, 0, BZ - 0.06], 1.22, 0.48, 58, 74, { cy: 1.3, ease: "push" })],
-  15: [FR(526, [1.72, 0, 0], 8.2, 0.3, 40, -12, { hy: 0.6, cy: 3.4 }), FR(BEAT.swoop - 2, [1.72, 0, 0], 7.95, 0.3, 40, -12, { hy: 0.6, cy: 3.3, ease: "lin" }), FR(BEAT.face, [BX + 1.0, 0, BZ], 1.28, 0.46, 64, -40, { cy: 1.3, ease: "in" }), FR(575, [BX + 1.0, 0, BZ], 1.24, 0.46, 64, -40, { cy: 1.3, ease: "push" })],
+  15: [FR(526, [1.72, 0, 0], 8.2, 0.3, 40, -12, { hy: 0.6, cy: 3.4 }), FR(BEAT.swoop - 2, [1.72, 0, 0], 7.95, 0.3, 40, -12, { hy: 0.6, cy: 3.3, ease: "lin" }), FR(BEAT.face, [BX + 0.97, 0, BZ], 1.48, 0.485, 64, -40, { cy: 1.3, ease: "in" }), FR(575, [BX + 0.97, 0, BZ], 1.45, 0.485, 64, -40, { cy: 1.3, ease: "push" })],
   16: [FR(575, MP0(0.02, 0), 3.5, 0.5, 40, 0, { hy: 0.6, cy: 1.2 }), FR(636, MP0(0.02, 0), 3.38, 0.5, 40, 0, { hy: 0.6, cy: 1.2, ease: "push" })],
-  17: [FR(636, [0.1, 0, BZ], 1.42, 0.472, 40, 0, { cy: 1.2 }), FR(BEAT.push, [0.1, 0, BZ], 1.4, 0.472, 40, 0, { cy: 1.2, ease: "push" }), HOOK_CAM(716, "in"), HOOK_CAM(TOTAL, "lin")],
+  17: [FR(636, [0.1, 0, BZ], 1.42, 0.505, 40, 0, { cy: 1.2 }), FR(BEAT.push, [0.1, 0, BZ], 1.4, 0.5, 40, 0, { cy: 1.2, ease: "push" }), HOOK_CAM(716, "in"), HOOK_CAM(TOTAL, "lin")],
 };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

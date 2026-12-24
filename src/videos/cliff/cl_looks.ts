@@ -29,6 +29,6 @@ export const LOOKS: Record<Look, LookDef> = {
   hall: Q(L(hallL, flat("#1c0f5a"), E, 1.16, ["#1c0f5a", 30, 160], 62, 42, [0.09, 0.06, 0.1]), { cl: ["#fff", "#fff", "#fff"], tr: ["#fff", "#fff", "#fff"] }),
   lab: Q(L(labL, flat("#c8ecff"), E, 1.16, ["#c8ecff", 60, 300], 118, 44, [0.09, 0.09, 0.08]), { cl: ["#fff", "#fff", "#fff"], tr: ["#fff", "#fff", "#fff"] }),
   labdim: Q(L(dimL, flat("#26307a"), E, 1.12, ["#26307a", 60, 300], 118, 44, [0.05, 0.06, 0.1]), { cl: ["#fff", "#fff", "#fff"], tr: ["#fff", "#fff", "#fff"] }),
-  cliff: Q(L(cliffL, ["#ff9a8a", "#f0609a", "#a83cc0", "#5a2aa8", "#2c1a80"], E, 1.18, ["#a848b8", 30, 170], 60, 30, [0.1, 0.06, 0.12]), { cl: ["#ffc8c8", "#d46ac8", "#6a30b0"], tr: ["#2ab0e8", "#5ae0f8", "#fff0a0"] }),
+  cliff: Q(L(cliffL, ["#ff9a8a", "#f0609a", "#a83cc0", "#5a2aa8", "#2c1a80"], E, 1.18, ["#a848b8", 30, 170], 60, 30, [0.1, 0.06, 0.12]), { cl: ["#e8eeff", "#b0b8f6", "#6a58d0"], tr: ["#2ab0e8", "#5ae0f8", "#fff0a0"] }),
   map: Q(L(mapL, ["#ffcf9a", "#ffb09a", "#f78fb8", "#a07cf0", "#6a70e8"], E, 1.16, ["#ffb8b0", 40, 200], 62, 48, [0.1, 0.08, 0.09]), { cl: ["#ffffff", "#ffd0d8", "#c08ae0"], tr: ["#3ac8e0", "#74ecee", "#fff6b0"] }),
 };
