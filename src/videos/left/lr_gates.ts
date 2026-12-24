@@ -22,7 +22,7 @@ export class Gates {
     blk(B, a - 0.02, b + 0.02, 0, NEAR.rim - 0.1, -2.2, 0.06, ["#b8286a", "#f0508a"], 0.08); blk(B, a - 0.06, b + 0.06, NEAR.rim - 0.14, NEAR.rim, -2.2, 0.14, ["#ff80aa", "#ffc0d4"], 0.05);
     // the treasure's step for the sloth
     blk(B, -b, -a, 0, 0.1, -1.2, 0.1, ["#d8822a", "#ffc85a"], 0.03); blk(B, -b + 0.12, -a - 0.12, 0.06, 0.24, -0.98, -0.1, ["#1c8a96", "#4cd8c4"], 0.04); B.build(R, true);
-    const Lf = new Bat(); for (const s of [-1, 1]) { clump(Lf, [s * 2.25, 0.05, 0.25], 0.62, 6, s * -20 - 55, s * -20 + 55, 46, 100 + s);  } Lf.build(R, true);
+    const Lf = new Bat(); for (const s of [-1, 1]) { clump(Lf, [s * 2.85, 0.05, 0.25], 0.62, 6, s * -20 - 55, s * -20 + 55, 46, 100 + s);  } Lf.build(R, true);
     const gg = new THREE.Group(); gold(gg, NEAR.w - 0.12, H, 0.46); gg.position.set(-NEAR.x, 0.02, -1.0); R.add(gg); goldBack(R, -NEAR.x, H * 0.6, -2.7, NEAR.w + 0.2, H + 0.4);
     this.pud = new Pudding(NEAR.w + 0.02, NEAR.pud - NEAR.rim + 0.3, 2.0, 0.1); this.pud.mesh.position.set(NEAR.x, NEAR.rim - 0.3, -1.0); R.add(this.pud.mesh);
   }

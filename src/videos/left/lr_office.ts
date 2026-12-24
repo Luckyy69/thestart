@@ -29,6 +29,6 @@ export class Office {
     // the signs hang where this shot sees them whole: left and right of the middle, over his head
     const cb = camB(id, SHOTS[id - 1].b - 1), d = cb.C[2] + 1.6, hw = d * cb.th * ASPECT; this.signs.forEach((g, i) => { const q = fromNdc(cb, i ? 0.48 : -0.48, 0.575, d); g.position.set(q[0] - OFFICE[0], q[1], -1.6); g.scale.setScalar(0.86 * hw); });
     for (const { g, i, j } of this.dr) g.position.z = DRAW.z + 0.42 * drawerAt(i, j, f); const n = pileAt(f), s = signAt(f), b = blockAt(f); this.q.forEach((g, i) => { g.visible = i < n; });
-    this.hit.visible = b.on; this.hit.position.set(f < 518 ? 0 : 0, DESK.top + b.dy, 0.5); const k = 1 + b.sq; this.hit.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k)); this.lampL.color.setScalar(0.72 + 0.4 * s[0]); this.lampR.color.setScalar(0.72 + 0.4 * s[1]);
+    this.hit.visible = b.on; this.hit.position.set(b.dx, DESK.top + b.dy, 0.5); const k = 1 + b.sq; this.hit.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k)); this.lampL.color.setScalar(0.72 + 0.4 * s[0]); this.lampR.color.setScalar(0.72 + 0.4 * s[1]);
   }
 }

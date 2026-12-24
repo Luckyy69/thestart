@@ -23,7 +23,7 @@ export const HOOK_OUT = 58, HOOK_TOP = 0.12, HOOK_BOTTOM = 0.236, HOOK_SIZE = 11
 export const HOOK_PULSE = [39];
 export const CAP_OFF: [number, number] = [0, 58];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 58, 0.79], [58, 69, 0.8], [69, 92, 0.808], [92, 138, 0.805], [138, 195, 0.8], [195, 355, 0.805], [355, 466, 0.805], [466, 570, 0.805], [570, 606, 0.8], [606, 635, 0.805], [635, 662, 0.8], [662, TOTAL + 1, 0.79]];
+export const CAP_Y: [number, number, number][] = [[0, 58, 0.79], [58, 69, 0.8], [69, 92, 0.808], [92, 138, 0.805], [138, 195, 0.8], [195, 355, 0.805], [355, 466, 0.805], [466, 570, 0.81], [570, 606, 0.8], [318, 355, 0.808], [606, 635, 0.805], [635, 662, 0.8], [662, TOTAL + 1, 0.79]];
 /** THE LOOP grid: 852 frames = 64 beats = 16 bars of 4/4 at 135.21 BPM; beat k starts at frame k * 13.3125 = sample k * 21300 (exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -252,7 +252,7 @@ export const fountAt = (f: number) => (f >= BEAT.fold - 2 && f < 746 ? f - BEAT.
 export const QB = 0.22;
 export const pileAt = (f: number): number => (f < 518 ? 0 : f < 533 ? 2 : f < 548 ? 4 : 8);
 /** the block that arrives on the desk: its height over the desk (m), its squash */
-export const blockAt = (f: number): { on: boolean; dy: number; sq: number } => { if (f < 466 || f >= 570) return { on: false, dy: 0, sq: 0 }; const L = f < 518 ? BEAT.tile1 : f < 533 ? BEAT.every + 1 : f < 548 ? BEAT.single + 1 : BEAT.time + 1; return { on: f > L - 9, dy: dropY(f, L, 2.0, 8, 0.05), sq: ring(f, L, -0.2, 3, 0.9) }; };
+export const blockAt = (f: number): { on: boolean; dx: number; dy: number; sq: number } => { if (f < 466 || f >= 570) return { on: false, dx: 0, dy: 0, sq: 0 }; const L = f < 518 ? BEAT.tile1 : f < 533 ? BEAT.every : f < 548 ? BEAT.single : BEAT.time, m = L - f; /* the first one drops past his shoulder and swings in under the chin: it never crosses the face */ return { on: m < 9, dx: m > 0 ? k1(m, [[0, 0], [1, 0.4], [2, 0.54], [3, 0.54]]) : 0, dy: m > 0 ? k1(m, [[0, 0], [1, 0.16], [2, 0.5], [8, 2.2]]) : dropY(f, L, 2.0, 8, 0.05), sq: ring(f, L, -0.2, 3, 0.9) }; };
 /** the drawers of the archive: grid; how far drawer (i, j) stands open (0 .. 1) */
 export const DRAW = { nx: 6, ny: 9, w: 0.74, h: 0.5, z: -2.7, y0: 0.55 };
 export const drawerAt = (i: number, j: number, f: number): number => { if (f < 466 || f >= 570) return 0; const h = hash2(i * 3.1 + 1, j * 5.7), L = f < 518 ? BEAT.drawers1 : f < 533 ? BEAT.every : f < 548 ? BEAT.single : BEAT.time, n = f < 518 ? 0.4 : f < 533 ? 0.5 : f < 548 ? 0.62 : 0.85, calm = i >= 2 && i <= 3 && j >= 1 && j <= 3; if (h > n || calm) return 0; const o = whip(f, L + 6 * hash2(i, j + 9) * (f < 518 ? 2 : 0.5), 6, 0, 0.25); return (0.35 + 0.65 * hash2(i + 7, j)) * (f < 518 ? o * (1 - smooth((f - 506) / 6)) : o); };
@@ -393,13 +393,13 @@ const HOOK_K: CK[] = [HK(C0, 1.16, 0.545), HK(18, 1.158, 0.545, "lin"), HK(HOOK_
 const TW = (f: number, w: number, fy: number, ease?: CK["ease"]) => FR(f, X(0), w, fy, 40, 0, { cy: 1.42, ease });
 export const CAMS: Record<number, CK[]> = {
   2: [FR(58, [1.46, WAY.y, WAY.z], 1.42, 0.49, 40, 0, { hy: 0.62, cy: 0.75 }), FR(69, [1.455, WAY.y, WAY.z], 1.3, 0.49, 40, 0, { hy: 0.62, cy: 0.74, ease: "push" })],
-  3: [TW(69, 1.57, 0.595), TW(74, 1.57, 0.785), TW(83, 1.57, 0.785, "lin"), TW(89, 1.56, 0.6), TW(92, 1.55, 0.595, "push")],
+  3: [TW(69, 1.57, 0.595), TW(74, 1.57, 0.785), TW(83, 1.57, 0.785, "lin"), TW(87, 1.56, 0.545), TW(92, 1.55, 0.54, "push")],
   4: [FR(92, X(0), 1.0, 0.475, 40, 0, { cy: 1.45 }), FR(138, X(0), 0.93, 0.475, 40, 0, { cy: 1.45, ease: "push" })],
   5: [FR(138, HX, 1.5, 0.285, 40, 0, { cy: 1.15 }), FR(195, HX, 1.57, 0.285, 40, 0, { cy: 1.15, ease: "push" })],
   6: [FR(195, CX(), 1.56, 0.545, 42, -4, { cy: 1.36 }), FR(237, CX(), 1.5, 0.545, 42, -2, { cy: 1.36, ease: "push" })],
   7: [FR(237, CX(), 1.57, 0.555, 42, 3, { cy: 1.36 }), FR(278, CX(), 1.52, 0.555, 42, 1, { cy: 1.36, ease: "push" })],
   8: [FR(278, CX(), 1.56, 0.515, 40, 0, { cy: 1.5 }), FR(318, CX(), 1.36, 0.51, 40, 0, { cy: 1.5, ease: "push" })],
-  9: [FR(318, CX(), 1.15, 0.49, 40, 0, { cy: 1.5 }), FR(355, CX(), 1.06, 0.49, 40, 0, { cy: 1.5, ease: "push" })],
+  9: [FR(318, CX(), 1.15, 0.48, 40, 0, { cy: 1.5 }), FR(355, CX(), 1.1, 0.48, 40, 0, { cy: 1.5, ease: "push" })],
   10: [FR(355, MX, 1.56, 0.515, 40, 0, { cy: 1.45 }), FR(395, MX, 1.48, 0.515, 40, 0, { cy: 1.45, ease: "push" })],
   11: [FR(395, MX, 1.32, 0.49, 40, 0, { cy: 1.45 }), FR(466, MX, 1.2, 0.485, 40, 0, { cy: 1.45, ease: "push" })],
   12: [FR(466, OX(), 1.57, 0.5, 40, -3, { cy: 1.5 }), FR(518, OX(), 1.48, 0.5, 40, 0, { cy: 1.5, ease: "push" })],

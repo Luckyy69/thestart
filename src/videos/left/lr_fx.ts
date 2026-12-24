@@ -54,7 +54,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- the cubes and the pillow land
   if (id === 7) FALL.forEach((q, i) => roll(P(CUBES, q.x, q.y + 0.02, q.z + q.s * 0.4), q.s * 1.1, 0.17, f - q.L, 40 + i, 3, 0.04, 1));
   // ---- the question block lands: every, single, TIME
-  if (pl === "office") { const L = id === 12 ? BEAT.tile1 : id === 13 ? BEAT.every + 1 : id === 14 ? BEAT.single + 1 : BEAT.time + 1; roll(P(OFFICE, 0, DESK.top + 0.01, 0.62), 0.24, 0.13 + 0.03 * (id - 12), f - L, id, 4); if (id === 15) for (const sd of [-1, 1]) roll(P(OFFICE, sd * 0.42, DESK.top + 0.01, 0.7), 0.5, 0.2, f - L - 1, 60 + sd, 4); }
+  if (pl === "office") { const L = id === 12 ? BEAT.tile1 : id === 13 ? BEAT.every : id === 14 ? BEAT.single : BEAT.time; roll(P(OFFICE, 0, DESK.top + 0.01, 0.62), 0.24, 0.13 + 0.03 * (id - 12), f - L, id, 4); if (id === 15) for (const sd of [-1, 1]) roll(P(OFFICE, sd * 0.42, DESK.top + 0.01, 0.7), 0.5, 0.2, f - L - 1, 60 + sd, 4); }
   // ---- the halves close
   if (id === 20) for (const sd of [-1, 1]) roll([sd * 0.6, COURT + 0.7, WALLZ + 1.8], 3, 1.6, f - BEAT.folded, 70, 4, 0.2, 1);
   // ---- the run and the splash
