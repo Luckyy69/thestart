@@ -1,6 +1,7 @@
 // OWNER: lead (sets). THE WORLD CHAIR CHAMPIONSHIP: a gigantic sunny stone amphitheatre. The stage wall in front of BEAN (the calm strip under the words), the wide stone stage with the chair, three golden thrones as big as houses, five curved terraces with ten rows of
 // blocky spectators, broad square banners, the rivals' box and the judge's box with THE SCORE BOARD. The low sun drops under the rim: long shadows. No poles, no round columns.
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Bat, TRS } from "./bt_bat";
 import { landMat, cleanMat, blockMat } from "./bt_mat";
 import { ramp, CloudCards } from "./bt_skit";
@@ -16,7 +17,7 @@ const onArc = (a: number, r: number, y: number) => TRS(ARC.x + Math.sin(a * D) *
 const TIERS = [0, 1, 2, 3].map((i) => ({ r: 10 + 1.25 * i, y: 2.0 + 0.78 * i })), RIM_Y = 5.45;
 type Seat = { a: number; r: number; y: number; c: number; h: number };
 export class Arena {
-  root = new THREE.Group(); private chair: Chair; private leaf: Leaf; private board: Board; private judge = new THREE.Group(); private rival = new THREE.Group(); private seats: Seat[] = []; private bod: THREE.InstancedMesh; private hd: THREE.InstancedMesh; private clouds: CloudCards; private gold: CloudCards; private sun: Glows; private disc = new THREE.Mesh(new THREE.CircleGeometry(12, 48), new THREE.MeshBasicMaterial({ color: "#ffd24a", fog: false })); private ghost = new THREE.Group();
+  root = new THREE.Group(); private chair: Chair; private leaf: Leaf; private board: Board; private judge = new THREE.Group(); private rival = new THREE.Group(); private seats: Seat[] = []; private bod: THREE.InstancedMesh; private hd: THREE.InstancedMesh; private ey: THREE.InstancedMesh; private hr: THREE.InstancedMesh; private clouds: CloudCards; private gold: CloudCards; private sun: Glows; private disc = new THREE.Mesh(new THREE.CircleGeometry(12, 48), new THREE.MeshBasicMaterial({ color: "#ffd24a", fog: false })); private ghost = new THREE.Group();
   constructor() {
     const R = this.root, L = landMat(), G = cleanMat(), b = new Bat();
     // ---- THE STAGE WALL (raspberry, one gold line): the strip under the words
@@ -44,8 +45,8 @@ export class Arena {
     t.build(R, false);
     // ---- TEN THOUSAND SPECTATORS (soft blocks in broad fields of one colour each)
     TIERS.forEach((T, i) => { const n = Math.floor((210 * D * (T.r + 0.6)) / 0.62); for (let q = 0; q < n; q++) { const a = -105 + ((q + 0.5) * 210) / n, fld = Math.floor((a + 200 + i * 9) / 26); this.seats.push({ a, r: T.r + 0.45, y: T.y - 0.2, c: fld, h: hash2(q + i * 40, 3) }); } });
-    const im = (g: THREE.BufferGeometry) => { const m = new THREE.InstancedMesh(g, blockMat(), this.seats.length); m.frustumCulled = false; m.layers.set(NOINK); m.castShadow = false; m.receiveShadow = true; R.add(m); return m; }; this.bod = im(rbox(0.46, 0.5, 0.3, 0.09, 2)); this.hd = im(rbox(0.33, 0.33, 0.3, 0.11, 3));
-    const FC = ["#ff6a6a", "#2fb4d0", "#ffc23a", "#9a6af0", "#4cc47a", "#ff8f4a", "#f05a9a"], SK = ["#ffd6b4", "#c98a60", "#f0b88e", "#8c5838", "#ffe0c8"], c = new THREE.Color(); this.seats.forEach((s, i) => { c.set(FC[(s.c * 3 + 70) % 7]).multiplyScalar(0.9 + 0.2 * s.h); this.bod.setColorAt(i, c); c.set(SK[Math.floor(s.h * 5)]); this.hd.setColorAt(i, c); });
+    const im = (g: THREE.BufferGeometry) => { const m = new THREE.InstancedMesh(g, blockMat(), this.seats.length); m.frustumCulled = false; m.layers.set(NOINK); m.castShadow = false; m.receiveShadow = true; R.add(m); return m; }; this.bod = im(rbox(0.46, 0.5, 0.3, 0.09, 2)); this.hd = im(rbox(0.33, 0.33, 0.3, 0.11, 3)); const e2 = [-0.07, 0.07].map((x) => new THREE.BoxGeometry(0.045, 0.075, 0.02).translate(x, 0.0, 0.155)); this.ey = im(mergeGeometries(e2)!); this.hr = im(rbox(0.36, 0.13, 0.33, 0.05, 2).translate(0, 0.13, -0.01));
+    const FC = ["#ff6a6a", "#2fb4d0", "#ffc23a", "#9a6af0", "#4cc47a", "#ff8f4a", "#f05a9a"], SK = ["#ffd6b4", "#c98a60", "#f0b88e", "#8c5838", "#ffe0c8"], c = new THREE.Color(); this.seats.forEach((s, i) => { c.set(FC[(s.c * 3 + 70) % 7]).multiplyScalar(0.9 + 0.2 * s.h); this.bod.setColorAt(i, c); c.set(SK[Math.floor(s.h * 5)]); this.hd.setColorAt(i, c); this.ey.setColorAt(i, c.set("#2a1a30")); this.hr.setColorAt(i, c.set(["#4a2a24", "#8a4a28", "#2c2440", "#d89a3a", "#6a3a5c", "#e8e0f0"][Math.floor(hash2(i, 9) * 6)])); });
     // ---- THE TWO BOXES
     const box = (B: Box, grp: THREE.Group, w: number, c0: string, c1: string, c2: string, row2: boolean) => {
       const q = new Bat(), T = BOXW.top; q.box(L, -w, -0.3, -0.5, w, T - 0.1, BOXW.z, c1); q.rbox(G, 2 * w + 0.16, 0.12, 0.42, 0.03, TRS(0, T - 0.06, BOXW.z - 0.12), "#fff0cc", 3); q.rbox(G, 2 * w - 0.3, 0.52, 0.05, 0.03, TRS(0, T - 0.46, BOXW.z + 0.01), c0, 3); for (let i = -2; i <= 2; i++) q.rbox(G, 0.27, 0.27, 0.05, 0.03, TRS((i * (2 * w - 0.8)) / 5, T - 0.46, BOXW.z + 0.035, 0, 0, Math.PI / 4), c2, 3);
@@ -67,6 +68,6 @@ export class Arena {
     const y = 152 - 90 * s, on = s > 0.01 ? 1 : 0; this.sun.pos(0, new THREE.Vector3(-16.5, y, -300), 120); this.disc.position.set(-16.5, y, -298); this.disc.visible = on > 0; this.sun.pos(1, new THREE.Vector3(-16.5, y, -299), 27); this.sun.col(0, new THREE.Color("#ff9a3a"), 0.5 * Math.min(1, s * 3) * on); this.sun.col(1, new THREE.Color("#fff0b0"), 0.5 * Math.min(1, s * 4) * on); this.sun.commit(on > 0);
     // the crowd: a slow happy sway; it jumps when the chair stands, it ducks at TERRIBLE, it dances at the end
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3(), joy = id === 1 ? 0.6 : id === 2 ? 0.15 : id >= 18 && id <= 21 ? 0.8 : id === 24 ? 0.6 : id === 22 ? (f < BEAT.leafLand ? 0.4 : f < BEAT.proud ? 0 : 1) : 0.3;
-    this.seats.forEach((k, i) => { const w = joy * 0.1 * Math.max(0, cycSin(f, 1, k.h * 0.5 + k.a * 0.012)), a = k.a * D, r = k.r, x = ARC.x + Math.sin(a) * r, z = ARC.z - Math.cos(a) * r; q.setFromEuler(e.set(0, -a, 0.05 * cycSin(f, 0.5, k.h))); this.bod.setMatrixAt(i, M.compose(v.set(x, k.y + 0.25 + w, z), q, one)); this.hd.setMatrixAt(i, M.compose(v.set(x, k.y + 0.64 + w * 1.15, z), q, one)); }); this.bod.instanceMatrix.needsUpdate = this.hd.instanceMatrix.needsUpdate = true;
+    this.seats.forEach((k, i) => { const w = joy * 0.1 * Math.max(0, cycSin(f, 1, k.h * 0.5 + k.a * 0.012)), a = k.a * D, r = k.r, x = ARC.x + Math.sin(a) * r, z = ARC.z - Math.cos(a) * r; q.setFromEuler(e.set(0, -a, 0.05 * cycSin(f, 0.5, k.h))); this.bod.setMatrixAt(i, M.compose(v.set(x, k.y + 0.25 + w, z), q, one)); this.hd.setMatrixAt(i, M.compose(v.set(x, k.y + 0.64 + w * 1.15, z), q, one)); this.ey.setMatrixAt(i, M); this.hr.setMatrixAt(i, M); }); this.ey.instanceMatrix.needsUpdate = this.hr.instanceMatrix.needsUpdate = true; this.bod.instanceMatrix.needsUpdate = this.hd.instanceMatrix.needsUpdate = true;
   }
 }
