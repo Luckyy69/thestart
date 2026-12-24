@@ -1,7 +1,7 @@
 // OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story): round soft clouds only, where something heavy or soft comes down.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, BEAT, POSTER, HOME, DOOR, CAL, DW, MOM, WALL, PART, inShot, hash2, smooth, at } from "./story";
+import { V3, FPS, BEAT, POSTER, HOME, DOOR, DW, MOM, WALL, PART, inShot, hash2, smooth, at } from "./story";
 import { F } from "./pi_kit";
 import { camB, ndc, visH } from "./pi_cam";
 import { castOn, headAt, headScr } from "./pi_cast";
@@ -36,7 +36,6 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 1) void 0;
   if (id === 2) roll([POSTER.x, POSTER.y - POSTER.h / 2, POSTER.z + 0.2], POSTER.w, 0.9, on(BEAT.posterLand), 3, 4, 0.03, 1, "dust");
   if (id === 6) for (const sd of [-1, 1]) roll(at(HOME, 1 + sd * 0.55, 0.3, 0.1), 0.3, 0.12, on(BEAT.freeze), 5 + sd, 2, 0.03, 1.4, "gold", sd as 1 | -1);
-  if (id === 8) roll(at(HOME, CAL.x, CAL.y - 0.5, -0.8), 1.2, 0.16, on(306), 7, 3, 0.03, 1, "dust");
   if (id === 9) for (let i = 0; i < 4; i++) roll(at(HOME, -1.3 + 0.24 * i, 0, 0.3), 0.16, 0.07, f - BEAT.go - i * 4, 9 + i, 2, 0.03, 1, "dust");
   if (id === 10) roll(at(HOME, 1.98, 0, 0.45), 0.6, 0.16, on(BEAT.momOut + 5), 15, 3, 0.03, 1, "dust", 1);
   if (id === 11) { roll(at(DOOR, 0.2, 0, -0.1), 1.6, 0.26, on(BEAT.doorJerk + 1), 17, 5, 0.1, 1, "dust"); roll(at(DOOR, 0.2, DW.h + 0.2, 0), 1.7, 0.2, on(BEAT.doorTop), 19, 4, 0.05, 1, "dust"); }

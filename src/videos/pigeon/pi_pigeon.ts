@@ -26,13 +26,13 @@ const eye = (p: Pen, x: number, y: number, r: number, s: PigS, lidC: string, las
 };
 /** THE PIGEON (feet at 0, 0; units) */
 export const drawPigeon = (p: Pen, s: PigS, lt: number) => {
-  const g = p.g, o = U(0, 0), child = s.k === "partner" || s.k === "baby", mom = s.k === "mom", F = s.fluff, [b0, b1] = mom ? ["#9a90cc", "#5a4c92"] : child ? ["#8296b6", "#4a5a80"] : TINT[s.v % 6], c0 = mix(b0, PI_PAL.fluff, F), c1 = mix(b1, PI_PAL.fluffDk, F), bar = mix(mom ? "#4a3a7a" : PI_PAL.bar, "#c87a22", F), T = M(0.017) * F;
+  const g = p.g, o = U(0, 0), child = s.k === "partner" || s.k === "baby", mom = s.k === "mom", F = s.fluff, [b0, b1] = mom ? ["#9a90cc", "#5a4c92"] : child ? ["#8296b6", "#4a5a80"] : TINT[s.v % 6], c0 = F > 0.5 ? mix("#e3d3a4", PI_PAL.fluff, F * 2 - 1) : mix(b0, "#e3d3a4", F * 2), c1 = F > 0.5 ? mix("#a58a78", PI_PAL.fluffDk, F * 2 - 1) : mix(b1, "#a58a78", F * 2), bar = mix(mom ? "#4a3a7a" : PI_PAL.bar, "#c87a22", F), T = M(0.017) * F;
   p.ol = 5; g.save(); g.translate(o[0], o[1]); g.lineJoin = "round"; g.lineCap = "round"; g.rotate(s.lean); g.scale(1 - 0.7 * s.sq, 1 + s.sq); g.translate(0, -M(s.hop) / (1 + s.sq) / s.S);
   // the feet: two flat squares, wide apart
   for (const sd of [-1, 1]) { const x = sd * M(0.125), y = -M(sd < 0 ? s.step[0] : s.step[1]), Q = rrect(x - M(0.068), y - M(0.05), x + M(0.068), y, M(0.016)); p.poly(Q, PI_PAL.foot, 5); }
   const A = 0.29, CY = -M(0.245), body = fluffy(sq(0, CY, M(A), M(0.212), 4.8), 0, CY, T);
   const wing = (sd: number, up: number, reach = 0) => local(p, sd * M(0.262), -M(0.395), sd * (0.07 + 1.25 * up) * (reach ? 0 : 1), () => { const W0 = M(0.075), L = M(0.31), Q0 = rrect(-W0, -M(0.02), W0, L, M(0.035)), Q = fluffy(Q0, 0, L / 2, T * 0.7, 18); p.shadedFill(Q, mix(c0, c1, 0.14), c1, lt, L * 0.8, 0.35); p.clip(Q, () => { if (F < 0.75) for (const y of [0.5, 0.74]) p.poly([[-W0 * 1.3, L * y], [W0 * 1.3, L * y], [W0 * 1.3, L * y + M(0.036)], [-W0 * 1.3, L * y + M(0.036)]], rgba(bar, 1 - F), 0); }); p.poly(Q, null, 5); });
-  if (s.wR > 0.3 || s.wL > 0.3) { wing(-1, s.wR); if (s.reach < 0.02) wing(1, s.wL); }
+  if (s.wR > 0.3 || s.wL > 0.3) { if (s.reach < 0.02) wing(-1, s.wR); wing(1, s.wL); }
   p.shadedFill(body, c0, c1, lt, M(A), 0.34); p.clip(body, () => {
     glow(p, Math.cos(lt) * M(0.14), CY - M(0.08), M(0.26), mix(c0, WHITE, 0.4), 0.45); p.poly(sq(0, -M(0.09), M(0.2), M(0.1), 4), rgba(mix(c0, WHITE, 0.35), 0.6), 0);
     if (!child) { // THE COLLAR: flat bands of green and purple, a slow shine
@@ -40,20 +40,20 @@ export const drawPigeon = (p: Pen, s: PigS, lt: number) => {
       band(0.5, 0.405, PI_PAL.purple); band(0.405, 0.352, PI_PAL.green); band(0.352, 0.3, PI_PAL.purple); band(0.3, 0.262, PI_PAL.green); glow(p, Math.cos(lt) * M(0.12) + px * 3, -M(0.34), M(0.1), "#eafff0", 0.5); }
     else if (s.clue[0] > 0.02) glow(p, 0, -M(0.33), M(0.24), "#fff3c0", 0.75 * s.clue[0]);
   }); p.inkRing(body, 6, 6, 0.3);
-  if (!(s.wR > 0.3 || s.wL > 0.3)) { wing(-1, s.wR); if (s.reach < 0.02) wing(1, s.wL); }
+  if (!(s.wR > 0.3 || s.wL > 0.3)) { if (s.reach < 0.02) wing(-1, s.wR); wing(1, s.wL); }
   // THE HEAD: a broad soft block, no neck
   local(p, 0, -M(0.505), s.tilt, () => {
     const a = M(0.218), b = M(0.146), px = s.yaw * M(0.075), H = fluffy(sq(0, 0, a, b, 4.4), 0, 0, T); p.shadedFill(H, c0, c1, lt, a, 0.36); p.clip(H, () => { glow(p, Math.cos(lt) * a * 0.45, -b * 0.6, a * 0.8, mix(c0, WHITE, 0.45), 0.5); }); p.inkRing(H, 6, 6, 0.3);
     if (F > 0.2) for (const sd of [-1, 1]) p.ell(sd * M(0.15) + px * 0.8, M(0.062), M(0.028), M(0.016), rgba("#ff7a5a", 0.6 * F), 0);
     for (const sd of [-1, 1]) { const near = 1 - 0.22 * Math.max(0, -sd * s.yaw * -1) * 0 - 0.2 * Math.max(0, sd * s.yaw); eye(p, sd * M(0.108) + px, -M(0.022), M(0.054 + 0.008 * F) * (1 + 0.2 * s.eyeK), s, mix(mom ? "#c89ae0" : c0, c1, mom ? 0.1 : 0.42), mom, sd, near); }
     // the beak: small, flat, wider than high; over it THE PATCH (white: grown up. Pinkish grey: a young one)
-    const bx = px * 1.42, by = M(0.052), wh = s.wh, bw = M(0.056) * (1 - 0.4 * wh), bh = M(0.052) * (1 + 0.1 * wh), dk = child ? "#756c86" : "#5f5680";
-    { const K: P2[] = [[bx - bw, by - bh * 0.2], [bx + bw, by - bh * 0.2], ...thru([bx + bw, by + bh * 0.3], [bx + bw * 0.82, by + bh * 0.82], [bx + bw * 0.34, by + bh * 1.06], 6), ...thru([bx - bw * 0.34, by + bh * 1.06], [bx - bw * 0.82, by + bh * 0.82], [bx - bw, by + bh * 0.3], 6)]; p.poly(K, dk, 0); p.clip(K, () => p.poly(rrect(bx - bw * 0.62, by + bh * 0.1, bx - bw * 0.02, by + bh * 0.3, 3), rgba("#c8c0e8", 0.7), 0)); p.poly(K, null, 5); }
-    if (wh > 0.4) p.ell(bx, by + bh * 0.62, bw * 0.3, bh * 0.2, "#1c1433", 0); else p.stroke(thru([bx - bw * 0.86, by + bh * 0.5], [bx, by + bh * 0.66], [bx + bw * 0.86, by + bh * 0.5], 8), 3.6, rgba(INK, 0.75));
+    const bx = px * 1.42, by = M(0.052), wh = s.wh, bw = M(0.05) * (1 - 0.36 * wh), bh = M(0.062) * (1 - 0.1 * wh), dk = child ? "#5b5570" : "#4a4268";
+    { const K: P2[] = [[bx - bw, by - bh * 0.2], [bx + bw, by - bh * 0.2], ...thru([bx + bw, by + bh * 0.16], [bx + bw * 0.66, by + bh * 0.66], [bx + bw * 0.3, by + bh], 6), ...thru([bx - bw * 0.3, by + bh], [bx - bw * 0.66, by + bh * 0.66], [bx - bw, by + bh * 0.16], 6)]; p.poly(K, dk, 0); p.clip(K, () => p.poly([[bx - bw * 0.5, by], [bx - bw * 0.1, by], [bx - bw * 0.1, by + bh * 0.5], [bx - bw * 0.34, by + bh * 0.5]], rgba("#b8b0dc", 0.6), 0)); p.poly(K, null, 5); }
+    if (wh > 0.4) p.ell(bx, by + bh * 0.62, bw * 0.3, bh * 0.2, "#1c1433", 0); else for (const sd of [-1, 1]) p.stroke(thru([bx + sd * bw * 0.62, by + bh * 0.66], [bx + sd * bw * 0.95, by + bh * 0.6], [bx + sd * bw * 1.2, by + bh * 0.44], 6), 4.6, rgba(INK, 0.85));
     const pw = M(0.05), ph = M(0.042), Q: P2[] = [[bx - pw * 0.62, by - ph], [bx + pw * 0.62, by - ph], ...thru([bx + pw * 0.8, by - ph * 0.9], [bx + pw * 1.12, by - ph * 0.4], [bx + pw * 1.16, by + ph * 0.02], 5), ...thru([bx - pw * 1.16, by + ph * 0.02], [bx - pw * 1.12, by - ph * 0.4], [bx - pw * 0.8, by - ph * 0.9], 5)]; if (s.clue[1] > 0.02) glow(p, bx, by, M(0.15), "#fff3c0", 0.85 * s.clue[1]); p.poly(Q, child ? PI_PAL.pinky : WHITE, 5); for (const sd of [-1, 1]) p.stroke([[bx + sd * pw * 0.36, by - ph * 0.26], [bx + sd * pw * 0.62, by - ph * 0.2]], 4.6, rgba(INK, 0.8));
     // THE TUFT + the hat
     if (child) { const hx = M(0.045) + px * 0.4; if (s.clue[2] > 0.02) glow(p, 0, -b, M(0.2), "#fff3c0", 0.8 * s.clue[2]);
-      if (s.hat && s.hat[1] < 0.12) { for (const [q, h, r] of [[-0.036, 0.046, 0.1], [0.036, 0.05, -0.14], [0, 0.062, 0]] as [number, number, number][]) local(p, M(0.142 + q) + px * 0.6, -b * 0.86, r, () => { const l = M(h), w = M(0.021); p.poly([[-w * 0.85, 0], [-w, l * 0.6], [-w * 0.7, l], [w * 0.7, l], [w, l * 0.6], [w * 0.85, 0]], PI_PAL.fluff, 4.6); }); }
+      if (s.hat && s.hat[1] < 0.12) { for (const [q, h, r] of [[-0.029, 0.066, 0.12], [0.029, 0.07, -0.14], [0, 0.086, 0]] as [number, number, number][]) local(p, M(q) + px * 0.9, -b * 0.95, r, () => { const l = M(h), w = M(0.0185); p.poly([[-w * 0.85, 0], [-w, l * 0.6], [-w * 0.7, l], [w * 0.7, l], [w, l * 0.6], [w * 0.85, 0]], PI_PAL.fluff, 4.6); }); }
       else if (s.tuft < 0.3) local(p, 0, -b * 0.98, 1.35, () => tuft(p, 0.5 + s.tuft, 1.1)); else local(p, hx * 0.2, -b * 0.99, 0.05, () => tuft(p, s.tuft * 1.25, 1.5)); }
     if (s.hat) local(p, M(s.hat[0]) + px * 0.35, -b * 0.8 - M(s.hat[1]), s.hat[2] - 0.03, () => detHat(p, M(0.215), lt, s.yaw));
   });
