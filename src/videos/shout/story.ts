@@ -442,7 +442,7 @@ export const CAMS: Record<number, CK[]> = {
   19: [FR(796, X(0), 1.9, 0.71, 44, 0, { cy: 2.7, sx: -0.1 }), FR(806, X(0), 2.2, 0.735, 44, 0, { cy: 3.1, sx: -0.09 }), FR(811, X(0), 2.15, 0.735, 44, 0, { cy: 3.1, sx: -0.09, ease: "lin" }), FR(815, X(0), 2.3, 0.735, 44, 0, { cy: 3.1, sx: -0.09, ease: "hit" }), FR(821, X(0), 2.26, 0.73, 44, 0, { cy: 3.0, sx: -0.1, ease: "lin" }), CAM1(833, 1.2, "in"), CAM1(834, 1.2, "lin")],
 };
 /** shots 7 + 8: the lens rides up with the slider; the sign UP stands still when it lights */
-const rideCam = (id: number, f: number): Cam => { let y = 0; for (let i = -2; i <= 2; i++) y += slideAt(Math.max(SHOTS[id - 1].a, Math.min(id === 8 ? BEAT.top : 292, f + i))) / 5; const yy = id === 8 && f >= BEAT.top - 1 ? y + (SL.top - y) * smooth((f - BEAT.top + 1) / 3) : y, b = BR(0, yy + SL.h - SL.sunk, -0.18), k = id === 7 ? FR(f, b, 1.5 - 0.06 * smooth((f - 262) / 36), 0.37, 40, -14, { cy: 1.0, sx: 0 }) : FR(f, b, 1.57, 0.36, 40, 0, { cy: 0.85, sx: -0.2 }); return { pos: k.pos, look: k.look, fov: k.fov, roll: 0 }; };
+const rideCam = (id: number, f: number): Cam => { let y = 0; for (let i = -2; i <= 2; i++) y += slideAt(Math.max(SHOTS[id - 1].a, Math.min(id === 8 ? (f <= 308 ? 308 : BEAT.top) : 292, f + i))) / 5; const yy = id === 8 && f >= BEAT.top - 1 ? y + (SL.top - y) * smooth((f - BEAT.top + 1) / 3) : y, b = BR(0, yy + SL.h - SL.sunk, -0.18), k = id === 7 ? FR(f, b, 1.5 - 0.06 * smooth((f - 262) / 36), 0.37, 40, -14, { cy: 1.0, sx: 0 }) : FR(f, b, 1.57, 0.36, 40, 0, { cy: 0.85, sx: -0.2 }); return { pos: k.pos, look: k.look, fov: k.fov, roll: 0 }; };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const len = (a: V3) => Math.hypot(a[0], a[1], a[2]);

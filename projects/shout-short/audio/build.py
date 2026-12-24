@@ -143,7 +143,7 @@ for q in EV:
     elif i == "PHONESON": S(add(nrm(G.block(r_(), -2)), .8 * nrm(G.puff(r_(), .8, .15)), .7 * THUMP(160, 66, .2, .05), .6 * nrm(I.woodblock(74, r_()))), f, .45, XB(f), "the headphones land on BEAN's head: klopp")
     else: MISS.append(i); S(add(THUMP(170, 72, .25, .05), .4 * nrm(G.tock(r_(), 600))), f, .12 + .2 * kick, 0, "event " + i)      # (a new one from the picture)
 # ---- the hook
-H_ = C["hook"]; a_, b_e = H_["snailHousePopsUp"]; S(nrm(slide(62, 74, F(b_e - a_) * .9, .3) + .7 * slide(98, 110, F(b_e - a_) * .9, .1)), a_, .16, px("snail", a_), "the snail's house pops up again: fwiip", "start"); S(add(nrm(G.block(r_(), 4)), .6 * nrm(I.woodblock(81, r_()))), b_e, .24, px("snail", b_e), "... tok")
+H_ = C["hook"]; a_, b_e = H_["snailHousePopsUp"]; S(nrm(slide(62, 74, F(b_e - a_) * .9, .3) + .7 * slide(98, 110, F(b_e - a_) * .9, .1)), a_, .16, px("snail", a_), "the snail's house pops up again: fwiip", "start"); S(add(nrm(G.block(r_(), 4)), .9 * nrm(I.woodblock(100, r_()))), b_e, .26, px("snail", b_e), "... tok")
 S(add(pip(1400), .5 * nrm(I.pizz(74, r_(), .2))), BROW1, .22, px("snail", BROW1), "one eyebrow goes up: tk"); S(add(nrm(G.whirr(r_(), F(6), 16, 26)), .5 * nrm(G.tok(r_(), 2))), FLIP1, .22, px("snail", FLIP1), "the sign turns to a bigger QUIET: frr-tok", "start")
 if not taken(H_["textOut"], .5): S(add(.7 * flp(.08, 500, 2600), .6 * nrm(G.tok(r_(), -2))), H_["textOut"], .07, 0, "the hook text leaves")
 if not taken(HOUSEUP): S(add(nrm(G.spring(r_(), 93, .1, 5)), .4 * nrm(I.xylo(105, r_()))), HOUSEUP, .22, px("snail", HOUSEUP), "")
@@ -154,7 +154,7 @@ X_ = C["shout"]; S(add(nrm(G.puff(r_(), .9, .25)), 1.0 * nrm(G.plates(r_(), .2, 
 hf = X_["hatsFly"]; S(add(nrm(slide(83, 101, .16, .16, .7)), .5 * nrm(slide(74, 93, .2, .14, .7)), .5 * nrm(I.woodblock(98, r_()))), hf[0], .42, -.6, "the hats fly: fwiip")
 for k, f in enumerate(X_["screensFall"]):
     if k and not taken(f, .6): S(add(flp(.07, 450, 2000), .5 * nrm(G.creak(r_(), .06, .9))), f, .22, .6 * (-1) ** (k + 1), f"screen {k + 1} tips over: fp")
-for k, f in enumerate(HITG): S(add(nrm(G.screen(r_(), DOM[k % 4] - 58)), .6 * nrm(I.marimba(DOM[k % 4], r_(), .3)), .45 * nrm(I.woodblock(88 - 2 * k, r_())), .3 * flp(.06, 1500, 5000)), f, .50, .6 * (-1) ** (k + 1), f"screen {k + 1} falls like a domino: KLONK, one note deeper")
+for k, f in enumerate(HITG): S((lambda x: x if k == len(HITG) - 1 else fades(x[:ns(.115)], 0, .055))(add(nrm(G.screen(r_(), DOM[k % 4] - 58)), .6 * nrm(I.marimba(DOM[k % 4], r_(), .3)), .45 * nrm(I.woodblock(88 - 2 * k, r_())), .3 * flp(.06, 1500, 5000))), f, .50, .6 * (-1) ** (k + 1), f"screen {k + 1} falls like a domino: KLONK, one note deeper")
 S(add(nrm(ting(93, .5)), .6 * nrm(I.marimba(81, r_(), .3))), SUNOUT, .26, 0, "the sun is suddenly free: ting"); S(add(nrm(I.taiko(r_(), 40, .5, .3)), .6 * nrm(G.crate(r_(), .8))), X_["mountainSlides"][1], .26, .7, "the mountain stops: domp")
 # ---- AND YOU DON'T EVEN NOTICE
 Y_ = C["notice"]; S(add(bip(74, .12), .8 * nrm(I.sqbass(50, r_(), .16)), .5 * nrm(G.block(r_(), 0))), SH[3], .30, XB(SH[3]), "close: he only hears his headphones: bopp"); S(nrm(G.plates(r_(), F(8), 15, 57)), Y_["screenSailsBy"][0], .24, .5, "a screen sails past behind him: flap-flap-flap", "start"); S(nrm(G.whirr(r_(), F(HATLANDS - HATIN) * .9, 9, 15)), HATIN, .20, -.4, "a last hat sails in, in no hurry: frr ... frr", "start")
