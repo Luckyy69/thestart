@@ -15,10 +15,10 @@ export const SPEC: Record<Folk, Spec> = {
   // BEAN: a closed turquoise dinner jacket, a straight hem, broad mustard shoulder panels, plum trousers almost as wide as the hem, a broad mustard turn-up, dark flat shoes
   bean: S("#ffdcc0", "#e8907a", "#f0b295", "#7a4527", "#a8653c", "bean", 0.236, HERO, { brow: "#9a6a48", out: 0.262 }),
   // the other guests: ordinary wide jackets, dressed for a good dinner
-  v1: S("#8a5638", "#6a3a30", "#724430", "#2c1c4a", "#5a4488", "bob", 0.236, C("#ffd23c", "#d8841c", "wide", "#fff0b0", "#2a4fd8", "#1a2f8e", "#ffe88a", "#2a2150", "#17112f", "#fff0b0"), { lash: true, out: 0.262 }),
-  v2: S("#ffcfae", "#e88a74", "#eaa586", "#e8622a", "#ffa05a", "curls", 0.24, C("#e8446c", "#a01e5a", "wide", "#ffc0cc", "#0f7a8a", "#0a4a66", "#ff8aa4", "#2a2150", "#17112f", "#ffc0cc"), { brow: "#b8461a", out: 0.266 }),
-  v3: S("#ffdcc0", "#e8907a", "#f0b295", "#4a2a6a", "#7a52a8", "long", 0.232, C("#2f7af0", "#1c3fa8", "wide", "#b8dcff", "#8a2f9a", "#52186a", "#7ab4ff", "#2a2150", "#17112f", "#b8dcff"), { lash: true, out: 0.258 }),
-  v4: S("#b87a50", "#8a4a38", "#9a6040", "#2a1c3a", "#5a4470", "flat", 0.24, C("#ffffff", "#a4b4e8", "wide", "#ff8a5a", "#e8446c", "#961e54", "#ffd0a0", "#2a2150", "#17112f", "#ff8a5a"), { glass: "#ffd23c", out: 0.266 }),
-  v5: S("#ffd8b8", "#e88a74", "#eaa586", "#c8a058", "#ffe09a", "side", 0.238, C("#8a4ad8", "#4e2394", "wide", "#dcc0ff", "#e8a01c", "#a85c14", "#b48aec", "#2a2150", "#17112f", "#dcc0ff"), { mo: "#d8b068", brow: "#a07a38", out: 0.264 }),
+  v1: S("#8a5638", "#6a3a30", "#724430", "#2c1c4a", "#5a4488", "bob", 0.236, C("#ffd23c", "#d8841c", "jacket", "#fff0b0", "#2a4fd8", "#1a2f8e", "#ffe88a", "#2a2150", "#17112f", "#fff0b0"), { lash: true, out: 0.262 }),
+  v2: S("#ffcfae", "#e88a74", "#eaa586", "#e8622a", "#ffa05a", "curls", 0.24, C("#e8446c", "#a01e5a", "jacket", "#ffc0cc", "#0f7a8a", "#0a4a66", "#ff8aa4", "#2a2150", "#17112f", "#ffc0cc"), { brow: "#b8461a", out: 0.266 }),
+  v3: S("#ffdcc0", "#e8907a", "#f0b295", "#4a2a6a", "#7a52a8", "long", 0.232, C("#2f7af0", "#1c3fa8", "jacket", "#b8dcff", "#8a2f9a", "#52186a", "#7ab4ff", "#2a2150", "#17112f", "#b8dcff"), { lash: true, out: 0.258 }),
+  v4: S("#b87a50", "#8a4a38", "#9a6040", "#2a1c3a", "#5a4470", "flat", 0.24, C("#ffffff", "#a4b4e8", "jacket", "#ff8a5a", "#e8446c", "#961e54", "#ffd0a0", "#2a2150", "#17112f", "#ff8a5a"), { glass: "#ffd23c", out: 0.266 }),
+  v5: S("#ffd8b8", "#e88a74", "#eaa586", "#c8a058", "#ffe09a", "side", 0.238, C("#8a4ad8", "#4e2394", "jacket", "#dcc0ff", "#e8a01c", "#a85c14", "#b48aec", "#2a2150", "#17112f", "#dcc0ff"), { mo: "#d8b068", brow: "#a07a38", out: 0.264 }),
 };
 export const cosOf = (w: Folk, _c: Costume): Cos => SPEC[w].cos;

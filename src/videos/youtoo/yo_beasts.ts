@@ -38,18 +38,18 @@ const drawPanda = (p: Pen, s: PandaS) => {
     p.poly(rrect(-M(0.45), -M(0.52), M(0.45), -M(0.41), M(0.01)), "#f0b429", I); p.poly(rrect(-M(0.45), -M(top - 0.16), M(0.45), -M(top - 0.24), M(0.01)), "#f0b429", I);
   }); lightOn(p, B, s.lt, M(0.4), "#fff0c0", 0.25, s.dk > 0.5 ? "rgba(150,190,255,0.6)" : "rgba(255,214,130,0.75)"); p.poly(B, null, I);
   // short bent arms at the outer edge: a broad dark sleeve down, a short forearm in, a white cuff, a round mitten on the edge of the belly
-  const sy = top - 0.13, ay = 0.83; for (const sd of [-1, 1]) {
-    const up: P2[] = [[sd * M(0.3), -M(sy + 0.07)], ...thru([sd * M(0.4), -M(sy + 0.07)], [sd * M(0.5), -M(sy - 0.02)], [sd * M(0.525), -M(ay + 0.05)], 12), ...thru([sd * M(0.53), -M(ay - 0.0)], [sd * M(0.5), -M(ay - 0.085)], [sd * M(0.42), -M(ay - 0.085)], 10), [sd * M(0.35), -M(ay - 0.08)], [sd * M(0.35), -M(ay + 0.08)], [sd * M(0.375), -M(ay + 0.1)], [sd * M(0.345), -M(sy - 0.08)]];
-    p.shadedFill(up, K, KD, s.lt, M(0.3), 0.3); p.poly(up, null, I); const c = rrect(M(sd * 0.335 - 0.028), -M(ay + 0.093), M(sd * 0.335 + 0.028), -M(ay - 0.093), M(0.016)); p.shadedFill(c, "#ffffff", WD, s.lt, M(0.2), 0.3); p.poly(c, null, I); p.ell(sd * M(0.265), -M(ay), M(0.07), M(0.066), K, I); p.ell(sd * M(0.265) + M(0.018), -M(ay + 0.022), M(0.028), M(0.02), rgba("#8a7ac0", 0.45), 0);
+  const sy = top - 0.13, ay = 0.9; for (const sd of [-1, 1]) {
+    const up: P2[] = [[sd * M(0.3), -M(sy + 0.07)], ...thru([sd * M(0.4), -M(sy + 0.07)], [sd * M(0.5), -M(sy - 0.02)], [sd * M(0.53), -M(ay + 0.05)], 12), ...thru([sd * M(0.535), -M(ay - 0.0)], [sd * M(0.5), -M(ay - 0.1)], [sd * M(0.41), -M(ay - 0.1)], 10), [sd * M(0.33), -M(ay - 0.095)], [sd * M(0.33), -M(ay + 0.095)], [sd * M(0.37), -M(ay + 0.115)], [sd * M(0.345), -M(sy - 0.08)]];
+    p.shadedFill(up, K, KD, s.lt, M(0.3), 0.3); p.poly(up, null, I); const h = rrect(sd * M(0.255) - M(0.078), -M(ay + 0.08), sd * M(0.255) + M(0.078), -M(ay - 0.08), M(0.055), 8), c = rrect(M(sd * 0.332 - 0.026), -M(ay + 0.107), M(sd * 0.332 + 0.026), -M(ay - 0.107), M(0.016)); p.shadedFill(h, "#4a3d6c", K, s.lt, M(0.16), 0.3); p.poly(h, null, I); p.shadedFill(c, "#ffffff", WD, s.lt, M(0.2), 0.3); p.poly(c, null, I);
   }
   // THE HEAD: a broad rounded square on a short neck; bowing = it comes down and its face slides to the lower edge
   local(p, 0, -M(1.44 - 0.27 * b), s.tilt, () => {
     const a = M(0.31), h = M(0.25), dy = M(0.075) * cl(b), Q = rrect(-a, -h, a, h, M(0.15), 12);
     for (const sd of [-1, 1]) { const e = rrect(sd * M(0.235) - M(0.082), -h - M(0.055), sd * M(0.235) + M(0.082), -h + M(0.1), M(0.045), 8); p.shadedFill(e, K, KD, s.lt, M(0.12), 0.3); p.poly(e, null, I); }
     // the two square cheeks: level with the mouth, part of the head's own outline
-    const ck = cl(s.cheek), cy = M(0.085) + dy * 0.5, cx = M(0.045) * s.chew; if (ck > 0.02) for (const sd of [-1, 1]) { const w = M(0.075) * ck * (1 + 0.45 * sd * s.chew), q = rrect(sd > 0 ? a - M(0.1) : -a - w, cy - M(0.095), sd > 0 ? a + w : -a + M(0.1), cy + M(0.095), M(0.035), 8); p.shadedFill(q, W, WD, s.lt, M(0.3), 0.3); p.poly(q, null, I); }
+    const ck = cl(s.cheek), cy = M(0.085) + dy * 0.5, cx = M(0.045) * s.chew; if (ck > 0.02) for (const sd of [-1, 1]) { const w = M(0.1) * ck * (1 + 0.4 * sd * s.chew), q = rrect(sd > 0 ? a - M(0.1) : -a - w, cy - M(0.105), sd > 0 ? a + w : -a + M(0.1), cy + M(0.105), M(0.04), 8); p.shadedFill(q, W, WD, s.lt, M(0.3), 0.3); p.poly(q, null, I); }
     p.shadedFill(Q, W, WD, s.lt, M(0.44), 0.32); lightOn(p, Q, s.lt, M(0.3), "#fff0c0", 0.35, s.dk > 0.5 ? "rgba(150,190,255,0.55)" : "rgba(255,214,130,0.7)"); p.poly(Q, null, I);
-    if (ck > 0.02) p.clip(Q, () => { for (const sd of [-1, 1]) p.poly([[sd * (a + M(0.02)), cy - M(0.086)], [sd * (a - M(0.05)), cy - M(0.086)], [sd * (a - M(0.05)), cy + M(0.086)], [sd * (a + M(0.02)), cy + M(0.086)]], s.lt < -1.57 === sd < 0 ? W : "#ece4f4", 0); });
+    if (ck > 0.02) p.clip(Q, () => { for (const sd of [-1, 1]) p.poly([[sd * (a + M(0.02)), cy - M(0.095)], [sd * (a - M(0.05)), cy - M(0.095)], [sd * (a - M(0.05)), cy + M(0.095)], [sd * (a + M(0.02)), cy + M(0.095)]], s.lt < -1.57 === sd < 0 ? W : "#ece4f4", 0); });
     p.clip(Q, () => {
       for (const sd of [-1, 1]) { const x = sd * M(0.148), y = -M(0.03) + dy, q = rrect(x - M(0.092), y - M(0.094), x + M(0.092), y + M(0.1), M(0.036), 8); local(p, 0, 0, 0, () => { p.shadedFill(q, K, KD, s.lt, M(0.16), 0.3); p.poly(q, null, I * 0.8); });
         eye(p, x, y + M(0.012), M(0.055), M(0.06), s.look, cl(s.lid * (sd > 0 ? 1 - 0.8 * cl(s.brow) : 1)), "#5a4c86", 5, 0.6); }
@@ -61,24 +61,25 @@ const drawPanda = (p: Pen, s: PandaS) => {
   });
   g.restore();
 };
-// ---------------------------------------------------------------- THE QUOKKA (the middle of his feet = 0, 0; 0.62 m wide, 0.98 m with the cap)
+// ---------------------------------------------------------------- THE QUOKKA (the middle of his feet = 0, 0; 0.8 m wide, 0.7 m high, 0.9 m with the cap)
 type QuoS = { sq: number; look: [number, number]; lid: number; brow: number; wild: number; arm: number; happy: number; turn: number; lt: number };
 const drawQuokka = (p: Pen, s: QuoS) => {
-  const g = p.g, C = "#d88a4a", CD = "#8a4632", CL = "#ffdca8", I = 6.4, tx = M(0.05) * s.turn; g.save(); g.scale(1 - 0.6 * s.sq, 1 + s.sq);
-  for (const sd of [-1, 1]) { const q = rrect(sd * M(0.17) - M(0.115), -M(0.075), sd * M(0.17) + M(0.115), 0, M(0.03)); p.shadedFill(q, "#b06a3c", CD, s.lt, M(0.2), 0.3); p.poly(q, null, I); }
-  for (const sd of [-1, 1]) { const e = rrect(sd * M(0.225) - M(0.075), -M(0.86), sd * M(0.225) + M(0.075), -M(0.7), M(0.045), 8), n = rrect(sd * M(0.225) - M(0.038), -M(0.825), sd * M(0.225) + M(0.038), -M(0.7), M(0.024), 6); p.shadedFill(e, C, CD, s.lt, M(0.14), 0.3); p.poly(e, null, I); p.poly(n, "#a85a40", 0); }
+  const g = p.g, C = "#d88a4a", CD = "#8a4632", CL = "#ffe0b0", I = 6.4, tx = M(0.05) * s.turn; g.save(); g.scale(1 - 0.6 * s.sq, 1 + s.sq);
+  for (const sd of [-1, 1]) { const q = rrect(sd * M(0.23) - M(0.14), -M(0.075), sd * M(0.23) + M(0.14), 0, M(0.03)); p.shadedFill(q, "#b06a3c", CD, s.lt, M(0.2), 0.3); p.poly(q, null, I); }
+  // small round-square ears on the two corners, clear of the cap
+  for (const sd of [-1, 1]) local(p, sd * M(0.315), -M(0.665), sd * 0.3, () => { const e = rrect(-M(0.088), -M(0.115), M(0.088), M(0.08), M(0.052), 8), n = rrect(-M(0.046), -M(0.072), M(0.046), M(0.06), M(0.028), 6); p.shadedFill(e, C, CD, s.lt, M(0.14), 0.3); p.poly(e, null, I); p.poly(n, "#a85a40", 0); });
   // short broad arms: always both, out to the sides
-  for (const sd of [-1, 1]) local(p, sd * M(0.285), -M(0.33), -sd * (0.1 + 0.85 * s.arm), () => { const q = rrect(sd > 0 ? -M(0.05) : -M(0.12), -M(0.05), sd > 0 ? M(0.12) : M(0.05), M(0.17), M(0.055), 8); p.shadedFill(q, C, CD, s.lt, M(0.2), 0.3); p.poly(q, null, I); });
-  const B = rrect(-M(0.31), -M(0.8), M(0.31), -M(0.035), M(0.13), 12); p.shadedFill(B, C, CD, s.lt, M(0.5), 0.35); lightOn(p, B, s.lt, M(0.31), "#ffe0a0", 0.4, "rgba(255,226,170,0.7)");
-  p.clip(B, () => { const f = rrect(-M(0.24) + tx, -M(0.53), M(0.24) + tx, -M(0.27), M(0.09), 10); p.shadedFill(f, CL, "#f0a874", s.lt, M(0.3), 0.3); // the light muzzle field; the apron straight across
-    const a = rrect(-M(0.4), -M(0.225), M(0.4), M(0.1), M(0.02)); p.shadedFill(a, "#fff6e0", "#e0b8a8", s.lt, M(0.5), 0.3); p.poly(a, null, I); p.poly(rrect(-M(0.4), -M(0.235), M(0.4), -M(0.175), M(0.008)), "#2ab898", I); }); p.poly(B, null, I);
-  // the broad flat square cap
-  { const y = -M(0.775), q = rrect(-M(0.245), y - M(0.085), M(0.245), y + M(0.03), M(0.022)), t = rrect(-M(0.29), y - M(0.2), M(0.29), y - M(0.065), M(0.05), 8); p.shadedFill(t, "#ffffff", "#c8b8e4", s.lt, M(0.4), 0.3); p.poly(t, null, I); p.shadedFill(q, "#ff6a5a", "#b8243e", s.lt, M(0.4), 0.3); p.poly(q, null, I); }
+  for (const sd of [-1, 1]) local(p, sd * M(0.37), -M(0.27), -sd * (0.1 + 0.85 * s.arm), () => { const q = rrect(sd > 0 ? -M(0.05) : -M(0.12), -M(0.05), sd > 0 ? M(0.12) : M(0.05), M(0.15), M(0.055), 8); p.shadedFill(q, C, CD, s.lt, M(0.2), 0.3); p.poly(q, null, I); });
+  const B = rrect(-M(0.4), -M(0.7), M(0.4), -M(0.035), M(0.17), 12); p.shadedFill(B, C, CD, s.lt, M(0.55), 0.35); lightOn(p, B, s.lt, M(0.38), "#ffe0a0", 0.4, "rgba(255,226,170,0.7)");
+  p.clip(B, () => { const f = rrect(-M(0.3) + tx, -M(0.445), M(0.3) + tx, -M(0.19), M(0.1), 10); p.shadedFill(f, CL, "#f0a874", s.lt, M(0.34), 0.3); // the light muzzle field; the apron straight across
+    const a = rrect(-M(0.5), -M(0.155), M(0.5), M(0.1), M(0.02)); p.shadedFill(a, "#fff6e0", "#e0b8a8", s.lt, M(0.5), 0.3); p.poly(a, null, I); p.poly(rrect(-M(0.5), -M(0.165), M(0.5), -M(0.12), M(0.008)), "#ff6a5a", I); }); p.poly(B, null, I);
+  // the broad flat square cap sits between the ears
+  { const y = -M(0.69), q = rrect(-M(0.17), y - M(0.045), M(0.17), y + M(0.035), M(0.018)), t = rrect(-M(0.215), y - M(0.19), M(0.215), y - M(0.035), M(0.05), 8); p.shadedFill(t, "#ffffff", "#c8b8e4", s.lt, M(0.4), 0.3); p.poly(t, null, I); p.shadedFill(q, "#ff6a5a", "#b8243e", s.lt, M(0.4), 0.3); p.poly(q, null, I); }
   // the face: wide-awake eyes, a small broad nose, the widest closed grin of the forest
-  for (const sd of [-1, 1]) { const x = sd * M(0.145) + tx, y = -M(0.52), r = M(0.068 + 0.022 * s.wild); eye(p, x, y, r, r * 1.05, s.look, s.lid, "#b8703c", I * 0.85, 0.66 - 0.2 * s.wild, s.happy); const yb = y - r - M(0.03 + 0.022 * s.brow); p.stroke(thru([x - M(0.052), yb + M(0.008)], [x, yb - M(0.012)], [x + M(0.052), yb + M(0.008)], 10), 14, "#5a2a28"); }
-  const fx = tx * 1.35; p.poly(rrect(fx - M(0.045), -M(0.462), fx + M(0.045), -M(0.418), M(0.018), 8), "#3a1a28", 3.5); p.ell(fx - M(0.014), -M(0.45), M(0.014), M(0.006), rgba(WHITE, 0.75), 0);
-  for (const sd of [-1, 1]) p.ell(sd * M(0.225) + tx, -M(0.405), M(0.042), M(0.028), rgba("#ff6a6a", 0.6), 0);
-  p.stroke(thru([fx - M(0.17), -M(0.392)], [fx, -M(0.292)], [fx + M(0.17), -M(0.392)], 22), 11); for (const sd of [-1, 1]) p.stroke(thru([fx + sd * M(0.186), -M(0.412)], [fx + sd * M(0.176), -M(0.386)], [fx + sd * M(0.152), -M(0.376)], 6), 9);
+  for (const sd of [-1, 1]) { const x = sd * M(0.17) + tx, y = -M(0.465), r = M(0.074 + 0.022 * s.wild); eye(p, x, y, r, r * 1.05, s.look, s.lid, "#b8703c", I * 0.85, 0.66 - 0.2 * s.wild, s.happy); const yb = y - r - M(0.026 + 0.018 * s.brow); p.stroke(thru([x - M(0.056), yb + M(0.008)], [x, yb - M(0.012)], [x + M(0.056), yb + M(0.008)], 10), 14, "#5a2a28"); }
+  const fx = tx * 1.35; p.poly(rrect(fx - M(0.05), -M(0.392), fx + M(0.05), -M(0.344), M(0.02), 8), "#3a1a28", 3.5); p.ell(fx - M(0.016), -M(0.379), M(0.015), M(0.006), rgba(WHITE, 0.75), 0);
+  for (const sd of [-1, 1]) p.ell(sd * M(0.29) + tx, -M(0.335), M(0.046), M(0.03), rgba("#ff6a6a", 0.6), 0);
+  p.stroke(thru([fx - M(0.21), -M(0.318)], [fx, -M(0.208)], [fx + M(0.21), -M(0.318)], 22), 11.5); for (const sd of [-1, 1]) p.stroke(thru([fx + sd * M(0.228), -M(0.34)], [fx + sd * M(0.217), -M(0.312)], [fx + sd * M(0.19), -M(0.302)], 6), 9.5);
   g.restore();
 };
 // ---------------------------------------------------------------- THE RACERS (the middle of the ground under them = 0, 0)
@@ -103,7 +104,7 @@ const drawBrain = (p: Pen, s: RacS) => {
 export const beastsAt = (id: number, t: number, cam: CamInfo): Big[] => {
   const out: Big[] = [], f = F(t), B = camOf(id, f, cam), lt = lightOf(cam), pl = shotAt(f).place, q = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? rk(v, 200) : v));
   const P = pandaAt(f); if (P.on) { const s: PandaS = { bow: P.bow, sq: P.sq, lid: P.lid, look: P.look, brow: P.brow, mouth: P.mouth, cheek: P.cheek, chew: P.chew, tilt: P.tilt, blush: P.blush, dk: rk(duskAt(f), 4), lt }; card(out, B, "panda|" + q(s), P.p, [-0.6, -0.03, 0.6, 1.86], P.lean, (p) => drawPanda(p, s)); }
-  const Q = quokkaAt(f); if (Q.on) { const s: QuoS = { sq: Q.sq, look: Q.look, lid: Q.lid, brow: Q.brow, wild: Q.wild, arm: Q.arm, happy: Q.happy, turn: Q.turn, lt }; card(out, B, "quo|" + q(s), at(KIT, Q.p[0], Q.p[1] + Q.hop, Q.p[2]), [-0.56, -0.03, 0.56, 1.12], Q.tilt, (p) => drawQuokka(p, s)); }
+  const Q = quokkaAt(f); if (Q.on) { const s: QuoS = { sq: Q.sq, look: Q.look, lid: Q.lid, brow: Q.brow, wild: Q.wild, arm: Q.arm, happy: Q.happy, turn: Q.turn, lt }; card(out, B, "quo|" + q(s), at(KIT, Q.p[0], Q.p[1] + Q.hop, Q.p[2]), [-0.68, -0.03, 0.68, 1.02], Q.tilt, (p) => drawQuokka(p, s)); }
   if (pl === "track") for (const w of ["brain", "mouth"] as const) { const r = racerAt(w, f), s: RacS = { sq: r.sq, look: r.look, lid: r.lid, happy: r.happy, lt }; card(out, B, w + "|" + q(s), at(TRK, r.p[0], r.p[1] + r.hop, r.p[2]), [-0.56, -0.02, 0.56, 0.8], r.lean, (p) => (w === "mouth" ? drawMouth(p, s) : drawBrain(p, s))); }
   void INK; void FPS; return out;
 };

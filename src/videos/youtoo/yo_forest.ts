@@ -13,13 +13,16 @@ const massPath = (g: G, W: number, H: number, m: number, seed: number, amp: numb
   g.beginPath(); g.moveTo(L, T + rr + amp); g.quadraticCurveTo(L, T + amp + e(L + rr, seed), L + rr, T + amp + e(L + rr, seed)); for (let x = L + rr; x <= R - rr; x += 10) g.lineTo(x, T + amp + e(x, seed)); g.quadraticCurveTo(R, T + amp + e(R - rr, seed), R, T + rr + amp); g.lineTo(R, B - rr - amp);
   g.quadraticCurveTo(R, B - amp + e(R - rr, seed + 2), R - rr, B - amp + e(R - rr, seed + 2)); for (let x = R - rr; x >= L + rr; x -= 10) g.lineTo(x, B - amp + e(x, seed + 2)); g.quadraticCurveTo(L, B - amp + e(L + rr, seed + 2), L, B - rr - amp); g.closePath();
 };
-const massTex = (key: string, w: number, h: number, c: [string, string, string], seed: number, ink: string, lw: number) => { const W = w >= h ? 1536 : Math.round((2048 * w) / h), H = Math.max(192, Math.round((W * h) / w)); return canvasTex("yoMass" + key, W, H, (g) => {
-  g.lineJoin = "round"; const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, c[1]); q.addColorStop(1, c[0]); const amp = Math.min(H * 0.045, 26), px = lw; massPath(g, W, H, px, seed, amp, 120); g.fillStyle = q; g.fill(); g.save(); massPath(g, W, H, px, seed, amp, 120); g.clip();
-  // two broad tiers: every tier one flat lit shape shifted to the sun's side
-  for (const [y0, y1, x0, x1, a] of [[0.04, 0.4, 0.2, 1.02, 0.85], [0.46, 0.74, 0.42, 1.02, 0.55]]) { massPath(g, W, H, px, seed + 5 * y0 + 1, amp * 0.9, 90, y0, y1, x0, x1); g.globalAlpha = a; const t = g.createLinearGradient(0, H * y0, 0, H * y1); t.addColorStop(0, c[2]); t.addColorStop(1, c[1]); g.fillStyle = t; g.fill(); } g.globalAlpha = 1; g.restore();
+/** kind "sheet": one broad flat sheet with two tiers of light; "crown": 3 - 4 broad flat tiers lying on each other like roof tiles, each a little further to one side: a crown of foliage, no leaves, no balls */
+const massTex = (key: string, w: number, h: number, c: [string, string, string], seed: number, ink: string, lw: number, kind: "sheet" | "crown" = "sheet") => { const W = w >= h ? 1536 : Math.round((2048 * w) / h), H = Math.max(192, Math.round((W * h) / w)); return canvasTex("yoMass" + key, W, H, (g) => {
+  g.lineJoin = "round"; const amp = kind === "sheet" && w > 95 && h < 12 && lw > 0 ? H * 0.085 : Math.min(H * 0.045, 26), px = lw, fill = (y0: number, y1: number, a: string, b: string) => { const q = g.createLinearGradient(0, H * y0, 0, H * y1); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fill(); };
+  if (kind === "crown") { const n = 4; for (let i = n - 1; i >= 0; i--) { const y0 = [0, 0.2, 0.42, 0.66][i], y1 = [0.4, 0.62, 0.84, 1][i], sh = Math.sin(seed * 3 + i * 2.4), wd = [0.3, 0.12, 0.02, 0.16][i], x0 = Math.max(0, wd + 0.09 * sh), x1 = Math.min(1, 1 - wd + 0.09 * sh), r = (H * (y1 - y0)) * 0.5, P = () => massPath(g, W, H, px, seed + i * 1.7, amp, r, y0, y1, x0, x1); P(); fill(y0, y1, c[1], c[0]);
+    g.save(); P(); g.clip(); massPath(g, W, H, px, seed + i * 1.7 + 0.25, amp, r * 0.8, y0 - 0.02, y0 + (y1 - y0) * 0.5, x0 + 0.16, x1 + 0.2); g.globalAlpha = 0.8; fill(y0, y0 + (y1 - y0) * 0.5, c[2], c[1]); g.globalAlpha = 1; g.restore(); P(); g.lineWidth = px; g.strokeStyle = ink; g.stroke(); } return; }
+  massPath(g, W, H, px, seed, amp, 120); fill(0, 1, c[1], c[0]); g.save(); massPath(g, W, H, px, seed, amp, 120); g.clip();
+  for (const [y0, y1, x0, x1, a] of [[0.04, 0.4, 0.2, 1.02, 0.85], [0.46, 0.74, 0.42, 1.02, 0.55]]) { massPath(g, W, H, px, seed + 5 * y0 + 1, amp * 0.9, 90, y0, y1, x0, x1); g.globalAlpha = a; fill(y0, y1, c[2], c[1]); } g.globalAlpha = 1; g.restore();
   massPath(g, W, H, px, seed, amp, 120); g.lineWidth = px; g.strokeStyle = ink; if (px > 0) g.stroke(); }); };
 export class Forest {
-  root = new THREE.Group(); private ms: M[] = []; private sheet: M; private sheet2: M;
+  root = new THREE.Group(); private ms: M[] = []; private sheets: M[] = [];
   private card(tex: THREE.Texture, w: number, h: number, x: number, y: number, z: number, gold: string, dusk: string, order: number, dr = 0): M {
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.layers.set(NOINK); m.frustumCulled = false; m.renderOrder = order; this.root.add(m);
     const q = { m, mat, gold: new THREE.Color(gold), dusk: new THREE.Color(dusk), x, dr }; this.ms.push(q); return q;
@@ -34,21 +37,22 @@ export class Forest {
     this.card(T("c3", 66, 7, ["#ffac94", "#ffd8a8", "#fff0c8"], 5.2, "#ffd0a0", 0), 66, 7, 7, -7.6, -46, W1, "#5a74d8", 4, 2);
     // the near crowns: great calm shapes at both sides + the dark one that stands behind the terraces
     this.card(T("f3", 62, 15, ["#1f7a58", "#3a9a5c", "#74bc5e"], 6.4, I, 6), 62, 15, -4, -4.1, -36, W1, D2, 5);
-    this.card(T("t1", 6, 34, ["#6a3450", "#8a4a50", "#c87850"], 7.7, I, 14), 6, 34, -13.6, -3, -31, W1, D2, 6);
-    this.card(T("t2", 7, 40, ["#6a3450", "#94504e", "#d88850"], 8.9, I, 14), 7, 40, 13.4, -3, -30, W1, D2, 6);
-    this.card(T("f4", 25, 9, ["#157058", "#2a9462", "#5cb866"], 9.1, I, 8), 25, 9, -17.5, 8.2, -29, W1, D2, 7);
-    this.card(T("f5", 25, 9.5, ["#157058", "#30986a", "#78c464"], 10.3, I, 8), 25, 9.5, 18.6, 9.4, -28, W1, D2, 7);
+    this.card(T("t1", 6, 64, ["#6a3450", "#8a4a50", "#c87850"], 7.7, I, 14), 6, 64, -13.6, 8, -31, W1, D2, 6);
+    this.card(T("t2", 7, 64, ["#6a3450", "#94504e", "#d88850"], 8.9, I, 14), 7, 64, 13.4, 8, -30, W1, D2, 6);
+    this.card(T("f4", 25, 9, ["#157058", "#2a9462", "#5cb866"], 9.1, I, 8, "crown"), 25, 9, -17.5, 8.2, -29, W1, D2, 7);
+    this.card(T("f5", 25, 9.5, ["#157058", "#30986a", "#78c464"], 10.3, I, 8, "crown"), 25, 9.5, 18.6, 9.4, -28, W1, D2, 7);
     this.card(T("f6", 40, 10, ["#0c5c50", "#1c8060", "#3ca068"], 11.6, I, 7), 40, 10, 2, -3.9, -24, W1, D2, 8);
-    this.card(T("t3", 4.4, 30, ["#5a2c4c", "#80444e", "#b86a4c"], 12.7, I, 16), 4.4, 30, -9.4, -2, -19.5, W1, D2, 9);
-    this.card(T("f7", 15, 6, ["#0a544c", "#187a5e", "#3a9e62"], 13.4, I, 10), 15, 6, -11.6, 6.6, -18.5, W1, D2, 10);
-    this.card(T("t4", 4.8, 30, ["#5a2c4c", "#8a4a4e", "#d07c4e"], 14.8, I, 16), 4.8, 30, 10.4, -2, -21, W1, D2, 9);
-    this.card(T("f8", 15, 6.4, ["#0a544c", "#1c8060", "#58b464"], 15.9, I, 10), 15, 6.4, 12.8, 7.6, -20, W1, D2, 10);
-    // THE GIGANTIC SHEET: flat layers, it slides in from the left right under the sun
-    this.sheet2 = this.card(T("s2", 120, 26, ["#8a94e0", "#a8b0f0", "#c8ccff"], 17.2, "#4a52a0", 5), 120, 26, 0, 25, -86, W1, "#8a9af0", 1); this.sheet = this.card(T("s1", 110, 17, ["#6a72c8", "#8a94e4", "#a8b2f8"], 18.8, "#3a4290", 7), 110, 17, 0, 14, -70, W1, "#7a8ae8", 3);
+    this.card(T("t3", 4.4, 56, ["#5a2c4c", "#80444e", "#b86a4c"], 12.7, I, 16), 4.4, 56, -9.4, 8, -19.5, W1, D2, 9);
+    this.card(T("f7", 15, 6, ["#0a544c", "#187a5e", "#3a9e62"], 13.4, I, 10, "crown"), 15, 6, -11.6, 6.6, -18.5, W1, D2, 10);
+    this.card(T("t4", 4.8, 56, ["#5a2c4c", "#8a4a4e", "#d07c4e"], 14.8, I, 16), 4.8, 56, 10.4, 8, -21, W1, D2, 9);
+    this.card(T("f8", 15, 6.4, ["#0a544c", "#1c8060", "#58b464"], 15.9, I, 10, "crown"), 15, 6.4, 12.8, 7.6, -20, W1, D2, 10);
+    // THE GIGANTIC SHEET: flat layers over each other, it slides in from the left right under the sun
+    const cs: [number, number, number, number, [string, string, string], number][] = [[134, 10, 36, -92, ["#98a2ec", "#b4bcf6", "#d6daff"], 15.9], [130, 8, 28.5, -88, ["#8a94e0", "#a8b0f0", "#ccd0ff"], 17.2], [124, 9.5, 21.5, -80, ["#7078d0", "#929cec", "#b8c0ff"], 18.8], [116, 9.5, 14.5, -72, ["#5a62bc", "#7c86dc", "#a0aaf6"], 20.4], [100, 5, 8.4, -64, ["#4c54a8", "#6a74cc", "#8c98ec"], 21.7]];
+    cs.forEach(([w, h, y, z, c, sd], i) => this.sheets.push(this.card(T("s" + i, w, h, c, sd, "#3a4290", 6), w, h, 0, y, z, W1, "#7a8ae8", 1 + i * 0.1)));
   }
   update(f: number, place: Place) {
     const k = duskAt(f), T = Math.sin(2 * Math.PI * loopT(f)), O = originOf(place); this.root.position.set(...O); this.root.rotation.y = place === "back" ? 0.35 : place === "door" ? 0.12 : place === "walk" ? -0.2 : 0;
     for (const q of this.ms) { q.mat.color.copy(q.gold).lerp(q.dusk, k); q.m.position.x = q.x + q.dr * T; }
-    const c = cloudAt(f), on = shotAt(f).id === 6 || place === "back"; this.sheet.m.visible = this.sheet2.m.visible = on; this.sheet.m.position.x = 14 - 118 * c; this.sheet2.m.position.x = 24 - 150 * c;
+    const c = cloudAt(f), on = shotAt(f).id === 6 || place === "back"; this.sheets.forEach((q, i) => { q.m.visible = on; q.m.position.x = [14, 22, 8, 16, 2][i] - (112 + [44, 28, 12, 20, 0][i]) * c; });
   }
 }

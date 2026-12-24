@@ -49,17 +49,17 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 1) { roll([PLATE[0], TT + 0.1, 1.0], 0.6, 0.24, f + 3, 5, 4, 0.02, 1.6, "gold"); roll([-1.72, TT, 0.98], 0.7, 0.1, f - BEAT.lidLands, 7, 2, 0.02, 0.8, "white"); }
   if (id === 2) roll([PLATE[0], TT + 0.12, 1.0], 0.62, 0.17, f - BEAT.meal, 9, 3, 0.02, 1.4, "gold");
   // ---- YOU / TOO!
-  if (id === 3) { roll([-0.11, TT, 0.7], 0.34, 0.17, f - BEAT.you, 11, 3, 0.03, 1, "white"); roll([0.23, TT, 0.7], 0.34, 0.21, f - BEAT.too, 13, 4, 0.03, 1.1, "gold"); }
-  if (id === 4) { roll([0.06, TT, 0.7], 0.72, 0.16, 7, 13, 3, 0.03, 1.1, "gold"); }   // (they hang in the air, frozen)
-  if (id === 5) { roll([-0.11, TT, 0.9], 0.34, 0.13, f - BEAT.fall1 - 5, 15, 2, 0.03, 1, "white"); roll([0.23, TT, 0.9], 0.34, 0.15, f - BEAT.fall2 - 5, 17, 3, 0.03, 1, "white"); }
+  if (id === 3) { roll([-0.17, TT, 0.5], 0.5, 0.17, f - BEAT.you, 11, 3, 0.03, 1, "white"); roll([0.17, TT, 0.5], 0.5, 0.21, f - BEAT.too, 13, 4, 0.03, 1.1, "gold"); }
+  if (id === 4) { roll([0.0, TT, 0.5], 0.76, 0.16, 7, 13, 3, 0.03, 1.1, "gold"); }   // (they hang in the air, frozen)
+  if (id === 5) { roll([-0.17, TT, 0.9], 0.34, 0.13, f - BEAT.fall1 - 5, 15, 2, 0.03, 1, "white"); roll([0.17, TT, 0.9], 0.34, 0.15, f - BEAT.fall2 - 5, 17, 3, 0.03, 1, "white"); }
   // ---- the kitchen: landings; soft puffs over the pans while it is mad
   if (id >= 8 && id <= 11) { const F0 = frenzyAt(f); for (let i = 0; i < 6; i++) { const n = 20, a = (f + i * 7) % n, k = a / n, x = [-1.12, 0.02, 1.16][i % 3]; pf(at(KIT, x + (hash2(i, 5) - 0.5) * 0.4, 1.3 + 0.3 * k, -0.8), 0.24 * (0.6 + 0.8 * k), i, F0 * smooth(k * 4) * (1 - smooth((k - 0.4) / 0.6)), 0.7, "white"); } }
-  if (id === 8) { roll(at(KIT, 0.18, STEP_Y, 0.12), 0.55, 0.11, f - BEAT.plate1 - 10, 19, 3, 0.02, 1, "dust"); roll(at(KIT, 0.18, STEP_Y, 0.12), 0.55, 0.13, f - BEAT.ding - 9, 21, 3, 0.02, 1, "dust"); }
+  if (id === 8) { roll(at(KIT, 0, STEP_Y, 0.12), 0.7, 0.11, f - BEAT.plate1 - 10, 19, 3, 0.02, 1, "dust"); roll(at(KIT, 0, STEP_Y, 0.12), 0.7, 0.13, f - BEAT.ding - 9, 21, 3, 0.02, 1, "dust"); }
   if (id === 9) for (const [e] of SLABS) roll(at(KIT, ANS.x, BELT.y + 0.12 + 0.09 * SLABS.findIndex((q) => q[0] === e), ANS.z + 0.24), 0.56, 0.1, f - e, e, 2, 0.02, 1, "gold");
-  if (id === 10) { roll(at(KIT, ANS.x, BELT.y + 0.03, ANS.z + 0.3), 0.7, 0.15, f - BEAT.answer - 2, 23, 3, 0.02, 1.2, "gold"); roll(at(KIT, ANS.x - 0.1, BELT.y + 0.03, ANS.z + 0.2), 0.4, 0.2, f - BEAT.send, 25, 4, 0.02, 1, "white", 1); }
+  if (id === 10) { roll(at(KIT, ANS.x, BELT.y + 0.03, ANS.z + 0.3), 0.7, 0.15, f - BEAT.answer - 2, 23, 3, 0.02, 1.2, "gold"); roll(at(KIT, ANS.x - 0.1, BELT.y + 0.03, ANS.z + 0.2), 0.4, 0.2, f - BEAT.send, 25, 4, 0.02, 1, "white", -1); }
   if (id === 12) for (const x of [-2.6, 2.6]) roll(at(KIT, x, 0.45, -2.4), 1.2, 0.34, f - BEAT.slid, 27 + x, 3, 0.05, 1, "violet");
   if (id === 13) roll(at(KIT, 0.94, 0.45, -2.5), 0.8, 0.24, f - BEAT.boxOut, 29, 3, 0.04, 1, "violet");
-  if (id === 14) { roll(at(KIT, 0.5, BELT.y + 0.03, 1.14), 0.84, 0.2, f - BEAT.boxOn, 31, 4, 0.02, 1.1, "white"); roll(at(KIT, 0.5, BELT.y + 0.16, 1.2), 0.86, 0.13, f - BEAT.stamp, 33, 3, 0.02, 1.2, "gold"); }
+  if (id === 14) { roll(at(KIT, 0.52, STEP_Y + 0.02, 0.46), 0.84, 0.2, f - BEAT.boxOn, 31, 4, 0.02, 1.1, "white"); roll(at(KIT, 0.52, STEP_Y + 0.12, 0.5), 0.86, 0.13, f - BEAT.stamp, 33, 3, 0.02, 1.2, "gold"); }
   // ---- the race
   if (id === 19) { const m = racerAt("mouth", f); if (f < BEAT.go + 2) for (let i = 0; i < 4; i++) { const a = (f + i * 4) % 12, k = a / 12; pf(at(TRK, RACE.mx + (i % 2 ? 0.42 : -0.42) * (1 + 0.3 * k), 0.06 + 0.08 * k, m.p[2] - 0.1), 0.2 * (0.5 + k), i, smooth((f - BEAT.rev + 3) / 3) * (1 - smooth((k - 0.4) / 0.6)), 0.7, "white"); } roll(at(TRK, RACE.mx, 0.02, RACE.start + 0.1), 0.7, 0.26, f - BEAT.go, 35, 4, 0.03, 1, "white"); }
   if (id === 20) { const m = racerAt("mouth", f); roll(at(TRK, m.p[0], 0.02, m.p[2] + 0.1), 0.8, 0.24, f - BEAT.finish - 7, 37, 4, 0.03, 1.1, "gold"); roll(at(TRK, m.p[0] - 0.1, 0.02, -1.4), 0.9, 0.34, f - BEAT.finish + 2, 39, 4, 0.05, 1, "white"); }
