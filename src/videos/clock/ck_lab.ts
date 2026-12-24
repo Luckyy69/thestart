@@ -9,7 +9,7 @@ import { FONT } from "./ck_geo";
 import { NOINK } from "../bridge/ink";
 import { Glows } from "./ck_glow";
 import { LookDef } from "./ck_looks";
-import { LAB, SCR, CHARS, KI, LETT, platesAt, kAt, whirlAt, numsAt } from "./story";
+import { BEAT, LAB, SCR, CHARS, KI, LETT, platesAt, kAt, whirlAt, numsAt } from "./story";
 const INK = "#1c1433";
 /** a flat square plate with one big character (720 px) */
 export const plateTex = (s: string, bg: string, col: string) => canvasTex(`ckPl${s}${bg}`, 512, 512, (g) => { g.beginPath(); g.roundRect(14, 14, 484, 484, 92); g.fillStyle = bg; g.fill(); g.lineWidth = 24; g.strokeStyle = INK; g.stroke(); g.font = `900 370px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = col; g.fillText(s, 256, s === ":" ? 238 : 272); });
@@ -33,8 +33,8 @@ export class Lab {
     { const b = new Bat(); blk(b, -5, 5, 0, 0.69, 0.34, 0.8, ["#2f86d8", "#4aa8f0"], 0.02, C, 3); blk(b, -5, 5, 0.69, 0.735, 0.31, 0.83, ["#ffcf2e", "#ffe66a"], 0.03, C, 4); outline(b.build(R, true), 0.004); }
     this.t = new Tiles(R); this.gl = new Glows(R, [{ p: this.w, s: 1.2 }, { p: this.w, s: 1.4 }], 0.2, true);
   }
-  update(_id: number, f: number, _L: LookDef) {
-    for (let i = 0; i < 4; i++) { const q = platesAt(f, i), K = i === KI; this.t.set(i, q.on > 0.02, [(i - 1.5) * SCR.gap, SCR.y, SCR.z], SCR.s * Math.max(0.02, q.s), 0, 0, K ? "#ff8a1e" : "#8ab4e8", plateTex(CHARS[i], K ? "#ffd23a" : "#ffffff", K ? "#a8143e" : "#24408a"), 1); }
+  update(id: number, f: number, _L: LookDef) {
+    for (let i = 0; i < 4; i++) { const q = platesAt(f, i), K = i === KI; this.t.set(i, q.on > 0.02, [(i - 1.5) * SCR.gap, SCR.y, SCR.z], SCR.s * Math.max(0.02, q.s), 0, 0, K && (id > 15 || f >= BEAT.found) ? "#ff8a1e" : "#8ab4e8", plateTex(CHARS[i], K && (id > 15 || f >= BEAT.found) ? "#ffd23a" : "#ffffff", K && (id > 15 || f >= BEAT.found) ? "#a8143e" : "#24408a"), 1); }
     const k = kAt(f); this.t.set(4, k.on, [k.p[0] - LAB[0], k.p[1], k.p[2]], k.s, k.r, 0, "#ff8a1e", plateTex("K", "#ffd23a", "#a8143e"), 1); const lit = platesAt(f, KI).lit; this.gl.pos(0, new THREE.Vector3(LAB[0] + (KI - 1.5) * SCR.gap, SCR.y, SCR.z + 0.1)); this.gl.col(0, new THREE.Color("#ffb020"), 0.6 * lit); this.gl.pos(1, new THREE.Vector3(k.p[0], k.p[1], k.p[2] - 0.2)); this.gl.col(1, new THREE.Color("#ffc040"), k.on ? 0.24 : 0); this.gl.commit(true);
     const col = [["#ff6a7a", "#c82e4e"], ["#ffd23a", "#e08a1e"], ["#5ad0b0", "#1e9a80"], ["#a88aff", "#6a48d8"]]; for (let i = 0; i < 4; i++) { const w = whirlAt(f, i); this.t.set(5 + i, w.on, [w.p[0] - LAB[0], w.p[1], w.p[2]], w.s, w.r, 0, col[i][1], plateTex(LETT[i], col[i][0], i === 1 ? "#3a1440" : "#ffffff")); }
   }

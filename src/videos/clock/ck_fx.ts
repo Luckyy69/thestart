@@ -10,8 +10,8 @@ type Tint = "dust" | "gold" | "white" | "night" | "pink" | "cyan" | "violet";
 const TINT: Record<Tint, [string, string, string]> = { dust: ["#fff2dc", "#ffd4a8", "#d8906a"], gold: ["#fff9c8", "#ffe05a", "#f0a030"], white: ["#ffffff", "#f0ecff", "#a8a8e8"], night: ["#d0ccff", "#9a90ec", "#5a50b8"], pink: ["#ffeaf4", "#ffb4d4", "#e86aa4"], violet: ["#ffffff", "#dccbff", "#9a78f0"], cyan: ["#ecffff", "#a8f0f4", "#4ab8cc"] };
 /** one cloud of dust: two or three FLAT layered sheets with square ends and a gently wavy upper edge (no balls, no lobes) */
 const cloud = (g: G, v: number, c: Tint) => {
-  const [hi, md, dk] = TINT[c], sheet = (x0: number, x1: number, y0: number, y1: number, ph: number, top: string, foot: string) => { g.beginPath(); const r = 9; g.moveTo(x0, y1 - r); g.lineTo(x0, y0 + r + 3); for (let i = 0; i <= 24; i++) { const u = i / 24; g.lineTo(x0 + (x1 - x0) * u, y0 + 4 * Math.sin(u * 7.5 + ph) + (i === 0 || i === 24 ? r : i === 1 || i === 23 ? 3 : 0)); } g.lineTo(x1, y1 - r); g.quadraticCurveTo(x1, y1, x1 - r, y1); g.lineTo(x0 + r, y1); g.quadraticCurveTo(x0, y1, x0, y1 - r); g.closePath(); const q = g.createLinearGradient(0, y0 - 4, 0, y1); q.addColorStop(0, top); q.addColorStop(1, foot); g.fillStyle = q; g.fill(); };
-  const L: [number, number, number, number][][] = [[[48, 190, 92, 136], [20, 236, 118, 172]], [[86, 226, 88, 134], [24, 212, 116, 172]], [[54, 202, 96, 172]], [[78, 236, 98, 140], [22, 180, 122, 172]]];
+  const [hi, md, dk] = TINT[c], sheet = (x0: number, x1: number, y0: number, y1: number, ph: number, top: string, foot: string) => { const n = 40, P: [number, number][] = [], w = x1 - x0; for (let i = 0; i <= n; i++) { const u = i / n, e = Math.min(1, Math.min(u, 1 - u) / 0.16), k = Math.sqrt(1 - (1 - e) * (1 - e)); P.push([x0 + w * u, y1 - 6 - (y1 - y0 - 6) * (0.18 + 0.82 * k) - 7 * k * Math.sin(u * 9 + ph)]); } g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.lineTo(x1 - 4, y1); g.lineTo(x0 + 4, y1); g.closePath(); const q = g.createLinearGradient(0, y0 - 6, 0, y1); q.addColorStop(0, top); q.addColorStop(1, foot); g.fillStyle = q; g.fill(); };
+  const L: [number, number, number, number][][] = [[[56, 204, 62, 150], [14, 242, 104, 176]], [[70, 236, 66, 150], [18, 226, 108, 176]], [[46, 210, 84, 176]], [[64, 240, 84, 160], [18, 190, 112, 176]]];
   L[v].forEach(([x0, x1, y0, y1], i) => sheet(x0, x1, y0, y1, v * 1.7 + i * 2.1, i || L[v].length < 2 ? hi : md, i || L[v].length < 2 ? md : dk));
 };
 export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
@@ -33,8 +33,8 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     }
   };
   // ---- PHONE lands on the lid, the lid claps, the box flies open: small soft puffs to both sides
-  const LY = BX.h + 0.07; if (id === 1) { roll([BOX[0], LY, 0.1], 0.46, 0.1, f - BEAT.land0 + 1, 5, 3, 0.03, 1, "white"); roll([BOX[0], BX.h, 0.16], 0.54, 0.12, f - BEAT.lidShut1 + 1, 7, 3, 0.03, 1, "white"); }
-  if (id === 4) { roll([BOX[0], BX.h, 0.12], 0.5, 0.14, f - BEAT.lidBang + 1, 9, 4, 0.03, 1.3, "white"); roll([BOX[0], LY, 0.12], 0.46, 0.11, f - BEAT.land1 + 1, 11, 3, 0.03, 1, "white"); }
+  const LY = BX.h + 0.07; if (id === 1) { roll([BOX[0], LY, 0.1], 0.46, 0.1, f - BEAT.land0 + 1, 5, 3, 0.03, 1, "dust", 1); roll([BOX[0], BX.h, 0.16], 0.54, 0.12, f - BEAT.lidShut1 + 1, 7, 3, 0.03, 1, "dust", 1); }
+  if (id === 4) { roll([BOX[0], BX.h, 0.12], 0.5, 0.14, f - BEAT.lidBang + 1, 9, 4, 0.03, 1.3, "dust", 1); roll([BOX[0], LY, 0.12], 0.46, 0.11, f - BEAT.land1 + 1, 11, 3, 0.03, 1, "dust", 1); }
   // ---- PHONE's sigh: two soft puffs that drift off to the free side
   if (id === 24) for (let j = 0; j < 2; j++) { const g = f - BEAT.sigh - j * 2, k = g / 10; if (g >= 0 && k < 1) pf([BOX[0] + 0.24 + 0.012 * g, BX.h + 0.14 + 0.012 * g + 0.03 * j, 0.28], 0.07 + 0.09 * smooth(k * 1.6), 2 + j, 1 - smooth((k - 0.4) / 0.6), 0.8, "white"); }
   // ---- the golden parcel lands on the red carpet; the helpers breathe on it

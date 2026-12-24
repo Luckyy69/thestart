@@ -11,7 +11,7 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   hook: { phoneInTheAir: 0, lidShutsUnderHim: B.lidShut0, phoneLands: B.land0, numbersPulse: B.time, beanNods: [31, 47], phoneCrouches: B.crouch, lidFliesOpen: B.lidOpen1, phoneJumpsIn: B.away, phoneInBox: B.inBox, lidShuts: B.lidShut1, textPulse: S.HOOK_PULSE[0], textOut: S.HOOK_OUT },
   /** the plates 8 : 4 3 over his head let go: [letGo, below the picture] in the order 8, :, 4, 3 */
   noIdea: { shown: cut(2), faceEmpties: B.no, letGo: starts, fallenAway: [0, 1, 2, 3].map(gone), eyesLeft: B.lookL, eyesRight: B.lookR },
-  board: { shown: cut(3), pulse: B.boardPulse, eyesSearch: [121, 125, 130], shrug: B.shrug },
+  board: { shown: cut(3), pulse: B.boardPulse, boardHops: [[125, 132], [141, 147]], eyesSearch: [121, 125, 130], shrug: B.shrug },
   again: { shown: cut(4), lidBangsOpen: B.lidBang, phoneHopsUp: B.hopUp, lands: B.land1, screenTurnsRed: B.land1, pulses: [B.again, B.pulse2], footTaps: [0, 1, 2].map((k) => R(B.tap + 1.26 + k * 5.03)), eyesRoll: B.eyeRoll },
   plane: { shown: cut(5), rollsIn: [B.planeIn, B.planeStop], shadowFalls: [B.shade, B.shadeDone], stops: B.planeStop, lampsOn: B.lamps, dive: [B.dive, cut(6)] },
   hall: { shown: cut(6), parcelFliesIn: B.parcelIn, parcelLands: B.parcelLand, helpersHop: [B.hop1, B.hop1 + 2], close: cut(7), fanfare: B.fanfare, hornSwells: [254, 259, 263, 267, 272, 277], helpersBreathe: B.breath, gleamRuns: [B.gleam, B.gleamEnd], cheer: B.cheer },
@@ -22,7 +22,7 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   no: { shown: cut(13), buttonPressed: B.noStamp, plateSmacks: B.noStamp, glowGoesOut: [B.dull, B.dull + 8] },
   bye: { shown: cut(14), parcelsTip: B.drops, parcelsGulp: B.drops.map((d) => d + 8), flapSlams: B.bye, queueSteps: [451, 455], queueBumps: [0, 1, 2, 3].map((k) => B.bump + 3 * k), wombatYawns: [B.yawn, 483] },
   lab: { shown: cut(15), platesPop: B.plates, eyesScan: [B.scan, B.found], letterFound: B.found, letterShown: cut(16), kFlies: [B.kOut, B.kIn], kLands: B.kIn, sheHops: S.HOPS.filter((h) => h.w === "t1").map((h) => [h.f, h.f + h.n]) },
-  after: { shown: cut(17), scientistHopsIn: S.HOPS.filter((h) => h.w === "sci").map((h) => [h.f, h.f + h.n]), screenEmpties: B.blank, scientistLeansIn: B.lean, faceShown: cut(18), faceEmpties: 608, lettersPop: [0, 1, 2, 3].map((i) => B.whirl + 2 * i), lettersWhirl: [B.whirl, B.letterFall], twoShot: cut(19), footTaps: [0, 1, 2].map((k) => R(cut(19) + 1.96 + k * 7.85)), lettersFall: [0, 1, 2, 3].map((i) => B.letterFall + 1.5 * i) },
+  after: { shown: cut(17), scientistRises: [B.sciIn, B.sciStop], screenEmpties: B.blank, scientistLeansIn: B.lean, faceShown: cut(18), faceEmpties: 608, lettersPop: [0, 1, 2, 3].map((i) => B.whirl + 2 * i), lettersWhirl: [B.whirl, B.letterFall], twoShot: cut(19), footTaps: [0, 1, 2].map((k) => R(cut(19) + 1.96 + k * 7.85)), lettersFall: [0, 1, 2, 3].map((i) => B.letterFall + 1.5 * i) },
   sleep: { shown: cut(20), breathPeriod: 26, helpersPeek: B.helpersPeek, signFlipsBROKEN: B.broken, closer: cut(21), eyeOpens: B.eyeOpen, signFlipsLAZY: B.lazy, eyeShuts: B.eyeShut },
   ending: { shown: cut(22), passengersTurn: [B.turn, B.turn + 4], bubble: S.BUB_WIN[0], beanProud: B.puff, reverse: cut(23), questionPops: 788, tell: S.TELL_WIN[0], passengersLeanIn: B.leanAll, labelsOff: B.labelsOff },
   // THE LAST LAUGH: a confident breath ... nothing; behind him his plane rolls away with the wombat; the lid goes up, two tired eyes, a sigh, a hop = frame 0

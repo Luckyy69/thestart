@@ -13,10 +13,10 @@ import { NOINK } from "../bridge/ink";
 import { LookDef } from "./ck_looks";
 import { Plane } from "./ck_plane";
 import { Phone } from "./ck_phone";
-import { WIN_Z, BOARD, STEP, boardAt, lampAt, shotAt, planeAt } from "./story";
+import { WIN_Z, BOARD, STEP, boardAt, boardY, lampAt, shotAt, planeAt } from "./story";
 const PX = (k: number) => -1.12 + 3 * k, POSTS = [-3, -2, -1, 0, 1], TOP = 3.62, SILL = 0.34;
 export class Term {
-  root = new THREE.Group(); private back = new THREE.Group(); private front = new THREE.Group(); private board: THREE.MeshBasicMaterial; private lamp = tintMat(); private gl: Glows; private bg: Glows; private plane = new Plane(); private phone = new Phone();
+  root = new THREE.Group(); private back = new THREE.Group(); private front = new THREE.Group(); private bd = new THREE.Group(); private board: THREE.MeshBasicMaterial; private lamp = tintMat(); private gl: Glows; private bg: Glows; private plane = new Plane(); private phone = new Phone();
   constructor() {
     const R = this.root, C = cleanMat(); R.add(this.back, this.front, this.plane.root, this.phone.root);
     // the floor: one calm teal field with very broad square slabs
@@ -26,8 +26,8 @@ export class Term {
     // the lamps: a flat square on every post
     { const b = new Bat(); for (const k of POSTS) b.add(rbox(0.36, 0.36, 0.1, 0.07, 5), this.lamp, TRS(PX(k), 2.42, WIN_Z + 0.2)); outline(b.build(this.front, false), 0.004); this.gl = new Glows(R, POSTS.map((k) => ({ p: new THREE.Vector3(PX(k), 2.42, WIN_Z + 0.34), s: 2.3 })), 0.3, true); }
     // the right wall with the giant board
-    { const b = new Bat(); blk(b, 4.5, 4.9, 0, 8, WIN_Z - 0.2, 12, ["#f58a8a", "#ffc8a4"], 0.01, C, 1); blk(b, 4.42, 4.52, 0, 0.3, WIN_Z, 12, ["#c84a78", "#e0608a"], 0.03, C, 2); outline(b.build(R), 0.004); const q = new Bat(); blk(q, 4.3, 4.5, BOARD[1] - 0.54, BOARD[1] + 0.54, BOARD[2] - 1.3, BOARD[2] + 1.3, ["#231a5a", "#3a2f86"], 0.09, C, 5); outline(q.build(R, false), 0.004);
-      const map = canvasTex("ckBoard", 1500, 620, (g) => { g.beginPath(); g.roundRect(34, 34, 1432, 552, 46); g.fillStyle = "#141040"; g.fill(); g.font = `900 470px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffd23a"; g.fillText("8:43", 750, 334, 1300); }); this.board = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false }); const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.075), this.board); m.rotation.y = -Math.PI / 2; m.position.set(4.29, BOARD[1], BOARD[2]); m.layers.set(NOINK); m.renderOrder = 2; R.add(m); this.bg = new Glows(R, [{ p: new THREE.Vector3(4.1, BOARD[1], BOARD[2]), s: 4.6 }], 0.3, true); }
+    { const b = new Bat(); blk(b, 4.5, 4.9, 0, 8, WIN_Z - 0.2, 12, ["#f58a8a", "#ffc8a4"], 0.01, C, 1); blk(b, 4.42, 4.52, 0, 0.3, WIN_Z, 12, ["#c84a78", "#e0608a"], 0.03, C, 2); outline(b.build(R), 0.004); const q = new Bat(); R.add(this.bd); blk(q, 4.3, 4.5, BOARD[1] - 0.54, BOARD[1] + 0.54, BOARD[2] - 1.3, BOARD[2] + 1.3, ["#231a5a", "#3a2f86"], 0.09, C, 5); outline(q.build(this.bd, false), 0.004);
+      const map = canvasTex("ckBoard", 1500, 620, (g) => { g.beginPath(); g.roundRect(34, 34, 1432, 552, 46); g.fillStyle = "#141040"; g.fill(); g.font = `900 470px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffd23a"; g.fillText("8:43", 750, 334, 1300); }); this.board = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false }); const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.075), this.board); m.rotation.y = -Math.PI / 2; m.position.set(4.29, BOARD[1], BOARD[2]); m.layers.set(NOINK); m.renderOrder = 2; this.bd.add(m); this.bg = new Glows(R, [{ p: new THREE.Vector3(4.1, BOARD[1], BOARD[2]), s: 4.6 }], 0.3, true); }
     // the left end, far away
     { const b = new Bat(); blk(b, -10.6, -10.2, 0, 8, WIN_Z - 0.2, 12, ["#e87a9a", "#ffbfa8"], 0.01, C, 1); b.build(R); }
     // outside: three calm fields
@@ -42,7 +42,7 @@ export class Term {
   }
   update(id: number, f: number, L: LookDef, cam: THREE.Camera) {
     this.back.visible = id === 23; const k = lampAt(f), on = Math.min(1, k); this.lamp.color.set("#e88a86").lerp(new THREE.Color("#ffd27a"), on); this.lamp.emissive.set("#ffb84a").multiplyScalar(0.75 * k); POSTS.forEach((_, i) => this.gl.col(i, new THREE.Color("#ffa040"), 0.42 * k)); this.gl.commit(k > 0.01);
-    const b = shotAt(f).id === 3 ? boardAt(f) : 0.95; this.board.color.setRGB(b, b, b); this.bg.col(0, new THREE.Color("#ffb43a"), id === 3 ? 0.12 + 0.3 * (b - 1) : 0); this.bg.commit(id === 3);
+    this.bd.position.y = boardY(f); const b = shotAt(f).id === 3 ? boardAt(f) : 0.95; this.board.color.setRGB(b, b, b); this.bg.col(0, new THREE.Color("#ffb43a"), id === 3 ? 0.12 + 0.3 * (b - 1) : 0); this.bg.commit(id === 3);
     this.plane.update(id, f, planeAt(f), L); this.phone.update(id, f, L, cam);
   }
 }
