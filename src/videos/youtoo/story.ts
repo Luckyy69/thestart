@@ -75,7 +75,7 @@ export type View = { id: number; clip: "full" };
 export const viewsAt = (f: number): View[] => { const s = SHOTS.find((q) => f >= q.a && f < q.b); return [{ id: s ? s.id : 1, clip: "full" }]; };
 export const shotAt = (f: number) => SHOTS[viewsAt(f)[0].id - 1];
 /** THE CAPTION HEIGHT per shot (allowed .74 - .81) and the caption's middle */
-const CY: Record<number, number> = { 1: 0.79, 2: 0.8, 3: 0.805, 4: 0.79, 5: 0.81, 6: 0.805, 7: 0.78, 8: 0.79, 9: 0.79, 10: 0.805, 11: 0.805, 12: 0.81, 13: 0.81, 14: 0.784, 15: 0.774, 16: 0.79, 17: 0.8, 18: 0.79, 19: 0.79, 20: 0.79, 21: 0.79, 22: 0.79 };
+const CY: Record<number, number> = { 1: 0.81, 2: 0.81, 3: 0.81, 4: 0.745, 5: 0.81, 6: 0.795, 7: 0.78, 8: 0.79, 9: 0.79, 10: 0.805, 11: 0.805, 12: 0.81, 13: 0.81, 14: 0.784, 15: 0.774, 16: 0.79, 17: 0.8, 18: 0.79, 19: 0.79, 20: 0.79, 21: 0.79, 22: 0.79 };
 export const CAP_Y: [number, number, number][] = SHOTS.map((s) => [s.a, s.b + (s.b === TOTAL ? 1 : 0), CY[s.id]]);
 export const CAP_X: [number, number, number][] = [];
 
@@ -131,7 +131,7 @@ export const originOf = (p: Place): V3 => ({ tree: TREE, back: BACK, door: DOOR,
 export const TAB = { x0: -1.34, x1: 0.55, z0: 0.36, z1: 1.12, y: 0.72 }, CART = { x0: -2.24, x1: -1.4, z0: 0.4, z1: 1.08, y: 0.72 };
 export const PLATE: V3 = [-0.7, TAB.y, 0.74], CARTP: V3 = [-1.82, CART.y, 0.74];
 /** THE PANDA's place: behind the table, to BEAN's right hand */
-export const PANDA: V3 = [-0.82, 0, -0.14];
+export const PANDA: V3 = [-0.76, 0, -0.14];
 /** the terraces behind [z front, z back, floor y] */
 export const DECKS: [number, number, number][] = [[-2.3, 4.2, 0], [-4.7, -2.3, 0.4], [-7.4, -4.7, 0.95]];
 
@@ -145,7 +145,7 @@ export const LID = { w: 0.37, h: 0.33, d: 0.34 };
 export const lidAt = (f: number): { p: V3; rz: number; sq: number; closed: boolean } => {
   const id = shotAt(f).id, Q = (x: number, y: number): V3 => [x, y, PLATE[2]], y0 = TAB.y + 0.035, C: V3 = [CARTP[0], CART.y + 0.004, CARTP[2]];
   /** u 0 = closed over the plate .. 1 = on the cart: a low glide to the side, under the chins */
-  const go = (u: number): { p: V3; rz: number } => { const e = clamp01(u); return { p: Q(PLATE[0] + (C[0] - PLATE[0]) * e, y0 + (C[1] - y0) * e + 0.2 * Math.sin(Math.PI * Math.pow(e, 0.55))), rz: -0.26 * Math.sin(Math.PI * Math.min(1, e * 1.05)) }; };
+  const go = (u: number): { p: V3; rz: number } => { const e = clamp01(u); return { p: Q(PLATE[0] + (C[0] - PLATE[0]) * e, y0 + (C[1] - y0) * e + 0.07 * Math.sin(Math.PI * Math.pow(e, 0.55))), rz: -0.16 * Math.sin(Math.PI * Math.min(1, e * 1.05)) }; };
   if (id === 1) { const g = go(f >= BEAT.lidLands ? 1 : LID0 + (1 - LID0) * Math.pow(f / BEAT.lidLands, 1.15)); return { ...g, sq: ring(f, BEAT.lidLands, -0.08, 3, 1.0), closed: false }; }
   if (id === 17) { const o = 0.075 * smooth((f - 545) / 4) * (f < BEAT.clap ? 1 : 1 - clamp01((f - BEAT.clap) / 2)); return { p: Q(PLATE[0], y0 + o + 0.02 * arc((f - BEAT.clap - 2) / 4)), rz: 1.5 * o, sq: ring(f, BEAT.clap + 2, -0.1, 3, 1.0), closed: true }; }
   if (id === 22) {
@@ -159,9 +159,9 @@ export const lidAt = (f: number): { p: V3; rz: number; sq: number; closed: boole
 };
 /** THE LASAGNE: h = its height (1 = at rest, it bounces), on 0 / 1, wob = the layers shiver (rad-like clock) */
 export const foodAt = (f: number): { on: boolean; h: number; wob: number; steam: number } => {
-  const id = shotAt(f).id; if (id === 1) return { on: true, h: 1 + 0.55 * Math.exp(-f / 4.2) * Math.cos(f * 0.62 - 0.5) - 0.02 + 0.06 * swing(f, 31, 1, 4, 0.9), wob: Math.exp(-f / 9), steam: 1 };
+  const id = shotAt(f).id; if (id === 1) return { on: true, h: 1 + 0.22 * Math.exp(-f / 4.2) * Math.cos(f * 0.62 - 0.5) - 0.02 + 0.06 * swing(f, 31, 1, 4, 0.9), wob: Math.exp(-f / 9), steam: 1 };
   if (id === 2) return { on: true, h: 1 + ring(f, 47, 0.16, 5, 0.75), wob: Math.exp(-(f - 46) / 9), steam: 1 };
-  if (id === 22) return { on: f < 730 || f >= BEAT.lidNextDown + 1, h: f >= 763 ? 0.86 + 0.5 * smooth((f - 763) / 5) : 0.86, wob: 0, steam: f > 730 ? 0 : 0.5 };
+  if (id === 22) return { on: f < 730 || f >= BEAT.lidNextDown + 1, h: f >= 763 ? 0.86 + 0.3 * smooth((f - 763) / 5) : 0.86, wob: 0, steam: f > 730 ? 0 : 0.5 };
   return { on: true, h: id === 17 ? 0.86 : 1, wob: 0, steam: id === 21 ? 0.7 : 0.4 };
 };
 /** THE TWO BOARDS lie on the table and slam up: 0 = flat, 1 = upright (they fall towards the lens again) */
@@ -192,7 +192,7 @@ export const doorAt = (f: number): number => (shotAt(f).id !== 15 ? 0 : clamp01(
 export type Panda = { on: boolean; p: V3; bow: number; sq: number; lid: number; look: [number, number]; brow: number; mouth: "smile" | "flat" | "o"; cheek: number; chew: number; tilt: number; lean: number; blush: number };
 export const pandaAt = (f: number): Panda => {
   const id = shotAt(f).id, o: Panda = { on: [1, 2, 4, 6, 17, 21, 22].includes(id), p: [...PANDA], bow: 0, sq: 0.008 * Math.sin(f * 0.262), lid: 0.18, look: [0.55, 0], brow: 0, mouth: "smile", cheek: 0, chew: 0, tilt: 0, lean: 0, blush: 0.6 };
-  if (id === 1) { o.bow = k1(f, [[0, 0.36], [2, 0.36], [12, 0], [28, 0], [35, 0.42], [45, 0.0]]); o.lid = Math.max(0.16, f > 20 ? smooth(o.bow * 2.6) : 0.3 * smooth(o.bow * 2)); o.look = [0.7, 0.05]; o.sq += 0.02 * win(f, 14, 24, 3, 6); o.mouth = f >= 30 && f < 46 && Math.floor((f - 30) / 4) % 2 === 0 ? "o" : "smile"; o.tilt = 0.03 * Math.sin(f * 0.2); return o; }
+  if (id === 1) { o.bow = k1(f, [[0, 0.14], [2, 0.14], [12, 0], [28, 0], [35, 0.42], [45, 0.0]]); o.lid = Math.max(0.16, f > 20 ? smooth(o.bow * 2.6) : 0.3 * smooth(o.bow * 2)); o.look = [0.7, 0.05]; o.sq += 0.02 * win(f, 14, 24, 3, 6); o.mouth = f >= 30 && f < 46 && Math.floor((f - 30) / 4) % 2 === 0 ? "o" : "smile"; o.tilt = 0.03 * Math.sin(f * 0.2); return o; }
   if (id === 2) { o.lid = 0.9 * win(f, 47, 57, 2, 3) + 0.15; o.look = [0, 0.3]; o.mouth = f < 50 ? "o" : "smile"; o.sq += 0.03 * win(f, 46, 56, 2, 5); o.brow = 0; o.tilt = -0.03; return o; }
   if (id === 4) { o.sq = 0; o.lid = 0.12; o.look = [0.75, 0]; o.brow = 0.25 + 0.75 * smooth((f - 119) / 3); o.mouth = "flat"; return o; }
   if (id === 6) { o.sq = 0; o.lid = lidEnv(f, 158, 1, 1, 1) * 0.8 + 0.15; o.look = [0.8, 0]; o.brow = 1; o.mouth = "flat"; return o; }
@@ -200,7 +200,7 @@ export const pandaAt = (f: number): Panda => {
   if (id === 18) { o.look = [0.7, 0]; o.lid = 0.3; o.mouth = "smile"; o.bow = 0.3 * win(f, 590, 604, 4, 6); return o; }
   if (id === 21) { const m = smooth((f - BEAT.looksMeal) / 4), b = smooth((f - BEAT.looksBean) / 4), t = smooth((f - BEAT.thinks) / 5), n = smooth((f - BEAT.nod1 + 2) / 3); o.look = [0.6 * (1 - m) - 0.1 * m + 0.85 * b * (1 - t) - 0.3 * t * (1 - n) + 0.6 * n, 0.95 * m * (1 - b) - 0.9 * t * (1 - n)]; o.lid = 0.15 + 0.2 * m * (1 - b) + 0.7 * lidEnv(f, 687, 1, 1, 1); o.brow = 0.7 * b * (1 - n) + 0.3 * t * (1 - n); o.mouth = n > 0.5 ? "smile" : "flat"; o.tilt = -0.05 * m * (1 - b) + 0.07 * t * (1 - n); o.bow = 0.32 * arc((f - BEAT.nod1) / 7) + 0.4 * arc((f - BEAT.nod2) / 8); o.lid = Math.max(o.lid, 0.9 * smooth(o.bow * 3.4)); return o; }
   if (id === 22) {
-    const full = f >= 731 && f < BEAT.gulp + 2; o.bow = k1(f, [[713, 0.1], [716, 0], [719, 0], [725, 1.12], [730, 1.06], [736, 0], [756, 0], [759, 0.72], [761, 0.66], [764, 0.06], [766, 0.06], [768, 0.36]]);
+    const full = f >= 731 && f < BEAT.gulp + 2; o.bow = k1(f, [[713, 0.1], [716, 0], [719, 0], [725, 0.92], [730, 0.88], [736, 0], [756, 0], [759, 0.72], [761, 0.66], [764, 0.06], [766, 0.06], [768, 0.14]]);
     o.cheek = full ? 1 - 0.0 * f : f < 731 ? 0 : 1 - smooth((f - BEAT.gulp - 2) / 2.5); if (f >= 731 && f < BEAT.gulp) { const c = (f - 736) * 0.92; o.chew = Math.sin(c); o.sq += 0.012 * Math.cos(2 * c); }
     o.look = f < 731 ? [0.3, 0.5] : [0.75 - 0.75 * win(f, 741, 750, 2, 2), 0]; o.lid = f > 758 ? Math.max(0.16, 0.3 * smooth(o.bow * 2) + 0.7 * smooth((o.bow - 0.4) * 2.5)) : Math.max(0.42, smooth(o.bow * 1.8)); if (f >= 736 && f < 757) o.lid = 0.44 + 0.5 * lidEnv(f, 747, 1.5, 1, 1.5); o.mouth = f >= 731 && f < 757 ? "flat" : "smile"; o.sq += -0.05 * win(f, BEAT.gulp - 2, BEAT.gulp + 5, 2, 4); if (f >= 763) o.look = [0.7, 0.05]; o.brow = 0.0; return o;
   }
@@ -428,11 +428,11 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
   return { f, pos: Q, look: [Q[0] - Math.sin(a) * Math.cos(pt) * d, Q[1] + Math.sin(pt) * d, Q[2] - Math.cos(a) * Math.cos(pt) * d], fov, roll: o.roll ?? 0, ease: o.ease };
 };
 const X = (x: number, y = 0, z = 0): V3 => [x, y, z], K = (x: number, y: number, z: number): V3 => at(KIT, x, y, z), R = (x: number, y: number, z: number): V3 => at(TRK, x, y, z);
-const CAM1 = (f: number, w: number, ease?: CK["ease"]) => FR(f, X(0), w, 0.45, 40, 0, { cy: 1.66, sx: 0.25, ease });
+const CAM1 = (f: number, w: number, ease?: CK["ease"]) => FR(f, X(0), w, 0.5, 40, 0, { cy: 1.2, sx: 0.227, ease });
 export const CAMS: Record<number, CK[]> = {
-  1: [CAM1(0, 1.58), CAM1(46, 1.54, "push")],
-  2: [FR(46, X(-0.72), 1.5, 0.405, 40, 0, { cy: 1.08, hy: 1.44 }), FR(63, X(-0.72), 1.42, 0.405, 40, 0, { cy: 1.08, hy: 1.44, ease: "push" })],
-  3: [FR(63, X(0), 1.16, 0.428, 40, 0, { cy: 0.95 }), FR(88, X(0), 1.1, 0.428, 40, 0, { cy: 0.95, ease: "push" }), FR(92, X(0), 1.13, 0.428, 40, 0, { cy: 0.95, ease: "hit" }), FR(113, X(0), 1.11, 0.428, 40, 0, { cy: 0.95, ease: "lin" })],
+  1: [CAM1(0, 1.5), CAM1(46, 1.46, "push")],
+  2: [FR(46, X(-0.7), 1.4, 0.415, 40, 0, { cy: 1.08, hy: 1.44 }), FR(63, X(-0.7), 1.32, 0.415, 40, 0, { cy: 1.08, hy: 1.44, ease: "push" })],
+  3: [FR(63, X(0), 1.1, 0.44, 40, 0, { cy: 0.82 }), FR(88, X(0), 1.04, 0.44, 40, 0, { cy: 0.82, ease: "push" }), FR(92, X(0), 1.07, 0.44, 40, 0, { cy: 0.82, ease: "hit" }), FR(113, X(0), 1.05, 0.44, 40, 0, { cy: 0.82, ease: "lin" })],
   4: [FR(113, X(0), 2.5, 0.565, 40, 14, { cy: 1.75, sx: 0.12 }), FR(129, X(0), 2.44, 0.565, 40, 14, { cy: 1.75, sx: 0.12, ease: "lin" })],
   5: [FR(129, X(0), 1.26, 0.405, 40, 12, { cy: 1.12, sx: 0.05 }), FR(150, X(0), 1.2, 0.405, 40, 12, { cy: 1.12, sx: 0.05, ease: "push" })],
   6: [FR(150, X(0), 2.6, 0.605, 42, -1, { cy: 1.5, sx: 0.12 }), FR(180, X(0), 2.5, 0.605, 42, -1, { cy: 1.5, sx: 0.12, ease: "push" })],
@@ -440,7 +440,7 @@ export const CAMS: Record<number, CK[]> = {
   8: [FR(193, K(0, STEP_Y, 0), 1.86, 0.43, 40, 0, { hy: 0.44, cy: 0.66 }), FR(244, K(0, STEP_Y, 0), 1.74, 0.43, 40, 0, { hy: 0.44, cy: 0.66, ease: "push" })],
   9: [FR(244, K(0.0, STEP_Y, 0), 1.84, 0.42, 40, -20, { hy: 0.5, cy: 0.78 }), FR(285, K(0.0, STEP_Y, 0), 1.74, 0.42, 40, -20, { hy: 0.5, cy: 0.78, ease: "push" })],
   10: [FR(285, K(0, STEP_Y, 0), 2.16, 0.5, 40, 0, { hy: 0.52, cy: 0.9 }), FR(335, K(0, STEP_Y, 0), 2.08, 0.5, 40, 0, { hy: 0.52, cy: 0.9, ease: "push" })],
-  11: [FR(335, K(0, STEP_Y, 0), 1.6, 0.42, 40, 0, { hy: 0.44, cy: 0.5 }), FR(377, K(0, STEP_Y, 0), 1.42, 0.42, 40, 0, { hy: 0.44, cy: 0.5, ease: "push" })],
+  11: [FR(335, K(0, STEP_Y, 0), 1.3, 0.485, 40, 13, { hy: 0.44, cy: 0.5 }), FR(345, K(0, STEP_Y, 0), 1.26, 0.485, 40, 13, { hy: 0.44, cy: 0.5, ease: "lin" }), FR(353, K(0, STEP_Y, 0), 1.08, 0.41, 40, 9, { hy: 0.44, cy: 0.46 }), FR(377, K(0, STEP_Y, 0), 1.01, 0.41, 40, 8, { hy: 0.44, cy: 0.46, ease: "push" })],
   12: [FR(377, K(0, STEP_Y, 0), 2.1, 0.56, 40, 0, { hy: 0.5, cy: 0.5 }), FR(398, K(0, STEP_Y, 0), 2.1, 0.56, 40, 0, { hy: 0.5, cy: 0.5, ease: "lin" }), FR(412, K(0, STEP_Y, 0), 3.3, 0.632, 48, 0, { hy: 0.44, cy: 0.62 }), FR(436, K(0, STEP_Y, 0), 3.4, 0.638, 48, 0, { hy: 0.44, cy: 0.62, ease: "lin" })],
   13: [FR(436, K(0.05, STEP_Y, 0), 2.24, 0.53, 40, 0, { hy: 0.5, cy: 0.75 }), FR(477, K(0.05, STEP_Y, 0), 2.16, 0.53, 40, 0, { hy: 0.5, cy: 0.75, ease: "push" })],
   14: [FR(477, K(0.0, STEP_Y, 0), 2.18, 0.51, 40, 7, { hy: 0.44, cy: 0.62 }), FR(504, K(0.0, STEP_Y, 0), 2.1, 0.51, 40, 7, { hy: 0.44, cy: 0.62, ease: "push" })],
@@ -451,7 +451,7 @@ export const CAMS: Record<number, CK[]> = {
   19: [FR(608, R(0.03, 0, RACE.start), 2.26, 0.54, 40, 0, { hy: 0.42, cy: 0.8 }), FR(633, R(0.03, 0, RACE.start), 2.18, 0.54, 40, 0, { hy: 0.42, cy: 0.8, ease: "push" }), FR(644, R(0.03, 0, RACE.start), 2.18, 0.54, 40, 0, { hy: 0.42, cy: 0.8, ease: "lin" })],
   20: [FR(644, R(0.0, 0, 0.6), 1.7, 0.56, 40, 0, { hy: 0.36, cy: 0.95 }), FR(667, R(0.0, 0, 0.6), 1.62, 0.56, 40, 0, { hy: 0.36, cy: 0.95, ease: "push" })],
   21: [FR(667, X(0), 1.66, 0.488, 40, 15, { cy: 1.5, sx: 0.23 }), FR(713, X(0), 1.6, 0.488, 40, 15, { cy: 1.5, sx: 0.23, ease: "push" })],
-  22: [CAM1(713, 1.62), CAM1(757, 1.56, "push"), CAM1(768, 1.58, "lin")],
+  22: [CAM1(713, 1.52), CAM1(757, 1.48, "push"), CAM1(768, 1.5, "lin")],
 };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

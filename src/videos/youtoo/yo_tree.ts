@@ -15,7 +15,7 @@ const TEAL: Rmp[] = [["#0c5c6a", "#22a8a0"], ["#0e6472", "#2cb4aa"]], WOOD: Rmp 
 /** a deck of broad boards with a thick wooden edge; every board is laid in short pieces (a long triangle that runs past the lens gets a wrong depth in single frames) */
 const deck = (B: Bat, x0: number, x1: number, z0: number, z1: number, y: number, bw = 0.98) => { const n = Math.round((x1 - x0) / bw), w = (x1 - x0) / n; for (let i = 0; i < n; i++) for (let a = z0, j = 0; a < z1 - 0.13; j++) { const e = Math.min(z1 - 0.12, a + (j === 0 && i % 2 ? 0.8 : 1.6)); blk(B, x0 + i * w + 0.004, x0 + (i + 1) * w - 0.004, y - 0.14, y, a, e, TEAL[i % 2], 0.012); a = e; } blk(B, x0 - 0.06, x1 + 0.06, y - 0.42, y + 0.012, z1 - 0.13, z1, WOOD, 0.03); };
 /** a square table: the cloth hangs straight down */
-const table = (B: Bat, x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, c: Rmp, band: Rmp) => { blk(B, x0, x1, y0 + 0.05, y1, z0, z1, c, 0.018); blk(B, x0 - 0.008, x1 + 0.008, y0 + 0.2, y0 + 0.31, z0 - 0.008, z1 + 0.008, band, 0.008); };
+const table = (B: Bat, x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, c: Rmp, band: Rmp) => { blk(B, x0, x1, y0 + 0.05, y1, z0, z1, c, 0.018); const w = y0 < 0.01 && y1 < 0.75 ? 0.42 : 0.2; blk(B, x0 - 0.008, x1 + 0.008, y0 + w, y0 + w + 0.11, z0 - 0.008, z1 + 0.008, band, 0.008); };
 export type Lamp = { r: number; g: THREE.Group; mat: THREE.MeshBasicMaterial; p: THREE.Vector3 };
 const OFF = new THREE.Color("#ffd9a8"), DIM = new THREE.Color("#7a88d8"), ON = new THREE.Color("#ffcf4a");
 export class Tree {

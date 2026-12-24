@@ -4,6 +4,8 @@ import { Bat } from "./yo_bat";
 import { cleanMat, glowMat } from "./yo_mat";
 import { blk, Rmp } from "./yo_blk";
 import { outline } from "./yo_line";
+import { rbox } from "./yo_pkit";
+import { ramp } from "./yo_skit";
 import { NOINK } from "../bridge/ink";
 import { LID } from "./story";
 const grp = (p: THREE.Object3D) => { const g = new THREE.Group(); p.add(g); return g; };
@@ -16,9 +18,11 @@ export class Lasagne {
     this.g = grp(p); this.g.position.y = 0.036; let y = 0; const W = this.w, D = this.d, m = glowMat(0.16);
     for (const [h, c, o] of LAY) { const g = grp(this.g), B = new Bat(); blk(B, -W - o, W + o, y, y + h, -D - o, D + o, c, Math.min(0.012, h * 0.4), m); outline(B.build(g, true), 0.003, 0.7); this.L.push(g); y += h; }
     const g = grp(this.g), B = new Bat(); blk(B, -W - 0.012, W + 0.012, y, y + 0.03, -D - 0.012, D + 0.012, ["#f0982c", "#ffd45c"], 0.013, m);
-    // the baked top: broad square patches of cheese that lap over the front edge, a square of sauce, two flat square basil leaves
-    for (const [x0, x1, h, c] of [[-0.24, -0.1, 0.052, ["#ffb83c", "#fff0a0"]], [-0.055, 0.07, 0.036, ["#ff9a34", "#ffdc70"]], [0.115, 0.235, 0.06, ["#ffb83c", "#fff0a0"]]] as [number, number, number, Rmp][]) blk(B, x0, x1, y + 0.03 - h, y + 0.04, D - 0.09, D + 0.026, c, 0.012, m); outline(B.build(g, true), 0.003, 0.8);
-    const T = new Bat(); blk(T, -0.13, 0.13, y + 0.026, y + 0.052, -0.13, 0.1, ["#c81e28", "#ff5a3c"], 0.012, m); blk(T, -0.085, 0.02, y + 0.05, y + 0.068, -0.08, 0.05, ["#1c8a4c", "#62d070"], 0.008, m); blk(T, -0.0, 0.1, y + 0.05, y + 0.078, -0.07, 0.06, ["#1f9450", "#7ae07c"], 0.008, m); outline(T.build(g, true), 0.003, 0.8); this.L.push(g);
+    // ONE flat square sheet of cheese on top: its front edge hangs over a little, gently wavy; one square leaf of basil
+    const ch: Rmp = ["#ffc248", "#fff0a0"], X = W + 0.026, S = new THREE.Shape(), e = (x: number) => y - 0.012 + 0.009 * Math.sin(x * 21 + 0.6) + 0.004 * Math.sin(x * 43); blk(B, -X, X, y + 0.026, y + 0.05, -D - 0.026, D + 0.022, ch, 0.008, m);
+    S.moveTo(-X, y + 0.044); S.lineTo(X, y + 0.044); for (let i = 0; i <= 40; i++) { const x = X - (2 * X * i) / 40; S.lineTo(x, e(x)); } S.closePath(); B.add(ramp(new THREE.ExtrudeGeometry(S, { depth: 0.02, bevelEnabled: false }), new THREE.Matrix4().makeTranslation(0, 0, D + 0.013), ch[0], ch[1]), m); outline(B.build(g, true), 0.003, 0.8);
+    const T = new Bat(), M4 = new THREE.Matrix4().makeRotationX(0.3).setPosition(0.0, y + 0.074, 0.02), leaf = (w: number, h: number, d: number, c: Rmp, dy: number) => T.add(ramp(rbox(w, h, d, 0.006, 3), M4.clone().multiply(new THREE.Matrix4().makeTranslation(0, dy, 0)), c[0], c[1]), m); leaf(0.17, 0.018, 0.15, ["#1c8a4c", "#62d070"], 0); outline(T.build(g, true), 0.003, 0.8);
+    const V = new Bat(); V.add(ramp(rbox(0.012, 0.004, 0.13, 0.002, 2), M4.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0.0105, 0)), "#17784a", "#17784a"), m); V.build(g, false, NOINK); this.L.push(g);
   }
   pose(h: number, wob: number, f: number) { this.g.scale.set(1 - 0.35 * (h - 1), Math.max(0.05, h), 1 - 0.35 * (h - 1)); this.L.forEach((g, i) => (g.position.x = 0.014 * wob * Math.sin(f * 1.05 - i * 0.7) * (i / this.L.length))); }
 }

@@ -34,9 +34,11 @@ const mixLook = (a: LookDef, b: LookDef, k: number): LookDef => {
   return mv(a, b) as LookDef;
 };
 /** the shot's look at frame f: every LOOK_RAMP of this shot applied in order */
+/** the kitchen goes dark in three clonks */
+const darkSteps = (f: number) => 0.36 * clamp((f - 335) / 2) + 0.32 * clamp((f - 340) / 2) + 0.32 * clamp((f - 345) / 2);
 export const lookAt = (id: number, f: number): LookDef => {
   let LK = LOOKS[SHOTS[id - 1].look];
-  for (const [i, , to, f0, f1] of LOOK_RAMPS) if (i === id && f > f0) { const g = clamp((f - f0) / Math.max(1, f1 - f0)); LK = mixLook(LK, LOOKS[to], g * g * (3 - 2 * g)); }
+  for (const [i, , to, f0, f1] of LOOK_RAMPS) if (i === id && f > f0) { const g = clamp((f - f0) / Math.max(1, f1 - f0)); LK = mixLook(LK, LOOKS[to], id === 11 ? darkSteps(f) : g * g * (3 - 2 * g)); }
   return LK;
 };
 const clamp = (v: number) => Math.max(0, Math.min(1, v));

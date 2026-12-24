@@ -16,11 +16,14 @@ const massPath = (g: G, W: number, H: number, m: number, seed: number, amp: numb
 /** kind "sheet": one broad flat sheet with two tiers of light; "crown": 3 - 4 broad flat tiers lying on each other like roof tiles, each a little further to one side: a crown of foliage, no leaves, no balls */
 const massTex = (key: string, w: number, h: number, c: [string, string, string], seed: number, ink: string, lw: number, kind: "sheet" | "crown" = "sheet") => { const W = w >= h ? 1536 : Math.round((2048 * w) / h), H = Math.max(192, Math.round((W * h) / w)); return canvasTex("yoMass" + key, W, H, (g) => {
   g.lineJoin = "round"; const amp = kind === "sheet" && w > 95 && h < 12 && lw > 0 ? H * 0.085 : Math.min(H * 0.045, 26), px = lw, fill = (y0: number, y1: number, a: string, b: string) => { const q = g.createLinearGradient(0, H * y0, 0, H * y1); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fill(); };
-  if (kind === "crown") { const n = 4; for (let i = n - 1; i >= 0; i--) { const y0 = [0, 0.2, 0.42, 0.66][i], y1 = [0.4, 0.62, 0.84, 1][i], sh = Math.sin(seed * 3 + i * 2.4), wd = [0.3, 0.12, 0.02, 0.16][i], x0 = Math.max(0, wd + 0.09 * sh), x1 = Math.min(1, 1 - wd + 0.09 * sh), r = (H * (y1 - y0)) * 0.5, P = () => massPath(g, W, H, px, seed + i * 1.7, amp, r, y0, y1, x0, x1); P(); fill(y0, y1, c[1], c[0]);
-    g.save(); P(); g.clip(); massPath(g, W, H, px, seed + i * 1.7 + 0.25, amp, r * 0.8, y0 - 0.02, y0 + (y1 - y0) * 0.5, x0 + 0.16, x1 + 0.2); g.globalAlpha = 0.8; fill(y0, y0 + (y1 - y0) * 0.5, c[2], c[1]); g.globalAlpha = 1; g.restore(); P(); g.lineWidth = px; g.strokeStyle = ink; g.stroke(); } return; }
-  massPath(g, W, H, px, seed, amp, 120); fill(0, 1, c[1], c[0]); g.save(); massPath(g, W, H, px, seed, amp, 120); g.clip();
-  for (const [y0, y1, x0, x1, a] of [[0.04, 0.4, 0.2, 1.02, 0.85], [0.46, 0.74, 0.42, 1.02, 0.55]]) { massPath(g, W, H, px, seed + 5 * y0 + 1, amp * 0.9, 90, y0, y1, x0, x1); g.globalAlpha = a; fill(y0, y1, c[2], c[1]); } g.globalAlpha = 1; g.restore();
-  massPath(g, W, H, px, seed, amp, 120); g.lineWidth = px; g.strokeStyle = ink; if (px > 0) g.stroke(); }); };
+  if (kind === "crown") { // three broad flat plates, the lower ones wider: nearly straight wavy edges, square ends, matte: one flat green, a lighter flat top, a darker flat foot
+    for (const [y0, y1, x0, x1, q] of [[0.64, 1, 0.0, 1.0, 0], [0.32, 0.7, 0.05, 0.95, 1], [0, 0.38, 0.13, 0.87, 2]] as [number, number, number, number, number][]) {
+      const L = px + (W - 2 * px) * x0, R = px + (W - 2 * px) * x1, T = px + 14 + (H - 2 * px - 28) * y0, B = px + 14 + (H - 2 * px - 28) * y1, r = Math.min(26, (B - T) * 0.12), e = (x: number, ph: number) => 7 * Math.sin((x / W) * 15 + seed + q * 2.1 + ph) + 4 * Math.sin((x / W) * 34 + seed * 2 + q + ph);
+      const P = (t: number, b: number, k = 0) => { g.beginPath(); g.moveTo(L, t + r); g.quadraticCurveTo(L, t + e(L, k), L + r, t + e(L + r, k)); for (let x = L + r; x <= R - r; x += 10) g.lineTo(x, t + e(x, k)); g.quadraticCurveTo(R, t + e(R, k), R, t + r); g.lineTo(R, b - r); g.quadraticCurveTo(R, b + e(R, 2), R - r, b + e(R - r, 2)); for (let x = R - r; x >= L + r; x -= 10) g.lineTo(x, b + e(x, 2)); g.quadraticCurveTo(L, b + e(L, 2), L, b - r); g.closePath(); };
+      const h = B - T; P(T, B); g.fillStyle = c[1]; g.fill(); g.save(); P(T, B); g.clip(); g.fillStyle = c[2]; g.fillRect(0, T - 20, W, 20 + h * 0.3); g.beginPath(); g.moveTo(0, T + h * 0.3 - 1); g.lineTo(W, T + h * 0.3 - 1); for (let x = W; x >= 0; x -= 10) g.lineTo(x, T + h * 0.3 + 9 + e(x, 1)); g.closePath(); g.fill(); g.fillStyle = c[0]; g.beginPath(); g.moveTo(0, B + 20); for (let x = 0; x <= W; x += 10) g.lineTo(x, B - h * 0.27 + e(x, 3)); g.lineTo(W, B + 20); g.closePath(); g.fill(); g.restore(); P(T, B); g.lineWidth = px; g.strokeStyle = ink; g.stroke(); } return; }
+  massPath(g, W, H, px, seed, amp, 34); fill(0, 1, c[1], c[0]); g.save(); massPath(g, W, H, px, seed, amp, 34); g.clip();
+  for (const [y0, y1, x0, x1, a] of [[0.04, 0.4, 0.2, 1.02, 0.85], [0.46, 0.74, 0.42, 1.02, 0.55]]) { massPath(g, W, H, px, seed + 5 * y0 + 1, amp * 0.9, 30, y0, y1, x0, x1); g.globalAlpha = a; fill(y0, y1, c[2], c[1]); } g.globalAlpha = 1; g.restore();
+  massPath(g, W, H, px, seed, amp, 34); g.lineWidth = px; g.strokeStyle = ink; if (px > 0) g.stroke(); }); };
 /** THE SHEET: one flat bank with a gently wavy edge all round and a slanting front; four broad flat bands of light inside */
 const sheetTex = () => canvasTex("yoSheet", 2048, 482, (g) => { const W = 2048, H = 482, top = (x: number) => 26 + 9 * Math.sin(x / 90) + 5 * Math.sin(x / 41 + 1), bot = (x: number) => H - 30 + 9 * Math.sin(x / 110 + 2) + 4 * Math.sin(x / 47), fr = (y: number) => W - 150 + 118 * ((y / H) ** 1.4) + 12 * Math.sin(y / 38);
   const P = () => { g.beginPath(); g.moveTo(-10, top(0)); for (let x = 0; x <= fr(top(W)) - 24; x += 8) g.lineTo(x, top(x)); for (let y = top(W) + 18; y <= bot(W) - 18; y += 6) g.lineTo(fr(y), y); for (let x = fr(bot(W)) - 24; x >= 0; x -= 8) g.lineTo(x, bot(x)); g.lineTo(-10, bot(0)); g.closePath(); }; g.lineJoin = "round";
@@ -43,13 +46,11 @@ export class Forest {
     this.card(T("f3", 62, 15, ["#1f7a58", "#3a9a5c", "#74bc5e"], 6.4, I, 6), 62, 15, -4, -4.1, -36, W1, D2, 5);
     this.card(T("t1", 6, 64, ["#6a3450", "#8a4a50", "#c87850"], 7.7, I, 14), 6, 64, -13.6, 8, -31, W1, D2, 6);
     this.card(T("t2", 7, 64, ["#6a3450", "#94504e", "#d88850"], 8.9, I, 14), 7, 64, 13.4, 8, -30, W1, D2, 6);
-    this.card(T("f4", 25, 9, ["#157058", "#2a9462", "#5cb866"], 9.1, I, 8, "crown"), 25, 9, -17.5, 8.2, -29, W1, D2, 7);
-    this.card(T("f5", 25, 9.5, ["#157058", "#30986a", "#78c464"], 10.3, I, 8, "crown"), 25, 9.5, 18.6, 9.4, -28, W1, D2, 7);
     this.card(T("f6", 40, 10, ["#0c5c50", "#1c8060", "#3ca068"], 11.6, I, 7), 40, 10, 2, -3.9, -24, W1, D2, 8);
     this.card(T("t3", 4.4, 56, ["#5a2c4c", "#80444e", "#b86a4c"], 12.7, I, 16), 4.4, 56, -9.4, 8, -19.5, W1, D2, 9);
-    this.card(T("f7", 15, 6, ["#0a544c", "#187a5e", "#3a9e62"], 13.4, I, 10, "crown"), 15, 6, -11.6, 6.6, -18.5, W1, D2, 10);
+    this.card(T("f7", 17, 5.4, ["#0f5a4c", "#1c8058", "#3a9e62"], 13.4, I, 9, "crown"), 17, 5.4, -13.9, 7.4, -18.5, W1, D2, 10);
     this.card(T("t4", 4.8, 56, ["#5a2c4c", "#8a4a4e", "#d07c4e"], 14.8, I, 16), 4.8, 56, 10.4, 8, -21, W1, D2, 9);
-    this.card(T("f8", 15, 6.4, ["#0a544c", "#1c8060", "#58b464"], 15.9, I, 10, "crown"), 15, 6.4, 12.8, 7.6, -20, W1, D2, 10);
+    this.card(T("f8", 17, 5.4, ["#0f5a4c", "#1c8058", "#46a862"], 15.9, I, 9, "crown"), 17, 5.4, 14.6, 7.8, -20, W1, D2, 10);
     // THE GIGANTIC SHEET: it slides in from the left right under the sun
     this.sheet = this.card(sheetTex(), 170, 38, 0, 29.5, -84, W1, "#7a8ae8", 1.2);
   }
