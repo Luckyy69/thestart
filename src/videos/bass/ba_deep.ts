@@ -11,9 +11,9 @@ export class Deep {
   constructor() {
     const R = this.root, C = cleanMat(), B = new Bat(); R.position.set(...DEEP);
     // the tower: square boxes, one square membrane each
-    for (let i = 0; i < 8; i++) { const y = 3 - i * 7.2, k = i / 8, x0 = -8.6, x1 = -2.4; blk(B, x0, x1, y - 7.05, y, -15, -9, [mixH("#2a2590", "#3a1a98", k), mixH("#4a46d8", "#4a2ac8", k)], 0.25, C); blk(B, x0 + 0.5, x1 - 0.5, y - 6.5, y - 0.55, -9.2, -8.7, ["#1c1660", "#2c2488"], 0.2, C); const g = new THREE.Group(), b = new Bat(); blk(b, -2.05, 2.05, -2.05, 2.05, -0.3, 0.3, ["#e8901a", "#ffd23a"], 0.25, C); blk(b, -1.2, 1.2, -1.2, 1.2, 0.2, 0.55, ["#d82a6a", "#ff5a8a"], 0.2, C); b.build(g); g.position.set((x0 + x1) / 2, y - 3.5, -8.6); R.add(g); this.mem.push(g); }
+    for (let i = 0; i < 8; i++) { const y = 3 - i * 7.2, k = i / 8, x0 = -9.2, x1 = -3.0; blk(B, x0, x1, y - 7.05, y, -15, -9, [mixH("#2a2590", "#3a1a98", k), mixH("#4a46d8", "#4a2ac8", k)], 0.25, C); blk(B, x0 + 0.5, x1 - 0.5, y - 6.5, y - 0.55, -9.2, -8.7, ["#1c1660", "#2c2488"], 0.2, C); const g = new THREE.Group(), b = new Bat(); blk(b, -2.05, 2.05, -2.05, 2.05, -0.3, 0.3, ["#e8901a", "#ffd23a"], 0.25, C); blk(b, -1.2, 1.2, -1.2, 1.2, 0.2, 0.55, ["#d82a6a", "#ff5a8a"], 0.2, C); b.build(g); g.position.set((x0 + x1) / 2, y - 3.5, -8.6); R.add(g); this.mem.push(g); }
     // the depth scale: square steps, each one bigger and deeper in colour than the one before
-    const P = ["#ffe04a", "#ffb03a", "#ff8a4a", "#ff6a7a", "#f05ab0", "#c05ae0", "#8a5af0", "#6a4af0"]; for (let i = 0; i < 8; i++) { const y = -3.5 - i * 6.6, w = 2.6 + 0.62 * i; blk(B, 7.6 - w, 9.5, y - 3.1, y, -12 - 0.3 * i, -8, [mixH(P[i], "#3a1a98", 0.35), P[i]], 0.22, C); }
+    const P = ["#ffe04a", "#ffb03a", "#ff8a4a", "#ff6a7a", "#f05ab0", "#c05ae0", "#8a5af0", "#6a4af0"]; for (let i = 0; i < 8; i++) { const y = -3.5 - i * 6.6, w = 2.6 + 0.62 * i; blk(B, 8.2 - w, 10.1, y - 3.1, y, -12 - 0.3 * i, -8, [mixH(P[i], "#3a1a98", 0.35), P[i]], 0.22, C); }
     // the sea floor: broad flat terraces
     blk(B, -200, 200, -118, -106, -200, 90, ["#3a1a98", "#3a2cc0"], 1, C); for (const [x, z, w, h] of [[-40, -62, 34, 16], [44, -76, 40, 22]]) blk(B, x - w / 2, x + w / 2, -108, -106 + h, z - w / 2, z + w / 2, ["#4a34c8", "#5a6af0"], 1.5, C);
     B.build(R);

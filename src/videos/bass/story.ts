@@ -259,7 +259,7 @@ export const seatAt = (who: Who, id: number): V3 => { const s = SHOTS[id - 1]; f
 /** HOPS [who, take-off, height m, frames in the air, crouch frames, squash]: staged jumps on top of the dances (landing = f + n; hook = hook clock) */
 export type HopDef = { w: Who; f: number; h: number; n: number; an: number; sq: number };
 export const HOPS: HopDef[] = [
-  { w: "bean", f: BEAT.ringHits + 2, h: 0.07, n: 8, an: 0, sq: 0.13 }, { w: "curl", f: BEAT.twelve - 1, h: 0.2, n: 13, an: 5, sq: 0.15 },
+  { w: "bean", f: BEAT.ringHits + 2, h: 0.07, n: 8, an: 0, sq: 0.13 }, { w: "curl", f: BEAT.twelve - 1, h: 0.1, n: 13, an: 5, sq: 0.15 },
 ];
 /** ONE-OFF EVENTS [frame, kick 0..1.6, what, shots]: camera bump + a hit in the sound (hook = hook clock) */
 export type Ev = { f: number; kick: number; id: string; in: number[] };

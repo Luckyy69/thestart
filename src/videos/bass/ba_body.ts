@@ -124,7 +124,7 @@ const torso = (p: Pen, s: Sit) => {
       if (F0 === "check") { for (let i = -3; i <= 3; i++) p.stroke([[(i / 3.2) * RX, -RY], [(i / 3.2) * RX * 1.04, RY]], 9, rgba(K.c2, 0.55)); for (let i = 0; i < 6; i++) band(M(-0.24 + 0.09 * i), 9, rgba(K.c2, 0.55)); }
       if (F0 === "square") { const q = rrect(tx - M(0.088), -M(0.1), tx + M(0.088), M(0.07), M(0.022)); p.poly(q, K.c2, 5); p.poly(rrect(tx - M(0.04), -M(0.053), tx + M(0.04), M(0.024), M(0.012)), c0, 0); }
       if (F0 === "vest" || F0 === "jacket") {   // a plain waistcoat; the jacket stays open at both sides, its flat square lapels
-        const V: P2[] = [[tx * 0.4 - M(0.13), -RY], [tx * 0.4 + M(0.13), -RY], [tx * 0.4 + M(0.128), RY], [tx * 0.4 - M(0.128), RY]]; p.poly(V, K.c2, ink); const n: P2[] = [[tx * 0.4 - M(0.085), -RY], [tx * 0.4 + M(0.085), -RY], [tx * 0.6, -M(0.1)]]; p.poly(n, "#fff0d0", ink); glow(p, tx * 0.4 - M(0.05), M(0.02), M(0.12), "#fff2b0", 0.45);
+        const V: P2[] = [[tx * 0.4 - M(0.13), -RY], [tx * 0.4 + M(0.13), -RY], [tx * 0.4 + M(0.128), RY], [tx * 0.4 - M(0.128), RY]]; p.poly(V, K.c2, ink); const n: P2[] = [[tx * 0.4 - M(0.085), -RY], [tx * 0.4 + M(0.085), -RY], [tx * 0.6, -M(0.1)]]; p.poly(n, "#fff0d0", ink); glow(p, tx * 0.4 - M(0.05), M(-0.02), M(0.26), "#ffffff", 0.16);
         for (const sd of [-1, 1]) { const e = tx * 0.4 + sd * M(0.128); if (F0 === "jacket") p.poly([[e - sd * M(0.045), -RY], [e + sd * M(0.06), -RY], [e + sd * M(0.06), -M(0.1)], [e - sd * M(0.002), -M(0.045)]], mul(c0, [1.12, 1.1, 1.06]), ink); }
       }
       if (F0 === "guard") {   // the guard's plain strong jacket: a broad yellow band round the chest's foot, one BIG flat square badge on the side of the chest (it travels round with him), a plain back with a yoke
