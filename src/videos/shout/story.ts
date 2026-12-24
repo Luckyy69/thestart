@@ -269,8 +269,8 @@ export const SIZE: Record<Who, number> = { bean: 1, mini: 1, v1: 1, v2: 1.02, v3
 /** which way the wind blows them (away from the middle) */
 export const SIDE: Partial<Record<Who, number>> = { v1: -1, v2: 1, v3: 1, v4: -1, v5: 1 };
 export const partOf = (_w: Who, _id: number): "all" | "car" | "head" => "all";
-export const inShot = (id: number): Who[] => { if (id >= 5 && id <= 9) return ["mini"]; if (id === 13) return ["bean"]; if (id === 4 || (id >= 11 && id <= 15)) return []; if (id === 1) return ["bean", "v3"]; return ["bean", ...VIS]; };
-const VP: Record<string, V3> = { v1: onTer(0, -20.5), v2: onTer(0, 22), v3: onTer(1, 14), v4: onTer(1, -15), v5: onTer(1, 33) };
+export const inShot = (id: number): Who[] => { if (id >= 5 && id <= 9) return ["mini"]; if (id === 13) return ["bean"]; if (id === 4 || (id >= 11 && id <= 15)) return []; if (id === 1) return ["bean", "v3"]; if (id === 3) return ["bean", "v2", "v3"]; return ["bean", ...VIS]; };
+const VP: Record<string, V3> = { v1: onTer(0, -17), v2: onTer(0, 22), v3: onTer(1, 14), v4: onTer(1, -15), v5: onTer(1, 33) };
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
@@ -382,10 +382,11 @@ export type Wave = { f0: number; src: V3; n: number; r0: number; v: number; dz: 
 const SUNNY = ["#ffd23c", "#ff8a2a"], COBW = ["#3f6bff", "#ffffff"], VOX: V3 = [0, 1.3, -1.62];
 const rings = (shot: number, f0: number, k: number, gap: number, o: Partial<Wave>): Wave[] => Array.from({ length: k }, (_, i) => ({ f0: f0 + i * gap, src: VOX, n: 4, r0: 0.55, v: 0.07, dz: -0.05, s: 0.24, life: 18, c: i % 2 ? COBW : SUNNY, shot, ...o }));
 const H1: Partial<Wave> = { src: [0.1, 1.5, -6.7], v: 0.2, dz: -0.02, s: 0.62, life: 15, r0: 1.15, n: 4 };
+const H3: Partial<Wave> = { src: [2.2, 1.5, -2.6], v: 0.13, s: 0.42, life: 17, r0: 0.9, dz: 0 };
 export const WAVES: Wave[] = [
   ...rings(1, -9, 2, 4, H1), ...rings(1, 0, 2, 4, H1), ...rings(1, 13, 3, 4, H1), ...rings(1, 26, 3, 4, H1),
   ...rings(2, BEAT.land, 4, 3, { v: 0.19, dz: -0.42, s: 0.56, n: 3, life: 20, r0: 0.8, src: [0, 1.35, -1.7] }),
-  ...rings(3, 91, 1, 4, {}), ...rings(3, 104, 2, 4, {}), ...rings(3, 117, 2, 4, {}),
+  ...rings(3, 85, 2, 4, H3), ...rings(3, 104, 2, 4, H3), ...rings(3, 117, 2, 4, H3),
   ...rings(10, BEAT.shout2, 4, 2, { v: 0.15, dz: -0.3, s: 0.34, life: 17 }),
   ...rings(12, BEAT.sing, 5, 2.5, { src: at(CITY, 0, 0.62, -0.3), r0: 0.55, v: 0.16, dz: -0.03, s: 0.27, life: 16, c: ["#ffe04a", "#ffffff"] }),
   ...rings(13, 510, 9, 5, { src: at(CITY, 0, 0.9, -0.6), r0: 0.5, v: 0.13, dz: -0.27, s: 0.34, life: 20, c: ["#ffe04a", "#ffffff"], n: 3 }),
@@ -422,7 +423,7 @@ export const CAMS: Record<number, CK[]> = {
   2: [FR(39, X(0), 1.86, 0.53, 44, 0, { cy: 2.05 }), FR(66, X(0), 1.72, 0.53, 44, 0, { cy: 2.0, ease: "push" }), FR(70, X(0), 1.6, 0.53, 44, 0, { cy: 2.0, ease: "hit" }), FR(87, X(0), 1.72, 0.535, 44, 0, { cy: 2.05, ease: "lin" })],
   3: [FR(87, X(0), 1.26, 0.46, 38, -47, { cy: 1.12, sx: 0.17 }), FR(131, X(0), 1.22, 0.46, 38, -47, { cy: 1.12, sx: 0.17, ease: "push" })],
   4: [FR(131, [WARD.x, WARD.y, WARD.z], 1.06, 0.575, 48, 6, { hy: 0.32, cy: 0.22, sx: 0.0 }), FR(162, [WARD.x, WARD.y, WARD.z], 1.0, 0.575, 48, 6, { hy: 0.32, cy: 0.22, sx: 0.0, ease: "push" })],
-  5: [FR(162, BR(-0.325, 0.3, 0), 1.66, 0.335, 40, 0, { cy: 1.0 }), FR(196, BR(-0.325, 0.5, 0), 1.62, 0.335, 40, 0, { cy: 1.0, ease: "push" }), FR(213, BR(-0.325, 1.02, 0), 1.62, 0.335, 40, 0, { cy: 1.0 })],
+  5: [FR(162, BR(-0.35, 0.3, 0), 1.68, 0.325, 40, 0, { cy: 1.0 }), FR(196, BR(-0.35, 0.5, 0), 1.66, 0.325, 40, 0, { cy: 1.0, ease: "push" }), FR(213, BR(-0.35, 1.02, 0), 1.66, 0.325, 40, 0, { cy: 1.0 })],
   6: [FR(213, at(EARS, 0, 0, 0), 1.6, 0.42, 44, 0, { cy: 1.2 }), FR(262, at(EARS, 0, 0, 0), 1.5, 0.42, 44, 0, { cy: 1.2, ease: "push" })],
   9: [FR(330, BR(GAL.x, GAL.y, GAL.z), 1.32, 0.46, 40, 0, { cy: 1.12, sx: -0.2 }), FR(369, BR(GAL.x, GAL.y, GAL.z), 1.26, 0.46, 40, 0, { cy: 1.12, sx: -0.2, ease: "push" })],
   10: [FR(369, X(0), 1.62, 0.575, 42, 32, { sx: 0.09, cy: 0.86 }), FR(388, X(0), 1.56, 0.575, 42, 32, { sx: 0.09, cy: 0.86 }), FR(427, X(0), 1.54, 0.575, 42, 32, { sx: 0.09, cy: 0.86, ease: "lin" })],
