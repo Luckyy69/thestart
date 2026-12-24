@@ -25,7 +25,7 @@ export const CAP_OFF: [number, number] = [-1, -1];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
 export const CAP_Y: [number, number, number][] = [[0, 69, 0.8], [69, 116, 0.8], [116, 151, 0.8], [151, 194, 0.81], [194, 230, 0.785], [230, 253, 0.79], [253, 283, 0.785], [283, 317, 0.79], [317, 367, 0.808], [367, 398, 0.8], [398, 426, 0.81], [426, 450, 0.79], [450, 484, 0.805], [484, 538, 0.808], [538, 571, 0.808], [571, 603, 0.808], [603, 633, 0.808], [633, 660, 0.808], [660, 711, 0.81], [711, 749, 0.79], [749, TOTAL + 1, 0.8]];
 /** the caption's middle per picture [from, to, x]: where it does not stand in the middle, there is somebody */
-export const CAP_X: [number, number, number][] = [[0, 69, 0.78], [151, 194, 0.72], [194, 230, 0.41]];
+export const CAP_X: [number, number, number][] = [[0, 69, 0.78], [151, 194, 0.72], [194, 230, 0.44]];
 /** THE LOOP grid: 856 frames = 64 beats = 16 bars of 4/4 at 134.6 BPM; beat k starts at frame k * 13.375 = sample k * 21400 (exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -178,7 +178,7 @@ export const phoneAt = (f: number): PhoneS => {
 };
 /** THE NUMBERS over his head: 8, :, 4, 3 as flat plates; they let go one after the other and tumble down behind his shoulders in a wide arc */
 export type NumS = { p: V3; r: number; ry: number; s: number; ch: number };
-export const numsAt = (f: number): NumS[] => { if (shotAt(f).id !== 2) return []; const X4 = [-0.405, -0.135, 0.135, 0.405], out: NumS[] = []; for (let i = 0; i < 4; i++) { const D = [BEAT.num1, BEAT.num2, BEAT.num4, BEAT.num3][i], sd = i < 2 ? -1 : 1, g = f - D, XE = [-0.52, -0.46, 0.46, 0.52][i]; let x = X4[i], y = 1.93 + 0.012 * Math.sin(f * 0.25 + i * 1.3), r = 0.02 * Math.sin(f * 0.2 + i), z = -0.12; if (g > -5) r += 0.12 * Math.sin(g * 1.7) * smooth((g + 5) / 5) * (g < 0 ? 1 : 0); if (g >= 0) { x += (XE - x) * smooth(g / 7); y += 0.035 * g - 0.0088 * g * g; r = sd * -0.09 * g; z = -0.12 - 0.33 * smooth(g / 5); if (y < -0.2) continue; } const a = Math.PI / 6; out.push({ p: [BEAN0[0] + x * Math.cos(a) + z * Math.sin(a), y, BEAN0[2] - x * Math.sin(a) + z * Math.cos(a)], r, ry: 0, s: 1, ch: i }); } return out; };
+export const numsAt = (f: number): NumS[] => { if (shotAt(f).id !== 2) return []; const X4 = [-0.39, -0.13, 0.13, 0.39], out: NumS[] = []; for (let i = 0; i < 4; i++) { const D = [BEAT.num1, BEAT.num2, BEAT.num4, BEAT.num3][i], sd = i < 2 ? -1 : 1, g = f - D, XE = [-0.41, -0.38, 0.38, 0.41][i]; let x = X4[i], y = 1.93 + 0.012 * Math.sin(f * 0.25 + i * 1.3), r = 0.02 * Math.sin(f * 0.2 + i), z = -0.12; if (g > -5) r += 0.12 * Math.sin(g * 1.7) * smooth((g + 5) / 5) * (g < 0 ? 1 : 0); if (g >= 0) { x += (XE - x) * smooth(g / 7); y += 0.035 * g - 0.0088 * g * g; r = sd * -0.09 * g; z = -0.12 - 0.33 * smooth(g / 5); if (y < -0.2) continue; } const a = Math.PI / 6; out.push({ p: [BEAN0[0] + x * Math.cos(a) + z * Math.sin(a), y, BEAN0[2] - x * Math.sin(a) + z * Math.cos(a)], r, ry: 0, s: 1, ch: i }); } return out; };
 /** the wall board clears its throat: it hops on its hooks (m) */
 export const boardY = (f: number) => (shotAt(f).id === 3 ? 0.13 * Math.max(0, Math.sin(clamp01((f - 125) / 7) * Math.PI)) + 0.09 * Math.max(0, Math.sin(clamp01((f - 141) / 6) * Math.PI)) + ring(f, 132, -0.02, 3, 1.2) + ring(f, 147, -0.015, 3, 1.2) : 0);
 /** the wall board: how bright its numbers burn */
@@ -281,13 +281,13 @@ export const SIZE: Record<Who, number> = { bean: 1, pa: 1, pb: 1.02, pc: 1, pd: 
 export const partOf = (_w: Who, _id: number): "all" | "top" | "head" => "all";
 export const inShot = (id: number): Who[] => { if (id === 5) return ["bean", "pc"]; if (id <= 4 || id === 24) return ["bean"]; if (id === 22) return ["pa", "pb", "bean"]; if (id === 23) return ["pc", "pd", "pe"]; if (id === 15 || id === 16 || id === 18) return ["t1"]; if (id === 17 || id === 19) return ["t1", "sci"]; return []; };
 /** in shot 23 the lens stands where BEAN stands and looks at them (+ x = screen-left) */
-export const STEP: V3 = [0, 0.24, 3.4];
-const SEATS: Partial<Record<Who, V3>> = { pa: [-2.18, 0, -1.37], pb: [-0.88, 0, -2.48], pc: [0.41, 0, 2.4], pd: [-0.41, 0, 2.4], pe: [0, STEP[1], STEP[2]] };
+export const STEP: V3 = [0, 0.1, 3.9];
+const SEATS: Partial<Record<Who, V3>> = { pa: [-2.18, 0, -1.37], pb: [-0.88, 0, -2.48], pc: [0.445, 0, 2.4], pd: [-0.445, 0, 2.4], pe: [0, STEP[1], STEP[2]] };
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
   if (w === "bean") return [...BEAN0]; if (w === "t1") return [...LAB]; if (w === "sci") { const e = id === 17 ? whip(f, BEAT.sciIn, 9, 0, 0.05) : 1; return at(LAB, 0.8, -1.12 * (1 - e), 0); }
-  if (id === 5) return [1.36, 0, -2.3]; return SEATS[w];
+  if (id === 5) return [1.28, 0, -2.3]; return SEATS[w];
 };
 export const growOf = (_w: Who, _f: number) => 1;
 export const seatAt = (who: Who, id: number): V3 => placeOf(who, SHOTS[id - 1].a) ?? [0, -50, 0];
@@ -420,7 +420,7 @@ export const CAMS: Record<number, CK[]> = {
   2: [FR(69, X(-0.27), 1.158, 0.57, 40, 30, { cy: 1.4 }), FR(116, X(-0.27), 1.1, 0.57, 40, 30, { cy: 1.4, ease: "push" })],
   3: [FR(116, X(-0.27), 1.42, 0.575, 40, -84, { cy: 1.2 }), FR(151, X(-0.27), 1.36, 0.575, 40, -84, { cy: 1.2, ease: "push" })],
   4: [FR(151, X(0.04, 0.06), 1.27, 0.45, 40, 13, { cy: 1.12 }), FR(194, X(0.04, 0.06), 1.21, 0.45, 40, 13, { cy: 1.12, ease: "push" })],
-  5: [FR(194, X(0.52), 2.2, 0.6, 40, 5, { cy: 1.3 }), FR(BEAT.dive, X(0.52), 2.14, 0.6, 40, 5, { cy: 1.3, ease: "push" }), FR(230, X(-0.27), 0.98, 0.5, 40, 0, { cy: 1.28, ease: "dive" })],
+  5: [FR(194, X(0.47), 2.2, 0.6, 40, 5, { cy: 1.3 }), FR(BEAT.dive, X(0.47), 2.16, 0.6, 40, 5, { cy: 1.3, ease: "push" }), FR(230, X(-0.27), 0.98, 0.5, 40, 0, { cy: 1.28, ease: "dive" })],
   6: [FR(230, HA(0, -2), 2.0, 0.5, 40, 0, { hy: 2.45, cy: 2.2 }), FR(237, HA(0, 0), 2.5, 0.6, 40, 0, { hy: 1.0, cy: 1.9 }), FR(253, HA(0, 0), 2.4, 0.6, 40, 0, { hy: 1.0, cy: 1.9, ease: "lin" })],
   7: [FR(253, HA(0, 0), 2.02, 0.6, 40, 0, { hy: 0.95, cy: 0.8 }), FR(283, HA(0, 0), 1.92, 0.6, 40, 0, { hy: 0.95, cy: 0.8, ease: "push" })],
   8: [FR(283, OX(0.035, WZ), 2.0, 0.55, 40, 0, { hy: WY, cy: WY + 0.1 }), FR(317, OX(0.035, WZ), 1.92, 0.55, 40, 0, { hy: WY, cy: WY + 0.1, ease: "push" })],
@@ -438,7 +438,7 @@ export const CAMS: Record<number, CK[]> = {
   20: [FR(660, OX(-0.06, WZ), 2.14, 0.6, 40, 0, { hy: CT + 0.42, cy: WY + 0.1 }), FR(711, OX(-0.06, WZ), 2.1, 0.6, 40, 0, { hy: CT + 0.42, cy: WY + 0.1, ease: "push" })],
   21: [FR(711, OX(0.28, WZ), 1.64, 0.565, 40, 9, { hy: CT + 0.42, cy: WY }), FR(749, OX(0.28, WZ), 1.58, 0.565, 40, 9, { hy: CT + 0.42, cy: WY, ease: "push" })],
   22: [FR(749, X(-0.27), 1.57, 0.55, 40, 34, { cy: 1.45 }), FR(786, X(-0.27), 1.52, 0.55, 40, 34, { cy: 1.45, ease: "push" })],
-  23: [FR(786, X(0, 2.4), 1.6, 0.57, 40, 180, { cy: 1.5 }), FR(818, X(0, 2.4), 1.54, 0.57, 40, 180, { cy: 1.5, ease: "push" })],
+  23: [FR(786, X(0, 2.4), 1.66, 0.57, 40, 180, { cy: 1.5 }), FR(818, X(0, 2.4), 1.62, 0.57, 40, 180, { cy: 1.5, ease: "push" })],
   24: [FR(818, X(-0.005), 1.235, 0.48, 40, 0, HK), FR(TOTAL, X(-0.005), 1.255, 0.48, 40, 0, { ...HK, ease: "lin" })],
 };
 const mix3 = mix;
