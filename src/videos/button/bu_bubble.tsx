@@ -12,7 +12,7 @@ const INK_W = 11;
 /** the drawn sticker (centre 0, 0; size s): the square duck */
 const DuckIcon: React.FC<{ s: number }> = ({ s }) => (
   <g strokeLinejoin="round" strokeLinecap="round" stroke={P.bubbleInk} strokeWidth={Math.max(4, s * 0.1)}>
-    <rect x={-0.84 * s} y={-0.84 * s} width={1.68 * s} height={1.6 * s} rx={0.36 * s} fill="#ffffff" />
+    <rect x={-0.84 * s} y={-0.72 * s} width={1.68 * s} height={1.4 * s} rx={0.2 * s} fill="#ffe46a" />
     {[-1, 1].map((d) => <g key={d}><circle cx={d * 0.42 * s} cy={-0.24 * s} r={0.3 * s} fill="#ffffff" strokeWidth={s * 0.08} /><circle cx={d * 0.42 * s} cy={-0.16 * s} r={0.13 * s} fill={P.bubbleInk} stroke="none" /><path d={`M${d * 0.42 * s - 0.3 * s} ${-0.34 * s} h${0.6 * s}`} strokeWidth={s * 0.09} /></g>)}
     <rect x={-0.56 * s} y={0.12 * s} width={1.12 * s} height={0.4 * s} rx={0.16 * s} fill="#ff9a2a" strokeWidth={s * 0.09} />
   </g>
@@ -73,7 +73,7 @@ const lay = (): Lay => {
   const bx = clamp(pb.x, 0.075 * OW + G.hw, 0.925 * OW - G.hw) - over / 2, by = Math.max(BUB_TOP + top + bh / 2 + INK_W, Math.min(0.232 * OH, pb.y - (bot - top) / 2));   // (always in the free band over the heads)
   // "TELL ME" (a yellow tag) + the round chevron disc on its RIGHT (bobbing down; the tag stays still): sized so tag + chevron + rims fit
   // BUDGET at the peak of its pop
-  const tc = Math.max(MIN_CAP + 1.5, TELL_SCR[2] * OH), dr = tc * 0.74, GAP = 22, BOB = 28;
+  const tc = TELL_SCR[2] * OH, dr = tc * 0.74, GAP = 22, BOB = 28;
   const tf = fitLine("TELL ME", tc, BUDGET - tc * 0.9 - GAP - 2 * dr - 2 * INK_W);
   const tagW = tf.w + tc * 0.9, tw2 = tagW + GAP + 2 * dr, th = Math.max(tc * 1.6, 2 * dr + BOB);
   const bubR = { x0: bx - bw / 2, x1: bx + bw / 2 + over, y0: by - bh / 2 - top, y1: by + bh / 2 + bot };
@@ -82,7 +82,7 @@ const lay = (): Lay => {
   const hb = faceOf("bean", M0, E2), hp = hb, tcx = isFinite(hb[0] + hp[0]) ? (hb[0] + hp[0]) / 2 : TELL_SCR[0] * OW;
   const tq = solve("tell|body", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR, ...bodiesT], { minY: TELL_MIN, down: 0.8, quiet: true });
   const pt = tq.ok ? { ...tq } : { ...solve("tell", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR], { minY: TELL_MIN, down: 0.8, w: [...wT, 40] }) };
-  pt.y = Math.min(pt.y, 0.8 * OH);
+  pt.y = TELL_SCR[1] * OH; pt.x = 0;   // (low on the left, over his shoes: the button and the duck stay clear)
   pt.x = clamp(pt.x, 0.075 * OW + tw2 / 2 + INK_W, 0.925 * OW - tw2 / 2 - INK_W);
   // the tail points AT BEAN's head: down when the bubble sits above it (the plan), up when a tight framing pushed it below (its x is
   // re-aimed live per frame: tailXAt)

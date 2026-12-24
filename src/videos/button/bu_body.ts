@@ -12,8 +12,8 @@ import { FOLK } from "./bu_head";
 import { SPEC, cosOf } from "./bu_folk";
 
 /** the bottom of the top (m from the hip): its top edge sits under the chin */
-const TOP_Y = 0.535, HEM = -0.085;
-const topOf = (s: { fat: number }) => TOP_Y + 0.115 * s.fat, LONG = 0.115, isLong = (s: { who: Folk }) => SPEC[s.who].cos.f === "long", hemOf = (s: { fat: number; who: Folk }) => HEM - 0.16 * s.fat - (isLong(s) ? LONG : 0), headUp = (fat: number) => HEAD_UP + 0.115 * fat;
+const TOP_Y = 0.535, HEM = -0.165;
+const topOf = (s: { fat: number }) => TOP_Y + 0.115 * s.fat, LONG = 0.085, isLong = (s: { who: Folk }) => SPEC[s.who].cos.f === "long", hemOf = (s: { fat: number; who: Folk }) => HEM - 0.16 * s.fat - (isLong(s) ? LONG : 0), headUp = (fat: number) => HEAD_UP + 0.115 * fat;
 export type Sitter = Folk;
 export const SEAT_SC = 1;
 /** the size of a whole person (story SIZE) + the half width of the torso (m) */
@@ -225,23 +225,20 @@ const legU = (s: Sit, x: number, h: number): P2 => {
 /** the LEGS (LAP layer): each leg = one straight block from the waist to its own shoe (s.lR / s.lL = foot out, foot up); above the split both melt into one plain pair of trousers (no middle line); then the ROUND shoes with a
  *  pale sole. The ringmaster's square coat tails hang BEHIND the legs as one broad block. */
 const legs = (p: Pen, s: Sit) => {
-  const K = cosOf(s.who, s.cos), C = [K.top, K.dk, K.tr, K.trDk, K.col, K.sh, K.shDk], W = WIDE[s.who] * 0.88 * (1 + 0.8 * s.fat), top = HIP_Y + 0.02, yb = 0.05, Q = (x: number, y: number) => legU(s, x, y), lit = Math.cos(s.lt) < 0 ? -1 : 1;
-  p.g.lineCap = "round"; p.g.lineJoin = "round"; const mv = Math.min(1, Math.max(Math.abs(s.lR[0]), Math.abs(s.lL[0]), s.lR[1] * 1.4, s.lL[1] * 1.4) / 0.09), split = 0.142 + 0.13 * mv;
-  if (K.f === "ring") { const w0 = W * 1.12, w1 = W * 1.24, T0: P2[] = [Q(-w0, 0.5), Q(w0, 0.5), Q(w1, 0.215), Q(-w1, 0.215)]; p.poly(T0, C[1], 5); p.poly([Q(w1 * 0.985, 0.25), Q(w1, 0.215), Q(-w1, 0.215), Q(-w1 * 0.985, 0.25)], K.cuff, 4.4); }
-  const L: { sd: number; f: P2; pts: P2[] }[] = ([[-1, s.lR], [1, s.lL]] as [number, P2][]).map(([sd, f]) => { const x = sd * 0.112 + f[0], y = f[1] + yb, a = W - 0.112 + 0.004, b = 0.112 - 0.033, n = 9, o: P2[] = [], i: P2[] = []; for (let k = 0; k <= n; k++) { const u = k / n, e = sm(u); o.push(Q(sd * W + (x + sd * a - sd * W) * e, top + (y - top) * u)); i.push(Q((x - sd * b) * e, split + (y - split) * u)); } return { sd, f, pts: [Q(-sd * 0.02, top), ...o, ...i.reverse(), Q(0, split)] }; });
-  const far = s.lR[1] > s.lL[1] ? 0 : 1, order = s.lR[0] - s.lL[0] > 0.24 ? [1, 0] : [far, 1 - far];
-  const paint = (pts: P2[]) => p.clip(pts, () => {
-    const g = p.g, A = Q(lit * W, 0.3), Z = Q(-lit * W, 0.3), q = g.createLinearGradient(A[0], A[1], Z[0], Z[1]); q.addColorStop(0, rgba("#fff6e0", 0.42)); q.addColorStop(0.26, rgba("#fff6e0", 0.04)); q.addColorStop(0.5, rgba(C[3], 0)); q.addColorStop(1, rgba(C[3], 1)); g.fillStyle = q; g.fillRect(A[0] - 900, A[1] - 900, 1800, 1800);
-    const y = HIP_Y + hemOf(s); for (const [d, a] of [[0.075, 0.16], [0.05, 0.2], [0.026, 0.26]]) p.poly([Q(-W, y + 0.05), Q(W, y + 0.05), Q(W, y - d), Q(-W, y - d)], rgba("#1c0c40", a), 0);
-  });
-  const foot = (q: { sd: number; f: P2 }) => {
-    const sd = q.sd, sq = s.shoeSq, up = q.f[1], air = Math.max(sm(s.floor / 0.1), sm(up / 0.12)), x = sd * 0.112 + q.f[0]; p.poly([Q(x - 0.084, up + 0.112), Q(x + 0.084, up + 0.112), Q(x + 0.084, up + yb - 0.004), Q(x - 0.084, up + yb - 0.004)], mul(C[2], [1.16, 1.14, 1.06]), 4.4);
-    const sc = Q(x, up + 0.055 - 0.012 * air), rx = M(0.115) * (1 + 0.16 * sq), ry = M(0.075) * (1 - 0.24 * sq);
-    local(p, sc[0], sc[1], s.lean * air + sd * 0.16 * air, () => { p.ell(0, ry * 0.42, rx * 1.04, ry * 0.5, "#fff4e2", 4.4); p.ell(0, 0, rx, ry, C[5], 5); p.clip(blobPts(0, 0, { a: rx, b: ry, nTop: 2, nBot: 2, egg: 0, asym: 0, rot: 0, noise: 0, seed: 1 }, 40), () => { p.ell(0, ry * 0.95, rx * 1.1, ry * 0.7, rgba(C[6], 0.75), 0); p.poly(rrect(-rx * 0.62, -ry * 1.1, rx * 0.62, -ry * 0.34, 3), rgba(C[6], 0.55), 0); }); p.ell(-rx * 0.38, -ry * 0.22, rx * 0.3, ry * 0.18, rgba(WHITE, 0.6), 0); p.ell(0, 0, rx, ry, null, 5); });
-  };
-  for (const i of order) { p.poly(L[i].pts, C[2], 5); paint(L[i].pts); foot(L[i]); }
-  // (above the split: one plain front, no line down the middle)
-  const mid: P2[] = [Q(-W * 0.8, top), Q(W * 0.8, top), Q(W * 0.8, HIP_Y - 0.1), Q(0.03, split + 0.016), Q(0, split + 0.006), Q(-0.03, split + 0.016), Q(-W * 0.8, HIP_Y - 0.1)]; p.poly(mid, C[2], 0); paint(mid);
+  // BROAD BOXY TROUSERS: as wide as the hem, flat colour, one short seam between the legs, a broad turn-up in a second colour, long flat dark shoes that point outward
+  const K = cosOf(s.who, s.cos), W = WIDE[s.who] * 1.06 * (1 + 0.8 * s.fat), top = HIP_Y + 0.02, Q = (x: number, y: number) => legU(s, x, y), turn = isLong(s) ? K.col : K.cuff, split = 0.19, G = 0.0, y0 = 0.045, y1 = 0.135;
+  p.g.lineCap = "round"; p.g.lineJoin = "round";
+  const far = s.lR[1] > s.lL[1] ? 0 : 1;
+  for (const i of [far, 1 - far]) {
+    const sd = i ? 1 : -1, ft = i ? s.lL : s.lR, dx = ft[0], up = ft[1], air = Math.max(sm(s.floor / 0.1), sm(up / 0.12)), X = (x: number, h: number) => x + dx * (1 - h / top), a = W * 1.0, b = W * 1.05;
+    // the shoe: long, low, flat on the ground
+    { const x0 = sd * 0.02 + dx, x1 = sd * (W + 0.075) + dx, h = 0.062 * (1 - 0.2 * s.shoeSq), d = -0.02 * air; p.poly([Q(x0, up + h), Q(x0 + sd * 0.13, up + h * 1.05), Q(x1 - sd * 0.055, up + h * 0.86), Q(x1 - sd * 0.012, up + h * 0.6), Q(x1, up + d + 0.008), Q(x1 - sd * 0.012, up + d - 0.004), Q(x0, up - 0.004)], K.sh, 5); p.poly([Q(x0, up + 0.012), Q(x1 - sd * 0.004, up + d + 0.012), Q(x1 - sd * 0.012, up + d - 0.004), Q(x0, up - 0.004)], K.shDk, 0); }
+    p.poly([Q(sd * a * 0.98, top), Q(X(sd * a, y1), up + y1 - 0.01), Q(X(sd * G, y1), up + y1 - 0.01), Q(sd * G, split), Q(0, split), Q(0, top)], K.tr, 0);
+    p.poly([Q(sd * a * 0.98, top), Q(X(sd * a, y1), up + y1 - 0.01)], null, 5); p.poly([Q(sd * G, split), Q(X(sd * G, y1), up + y1 - 0.01)], null, 4.4);
+    p.poly([Q(X(sd * G, y0), up + y1), Q(X(sd * b, y0), up + y1), Q(X(sd * b, y0), up + y0), Q(X(sd * G, y0), up + y0)], turn, 5);
+  }
+  // one plain front above the split + the coat's soft shadow
+  p.poly([Q(-W * 0.9, top), Q(W * 0.9, top), Q(W * 0.9, split + 0.004), Q(-W * 0.9, split + 0.004)], K.tr, 0); const y = HIP_Y + hemOf(s); for (const [d, al] of [[0.03, 0.3]]) p.poly([Q(-W * 0.985, y + 0.05), Q(W * 0.985, y + 0.05), Q(W * 0.985, y - d), Q(-W * 0.985, y - d)], rgba("#1c0c40", al), 0);
 };
 /** the legs layer: everything OUTSIDE the top's own outline (the hem of the BODY layer shows through: the two layers meet on its ink line, no seam across the belly) */
 export const drawSitLap = (p: Pen, s: Sit) => {

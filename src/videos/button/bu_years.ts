@@ -8,7 +8,7 @@ import { outline } from "./bu_line";
 import { NOINK } from "../bridge/ink";
 import { blk } from "./bu_blk";
 import { Cab } from "./bu_cab";
-import { Duck } from "./bu_duck";
+import { Duck, duckStep } from "./bu_duck";
 import { strip, windowAt } from "./bu_city";
 import { YEARS, CAB, K0, K1, duckAt, seasonAt, ring, PLATE } from "./story";
 const TREE: [string, string][] = [["#f07ab0", "#ffc0dc"], ["#189a4a", "#58d85a"], ["#e0561e", "#ffa62c"], ["#a8c0ee", "#ffffff"]];
@@ -24,7 +24,7 @@ export class Years {
       // the tree: a broad square trunk block hidden behind the cabinet, a crown of three big soft boxes
       blk(t, 0.12, 0.62, 0, 1.75, -3.6, -3.1, ["#5a2a4a", "#8a4a5a"], 0.06, C, 3); outline(t.build(g, true), 0.01, 1); { const q = new Bat(); blk(q, -0.5, 1.7, 1.5, 2.25, -3.95, -2.75, [d, l], 0.28, C, 6); blk(q, -0.15, 1.35, 2.05, 2.75, -3.85, -2.85, [d, l], 0.26, C, 6); outline(q.build(cr, true), 0.015, 1); } g.add(cr); this.crown.push(cr); R.add(g); this.S.push(g); }
     { const p = new Bat(); blk(p, PLATE.x - 0.33, PLATE.x + 0.33, -0.03, 0.028, PLATE.z - 0.27, PLATE.z + 0.27, ["#e8901a", "#ffc61e"], 0.018, C, 3); outline(p.build(R, false), 0.003); const q = new Bat(); strip(q, PLATE.x, CAB.x - 0.1, PLATE.z - 0.13, PLATE.z + 0.13, 0.004, "#140a24"); strip(q, PLATE.x, CAB.x - 0.1, PLATE.z - 0.115, PLATE.z + 0.115, 0.006, "#ffc61e"); q.build(R, false, NOINK); }
-    this.cab = new Cab(R); this.cab.root.position.set(CAB.x, 0, CAB.z); { const s = new Bat(); blk(s, -0.47, 0.47, 1.02, 1.2, -0.36, 0.36, ["#c4d2f6", "#ffffff"], 0.075, C, 5); const m = s.build(this.snow, true); outline(m, 0.005); this.snow.rotation.y = CAB.yaw; this.snow.position.set(CAB.x, 0, CAB.z); R.add(this.snow); } this.duck = new Duck(R);
+    this.cab = new Cab(R); this.cab.root.position.set(CAB.x, 0, CAB.z); { const s = new Bat(); blk(s, -0.47, 0.47, 1.02, 1.2, -0.36, 0.36, ["#c4d2f6", "#ffffff"], 0.075, C, 5); const m = s.build(this.snow, true); outline(m, 0.005); this.snow.rotation.y = CAB.yaw; this.snow.position.set(CAB.x, 0, CAB.z); R.add(this.snow); } this.duck = new Duck(R); duckStep(R);
   }
   update(f: number) { const { k, g } = seasonAt(f); this.S.forEach((s, i) => { s.visible = i === k; }); const q = ring(g, 0, 0.09, 3.2, 0.85); this.crown[k].scale.set(1 - 0.4 * q, 1 + q, 1 - 0.4 * q); this.snow.visible = k === 3; this.cab.update({ press: 0, rock: 0, sq: 0, lamp: 0 }, 1, 0); this.duck.update(duckAt(f), YEARS); this.duck.snow.visible = k === 3; }
 }
