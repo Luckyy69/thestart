@@ -38,7 +38,7 @@ def statements(C):
     return W
 
 # how loud every scene is on its own, before anything ducks it (LUFS, momentary maximum)
-LEVEL = dict(hook=-15, sunfall=-16, still=-24.5, creep=-18, proud=-19, again=-15, weird=-17.5, swell=-18, hall=-16.5, lab=-17, sneak=-18, eyes=-19, back=-15.5, home=-13.5, crook=-18, race=-14.5, brake=-15.5, hang=-17.5, map=-17.5, red=-18.5, rew=-18, green=-16.5, calm=-21.5)
+LEVEL = dict(hook=-15, sunfall=-16, still=-24.5, creep=-18, proud=-19, again=-16.3, weird=-17.5, swell=-18, hall=-16.5, lab=-17, sneak=-18, eyes=-19, back=-15.5, home=-13.5, crook=-18, race=-14.5, brake=-15.5, hang=-17.5, map=-17.5, red=-18.5, rew=-18, green=-16.5, calm=-22.3)
 
 def play(C, N, cache):
     """-> {scene name: stereo bus}. C = cues.mjs"""

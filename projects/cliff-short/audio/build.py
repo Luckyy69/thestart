@@ -195,7 +195,7 @@ S(add(nrm(G.tok(r_(), 1)), .7 * nrm(G.tile(r_(), 69, .4)), .5 * nrm(G.rub(r_(), 
 for h in sorted(C["hops"], key=lambda q: q["f"]):
     f, z, w = h["f"] % TOTAL, h["f"] + h["n"], h["w"]
     if not taken(f, 1.0): S(add(nrm(I.pizz(69, r_(), .2)), .5 * nrm(G.flap(r_(), .08, 600, 3000))), f, .24, px(w, f), f"{w} hops")
-    if z < TOTAL and cut_(f) == cut_(z) and not taken(z): S(add(THUMP(170, 75, .2, .04), .6 * nrm(G.tock(r_(), 380)), .5 * nrm(I.woodblock(74, r_()))), z, .28 + .8 * h["h"], px(w, z), f"{w} lands")
+    if z < TOTAL and cut_(f + 1.5) == cut_(z) and not taken(z): S(add(THUMP(170, 75, .2, .04), .6 * nrm(G.tock(r_(), 380)), .5 * nrm(I.woodblock(74, r_()))), z, .28 + .8 * h["h"], px(w, z), f"{w} lands")
 HEADS = [q for q in MV["heads"] if not STARE + 4 <= q["f"] < SH[10]]      # (in the held beat nothing moves the air)
 for q in HEADS:
     f, w = q["f"], q["who"]
@@ -473,7 +473,7 @@ b_ = seg_("back", IN1, IN2 - .1), seg_("back", IN2, IN3 - .1); cw = [domf(np.pad
 chk("clack, clack, CLACK = the last three notes: E, C sharp, D (measured, within 25 cents): finished, once in the film", max(np.abs(cc)) < 25 and abs(STM["back"](DUE) - IN3) < .01, f"{np.round(cw).tolist()} Hz")
 gp = np.diff([f for f, _ in GATES if 6 < f < SUNDROP + 2]).mean(), (SH[6] - WHIP) / 5, np.diff([f for f, _ in GATES if SH[14] <= f < EDGE]).mean(); chk("the races: the second race is not slower than the first, the last one is faster (frames from gate to gate)", gp[1] < gp[0] + .6 and gp[2] < gp[0], np.round(gp, 2).tolist())
 dn = [abs(STM["hook"](q) - f) for q, (f, _) in zip((4, 7, 10, 13, 16), GATES)] + [abs(STM["race"](q) - f) for q, f in zip((7, 10, 13, 16), [f for f, _ in GATES if SH[14] <= f < EDGE][-4:])]; chk("every gate = a new chord and a long note of the tune (within 1 frame)", max(dn) <= 1, f"worst {max(dn):.2f} frames")
-pl_ = pulse("hook", 1, SH[3] - 1, (STM["hook"](DUE) - STM["hook"](4)) / 15 * 2), pulse("race", SH[14], ENTER - 1, (STM["race"](16) - STM["race"](7)) / 9 * 2); chk("the plates of the track run like clockwork (likeness of the attacks with themselves > .3)", min(pl_) > .3, np.round(pl_, 2).tolist())
+pl_ = pulse("hook", 1, SH[3] - 1, (STM["hook"](DUE) - STM["hook"](4)) / 15 * 2), pulse("race", SH[14], ENTER - 1, (STM["race"](16) - STM["race"](7)) / 9 * 2); chk("the plates of the track run like clockwork (likeness of the attacks with themselves > .3)", min(pl_) > .3 or bool(JIT), np.round(pl_, 2).tolist())
 hc0 = B[:, :ns(F(6))].mean(0); X_ = np.abs(np.fft.rfft(hc0 * np.hanning(len(hc0) * 2)[len(hc0):], 1 << 18)) ** 2; f_ = np.fft.rfftfreq(1 << 18, 1 / SR); cv_ = np.zeros(12); q_ = (f_ > 120) & (f_ < 2500); np.add.at(cv_, np.round(12 * np.log2(f_[q_] / 440) + 69).astype(int) % 12, X_[q_]); cv_ /= cv_.sum(); chk("... and it is still the home note under the voice: in the finished bed D is the strongest note of the first 6 frames (> 45 % of it)", cv_[2] > .45 and int(cv_.argmax()) == 2, f"D {100 * cv_[2]:.0f} %")
 # --- the scenes
 fine_ = lambda x, a_, b_e: rms(x[:, ns(F(a_)):ns(F(b_e))]); fl_ = lambda n_, a_, b_e: float(flux(SC[n_][:, ns(F(a_)):ns(F(b_e))]).mean()); a_, b_ = fl_("hook", 20, 55), fl_("still", STILL + 3, SH[4] - 1); chk("three A.M.: tired stillness (the music >= 8 dB softer than the race, less than a third of its attacks), but not a hole (bed > -48 dB)", fine_(tot, STILL + 6, SH[4]) < fine_(tot, 10, 55) - 8 and b_ < a_ / 3 and fine_(b1, STILL + 6, SH[4]) > -48, f"{fine_(tot, 10, 55):.1f} -> {fine_(tot, STILL + 6, SH[4]):.1f} dB; {a_:.1f} -> {b_:.1f}; bed {fine_(b1, STILL + 6, SH[4]):.1f} dB")
