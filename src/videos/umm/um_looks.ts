@@ -21,10 +21,11 @@ const L = (light: LightPreset, c: string[], sat: number, fog: [string, number, n
 const E = [-8, 2.5, 9, 18, 34], flat = (c: string) => [c, c, c, c, c], none = ["#000000", "#000000", "#000000"];
 export const LOOKS: Record<Look, LookDef> = {
   gold: L(goldL, ["#ffe6a0", "#ffd67e", "#ffb07a", "#7fd0d8", "#2fa6cc"], 1.16, ["#ffd9a4", 30, 420], 166, 19, [0.12, 0.09, 0.08], ["#12a0b4", "#5ed0cc", "#ffe08a"], 0.8, [1, 0.97, 0.93]),
-  sunset: L(sunsetL, ["#ffd86a", "#ffb04e", "#ff7a5a", "#d85a92", "#5a4ab0"], 1.18, ["#ff9e68", 30, 420], 222, 14, [0.16, 0.09, 0.1], ["#1a7aa8", "#f0986a", "#ffe07a"], 1.1, [1, 0.92, 0.9]),
+  sunset: L(sunsetL, ["#ffd86a", "#ffb04e", "#ff7a5a", "#d85a92", "#5a4ab0"], 1.18, ["#ff9e68", 30, 420], 234, 13, [0.16, 0.09, 0.1], ["#1a7aa8", "#f0986a", "#ffe07a"], 1.1, [1, 0.92, 0.9]),
   dusk: L(duskL, ["#8a7ae0", "#5a66d8", "#3848b8", "#242e8c", "#141a5c"], 1.12, ["#3c46b4", 22, 380], 150, 34, [0.07, 0.06, 0.12], ["#1c3a9a", "#4a5cd0", "#a8b4ff"], 0.22, [0.74, 0.78, 1.0]),
   sleep: L(sleepL, flat("#1a0f4c"), 1.15, ["#1a0f4c", 30, 90], 110, 52, [0.05, 0.03, 0.09], none, 0, [0.5, 0.46, 0.9]),
   awake: L(awakeL, flat("#ffb45a"), 1.15, ["#ffb45a", 30, 90], 110, 52, [0.1, 0.07, 0.08], none, 0, [1, 0.96, 0.95]),
   lab: L(labL, flat("#eafff8"), 1.14, ["#eafff8", 40, 200], 128, 50, [0.08, 0.08, 0.09], none, 0, [1, 1, 1]),
-  void: L(voidL, ["#e4eaff", "#f4f7ff", "#ffffff", "#ffffff", "#f2f6ff"], 1.12, ["#f4f7ff", 0.6, 4.4], 150, 44, [0.09, 0.09, 0.1], ["#f4f7ff", "#f4f7ff", "#f4f7ff"], 0, [1, 1, 1]),
+  void: L(voidL, ["#e4eaff", "#f4f7ff", "#ffffff", "#ffffff", "#f2f6ff"], 1.12, ["#f4f7ff", 16, 70], 150, 44, [0.09, 0.09, 0.1], ["#f4f7ff", "#f4f7ff", "#f4f7ff"], 0, [1, 1, 1]),
+  mist: L(voidL, ["#e4eaff", "#f4f7ff", "#ffffff", "#ffffff", "#f2f6ff"], 1.12, ["#f4f7ff", 0.6, 4.4], 150, 44, [0.09, 0.09, 0.1], ["#f4f7ff", "#f4f7ff", "#f4f7ff"], 0, [1, 1, 1]),
 };

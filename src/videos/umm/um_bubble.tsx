@@ -70,7 +70,7 @@ const lay = (): Lay => {
   }
   if (!pb.ok) { G = geo(caps[1]); pb = solve("bubble", BUBBLE_SCR[0] * OW + G.over / 2, BUBBLE_SCR[1] * OH + (G.bot - G.top) / 2, G.hw, G.hh, hard, { up: 0.6, w, m: 6 }); }
   const { c, es, over, fit, bw, bh, top, bot } = G;
-  const bx = clamp(pb.x, 0.075 * OW + G.hw, 0.925 * OW - G.hw) - over / 2, by = Math.max(BUB_TOP + top + bh / 2 + INK_W, Math.min(0.232 * OH, pb.y - (bot - top) / 2));   // (always in the free band over the heads)
+  const bx = clamp(pb.x, 0.075 * OW + G.hw, 0.925 * OW - G.hw) - over / 2, by = Math.max(BUB_TOP + top + bh / 2 + INK_W, Math.min(0.205 * OH, pb.y - (bot - top) / 2));   // (always in the free band over the heads)
   // "TELL ME" (a yellow tag) + the round chevron disc on its RIGHT (bobbing down; the tag stays still): sized so tag + chevron + rims fit
   // BUDGET at the peak of its pop
   const tc = Math.max(MIN_CAP + 1.5, TELL_SCR[2] * OH), dr = tc * 0.74, GAP = 22, BOB = 28;

@@ -50,10 +50,10 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 3) roll([0, 0.02, UMM0[2] + 1.1], 2.7, 0.4, f - BEAT.clothLand + 1, 17, 4, 0.08, 1, "white");
   if (id === 5) roll([0, 0.02, UMM0[2] + 1.0], 2.6, 0.36, f - BEAT.clothDown + 1, 19, 4, 0.08, 1, "pink");
   // ---- the enormous thing pushes up: clouds along the hill
-  if (id === 8) for (const x of [-5.5, 5.5]) roll([x, 7.2, 36], 4, 3.2, f - BEAT.big + 1, 23 + x, 3, -0.4, 1, "violet");
+  if (id === 8) for (const x of [-5.5, 5.5]) roll([x, 7.2, 36], 4, 3.2, f - BEAT.big + 1, x < 0 ? 23 : 27, 3, -0.4, 1, "violet");
   // ---- the little ones
   if (id === 12) { const u = uhAt(BEAT.uhLand).p; roll([u[0], BELT.y - BELT.s / 2 + 0.01, BELT.z + 0.16], 0.34, 0.1, f - BEAT.uhLand + 1, 31, 3, 0.02, 1, "white"); }
-  if (id === 11) roll(at(LAB, -0.13, 1.8, -1.72), 0.36, 0.1, f - BEAT.better + 1, 37, 3, 0.02, 1, "gold");
+  if (id === 11) roll(at(LAB, 0, 1.83, -1.72), 0.36, 0.1, f - BEAT.better + 1, 37, 3, 0.02, 1, "gold");
   // ---- there it is again, an old friend
   if (id === 17) roll([0, 0.02, UMM0[2] + 0.95], 2.4, 0.4, f - BEAT.umm2Land + 1, 41, 4, 0.08, 1, "violet");
   return out;

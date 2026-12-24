@@ -21,7 +21,7 @@ export const SPEC: Record<Folk, Spec> = {
   v5: S("#6e4230", "#54302a", "#5a3628", "#1c1430", "#4a3a6e", "flat", 0.24, C("#8a5af0", "#4e2ea8", "stripes", "#c8b0ff", "#e4d8ff"), { glass: "#ffd23c" }),
   v6: S("#e8b48c", "#c87a5e", "#cc9470", "#3a2a5a", "#6a5490", "band", 0.236, C("#f4d43a", "#c8901e", "plain", "#fff4b0", "#ffffff"), { hatC: "#ff5a5a" }),
   // the two test people
-  t1: S("#ffcfae", "#e88a74", "#eaa586", "#2a4a9a", "#6a90e8", "side", 0.236, C("#ff6a5a", "#b8323e", "yoke", "#ffc0a8", "#ffe0d0"), { brow: "#1f3474" }),
+  t1: S("#ffcfae", "#e88a74", "#eaa586", "#c84a1e", "#ff9a5a", "side", 0.236, C("#3f6af0", "#22389c", "stripe", "#ffffff", "#ffffff"), { brow: "#9a3414" }),
   t2: S("#7e4c34", "#5e342a", "#683e2c", "#5a1e4a", "#a04a8a", "afro", 0.236, C("#1fae92", "#0c6a66", "square", "#b8f4dc", "#d8fff0"), { lash: true }),
 };
 export const cosOf = (w: Folk, _c: Costume): Cos => SPEC[w].cos;

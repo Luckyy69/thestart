@@ -2,7 +2,7 @@
 // The face is painted (Dyn) on a sheet that follows the front. SAFETY: always wider than tall, never a round blob, never a column.
 import * as THREE from "three";
 import { Bat, TRS } from "./um_bat";
-import { cleanMat, glowMat, tintMat } from "./um_mat";
+import { cleanMat, glowMat, texMat } from "./um_mat";
 import { Dyn, canvasTex, rbox } from "./um_pkit";
 import { outline } from "./um_line";
 import { ramp } from "./um_skit";
@@ -23,7 +23,7 @@ export const drawFace = (g: CanvasRenderingContext2D, k: Kind, lid: number, lx: 
   g.lineJoin = "round"; g.lineCap = "round";
   for (const s of [-1, 1]) { const x = 512 + s * EX; const E = () => { g.beginPath(); for (let i = 0; i <= 60; i++) { const a = (i / 60) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), n = 2.6; g.lineTo(x + RX * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), y + RY * Math.sign(q) * Math.pow(Math.abs(q), 2 / n)); } g.closePath(); };
     E(); g.fillStyle = "#ffffff"; g.fill(); g.save(); E(); g.clip(); const pr = big ? 56 : 48, px = x + lx * (RX - pr) * 0.9, py = y + ly * (RY - pr) * 0.9; g.fillStyle = "#2a1a4a"; g.beginPath(); g.arc(px, py, pr, 0, 7); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(px - pr * 0.34, py - pr * 0.38, pr * 0.32, 0, 7); g.fill();
-    const yl = y - RY + 2 * RY * clamp01(lid); g.fillStyle = lidC; g.fillRect(x - RX - 20, y - RY - 20, 2 * RX + 40, yl - y + RY + 20); g.fillStyle = lidD; g.fillRect(x - RX - 20, yl - 26, 2 * RX + 40, 26); g.fillStyle = ink; g.fillRect(x - RX - 20, yl - 7, 2 * RX + 40, 15); g.restore(); E(); g.lineWidth = big ? 20 : 15; g.strokeStyle = ink; g.stroke(); }
+    const yl = y - RY + 2 * RY * Math.min(0.9, clamp01(lid)); g.fillStyle = lidC; g.fillRect(x - RX - 20, y - RY - 20, 2 * RX + 40, yl - y + RY + 20); g.fillStyle = lidD; g.fillRect(x - RX - 20, yl - 26, 2 * RX + 40, 26); g.fillStyle = ink; g.fillRect(x - RX - 20, yl - 7, 2 * RX + 40, 15); g.restore(); E(); g.lineWidth = big ? 20 : 15; g.strokeStyle = ink; g.stroke(); }
   g.lineWidth = big ? 26 : 19; g.strokeStyle = ink; if (mouth > 0.05) { g.beginPath(); g.ellipse(512, 372, 30 + 14 * mouth, 20 + 18 * mouth, 0, 0, 7); g.fillStyle = "#4a1a4a"; g.fill(); g.stroke(); } else { g.beginPath(); g.moveTo(438, 372); g.quadraticCurveTo(512, 380, 586, 372); g.stroke(); }
 };
 const PATCH = (w: number, h: number, y0: number, off: number) => { const g = new THREE.PlaneGeometry(w, h, 24, 14), p = g.getAttribute("position"); for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), p.getY(i) + y0, frontZ(p.getX(i), p.getY(i) + y0) + off); return g; };
@@ -64,7 +64,7 @@ export class UmmRoom {
     this.u.set(o, tint); if (!o.on) return; const open = o.door > 0.004 || o.glow > 0; this.room.visible = open; this.door.rotation.y = -2.25 * o.door; this.sign.color.set("#8a7ad0").lerp(new THREE.Color("#fff2a0"), Math.min(1, room.k)).multiplyScalar(0.55 + 0.75 * room.k);
     this.btn.forEach((m, i) => { const c = ["#ff4a5a", "#3adcc0", "#ffe04a", "#4a9aff", "#ff7ad0"][i], up = Math.floor(f / 9) % 5 === i ? 1.35 : 0.85; m.color.set(c).multiplyScalar(up); });
     this.crew.forEach((u, i) => u.set({ ...o, open: false, on: true, p: [(i - 1) * 0.6, HOLE.y0 + 0.2 + room.hop(i), 0.02], s: 0.145, sq: 0.02 * Math.sin(f * 0.3 + i * 2), sh: 0, tw: 0, yaw: (1 - room.crew) * [0.9, -0.7, -1.1][i], lid: Math.max(0.36, i === 1 ? 0 : 0.44), look: [0, 0.05], mouth: 0, cap: undefined }, [1, 0.98, 0.95]));
-    this.cap.visible = o.cap !== undefined; if (o.cap !== undefined) { this.cap.position.set(0, H - 0.03 + o.cap / Math.max(0.5, 1 + o.sq), 0.05); this.cap.rotation.z = o.capR ?? 0; } this.glow.col(0, new THREE.Color("#ffb45a"), 0.34 * o.glow); this.glow.commit(open);
+    this.cap.visible = o.cap !== undefined; if (o.cap !== undefined) { this.cap.position.set(0, H - 0.03 + o.cap / Math.max(0.5, 1 + o.sq), 0.05); this.cap.rotation.z = o.capR ?? 0; } this.glow.col(0, new THREE.Color("#ffb45a"), 0.13 * o.glow); this.glow.commit(open);
   }
 }
 /** the stage manager's cap: a broad low square box, a flat short peak in front */
@@ -72,14 +72,13 @@ export const makeCap = () => { const g = new THREE.Group(), q = new Bat(), C = c
 /** THE CLOTH: a big square piece laid over it, its hem in calm broad folds; on the floor it is one flat heap */
 export class Cloth {
   g = new THREE.Group();
-  constructor(parent: THREE.Object3D, w = W * 1.13, h = H * 1.06, d = D * 1.3, c: [string, string, string] = ["#0f8f8a", "#34d0b4", "#fff0c0"], seg = 40, n = 5) {
-    const geo = pillow(w, h * 1.12, d, n, seg, (_x, y) => y < h * 0.12), p = geo.getAttribute("position"), col = new Float32Array(p.count * 3), A = new THREE.Color(c[0]), B = new THREE.Color(c[1]), S = new THREE.Color(c[2]), k = new THREE.Color();
-    for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i) - h * 0.12, z = p.getZ(i); const an = Math.atan2(z / d, x / w), u = clamp01(1 - y / (h * 0.8)), fold = 0.055 * Math.pow(u, 1.4) * Math.sin(an * 12), fl = 1 + 0.1 * u * u + fold; x *= fl; z *= fl; y = Math.max(0, y) + (u > 0.97 ? 0.02 * Math.sin(an * 12) : 0); p.setXYZ(i, x, y, z); k.copy(A).lerp(B, clamp01(y / h)); const st = Math.abs(p.getX(i)) < w * 0.17 || (y < h * 0.16 && y > h * 0.06); if (st) k.lerp(S, 0.95); col.set([k.r, k.g, k.b], i * 3); }
+  constructor(parent: THREE.Object3D, w = W * 1.13, h = H * 1.06, d = D * 1.3, c: [string, string, string] = ["#0f8f8a", "#34d0b4", "#fff0c0"], seg = 40, n = 5, big = false) {
+    const geo = pillow(w, h * 1.12, d, n, seg, (_x, y) => y < h * 0.12), p = geo.getAttribute("position"), uv = geo.getAttribute("uv") as THREE.BufferAttribute, col = new Float32Array(p.count * 3), A = new THREE.Color(c[0]), B = new THREE.Color(c[1]), S = new THREE.Color(c[2]), k = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i) - h * 0.12, z = p.getZ(i); const an = Math.atan2(z / d, x / w), u = clamp01(1 - y / (h * 0.8)), fold = 0.055 * Math.pow(u, 1.4) * Math.sin(an * 8 + 0.6), fl = 1 + 0.1 * u * u + fold; x *= fl; z *= fl; y = Math.max(0, y) + (u > 0.97 ? 0.02 * Math.sin(an * 8 + 0.6) : 0); p.setXYZ(i, x, y, z); k.copy(A).lerp(B, clamp01(y / h)); void S; col.set([k.r, k.g, k.b], i * 3); uv.setXY(i, 0.5, y / h); }
     geo.deleteAttribute("normal"); const key = (i: number) => `${Math.round(p.getX(i) * 1e3)},${Math.round(p.getY(i) * 1e3)},${Math.round(p.getZ(i) * 1e3)}`, M = new Map<string, THREE.Vector3>(); geo.computeVertexNormals(); const nn = geo.getAttribute("normal"); for (let i = 0; i < p.count; i++) { const q = key(i), v = M.get(q) ?? new THREE.Vector3(); v.add(new THREE.Vector3(nn.getX(i), nn.getY(i), nn.getZ(i))); M.set(q, v); } for (let i = 0; i < p.count; i++) { const v = M.get(key(i))!.clone().normalize(); nn.setXYZ(i, v.x, v.y, v.z); }
-    geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); const m = new THREE.Mesh(geo, cleanMat()); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; outline([m], 0.004); this.g.add(m); parent.add(this.g); this.h = h; void smooth;
+    geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); const map = canvasTex("umCloth" + big + c.join(""), 64, 1024, (g) => { const r = g.createLinearGradient(0, 1024, 0, 0); r.addColorStop(0, c[0]); r.addColorStop(0.75, c[1]); r.addColorStop(1, c[1]); g.fillStyle = r; g.fillRect(0, 0, 64, 1024); g.fillStyle = c[2]; g.fillRect(0, 836, 64, 88); g.fillRect(0, 800, 64, 14); if (big) { g.fillRect(0, 170, 64, 74); g.fillRect(0, 262, 64, 14); } }), m = new THREE.Mesh(geo, texMat(map, big ? 0.22 : 0)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; outline([m], 0.004); this.g.add(m); parent.add(this.g); this.h = h; void smooth;
   }
   private h: number;
   /** y > 0: still in the air; y < 0: slid down so far */
   set(p: C3, yaw: number, y: number, sq: number) { const dn = clamp01(-y / this.h); this.g.position.set(p[0], p[1] + Math.max(0, y), p[2]); this.g.rotation.y = yaw; const s = Math.max(0.09, 1 - dn); this.g.scale.set(1 + 0.12 * dn - 0.4 * sq, s * (1 + sq), 1 + 0.12 * dn - 0.4 * sq); }
 }
-export const extraMat = tintMat;
