@@ -22,7 +22,7 @@ export const HOOK_OUT = 64, HOOK_TOP = 0.122, HOOK_SIZE = 104, HOOK_WORD_GAP = 0
 export const HOOK_PULSE = [26];
 export const CAP_OFF: [number, number] = [0, 39];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, TOTAL + 1, 0.785]];
+export const CAP_Y: [number, number, number][] = [[0, 57, 0.785], [57, 101, 0.79], [101, 129, 0.8], [129, 199, 0.795], [199, 239, 0.795], [239, 318, 0.8], [318, 368, 0.775], [368, 467, 0.79], [467, 531, 0.802], [531, TOTAL + 1, 0.79]];
 /** THE LOOP grid: 852 frames = 64 beats = 16 bars of 4/4 at 135.2 BPM; beat k starts at frame k * 13.3125 = sample k * 21300 (exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -127,11 +127,11 @@ export const CAR: V3 = [0, 0, 0], LAB: V3 = [200, 0, 0], INNER: V3 = [400, 0, 0]
 /** the long table in front of him; the window wall behind him (window w x h, one every WALLP metres) */
 export const TABLE = { x0: -5, x1: 5, z0: 0.3, z1: 0.98, top: 0.8 }, WALLZ = -1.7, WIN = { w: 1.56, y0: 0.98, y1: 2.5, p: 2.1 };
 /** the badger's place, the dessert's place in the car */
-export const BADGER_P: V3 = [-0.72, 0, -0.42], CAKE_P: V3 = [0.86, 0, -0.72], CAKE_S = 0.76;
+export const BADGER_P: V3 = [-0.93, 0, -0.6], CAKE_P: V3 = [0.86, 0, -0.72], CAKE_S = 0.76;
 /** the house with two floors: the stomach's floor = 0, its ceiling, the rail of the brain cinema */
 export const HOUSE = { ceil: 0.96, rail0: 1.04, rail1: 1.5, screen: [1.56, 3.95] as [number, number], zs: -2.3 };
 /** the control room's dais with the red button (x, the height of the dais, w, h, d) */
-export const DAIS = { top: 0.74, z0: 0.28, z1: 1.12 }, BUTTON = { x: 0.33, z: 0.66, w: 0.84, h: 0.36, d: 0.66 };
+export const DAIS = { top: 0.74, z0: 0.28, z1: 0.98 }, BUTTON = { x: 0.3, z: 0.56, w: 0.62, h: 0.34, d: 0.5 };
 
 // ================================================================ THE CAST ================================================================
 export type Folk = "bean" | "mini" | "lady" | "gent" | "r0" | "r1" | "t0" | "t1";
@@ -144,12 +144,12 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = hookSide(f) ? (f < 100 ? 1 : 23) : shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
   if (w === "badger") return BADGER_P;
   if (w === "bean") { if (id !== 2 && id !== 22) return [0, 0, 0]; const t = trainAt(f), x = TRAIN.bx - TRAIN.px, y = TRAIN.by, c = Math.cos(t.tilt), n = Math.sin(t.tilt); return at(OUT, TRAIN.px + x * c - y * n, t.y + x * n + y * c, -0.42); }
-  if (w === "mini") return id === 9 || id === 10 ? at(INNER, 0, 0.32, 0) : at(CTRL, -0.42, 0, 0);
-  if (w === "lady") return at(AISLE, -0.5, 0, 0); if (w === "gent") return at(AISLE, 0.5, 0, 0.02);
-  if (w === "r0") return id === 14 ? at(LAB, STATION * 3 - 0.5, 0, 0) : at(LAB, -0.37, 0, 0); if (w === "r1") return at(LAB, 0.37, 0, 0.02);
+  if (w === "mini") return id === 9 || id === 10 ? at(INNER, 0, 0.32, 0) : at(CTRL, -0.4, 0, 0);
+  if (w === "lady") return at(AISLE, -0.62, 0, 0); if (w === "gent") return at(AISLE, 0.62, 0, 0.02);
+  if (w === "r0") return id === 14 ? at(LAB, STATION * 3 - 0.45, 0, 0) : at(LAB, -0.37, 0, 0); if (w === "r1") return at(LAB, 0.37, 0, 0.02);
   if (w === "t0") return at(LAB, STATION, 0, 0); return at(LAB, STATION * 2, 0, 0);
 };
-export const growOf = (w: Who, f: number) => { const p = shotAt(f).place; return w === "mini" && p === "inner" ? 1.5 : w === "bean" && p === "out" ? TRAIN.grow : 1; };
+export const growOf = (w: Who, f: number) => { const p = shotAt(f).place; return w === "mini" && p === "inner" ? 1.4 : w === "bean" && p === "out" ? TRAIN.grow : 1; };
 export const seatAt = (who: Who, id: number): V3 => placeOf(who, SHOTS[id - 1].a) ?? [0, -50, 0];
 
 /** HOPS [who, take-off, height m, frames in the air, crouch frames, squash] (landing = f + n; hook = hook clock) */
@@ -161,7 +161,7 @@ export const HOPS: HopDef[] = [
   { w: "mini", f: BEAT.full, h: 0.02, n: 5, an: 0, sq: 0.08 },
   { w: "r1", f: 384, h: 0.05, n: 8, an: 3, sq: 0.1 }, { w: "t1", f: BEAT.dish2, h: 0.045, n: 7, an: 1, sq: 0.1 }, { w: "t1", f: BEAT.dish4, h: 0.06, n: 8, an: 2, sq: 0.1 }, { w: "r0", f: BEAT.barB, h: 0.05, n: 8, an: 2, sq: 0.1 },
   { w: "mini", f: BEAT.taste1, h: 0.03, n: 6, an: 0, sq: 0.08 }, { w: "mini", f: BEAT.taste2, h: 0.035, n: 6, an: 0, sq: 0.08 }, { w: "mini", f: BEAT.taste3, h: 0.04, n: 6, an: 0, sq: 0.08 }, { w: "mini", f: BEAT.taste4, h: 0.05, n: 7, an: 0, sq: 0.08 },
-  { w: "mini", f: BEAT.reset, h: 0.15, n: 10, an: 3, sq: 0.13 }, { w: "mini", f: 608, h: 0.06, n: 8, an: 2, sq: 0.1 },
+  { w: "mini", f: BEAT.reset, h: 0.13, n: 10, an: 3, sq: 0.08 }, { w: "mini", f: 608, h: 0.06, n: 8, an: 2, sq: 0.1 },
   { w: "bean", f: BEAT.flip, h: 0.08, n: 9, an: 5, sq: 0.12 }, { w: "bean", f: 740, h: 0.04, n: 6, an: 1, sq: 0.09 },
 ];
 /** ONE-OFF EVENTS [frame, kick 0..1.6, what, shots]: camera bump + a hit in the sound (hook = hook clock) */
@@ -200,7 +200,7 @@ export const plateAt = (f: number): { y: number; rot: number } => { if (!hookSid
 /** THE PLATES: [x, z, how many, colour set] (the first = the big tower). They creep toward the heavy side */
 export const PILES: [number, number, number, number][] = [[0.42, 0.56, 6, 0], [-0.46, 0.66, 4, 1], [0.98, 0.6, 9, 1], [1.5, 0.6, 5, 0], [2.05, 0.62, 10, 2], [2.7, 0.6, 7, 1], [-1.02, 0.6, 8, 0], [-1.56, 0.62, 5, 2], [-2.1, 0.6, 9, 1], [-2.7, 0.62, 6, 0]];
 export const PLATE = { w: 0.33, h: 0.036, step: 0.044 };
-export const pilesOn = (f: number) => hookSide(f) || (f >= 57 && f < 199);
+export const pilesOn = (f: number) => hookSide(f) || (f >= 57 && f < 239);
 /** how far the plates have slid (m, toward screen-left), how they lean, how they tremble / hop (m) */
 export const slideOf = (f: number) => (hookSide(f) ? k1(clockOf(f), [[BEAT.plate, 0], [BEAT.plate + 10, 0.05], [39, 0.06]]) : 0.06);
 export const trembleAt = (f: number) => (f >= BEAT.tremble && f < 129 ? 0.012 * smooth((f - BEAT.tremble) / 5) : 0);
@@ -215,7 +215,7 @@ export const tiersAt = (f: number) => (f < BEAT.bite1 ? 6 : 6 - BITES.filter((b)
 export const cakeAt = (f: number): { on: boolean; p: V3; s: number; sq: number; rot: number; glow: number; n: number } => {
   const off = { on: false, p: [0, -50, 0] as V3, s: 1, sq: 0, rot: 0, glow: 0, n: 6 }; if (hookSide(f)) return off; const id = shotAt(f).id;
   if (id === 5) { const u = clamp01((f - 98) / (BEAT.cakeStop - 98)), z = -7.4 + 5.75 * (1 - Math.pow(1 - u, 2.2)); return { on: true, p: at(AISLE, 0, 0, z), s: 1, sq: ring(f, BEAT.cakeStop, -0.045, 5, 0.75), rot: 0, glow: 1 + 0.6 * win(f, BEAT.cakeStop - 2, 128, 3, 10), n: 6 }; }
-  if (id === 6 || id === 7) { return { on: true, p: CAKE_P, s: CAKE_S, sq: 0.008 * cycSin(f, 1) + ring(f, BEAT.room, 0.03, 4, 0.8), rot: 0, glow: 1, n: 6 }; }
+  if (id >= 6 && id <= 8) { return { on: true, p: CAKE_P, s: CAKE_S, sq: 0.008 * cycSin(f, 1) + ring(f, BEAT.room, 0.03, 4, 0.8), rot: 0, glow: 1, n: 6 }; }
   if (id >= 17 && id <= 20) { const n = tiersAt(f), last = BITES[Math.max(0, 5 - n)]; return { on: n > 0, p: CAKE_P, s: CAKE_S, sq: 0.008 * cycSin(f, 1) + (n < 6 ? ring(f, last, -0.05, 2, 1.1) : ring(f, BEAT.flip, 0.03, 4, 0.8)), rot: 0, glow: 0.8, n }; }
   return off;
 };
@@ -255,7 +255,7 @@ export const slideAt = (f: number): number => { let n = 0; for (const s of SLIDE
 // ================================================================ THE STUDY ================================================================
 export const PIES = [BEAT.pie1, BEAT.pie2, BEAT.pie3, BEAT.pie4], DISHES = [BEAT.dish1, BEAT.dish2, BEAT.dish3, BEAT.dish4];
 /** the bars of plates: ten plates = the same food, sixteen = four different courses (exactly + 60 %) */
-export const BAR = { a: 10, b: 16, xa: 0.02, xb: 0.5, w: 0.44, h: 0.072, step: 0.082, y: 0.8, z: 0.5 };
+export const BAR = { a: 10, b: 16, xa: 0.08, xb: 0.45, w: 0.33, h: 0.07, step: 0.08, y: 0.8, z: 0.42 };
 /** when plate i lands */
 export const barLand = (which: 0 | 1, i: number) => 468 + (i + 1) * 1.3 + (which && i >= BAR.a ? 1.3 * (0.6 * (i - BAR.a)) - 1.3 * (i - BAR.a) + 0.8 * (i - BAR.a) + 1.4 : 0);
 
@@ -266,7 +266,7 @@ export const TASTES: [number, string][] = [[BEAT.taste1, "#ff3b4e"], [BEAT.taste
 export const tasteX = (i: number, f: number): number | undefined => { const g = f - TASTES[i][0]; return g < -5 || g > 5 ? undefined : 0.018 * g * g * g + 0.05 * g; };
 export const flashAt = (f: number): [string, number] => { if (f < 531 || f >= 625) return ["#ffffff", 0]; if (f >= BEAT.reset) return ["#ffd23c", 1 - 0.5 * smooth((f - BEAT.reset) / 20)]; let c = "#ffffff", k = 0; for (const [q, col] of TASTES) if (f >= q - 1) { c = col; k = 1 - smooth((f - q - 1) / 12); } return [c, k]; };
 /** the red button: how far it is pressed (m), the cake that falls on it (m above) */
-export const buttonAt = (f: number) => ({ down: f < BEAT.reset ? 0 : 0.13 * (1 - 0.25 * smooth((f - 612) / 8)) + ring(f, BEAT.reset, 0.02, 3, 1), cake: dropY(f, BEAT.reset, 2.6, 9, 0.02), sq: ring(f, BEAT.reset, -0.17, 3.6, 0.85) });
+export const buttonAt = (f: number) => ({ down: f < BEAT.reset ? 0 : 0.085 * (1 - 0.2 * smooth((f - 612) / 8)) + ring(f, BEAT.reset, 0.02, 3, 1), cake: dropY(f, BEAT.reset, 2.6, 9, 0.02), sq: ring(f, BEAT.reset, -0.17, 3.6, 0.85) });
 
 // ================================================================ THE BADGER ================================================================
 export type Badger = { on: boolean; p: V3; lid: number; look: [number, number]; sq: number; tilt: number; brow: number };
@@ -380,20 +380,20 @@ export const poseAt = (who: Who, t: number): Pose => {
 };
 
 // ---------------- labels + ending ----------------
-export const BUBBLE_SCR: [number, number, number] = [0.47, 0.215, 0.058], TELL_SCR: [number, number, number] = [0.5, 0.79, 0.06];
+export const BUBBLE_SCR: [number, number, number] = [0.47, 0.205, 0.056], TELL_SCR: [number, number, number] = [0.5, 0.8, 0.056];
 export const BUB_WIN: [number, number] = [749, 803], TELL_WIN: [number, number] = [778, 803];
 export const bubbleAt = (t: number) => labelFrom(t * FPS, BUB_WIN[0], WF.happened, BEAT.labelsOff, 4);
 export const arrowAt = (t: number) => { const f = t * FPS; return { k: labelFrom(f, TELL_WIN[0] - 0.6, WF.tell + 2, BEAT.labelsOff, 4), bob: f > 785 && f < 803 ? Math.abs(Math.sin(((f - 785) / (BEAT_P / 1.5)) * Math.PI)) : 0 }; };
 /** the big labels of the middle [text, from, settled, hold until, x, y (centre, share of the frame), cap height share, fill] */
 export const LABELS: { s: string; f0: number; key: number; hold: number; x: number; y: number; cap: number; fill: string; edge: string }[] = [
-  { s: "BORED!", f0: BEAT.bored - 3, key: BEAT.bored + 1, hold: 368, x: 0.5, y: 0.235, cap: 0.075, fill: "#ffffff", edge: "#7a2fd0" },
-  { s: "+60%", f0: BEAT.sixty + 3, key: BEAT.barB + 1, hold: 531, x: 0.36, y: 0.2, cap: 0.082, fill: "#ffe23a", edge: "#e0245e" },
+  { s: "BORED!", f0: BEAT.bored - 3, key: BEAT.bored + 1, hold: 368, x: 0.5, y: 0.2, cap: 0.075, fill: "#ffffff", edge: "#7a2fd0" },
+  { s: "+60%", f0: BEAT.sixty + 3, key: BEAT.barB + 1, hold: 531, x: 0.335, y: 0.215, cap: 0.074, fill: "#ffffff", edge: "#e0245e" },
 ];
 
 // ---------------- palette ----------------
 export const DS_PAL = {
   ink: "#1c1433", eyeWhite: "#ffffff", pupil: "#2a1a20", oMouth: "#4a1a2a",
-  emerald: "#0f7a5c", emeraldDk: "#0a4f48", emeraldHi: "#1fa074", gold: "#ffc23a", goldDk: "#d8862a", cloth: "#d81e55", clothDk: "#97103f", cloth2: "#12b8c8", cloth2Dk: "#0a7f9c",
+  emerald: "#0f7a5c", emeraldDk: "#0a4f48", emeraldHi: "#1fa074", gold: "#ffdc4a", goldDk: "#f2a42c", cloth: "#d81e55", clothDk: "#97103f", cloth2: "#12b8c8", cloth2Dk: "#0a7f9c",
   tiers: ["#ff4f8a", "#ff8a2e", "#ffd23c", "#5ad86a", "#38c0f0", "#b06cf4"], iced: ["#ffb0cc", "#ffc98a", "#fff0a0", "#c4f7b0", "#b4ecff", "#e0c4ff"],
   bubbleBg: "#ffffff", bubbleInk: "#241736", bubbleRim: "#241736", chevron: "#ffd23a", chevronInk: "#241736",
 };
@@ -412,27 +412,29 @@ const X = (x: number, z = 0): V3 => [x, 0, z], IN = (x: number, y = 0): V3 => at
 const FY = 1.42;   // (the face of a round BEAN stands higher)
 /** THE HOOK camera (the hook clock) */
 const HOOK_K: CK[] = [FR(C0, X(0.0), 1.18, 0.5, 40, -2, { cy: 1.42, hy: FY }), FR(39, X(0.0), 1.13, 0.5, 40, 1, { cy: 1.4, hy: FY, ease: "push" })];
+/** the stomach alone -> the whole house with its two floors: a hard cut */
+export const UP = 276;
 export const CAMS: Record<number, CK[]> = {
   2: [FR(39, OU(-0.15), 4.9, 0.6, 40, 0, { cy: 1.7, hy: 1.5 }), FR(57, OU(-0.15), 4.6, 0.6, 40, 0, { cy: 1.7, hy: 1.5, ease: "push" })],
-  3: [FR(57, X(-0.24), 1.57, 0.5, 40, 0, { cy: 1.5, hy: FY }), FR(88, X(-0.24), 1.5, 0.5, 40, 0, { cy: 1.5, hy: FY, ease: "push" })],
+  3: [FR(57, X(-0.31), 1.6, 0.45, 40, 0, { cy: 1.5, hy: FY }), FR(88, X(-0.31), 1.57, 0.45, 40, 0, { cy: 1.5, hy: FY, ease: "push" })],
   4: [FR(88, X(0.02), 1.158, 0.47, 40, 0, { cy: 1.4, hy: FY }), FR(101, X(0.04), 1.12, 0.47, 40, 0, { cy: 1.4, hy: FY, ease: "push" })],
-  5: [FR(101, AI(0), 2.1, 0.66, 44, 0, { cy: 1.5 }), FR(129, AI(0), 1.95, 0.66, 44, 0, { cy: 1.5, ease: "push" })],
-  6: [FR(129, X(0.18), 1.57, 0.5, 40, 0, { cy: 1.45, hy: FY }), FR(162, X(0.16), 1.45, 0.5, 40, 0, { cy: 1.45, hy: FY, ease: "push" })],
-  7: [FR(162, X(0.2), 1.57, 0.5, 40, 0, { cy: 1.45, hy: 1.36 }), FR(199, X(0.2), 1.52, 0.5, 40, 0, { cy: 1.45, hy: 1.36, ease: "push" })],
-  8: [FR(199, X(0), 1.57, 0.49, 40, 0, { cy: 1.75 }), FR(239, X(0), 1.44, 0.485, 40, 0, { cy: 1.75, ease: "push" })],
-  9: [FR(239, IN(0), 1.2, 0.72, 40, 0, { cy: 0.55, hy: 0 }), FR(BEAT.crane, IN(0), 1.16, 0.72, 40, 0, { cy: 0.55, hy: 0, ease: "push" }), FR(BEAT.craneEnd, IN(0), 2.36, 0.735, 40, 0, { cy: 1.6, hy: 0, ease: "in" }), FR(318, IN(0), 2.32, 0.735, 40, 0, { cy: 1.6, hy: 0, ease: "lin" })],
-  10: [FR(318, IN(0, 0.32), 2.0, 0.56, 40, 0, { cy: 1.95, hy: 1.92 }), FR(368, IN(0, 0.32), 1.8, 0.56, 40, 0, { cy: 1.95, hy: 1.92, ease: "push" })],
-  11: [FR(368, LX(0), 1.57, 0.5, 40, -3, { cy: 1.42 }), FR(402, LX(0), 1.5, 0.5, 40, 0, { cy: 1.42, ease: "push" })],
-  12: [FR(402, LX(1), 1.57, 0.46, 40, 0, { cy: 1.75 }), FR(420, LX(1), 1.52, 0.46, 40, 0, { cy: 1.75, ease: "push" })],
-  13: [FR(420, LX(2), 1.57, 0.46, 40, 0, { cy: 1.75 }), FR(467, LX(2), 1.47, 0.46, 40, 0, { cy: 1.75, ease: "push" })],
-  14: [FR(467, LX(3, 0), 1.5, 0.52, 40, 0, { cy: 1.42 }), FR(484, LX(3, 0), 1.5, 0.52, 40, 0, { cy: 1.42, ease: "lin" }), FR(495, LX(3, 0), 1.57, 0.56, 40, 0, { cy: 1.42, ease: "hit" }), FR(531, LX(3, 0), 1.55, 0.56, 40, 0, { cy: 1.42, ease: "lin" })],
-  15: [FR(531, CT(0), 1.57, 0.51, 40, 0, { cy: 1.45 }), FR(577, CT(0), 1.5, 0.51, 40, 0, { cy: 1.45, ease: "push" })],
-  16: [FR(577, CT(0), 1.57, 0.46, 40, 0, { cy: 1.55 }), FR(625, CT(0), 1.5, 0.46, 40, 0, { cy: 1.55, ease: "push" })],
-  17: [FR(625, X(0.1), 1.57, 0.5, 40, 0, { cy: 1.5 }), FR(677, X(0.1), 1.5, 0.5, 40, 0, { cy: 1.5, ease: "push" })],
+  5: [FR(101, AI(0), 2.1, 0.575, 44, 0, { cy: 1.45 }), FR(129, AI(0), 1.95, 0.575, 44, 0, { cy: 1.45, ease: "push" })],
+  6: [FR(129, X(0.18), 1.57, 0.45, 40, 0, { cy: 1.45, hy: FY }), FR(162, X(0.16), 1.47, 0.45, 40, 0, { cy: 1.45, hy: FY, ease: "push" })],
+  7: [FR(162, X(0.2), 1.57, 0.45, 40, 0, { cy: 1.45, hy: 1.36 }), FR(199, X(0.2), 1.52, 0.45, 40, 0, { cy: 1.45, hy: 1.36, ease: "push" })],
+  8: [FR(199, X(0.16), 1.57, 0.43, 40, 0, { cy: 2.0 }), FR(239, X(0.1), 1.48, 0.43, 40, 0, { cy: 2.0, ease: "push" })],
+  9: [FR(239, IN(0), 1.2, 0.62, 40, 0, { cy: 0.5, hy: 0 }), FR(UP - 1, IN(0), 1.14, 0.62, 40, 0, { cy: 0.5, hy: 0, ease: "push" }), FR(UP, IN(0), 2.36, 0.745, 40, 0, { cy: 1.6, hy: 0 }), FR(318, IN(0), 2.24, 0.75, 40, 0, { cy: 1.6, hy: 0, ease: "push" })],
+  10: [FR(318, IN(0, 0.32), 1.95, 0.53, 40, 0, { cy: 1.95, hy: 1.86 }), FR(368, IN(0, 0.32), 1.85, 0.53, 40, 0, { cy: 1.95, hy: 1.86, ease: "push" })],
+  11: [FR(368, LX(0), 1.57, 0.47, 40, -3, { cy: 1.42 }), FR(402, LX(0), 1.52, 0.47, 40, 0, { cy: 1.42, ease: "push" })],
+  12: [FR(402, LX(1), 1.57, 0.44, 40, 0, { cy: 1.75 }), FR(420, LX(1), 1.52, 0.44, 40, 0, { cy: 1.75, ease: "push" })],
+  13: [FR(420, LX(2), 1.57, 0.44, 40, 0, { cy: 1.75 }), FR(467, LX(2), 1.49, 0.44, 40, 0, { cy: 1.75, ease: "push" })],
+  14: [FR(467, LX(3, 0), 1.55, 0.5, 40, 0, { cy: 1.42 }), FR(484, LX(3, 0), 1.55, 0.5, 40, 0, { cy: 1.42, ease: "lin" }), FR(495, LX(3, 0), 1.6, 0.545, 40, 0, { cy: 1.42, ease: "hit" }), FR(531, LX(3, 0), 1.58, 0.545, 40, 0, { cy: 1.42, ease: "lin" })],
+  15: [FR(531, CT(0), 1.57, 0.47, 40, 0, { cy: 1.45 }), FR(577, CT(0), 1.52, 0.47, 40, 0, { cy: 1.45, ease: "push" })],
+  16: [FR(577, CT(0), 1.57, 0.47, 40, 0, { cy: 1.5 }), FR(625, CT(0), 1.52, 0.47, 40, 0, { cy: 1.5, ease: "push" })],
+  17: [FR(625, X(0.04), 1.57, 0.46, 40, 0, { cy: 1.5 }), FR(677, X(0.04), 1.52, 0.46, 40, 0, { cy: 1.5, ease: "push" })],
   18: [FR(677, X(0.08), 1.2, 0.47, 40, 0, { cy: 1.4 }), FR(713, X(0.1), 1.12, 0.47, 40, 0, { cy: 1.4, ease: "push" })],
-  19: [FR(713, X(0.12), 1.57, 0.47, 40, 0, { cy: 1.75 }), FR(748, X(0.12), 1.52, 0.47, 40, 0, { cy: 1.75, ease: "push" })],
-  20: [FR(748, X(0.16), 1.57, 0.53, 40, 0, { cy: 1.45 }), FR(803, X(0.16), 1.53, 0.53, 40, 0, { cy: 1.45, ease: "push" })],
-  21: [FR(803, X(-0.24), 1.6, 0.48, 40, 0, { cy: 1.5, hy: FY }), FR(836, X(-0.2), 1.5, 0.48, 40, 0, { cy: 1.5, hy: FY, ease: "push" })],
+  19: [FR(713, X(0.08), 1.57, 0.46, 40, 0, { cy: 1.75 }), FR(748, X(0.08), 1.53, 0.46, 40, 0, { cy: 1.75, ease: "push" })],
+  20: [FR(748, X(0.1), 1.57, 0.495, 40, 0, { cy: 1.6 }), FR(786, X(0.1), 1.54, 0.495, 40, 0, { cy: 1.6, ease: "push" }), FR(803, X(0.1), 1.68, 0.507, 40, 0, { cy: 1.6, ease: "in" })],
+  21: [FR(803, X(-0.31), 1.6, 0.46, 40, 0, { cy: 1.5, hy: FY }), FR(836, X(-0.31), 1.57, 0.46, 40, 0, { cy: 1.5, hy: FY, ease: "push" })],
   22: [FR(836, OU(-0.15), 4.7, 0.6, 40, 0, { cy: 1.7, hy: 1.5 }), FR(845, OU(-0.15), 4.6, 0.6, 40, 0, { cy: 1.7, hy: 1.5, ease: "lin" })],
 };
 const mix3 = mix;

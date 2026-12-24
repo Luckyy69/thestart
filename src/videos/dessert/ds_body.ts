@@ -129,7 +129,7 @@ const torso = (p: Pen, s: Sit) => {
       }
       if (F0 === "coat") { band(-RY - 4, RY * 0.62, K.c2); for (const sd of [-1, 1]) p.poly([[tx - sd * M(0.004), -RY], [tx + sd * M(0.118), -RY], [tx + sd * M(0.1), -RY + M(0.13)], [tx + sd * M(0.012), -RY + M(0.21)]], "#f0f4ff", ink); p.stroke([[tx, -RY + M(0.21)], [tx, RY]], 3.6, rgba("#7a8ad0", 0.8)); p.poly(rrect(tx + M(0.09), M(0.0), tx + M(0.17), M(0.085), M(0.012)), "#dfe6ff", 3.8); }
       if (F0 === "dinner") {   // two broad satin lapels under the napkin, a plain stretched front; when he is round two soft folds follow the barrel
-        const k = 1 + 1.0 * s.fat; for (const sd of [-1, 1]) { p.poly([[tx * 0.5 + sd * M(0.05), -RY - 6], [tx * 0.5 + sd * M(0.15 + 0.04 * s.fat), -RY - 6], [tx * 0.5 + sd * M(0.176 * (1 + 0.55 * s.fat)), -RY + M(0.17)], [tx * 0.5 + sd * M(0.128 * k), -RY + M(0.2)], [tx * 0.5 + sd * M(0.146 * k), -RY + M(0.25)], [tx * 0.5 + sd * M(0.03), RY * 0.5]], K.c2, ink); }
+        const k = 1 + 1.0 * s.fat; for (const sd of [-1, 1]) { p.poly([[tx * 0.5 + sd * M(0.05), -RY - 6], [tx * 0.5 + sd * M(0.15 + 0.04 * s.fat), -RY - 6], [tx * 0.5 + sd * M(0.176 * (1 + 0.55 * s.fat)), -RY + M(0.17)], [tx * 0.5 + sd * M(0.128 * k), -RY + M(0.2)], [tx * 0.5 + sd * M(0.146 * k), -RY + M(0.25)], [tx * 0.5, RY * (0.16 - 0.02 * s.fat)]], K.c2, ink); }
         if (s.fat > 0.25) for (const sd of [-1, 1]) { const al = Math.min(1, (s.fat - 0.25) * 1.6); p.stroke(thru([sd * RX * 0.9, -RY * 0.12], [sd * RX * 0.74, RY * 0.02], [sd * RX * 0.56, RY * 0.02], 12), 5, rgba(c1, 0.75 * al)); p.stroke(thru([sd * RX * 0.97, RY * 0.22], [sd * RX * 0.8, RY * 0.32], [sd * RX * 0.6, RY * 0.3], 12), 5, rgba(c1, 0.75 * al)); }
       }
       band(M(0.25), M(0.12), rgba(c1, 0.5));

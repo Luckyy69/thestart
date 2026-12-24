@@ -7,23 +7,29 @@ import { ramp, mixH } from "./ds_skit";
 import { Glows } from "./ds_glow";
 import { NOINK } from "../bridge/ink";
 import { DS_PAL as P, hash2, PLATE } from "./story";
-const G0 = "#ffc23a", G1 = "#d8862a";
+const G0 = "#ffdc4a", G1 = "#f2a42c";
 export const TIER = { w: [1.9, 1.6, 1.31, 1.03, 0.77, 0.53], h: 0.36, y0: 0.32 };
 /** a trolley that drives by itself: a flat golden tray with a plain skirt and four small wheels */
 const trolley = (b: Bat, w: number, d: number, k = 1) => {
   const C = cleanMat(); b.rbox(C, w, 0.08 * k, d, 0.03 * k, TRS(0, 0.27 * k, 0), G0, 4); b.add(ramp(rbox(w - 0.1 * k, 0.12 * k, d - 0.1 * k, 0.03 * k, 3), TRS(0, 0.18 * k, 0), "#8a2ad0", "#b05cf4"), C);
   for (const x of [-1, 1]) for (const z of [-1, 1]) { const m = new THREE.CylinderGeometry(0.09 * k, 0.09 * k, 0.08 * k, 28); m.rotateX(Math.PI / 2); b.add(m, C, TRS(x * (w / 2 - 0.22 * k), 0.09 * k, z * (d / 2 - 0.09 * k)), "#2c2350"); const h = new THREE.CylinderGeometry(0.045 * k, 0.045 * k, 0.09 * k, 20); h.rotateX(Math.PI / 2); b.add(h, C, TRS(x * (w / 2 - 0.22 * k), 0.09 * k, z * (d / 2 - 0.085 * k)), G0); }
 };
+/** the icing: one soft slab whose front hem runs down in broad uneven steps (one piece, no seams) */
+const icing = (w: number, d: number, seed: number) => {
+  const n = Math.max(4, Math.round(w / 0.17)), sw = w / n, s = new THREE.Shape(), r = Math.min(0.035, sw * 0.3); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); let y = -0.09 - 0.1 * hash2(n, seed); s.lineTo(w / 2, y + r);
+  for (let k = n - 1; k >= 0; k--) { const x1 = -w / 2 + (k + 1) * sw, x0 = -w / 2 + k * sw, yn = k ? -0.075 - 0.125 * ((k + seed) % 2 ? 0.25 * hash2(k, seed) : 0.6 + 0.4 * hash2(k, seed + 3)) : -0.09; if (k === n - 1) s.quadraticCurveTo(x1, y, x1 - r, y); if (k === 0) { s.lineTo(x0 + r, y); s.quadraticCurveTo(x0, y, x0, y + r); } else { const up = yn > y; s.lineTo(x0 + (up ? r : r), y); s.quadraticCurveTo(x0, y, x0, y + (up ? r : -r)); s.lineTo(x0, yn + (up ? -r : r)); s.quadraticCurveTo(x0, yn, x0 - r, yn); y = yn; } }
+  s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 2, curveSegments: 5 }); g.translate(0, 0, d / 2 - 0.03); const top = rbox(w + 0.02, 0.08, d + 0.01, 0.035, 4); top.translate(0, -0.03, 0); const A = g.index ? g.toNonIndexed() : g, B = top.index ? top.toNonIndexed() : top, P3: number[] = [], N3: number[] = []; for (const q of [A, B]) { P3.push(...(q.getAttribute("position").array as Float32Array)); N3.push(...(q.getAttribute("normal").array as Float32Array)); }
+  const o = new THREE.BufferGeometry(); o.setAttribute("position", new THREE.Float32BufferAttribute(P3, 3)); o.setAttribute("normal", new THREE.Float32BufferAttribute(N3, 3)); return o;
+};
 export class Cake {
   g = new THREE.Group(); private body = new THREE.Group(); private tiers: THREE.Group[] = []; private gl: Glows; private col = new THREE.Color("#ffb040");
   constructor(private parent: THREE.Object3D, sprinkles = true) {
     parent.add(this.g); this.g.add(this.body); const G = glowMat(0.34), b = new Bat(); trolley(b, TIER.w[0] + 0.2, TIER.w[0] * 0.78 + 0.16); b.build(this.body, true); let y = TIER.y0;
     TIER.w.forEach((w, i) => { const t = new THREE.Group(), q = new Bat(), d = w * 0.78, h = TIER.h, c = P.tiers[i], ic = P.iced[i];
-      q.add(ramp(rbox(w, h - 0.02, d, 0.05, 5), TRS(0, (h - 0.02) / 2, 0), mixH(c, "#c02a6a", 0.18), c), G); q.add(rbox(w + 0.012, h * 0.17, d + 0.012, 0.025, 3), G, TRS(0, h * 0.3, 0), ic);
-      q.add(rbox(w + 0.05, 0.1, d + 0.05, 0.045, 5), G, TRS(0, h - 0.05, 0), ic); const n = Math.max(3, Math.round(w / 0.19)), sw = (w + 0.05) / n;   // (the icing hangs down in broad square steps)
-      for (let k = 0; k < n; k++) if (k % 2 === 0) for (const z of [1]) q.add(rbox(sw * 0.98, 0.1, 0.03, 0.014, 2), G, TRS(-w / 2 - 0.025 + sw * (k + 0.5), h - 0.12, z * (d / 2 + 0.012)), ic);
+      q.add(ramp(rbox(w, h - 0.02, d, 0.05, 5), TRS(0, (h - 0.02) / 2, 0), mixH(c, "#c02a6a", 0.18), c), G); q.add(rbox(w + 0.012, h * 0.13, d + 0.012, 0.02, 3), G, TRS(0, h * 0.2, 0), "#fff4d8");
+      q.add(icing(w + 0.05, d + 0.05, i), G, TRS(0, h, 0), ic);
       q.build(t, true);
-      if (sprinkles) { const s = new Bat(), m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); const cols = ["#ffffff", "#ffe23a", "#ff3b7a", "#2fd8f0", "#7a3af0"]; const N = Math.round(w * 7); for (let k = 0; k < N; k++) { const x = (-0.5 + (k + 0.25 + 0.5 * hash2(k, i)) / N) * (w - 0.08), yy = h * (k % 2 ? 0.52 : 0.13) + 0.03 * (hash2(k, i + 9) - 0.5); s.add(rbox(0.042, 0.042, 0.012, 0.006, 1), m, TRS(x, yy, d / 2 + 0.006, 0, 0, 0.785 * hash2(k, i + 5)), cols[(k * 2 + i) % 5]); } s.build(t, false, NOINK); }
+      if (sprinkles) { const s = new Bat(), m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); const cols = ["#ffffff", "#ffe23a", "#ff3b7a", "#2fd8f0", "#7a3af0"]; const N = Math.round(w * 7); for (let k = 0; k < N; k++) { const x = (-0.5 + (k + 0.25 + 0.5 * hash2(k, i)) / N) * (w - 0.08), yy = h * (k % 2 ? 0.36 : 0.09) + 0.03 * (hash2(k, i + 9) - 0.5); s.add(rbox(0.042, 0.042, 0.012, 0.006, 1), m, TRS(x, yy, d / 2 + 0.006, 0, 0, 0.785 * hash2(k, i + 5)), cols[(k * 2 + i) % 5]); } s.build(t, false, NOINK); }
       t.position.y = y; y += h; this.body.add(t); this.tiers.push(t); });
     this.gl = new Glows(parent, [{ p: new THREE.Vector3(), s: 1 }, { p: new THREE.Vector3(), s: 1 }], 0.2, true);
   }
@@ -54,12 +60,12 @@ const potatoTop = () => canvasTex("dsPotato", 256, 256, (g) => { g.fillStyle = "
 export const dish = (k: DishK, glow = 0.12): THREE.Group => {
   const o = new THREE.Group(), b = new Bat(), G = glowMat(glow), C = cleanMat();
   if (k === "potato") { b.add(ramp(rbox(0.29, 0.13, 0.25, 0.022, 4), TRS(0, 0.065, 0), "#7c6a62", "#a08c7c"), C); b.rbox(C, 0.31, 0.035, 0.27, 0.014, TRS(0, 0.135, 0), "#b8a490", 3); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.21), texMat(potatoTop())); m.rotation.x = -Math.PI / 2; m.position.y = 0.1535; m.receiveShadow = true; o.add(m); }
-  if (k === "jelly") { b.add(ramp(rbox(0.25, 0.22, 0.22, 0.045, 6), TRS(0, 0.11, 0), "#12a05a", "#5cf08a"), G); b.add(rbox(0.15, 0.03, 0.008, 0.004, 1), new THREE.MeshBasicMaterial({ color: "#d8ffe0", fog: false }), TRS(-0.015, 0.17, 0.111)); }
+  if (k === "jelly") { b.add(ramp(rbox(0.25, 0.22, 0.22, 0.045, 6), TRS(0, 0.11, 0), "#12a05a", "#5cf08a"), G); b.rbox(G, 0.27, 0.04, 0.24, 0.018, TRS(0, 0.02, 0), "#ffe27a", 3); }
   if (k === "layer") { const c = ["#ff4f9a", "#fff0c0", "#ff4f9a", "#fff0c0"]; c.forEach((q, i) => b.rbox(G, 0.27, 0.05, 0.23, 0.012, TRS(0, 0.026 + i * 0.05, 0), q, 3)); b.rbox(G, 0.29, 0.045, 0.25, 0.018, TRS(0, 0.22, 0), "#ffb0d4", 4); }
-  if (k === "wedge") { const s = new THREE.Shape(); s.moveTo(-0.15, 0); s.lineTo(0.15, 0); s.lineTo(0.15, 0.2); s.lineTo(-0.15, 0.1); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3 }); g.translate(0, 0.012, -0.1); b.add(ramp(g, TRS(0, 0, 0), "#f0641e", "#ffa02e"), G); for (const [x, y, s2] of [[0.07, 0.11, 0.05], [-0.05, 0.06, 0.04]]) b.rbox(G, s2, s2, 0.01, 0.004, TRS(x, y, 0.112), "#ffd86a", 1); }
+  if (k === "wedge") { const s = new THREE.Shape(); s.moveTo(-0.15, 0); s.lineTo(0.15, 0); s.lineTo(0.15, 0.2); s.lineTo(-0.15, 0.1); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3 }); g.translate(0, 0.012, -0.1); b.add(ramp(g, TRS(0, 0, 0), "#9a2ae0", "#d86aff"), G); for (const [x, y, s2] of [[0.07, 0.11, 0.05], [-0.05, 0.06, 0.04]]) b.rbox(G, s2 * 0.8, s2 * 0.8, 0.012, 0.004, TRS(x, y, 0.112, 0, 0, 0.785), "#fff0a0", 1); b.rbox(G, 0.31, 0.03, 0.235, 0.012, TRS(0, 0.03, 0), "#ffe9c0", 3); }
   if (k === "berry") { b.add(ramp(rbox(0.29, 0.13, 0.25, 0.022, 4), TRS(0, 0.065, 0), "#3a34d0", "#5a7aff"), G); b.rbox(G, 0.31, 0.03, 0.27, 0.012, TRS(0, 0.135, 0), "#ffd890", 3); for (const x of [-1, 1]) for (const z of [-1, 1]) b.rbox(G, 0.105, 0.03, 0.09, 0.01, TRS(x * 0.068, 0.148, z * 0.058), "#7a3af0", 2); }
   if (k === "crumb") { b.add(ramp(rbox(0.115, 0.115, 0.11, 0.014, 3), TRS(0, 0.0575, 0), "#e0862a", "#ffc65a"), G); b.rbox(G, 0.123, 0.026, 0.118, 0.01, TRS(0, 0.105, 0), "#ffe28a", 3); }
-  if (k === "cheese") { b.add(ramp(rbox(0.15, 0.13, 0.13, 0.014, 3), TRS(0, 0.065, 0), "#ffae1e", "#ffe04a"), G); for (const [x, y, s] of [[-0.035, 0.09, 0.036], [0.038, 0.05, 0.03], [-0.03, 0.035, 0.022]]) b.rbox(C, s, s, 0.006, 0.005, TRS(x, y, 0.0655), "#e08a10", 1); }
+  if (k === "cheese") { b.add(ramp(rbox(0.15, 0.13, 0.13, 0.014, 3), TRS(0, 0.065, 0), "#ffc42a", "#fff06a"), G); for (const [x, y, s] of [[-0.035, 0.09, 0.036], [0.038, 0.05, 0.03], [-0.03, 0.035, 0.022]]) b.rbox(C, s, s, 0.006, 0.005, TRS(x, y, 0.0655), "#e08a10", 1); }
   b.build(o, true); return o;
 };
 /** the tiny trolley of the cheese */

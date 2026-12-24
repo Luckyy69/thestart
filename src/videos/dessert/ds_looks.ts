@@ -12,9 +12,9 @@ export const keyDir = (L: { sunAz: number; sunEl: number }) => { const b = THREE
 const mk = (o: Partial<LightPreset>): LightPreset => ({ ...LIGHTS.golden, term: 0.1, lambert: 0.35, sideK: 0.9, charGrad: 0.05, actorShadow: true, bias: -0.0005, normalBias: 0.025, ...o });
 const nightL = mk({ lit: [1.44, 1.14, 0.84], shade: [0.42, 0.36, 0.8], lift: [0.04, 0.03, 0.09], charTint: [1.04, 0.98, 0.95], sideTint: [0.95, 0.92, 1.05], charShade: 0.93, sunCol: "#ffd8a0", sunI: 2.8, sky: "#a8a0ff", ground: "#d8805a", hemiI: 0.95, fog: "#2a2a80" });
 const goldL = mk({ lit: [1.72, 1.26, 0.72], shade: [0.6, 0.4, 0.6], lift: [0.07, 0.04, 0.05], charTint: [1.07, 0.98, 0.88], sideTint: [1.0, 0.9, 0.94], charShade: 0.95, sunCol: "#ffcf70", sunI: 3, sky: "#ffd8a8", ground: "#ff9a4a", hemiI: 1, fog: "#c86a3a" });
-const blazeL = mk({ ...goldL, lit: [1.95, 1.4, 0.74], shade: [0.62, 0.36, 0.52], lift: [0.09, 0.05, 0.05] });
+const blazeL = mk({ ...goldL, lit: [1.95, 1.44, 0.8], shade: [1.12, 0.8, 0.52], lift: [0.09, 0.05, 0.05] });
 const tunnelL = mk({ ...nightL, lit: [0.7, 0.62, 0.8], shade: [0.24, 0.22, 0.52], charTint: [0.86, 0.86, 1.0], lift: [0.02, 0.02, 0.06] });
-const sunL = mk({ ...goldL, lit: [2.25, 1.36, 0.62], shade: [0.54, 0.34, 0.68], lift: [0.07, 0.03, 0.08], charTint: [1.06, 0.95, 0.88], term: 0.06, lambert: 0.12 });
+const sunL = mk({ ...goldL, lit: [2.25, 1.36, 0.62], shade: [0.78, 0.46, 0.78], lift: [0.07, 0.03, 0.08], charTint: [1.06, 0.95, 0.88], term: 0.06, lambert: 0.12 });
 const morningL = mk({ ...goldL, lit: [1.9, 1.34, 0.8], shade: [0.58, 0.44, 0.78], lift: [0.06, 0.04, 0.08], charTint: [1.05, 0.98, 0.92], lambert: 0.2 });
 const dimL = mk({ ...nightL, lit: [1.06, 0.86, 0.86], shade: [0.34, 0.32, 0.78], charTint: [0.98, 0.95, 1.0] });
 const cinemaL = mk({ lit: [1.36, 1.1, 1.0], shade: [0.46, 0.38, 0.82], lift: [0.05, 0.03, 0.09], charTint: [1.03, 0.98, 0.98], sideTint: [0.95, 0.9, 1.04], charShade: 0.94, sunCol: "#ffe0c0", sunI: 2.8, sky: "#d0b0ff", ground: "#c86a8a", hemiI: 0.95, fog: "#3a1f6a" });

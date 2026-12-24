@@ -1,7 +1,7 @@
 // OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story BEAT, HOPS): round soft clouds only: the puff when he is thin again, dust under landings, golden puffs round the dessert, the smoke of the train.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, BEAT, inShot, hookSide, clockOf, hash2, smooth, HOPS, placeOf, cutAt, C0, AISLE, INNER, CTRL, LAB, OUT, STATION, TABLE, CAKE_P, CAKE_S, BITES, DISHES, PIES, BUTTON, DAIS, BAR, CRATES, CRATE, cakeAt, flipAt, loopF } from "./story";
+import { V3, FPS, BEAT, inShot, hookSide, clockOf, hash2, smooth, HOPS, placeOf, cutAt, C0, AISLE, CTRL, LAB, OUT, STATION, TABLE, CAKE_P, CAKE_S, BITES, DISHES, BUTTON, DAIS, BAR, cakeAt, flipAt, loopF } from "./story";
 import { TIER } from "./ds_food";
 import { F, rgba } from "./ds_kit";
 import { camB, ndc, visH } from "./ds_cam";
@@ -54,11 +54,9 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- THE PUFF: thin again
   if (id === 7) { const g = f - BEAT.room; for (const sd of [-1, 1]) for (let j = 0; j < 9; j++) { const h = (q: number) => hash2(j + sd * 17, q), k = g / (15 + 6 * h(1)); if (g < 0 || k >= 1) continue; const e = 1 - Math.pow(1 - k, 3); pf([sd * (0.34 + (0.3 + 0.32 * h(2)) * e), 0.84 + 0.055 * j + 0.1 * e * (h(3) - 0.3), 0.16 + 0.1 * h(4)], (0.2 + 0.16 * h(5)) * (0.7 + 0.5 * e), j, 1 - smooth((k - 0.35) / 0.65), 0.8, "white"); } }
   // ---- the crates, the crate marked 2
-  if (id === 9) for (const [col, r, L] of CRATES) if (L && L >= 243) roll([INNER[0] + (col - 2) * (CRATE.p + 0.075), r * CRATE.p + 0.01, 0.06], 0.24, 0.08, f - L, L + col, 2, 0.02, 1, "dust");
-  if (id === 17) { roll([-0.44, TABLE.top + 0.01, 0.74], 0.36, 0.11, f - BEAT.second, 31, 3, 0.02, 1, "white"); burst([-0.44, TABLE.top + 0.16, 0.6], f - BEAT.no2 - 1, 7, 0.24, 0.2, 0.13, 16, 33, "white"); }
+  if (id === 17) { roll([-0.47, TABLE.top + 0.01, 0.74], 0.36, 0.11, f - BEAT.second, 31, 3, 0.02, 1, "white"); burst([-0.47, TABLE.top + 0.16, 0.6], f - BEAT.no2 - 1, 4, 0.24, 0.2, 0.13, 16, 33, "white"); }
   // ---- the courses land
-  if (id === 12) PIES.forEach((L, i) => roll([LAB[0] + STATION - 0.51 + 0.34 * i, 0.81, 0.84], 0.26, 0.07, f - L, 40 + i, 2, 0.02, 1, "dust"));
-  if (id === 13) DISHES.forEach((L, i) => { const x = LAB[0] + 2 * STATION - 0.51 + 0.34 * i; roll([x, 0.81, 0.84], 0.28, 0.1, f - L, 44 + i, 3, 0.02, 1, (["gold", "pink", "gold", "cyan"] as Tint[])[i]); });
+  if (id === 13) DISHES.forEach((L, i) => { const x = LAB[0] + 2 * STATION - 0.45 + 0.3 * i; roll([x, 0.81, 0.84], 0.28, 0.1, f - L, 44 + i, 3, 0.02, 1, (["gold", "pink", "gold", "cyan"] as Tint[])[i]); });
   if (id === 14) roll([LAB[0] + 3 * STATION + BAR.xb, BAR.y + 0.05 + BAR.b * BAR.step, BAR.z + 0.1], 0.42, 0.13, f - BEAT.barB, 49, 3, 0.02, 1.2, "gold");
   // ---- the button
   if (id === 16) { const L = f - BEAT.reset; roll([CTRL[0] + BUTTON.x, DAIS.top + 0.03, DAIS.z1 - 0.06], 0.9, 0.17, L, 51, 5, 0.03, 1.3, "white"); burst([CTRL[0] + BUTTON.x, 1.5, 0.3], L, 9, 0.5, 0.3, 0.16, 18, 53, "gold"); }
