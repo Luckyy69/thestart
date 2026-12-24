@@ -22,7 +22,7 @@ export const HOOK_OUT = 64, HOOK_TOP = 0.122, HOOK_SIZE = 104, HOOK_WORD_GAP = 0
 export const HOOK_PULSE = [26];
 export const CAP_OFF: [number, number] = [0, 39];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 57, 0.785], [57, 101, 0.79], [101, 129, 0.8], [129, 199, 0.795], [199, 239, 0.795], [239, 318, 0.8], [318, 368, 0.775], [368, 467, 0.79], [467, 531, 0.802], [531, TOTAL + 1, 0.79]];
+export const CAP_Y: [number, number, number][] = [[0, 57, 0.785], [57, 101, 0.79], [101, 129, 0.81], [129, 199, 0.795], [199, 239, 0.808], [239, 318, 0.8], [318, 368, 0.775], [368, 467, 0.79], [467, 531, 0.802], [531, TOTAL + 1, 0.79]];
 /** THE LOOP grid: 852 frames = 64 beats = 16 bars of 4/4 at 135.2 BPM; beat k starts at frame k * 13.3125 = sample k * 21300 (exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -30,7 +30,7 @@ export const BPM = (60 * FPS) / BEAT_P;
 
 /** named beat frames (WF = the words) */
 export const BEAT = {
-  plate: 5, groan: 22, out: 39, crumbGo: 57, crumbStop: 72, warm: 88, tremble: 90, doors: 100, cakeStop: 116, eyes: 137, suck: WF.theres, room: WF.room,
+  plate: 5, groan: 22, out: 39, crumbGo: 57, crumbStop: 72, warm: 88, tremble: 90, doors: 102, cakeStop: 118, eyes: 137, suck: WF.theres, room: WF.room,
   weird: WF.now, burst: WF.weird, crate1: 243, crate2: 249, crate3: 255, crate4: 262, crane: 266, craneEnd: 288, full: WF.full2, brain: WF.your2, slide1: 327, slide2: 336, bored: WF.bored, slide3: 355,
   study: WF.in, pie1: 403, pie2: 407, pie3: 411, pie4: 415, dish1: 422, dish2: WF.different, dish3: 438, dish4: WF.courses + 1, bars: WF.and2, barA: 481, barB: 493, sixty: WF.sixty,
   taste1: 533, taste2: WF.every + 1, taste3: WF.new + 1, taste4: WF.taste + 3, control: WF.hits, reset: WF.reset, so: WF.so2, second: WF.second, no2: WF.stomach2, brain2: WF.your3, wants: WF.just, flip: WF.new2, flipEnd: 736,
@@ -146,7 +146,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
   if (w === "bean") { if (id !== 2 && id !== 22) return [0, 0, 0]; const t = trainAt(f), x = TRAIN.bx - TRAIN.px, y = TRAIN.by, c = Math.cos(t.tilt), n = Math.sin(t.tilt); return at(OUT, TRAIN.px + x * c - y * n, t.y + x * n + y * c, -0.42); }
   if (w === "mini") return id === 9 || id === 10 ? at(INNER, 0, 0.32, 0) : at(CTRL, -0.4, 0, 0);
   if (w === "lady") return at(AISLE, -0.62, 0, 0); if (w === "gent") return at(AISLE, 0.62, 0, 0.02);
-  if (w === "r0") return id === 14 ? at(LAB, STATION * 3 - 0.45, 0, 0) : at(LAB, -0.37, 0, 0); if (w === "r1") return at(LAB, 0.37, 0, 0.02);
+  if (w === "r0") return id === 14 ? at(LAB, STATION * 3 - 0.43, 0, 0) : at(LAB, -0.37, 0, 0); if (w === "r1") return at(LAB, 0.37, 0, 0.02);
   if (w === "t0") return at(LAB, STATION, 0, 0); return at(LAB, STATION * 2, 0, 0);
 };
 export const growOf = (w: Who, f: number) => { const p = shotAt(f).place; return w === "mini" && p === "inner" ? 1.4 : w === "bean" && p === "out" ? TRAIN.grow : 1; };
@@ -196,9 +196,9 @@ export const tiltAt = (f: number): number => {
   return sway * 0.4 + 0.205 + swing(f, 803, 0.02, 5, 0.6) + 0.006 * win(f, BEAT.cheeseStop, 833, 1, 5);
 };
 /** the falling last plate over the big tower: metres above its place, its roll */
-export const plateAt = (f: number): { y: number; rot: number } => { if (!hookSide(f)) return { y: 0, rot: 0 }; const c = clockOf(f), L = BEAT.plate, u = clamp01((c + 7) / (L + 7)); return { y: c < L ? 1.5 * (1 - u * u) : 0.05 * Math.abs(Math.sin((c - L) * 0.7)) * Math.exp(-(c - L) / 3), rot: c < L ? 0.35 * (1 - u) * Math.cos(c * 0.6) : ring(c, L, -0.05, 4, 0.9) }; };
+export const plateAt = (f: number): { y: number; rot: number } => { if (!hookSide(f)) return { y: 0, rot: 0 }; const c = clockOf(f), L = BEAT.plate, u = clamp01((c + 7) / (L + 7)); return { y: c < L ? 0.95 * (1 - u * u) : 0.05 * Math.abs(Math.sin((c - L) * 0.7)) * Math.exp(-(c - L) / 3), rot: c < L ? 0.35 * (1 - u) * Math.cos(c * 0.6) : ring(c, L, -0.05, 4, 0.9) }; };
 /** THE PLATES: [x, z, how many, colour set] (the first = the big tower). They creep toward the heavy side */
-export const PILES: [number, number, number, number][] = [[0.42, 0.56, 6, 0], [-0.46, 0.66, 4, 1], [0.98, 0.6, 9, 1], [1.5, 0.6, 5, 0], [2.05, 0.62, 10, 2], [2.7, 0.6, 7, 1], [-1.02, 0.6, 8, 0], [-1.56, 0.62, 5, 2], [-2.1, 0.6, 9, 1], [-2.7, 0.62, 6, 0]];
+export const PILES: [number, number, number, number][] = [[0.44, 0.56, 6, 0], [-0.46, 0.66, 4, 1], [0.98, 0.6, 9, 1], [1.5, 0.6, 5, 0], [2.05, 0.62, 10, 2], [2.7, 0.6, 7, 1], [-1.02, 0.6, 8, 0], [-1.56, 0.62, 5, 2], [-2.1, 0.6, 9, 1], [-2.7, 0.62, 6, 0]];
 export const PLATE = { w: 0.33, h: 0.036, step: 0.044 };
 export const pilesOn = (f: number) => hookSide(f) || (f >= 57 && f < 239);
 /** how far the plates have slid (m, toward screen-left), how they lean, how they tremble / hop (m) */
@@ -214,7 +214,7 @@ export const tiersAt = (f: number) => (f < BEAT.bite1 ? 6 : 6 - BITES.filter((b)
 /** THE DESSERT on its own trolley: p = world, s = size, sq = its jelly wobble, glow */
 export const cakeAt = (f: number): { on: boolean; p: V3; s: number; sq: number; rot: number; glow: number; n: number } => {
   const off = { on: false, p: [0, -50, 0] as V3, s: 1, sq: 0, rot: 0, glow: 0, n: 6 }; if (hookSide(f)) return off; const id = shotAt(f).id;
-  if (id === 5) { const u = clamp01((f - 98) / (BEAT.cakeStop - 98)), z = -7.4 + 5.75 * (1 - Math.pow(1 - u, 2.2)); return { on: true, p: at(AISLE, 0, 0, z), s: 1, sq: ring(f, BEAT.cakeStop, -0.045, 5, 0.75), rot: 0, glow: 1 + 0.6 * win(f, BEAT.cakeStop - 2, 128, 3, 10), n: 6 }; }
+  if (id === 5) { const u = clamp01((f - BEAT.doors - 3) / (BEAT.cakeStop - BEAT.doors - 3)), z = -7.4 + 5.75 * (1 - Math.pow(1 - u, 2.2)); return { on: true, p: at(AISLE, 0, 0, z), s: 1, sq: ring(f, BEAT.cakeStop, -0.045, 5, 0.75), rot: 0, glow: 1 + 0.6 * win(f, BEAT.cakeStop - 2, 128, 3, 10), n: 6 }; }
   if (id >= 6 && id <= 8) { return { on: true, p: CAKE_P, s: CAKE_S, sq: 0.008 * cycSin(f, 1) + ring(f, BEAT.room, 0.03, 4, 0.8), rot: 0, glow: 1, n: 6 }; }
   if (id >= 17 && id <= 20) { const n = tiersAt(f), last = BITES[Math.max(0, 5 - n)]; return { on: n > 0, p: CAKE_P, s: CAKE_S, sq: 0.008 * cycSin(f, 1) + (n < 6 ? ring(f, last, -0.05, 2, 1.1) : ring(f, BEAT.flip, 0.03, 4, 0.8)), rot: 0, glow: 0.8, n }; }
   return off;
@@ -266,7 +266,7 @@ export const TASTES: [number, string][] = [[BEAT.taste1, "#ff3b4e"], [BEAT.taste
 export const tasteX = (i: number, f: number): number | undefined => { const g = f - TASTES[i][0]; return g < -5 || g > 5 ? undefined : 0.018 * g * g * g + 0.05 * g; };
 export const flashAt = (f: number): [string, number] => { if (f < 531 || f >= 625) return ["#ffffff", 0]; if (f >= BEAT.reset) return ["#ffd23c", 1 - 0.5 * smooth((f - BEAT.reset) / 20)]; let c = "#ffffff", k = 0; for (const [q, col] of TASTES) if (f >= q - 1) { c = col; k = 1 - smooth((f - q - 1) / 12); } return [c, k]; };
 /** the red button: how far it is pressed (m), the cake that falls on it (m above) */
-export const buttonAt = (f: number) => ({ down: f < BEAT.reset ? 0 : 0.085 * (1 - 0.2 * smooth((f - 612) / 8)) + ring(f, BEAT.reset, 0.02, 3, 1), cake: dropY(f, BEAT.reset, 2.6, 9, 0.02), sq: ring(f, BEAT.reset, -0.17, 3.6, 0.85) });
+export const buttonAt = (f: number) => ({ down: f < BEAT.reset ? 0 : 0.085 * (1 - 0.2 * smooth((f - 612) / 8)) + ring(f, BEAT.reset, 0.02, 3, 1), cake: dropY(f, BEAT.reset, 2.1, 14, 0.02), sq: ring(f, BEAT.reset, -0.17, 3.6, 0.85) });
 
 // ================================================================ THE BADGER ================================================================
 export type Badger = { on: boolean; p: V3; lid: number; look: [number, number]; sq: number; tilt: number; brow: number };
@@ -366,7 +366,7 @@ const partAct = (w: Folk, f: number): Pose => {
   if (w === "t0") { const n = PIES.filter((q) => f >= q).length; lids(o, 0.14 * n); o.look = [0, 0.8]; o.pitch = 0.3; o.brow = 7 - 2 * n; o.worry = 2.2 * n; o.mouth = n < 2 ? "smile" : n < 3 ? "flat" : "frown"; o.mk = 0.8; o.sq = -0.012 * n + (n ? ring(f, PIES[n - 1], 0.03, 2, 1.1) : 0); o.tilt = 0.03 * n; return o; }
   if (w === "t1") { const n = DISHES.filter((q) => f >= q - 1).length, X0 = [-0.54, -0.18, 0.18, 0.54][Math.max(0, n - 1)]; o.eyeK = 0.15 + 0.26 * n; o.pupil = 1 + 0.06 * n; o.wet = n > 3 ? 1 : 0; o.look = [f > 453 ? T(f, [[453, 0.7], [458, 0]]) : 1.3 * X0, f > 453 ? T(f, [[453, 0.7], [458, 0]]) : 0.8]; o.turn = f > 453 ? 0 : 0.5 * X0; o.pitch = f > 453 ? 0 : 0.25; o.brow = 5 + 2.2 * n; o.mouth = n < 2 ? "smile" : "grin"; o.mk = 0.6 + 0.1 * n; o.blush = 0.8 + 0.25 * n; o.sq = n ? ring(f, DISHES[n - 1], 0.04, 3, 1) : 0; o.tilt = 0.07 * Math.sin((f - 420) * 0.3); o.lean = 0.03 * Math.sin((f - 420) * 0.3 - 0.5); arms(o, 0.01 * n, 0.012 * n); return o; }
   // r0 at the bars
-  { const B = BEAT.barB, z = smooth((f - B + 4) / 4); o.look = [0.8, T(f, [[467, 0.4], [480, -0.1], [B, -0.9], [512, -0.9], [517, 0]])]; if (f > 512) o.look[0] = T(f, [[512, 0.8], [517, 0]]); o.turn = T(f, [[467, 0.3], [512, 0.36], [519, 0]]); o.pitch = T(f, [[480, 0], [B, -0.35], [512, -0.35], [518, 0]]); o.eyeK = 0.2 + 0.7 * z * (1 - 0.5 * smooth((f - 512) / 6)); o.brow = 5 + 9 * z; o.mouth = f < 480 ? "smile" : f < 512 ? "o" : "grin"; o.mk = 0.9; o.lean = -0.05 * z * (1 - smooth((f - 510) / 6)); o.shrug = 0.03 * z; o.tilt = T(f, [[467, 0.04], [B, -0.06], [518, 0.06]]); return o; }
+  { const B = BEAT.barB, z = smooth((f - B + 4) / 4); o.look = [0.8, T(f, [[467, 0.4], [480, -0.1], [B, -0.9], [512, -0.9], [517, 0]])]; if (f > 512) o.look[0] = T(f, [[512, 0.8], [517, 0]]); o.turn = T(f, [[467, 0.3], [512, 0.36], [519, 0]]); o.pitch = T(f, [[480, 0], [B, -0.35], [512, -0.35], [518, 0]]); o.eyeK = 0.2 + 0.7 * z * (1 - 0.5 * smooth((f - 512) / 6)); o.brow = 5 + 9 * z; o.mouth = f < 480 ? "smile" : f < 512 ? "o" : "grin"; o.mk = 0.9; o.lean = -0.015 * z * (1 - smooth((f - 510) / 6)); o.shrug = 0.03 * z; o.tilt = T(f, [[467, 0.04], [B, -0.06], [518, 0.06]]); return o; }
 };
 /** ordinary blinks (hook = hook clock) */
 const BL: Partial<Record<Who, number[]>> = { bean: [19, 34, 63, 148, 186, 195, 220, 233, 631, 672, 682, 703, 720, 744, 764, 779], mini: [574, 600], r0: [374, 391, 473, 523], r1: [388, 397], t0: [405], t1: [428, 456], lady: [126], gent: [122] };
@@ -422,7 +422,7 @@ export const CAMS: Record<number, CK[]> = {
   6: [FR(129, X(0.18), 1.57, 0.45, 40, 0, { cy: 1.45, hy: FY }), FR(162, X(0.16), 1.47, 0.45, 40, 0, { cy: 1.45, hy: FY, ease: "push" })],
   7: [FR(162, X(0.2), 1.57, 0.45, 40, 0, { cy: 1.45, hy: 1.36 }), FR(199, X(0.2), 1.52, 0.45, 40, 0, { cy: 1.45, hy: 1.36, ease: "push" })],
   8: [FR(199, X(0.16), 1.57, 0.43, 40, 0, { cy: 2.0 }), FR(239, X(0.1), 1.48, 0.43, 40, 0, { cy: 2.0, ease: "push" })],
-  9: [FR(239, IN(0), 1.2, 0.62, 40, 0, { cy: 0.5, hy: 0 }), FR(UP - 1, IN(0), 1.14, 0.62, 40, 0, { cy: 0.5, hy: 0, ease: "push" }), FR(UP, IN(0), 2.36, 0.745, 40, 0, { cy: 1.6, hy: 0 }), FR(318, IN(0), 2.24, 0.75, 40, 0, { cy: 1.6, hy: 0, ease: "push" })],
+  9: [FR(239, IN(0), 1.2, 0.6, 40, 0, { cy: 0.5, hy: 0 }), FR(UP - 1, IN(0), 1.14, 0.6, 40, 0, { cy: 0.5, hy: 0, ease: "push" }), FR(UP, IN(0), 2.36, 0.745, 40, 0, { cy: 1.6, hy: 0 }), FR(318, IN(0), 2.24, 0.75, 40, 0, { cy: 1.6, hy: 0, ease: "push" })],
   10: [FR(318, IN(0, 0.32), 1.95, 0.53, 40, 0, { cy: 1.95, hy: 1.86 }), FR(368, IN(0, 0.32), 1.85, 0.53, 40, 0, { cy: 1.95, hy: 1.86, ease: "push" })],
   11: [FR(368, LX(0), 1.57, 0.47, 40, -3, { cy: 1.42 }), FR(402, LX(0), 1.52, 0.47, 40, 0, { cy: 1.42, ease: "push" })],
   12: [FR(402, LX(1), 1.57, 0.44, 40, 0, { cy: 1.75 }), FR(420, LX(1), 1.52, 0.44, 40, 0, { cy: 1.75, ease: "push" })],
@@ -432,8 +432,8 @@ export const CAMS: Record<number, CK[]> = {
   16: [FR(577, CT(0), 1.57, 0.47, 40, 0, { cy: 1.5 }), FR(625, CT(0), 1.52, 0.47, 40, 0, { cy: 1.5, ease: "push" })],
   17: [FR(625, X(0.04), 1.57, 0.46, 40, 0, { cy: 1.5 }), FR(677, X(0.04), 1.52, 0.46, 40, 0, { cy: 1.5, ease: "push" })],
   18: [FR(677, X(0.08), 1.2, 0.47, 40, 0, { cy: 1.4 }), FR(713, X(0.1), 1.12, 0.47, 40, 0, { cy: 1.4, ease: "push" })],
-  19: [FR(713, X(0.08), 1.57, 0.46, 40, 0, { cy: 1.75 }), FR(748, X(0.08), 1.53, 0.46, 40, 0, { cy: 1.75, ease: "push" })],
-  20: [FR(748, X(0.1), 1.57, 0.495, 40, 0, { cy: 1.6 }), FR(786, X(0.1), 1.54, 0.495, 40, 0, { cy: 1.6, ease: "push" }), FR(803, X(0.1), 1.68, 0.507, 40, 0, { cy: 1.6, ease: "in" })],
+  19: [FR(713, X(0.03), 1.57, 0.46, 40, 0, { cy: 1.75 }), FR(748, X(0.03), 1.53, 0.46, 40, 0, { cy: 1.75, ease: "push" })],
+  20: [FR(748, X(0.03), 1.57, 0.495, 40, 0, { cy: 1.6 }), FR(786, X(0.03), 1.54, 0.495, 40, 0, { cy: 1.6, ease: "push" }), FR(803, X(0.03), 1.68, 0.507, 40, 0, { cy: 1.6, ease: "in" })],
   21: [FR(803, X(-0.31), 1.6, 0.46, 40, 0, { cy: 1.5, hy: FY }), FR(836, X(-0.31), 1.57, 0.46, 40, 0, { cy: 1.5, hy: FY, ease: "push" })],
   22: [FR(836, OU(-0.15), 4.7, 0.6, 40, 0, { cy: 1.7, hy: 1.5 }), FR(845, OU(-0.15), 4.6, 0.6, 40, 0, { cy: 1.7, hy: 1.5, ease: "lin" })],
 };

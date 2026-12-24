@@ -26,7 +26,7 @@ export class Cake {
   constructor(private parent: THREE.Object3D, sprinkles = true) {
     parent.add(this.g); this.g.add(this.body); const G = glowMat(0.34), b = new Bat(); trolley(b, TIER.w[0] + 0.2, TIER.w[0] * 0.78 + 0.16); b.build(this.body, true); let y = TIER.y0;
     TIER.w.forEach((w, i) => { const t = new THREE.Group(), q = new Bat(), d = w * 0.78, h = TIER.h, c = P.tiers[i], ic = P.iced[i];
-      q.add(ramp(rbox(w, h - 0.02, d, 0.05, 5), TRS(0, (h - 0.02) / 2, 0), mixH(c, "#c02a6a", 0.18), c), G); q.add(rbox(w + 0.012, h * 0.13, d + 0.012, 0.02, 3), G, TRS(0, h * 0.2, 0), "#fff4d8");
+      q.add(ramp(rbox(w, h - 0.02, d, 0.05, 5), TRS(0, (h - 0.02) / 2, 0), mixH(c, "#c02a6a", 0.18), c), G); q.add(rbox(w + 0.034, h * 0.13, d + 0.034, 0.02, 3), G, TRS(0, h * 0.2, 0), "#fff4d8");
       q.add(icing(w + 0.05, d + 0.05, i), G, TRS(0, h, 0), ic);
       q.build(t, true);
       if (sprinkles) { const s = new Bat(), m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); const cols = ["#ffffff", "#ffe23a", "#ff3b7a", "#2fd8f0", "#7a3af0"]; const N = Math.round(w * 7); for (let k = 0; k < N; k++) { const x = (-0.5 + (k + 0.25 + 0.5 * hash2(k, i)) / N) * (w - 0.08), yy = h * (k % 2 ? 0.36 : 0.09) + 0.03 * (hash2(k, i + 9) - 0.5); s.add(rbox(0.042, 0.042, 0.012, 0.006, 1), m, TRS(x, yy, d / 2 + 0.006, 0, 0, 0.785 * hash2(k, i + 5)), cols[(k * 2 + i) % 5]); } s.build(t, false, NOINK); }

@@ -27,7 +27,7 @@ export class Ctrl {
   }
   update(id: number, f: number) {
     const [col, k] = flashAt(f), c = new THREE.Color("#241a6a").lerp(new THREE.Color(col), 0.62 * k); this.win.color.copy(c); this.tastes.forEach((g, i) => { const x = tasteX(i, f); g.visible = x !== undefined && id === 15; if (x !== undefined) { g.position.x = x * 1.25; g.rotation.z = -0.1 * Math.sign(x) * Math.min(1, Math.abs(x)); } });
-    const b = buttonAt(f); this.btn.position.y = DAIS.top + 0.05 - b.down; this.btn.visible = true; const s = 0.33, on = id === 16 && f >= BEAT.reset - 9; this.cake.update({ on, p: [BUTTON.x, DAIS.top + 0.05 + BUTTON.h - b.down + b.cake - 0.1, BUTTON.z - 0.02], s, sq: b.sq, rot: f < BEAT.reset ? 0.04 * Math.sin(f) : ring(f, BEAT.reset, 0.03, 4, 0.8), glow: 1, n: 6 }, [0, 0, 0], 0.5); 
+    const b = buttonAt(f); this.btn.position.y = DAIS.top + 0.05 - b.down; this.btn.visible = true; const s = 0.33, on = id === 16 && f >= BEAT.reset - 14; this.cake.update({ on, p: [BUTTON.x, DAIS.top + 0.05 + BUTTON.h - b.down + b.cake - 0.1, BUTTON.z - 0.02], s, sq: b.sq, rot: f < BEAT.reset ? 0.04 * Math.sin(f) : ring(f, BEAT.reset, 0.03, 4, 0.8), glow: 1, n: 6 }, [0, 0, 0], 0.5); 
     this.gauge.update(f); const L = new THREE.Color(); this.lp.forEach((_, i) => { const on2 = f >= BEAT.reset ? 1 : k; this.lamps.setColorAt(i, L.set("#4a4ad0").lerp(new THREE.Color(f >= BEAT.reset ? ["#ff3b4e", "#ffd02e", "#2fd45a", "#38c8f0"][(i + Math.floor((f - BEAT.reset) / 8)) % 4] : col), 0.85 * on2)); }); if (this.lamps.instanceColor) this.lamps.instanceColor.needsUpdate = true;
     this.gl.col(0, new THREE.Color(col), 0.22 * k); this.gl.col(1, new THREE.Color("#ff5a4a"), 0.12 + (f >= BEAT.reset ? 0.2 * Math.exp(-(f - BEAT.reset) / 8) : 0)); this.gl.commit(true);
   }

@@ -1,7 +1,7 @@
 // OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story BEAT, HOPS): round soft clouds only: the puff when he is thin again, dust under landings, golden puffs round the dessert, the smoke of the train.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, BEAT, inShot, hookSide, clockOf, hash2, smooth, HOPS, placeOf, cutAt, C0, AISLE, CTRL, LAB, OUT, STATION, TABLE, CAKE_P, CAKE_S, BITES, DISHES, BUTTON, DAIS, BAR, cakeAt, flipAt, loopF } from "./story";
+import { V3, FPS, BEAT, inShot, hookSide, clockOf, hash2, smooth, HOPS, placeOf, cutAt, C0, AISLE, CTRL, OUT, TABLE, CAKE_P, CAKE_S, BITES, BUTTON, DAIS, cakeAt, flipAt, loopF } from "./story";
 import { TIER } from "./ds_food";
 import { F, rgba } from "./ds_kit";
 import { camB, ndc, visH } from "./ds_cam";
@@ -56,12 +56,10 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- the crates, the crate marked 2
   if (id === 17) { roll([-0.47, TABLE.top + 0.01, 0.74], 0.36, 0.11, f - BEAT.second, 31, 3, 0.02, 1, "white"); burst([-0.47, TABLE.top + 0.16, 0.6], f - BEAT.no2 - 1, 4, 0.24, 0.2, 0.13, 16, 33, "white"); }
   // ---- the courses land
-  if (id === 13) DISHES.forEach((L, i) => { const x = LAB[0] + 2 * STATION - 0.45 + 0.3 * i; roll([x, 0.81, 0.84], 0.28, 0.1, f - L, 44 + i, 3, 0.02, 1, (["gold", "pink", "gold", "cyan"] as Tint[])[i]); });
-  if (id === 14) roll([LAB[0] + 3 * STATION + BAR.xb, BAR.y + 0.05 + BAR.b * BAR.step, BAR.z + 0.1], 0.42, 0.13, f - BEAT.barB, 49, 3, 0.02, 1.2, "gold");
   // ---- the button
   if (id === 16) { const L = f - BEAT.reset; roll([CTRL[0] + BUTTON.x, DAIS.top + 0.03, DAIS.z1 - 0.06], 0.9, 0.17, L, 51, 5, 0.03, 1.3, "white"); burst([CTRL[0] + BUTTON.x, 1.5, 0.3], L, 9, 0.5, 0.3, 0.16, 18, 53, "gold"); }
   // ---- the new cloth: little puffs along its crest
-  if (id === 19) { const q = flipAt(f); if (q.on) for (let j = 0; j < 5; j++) pf([q.x + 0.12 * (hash2(j, Math.floor(f / 2)) - 0.5) - 0.12, TABLE.top + 0.1 + 0.07 * j, 0.62 + 0.05 * j], 0.13, j, 1, 0.8, "cyan"); }
+  if (id === 19) { const q = flipAt(f); if (q.on) for (let j = 0; j < 5; j++) pf([q.x - 0.52 - 0.05 * (j % 2), TABLE.top + 0.03 + 0.03 * (j % 3), 0.5 + 0.11 * j], 0.12, j, 1, 0.8, "cyan"); }
   // ---- tier by tier it is gone: pf
   if (id === 20) BITES.forEach((L, i) => { const n = 5 - i, y = (TIER.y0 + (n + 0.45) * TIER.h) * CAKE_S, w = TIER.w[n] * CAKE_S, g = f - L; if (g < 0 || g > 12) return; for (let j = 0; j < 6 + n; j++) { const h = (q: number) => hash2(j + i * 9, q), k = g / (8 + 4 * h(1)); if (k >= 1) continue; const u = (j + 0.5) / (6 + n) - 0.5; pf([CAKE_P[0] + u * w * (1 + 0.5 * k), y + 0.12 * (h(2) - 0.5) + 0.12 * k, CAKE_P[2] + w * 0.4 + 0.1], (0.24 + 0.1 * h(3)) * (0.8 + 0.4 * k), j, 1 - smooth((k - 0.3) / 0.7), 0.85, (["pink", "gold", "cyan"] as Tint[])[i % 3]); } });
   // ---- soft smoke over the train, dust under the wheels when it bounces
