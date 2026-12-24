@@ -1,0 +1,12 @@
+// OWNER: lead (sets). Painted signs + the soft square pillow every creature and cloth of this film is made of.
+import * as THREE from "three";
+export const FONT = "'Inter Display', 'Inter', 'Arial Black', sans-serif";
+/** big display letters with a thick ink edge, centred on (x, y), at most maxW wide */
+export const sign = (g: CanvasRenderingContext2D, s: string, x: number, y: number, px: number, fill: string, ink = "#241736", sw = 0.16, maxW = 1e4) => { g.save(); g.font = `900 ${px}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = px * sw; g.strokeStyle = ink; if (sw > 0) g.strokeText(s, x, y, maxW); g.fillStyle = fill; g.fillText(s, x, y, maxW); g.restore(); };
+/** a soft square block: a cube pressed onto the unit body |x|^n + |y|^n + |z|^n = 1, standing on y = 0. drop(u, v, face) = leave a piece of a side open (face 4 = the front, + z) */
+export const pillow = (w: number, h: number, d: number, n = 5, seg = 22, drop?: (x: number, y: number, face: number) => boolean) => {
+  const P: number[] = [], N: number[] = [], UV: number[] = [], A: [number, number, number][][] = [[[0, 0, -1], [0, 1, 0], [1, 0, 0]], [[0, 0, 1], [0, 1, 0], [-1, 0, 0]], [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[1, 0, 0], [0, 0, 1], [0, -1, 0]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 1, 0], [0, 0, -1]]];
+  const pt = (c: number[]) => { const k = Math.pow(c.reduce((q, v) => q + Math.pow(Math.abs(v), n), 0), -1 / n), p = c.map((v) => v * k), g = p.map((v, i) => (Math.sign(v) * Math.pow(Math.abs(v), n - 1)) / [w, h, d][i]), l = Math.hypot(...g) || 1; return { p: [(p[0] * w) / 2, ((p[1] + 1) * h) / 2, (p[2] * d) / 2], n: g.map((v) => v / l) }; };
+  A.forEach(([U, V, F], fi) => { for (let i = 0; i < seg; i++) for (let j = 0; j < seg; j++) { const q = (a: number, b: number) => { const u = (2 * a) / seg - 1, v = (2 * b) / seg - 1; return pt([0, 1, 2].map((k) => U[k] * u + V[k] * v + F[k])); }, c = [q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1)], uv = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]; if (drop) { const m = q(i + 0.5, j + 0.5).p; if (drop(m[0], m[1], fi)) continue; } for (const k of [0, 1, 2, 0, 2, 3]) { P.push(...c[k].p); N.push(...c[k].n); UV.push(uv[k][0] / seg, uv[k][1] / seg); } } });
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2)); return g;
+};
