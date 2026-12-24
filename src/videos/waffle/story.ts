@@ -154,7 +154,7 @@ export type SlabS = { on: boolean; y: number; sq: number; tip: number; rock: num
 const FALL_N = 9, FALL_H = 9;
 export const slabAt = (i: number, f: number): SlabS => {
   const s = SLABS[i], id = shotAt(f).id, o: SlabS = { on: false, y: 0, sq: 0, tip: 0, rock: 0, open: 0 };
-  if (id === 21) { if (i !== 0) return o; const e = f - BEAT.open; if (e < 12) { const u = clamp01(e / 8); return { ...o, on: true, open: e < 0 ? 0 : u < 1 ? Math.pow(u, 1.9) : 1 }; } if (f < BEAT.drop) return o; const u = clamp01((f - TOTAL + FALL_N) / FALL_N); return { ...o, on: true, y: FALL_H * (1 - u * u) }; }
+  if (id === 21) { if (i !== 0) return o; const e = f - BEAT.open; if (e < 9) { const u = clamp01(e / 9); return { ...o, on: true, y: 12 * u * u, sq: e < 0 ? -0.02 * smooth((e + 3) / 2) : 0.05 * smooth(e / 3) }; } if (f < BEAT.drop) return o; const u = clamp01((f - TOTAL + FALL_N) / FALL_N); return { ...o, on: true, y: FALL_H * (1 - u * u) }; }
   if (id > 6 && i === 4) return o; if (f < s.F - FALL_N) return o; const h = i === 4 ? 16 : FALL_H; o.on = true;
   if (f < s.F) { const u = (f - s.F + FALL_N) / FALL_N; o.y = h * (1 - u * u); return o; }
   const d = f - s.F, big = i === 4 ? 0.7 : 1; o.sq = (id < 3 ? -0.05 : -0.1) * big * Math.exp(-d / 2.6) * Math.cos(d * 1.15); o.y = d < 12 ? 0.05 * Math.abs(Math.sin(d * 0.75)) * Math.exp(-d / 3) : 0; o.rock = (i % 2 ? 1 : -1) * 0.02 * Math.exp(-d / 5) * Math.sin(d * 0.8);
@@ -162,8 +162,6 @@ export const slabAt = (i: number, f: number): SlabS => {
   if (i === 4) { const u = clamp01((Math.min(f, BEAT.freeze) - BEAT.tip) / (BEAT.freeze - BEAT.tip)); o.tip = 0.46 * Math.pow(u, 1.8); if (f >= BEAT.freeze) o.sq = 0; }
   return o;
 };
-/** the first waffle of last time still lies on its back at the end */
-export const lyingAt = (f: number) => shotAt(f).id === 21 && f >= BEAT.open + 12;
 
 // ================================================================ THE WORD ================================================================
 export const WORD = "WAFFLE";
@@ -292,7 +290,7 @@ export const HOPS: HopDef[] = [
 export type Ev = { f: number; kick: number; id: string; in: number[] };
 export const EVENTS: Ev[] = [
   { f: BEAT.land1, kick: 0.9, id: "WAFFLE1", in: [1] }, { f: BEAT.land2, kick: 0.9, id: "WAFFLE2", in: [2] }, { f: BEAT.land3, kick: 1.4, id: "WAFFLE3", in: [3] }, { f: BEAT.land4, kick: 1.4, id: "WAFFLE4", in: [4] }, { f: BEAT.giant, kick: 1.6, id: "GIANT", in: [5] },
-  { f: BEAT.crack, kick: 0.6, id: "CRACK", in: [9] }, ...JUMPS.map(([f, , n], i) => ({ f: f + n, kick: i > 8 ? 0.1 : 0.35, id: "jump" + (i + 1), in: [10, 11, 12, 13] })), { f: BEAT.closed, kick: 0.5, id: "CLOSED", in: [14] }, { f: BEAT.slap, kick: 1.3, id: "SLAP", in: [20] }, { f: BEAT.open + 9, kick: 0.8, id: "OPEN", in: [21] },
+  { f: BEAT.crack, kick: 0.6, id: "CRACK", in: [9] }, ...JUMPS.map(([f, , n], i) => ({ f: f + n, kick: i > 8 ? 0.1 : 0.35, id: "jump" + (i + 1), in: [10, 11, 12, 13] })), { f: BEAT.closed, kick: 0.5, id: "CLOSED", in: [14] }, { f: BEAT.slap, kick: 1.3, id: "SLAP", in: [20] }, { f: BEAT.open, kick: 0.5, id: "LIFTOFF", in: [21] },
 ];
 /** the pools of light (contract of the material kit): none */
 export const spotsAt = (_f: number): { s: [number, number, number, number][]; dim: V3 } => ({ s: [], dim: [1, 1, 1] });
@@ -325,7 +323,7 @@ const beanAct = (f: number): Pose => {
   if (id === 1) { // BOOM: thrown up; what was THAT?; the show goes on: WAFFLE!
     const g = smooth((f - 13) / 4), u = win(f, 32, 44, 4, 1); o.eyeK = T(f, [[0, 1.0], [8, 1.05], [13, 0.6], [17, 0.35], [32, 0.3], [38, 0.55]]); o.pupil = T(f, [[0, 0.62], [10, 0.7], [16, 1]]); o.brow = T(f, [[0, 17], [10, 14], [17, 11], [28, 8], [36, 13]]); o.mouth = f < 13 ? "o" : f < 34 ? "grin" : "half"; o.mk = 1; o.worry = 5 * (1 - g);
     o.turn = T(f, [[0, 0.05], [3, 0.05], [7, -0.28], [11, -0.26], [16, 0], [32, 0], [38, -0.1]]); o.look = [T(f, [[0, 0], [3, 0], [7, -0.8], [11, -0.75], [15, 0], [33, 0], [38, -0.2]]), T(f, [[0, -0.15], [6, -0.7], [11, -0.7], [15, 0], [33, 0], [38, -0.75]])]; o.fly = win(f, -4, 11, 1, 6); o.shrug = 0.03 * win(f, -4, 12, 1, 6); o.aR = o.aL = [0.02 * win(f, -4, 12, 1, 6), 0.05 * win(f, -4, 12, 1, 6)];
-    o.lean = T(f, [[0, 0.02], [6, 0.05], [13, 0], [17, -0.03], [23, 0.03], [30, 0]]); o.tilt = 0.05 * Math.sin((f - 15) * 0.4) * win(f, 16, 34, 3, 5); o.blush = 1; o.pitch = -0.1 * u; o.sq += 0.02 * u; return o;
+    o.lean = T(f, [[0, 0], [6, 0.05], [13, 0], [17, -0.03], [23, 0.03], [30, 0]]); o.tilt = 0.05 * Math.sin((f - 15) * 0.4) * win(f, 16, 34, 3, 5); o.blush = 1; o.pitch = -0.1 * u; o.sq += 0.02 * u; return o;
   }
   if (id === 2) { // Waffle. (louder than he thought)
     const L = BEAT.land2, e = win(f, L - 1, L + 11, 1, 5); o.turn = T(f, [[42, 0.1], [L, 0.1], [L + 4, 0.32], [L + 9, 0.3], [59, 0.02]]); o.look = [T(f, [[42, 0.3], [L, 0.2], [L + 4, 0.85], [L + 9, 0.8], [58, 0]]), T(f, [[42, -0.8], [L, -0.6], [L + 4, -0.6], [58, 0]])]; o.eyeK = 0.45 + 0.55 * e; o.pupil = 1 - 0.35 * e; o.brow = 9 + 7 * e; o.mouth = f < L ? "half" : f < L + 11 ? "o" : "crook"; o.mk = 0.95; o.fly = 0.5 * win(f, L - 1, L + 9, 2, 6); o.aR = o.aL = [0.04 * e, 0.04 * e]; o.tilt = -0.04 * smooth((f - 57) / 4); o.blush = 0.9; return o;
@@ -437,7 +435,7 @@ export const CAMS: Record<number, CK[]> = {
   4: [FU(89, B0, 1.06, 0.56, 0.53, 40, -76, { cy: 1.25 }), FU(114, B0, 0.99, 0.56, 0.535, 40, -76, { cy: 1.25, ease: "push" })],
   5: [FU(114, B0, 2.45, 0.33, 0.6, 60, 45, { cy: 0.85 }), FU(BEAT.freeze, B0, 2.3, 0.33, 0.6, 60, 45, { cy: 0.85, ease: "lin" }), FU(164, B0, 2.2, 0.33, 0.6, 60, 45, { cy: 0.85, ease: "push" })],
   6: [FU(164, B0, 1.18, 0.5, 0.58, 40, 0, { cy: 1.25 }), FU(204, B0, 1.15, 0.5, 0.58, 40, 0, { cy: 1.25, ease: "push" })],
-  7: [FU(204, B0, 1.62, 0.3, 0.56, 40, 122, { cy: 1.05 }), FU(239, B0, 1.52, 0.3, 0.55, 40, 122, { cy: 1.05, ease: "push" })],
+  7: [FU(204, B0, 1.56, 0.3, 0.56, 40, 122, { cy: 1.05 }), FU(239, B0, 1.48, 0.3, 0.55, 40, 122, { cy: 1.05, ease: "push" })],
   8: [FU(239, B0, 1.158, 0.5, 0.5, 40, 122, { cy: 1.2 }), FU(249, B0, 0.12, 0.5, 0.5, 40, 122, { hy: 1.4, cy: 1.4, ease: "in" })],
   9: [FR(249, C0L(0, 0, -0.35), 2.8, 0.675, 40, 0, { hy: 0.75, cy: 1.0 }), FR(282, C0L(0, 0, -0.35), 2.68, 0.68, 40, 0, { hy: 0.75, cy: 1.0, ease: "push" })],
   10: [FR(282, H0(0, 0, 0), 2.0, 0.66, 44, 0, { hy: 0.35, cy: 1.35 }), FR(342, H0(0, 0, 0), 1.92, 0.66, 44, 0, { hy: 0.35, cy: 1.35, ease: "push" })],
@@ -449,7 +447,7 @@ export const CAMS: Record<number, CK[]> = {
   16: [{ f: 546, pos: at(SKY, 0, 0, 0), look: at(SKY, 0, -20, -3.2), fov: 46 }, { f: 586, pos: at(SKY, 0, -2.2, 0), look: at(SKY, 0, -22.2, -3.6), fov: 42, ease: "lin" }],
   17: [FU(586, P17, 2.02, 0.75, 0.56, 48, YB, { cy: 1.5 }), FU(631, P17, 1.95, 0.755, 0.565, 48, YB, { cy: 1.5, ease: "push" })],
   18: [FR(631, H0(0, 0, 0), 1.6, 0.62, 40, HYAW, { hy: 0.2, cy: 0.8 }), FR(653, H0(0, 0, 0), 1.45, 0.6, 40, HYAW, { hy: 0.3, cy: 0.5, ease: "push" })],
-  19: [FU(653, B0, 1.8, 0.27, 0.6, 40, 118, { cy: 0.9 }), FU(664, B0, 1.76, 0.27, 0.6, 40, 118, { cy: 0.9, ease: "lin" })],
+  19: [FU(653, B0, 1.56, 0.29, 0.6, 40, 118, { cy: 0.9 }), FU(664, B0, 1.54, 0.29, 0.6, 40, 118, { cy: 0.9, ease: "lin" })],
   20: [FU(664, P20, 2.3, 0.23, 0.55, 48, YB, { cy: 1.5 }), FU(682, P20, 2.5, 0.25, 0.545, 48, YB, { cy: 1.5, ease: "hit" })],
   21: [FU(682, B0, 1.44, 0.675, 0.58, 40, 0, { cy: 1.2 }), FU(BEAT.card - 8, B0, 1.38, 0.675, 0.576, 40, 0, { cy: 1.2, ease: "push" }), FU(BEAT.card + 6, B0, 1.33, 0.665, 0.505, 40, 0, { cy: 1.2, ease: "push" }), FU(BEAT.upLook - 1, B0, 1.31, 0.665, 0.5, 40, 0, { cy: 1.2, ease: "lin" }), HOOK_CAM(TOTAL - 1, "push"), HOOK_CAM(TOTAL, "lin")],
 };

@@ -27,7 +27,7 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   noise: { emptyBoard: cut(17), lettersJump: S.NOISE_F.map((f, i) => ({ letter: S.WORD[i], jumps: f, lands: f + S.NOISE_N })).sort((a, b) => a.jumps - b.jumps) },
   wake: { closedFalls: [B.wake, B.wake + 5], shuttersUp: B.wake, puffsUp: B.awake, jumps: B.awake + 1, lands: B.awake + 9 },
   back: { lidSlidesOff: [B.lidOff, B.lidOff + 9], stickerShootsUp: [655, 663], slap: B.slap, colourWave: [B.slap, end(20)], lettersHopHome: [B.slap, B.slap + 8] },
-  ending: { cut: B.home, firstWaffleFallsOpen: [B.open, B.open + 9], bubble: S.BUB_WIN[0], tell: S.TELL_WIN[0], labelsOff: B.labelsOff },
+  ending: { cut: B.home, firstWaffleShootsUpAndAway: [B.open, B.open + 9], bubble: S.BUB_WIN[0], tell: S.TELL_WIN[0], labelsOff: B.labelsOff },
   // THE LAST LAUGH: the card turns once more ... the whistle of the next one; its landing IS frame 0
   laugh: { beanGlances: B.glance, cardTurns: B.card, newPicture: B.card + S.FLIP_N / 2, grinFalls: B.oh, looksUp: B.upLook, waffleFalls: [B.drop, B.endF], end: B.endF },
   bubWin: S.BUB_WIN, tellWin: S.TELL_WIN,

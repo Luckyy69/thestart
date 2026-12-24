@@ -15,7 +15,7 @@ import { Clouds, Bank } from "./wf_env";
 import { LookDef, keyDir } from "./wf_looks";
 import { Glows } from "./wf_glow";
 import { Sticker, BLANK_Z } from "./wf_stick";
-import { WF_PAL as P, WORD, SLABS, SIGN, TH, FLOOR, POD, CARD, BOARD, SUN, Slab, SlabS, Face, hash2, shotAt, slabAt, lyingAt, tilesAt, fadeAt, stickerAt, blankAt, lampAt, lidAt, cardAt, camAt } from "./story";
+import { WF_PAL as P, WORD, SLABS, SIGN, TH, FLOOR, POD, CARD, BOARD, SUN, Slab, SlabS, Face, hash2, shotAt, slabAt, tilesAt, fadeAt, stickerAt, blankAt, lampAt, lidAt, cardAt, camAt } from "./story";
 const RAD = Math.PI / 180, INK = "#160c2c";
 const rsq = (s: THREE.Path, x0: number, y0: number, x1: number, y1: number, r: number) => { s.moveTo(x0 + r, y0); s.lineTo(x1 - r, y0); s.quadraticCurveTo(x1, y0, x1, y0 + r); s.lineTo(x1, y1 - r); s.quadraticCurveTo(x1, y1, x1 - r, y1); s.lineTo(x0 + r, y1); s.quadraticCurveTo(x0, y1, x0, y1 - r); s.lineTo(x0, y0 + r); s.quadraticCurveTo(x0, y0, x0 + r, y0); return s; };
 /** the ridges of a waffle: a plate q x q (x -q/2 .. q/2, y 0 .. q) with n x n soft square windows, d thick; its front lies at z = 0 */
@@ -78,12 +78,12 @@ const faceTex = (k: Face) => canvasTex("wfCard" + k, 640, 640, (g) => {
   g.save(); g.translate(320, 322); g.lineJoin = "round"; c(212, 0.8); g.fillStyle = "#4aa8f4"; g.fill(); g.save(); g.clip(); g.fillStyle = "#86ccff"; g.beginPath(); g.ellipse(-60, -90, 190, 130, -0.5, 0, 7); g.fill(); g.fillStyle = "#2c78d8"; g.fillRect(-230, 128, 460, 120); g.restore(); c(212, 0.8); g.lineWidth = 18; g.strokeStyle = INK; g.stroke(); g.lineWidth = 9; g.lineCap = "round"; g.strokeStyle = INK; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { g.beginPath(); g.moveTo(sx * 176, sy * 176); g.quadraticCurveTo(sx * 146, sy * 138, sx * 112, sy * 124); g.stroke(); } g.restore();
 });
 export class Isle {
-  root = new THREE.Group(); private w: WaffleM[]; private low: WaffleM; private lid = new THREE.Group(); private cardG = new THREE.Group(); private face: THREE.MeshLambertMaterial; private rocks: THREE.Mesh[]; private sea: Clouds; private rim: Glows; private stick: Sticker; private pod = new THREE.Group();
+  root = new THREE.Group(); private w: WaffleM[]; private lid = new THREE.Group(); private cardG = new THREE.Group(); private face: THREE.MeshLambertMaterial; private rocks: THREE.Mesh[]; private sea: Clouds; private rim: Glows; private stick: Sticker; private pod = new THREE.Group();
   constructor() {
     const R = this.root, F = FLOOR, M = cleanMat();
     // ---- the floor
     { const b = new Bat(), g = new THREE.Group(), L = lattice(F.q, F.n, F.m, F.g, F.d + 0.03, 0.5, 0.035); L.translate(0, -F.q / 2, 0); L.rotateX(-Math.PI / 2); b.add(ramp(L, new THREE.Matrix4(), P.gold, P.gold), M); outline(b.build(g, true), 0.004, 1, [0, 1, 0]); { const s2 = new Bat(); strips(s2, F.q, F.n, F.m, F.g, -0.006, M, new THREE.Matrix4().makeRotationX(-Math.PI / 2).multiply(TRS(0, -F.q / 2, 0)), P.gold); s2.build(g, false, NOINK); } const c = new Bat(); blk(c, -F.q / 2 - 0.12, F.q / 2 + 0.12, -F.th * 0.62, -F.d - 0.028, -F.q / 2 - 0.12, F.q / 2 + 0.12, CORE, 0.4, M, 4); blk(c, -F.q / 2, F.q / 2, -F.th, -F.th * 0.5, -F.q / 2, F.q / 2, [P.goldDk, P.gold], 0.5, M, 4); outline(c.build(g, false), 0.01); const f = new THREE.Mesh(new THREE.PlaneGeometry(F.q * 0.985, F.q * 0.985, 24, 24), FIELD_F); f.rotation.x = -Math.PI / 2; f.position.y = -F.d - 0.012; f.receiveShadow = true; f.layers.set(NOINK); g.add(f); R.add(g); }
-    this.w = SLABS.map((s, i) => new WaffleM(R, s, i)); this.low = new WaffleM(R, SLABS[0], 0);
+    this.w = SLABS.map((s, i) => new WaffleM(R, s, i));
     // ---- the podium: broad square steps in mint and coral
     { const b = new Bat(), p = POD, g = this.pod; blk(b, -p.w - 0.1, p.w + 0.1, -0.2, 0.2, -p.d - 0.1, p.d + 0.1, ["#d8483c", P.coral], 0.05, M, 4); blk(b, -p.w, p.w, 0.12, p.h - 0.08, -p.d, p.d, ["#1f9c96", P.mint], 0.05, M, 4); blk(b, -p.w - 0.06, p.w + 0.06, p.h - 0.12, p.h, -p.d - 0.06, p.d + 0.06, "#fff2cc", 0.04, M, 4); outline(b.build(g, true), 0.004); g.position.set(p.x, 0, p.z); R.add(g); }
     // ---- the card
@@ -96,7 +96,7 @@ export class Isle {
   }
   update(f: number, LK: LookDef) {
     const id = shotAt(f).id; untone(LK.fog[0], INKFOG.c.value); INKFOG.r.value.set(LK.inkFog[0], LK.inkFog[1]); 
-    this.w.forEach((w, i) => w.set(slabAt(i, f), f, LK)); this.low.set({ on: lyingAt(f), y: 0, sq: 0, tip: 0, rock: 0, open: 1 }, f, LK);
+    this.w.forEach((w, i) => w.set(slabAt(i, f), f, LK));
     const l = lampAt(f), day = new THREE.Color(P.field), hot = new THREE.Color("#ffc45a"); for (const [m, k] of [[FIELD, 1], [FIELD_F, 0.0]] as [THREE.MeshLambertMaterial, number][]) { m.color.copy(day); m.emissive.copy(hot).multiplyScalar(1.05 * l * k); }
     const c = cardAt(f); this.cardG.position.set(POD.x, CARD.y + c.bob, POD.z); this.cardG.rotation.set(c.ry, id === 3 ? 38 * RAD : id === 5 ? 45 * RAD : 0, 0, "YXZ"); this.face.map = faceTex(c.face); this.cardG.visible = id === 1 || id === 3 || id === 5 || id === 21;
     // the lid stands in front of the sun, whatever the lens does
