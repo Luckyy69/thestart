@@ -2,12 +2,12 @@
 // THE DRIVER: a dead serious sheep of square wool; it is always wide awake, eyes on the road. No wheel, no lever, no knob anywhere.
 import * as THREE from "three";
 import { Bat, TRS } from "./cd_bat";
-import { cleanMat } from "./cd_mat";
+import { cleanMat, glowMat } from "./cd_mat";
 import { Dyn, rbox } from "./cd_pkit";
 import { blk } from "./cd_blk";
 import { NOINK } from "../bridge/ink";
 import { twoTone } from "../bridge/shade";
-import { CAR, CD_PAL as P, carAt, sheepAt, countAt, flapAt, nightAt, shotAt, tunLamp } from "./story";
+import { CAR, CD_PAL as P, carAt, sheepAt, countAt, flapAt, nightAt, shotAt, tunLamp, hookSide } from "./story";
 const RED: [string, string] = ["#b80f36", "#f02a42"], CR: [string, string] = ["#f2c98e", "#fff3d6"], IN: [string, string] = ["#2c2380", "#4a3cb0"];
 const faceMat = (map: THREE.Texture) => twoTone(new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
 /** the sheep's face: two big calm round eyes, always open; a short straight mouth */
@@ -19,7 +19,7 @@ const face = (g: CanvasRenderingContext2D, w: number, lk: [number, number], lid:
 class Sheep {
   root = new THREE.Group(); private head = new THREE.Group(); private dyn = new Dyn(1024, 1088);
   constructor(parent: THREE.Object3D) {
-    const C = cleanMat(), b = new Bat(), W: [string, string] = ["#fff4ea", "#ffffff"], D: [string, string] = ["#5a4478", "#7c62a2"];
+    const C = glowMat(0.3), b = new Bat(), W: [string, string] = ["#f0e0d8", "#fffaf0"], D: [string, string] = ["#4c3866", "#6a528c"];
     // the body: a block of square wool
     blk(b, -0.23, 0.23, 0.3, 1.0, -0.2, 0.2, W, 0.09, C, 4); for (const [x, y, s] of [[-0.17, 0.98, 0.2], [0.17, 0.98, 0.2], [0, 1.0, 0.2]]) blk(b, x - s / 2, x + s / 2, y - s / 2, y + s / 2, -0.17, 0.21, W, 0.06, C, 4); b.build(this.root, true);
     // the head: a dark flat face in a square frame of wool, flat ears
@@ -38,6 +38,8 @@ const panel = (g: CanvasRenderingContext2D, n: number, flap: number) => {
   g.fillStyle = "#ffcfae"; g.beginPath(); g.ellipse(178, 318, 116, 122, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#7a4527"; g.beginPath(); g.moveTo(66, 300); g.quadraticCurveTo(66, 176, 190, 176); g.quadraticCurveTo(292, 180, 292, 296); g.quadraticCurveTo(250, 226, 160, 236); g.quadraticCurveTo(100, 246, 66, 300); g.fill(); g.stroke(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(178 + s * 46 - 26, 322); g.quadraticCurveTo(178 + s * 46, 348, 178 + s * 46 + 26, 322); g.stroke(); } g.fillStyle = "#ff5a4a"; g.beginPath(); g.arc(178, 366, 17, 0, 7); g.fill();
   g.translate(458, 306); g.scale(1, Math.max(0.04, 1 - flap)); g.fillStyle = "#e8203a"; g.font = "900 400px 'Inter Display', 'Inter', 'Arial Black', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 34; g.strokeText(String(n), 0, 14); g.fillText(String(n), 0, 14); g.restore();
 };
+/** in his close-ups sheep and panel wait beside the picture: nobody is ever cut by the edge */
+const nearShot = (f: number) => hookSide(f) || shotAt(f).id === 3 || shotAt(f).id === 6;
 export class Car {
   root = new THREE.Group(); private body = new THREE.Group(); private wheels: THREE.Group[] = []; private sheep: Sheep; private dyn = new Dyn(640, 600); private pm: THREE.MeshLambertMaterial; private lamp: THREE.MeshBasicMaterial; private tail: THREE.MeshBasicMaterial; private flap = new THREE.Group();
   constructor(parent: THREE.Object3D) {
@@ -66,7 +68,7 @@ export class Car {
     this.sheep = new Sheep(this.body); this.root.add(this.body); parent.add(this.root);
   }
   update(f: number) {
-    const c = carAt(f), a = c.rot, px = 0.08, py = 0.2; this.root.position.set(c.x + px - px * Math.cos(a) - py * Math.sin(a), c.y + py + px * Math.sin(a) - py * Math.cos(a), 0); this.root.rotation.z = -a; this.body.scale.set(1, 1 + 0.35 * c.sq, 1); this.wheels.forEach((w) => { w.rotation.z = -c.wheel; w.scale.y = 1; });
+    const c = carAt(f), a = c.rot, px = 0.08, py = 0.2; this.root.position.set(c.x + px - px * Math.cos(a) - py * Math.sin(a), c.y + py + px * Math.sin(a) - py * Math.cos(a), 0); this.root.rotation.z = -a; this.body.scale.set(1, 1 + 0.35 * c.sq, 1); const by = nearShot(f) ? 0.5 : 0; this.sheep.root.position.x = CAR.sheep + by; this.flap.position.x = CAR.panel + by; this.wheels.forEach((w) => { w.rotation.z = -c.wheel; w.scale.y = 1; });
     const n = nightAt(f), tl = shotAt(f).id === 5 ? tunLamp(f) : 0; this.lamp.color.set("#fff0b8").multiplyScalar(0.95 + 0.35 * n); this.tail.color.set("#ff8a3a").lerp(new THREE.Color("#ff4a3a"), n * 0.5); const k = countAt(f), fl = flapAt(f); this.dyn.set(`${k}|${fl.toFixed(2)}`, (g) => panel(g, k, fl)); this.pm.emissiveIntensity = 0.22 + 0.4 * n + 0.1 * tl; this.flap.scale.setScalar(1 + 0.16 * fl); this.sheep.update(f);
   }
 }

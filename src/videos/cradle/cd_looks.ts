@@ -20,7 +20,7 @@ const calmL = mk({ ...seaL, lit: [1.4, 1.24, 1.16] });
 const L = (light: LightPreset, c: string[], e: number[], sat: number, fog: [string, number, number], sunAz: number, sunEl: number, bounce: C3): LookDef => ({ light, sky: { c, e }, fog, sat, bounce, sunAz, sunEl, near: 0.05, shadowMin: 6, cardGain: 1.03, pano: [] });
 const E = [-8, 2, 7, 14, 30], flat = (c: string) => [c, c, c, c, c], NS = ["#5a6ad8", "#4a58c8", "#3440a8", "#262c88", "#1a1c66"];
 export const LOOKS: Record<Look, LookDef> = {
-  gold: L(goldL, ["#ffd27a", "#ffc070", "#f7a890", "#8fa8d8", "#4a8cd8"], E, 1.2, ["#e0a4b0", 9, 62], -58, 23, [0.16, 0.1, 0.1]),
+  gold: L(goldL, ["#ffdc84", "#ffc866", "#ff9e86", "#c09ae0", "#4a90f0"], E, 1.2, ["#e0a4b0", 9, 62], -58, 23, [0.16, 0.1, 0.1]),
   tunnel: L(tunL, ["#4a3a90", "#40328a", "#342a7c", "#2a226c", "#1e1858"], E, 1.15, ["#3a2c78", 9, 50], -58, 40, [0.1, 0.06, 0.12]),
   night: L(nightL, NS, E, 1.16, ["#4654b4", 8, 60], 42, 46, [0.09, 0.07, 0.12]),
   moon: L(moonL, NS, E, 1.18, ["#3038a0", 160, 620], 58, 44, [0.1, 0.08, 0.12]),

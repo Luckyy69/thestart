@@ -21,11 +21,11 @@ export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 -
 
 /** the hook text: [line, size px at 1080, key word]; it stands in the calm evening sky over his head */
 export const HOOK_LINES: [string, number, boolean][] = [["WHY CARS", 106, false], ["MAKE YOU", 106, false], ["SLEEPY", 126, true]];
-export const HOOK_OUT = 62, HOOK_TOP = 0.128, HOOK_X = 0.5;
+export const HOOK_OUT = 62, HOOK_TOP = 0.128, HOOK_X = 0.55;
 export const HOOK_PULSE = [22];
 export const CAP_OFF: [number, number] = [0, 40];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 70, 0.805], [70, 210, 0.785], [210, 246, 0.805], [246, 584, 0.785], [584, 638, 0.785], [638, 715, 0.8], [715, TOTAL + 1, 0.785]];
+export const CAP_Y: [number, number, number][] = [[0, 70, 0.805], [70, 210, 0.785], [210, 246, 0.805], [246, 478, 0.785], [478, 584, 0.805], [584, 638, 0.785], [638, 715, 0.8], [715, TOTAL + 1, 0.785]];
 /** THE LOOP grid: 816 frames = 64 beats = 16 bars of 4/4 at 141.2 BPM; beat k starts at frame k * 12.75 = sample k * 20400 (exact); one full swing of the cradle = 8 beats = 102 frames */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -123,13 +123,13 @@ export const pop = (f: number, f0: number, d = 5) => (f < f0 ? 0 : k1(f, [[f0 - 
 export const HEAD_Y = 1.28;
 export const LAND: V3 = [0, 0, 0], LAB: V3 = [200, 0, 0], DEEP: V3 = [400, 0, 0], SEA: V3 = [600, 0, 0];
 /** THE CAR (its own metres; it drives to the right): the body x0..x1, the open window line (sill .. top), the inner edges of the window frame, the side towards us at z = side */
-export const CAR = { x0: -0.84, x1: 1.0, sill: 0.97, top: 2.35, wl: -0.66, wr: 0.88, side: 0.5, bean: -0.42, sheep: 0.27, panel: 0.6, wheel: 0.2 };
+export const CAR = { x0: -0.84, x1: 1.0, sill: 0.97, top: 2.35, wl: -0.66, wr: 0.88, side: 0.5, bean: -0.42, sheep: 0.22, panel: 0.53, wheel: 0.2 };
 /** THE CRADLE: half length, the back + front side (z), the top of the back side (= the ridge on the horizon), the floor it rocks on, the radius of its rockers */
-export const CRADLE = { hx: 24, zb: -20, zf: 9.5, ridge: 4.5, lip: 0.45, base: -4.2, floor: -8.6, R: 66 };
+export const CRADLE = { hx: 24, HX: 16.5, zb: -20, zf: 9.5, ridge: 4.5, lip: 0.45, base: -4.4, floor: -9.4, R: 38 };
 /** the land repeats every P metres; the road band */
 export const LANDP = 48, ROAD = { z0: -1.15, z1: 1.7 };
 /** the beds: x of the two, their depth, how far the pivot of the rocking lies under the floor */
-export const BEDS = { still: -0.52, rock: 0.52, z: -2.4, piv: -0.2 };
+export const BEDS = { still: -0.46, rock: 0.5, z: -2.4, piv: -0.2 };
 
 // ================================================================ THE ROCK ================================================================
 /** how far everything leans (rad) in the land */
@@ -143,7 +143,7 @@ export const tfAt = (f: number): { a: number; dx: number; dy: number } => { cons
 export const tfPt = (f: number, p: V3): V3 => { const t = tfAt(f); if (!t.a) return p; const c = Math.cos(t.a), s = Math.sin(t.a); return [p[0] * c + p[1] * s + t.dx, -p[0] * s + p[1] * c + t.dy, p[2]]; };
 /** the rocking bed (rad): its own clear rhythm, two swings of the same calm */
 export const BED_P = 51;
-export const bedRock = (f: number): number => { const id = shotAt(f).id; if (id === 9) return 0.115 * smooth((f - BEAT.bedGo) / 12) * Math.sin((2 * Math.PI * (f - BEAT.bedGo)) / BED_P); if (id === 10) return 0.055 * Math.sin((2 * Math.PI * (f - BEAT.bedGo)) / BED_P); return 0; };
+export const bedRock = (f: number): number => { const id = shotAt(f).id; if (id === 9) return 0.1 * smooth((f - BEAT.bedGo) / 12) * Math.sin((2 * Math.PI * (f - BEAT.bedGo)) / BED_P); if (id === 10) return 0.055 * Math.sin((2 * Math.PI * (f - BEAT.bedGo)) / BED_P); return 0; };
 
 // ================================================================ THE DRIVE ================================================================
 /** metres per frame */
@@ -183,11 +183,11 @@ export const countAt = (f: number): number => (hookSide(f) ? 0 : TICKS.filter((t
 export const flapAt = (f: number): number => { for (const t of TICKS) if (f >= t && f < t + 5) return 1 - (f - t + 1) / 5; return 0; };
 /** THE SHEEP: yaw (0 = it faces us, + = the road ahead), nod, tilt, the pupils, squash, brow (one lid up) */
 export const sheepAt = (f: number): { yaw: number; pitch: number; roll: number; look: [number, number]; sq: number; lid: number } => {
-  const g = loopF(f), o = { yaw: 0.6, pitch: 0, roll: 0, look: [0.55, 0] as [number, number], sq: 0.006 * cycSin(g, 1), lid: 0.3 }, id = shotAt(g).id; o.roll = -0.35 * rockAt(g - 4);
+  const g = loopF(f), o = { yaw: 0.6, pitch: 0, roll: 0, look: [0.55, 0] as [number, number], sq: 0.006 * cycSin(g, 1), lid: 0.16 }, id = shotAt(g).id; o.roll = -0.35 * rockAt(g - 4);
   if (id === 2) o.sq += ring(g, BEAT.land, -0.12, 3.5, 0.85); if (id === 3) for (const t of TH) o.sq += ring(g, t, -0.03, 2.5, 0.9);
-  if (id === 4) { o.sq += ring(g, BEAT.tick1, 0.03, 3, 0.9); o.lid = 0.3 - 0.2 * win(g, 109, 121, 3, 3); }
+  if (id === 4) { o.sq += ring(g, BEAT.tick1, 0.03, 3, 0.9); o.lid = 0.16 - 0.1 * win(g, 109, 121, 3, 3); }
   if (id === 18) { // it stops. the panel ... him ... us
-    const a = whip(g, BEAT.panel - 2, 5, 0.05, 0.06), b = whip(g, BEAT.him - 1, 5, 0.05, 0.06), c = whip(g, BEAT.us, 5, 0.05, 0.05); o.yaw = 0.6 + 0.15 * a - 1.5 * b + 0.77 * c; o.pitch = 0.16 * a - 0.16 * b; o.look = [0.55 + 0.3 * a - 1.6 * b + 0.75 * c, 0.6 * a - 0.6 * b]; o.lid = 0.3 + 0.12 * c; o.sq += ring(g, BEAT.stop, -0.05, 4, 0.7); o.roll = 0;
+    const a = whip(g, BEAT.panel - 2, 5, 0.05, 0.06), b = whip(g, BEAT.him - 1, 5, 0.05, 0.06), c = whip(g, BEAT.us, 5, 0.05, 0.05); o.yaw = 0.6 + 0.15 * a - 1.5 * b + 0.77 * c; o.pitch = 0.16 * a - 0.16 * b; o.look = [0.55 + 0.3 * a - 1.6 * b + 0.75 * c, 0.6 * a - 0.6 * b]; o.lid = 0.16 + 0.22 * c; o.sq += ring(g, BEAT.stop, -0.05, 4, 0.7); o.roll = 0;
   }
   return o;
 };
@@ -197,7 +197,7 @@ export const meterAt = (f: number) => ({ k: labelFrom(f, METER_WIN[0], BEAT.mete
 /** is it night (the windows are lit, the moon is up) 0..1 */
 export const nightAt = (f: number): number => { const g = loopF(f); return g < 123 || g >= 715 ? 0 : g < 159 ? smooth((g - BEAT.tunIn - 6) / 8) : 1; };
 /** THE MOON: bearing (deg to the right of the lens' own axis -z), elevation (deg), radius (deg); it never rocks */
-export const moonAt = (f: number): { az: number; el: number; r: number } => { const id = shotAt(f).id; if (id === 6) return { az: 7.2, el: 14.5, r: 3.2 }; if (id === 16) { const u = smooth((f - 646) / 46); return { az: 5.4 - 5.4 * u, el: 15.5 - 12.6 * u, r: 3.4 + 5.6 * u }; } return { az: 5.4, el: 15.5, r: 3.4 }; };
+export const moonAt = (f: number): { az: number; el: number; r: number } => { const id = shotAt(f).id; if (id === 6) return { az: 7.2, el: 14.5, r: 3.2 }; if (id === 16) { const u = smooth((f - 646) / 46); return { az: 5.4 - 2.2 * u, el: 15.5 - 23.6 * u, r: 3.4 + 2.5 * u }; } return { az: 5.4, el: 15.5, r: 3.4 }; };
 
 // ================================================================ THE STUDY ================================================================
 /** the shaft of deep sleep: how deep the bed has sunk (m): slowly over the edge, faster and faster, on the ground at FASTER! */
@@ -210,8 +210,8 @@ export const WRONG: number[] = [BEAT.wrong1, BEAT.wrong2, BEAT.wrong3];
 
 // ================================================================ THE SEA IN THE HEAD ================================================================
 /** the paper waves, back (0) to front: depth z, base height, colour is the set's business; LOCK = the frame wave i falls in step */
-export const WAVES = 9, WZ = (i: number) => -3.6 + i * 0.52, WY = (i: number) => 1.16 - i * 0.098;
-export const RAFT_I = 6, LOCK = Array.from({ length: WAVES }, (_, i) => BEAT.lock0 + i * 4);
+export const WAVES = 9, WZ = (i: number) => -3.6 + i * 0.52, WY = (i: number) => 1.16 - i * 0.092 - (i === 8 ? 0.3 : 0);
+export const RAFT_I = 7, LOCK = Array.from({ length: WAVES }, (_, i) => BEAT.lock0 + i * 4);
 export const WAVE_P = 34;
 /** a wave with broad flat tops: -1..1 */
 const sqw = (p: number) => { const s = Math.sin(p); return Math.tanh(2.6 * s) / Math.tanh(2.6); };
@@ -220,7 +220,7 @@ export const lockK = (f: number, i: number) => (f < LOCK[i] ? 0 : whip(f, LOCK[i
 export const waveY = (f: number, i: number, x: number): number => {
   const h = (q: number) => hash2(i + 1.3, q), k = lockK(f, i), dir = i % 2 ? 1 : -1, wild = 0.17 * sqw(x * (2.3 + 1.7 * h(1)) + dir * f * (0.1 + 0.1 * h(2)) + 6.28 * h(3)) + 0.07 * Math.sin(x * 1.1 - dir * f * 0.13 + 5 * h(4));
   const one = 0.115 * sqw(x * 2.6 - 0.9) * Math.cos((2 * Math.PI * (f - BEAT.rhythm - 4)) / WAVE_P) + 0.1 * Math.cos((2 * Math.PI * (f - BEAT.rhythm - 4)) / WAVE_P);
-  return WY(i) + wild * (1 - k) + one * k;
+  return WY(i) + (i === 8 ? 0.5 : i === 7 ? 0.65 : 1) * wild * (1 - k) + one * k;
 };
 /** the raft: height + slope */
 export const raftAt = (f: number): { y: number; a: number } => { const g = (x: number) => { let s = 0; for (let j = -3; j <= 3; j++) s += waveY(f, RAFT_I, x + 0.09 * j); return s / 7; }, a = g(-0.34), b = g(0.34), m = (a + b + g(0)) / 3; return { y: m, a: Math.max(-0.2, Math.min(0.2, -0.55 * (b - a) / 0.68)) }; };
@@ -246,7 +246,7 @@ export const REST = -0.075, SWAY = (f: number) => (shotAt(f).id === 16 ? 0 : 0.4
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = hookSide(f) ? 1 : shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
-  if (w === "mini") return at(SEA, 0, raftAt(f).y + 0.05, WZ(RAFT_I) - 0.26);
+  if (w === "mini") return at(SEA, 0, raftAt(f).y + 0.09, WZ(RAFT_I) + 0.25);
   if (w === "res") return at(LAB, 0, 0, RES_Z);
   if (w === "gran" || w === "biz") { const x = w === "gran" ? BEDS.rock : BEDS.still; if (id === 8 || id === 9) return at(LAB, x, BEDS.piv, BEDS.z); if (id === 10) return at(DEEP, 0, BEDS.piv, 0); return at(LAB, w === "gran" ? 0.42 : -0.42, 0, -1.2); }
   let x = CAR.bean; const k = leanK(f); if (k > 0 && id !== 16) x += k * (frameX(f) + 0.176 - (CAR.bean + 1.28 * REST)); else if (k > 0) x -= 0.12; return tfPt(f, inCar(f, [x, 0, 0]));
@@ -370,7 +370,7 @@ export const bubbleAt = (t: number) => labelFrom(t * FPS, BUB_WIN[0], WF.happene
 export const arrowAt = (t: number) => { const f = t * FPS; return { k: labelFrom(f, TELL_WIN[0] - 0.6, WF.tell + 3, BEAT.labelsOff, 4), bob: f > 754 && f < 776 ? Math.abs(Math.sin(((f - 754) / (BEAT_P / 1.5)) * Math.PI)) : 0 }; };
 /** the big labels of the middle [text, from, settled, hold until, x, y (centre, share of the frame), cap height share, fill] */
 export const LABELS: { s: string; f0: number; key: number; hold: number; x: number; y: number; cap: number; fill: string; edge: string; rot: number }[] = [
-  { s: "FASTER!", f0: BEAT.bottom - 3, key: BEAT.bottom + 1, hold: 407, x: 0.5, y: 0.19, cap: 0.058, fill: "#ffffff", edge: "#ff5a6a", rot: -4 },
+  { s: "FASTER!", f0: BEAT.bottom - 3, key: BEAT.bottom + 1, hold: 407, x: 0.5, y: 0.165, cap: 0.055, fill: "#ffffff", edge: "#ff5a6a", rot: -4 },
 ];
 
 // ---------------- palette ----------------
@@ -392,8 +392,8 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 };
 const X = (x: number): V3 => [x, 0, 0], LB = (x: number, z: number, y = 0): V3 => at(LAB, x, y, z), SE = (x: number): V3 => at(SEA, x, 0, 0);
 /** THE HOOK camera (the hook clock): enormous, a little from below */
-const HOOK_K: CK[] = [FR(C0, X(-0.43), 1.12, 0.55, 40, 0, { cy: 1.22 }), FR(40, X(-0.43), 1.05, 0.55, 40, 0, { cy: 1.22, ease: "push" })];
-const DUO = 0.015;
+const HOOK_K: CK[] = [FR(C0, X(-0.37), 1.12, 0.575, 40, 0, { cy: 1.22 }), FR(40, X(-0.37), 1.07, 0.575, 40, 0, { cy: 1.22, ease: "push" })];
+const DUO = -0.05;
 export const CAMS: Record<number, CK[]> = {
   2: [FR(40, X(0.07), 2.2, 0.43, 44, 0, { cy: 0.95 }), FR(70, X(0.07), 2.02, 0.42, 44, 0, { cy: 0.95, ease: "push" })],
   3: [FR(70, X(-0.44), 1.08, 0.48, 40, 0, { cy: 1.2 }), FR(101, X(-0.45), 1.0, 0.48, 40, 0, { cy: 1.2, ease: "push" })],
@@ -401,22 +401,22 @@ export const CAMS: Record<number, CK[]> = {
   5: [FR(123, X(DUO), 1.74, 0.49, 40, 0, { cy: 1.1 }), FR(159, X(DUO), 1.64, 0.46, 40, 0, { cy: 1.1, ease: "push" })],
   6: [FR(159, X(-0.5), 1.12, 0.52, 40, 0, { cy: 1.2 }), FR(210, X(-0.5), 1.04, 0.52, 40, 0, { cy: 1.2, ease: "push" })],
   7: [FR(210, X(0.05), 2.02, 0.385, 44, 0, { cy: 1.0 }), FR(246, X(0.05), 2.08, 0.385, 44, 0, { cy: 1.0, ease: "push" })],
-  8: [FR(246, LB(0, RES_Z), 1.62, 0.52, 40, 0, { cy: 2.6 }), FR(285, LB(0, RES_Z), 1.55, 0.52, 40, 0, { cy: 2.6, ease: "push" })],
-  9: [FR(285, LB(0, BEDS.z, BEDS.piv), 1.7, 0.42, 40, 0, { cy: 1.85, hy: 1.41 }), FR(347, LB(0, BEDS.z, BEDS.piv), 1.66, 0.42, 40, 0, { cy: 1.85, hy: 1.41, ease: "push" })],
-  10: [FR(347, at(DEEP, 0, BEDS.piv, 0), 1.36, 0.47, 40, 0, { cy: 1.85, hy: 1.41 }), FR(407, at(DEEP, 0, BEDS.piv, 0), 1.22, 0.47, 40, 0, { cy: 1.85, hy: 1.41, ease: "push" })],
-  11: [FR(407, LB(0.42, -1.2), 1.26, 0.53, 40, 0, { cy: 1.3, hy: 1.41 }), FR(439, LB(0.42, -1.2), 1.18, 0.53, 40, 0, { cy: 1.3, hy: 1.41, ease: "push" })],
-  12: [FR(439, LB(0, -1.2), 1.66, 0.5, 40, 0, { cy: 1.3, hy: 1.41 }), FR(478, LB(0, -1.2), 1.6, 0.5, 40, 0, { cy: 1.3, hy: 1.41, ease: "push" })],
-  13: [FR(478, SE(0), 1.52, 0.44, 40, 0, { cy: 2.2, hy: 1.75 }), FR(525, SE(0), 1.45, 0.44, 40, 0, { cy: 2.2, hy: 1.75, ease: "push" })],
-  14: [FR(525, SE(0), 1.5, 0.44, 40, 0, { cy: 2.2, hy: 1.75 }), FR(584, SE(0), 1.57, 0.44, 40, 0, { cy: 2.3, hy: 1.75, ease: "push" })],
+  8: [FR(246, LB(0, RES_Z), 1.6, 0.455, 40, 0, { cy: 2.6 }), FR(285, LB(0, RES_Z), 1.54, 0.455, 40, 0, { cy: 2.6, ease: "push" })],
+  9: [FR(285, LB(0.08, BEDS.z, BEDS.piv), 1.78, 0.42, 40, 0, { cy: 1.85, hy: 1.41 }), FR(347, LB(0.08, BEDS.z, BEDS.piv), 1.72, 0.42, 40, 0, { cy: 1.85, hy: 1.41, ease: "push" })],
+  10: [FR(347, at(DEEP, 0, BEDS.piv, 0), 1.36, 0.45, 40, 0, { cy: 1.85, hy: 1.41 }), FR(407, at(DEEP, 0, BEDS.piv, 0), 1.24, 0.45, 40, 0, { cy: 1.85, hy: 1.41, ease: "push" })],
+  11: [FR(407, LB(0.42, -1.2), 1.26, 0.465, 40, 0, { cy: 1.3, hy: 1.41 }), FR(439, LB(0.42, -1.2), 1.2, 0.465, 40, 0, { cy: 1.3, hy: 1.41, ease: "push" })],
+  12: [FR(439, LB(0, -1.2), 1.66, 0.475, 40, 0, { cy: 1.3, hy: 1.41 }), FR(478, LB(0, -1.2), 1.6, 0.475, 40, 0, { cy: 1.3, hy: 1.41, ease: "push" })],
+  13: [FR(478, SE(0), 1.86, 0.325, 40, 0, { cy: 2.2, hy: 1.75 }), FR(525, SE(0), 1.78, 0.325, 40, 0, { cy: 2.2, hy: 1.75, ease: "push" })],
+  14: [FR(525, SE(0), 1.82, 0.325, 40, 0, { cy: 2.2, hy: 1.75 }), FR(584, SE(0), 1.88, 0.325, 40, 0, { cy: 2.3, hy: 1.75, ease: "push" })],
   15: [FR(584, X(DUO), 1.67, 0.46, 40, 0, { cy: 1.2 }), FR(638, X(DUO), 1.63, 0.46, 40, 0, { cy: 1.2, ease: "push" })],
   17: [FR(715, X(DUO), 1.67, 0.51, 40, 0, { cy: 1.2 }), FR(777, X(DUO), 1.63, 0.51, 40, 0, { cy: 1.2, ease: "push" })],
   18: [FR(777, X(DUO), 1.66, 0.47, 40, 0, { cy: 1.2 }), FR(781, X(DUO), 1.66, 0.47, 40, 0, { cy: 1.2, ease: "lin" }), FR(804, X(DUO), 1.62, 0.47, 40, 0, { cy: 1.2, ease: "push" })],
 };
 /** THE PULL-OUT (shot 16): up through the roof, back and back, the wooden edge ... LANDING on the whole cradle at BEAT.cradle, then a breath of drift */
-export const PULL = { d1: 150, el1: 0.235, look: [0, 5.5, -5] as V3 };
+export const PULL = { d1: 107, el1: 0.37, look: [0, 3.2, -5] as V3 };
 const pullCam = (f: number): Cam => {
   const A = FR(638, X(DUO), 1.63, 0.46, 40, 0, { cy: 1.2 }), d0 = A.pos[2], v = clamp01((f - 639) / (BEAT.cradle - 639)), u = v * v * v * (v * (6 * v - 15) + 10), e = 0.35 * smooth(v) + 0.65 * u, d = Math.exp(Math.log(d0) + (Math.log(PULL.d1) - Math.log(d0)) * e) * (1 - 0.02 * smooth((f - BEAT.cradle) / 21));
-  const el = T(f, [[638, 0], [644, 0.02], [660, 0.42], [674, 0.56], [BEAT.cradle, PULL.el1], [715, PULL.el1]]), w = clamp01((d - d0) / (PULL.d1 - d0)), lk: V3 = [DUO + (PULL.look[0] - DUO) * Math.sqrt(w), A.look[1] + (PULL.look[1] - A.look[1]) * w + 0.5 * win(f, 640, 668, 10, 14), PULL.look[2] * Math.pow(w, 0.7)];
+  const el = T(f, [[638, 0], [644, 0.02], [660, 0.42], [674, 0.54], [BEAT.cradle, PULL.el1], [715, PULL.el1]]), w = clamp01((d - d0) / (PULL.d1 - d0)), lk: V3 = [DUO + (PULL.look[0] - DUO) * Math.sqrt(w), A.look[1] + (PULL.look[1] - A.look[1]) * w + 0.5 * win(f, 640, 668, 10, 14), PULL.look[2] * Math.pow(w, 0.7)];
   return { pos: [lk[0], lk[1] + (A.pos[1] - A.look[1]) * (1 - w) + Math.sin(el) * d, lk[2] + Math.cos(el) * d], look: lk, fov: 40, roll: 0 };
 };
 const mix3 = mix;
