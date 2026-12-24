@@ -111,6 +111,7 @@ import { WaffleShort, WAFFLE_FRAMES } from "./videos/waffle/Waffle";
 import { ShoutShort, SHOUT_FRAMES } from "./videos/shout/Shout";
 import { UmmShort, UMM_FRAMES } from "./videos/umm/Umm";
 import { CliffShort, CLIFF_FRAMES } from "./videos/cliff/Cliff";
+import { ClockShort, CLOCK_FRAMES } from "./videos/clock/Clock";
 import { PhotoShort, PHOTO_FRAMES } from "./videos/photo/Photo";
 import { CheeseShort, CHEESE_FRAMES } from "./videos/cheese/Cheese";
 import { EscalatorShort, ESCALATOR_FRAMES } from "./videos/escalator/Escalator";
@@ -278,6 +279,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="ShoutShort" component={ShoutShort} durationInFrames={SHOUT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="UmmShort" component={UmmShort} durationInFrames={UMM_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CliffShort" component={CliffShort} durationInFrames={CLIFF_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="ClockShort" component={ClockShort} durationInFrames={CLOCK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="PhotoShort" component={PhotoShort} durationInFrames={PHOTO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CheeseShort" component={CheeseShort} durationInFrames={CHEESE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="EscalatorShort" component={EscalatorShort} durationInFrames={ESCALATOR_FRAMES} fps={30} width={1080} height={1920} />
