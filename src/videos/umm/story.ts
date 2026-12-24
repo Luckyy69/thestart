@@ -25,7 +25,7 @@ export const CAP_OFF: [number, number] = [-1, -1];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
 export const CAP_Y: [number, number, number][] = [[0, 61, 0.775], [61, 97, 0.79], [97, 115, 0.79], [115, 158, 0.79], [158, 200, 0.79], [200, 260, 0.8], [260, 320, 0.8], [320, 368, 0.795], [368, 430, 0.81], [430, 477, 0.79], [477, 524, 0.812], [524, 589, 0.803], [589, 648, 0.79], [648, 669, 0.812], [669, 708, 0.79], [708, 746, 0.812], [746, TOTAL + 1, 0.79]];
 /** the caption's middle per picture [from, to, x]: where it does not stand in the middle, there is somebody */
-export const CAP_X: [number, number, number][] = [[97, 115, 0.27], [158, 200, 0.68], [690, 708, 0.27]];
+export const CAP_X: [number, number, number][] = [[97, 115, 0.27], [158, 200, 0.68], [691, 708, 0.27]];
 /** THE LOOP grid: 816 frames = 64 beats = 16 bars of 4/4 at 141.2 BPM; beat k starts at frame k * 12.75 = sample k * 20400 (exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -192,7 +192,7 @@ export const ummAt = (f: number): UmmS => {
 /** THE TINY UMM of the last laugh: it leaves beside his head like a word and lands on the big one's head */
 export const tinyAt = (f: number): UmmS => {
   const s = 0.25, L = BEAT.tiny; if (f < BEAT.tinyOut || f >= TOTAL) return U0({ on: false }); const u = clamp01((f - BEAT.tinyOut) / (L - BEAT.tinyOut)), b = ummAt(f), top: V3 = [0, b.p[1] + UMM.h * (1 + b.sq) - 0.01, UMM0[2] + 0.35], o = U0({ s: s * (0.45 + 0.55 * smooth(u)), sq: f < L ? 0.12 : ring(f, L, -0.3, 4, 0.8) + breath(f), lid: 0.46, look: [0, 0.1] });
-  o.p = u < 1 ? [OUT[0] + (top[0] - OUT[0]) * u, OUT[1] + (top[1] - OUT[1]) * u + 0.85 * Math.sin(u * Math.PI), OUT[2] + (top[2] - OUT[2]) * Math.pow(u, 1.2)] : top; if (f >= L) { o.look = [0, T(f, [[L, 0.1], [L + 3, 0.9], [798, 0.9], [801, 0.1]])]; o.lid = Math.max(o.lid, lidEnv(f, 801, 1.5, 1, 1.5)); if (f >= BEAT.hopOff) { o.p[1] += 0.12 * (f - BEAT.hopOff); o.sq = 0.1; } else o.sq -= 0.2 * smooth((f - BEAT.crouch) / 2.5); } o.on = b.on; return o;
+  o.p = u < 1 ? [OUT[0] + (top[0] - OUT[0]) * u, OUT[1] + (top[1] - OUT[1]) * u + 0.42 * Math.sin(u * Math.PI), OUT[2] + (top[2] - OUT[2]) * Math.pow(u, 1.2)] : top; if (f >= L) { o.look = [0, T(f, [[L, 0.1], [L + 3, 0.9], [798, 0.9], [801, 0.1]])]; o.lid = Math.max(o.lid, lidEnv(f, 801, 1.5, 1, 1.5)); if (f >= BEAT.hopOff) { o.p[1] += 0.12 * (f - BEAT.hopOff); o.sq = 0.1; } else o.sq -= 0.2 * smooth((f - BEAT.crouch) / 2.5); } o.on = b.on; return o;
 };
 /** THE CLOTH over UMM: metres it still hangs above (> 0) or has slid down (< 0); undefined = none */
 export const clothAt = (f: number): { y: number; sq: number } | undefined => { const id = shotAt(f).id; if (id === 3) return f < BEAT.cloth - 1 ? undefined : { y: f < BEAT.clothLand ? 4.2 * (1 - Math.pow((f - BEAT.cloth + 1) / (BEAT.clothLand - BEAT.cloth + 1), 2)) : 0, sq: ring(f, BEAT.clothLand, -0.08, 4, 0.8) }; if (id === 5) return { y: -2.42 * Math.pow(clamp01((f - BEAT.clothOff) / (BEAT.clothDown - BEAT.clothOff)), 1.7) * 1.0, sq: 0 }; return undefined; };
@@ -429,7 +429,7 @@ export const CAMS: Record<number, CK[]> = {
   10: [FR(430, LB(0, SUBJ_Z), 1.66, 0.43, 40, 0, { cy: 1.5 }), FR(477, LB(0, SUBJ_Z), 1.58, 0.43, 40, 0, { cy: 1.5, ease: "push" })],
   11: [FR(477, LB(0, SUBJ_Z), 1.42, 0.57, 40, 5, { cy: 1.3 }), FR(524, LB(0, SUBJ_Z), 1.36, 0.57, 40, 5, { cy: 1.3, ease: "push" })],
   12: [FR(524, LB(0, SUBJ_Z), 1.74, 0.36, 40, 0, { cy: 1.62 }), FR(589, LB(0, SUBJ_Z), 1.64, 0.36, 40, 0, { cy: 1.62, ease: "push" })],
-  13: [FR(589, X(0), 9, 0.55, 40, 0, { hy: 0.8, cy: 1.2 }), FR(615, X(0), 5.4, 0.55, 40, 0, { hy: 0.8, cy: 1.2, ease: "lin" }), FR(624, X(0), 1.42, 0.58, 40, 0, { cy: 1.2 }), FR(640, X(0), 1.28, 0.58, 40, 0, { cy: 1.2, ease: "lin" })],
+  13: [FR(589, X(0), 9, 0.55, 40, 0, { hy: 0.8, cy: 1.2 }), FR(617, X(0), 5.4, 0.55, 40, 0, { hy: 0.8, cy: 1.2, ease: "lin" }), FR(623, X(0), 1.42, 0.58, 40, 0, { cy: 1.2 }), FR(640, X(0), 1.28, 0.58, 40, 0, { cy: 1.2, ease: "lin" })],
   14: [FR(640, X(0), 1.44, 0.58, 40, 0, { cy: 1.0 }), FR(650, X(0), 1.38, 0.58, 40, 0, { cy: 1.0, ease: "lin" })],
   15: [FR(650, X(0), 1.8, 0.35, 48, 16, { cy: 0.7 }), FR(660, X(0), 1.76, 0.35, 48, 16, { cy: 0.5, ease: "lin" })],
   16: [FR(660, X(0), 1.0, 0.52, 40, 0, { cy: 1.25 }), FR(669, X(0), 0.94, 0.52, 40, 0, { cy: 1.25, ease: "lin" })],

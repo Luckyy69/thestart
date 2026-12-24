@@ -40,7 +40,7 @@ export class Lab {
   update(id: number, f: number, L: LookDef) {
     const two = id !== 11; this.front.visible = id === 10; this.pic.visible = !two; this.belt.visible = true; const d = beltAt(f); this.ribs.forEach((g, i) => { g.visible = two; const x = ((((i - 9) * 0.3 + (id === 12 ? -d : d)) % 5.4) + 8.1) % 5.4 - 2.7; g.position.x = x; }); this.b.update(two ? beltBlocks(f) : [], L.tint);
     if (!two) { this.sh.update(this.shelfBlocks(f), L.tint); this.cush.forEach((c, i) => { const h = SHELF[i].off + 11, a = ring(f, h, -0.3, 4, 0.8); c.scale.set(1 - 0.4 * a, 1 + a, 1 - 0.4 * a); }); this.gl.col(0, new THREE.Color("#ffc23a"), 0.3 * shelfGlow(f)); } else { this.sh.update([], L.tint); this.gl.col(0, new THREE.Color("#000"), 0); }
-    const o = uhAt(f); this.uh.set({ ...o, p: [o.p[0] - LAB[0], o.p[1] - BELT.s / 2 + 0.018, o.p[2] + 0.02] }, L.tint); const lk = id === 12 ? pop(f, BEAT.uh - 2, 5) * (1 - 0) : 0; this.label.visible = lk > 0.02; this.label.position.set(o.p[0] - LAB[0] - 0.37, BELT.y - BELT.s / 2 + 0.135 * lk, BELT.z + 0.12); this.label.scale.set(1, Math.max(0.01, lk), 1);
+    const o = uhAt(f); this.uh.set({ ...o, p: [o.p[0] - LAB[0], o.p[1] - BELT.s / 2 + 0.018, o.p[2] + 0.02] }, L.tint); const lk = id === 12 ? pop(f, BEAT.uh - 2, 5) * (1 - 0) : 0; this.label.visible = lk > 0.4; this.label.position.set(o.p[0] - LAB[0] - 0.37, BELT.y - BELT.s / 2 + 0.135 * lk, BELT.z + 0.12); this.label.scale.set(1, Math.max(0.01, lk), 1);
     const gk = id === 12 ? smooth((f - BEAT.gold) / 3) * (1 + 0.6 * Math.exp(-Math.max(0, f - BEAT.gold) / 4)) : 0; this.gl.pos(1, new THREE.Vector3(UH0 + 0.4 - d, BELT.y, BELT.z + 0.2).add(this.root.position)); this.gl.col(1, new THREE.Color("#ffc23a"), 0.24 * gk); this.gl.commit(true);
   }
 }
