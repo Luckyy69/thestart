@@ -272,7 +272,7 @@ def render():
     for f, nm, y, gg, p, how in SY: P(x, y, F(how[1] if isinstance(how, tuple) else f), gg * gS, p)
     return x, x + .055 * DRYK * circ(lambda z: convolve_st(z, WET), x * DRYK)
 HK = np.zeros(N)                                     # under a big word its hit keeps its first blow (35 ms at full, 85 ms in all), the ringing after it makes room
-for f in (*HITS, *STEPS, YOU): HK = np.maximum(HK, np.interp(TIME - F(f), [-.03, -.008, .035, .085, .16] if f != CTRL else [-.03, -.008, .05, .10, .18], [0, 11, 11, 6, 0]))
+for f in (*HITS, *STEPS, YOU): HK = np.maximum(HK, np.interp(TIME - F(f), [-.03, -.008, .035, .085, .16] if f != CTRL else [-.03, -.008, .05, .10, .18], np.array([0, 11, 11, 6, 0]) * (.65 if f in STEPS else 1)))      # (in the dance only a little: the groove between the steps must stay)
 FRW = set()
 SOS = signal.butter(2, 180, "lowpass", fs=SR, output="sos"); SO15 = signal.butter(4, 15500, "lowpass", fs=SR, output="sos"); SOX = signal.butter(3, 6000, "highpass", fs=SR, output="sos")
 IW = [(ns(w["s"]), ns(w["e"])) for w in words]
@@ -346,7 +346,7 @@ def audible(B, g, mono=False):                                   # per effect: h
     return aud
 GF = os.path.join(CACHE, "gains.json"); seen_ = {}
 KEY = [f"{s_[1]}|{seen_.setdefault(s_[1], []).append(0) or len(seen_[s_[1]])}" for s_ in SY]      # an effect is known by its name and its turn
-TIED = [[k for k, s_ in enumerate(SY) if s_[1] == "THE CLOCK: TOCK"]]
+TIED = [[k for k, s_ in enumerate(SY) if s_[1] == "THE CLOCK: TOCK"], [k for k, s_ in enumerate(SY) if s_[1].startswith("step ")]]
 BLOWS = ((C0, 9.4), (A1, 10.2), (A2, 11.1), (A3, 12.0), (OFFB, 9.5), (CTRL, 13.8), (YOU, 7.0), *((f, 5.4) for f in STEPS))      # how far every big blow stands over the median of the bed (dB): each clack is bigger, CONTROL! is the biggest
 def balance(steps=26, floor=3.0, aim=4.5, cap=8.0): # THE SCRIPT FINDS ITS OWN GAINS: a drowned effect is lifted first; near its cap (or if lifting did not help) the music dips for it and its louder neighbours step back
     G0 = [s_[3] for s_ in SY]; BLOW = {max((k for k in range(len(SY)) if SY[k][0] == f and SY[k][1]), key=lambda k: SY[k][3]): d_ for f, d_ in BLOWS}      # the big blows find their size too: so many dB over the median of the bed; CONTROL! is the biggest
