@@ -138,7 +138,7 @@ export const gustAt = (f: number): number => {
 };
 export const hairAt = (f: number): number => { const id = shotAt(f).id, g = gustAt(f); if (id === 3) return 0.75; if (id === 10) return Math.max(g, 0.12); if (id === 16 || id === 17) return 0.8; if (id === 18) return 0.8 * (1 - smooth((f - BEAT.tidy) / 14)); return Math.min(1, g); };
 /** the mountain (m to the right of its place) + its hop */
-export const mountAt = (f: number): { x: number; y: number } => { const id = shotAt(f).id, F0 = 27; if (id === 1) return { x: 4 * Math.pow(1 - clamp01(f / 14), 2), y: 1.7 * arc(f / 9 + 0.35) * (f < 6 ? 1 : 0) + 1.7 * arc((f - 14) / 8) + 1.7 * arc((f - 27) / 8) }; if (id === 2) return { x: F0 * whip(f, BEAT.mount, 12, 0.03, 0.04), y: 0.7 * Math.abs(Math.sin((f - BEAT.mount) * 0.8)) * win(f, BEAT.mount, 86, 1, 4) }; if (id <= 17) return { x: F0, y: 0 }; if (id === 18) return { x: F0 * (1 - smooth((f - 740) / 44)), y: 0 }; return { x: f < BEAT.blast ? 0 : 4 * whip(f, BEAT.blast + 1, 7, 0, 0.05), y: f < BEAT.blast ? 0 : 0.6 * arc((f - BEAT.blast) / 7) }; };
+export const mountAt = (f: number): { x: number; y: number } => { const id = shotAt(f).id, F0 = 27; if (id === 1) return { x: 4 * Math.pow(1 - clamp01(f / 14), 2), y: 1.7 * arc(f / 9 + 0.35) * (f < 6 ? 1 : 0) + 1.7 * arc((f - 14) / 8) + 1.7 * arc((f - 27) / 8) }; if (id === 2) return { x: F0 * whip(f, BEAT.mount, 12, 0.03, 0.04), y: 0.7 * Math.abs(Math.sin((f - BEAT.mount) * 0.8)) * win(f, BEAT.mount, 86, 1, 4) }; if (id <= 17) return { x: F0, y: 0 }; if (id === 18) return { x: F0 * (1 - smooth((f - 740) / 44)), y: 0 }; return { x: f < BEAT.blast ? 0 : 4 * whip(f, BEAT.blast + 1, 7, 0, 0.05), y: f < BEAT.blast ? 0 : 0.6 * arc((f - BEAT.blast) / 7) + 1.7 * arc((f - TOTAL) / 9 + 0.35) }; };
 /** the white mist between the terraces 0..1 */
 export const mistAt = (f: number): number => { const id = shotAt(f).id; if (id === 1) return 0.5 + 0.5 * smooth(f / 14); if (id === 2) return 1 - smooth((f - BEAT.blow) / 7); if (id <= 17) return 0; if (id === 18) return smooth((f - 742) / 40); return f < BEAT.blast ? 1 : 1 - 0.5 * smooth((f - BEAT.blast) / 6); };
 /** the clouds: how far they are blown out to both sides 0..1; the dark one: how far it still has to come 1..0 */
@@ -147,13 +147,13 @@ export const darkAt = (f: number): number => (shotAt(f).id !== 4 ? 1 : 1 - smoot
 /** THE SCREENS fall over one after the other (rad backwards) */
 export const SCREENS = 5, screenF = (i: number) => (i === 4 ? BEAT.lastScreen : 72 + i * 2.4);
 export const screenAt = (f: number, i: number): number => {
-  const id = shotAt(f).id, D = 1.5; if (id === 1) return 0.5 * gustAt(f); if (id === 19) return f < BEAT.blast ? 0 : 0.55 * whip(f, BEAT.blast + 1 + i * 0.6, 5, 0, 0.15) * (1 - smooth((f - 824) / 9)) + 0.05 * smooth((f - 824) / 9); if (id === 18) { const u = (f - 750 - i * 4) / 12; return D * (1 - smooth(u)) + 0.1 * ring(f, 762 + i * 4, 1, 4, 0.8); }
+  const id = shotAt(f).id, D = 1.5; if (id === 1) return 0.5 * gustAt(f); if (id === 19) return f < BEAT.blast ? 0 : 0.55 * whip(f, BEAT.blast + 1 + i * 0.6, 5, 0, 0.15) * (1 - smooth((f - 824) / 9)) + 0.37 * smooth((f - 826) / 7); if (id === 18) { const u = (f - 750 - i * 4) / 12; return D * (1 - smooth(u)) + 0.1 * ring(f, 762 + i * 4, 1, 4, 0.8); }
   if (id > 3) return D; const L = screenF(i); if (i === 4 && f < L) return id === 3 ? 0.1 * Math.sin((f - 87) * 0.6) + 0.05 : 0.16 * smooth((f - 74) / 3) * Math.sin((f - 74) * 0.7); const g = f - L; if (g < 0) return 0; if (g < 6) return D * (g / 6) ** 2; return D - 0.16 * Math.abs(Math.sin((g - 6) * 0.7)) * Math.exp(-(g - 6) / 3.5);
 };
 /** the terraces hop one after the other when the wave runs under them (m) */
 export const terAt = (f: number, i: number): number => { let y = 0; for (const [e, a] of [[BEAT.blow, 0.16], [BEAT.shout2, 0.07], [BEAT.blast, 0.14], [0, 0.03], [14, 0.025], [27, 0.025]] as [number, number][]) { const g = f - e - 2 * i; if (g > 0 && g < 9 && shotAt(f).id === shotAt(e).id) y += a * arc(g / 8); } return y; };
 /** the sun: bearing (deg from - z towards + x), elevation, radius (deg), how far it shines 0..1 */
-export const sunAt = (f: number): { az: number; el: number; r: number; k: number } => { const p = shotAt(f); if (p.place === "city") return { az: 8, el: 4.4, r: 7, k: 1 }; if (p.id === 4) return { az: 4, el: 24, r: 5.4, k: 1 }; return { az: 2, el: 7.8, r: 4.8, k: p.place === "garden" ? 1 : 0 }; };
+export const sunAt = (f: number): { az: number; el: number; r: number; k: number } => { const p = shotAt(f); if (p.place === "city") return { az: 8, el: 4.4, r: 7, k: 1 }; if (p.id === 4) return { az: 4, el: 24, r: 5.4, k: Math.max(0.02, darkAt(f)) }; return { az: 2, el: 7.8, r: 4.8, k: p.place === "garden" ? 1 : 0 }; };
 /** the wide square lanterns 0..1 (they come on under the dark cloud) */
 export const lampsAt = (f: number, i = 0): number => (shotAt(f).id === 4 ? pop(f, BEAT.lamps + i * 1.6, 4) : 0);
 
@@ -179,7 +179,7 @@ export const snailAt = (f: number) => {
   if (id === 10) { o.hat = 1; o.brow = 0.2 + smooth((f - BEAT.shout2 - 4) / 3); o.look = [-0.5, -0.7 * win(f, 376, 408, 4, 3)]; o.lean = 0.06 * gustAt(f); return o; }
   if (id === 16 || id === 17) { o.hat = 1; o.brow = 0.8; o.lid = 0.42; o.look = [0.85, -0.1]; return o; }
   if (id === 18) { o.hat = f < 752 ? 1 : 0; o.brow = 0.8 * (1 - smooth((f - 760) / 6)); o.lid = 0.42 + 0.58 * smooth((f - 762) / 5) - 0.9 * smooth((f - 785) / 3); o.look = [f < 780 ? -0.7 : -0.95, f < 780 ? 0 : -0.3]; o.hop = 0; return o; }
-  if (id === 19) { o.lid = 0.1; o.look = [-0.6, -0.7]; o.brow = 0.6 + 0.6 * smooth((f - BEAT.blast) / 2); o.flat = f < BEAT.blast ? 0 : 0.92 * whip(f, BEAT.blast + 1, 3, 0, 0.06); o.lean = f < BEAT.blast ? 0 : 0.1 * whip(f, BEAT.blast, 4, 0, 0.1); return o; }
+  if (id === 19) { o.lid = 0.1; o.look = [-0.6, -0.7]; o.brow = 0.6 + 0.6 * smooth((f - BEAT.blast) / 2); o.flat = f < BEAT.blast ? 0 : 0.92 * whip(f, BEAT.blast + 1, 3, 0, 0.06); o.lean = f < BEAT.blast ? 0 : 0.1 * whip(f, BEAT.blast, 4, 0, 0.1); const e = smooth((f - 824) / 8); o.lid = 0.1 + 0.22 * e; o.look = [-0.6 - 0.15 * e, -0.7 + 0.5 * e]; o.brow *= 1 - e; return o; }
   return o;
 };
 
@@ -188,12 +188,12 @@ export const snailAt = (f: number) => {
 export const HATS: Folk[] = ["v1", "v3", "v4"];
 export type HatS = { w: Folk; on: boolean; free?: V3; rot: number; up: number };
 export const hatAt = (w: Folk, f: number): HatS => {
-  const id = shotAt(f).id, i = HATS.indexOf(w), sd = SIDE[w] ?? 1, o: HatS = { w, on: true, rot: 0, up: 0 }, hd = (): V3 => { const p = VP[w]; return [p[0], p[1] + 1.47, p[2]]; };
+  const id = shotAt(f).id, i = HATS.indexOf(w), sd = SIDE[w] ?? 1, o: HatS = { w, on: true, rot: 0, up: 0 }, hd = (): V3 => { const p = (id === 19 && VP19[w]) || VP[w]; return [p[0], p[1] + 1.47, p[2]]; };
   if (id === 1) { for (const e of [0, 15, 28]) { const u = (f - e) / 9; o.up += (e ? 0.2 : 0.13) * arc(e ? u : 0.5 + u * 0.8); o.rot += sd * 0.3 * arc(e ? u : 0.5 + u * 0.8); } return o; }
   if (id === 2) { const g = f - BEAT.blow - 1 - i * 0.7; if (g <= 0) return o; const h = hd(); return { w, on: g < 15, free: [h[0] + sd * (0.09 * g + 0.012 * g * g), h[1] + 0.26 * g - 0.009 * g * g, h[2] + 0.02 * g], rot: sd * 0.38 * g, up: 0 }; }
   if (id === 3) { if (w !== "v1" || f < BEAT.hatIn || f >= BEAT.hatLands) return { ...o, on: false }; const u = (f - BEAT.hatIn) / (BEAT.hatLands - BEAT.hatIn), T: V3 = snailHat(); return { w, on: true, free: [T[0] - 0.62 * (1 - u) ** 1.3, T[1] + 0.02 + 0.16 * Math.sin(u * 3.1) * (1 - u) + 0.05 * Math.abs(Math.sin(u * 9)) * (1 - u), T[2] - 0.98 * (1 - u) ** 1.3 + 0.12], rot: 0.35 * Math.sin(u * 12.6) * (1 - u), up: 0 }; }
   if (id < 18) return { ...o, on: false };
-  if (id === 18) { const h = hd(), a = 752 + i * 4, u = clamp01((f - a) / 18); if (w === "v1") { if (f < a) return { ...o, on: false }; const T = snailHat(), v = smooth(u); return u >= 1 ? { ...o, up: 0.05 * arc((f - a - 18) / 6) } : { w, on: true, free: [T[0] + (h[0] - T[0]) * v, T[1] + (h[1] - T[1]) * v + 0.5 * Math.sin(u * Math.PI), T[2] + 0.1 + (h[2] - T[2]) * v], rot: 0.3 * Math.sin(u * 9) * (1 - u), up: 0 }; } return f < a ? { ...o, on: false } : u >= 1 ? { ...o, up: 0.05 * arc((f - a - 18) / 6) } : { w, on: true, free: [h[0] + 0.22 * Math.sin(u * 11) * (1 - u), h[1] + 2.6 * (1 - u) ** 1.3, h[2]], rot: 0.3 * Math.sin(u * 11) * (1 - u), up: 0 }; }
+  if (id === 18) { const h = hd(), a = 752 + i * 4, u = clamp01((f - a) / 18); if (w === "v1") { if (f < a) return { ...o, on: false }; const T = snailHat(), v = smooth(u); return u >= 1 ? { ...o, up: 0.05 * arc((f - a - 18) / 6) } : { w, on: true, free: [T[0] + (h[0] - T[0]) * (1 - (1 - u) ** 2.4), T[1] + (h[1] - T[1]) * u ** 2.6 + 0.12 * Math.sin(u * Math.PI), T[2] + 0.1 + (h[2] - T[2]) * v], rot: 0.3 * Math.sin(u * 9) * (1 - u), up: 0 }; } return f < a ? { ...o, on: false } : u >= 1 ? { ...o, up: 0.05 * arc((f - a - 18) / 6) } : { w, on: true, free: [h[0] + 0.22 * Math.sin(u * 11) * (1 - u), h[1] + 2.6 * (1 - u) ** 1.3, h[2]], rot: 0.3 * Math.sin(u * 11) * (1 - u), up: 0 }; }
   { const g = f - BEAT.blast - 1; if (g <= 0) return o; const e = f < 824 ? g : 12, back = smooth((f - 824) / 9), h = hd(), y = (0.2 * e - 0.008 * e * e) * (1 - back); return back >= 1 ? o : { w, on: true, free: [h[0] + sd * 0.12 * e * (1 - back), h[1] + 0.13 * back + y, h[2]], rot: sd * (0.2 * e * (1 - back) + 0.3 * back), up: 0 }; }
 };
 /** where a hat sits on the snail (world) */
@@ -273,12 +273,14 @@ export const SIDE: Partial<Record<Who, number>> = { v1: -1, v2: 1, v3: 1, v4: -1
 export const partOf = (_w: Who, _id: number): "all" | "car" | "head" => "all";
 export const inShot = (id: number): Who[] => { if (id >= 5 && id <= 9) return ["mini"]; if (id === 13) return ["bean"]; if (id === 4 || (id >= 11 && id <= 15)) return []; if (id === 1) return ["bean", "v3"]; if (id === 3 || id === 16) return ["bean", "v5"]; return ["bean", ...VIS]; };
 const VP: Record<string, V3> = { v1: onTer(0, -17), v2: onTer(0, 22), v3: onTer(1, 14), v4: onTer(1, -15), v5: onTer(1, 44) };
+/** (the last shot melts into frame 0, a closer picture: they stand further out, so nobody is cut by its edge) */
+const VP19: Record<string, V3> = { v1: onTer(0, -27), v2: onTer(0, 34), v4: onTer(1, -22) };
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
   if (w === "bean") return id === 13 ? at(CITY, 0, WY(1) - 0.45, -FAC - 0.42) : [0, 0, 0];
   if (w === "mini") { if (id === 5) return at(BRAIN, -0.85 - 0.02 * Math.sin(f * 0.9) * win(f, 164, 196, 2, 3), slideAt(f), 0.0); if (id === 6) return at(EARS, 0, 0, 0); if (id === 9) return at(BRAIN, GAL.x, GAL.y, GAL.z); return at(BRAIN, 0, slideAt(f) + SL.h - SL.sunk, -0.18); }
-  const p = VP[w]; return [p[0], p[1] + terAt(f, w === "v1" || w === "v2" ? 0 : 1), p[2]];
+  const p = (id === 19 && VP19[w]) || VP[w]; return [p[0], p[1] + terAt(f, w === "v1" || w === "v2" ? 0 : 1), p[2]];
 };
 /** the facade opposite: its distance, the foot of window row r */
 export const FAC = 6.2, WY = (r: number) => 0.9 + r * 1.62;
@@ -428,7 +430,7 @@ export const CAMS: Record<number, CK[]> = {
   5: [FR(162, BR(-0.35, 0.3, 0), 1.68, 0.325, 40, 0, { cy: 1.0 }), FR(196, BR(-0.35, 0.5, 0), 1.66, 0.325, 40, 0, { cy: 1.0, ease: "push" }), FR(213, BR(-0.35, 1.02, 0), 1.66, 0.325, 40, 0, { cy: 1.0 })],
   6: [FR(213, at(EARS, 0, 0, 0), 1.6, 0.42, 44, 0, { cy: 1.2 }), FR(262, at(EARS, 0, 0, 0), 1.5, 0.42, 44, 0, { cy: 1.2, ease: "push" })],
   9: [FR(330, BR(GAL.x, GAL.y, GAL.z), 1.32, 0.46, 40, 0, { cy: 1.12, sx: -0.2 }), FR(369, BR(GAL.x, GAL.y, GAL.z), 1.26, 0.46, 40, 0, { cy: 1.12, sx: -0.2, ease: "push" })],
-  10: [FR(369, X(0), 1.62, 0.575, 42, 25, { sx: 0.04, cy: 0.86 }), FR(388, X(0), 1.56, 0.575, 42, 25, { sx: 0.04, cy: 0.86 }), FR(427, X(0), 1.54, 0.575, 42, 25, { sx: 0.04, cy: 0.86, ease: "lin" })],
+  10: [FR(369, X(0), 1.62, 0.575, 42, 25, { sx: -0.02, cy: 0.86 }), FR(388, X(0), 1.56, 0.575, 42, 25, { sx: -0.02, cy: 0.86 }), FR(427, X(0), 1.54, 0.575, 42, 25, { sx: -0.02, cy: 0.86, ease: "lin" })],
   11: [FR(427, CT(0, 0, 0), 1.72, 0.5, 40, 0, { hy: 0.42, cy: 0.62 }), FR(481, CT(0, 0, 0), 1.6, 0.5, 40, 0, { hy: 0.42, cy: 0.62, ease: "push" })],
   12: [FR(481, CT(0, 0, 0), 1.6, 0.52, 40, -18, { hy: 0.45, cy: 0.3 }), FR(500, CT(0, 0, 0), 1.45, 0.52, 40, -18, { hy: 0.45, cy: 0.3, ease: "push" }), FR(504, CT(0, 0, 0), 1.66, 0.52, 40, -18, { hy: 0.45, cy: 0.3, ease: "hit" }), FR(514, CT(0, 0, 0), 1.62, 0.52, 40, -18, { hy: 0.45, cy: 0.3, ease: "lin" })],
   13: [FR(514, CT(0, 0, 0), 2.0, 0.63, 40, 0, { hy: 0.4, cy: 1.15 }), FR(553, CT(0, 0, 0), 1.9, 0.63, 40, 0, { hy: 0.4, cy: 1.15, ease: "push" })],

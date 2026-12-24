@@ -24,7 +24,7 @@ export const platesAt = (id: number, f: number): Pl[] => {
     const b = boatAt(f), n = smooth((f - 604) / 8) * (1 - smooth((f - BEAT.shove - 1) / 4)); // the ship's noise rains down on it
     for (let i = 0; i < 26; i++) { const h = (q: number) => hash2(i, q), L = 22 + 8 * h(1), g = (f + h(2) * L) % L, u = g / L; const s = (0.2 + 0.16 * h(3)) * env(g, L, 4) * n; if (s > 0.02) o.push({ p: at(SEA, b.x + (h(4) - 0.5) * 3.3 - 0.25 * u, 3.55 - 1.0 * u, 0.25 + 0.3 * h(5)), s, c: NOISE[i % 4], r: 0.4 * Math.sin(f * 0.35 + i) }); }
     const O = orcaAt(f), H: V3 = [O.p[0] + 0.2, O.p[1] + 2.0, 0.3]; // its call: whole square walls, one behind the other, up against the ship's side
-    for (let k = 0; k < 4; k++) { const g = f - BEAT.call - k * 3.8, L = 14; if (g < 0 || g >= L) continue; const u = g / L, W = 0.5 + 0.85 * u, m = 12; for (let i = 0; i < m; i++) { const v = (i / m) * 4, e = Math.floor(v), q = (v - e) * 2 - 1, x = e === 0 ? q : e === 1 ? 1 : e === 2 ? -q : -1, y = e === 0 ? 1 : e === 1 ? -q : e === 2 ? -1 : q; o.push({ p: [H[0] - 0.15 + 2.5 * u + x * W, H[1] + 0.62 + 0.85 * u + y * W * 0.8, 0.85 - 0.002 * k], s: (0.3 + 0.2 * u) * env(g, L, 2), c: k % 2 ? "#ffffff" : "#5af0e0", r: 0 }); } }
+    for (let k = 0; k < 4; k++) { const g = f - BEAT.call - k * 4, L = 12; if (g < 0 || g >= L) continue; const u = g / L, W = 0.5 + 0.85 * u, m = 12; for (let i = 0; i < m; i++) { const v = (i / m) * 4, e = Math.floor(v), q = (v - e) * 2 - 1, x = e === 0 ? q : e === 1 ? 1 : e === 2 ? -q : -1, y = e === 0 ? 1 : e === 1 ? -q : e === 2 ? -1 : q; o.push({ p: [H[0] - 0.15 + 2.5 * u + x * W, H[1] + 0.62 + 0.85 * u + y * W * 0.8, 0.85 - 0.002 * k], s: (0.3 + 0.2 * u) * env(g, L, 2), c: k % 2 ? "#ffffff" : "#5af0e0", r: 0 }); } }
   }
   return o;
 };
@@ -36,7 +36,9 @@ export class Waves {
     const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.35, fog: true }); this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), m, N); this.mesh.layers.set(NOINK); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; this.mesh.setColorAt(0, new THREE.Color(1, 1, 1)); parent.add(this.mesh);
   }
   update(id: number, f: number, cam: THREE.Camera) {
-    const P = platesAt(id, f), c = cam.position, F = new THREE.Vector3(); cam.getWorldDirection(F); P.sort((a, b) => (b.p[0] - a.p[0]) * F.x + (b.p[1] - a.p[1]) * F.y + (b.p[2] - a.p[2]) * F.z); void c;
+    const P = platesAt(id, f), c = cam.position, F = new THREE.Vector3(); cam.getWorldDirection(F); P.sort((a, b) => (b.p[0] - a.p[0]) * F.x + (b.p[1] - a.p[1]) * F.y + (b.p[2] - a.p[2]) * F.z);
+    // THE WATERMARK corner stays free: a plate shrinks before it gets there
+    const v = new THREE.Vector3(), pc = cam as THREE.PerspectiveCamera; for (const q of P) { v.set(...q.p).project(pc); const x = (v.x + 1) / 2, y = (1 - v.y) / 2, r = q.s / (2 * Math.max(0.1, new THREE.Vector3(...q.p).sub(c).dot(F)) * Math.tan((pc.fov * Math.PI) / 360)), dx = Math.max(0, x - 0.46) * 0.5625, dy = Math.max(0, y - 0.125), d = Math.hypot(dx, dy) - r * 0.5; q.s *= smooth((d + 0.012) / 0.035); }
     this.mesh.count = Math.min(N, P.length); this.mesh.visible = P.length > 0;
     P.slice(0, N).forEach((q, i) => { this.Q.copy(cam.quaternion).multiply(this.Z.setFromAxisAngle(this.ax, q.r)); this.M.compose(new THREE.Vector3(...q.p), this.Q, new THREE.Vector3(q.s, q.s, 1)); this.mesh.setMatrixAt(i, this.M); this.mesh.setColorAt(i, this.C.set(q.c)); });
     this.mesh.instanceMatrix.needsUpdate = true; if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true; void clamp01;

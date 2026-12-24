@@ -21,7 +21,7 @@ type Lamp = { g: THREE.Group; i: number };
 
 export class Garden {
   root = new THREE.Group(); private ter: THREE.Group[] = []; private scr: { g: THREE.Group; i: number; t: number }[] = []; private mount: THREE.Group; private mist: { m: THREE.Mesh; x: number; k: number }[] = []; private clouds: { m: THREE.Mesh; x: number; y: number; d: number }[] = []; private dark: THREE.Mesh; private lamps: Lamp[] = []; private lampG: Glows; private lampM: THREE.MeshBasicMaterial[] = []; private lampP: THREE.Vector3[] = [];
-  private turn: THREE.Group; private ward: THREE.Group; private kite: THREE.Group; private letters: THREE.Mesh; private faceA: THREE.Mesh; private faceB: THREE.Mesh; private title: THREE.Group; private titleY = 0; private big: THREE.Group; private shadow = new Dyn(1024, 1088); private water: THREE.Mesh;
+  private turn: THREE.Group; private ward: THREE.Group; private kite: THREE.Group; private letters: THREE.Mesh; private faceA: THREE.Mesh; private faceB: THREE.Mesh; private title: THREE.Group; private titleY = 0; private big: THREE.Group; private shadow = new Dyn(1024, 1138); private water: THREE.Mesh;
   constructor() {
     const R = this.root, B = new Bat();
     // ---- the front: a deck of warm stone, the broad tea hedge in soft square cushions, a low wall with big flat stones
@@ -56,7 +56,7 @@ export class Garden {
     // ---- one more paper screen sails through the evening like a kite
     { const g = (this.kite = grp(R)), T = new Bat(), G = new Bat(); blk(T, -0.94, 0.94, -0.56, 0.56, -0.05, 0.03, ["#0e4a5a", "#1c7a80"], 0.03); outline(T.build(g, false), 0.004); for (const [x0, x1] of [[-0.85, -0.045], [0.045, 0.85]]) for (const [y0, y1] of [[-0.47, -0.035], [0.035, 0.47]]) blk(G, x0, x1, y0, y1, 0.0, 0.045, ["#ffd8b0", "#fff6e0"], 0.02, glowMat(0.12)); outline(G.build(g, false), 0.004); }
     // ---- THE GREAT PAPER SCREEN behind him; his shadow on it
-    { const g = (this.big = grp(R, 0, 0.02, -0.95)), T = new Bat(), W = 1.08, H = 2.38; blk(T, -W - 0.09, W + 0.09, 0, H + 0.09, -0.07, 0.0, ["#0e4a5a", "#1c7a80"], 0.03); outline(T.build(g, true), 0.004); const pl = new THREE.Mesh(new THREE.PlaneGeometry(2 * W, H - 0.1), new THREE.MeshBasicMaterial({ map: this.shadow.tex })); pl.position.set(0, H / 2 + 0.05, 0.006); pl.layers.set(NOINK); pl.frustumCulled = false; g.add(pl); }
+    { const g = (this.big = grp(R, 0, 0.02, -0.95)), T = new Bat(), W = 1.08, H = 2.5; blk(T, -W - 0.09, W + 0.09, 0, H + 0.09, -0.07, 0.0, ["#0e4a5a", "#1c7a80"], 0.03); outline(T.build(g, true), 0.004); const pl = new THREE.Mesh(new THREE.PlaneGeometry(2 * W, H - 0.1), new THREE.MeshBasicMaterial({ map: this.shadow.tex })); pl.position.set(0, H / 2 + 0.05, 0.006); pl.layers.set(NOINK); pl.frustumCulled = false; g.add(pl); }
   }
   update(id: number, f: number) {
     this.ter.forEach((g, i) => (g.position.y = terAt(f, i)));
@@ -78,19 +78,19 @@ export class Garden {
 const quiet = (n: number) => canvasTex("soQuiet" + n, 1024, 456, (g) => { g.fillStyle = "#fff4dc"; g.fillRect(0, 0, 1024, 456); sign(g, "QUIET", 512, 242, [128, 200, 286, 300][n], "#1c5ad8", "#1c5ad8", 0.02, 930); });
 /** 1024 x 1088 = 2.16 x 2.28 m of glowing paper: first his own round shadow with the headphones; it swells into a broad, boxy whale with the same headphones, a back fin and the short tail at its side */
 const whaleShadow = (g: CanvasRenderingContext2D, k: number, nod: number, sw: number) => {
-  const q = g.createRadialGradient(512, 460, 80, 512, 560, 820); q.addColorStop(0, "#fff6d0"); q.addColorStop(0.5, "#ffd89a"); q.addColorStop(1, "#ff9e7a"); g.fillStyle = q; g.fillRect(0, 0, 1024, 1088);
-  const C = "#7a3f96", L = (a: number, b: number) => a + (b - a) * k, U = 474; g.save(); g.translate(512, 1088); g.rotate(sw * 0.6); g.scale(1 - 0.02 * nod, 1 + 0.03 * nod); g.fillStyle = C; g.strokeStyle = C; g.lineJoin = "round";
-  const w = L(0.27, 0.74) * U, top = L(1.62, 1.98) * U, r = L(0.24, 0.5) * U; // the body / head
+  const q = g.createRadialGradient(512, 460, 80, 512, 560, 820); q.addColorStop(0, "#fff6d0"); q.addColorStop(0.5, "#ffd89a"); q.addColorStop(1, "#ff9e7a"); g.fillStyle = q; g.fillRect(0, 0, 1024, 1138);
+  const C = "#7a3f96", L = (a: number, b: number) => a + (b - a) * k, U = 474; g.save(); g.translate(512, 1138); g.rotate(sw * 0.6); g.scale(1 - 0.02 * nod, 1 + 0.03 * nod); g.fillStyle = C; g.strokeStyle = C; g.lineJoin = "round";
+  const w = L(0.27, 0.74) * U, top = L(1.62, 2.2) * U, r = L(0.24, 0.5) * U; // the body / head
   g.beginPath(); g.moveTo(-w, 40); g.lineTo(-w, -top + r); g.bezierCurveTo(-w, -top + r * 0.35, -w + r * 0.45, -top, -w + r, -top); g.lineTo(w - r, -top); g.bezierCurveTo(w - r * 0.45, -top, w, -top + r * 0.35, w, -top + r); g.lineTo(w, 40); g.closePath(); g.fill();
   if (k > 0.05) { // broad flippers at both sides; the low back fin; the short tail behind it
     for (const sd of [-1, 1]) { g.save(); g.translate(sd * w * 0.9, -0.86 * U); g.rotate(sd * (-0.1 + 0.14 * nod)); g.beginPath(); g.roundRect(sd > 0 ? -20 : -0.24 * U * k + 20 - 20, -30, 0.24 * U * k + 20, 0.3 * U, 34); g.fill(); g.restore(); }
   }
-  if (k > 0.35) { g.globalAlpha = smooth((k - 0.35) / 0.5); g.fillStyle = "#c184b4"; g.beginPath(); g.moveTo(-0.5 * U, 40); g.lineTo(-0.54 * U, -0.75 * U); g.quadraticCurveTo(-0.54 * U, -1.08 * U, -0.3 * U, -1.1 * U); g.lineTo(0.3 * U, -1.1 * U); g.quadraticCurveTo(0.54 * U, -1.08 * U, 0.54 * U, -0.75 * U); g.lineTo(0.5 * U, 40); g.closePath(); g.fill(); g.globalAlpha = 1; g.fillStyle = C; }
+  if (k > 0.35) { g.globalAlpha = smooth((k - 0.35) / 0.5); g.fillStyle = "#c184b4"; g.beginPath(); g.moveTo(-0.5 * U, 40); g.lineTo(-0.54 * U, -1.05 * U); g.quadraticCurveTo(-0.54 * U, -1.4 * U, -0.3 * U, -1.42 * U); g.lineTo(0.3 * U, -1.42 * U); g.quadraticCurveTo(0.54 * U, -1.4 * U, 0.54 * U, -1.05 * U); g.lineTo(0.5 * U, 40); g.closePath(); g.fill(); g.globalAlpha = 1; g.fillStyle = C; }
   if (k > 0.2) { const a = smooth((k - 0.2) / 0.7); g.save(); g.translate(w * 0.9, -0.95 * U); g.rotate(-0.25 + 0.05 * nod); g.beginPath(); g.moveTo(-20, 40); g.quadraticCurveTo(0.14 * U * a, 10, 0.2 * U * a, -0.12 * U * a); g.lineTo(0.02 * U * a, -0.3 * U * a); g.quadraticCurveTo(0.2 * U * a, -0.36 * U * a, 0.27 * U * a, -0.24 * U * a); g.quadraticCurveTo(0.36 * U * a, -0.34 * U * a, 0.5 * U * a, -0.26 * U * a); g.lineTo(0.33 * U * a, -0.1 * U * a); g.quadraticCurveTo(0.27 * U * a, 0.14 * U * a, -10, 0.22 * U * a); g.closePath(); g.fill(); g.restore(); }
   // the headphones: a square band, two square plates
-  const R = L(0.235, 0.52) * U, cy = -L(1.36, 1.5) * U, X = L(0.29, 0.78) * U, tb = L(0.07, 0.11) * U, tp = -L(1.7, 2.1) * U; g.lineWidth = tb; g.beginPath(); g.moveTo(-X, cy); g.lineTo(-X, tp + 60 * L(0.5, 1)); g.quadraticCurveTo(-X, tp, -X + 60 * L(0.5, 1), tp); g.lineTo(X - 60 * L(0.5, 1), tp); g.quadraticCurveTo(X, tp, X, tp + 60 * L(0.5, 1)); g.lineTo(X, cy); g.stroke(); for (const sd of [-1, 1]) { g.beginPath(); g.roundRect(sd * X - R * 0.24, cy - R * 0.42, R * 0.48, R * 0.84, R * 0.1); g.fill(); }
+  const R = L(0.235, 0.52) * U, cy = -L(1.36, 1.72) * U, X = L(0.29, 0.78) * U, tb = L(0.07, 0.11) * U, tp = -L(1.7, 2.32) * U; g.lineWidth = tb; g.beginPath(); g.moveTo(-X, cy); g.lineTo(-X, tp + 60 * L(0.5, 1)); g.quadraticCurveTo(-X, tp, -X + 60 * L(0.5, 1), tp); g.lineTo(X - 60 * L(0.5, 1), tp); g.quadraticCurveTo(X, tp, X, tp + 60 * L(0.5, 1)); g.lineTo(X, cy); g.stroke(); for (const sd of [-1, 1]) { g.beginPath(); g.roundRect(sd * X - R * 0.24, cy - R * 0.42, R * 0.48, R * 0.84, R * 0.1); g.fill(); }
   // the light patches of the whale: paper shines through
-  if (k > 0.3) { const a = smooth((k - 0.3) / 0.6); g.fillStyle = "#ffe2a4"; for (const sd of [-1, 1]) { g.save(); g.translate(sd * 0.47 * U, -1.74 * U); g.rotate(sd * 0.24); g.beginPath(); g.roundRect(-0.19 * U * a, -0.085 * U * a, 0.38 * U * a, 0.17 * U * a, 0.07 * U * a); g.fill(); g.restore(); } }
+  if (k > 0.3) { const a = smooth((k - 0.3) / 0.6); g.fillStyle = "#ffe2a4"; for (const sd of [-1, 1]) { g.save(); g.translate(sd * 0.46 * U, -2.0 * U); g.rotate(sd * 0.24); g.beginPath(); g.roundRect(-0.17 * U * a, -0.075 * U * a, 0.34 * U * a, 0.15 * U * a, 0.06 * U * a); g.fill(); g.restore(); g.fillStyle = "#ffe2a4"; g.beginPath(); g.arc(sd * 0.47 * U, -1.76 * U, 0.095 * U * a, 0, 7); g.fill(); g.fillStyle = C; g.beginPath(); g.arc(sd * 0.445 * U, -1.755 * U, 0.05 * U * a, 0, 7); g.fill(); g.fillStyle = "#ffe2a4"; } }
   g.restore();
 };
 export type { V3 };
