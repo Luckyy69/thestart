@@ -1,7 +1,7 @@
 // OWNER: lead (sets). THE WAFFLE ISLAND: the floor = one colossal waffle; the giant square WAFFLES that fall on it, each with the word on top of it as six letter tiles; the bison's podium and his card; the lid in front of the sun; the butter-yellow tables of rock; the sea of clouds.
 import * as THREE from "three";
 import { Bat, TRS } from "./wf_bat";
-import { cleanMat, dynMat, glowMat, PALE } from "./wf_mat";
+import { cleanMat, dynMat, glowMat } from "./wf_mat";
 import { blk } from "./wf_blk";
 import { ramp } from "./wf_skit";
 import { outline, card, INKFOG } from "./wf_line";
@@ -15,7 +15,7 @@ import { Clouds, Bank } from "./wf_env";
 import { LookDef, keyDir } from "./wf_looks";
 import { Glows } from "./wf_glow";
 import { Sticker, BLANK_Z } from "./wf_stick";
-import { WF_PAL as P, WORD, SLABS, SIGN, TH, FLOOR, POD, CARD, BOARD, SUN, Slab, SlabS, Face, hash2, shotAt, slabAt, lyingAt, tilesAt, fadeAt, stickerAt, blankAt, paleAt, waveAt, lampAt, lidAt, cardAt, clamp01, camAt } from "./story";
+import { WF_PAL as P, WORD, SLABS, SIGN, TH, FLOOR, POD, CARD, BOARD, SUN, Slab, SlabS, Face, hash2, shotAt, slabAt, lyingAt, tilesAt, fadeAt, stickerAt, blankAt, lampAt, lidAt, cardAt, camAt } from "./story";
 const RAD = Math.PI / 180, INK = "#160c2c";
 const rsq = (s: THREE.Path, x0: number, y0: number, x1: number, y1: number, r: number) => { s.moveTo(x0 + r, y0); s.lineTo(x1 - r, y0); s.quadraticCurveTo(x1, y0, x1, y0 + r); s.lineTo(x1, y1 - r); s.quadraticCurveTo(x1, y1, x1 - r, y1); s.lineTo(x0 + r, y1); s.quadraticCurveTo(x0, y1, x0, y1 - r); s.lineTo(x0, y0 + r); s.quadraticCurveTo(x0, y0, x0 + r, y0); return s; };
 /** the ridges of a waffle: a plate q x q (x -q/2 .. q/2, y 0 .. q) with n x n soft square windows, d thick; its front lies at z = 0 */
@@ -57,7 +57,7 @@ class WaffleM {
     if (s.sign) { const y = s.q + SIGN.h / 2 - 0.03, b = new Bat(); blk(b, -SIGN.w / 2, SIGN.w / 2, y - SIGN.h / 2, y + SIGN.h / 2, -0.34, 0.06, [P.plumDk, P.plum], 0.1, cleanMat(), 4); outline(b.build(this.sg, true), 0.004); const c = new Bat(); blk(c, -SIGN.w / 2 + 0.07, SIGN.w / 2 - 0.07, y - SIGN.h / 2 + 0.07, y + SIGN.h / 2 - 0.07, 0.0, 0.075, "#7a34a0", 0.03); c.build(this.sg, false, NOINK); this.tiles = new Tiles(this.sg); this.tiles.g.position.y = y; this.g.add(this.sg); }
     if (i === BOARD) { // the board without its meaning
       const B = (this.blank = new THREE.Group()), q = s.q, t = TH * q, b = new Bat(); b.add(ramp(rbox(q * 1.02, q * 1.01, t * 0.9, 0.06, 4), TRS(0, q / 2, -t * 0.45), "#8f97b6", "#c0c7de"), cleanMat()); outline(b.build(B, true), 0.004);
-      const T = canvasTex("wfBlank", 1024, 1024, (g) => { const G = g.createLinearGradient(0, 0, 0, 1024); G.addColorStop(0, "#ccd3e6"); G.addColorStop(1, "#aeb6d0"); g.fillStyle = G; g.fillRect(0, 0, 1024, 1024); g.lineWidth = 16; g.strokeStyle = "#8d96b6"; g.beginPath(); g.roundRect(46, 46, 932, 932, 60); g.stroke(); g.fillStyle = "#4a4f74"; for (let k = 0; k < 3; k++) { g.beginPath(); g.roundRect(104 + k * 98, 336, 70, 70, 18); g.fill(); } sign(g, "?", 490, 292, 320, "#4a4f74", "#4a4f74", 0); }); const m = new THREE.Mesh(card(q * 0.97, q * 0.97, 0.12), dynMat("#ffffff", cardUV(T, q * 0.97))); m.position.set(0, q / 2, BLANK_Z - 0.004); m.receiveShadow = true; m.layers.set(NOINK); fixUV(m.geometry, q * 0.97); B.add(m); this.g.add(B); this.stick = new Sticker(this.g, q); }
+      const T = canvasTex("wfBlank", 1024, 1024, (g) => { const G = g.createLinearGradient(0, 0, 0, 1024); G.addColorStop(0, "#ccd3e6"); G.addColorStop(1, "#aeb6d0"); g.fillStyle = G; g.fillRect(0, 0, 1024, 1024); g.lineWidth = 16; g.strokeStyle = "#8d96b6"; g.beginPath(); g.roundRect(46, 46, 932, 932, 60); g.stroke(); g.fillStyle = "#4a4f74"; for (let k = 0; k < 3; k++) { g.beginPath(); g.roundRect(104 + k * 98, 300, 70, 70, 18); g.fill(); } sign(g, "?", 490, 246, 320, "#4a4f74", "#4a4f74", 0); }); const m = new THREE.Mesh(card(q * 0.97, q * 0.97, 0.12), dynMat("#ffffff", cardUV(T, q * 0.97))); m.position.set(0, q / 2, BLANK_Z - 0.004); m.receiveShadow = true; m.layers.set(NOINK); fixUV(m.geometry, q * 0.97); B.add(m); this.g.add(B); this.stick = new Sticker(this.g, q); }
     this.g.position.set(s.p[0], 0, s.p[1]); this.g.rotation.order = "YXZ"; parent.add(this.g);
   }
   set(o: SlabS, f: number, LK: LookDef) {
@@ -95,7 +95,7 @@ export class Isle {
     const bk: Bank[] = []; for (let i = 0; i < 64; i++) { const a = (i / 64) * Math.PI * 2 + 0.3 * hash2(i, 5), d = 20 + (i % 4) * 22 + 12 * hash2(i, 6); bk.push({ p: [Math.sin(a) * d, -5.4 - 0.075 * d - 1.5 * hash2(i, 7), Math.cos(a) * d], w: 14 + 0.3 * d + 6 * hash2(i, 8), s: i }); } this.sea = new Clouds(R, bk); this.stick = new Sticker(R, SLABS[BOARD].q);
   }
   update(f: number, LK: LookDef) {
-    const id = shotAt(f).id; untone(LK.fog[0], INKFOG.c.value); INKFOG.r.value.set(LK.inkFog[0], LK.inkFog[1]); PALE.uPale.value = paleAt(f); const B = SLABS[BOARD], W = waveAt(f); PALE.uWv.value.set(B.p[0], B.p[1], W, W > 0 ? 1 - clamp01((W - 24) / 14) : 0);
+    const id = shotAt(f).id; untone(LK.fog[0], INKFOG.c.value); INKFOG.r.value.set(LK.inkFog[0], LK.inkFog[1]); 
     this.w.forEach((w, i) => w.set(slabAt(i, f), f, LK)); this.low.set({ on: lyingAt(f), y: 0, sq: 0, tip: 0, rock: 0, open: 1 }, f, LK);
     const l = lampAt(f), day = new THREE.Color(P.field), hot = new THREE.Color("#ffc45a"); for (const [m, k] of [[FIELD, 1], [FIELD_F, 0.0]] as [THREE.MeshLambertMaterial, number][]) { m.color.copy(day); m.emissive.copy(hot).multiplyScalar(1.05 * l * k); }
     const c = cardAt(f); this.cardG.position.set(POD.x, CARD.y + c.bob, POD.z); this.cardG.rotation.set(c.ry, id === 3 ? 38 * RAD : id === 5 ? 45 * RAD : 0, 0, "YXZ"); this.face.map = faceTex(c.face); this.cardG.visible = id === 1 || id === 3 || id === 5 || id === 21;

@@ -7,7 +7,8 @@ import { TONE, CHAR, untone } from "../bridge/shade";
 import { NOINK } from "../bridge/ink";
 import { CARD_K } from "../bridge/cardshade";
 import { Pool, Actor, Fx, Stage } from "../bridge/cast";
-import { FPS, hookSide, clockOf, SHOTS, LOOK_RAMPS, camAt, keyAz, sunAt, rollAt } from "./story";
+import { FPS, hookSide, clockOf, SHOTS, LOOK_RAMPS, SLABS, BOARD, paleAt, waveAt, camAt, keyAz, sunAt, rollAt } from "./story";
+import { PALE } from "./wf_mat";
 import { Glows } from "./wf_glow";
 import { LOOKS, LookDef, keyDir } from "./wf_looks";
 import { Sets } from "./wf_sets";
@@ -116,6 +117,7 @@ export class World {
     untone(LK.fog[0], this.fog.color); this.fog.near = s.place === "sky" ? 1e4 : LK.fog[1]; this.fog.far = s.place === "sky" ? 2e4 : LK.fog[2];   // (the fall: only its clouds sink into the deep)
     scene.fog = this.fog; scene.background = null;
     // ---- places + props ----
+    { const B = SLABS[BOARD], W = waveAt(f); PALE.uPale.value = s.place === "isle" ? paleAt(f) : 0; PALE.uWv.value.set(B.p[0], B.p[1], W, W > 0 ? 1 - clamp((W - 24) / 14) : 0); }   // (the colour of the island; the brain keeps its own)
     this.sets.update(id, f, LK);
     this.lightfx.update(id, t, f);
     // ---- cast + effect cards ----
