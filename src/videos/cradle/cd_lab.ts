@@ -17,7 +17,7 @@ export const bed = (rock: boolean): THREE.Group => {
   blk(b, -0.33, 0.33, o + 0.9, o + 1.54, -0.48, -0.14, ["#dfe4ff", "#ffffff"], 0.13, C, 6);
   // the quilt: one thick flat block, its turned-back edge under the chin
   blk(b, -0.36, 0.36, o + 0.2, o + 0.93, 0.03, 0.74, Q, 0.06, C, 4); blk(b, -0.362, 0.362, o + 0.82, o + 1.005, 0.035, 0.27, ["#ffe6d8", "#ffffff"], 0.07, C, 5);
-  if (rock) { const s = new THREE.Shape(), n = 14, y = (x: number) => o + 0.0 + (x * x) / 1.75; s.moveTo(-0.47, y(0.47)); for (let i = 1; i <= n; i++) { const x = -0.47 + (0.94 * i) / n; s.lineTo(x, y(x)); } s.lineTo(0.47, o + 0.2); s.lineTo(-0.47, o + 0.2); s.closePath(); const e = new THREE.ExtrudeGeometry(s, { depth: 1.44, bevelEnabled: false }); b.add(e, C, TRS(0, 0, -0.56), "#ffd23c"); } else blk(b, -0.47, 0.47, o, o + 0.17, -0.6, 0.88, "#fff0cc", 0.03, C, 3);
+  if (rock) { const s = new THREE.Shape(), n = 14, y = (x: number) => o + 0.0 + (x * x) / 1.75; s.moveTo(-0.47, y(0.47)); for (let i = 1; i <= n; i++) { const x = -0.47 + (0.94 * i) / n; s.lineTo(x, y(x)); } s.lineTo(0.47, o + 0.2); s.lineTo(-0.47, o + 0.2); s.closePath(); const e = new THREE.ExtrudeGeometry(s, { depth: 1.44, bevelEnabled: false }); b.add(e, C, TRS(0, 0, -0.56), "#ffd23c"); } else blk(b, -0.452, 0.452, o, o + 0.17, -0.6, 0.9, "#fff0cc", 0.03, C, 3);
   b.build(g, true); g.scale.x = 0.9; return g;
 };
 const card = (kind: string) => canvasTex("cdPic" + kind, 512, 512, (g) => {

@@ -23,7 +23,7 @@ class Sheep {
     // the body: a block of square wool
     blk(b, -0.23, 0.23, 0.3, 1.0, -0.2, 0.2, W, 0.09, C, 4); for (const [x, y, s] of [[-0.17, 0.98, 0.2], [0.17, 0.98, 0.2], [0, 1.0, 0.2]]) blk(b, x - s / 2, x + s / 2, y - s / 2, y + s / 2, -0.17, 0.21, W, 0.06, C, 4); b.build(this.root, true);
     // the head: a dark flat face in a square frame of wool, flat ears
-    const h = new Bat(); blk(h, -0.17, 0.17, -0.14, 0.19, -0.14, 0.14, D, 0.06, C, 4); blk(h, -0.215, 0.215, -0.1, 0.27, -0.2, 0.08, W, 0.07, C, 4);
+    const h = new Bat(); blk(h, -0.17, 0.17, -0.14, 0.19, -0.14, 0.14, D, 0.06, C, 4); blk(h, -0.215, 0.215, -0.1, 0.235, -0.2, 0.08, W, 0.07, C, 4);
     for (const [x, y, w, t] of [[-0.145, 0.235, 0.15, 0.13], [0, 0.25, 0.16, 0.15], [0.145, 0.235, 0.15, 0.13]]) blk(h, x - w / 2, x + w / 2, y - t / 2, y + t / 2, -0.17, 0.17, W, 0.055, C, 4);
     for (const s of [-1, 1]) h.add(rbox(0.15, 0.075, 0.1, 0.03, 4), C, TRS(s * 0.262, 0.1, 0.0, 0, 0, -s * 0.22), "#6e5a64"); h.build(this.head, true);
     const f = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.34), faceMat(this.dyn.tex)); f.position.set(0, 0.02, 0.1412); f.layers.set(NOINK); f.renderOrder = 2; f.frustumCulled = false; this.head.add(f); this.head.position.set(0, 1.25, 0.03); this.head.rotation.order = "YXZ"; this.root.add(this.head); this.root.position.set(CAR.sheep, 0, -0.02); parent.add(this.root);

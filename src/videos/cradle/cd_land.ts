@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { Bat, TRS } from "./cd_bat";
 import { cleanMat, texMat } from "./cd_mat";
 import { canvasTex, rbox } from "./cd_pkit";
-import { blk, drape, upright, quiltMat, woodMat, starGeo } from "./cd_blk";
+import { blk, drape, upright, quiltMat, woodMat, flatStar } from "./cd_blk";
 import { mixH } from "./cd_skit";
 import { NOINK } from "../bridge/ink";
 import { Car } from "./cd_car";
@@ -14,7 +14,7 @@ const wrap = (x: number) => ((((x + LANDP / 2) % LANDP) + LANDP) % LANDP) - LAND
 export class Land {
   /** root = what rocks; top = everything */
   top = new THREE.Group(); private floor = new THREE.Group();
-  private root = new THREE.Group(); private items: Item[] = []; private seams: THREE.Group; private carpet: THREE.Texture; private car: Car; private win: THREE.MeshBasicMaterial; private outside = new THREE.Group(); private signs: THREE.Group[] = []; private tun = new THREE.Group(); private tlamps: THREE.MeshBasicMaterial; private far = new THREE.Group(); private wide = new THREE.Group();
+  private root = new THREE.Group(); private items: Item[] = []; private seams: THREE.Group; private dashes = new THREE.Group(); private carpet: THREE.Texture; private car: Car; private win: THREE.MeshBasicMaterial; private outside = new THREE.Group(); private signs: THREE.Group[] = []; private tun = new THREE.Group(); private tlamps: THREE.MeshBasicMaterial; private far = new THREE.Group(); private wide = new THREE.Group();
   constructor() {
     const C = cleanMat(), R = this.root; this.top.add(R); this.win = new THREE.MeshBasicMaterial({ color: "#6ab8d8" });
     // ---- the carpet: deep turquoise, very big calm squares standing on their corners
@@ -24,7 +24,7 @@ export class Land {
       // the road: one broad flat band, a pale edge on both sides
       const b = new Bat(), n = 48, w = (2 * hx) / n, strip = (z0: number, z1: number, y: number, c: string) => { for (let i = 0; i < n; i++) { const g = new THREE.PlaneGeometry(w, z1 - z0); g.rotateX(-Math.PI / 2); g.translate(-hx + (i + 0.5) * w, y, (z0 + z1) / 2); b.add(g, C, undefined, c); } }; strip(ROAD.z0 - 0.26, ROAD.z1 + 0.3, 0.012, "#fff0cc"); strip(ROAD.z0, ROAD.z1, 0.02, "#5a55a8"); b.build(P, false, NOINK); };
     ground(K.hx, this.wide); R.add(this.wide); ground(K.HX, this.outside);
-    this.seams = new THREE.Group(); for (const [P, n] of [[this.seams, 20], [this.outside, 13]] as [THREE.Group, number][]) { const b = new Bat(); for (let i = -n; i <= n; i++) { const q = (x: number, z0: number, z1: number, wd: number, y: number, c: string) => { const g = new THREE.PlaneGeometry(wd, z1 - z0); g.rotateX(-Math.PI / 2); g.translate(x, y, (z0 + z1) / 2); b.add(g, C, undefined, c); }; q(i * 1.2, ROAD.z0, ROAD.z1, 0.07, 0.026, "#443f8a"); if (i % 2 === 0) q(i * 1.2 + 0.6, 1.26, 1.46, 0.62, 0.03, "#fff0cc"); } b.build(P, false, NOINK); } R.add(this.seams);
+    this.seams = new THREE.Group(); for (const [P, n] of [[this.seams, 20], [this.outside, 13]] as [THREE.Group, number][]) { const b = new Bat(), d = new Bat(); for (let i = -n; i <= n; i++) { const q = (x: number, z0: number, z1: number, wd: number, y: number, c: string, b0 = b) => { const g = new THREE.PlaneGeometry(wd, z1 - z0); g.rotateX(-Math.PI / 2); g.translate(x, y, (z0 + z1) / 2); b0.add(g, C, undefined, c); }; q(i * 1.2, ROAD.z0, ROAD.z1, 0.07, 0.026, "#443f8a"); if (i % 2 === 0) q(i * 1.2 + 0.6, 1.26, 1.46, 0.62, 0.03, "#fff0cc", d); } b.build(P, false, NOINK); d.build(P === this.seams ? this.dashes : P, false, NOINK); } this.seams.add(this.dashes); R.add(this.seams);
     // ---- the things of the land
     const item = (x: number, fn: (b: Bat) => void) => { const g = new THREE.Group(), b = new Bat(); flat = new Bat(); fn(b); b.build(g, true); flat.build(g, false, NOINK); R.add(g); this.items.push({ g, x }); };
     // a window = three flat sheets (ink, cream, glass): clean lines at every distance
@@ -32,23 +32,24 @@ export class Land {
     const prism = (b: Bat, w: number, h: number, d: number, x: number, y: number, z: number, c: string) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 }); b.add(g, C, TRS(x, y, z - d / 2), c); };
     const house = (x: number, z: number, kind: number, c: [string, string, string]) => { item(x, (b) => {
       const dk = (h: string): [string, string] => [mixH(h, "#4a1a6a", 0.35), h];
-      if (kind === 0) { blk(b, -1.3, 1.3, 0, 2.2, z - 1.2, z + 1.2, dk(c[0]), 0.1); prism(b, 3.0, 1.35, 2.5, 0, 2.24, z, c[1]); glass(b, -0.55, 1.2, z + 1.2, 0.62); glass(b, 0.55, 1.2, z + 1.2, 0.62); }
+      if (kind === 0) { blk(b, -1.3, 1.3, 0, 2.2, z - 1.2, z + 1.2, dk(c[0]), 0.1); prism(b, 3.0, 1.35, 3.2, 0, 2.24, z, c[1]); glass(b, -0.55, 1.2, z + 1.2, 0.62); glass(b, 0.55, 1.2, z + 1.2, 0.62); }
       if (kind === 1) { blk(b, -1.0, 1.0, 0, 1.75, z - 1, z + 1, dk(c[0]), 0.1); blk(b, -0.86, 0.86, 1.75, 3.3, z - 0.86, z + 0.86, dk(c[1]), 0.1); blk(b, -1.05, 1.05, 3.3, 3.62, z - 1.05, z + 1.05, c[2], 0.08); glass(b, 0, 2.5, z + 0.86, 0.72); glass(b, 0, 0.95, z + 1, 0.72); }
-      if (kind === 2) { blk(b, -1.7, -0.6, 0, 1.9, z - 0.9, z + 0.9, dk(c[0]), 0.1); blk(b, 0.6, 1.7, 0, 1.9, z - 0.9, z + 0.9, dk(c[0]), 0.1); blk(b, -1.8, 1.8, 1.9, 2.75, z - 1, z + 1, dk(c[1]), 0.1); prism(b, 2.2, 1.0, 1.8, 0, 2.78, z, c[2]); glass(b, -1.15, 1.05, z + 0.9, 0.5); glass(b, 1.15, 1.05, z + 0.9, 0.5); }
+      if (kind === 2) { blk(b, -1.7, -0.6, 0, 1.9, z - 0.9, z + 0.9, dk(c[0]), 0.1); blk(b, 0.6, 1.7, 0, 1.9, z - 0.9, z + 0.9, dk(c[0]), 0.1); blk(b, -1.8, 1.8, 1.9, 2.75, z - 1, z + 1, dk(c[1]), 0.1); prism(b, 2.2, 1.0, 2.7, 0, 2.78, z, c[2]); glass(b, -1.15, 1.05, z + 0.9, 0.5); glass(b, 1.15, 1.05, z + 0.9, 0.5); }
     }); this.items[this.items.length - 1].g.scale.y = 0.82; };
     house(-13.5, -8, 0, ["#ffc42e", "#e8344e", "#2f7fe0"]); house(-7.2, -8.6, 1, ["#ff7a4a", "#ffd23c", "#2f6ad8"]); house(-0.6, -8, 2, ["#4a8cf0", "#ff6a7a", "#ffd23c"]); house(7, -8.4, 0, ["#ff8ab4", "#3a6ae0", "#ffd23c"]); house(13.8, -8.2, 1, ["#3ab0e8", "#ff8a4a", "#e8344e"]);
     const tree = (x: number, z: number, s: number, c: string) => item(x, (b) => { blk(b, -0.24 * s, 0.24 * s, 0, 0.7 * s, z - 0.2 * s, z + 0.2 * s, ["#7a3a3a", "#b0603a"], 0.05); blk(b, -0.78 * s, 0.78 * s, 0.6 * s, 1.75 * s, z - 0.6 * s, z + 0.6 * s, [mixH(c, "#1a3a7a", 0.45), c], 0.16 * s, C, 4); blk(b, -0.52 * s, 0.52 * s, 1.62 * s, 2.45 * s, z - 0.42 * s, z + 0.42 * s, [mixH(c, "#1a3a7a", 0.25), mixH(c, "#fff2a0", 0.25)], 0.14 * s, C, 4); });
     tree(-10.4, -5.6, 0.95, "#3cc45a"); tree(-4.0, -5.4, 1.05, "#7ad044"); tree(3.4, -5.6, 1.0, "#3cc45a"); tree(10.4, -5.4, 0.95, "#7ad044"); tree(16.2, -5.8, 0.9, "#3cc45a"); tree(-15.6, 5.6, 0.95, "#7ad044"); tree(5.6, 6.0, 1.0, "#3cc45a"); tree(14.6, 5.6, 0.95, "#7ad044");
     const Q = [quiltMat("a", "#b48cf0", "#ffb0cc"), quiltMat("b", "#ffd06a", "#ff9a6a"), quiltMat("c", "#7ab8ff", "#b4f0e0"), quiltMat("d", "#ff8fa8", "#fff0d0")];
     const hill = (x: number, z: number, L: [number, number, number, number, number][]) => item(x, (b) => { let y = -0.1; for (const [w, h, d, ox, q] of L) { const g = drape(rbox(w, h, d, h * 0.46, 6), 3.1, ox, z); b.add(g, Q[q], TRS(ox, y + h / 2, z)); y += h * 0.94; } });
-    hill(-10.6, -14, [[11, 1.15, 6.4, 0, 0], [8.6, 1.0, 5.4, -0.7, 1], [5.6, 0.9, 4.2, 0.4, 2]]); hill(1.4, -14.6, [[10.6, 1.2, 6.2, 0, 1], [7.8, 1.05, 5, 0.9, 3], [5, 0.85, 4, -0.2, 0]]); hill(12, -14, [[9.4, 1.15, 6.2, 0, 2], [7, 1.0, 5, -0.5, 0], [4.4, 0.85, 3.8, 0.4, 3]]); hill(-6, 6.6, [[7.4, 0.85, 3.4, 0, 3], [5, 0.7, 2.6, -0.6, 2]]);
+    hill(-10.6, -14, [[11, 1.15, 6.4, 0, 0], [8.6, 1.0, 4.4, -0.7, 1], [5.6, 0.9, 2.6, 0.4, 2]]); hill(1.4, -14.6, [[10.6, 1.2, 6.2, 0, 1], [7.8, 1.05, 4.2, 0.9, 3], [5, 0.85, 2.4, -0.2, 0]]); hill(12, -14, [[9.4, 1.15, 6.2, 0, 2], [7, 1.0, 4.2, -0.5, 0], [4.4, 0.85, 2.4, 0.4, 3]]); hill(-6, 6.6, [[7.4, 0.85, 3.4, 0, 3], [5, 0.7, 1.7, -0.6, 2]]);
     // ---- the carved wooden edge = the back side of the cradle (it never moves with the road)
     const wood = woodMat("a", "#cf7c42", "#9a4e2c", "#eaa366", 0.06), woodD = woodMat("b", "#a8582e", "#7a3a22", "#c47444", 0.04), rail = woodMat("c", "#eba25c", "#c4743a", "#ffc88a", 0.08);
     const plank = (b: Bat, m: THREE.Material, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, r = 0.2) => { const n = Math.max(1, Math.round((x1 - x0) / 60)); void n; const g = rbox(x1 - x0, y1 - y0, z1 - z0, r, 4); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.add(upright(g, 14), m); };
-    { const b = new Bat(); plank(b, wood, -K.hx, K.hx, K.base, K.ridge - 0.3, K.zb - 1.2, K.zb, 0.15); plank(b, rail, -K.hx - 0.2, K.hx + 0.2, K.ridge - 0.7, K.ridge, K.zb - 1.45, K.zb + 0.28, 0.24); for (let i = 0; i < 8; i++) { const x = -21 + 6 * i; if (Math.abs(x) < 9) continue; b.add(starGeo(0.86, 0.12), C, TRS(x, 2.72, K.zb), "#ffc070"); } b.build(this.far, false); this.wide.add(this.far); }
+    { const b = new Bat(), st = new Bat(); plank(b, wood, -K.hx, K.hx, K.base, K.ridge - 0.3, K.zb - 1.2, K.zb, 0.15); plank(b, rail, -K.hx - 0.2, K.hx + 0.2, K.ridge - 0.7, K.ridge, K.zb - 1.45, K.zb + 0.28, 0.24); for (let i = 0; i < 8; i++) { const x = -21 + 6 * i; if (Math.abs(x) < 9) continue; flatStar(st, C, x, 2.72, K.zb + 0.06, 0.9, 0.07, "#ffc070"); } st.build(this.far, false, NOINK); b.build(this.far, false); this.wide.add(this.far); }
     // ---- everything the pull-out shows
-    { const b = new Bat(), O = this.outside, H = K.HX; plank(b, wood, -H, H, K.base, K.ridge - 0.3, K.zb - 1.2, K.zb, 0.15); plank(b, rail, -H - 0.2, H + 0.2, K.ridge - 0.7, K.ridge + 0.15, K.zb - 1.5, K.zb + 0.35, 0.3); plank(b, wood, -H, H, K.base, K.lip - 0.4, K.zf, K.zf + 1.1, 0.15); plank(b, rail, -H - 0.2, H + 0.2, K.lip - 0.75, K.lip + 0.25, K.zf - 0.3, K.zf + 1.45, 0.3);
-      for (let i = 0; i < 5; i++) b.add(starGeo(1.35, 0.25, 0.1), C, TRS(-11.6 + 5.8 * i, -2.05, K.zf + 1.08), "#ffd070");
+    { const b = new Bat(), st = new Bat(), O = this.outside, H = K.HX; plank(b, wood, -H, H, K.base, K.ridge - 0.3, K.zb - 1.2, K.zb, 0.15); plank(b, rail, -H - 0.2, H + 0.2, K.ridge - 0.7, K.ridge + 0.15, K.zb - 1.5, K.zb + 0.35, 0.3); plank(b, wood, -H, H, K.base, K.lip - 0.4, K.zf, K.zf + 1.1, 0.15); plank(b, rail, -H - 0.2, H + 0.2, K.lip - 0.75, K.lip + 0.25, K.zf - 0.3, K.zf + 1.45, 0.3);
+      for (let i = 0; i < 4; i++) flatStar(st, C, -9.6 + 6.4 * i, -2.05, K.zf + 1.2, 1.4, 0.16, "#ffd070");
+      { const g = new THREE.PlaneGeometry(2 * H + 0.3, 0.2); g.translate(0, K.lip - 0.7, K.zf + 1.5); st.add(g, C, undefined, "#160c2c"); const u = new THREE.PlaneGeometry(2 * H, 0.34); u.translate(0, K.base + 0.02, K.zf + 1.16); st.add(u, C, undefined, "#160c2c"); }
       // the two flat square ends: the head end stands higher
       for (const [s, top] of [[-1, 12], [1, 8]] as [number, number][]) { const x0 = s < 0 ? -H - 1.7 : H, x1 = x0 + 1.7; plank(b, wood, x0, x1, K.base - 0.4, top - 0.5, K.zb - 1.6, K.zf + 1.9, 0.3); plank(b, rail, x0 - 0.4, x1 + 0.4, top - 1.2, top, K.zb - 1.9, K.zf + 2.2, 0.4); }
       // the rockers: two broad curved runners, square-cut ends, on two stout blocks each
@@ -56,7 +57,7 @@ export class Land {
       run(K.zf + 1.5, K.zf + 3.5); run(K.zb - 3.6, K.zb - 1.7); plank(b, woodD, -H + 0.4, H - 0.4, K.base - 0.35, K.base + 0.6, K.zb - 0.8, K.zf + 0.8, 0.2);
       // the big pillow at the head end, the turned-back blanket at the foot end
       { const g = rbox(4.2, 3.4, 20, 1.5, 8); g.rotateZ(0.34); b.add(g, C, TRS(-14.0, 2.2, -4.6), "#fff2dc"); const h = drape(rbox(4.0, 1.7, 25, 0.8, 6), 5.2); b.add(h, Q[0], TRS(14.4, 0.75, -5.2)); const h2 = drape(rbox(2.6, 1.3, 25, 0.6, 6), 5.2); b.add(h2, Q[3], TRS(15.0, 2.2, -5.2)); }
-      b.build(O, true); R.add(O); }
+      b.build(O, true); st.build(O, false, NOINK); R.add(O); }
     // ---- the night floor under the cradle: one broad calm plane, the soft shadow it stands on (they never rock)
     { const g = new THREE.PlaneGeometry(400, 190), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ fog: false, map: canvasTex("cdFloor", 512, 512, (c) => { const q = c.createLinearGradient(0, 0, 0, 512); q.addColorStop(0, "#5a50d0"); q.addColorStop(0.35, "#4a3cb8"); q.addColorStop(1, "#2c2288"); c.fillStyle = q; c.fillRect(0, 0, 512, 512); c.fillStyle = "rgba(160,150,255,0.09)"; for (let i = 0; i < 512; i += 64) c.fillRect(i, 0, 32, 512); }) })); m.rotation.x = -Math.PI / 2; m.position.set(0, K.floor - 0.02, 95 - 33); m.layers.set(NOINK); m.renderOrder = -5; this.floor.add(m);
       const s = new THREE.Mesh(new THREE.PlaneGeometry(58, 46), new THREE.MeshBasicMaterial({ fog: false, transparent: true, depthWrite: false, map: canvasTex("cdFloorSh", 256, 256, (c) => { const q = c.createRadialGradient(128, 128, 30, 128, 128, 126); q.addColorStop(0, "rgba(22,12,74,0.85)"); q.addColorStop(0.55, "rgba(22,12,74,0.6)"); q.addColorStop(1, "rgba(22,12,74,0)"); c.fillStyle = q; c.fillRect(0, 0, 256, 256); }) })); s.rotation.x = -Math.PI / 2; s.position.set(0, K.floor, -2); s.layers.set(NOINK); this.floor.add(s); this.top.add(this.floor); }
@@ -67,7 +68,7 @@ export class Land {
     this.car = new Car(R); void hash2; void hookSide;
   }
   update(id: number, f: number) {
-    const X = landX(f), n = nightAt(f), T = tfAt(f), pull = shotAt(f).id === 16; this.root.position.set(T.dx, T.dy, 0); this.root.rotation.z = -T.a; for (const q of this.items) { const x = wrap(q.x - X); q.g.position.x = x; q.g.visible = !pull || Math.abs(x) < 11.8; } this.carpet.offset.x = (X / 8) % 1; this.seams.position.x = -(((X % 2.4) + 2.4) % 2.4);
+    const X = landX(f), n = nightAt(f), T = tfAt(f), pull = shotAt(f).id === 16; this.root.position.set(T.dx, T.dy, 0); this.root.rotation.z = -T.a; for (const q of this.items) { const x = wrap(q.x - X); q.g.position.x = x; q.g.visible = !pull || Math.abs(x) < 11.8; } this.carpet.offset.x = (X / 8) % 1; this.dashes.visible = id !== 7; /* (the word stands on the plain road) */ this.seams.position.x = -(((X % 2.4) + 2.4) % 2.4);
     this.win.color.set("#6fc0dc").lerp(new THREE.Color("#ffd25a"), n).multiplyScalar(1 + 0.12 * n); this.outside.visible = this.floor.visible = pull; this.wide.visible = this.seams.visible = !pull; this.signs.forEach((g, i) => { const x = signX(f, i); g.visible = id === 3 && Math.abs(x) < 4; g.position.x = x; }); const t = tunnelAt(f); this.tun.visible = t.on; this.tun.position.x = t.x0; this.tlamps.color.set("#ffd98a").multiplyScalar(1 + 0.25 * tunLamp(f)); this.car.update(f);
   }
 }
