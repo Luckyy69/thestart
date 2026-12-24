@@ -141,7 +141,7 @@ def wideb(m, r, d, br=.6, a=.05):
     """a wide low pad like many soft horns: only whole overtones that fall off fast, a slow start, steady pitch: no buzz, no slide"""
     t = tt(d); f = m2f(m); y = sum(q * np.sin(TAU * k * f * (1 + dt) * t + r.uniform(0, 6)) for k, q in ((1, 1), (2, .8 * br + .2), (3, .75 * br), (4, .5 * br), (5, .32 * br), (6, .18 * br), (7, .10 * br)) for dt in (-.0011, .0013)); return fades(y * np.interp(t, [0, min(a, d * .4), d * .7, d], [0, 1, .85, 0]), .004, min(.06, d * .3))
 def hoof(m, r, d=.10): f = m2f(m); return fades(modal(d, [(f, 1, .014), (f * 1.83, .55, .009), (f * 2.9, .25, .005)], r) + .22 * nrm(lp(r.standard_normal(ns(d)), 2600)) * np.exp(-tt(d) / .002), .0004, .02)      # two halves of a wooden toy box: the gallop
-def gbell(m, r, d=1.2): f = m2f(m); return fades(modal(d, [(f, 1, .45), (f * 1.003, .5, .42), (f * 2.32, .30, .20), (f * 4.25, .14, .09), (f * 6.6, .05, .04)], r), .0008, min(.2, d * .3))      # a glass bell
+def gbell(m, r, d=1.2): f = m2f(m); t = tt(d); return fades(np.exp(-t / .45) * np.sin(TAU * f * t) + .5 * np.exp(-t / .42) * np.sin(TAU * 1.003 * f * t) + modal(d, [(f * 2.32, .30, .20), (f * 4.25, .14, .09), (f * 6.6, .05, .04)], r), .0008, min(.2, d * .3))      # a glass bell
 def sagpluck(m, r, d, fall=12.0, wob=1.2):
     """a string that goes limp while it still rings: the pitch hangs, then folds down in a soft curve"""
     t = tt(d); u = t / d; ph = phase(m2f(m - fall * u ** 1.6 + wob * np.sin(TAU * 6 * t) * u)); return fades(sum(q * np.exp(-t / (d * w)) * np.sin(k * ph + .8 * k) for k, q, w in ((1, 1, .9), (2, .5, .55), (3, .32, .4), (4, .16, .3), (5, .08, .2))) * (1 - np.exp(-t / .003)), .001, min(.06, d * .3))

@@ -28,7 +28,7 @@ def near(pcs, lo, n=4): return [m for m in range(lo, lo + 30) if m % 12 in pcs][
 def fit(C, a, b, k=1): n = max(1, round((b - a) / (C["beatP"] / k))); return (b - a) / n, n      # the beat of a scene from a to b: the film's beat, stretched a hair -> (frames per step, steps)
 
 # how loud every scene is on its own, before anything ducks it (LUFS, momentary maximum)
-LEVEL = dict(duel=-16, paper=-15.5, touch=-22, collapse=-14, painting=-14.5, doctor=-17.5, panel=-18, weird=-16, blue=-17.5, gate=-18, packed=-17.5, shallow=-19.5, roof=-16.5, open=-12.5, lab=-17, window=-17, thin=-18, thick=-18, drum=-17, journal=-18, page=-13.5, desk=-18.5, last=-16.5, won=-15.5, dark=-18, breath=-13.5)
+LEVEL = dict(duel=-16, paper=-15.5, touch=-22, collapse=-14, painting=-14.5, doctor=-17.5, panel=-18, weird=-17, blue=-17.5, gate=-18, packed=-17.5, shallow=-19.5, roof=-16.5, open=-14, lab=-17, window=-17, thin=-18, thick=-18, drum=-17, journal=-18, page=-15, desk=-18.5, last=-16.5, won=-17, dark=-18, breath=-18)
 
 def play(C, N, cache):
     """-> {scene name: stereo bus}. C = cues.mjs"""
@@ -179,10 +179,10 @@ def play(C, N, cache):
     scene("journal", s[20], PG - .1, journal, .5, .4, "lab", .05)
     def page():                                         # clean as anything: the brightest chord
         z = s[21]; [M(I.harp(m, r_(), .8), PG + (sli - PG) * k / 9, .05, -.7 + .15 * k) for k, m in enumerate(near((2, 4, 6, 9, 11), 66, 9))]
-        pads((38, 45, 50, 57, 62), sli, z, .07, 1.0, .01); held((66, 69, 74, 78, 81, 86), sli, z, .045, .03, .9, .1); [M(I.brass(m, r_(), F(z - sli) * .9, .8), sli, .045, p) for m, p in ((62, -.5), (66, .5), (69, -.2), (74, .2))]; M(I.timp(38, r_(), .7), sli, .11); [M(gb(m, r_(), .9), sli + .9 * i, .055, -.6 + .2 * i) for i, m in enumerate((86, 90, 93, 98, 102, 105))]
+        pads((38, 45, 50, 54, 57, 62), sli, z, .07, 1.0, .01); held((62, 66, 69, 74, 76, 78, 81, 83, 86, 90), sli, z, .045, .03, .9, .1); [M(I.brass(m, r_(), F(z - sli) * .9, .8), sli, .045, p) for m, p in ((62, -.5), (66, .5), (69, -.2), (74, .2))]; M(I.timp(38, r_(), .7), sli, .11); [M(gb(m, r_(), .9), sli + .9 * i, .055, -.6 + .2 * i) for i, m in enumerate((86, 90, 93, 98, 102, 105))]
     scene("page", PG, s[21] - .1, page, .3, .6, "hall", .20, (PG,))
     st = B["step"]
-    def desk(): [M(I.pizz(m, r_(), .3), f, .11, p) for f, m, p in ((s[21], 57, -.3), (s[21], 58, .3), (st, 51, -.5), (st + 2, 50, .5))]; held((76, 77), s[21], s[22], .025, tr=14); [M(I.woodblock(86, r_()), s[21] + k * 3.2, .03, .4) for k in range(5)]
+    def desk(): [M(I.pizz(m, r_(), .3), f, .11, p) for f, m, p in ((s[21], 57, -.3), (s[21], 58, .3), (st, 51, -.5), (st + 2, 50, .5))]; held((76, 77), s[21], s[22], .025, tr=14)
     scene("desk", s[21], s[22] - .1, desk, .05, .4, "lab", .06)
     # ============ 7. THE LAST DUEL ... HE HAS WON ... HAS HE? ============
     li, da = B["lies"], B["dark"]; be = (li - s[22]) / max(1, round((li - s[22]) / P0))      # the fanfare comes on a beat
@@ -190,7 +190,7 @@ def play(C, N, cache):
         n = (li - s[22]) / be; e = be / 2; gallop(s[22], be, n, 1.0); basses(s[22], be, n, (38, 38, 34, 33), .8); tune(SHOWDOWN, s[22], e, [(tw, 0, .15, .2), (mb, 12, .035, -.3)], -.01, 2 * n - .2); held((62, 65, 69), s[22], li, .025, tr=13, sh=[(0, .5), (.6, .5), (1, 1)])
     scene("last", s[22], li - .1, last, .05, .5, "canyon", .08)
     def won():
-        e = min((da - li) / 7.2, be / 4); tune(FANFARE, li, e, [(I.mutebrass, 0, .09, -.2), (tp, 0, .07, .3), (br, -12, .05, 0)]); pads((38, 50, 54, 57), li, da, .06, .7, .01); M(I.timp(38, r_(), .5), li, .10); M(I.timp(45, r_(), .5), li + 4 * e, .08); [M(I.triangle(r_(), .5), li + 4 * e, .025, .4)]; [M(I.march_snare(r_()), li + k * e, .03, .3) for k in range(5)]
+        e = min((da - li) / 7.2, be / 4); tune(FANFARE, li, e, [(I.mutebrass, 0, .09, -.2), (tp, 0, .07, .3), (br, -12, .05, 0)]); pads((38, 50, 54, 57), li, da, .06, .7, .01); M(I.timp(38, r_(), .5), li, .10); M(I.timp(45, r_(), .5), li + 4 * e, .08); [M(I.triangle(r_(), .5), li + 4 * e, .025, .4)]; [M(I.march_snare(r_()), li + k * e, .03, .3) for k in (0, 2, 4)]
     scene("won", li, da - .1, won, .02, .8, "toy", .20)
     def dark(): pads((26, 38, 44, 50), da, B["shock"], .08, .7, .2); held((62, 63), da, B["shock"], .03, tr=12, sh=[(0, .3), (1, 1)]); clock(da, (s[24] - da) / 2, 2, .8); [M(I.brass(m, r_(), F(B["shock"] - s[24]) + .1, .8), s[24], .05, p) for m, p in ((44, -.5), (50, .5), (56, 0))]
     scene("dark", da, B["shock"] + 1, dark, .5, 1.0, "canyon", .15)

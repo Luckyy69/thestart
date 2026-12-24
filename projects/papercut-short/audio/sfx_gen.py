@@ -66,13 +66,14 @@ def flutter(r, d=.4, rate=16, lo=1300, hi=6500):
 def rustle(r, d=.5, dens=170, rise=.5):
     """MANY sheets at the same time: hundreds of tiny dry crackles, thick and wide, each with its own size"""
     n = ns(d); y = np.zeros(n + ns(.05)); bank = [nrm(fades(bp(r.standard_normal(ns(.03)), f, f * 2.6, 1) * np.exp(-tt(.03) / q), .0008, .01)) for f, q in zip(np.geomspace(900, 4800, 14), np.geomspace(.010, .003, 14))]
-    for _ in range(int(dens * d)): u = r.random(); put(y, r.uniform(.2, 1) ** 1.6 * np.interp(u, [0, rise, .85, 1], [.25, 1, .8, 0]) * bank[int(r.integers(14))], u * d)
+    for _ in range(int(dens * d)): u = r.random(); put(y, r.uniform(.35, 1) ** 1.3 * np.interp(u, [0, rise, .85, 1], [.25, 1, .8, 0]) * bank[int(r.integers(14))], u * d)
     return y
 def slidein(r, d): t = tt(d); u = t / d; return fades(bp(r.standard_normal(len(t)), 4200, 8200, 1) * np.interp(u, [0, .75, .97, 1], [.25, .8, 1, 0]) * (.85 + .15 * np.sin(TAU * 31 * t)), .02, .02)      # sss: a thin sheet slides
+def rub(r, d, lo=520, hi=2400): t = tt(d); u = t / d; return fades(bp(colored(len(t), r, .5), lo, hi, 2) * np.interp(u, [0, .25, .9, 1], [.5, 1, .55, 0]) * (.8 + .2 * np.sin(TAU * 23 * t)), .006, .02)      # thick dry card slides over a table
 # ---- the town
 def boom(r, d=1.1, f1=37.0, k=1.0):
     """A GIANT SETS HIS FOOT DOWN: a clean low skin that sinks, with enough whole overtones for a small loudspeaker"""
-    t = tt(d); ph = phase(f1 * (1 + 1.5 * np.exp(-t / .045))); y = np.sin(ph) * np.exp(-t / .34) + .75 * np.sin(2 * ph + .3) * np.exp(-t / .24) + .55 * np.sin(3 * ph + .6) * np.exp(-t / .16) + .34 * np.sin(4 * ph) * np.exp(-t / .11) + .18 * np.sin(6 * ph) * np.exp(-t / .07)
+    t = tt(d); ph = phase(f1 * (1 + 1.5 * np.exp(-t / .045))); y = np.sin(ph) * np.exp(-t / .26) + .85 * np.sin(2 * ph + .3) * np.exp(-t / .14) + .65 * np.sin(3 * ph + .6) * np.exp(-t / .10) + .34 * np.sin(4 * ph) * np.exp(-t / .11) + .18 * np.sin(6 * ph) * np.exp(-t / .07)
     return fades(add(k * nrm(y * (1 - np.exp(-t / .0025))), .20 * nrm(lp(r.standard_normal(len(t)), 260, 2)) * np.exp(-t / .05)), .0008, .2)
 def shutter(r, m=0.0):
     """a big wooden shutter falls shut on its frame: a hollow board WITH A NOTE, soft edge, and it bounces twice"""

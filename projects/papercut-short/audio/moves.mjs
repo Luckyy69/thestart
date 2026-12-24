@@ -17,4 +17,7 @@ const blinks = []; for (const w of S.ALL) for (const f of F) { const p = pose(w,
 const heads = [], turned = (who, v, a, b, lim) => { for (let f = a + 1; f < b; f++) { const d = v(f) - v(f - 1), e = f > a + 1 ? v(f - 1) - v(f - 2) : 0; if (Math.abs(d) >= lim && !(Math.abs(e) >= lim && Math.sign(e) === Math.sign(d))) heads.push({ who, f, to: Math.sign(d) }); } };
 for (const w of S.ALL) for (const s of S.SHOTS) if (pose(w, s.a)) turned(w, (g) => pose(w, g)?.turn ?? 0, s.a, s.b, 0.055);
 const bob = []; for (let f = B.tell; f < B.labelsOff; f++) { const h = (g) => S.arrowAt(g / S.FPS).bob; if (h(f) <= h(f - 1) && h(f) < h(f + 1)) bob.push(f); }
-writeFileSync(process.argv[2], JSON.stringify({ blinks, heads, bob, xs, roll: F.map((f) => +S.rollAt(f).toFixed(4)), waves: S.WAVES }, null, 0));
+// ---- the test press: when the thin sheet and the slab really start to go down (the picture holds them first)
+const goesDown = (y, a, b) => { for (let f = a + 1; f < b; f++) if (y(f) < y(a) - 0.0004) return f - 1; return a; };
+const press = { thin: S.thinAt ? goesDown((f) => S.thinAt(f).y, S.SHOTS[16].a, B.thinTouch) : B.thinTouch - 10, thick: S.thickAt ? goesDown(S.thickAt, S.SHOTS[17].a, B.bump1) : B.bump1 - 8 };
+writeFileSync(process.argv[2], JSON.stringify({ press, blinks, heads, bob, xs, roll: F.map((f) => +S.rollAt(f).toFixed(4)), waves: S.WAVES }, null, 0));
