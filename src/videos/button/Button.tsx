@@ -116,8 +116,8 @@ const capY = (f: number) => { for (const [a, b, y] of CAP_Y) if (f >= a && f < b
 const capStrong = (_f: number) => true;
 
 /** off: under the hook text, while the sign says CONTROL, and while the bubble and TELL ME say the words themselves */
-/** close on him (shot 15): the words stand on the calm coat */
-const capX = (f: number) => (f >= SHOTS[14].a && f < SHOTS[14].b ? -145 : 0);
+/** the words stand on calm ground: beside the cabinet in the computer room, on the coat close on him, on the cabinet front in the question */
+const capX = (f: number) => (f >= SHOTS[14].a && f < SHOTS[14].b ? -145 : f >= SHOTS[8].a && f < SHOTS[8].b ? 110 : f >= SHOTS[15].a ? 150 : 0);
 const capsOn = (f: number) => !(f >= CAP_OFF[0] && f < CAP_OFF[1]) && !(f >= BEAT.control - 1 && f < SHOTS[12].b) && f < BUB_WIN[0] + 3;
 
 export const ButtonShort: React.FC = () => {

@@ -387,7 +387,7 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
   return { f, pos: Q, look: [Q[0] - Math.sin(a) * Math.cos(pt) * d, Q[1] + Math.sin(pt) * d, Q[2] - Math.cos(a) * Math.cos(pt) * d], fov, roll: o.roll ?? 0, ease: o.ease };
 };const X = (x: number, z = 0): V3 => [x, 0, z];
 /** THE HOOK camera (the hook clock): enormous, from below, the red light over his shoulder */
-const HOOK_K: CK[] = [FR(C0, X(-0.17), 1.18, 0.52, 40, 0, { cy: 0.66 }), FR(59, X(-0.17), 1.15, 0.52, 40, 0, { cy: 0.66, ease: "push" })];
+const HOOK_K: CK[] = [FR(C0, X(-0.235), 1.2, 0.52, 40, 0, { cy: 0.66 }), FR(59, X(-0.225), 1.17, 0.52, 40, 0, { cy: 0.66, ease: "push" })];
 export const CAMS: Record<number, CK[]> = {
   2: [FR(59, X(-0.02), 1.64, 0.29, 40, 0, { cy: 1.0 }), FR(101, X(-0.02), 1.58, 0.285, 40, 0, { cy: 1.0, ease: "push" })],
   3: [FR(101, X(-0.21), 1.5, 0.4, 44, -9, { cy: 0.5 }), FR(121, X(-0.21), 1.45, 0.4, 44, -9, { cy: 0.5, ease: "push" })],
@@ -398,9 +398,9 @@ export const CAMS: Record<number, CK[]> = {
   9: [FR(383, HALL, 2.42, 0.43, 40, 0, { cy: 1.5, hy: 1.4 }), FR(433, HALL, 2.24, 0.43, 40, 0, { cy: 1.5, hy: 1.4, ease: "push" })],
   12: [FR(520, BRAIN, 1.62, 0.29, 40, 0, { cy: 1.45, hy: 1.38 }), FR(575, BRAIN, 1.5, 0.3, 40, 0, { cy: 1.45, hy: 1.38, ease: "push" })],
   13: [FR(575, BRAIN, 1.52, 0.29, 40, 0, { cy: 1.2, hy: 1.38 }), FR(597, BRAIN, 1.6, 0.27, 40, 0, { cy: 0.35, hy: 1.38 }), FR(643, BRAIN, 1.54, 0.27, 40, 0, { cy: 0.35, hy: 1.38, ease: "push" })],   // (+ deskY: the lens rides up with him)
-  14: [FR(643, X(-0.02), 1.62, 0.29, 40, 0, { cy: 1.0 }), FR(702, X(-0.06), 1.44, 0.3, 40, 0, { cy: 1.0, ease: "push" })],
+  14: [FR(643, X(-0.02), 1.62, 0.29, 40, 0, { cy: 1.0 }), FR(702, X(0.0), 1.56, 0.295, 40, 0, { cy: 1.0, ease: "push" })],
   15: [FR(702, X(-0.19), 1.2, 0.46, 40, 0, { cy: 0.95 }), FR(744, X(-0.21), 1.14, 0.46, 40, 0, { cy: 0.95, ease: "push" })],
-  16: [FR(744, X(0.02), 1.64, 0.53, 26, 0, { cy: 0.28 }), FR(774, X(0.02), 1.62, 0.53, 26, 0, { cy: 0.28, ease: "push" }), FR(787, X(0.31), 2.16, 0.53, 26, 0, { cy: 0.4, ease: "in" }), FR(800, X(0.31), 2.14, 0.53, 26, 0, { cy: 0.5, ease: "push" }), FR(824, X(0.33, K2 + 0.42), 1.56, 0.47, 26, 0, { cy: 1.0, ease: "hit" }), FR(841, X(0.33, K2 + 0.42), 1.5, 0.47, 26, 0, { cy: 1.0, ease: "push" })],
+  16: [FR(744, X(0.02), 1.64, 0.53, 26, 0, { cy: 0.28 }), FR(774, X(0.02), 1.62, 0.53, 26, 0, { cy: 0.28, ease: "push" }), FR(787, X(0.31), 2.24, 0.53, 26, 0, { cy: 0.4, ease: "in" }), FR(800, X(0.35), 2.3, 0.53, 26, 0, { cy: 0.5, ease: "push" }), FR(824, X(0.33, K2 + 0.42), 1.56, 0.47, 26, 0, { cy: 1.0, ease: "hit" }), FR(841, X(0.33, K2 + 0.42), 1.5, 0.47, 26, 0, { cy: 1.0, ease: "push" })],
 };
 /** THE JOURNEY (shot 5): round the cabinet on his side, down, and into the open back [frame, bearing (deg), distance, lens height, look x, y, z, fov] */
 export const TRIP: number[][] = [[149, 0, 3.98, 1.0, -0.03, 0.66, 0, 40], [184, 0, 3.84, 1.0, -0.03, 0.68, 0, 40], [196, -62, 3.7, 1.2, 0.02, 0.72, -0.04, 40], [207, -140, 3.5, 1.2, 0.2, 0.74, -0.1, 40], [218, -190, 3.36, 1.05, 0.31, 0.65, -0.15, 40], [250, -193, 3.24, 1.05, 0.31, 0.66, -0.15, 40]];
@@ -408,7 +408,7 @@ export const TRIP: number[][] = [[149, 0, 3.98, 1.0, -0.03, 0.66, 0, 40], [184, 
 const flow = (f: number, K: number[][]): number[] => { if (f <= K[0][0]) return K[0].slice(1); let i = 0; while (i < K.length - 2 && f >= K[i + 1][0]) i++; const A = K[i], B = K[i + 1]; if (f >= B[0]) return B.slice(1); const P = K[i - 1], N = K[i + 2], n = B[0] - A[0], u = (f - A[0]) / n, u2 = u * u, u3 = u2 * u; return A.slice(1).map((a, j) => { const b = B[j + 1], m0 = P && i > 1 ? ((b - P[j + 1]) / (B[0] - P[0])) * n : 0, m1 = N && i < K.length - 3 ? ((N[j + 1] - a) / (N[0] - A[0])) * n : 0; return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * b + (u3 - u2) * m1; }); };
 const tripCam = (f: number): Cam => { const [b, d, y, lx, ly, lz, fov] = flow(f, TRIP), a = (b * Math.PI) / 180; return { pos: [lx + Math.sin(a) * d, y, lz + Math.cos(a) * d], look: [lx, ly, lz], fov, roll: 0 }; };
 /** THE ROW from behind: close to one hamster, then back along the whole row; and from the front: the dance */
-const backCam = (f: number): Cam => { const n = rowP(5), c = at(ROW, n[0], 0, n[2]), u = smooth((f - 445) / 15), v = clamp01((f - 433) / 44); const P0: V3 = at(c, 0.35, 0.95, -2.95 + 0.1 * v), L0: V3 = at(c, 0.05, 0.6, 0), P1: V3 = at(c, 0.4, 1.5, -5.25 + 0.25 * v), L1: V3 = at(c, -0.68, 0.74, 1.0); return { pos: mix(P0, P1, u), look: mix(L0, L1, u), fov: 40, roll: 0 }; };
+const backCam = (f: number): Cam => { const n = rowP(5), c = at(ROW, n[0], 0, n[2]), u = smooth((f - 445) / 15), v = clamp01((f - 433) / 44); const P0: V3 = at(c, 0.42, 0.95, -2.95 + 0.1 * v), L0: V3 = at(c, 0.09, 0.6, 0), P1: V3 = at(c, 0.4, 1.5, -5.25 + 0.25 * v), L1: V3 = at(c, -0.68, 0.74, 1.0); return { pos: mix(P0, P1, u), look: mix(L0, L1, u), fov: 40, roll: 0 }; };
 const ROW_K: CK[] = [FR(477, at(ROW, RP[0] + 0.34, 0, RP[1] + 0.2), 1.7, 0.41, 40, -32, { cy: 2.7 }), FR(520, at(ROW, RP[0] + 0.34, 0, RP[1] + 0.2), 1.63, 0.41, 40, -32, { cy: 2.7, ease: "push" })];
 const rowCam = (f: number): Cam => camKey(ROW_K, f);
 const mix3 = mix;
