@@ -39,7 +39,7 @@ export class Tree {
     // one more long platform far out in front of the crowns
     deck(B, -10, 10, -20, -17.2, 1.1, 2.0); led(-10, 10, 1.1, 1.7, -17.8, 0.8);
     outline(B.build(R, true), 0.004);
-    this.tip = this.lantern(R, Z, 0, 0.24, 1.2, -4.45); for (const x of [-2.9, 1.05, 1.62]) this.lantern(R, Z, 0, x, 0.8, -2.05);
+    this.tip = this.lantern(R, Z, 0, 0.36, 1.2, -4.45); for (const x of [-2.9, 1.05, 1.62]) this.lantern(R, Z, 0, x, 0.8, -2.05);
     for (const x of [-4.1, -3.4, 2.45]) this.lantern(R, Z, 1, x, 1.0, -4.45); for (const x of [-4.6, -2.4, 1.05, 3.2, 5.2]) this.lantern(R, Z, 2, x, 1.55, -7.3, 1.35);
     for (const x of [-6.6, -3.3, 0, 3.3, 6.6]) this.lantern(R, Z, 3, x, 1.7, -17.8, 2.2);
     this.plate = new Plate(R); this.plate.g.position.set(...PLATE); this.food = new Lasagne(this.plate.g); { const g = (this.smear = grp(this.plate.g)), Q = new Bat(); blk(Q, -0.2, 0.05, 0.036, 0.039, -0.12, 0.12, "#ff8a4a", 0.002); blk(Q, 0.1, 0.17, 0.036, 0.05, 0.04, 0.1, ["#e08a24", "#ffc85a"], 0.006); blk(Q, 0.15, 0.2, 0.036, 0.046, -0.12, -0.07, ["#e08a24", "#ffc85a"], 0.005); Q.build(g, false, NOINK); } this.lid = new Lid(R); this.shine = new Glows(R, [{ p: new THREE.Vector3(PLATE[0], 0.95, 0.5), s: 1.5 }, { p: new THREE.Vector3(PLATE[0], 0.86, 1.02), s: 1.2 }], 0.2, true);
@@ -62,7 +62,7 @@ export class Tree {
   update(f: number, pl: Place) {
     this.tree.visible = pl === "tree"; this.door.visible = pl === "door"; this.walk.visible = pl === "walk"; this.back.visible = pl === "back"; this.hall.visible = pl === "hall"; const k = duskAt(f), id = shotAt(f).id;
     this.lamps.forEach((l, i) => { const on = l.r >= 4 ? (pl === "back" ? 1 : 0) : lampsAt(f, l.r); l.mat.color.copy(OFF).lerp(DIM, k).lerp(ON, Math.min(1, on)).multiplyScalar(1 + 0.5 * on); this.glow.col(i, new THREE.Color("#ffa838"), (l.r >= 4) === (pl === "back") ? 0.5 * on : 0); }); this.glow.commit(k > 0.01);
-    { const a = tipAt(f); this.tip.rotation.z = a; this.tip.position.set(0.24 - 0.5 + 0.5 * Math.cos(a), 0.5 * Math.sin(a), 0); }   // (it turns about its left foot edge)
+    { const a = tipAt(f); this.tip.rotation.z = a; this.tip.position.set(0.36 - 0.5 + 0.5 * Math.cos(a), 0.5 * Math.sin(a), 0); }   // (it turns about its left foot edge)
     if (pl === "tree") { const d = foodAt(f), L = lidAt(f), b = boardsAt(f), s = shineAt(f); this.food.g.visible = d.on; this.smear.visible = !d.on; if (d.on) this.food.pose(d.h, d.wob, f); this.lid.g.position.set(...L.p); this.lid.g.rotation.z = -L.rz; this.lid.g.scale.set(1 - 0.5 * L.sq, 1 + L.sq, 1); this.bdRoot.visible = id >= 3 && id <= 5; this.plate.g.visible = id !== 3 && id !== 5; this.bd.forEach((h, i) => (h.rotation.x = (Math.PI / 2) * (1 - b[i]))); this.shine.col(0, new THREE.Color("#ffb84a"), 0.62 * s); this.shine.col(1, new THREE.Color("#ffd880"), 0.24 * s); this.shine.commit(s > 0.01 && !L.closed); } else this.shine.commit(false);
     if (pl === "door") { const o = doorAt(f); this.panel.position.x = 0.62 + 1.02 * o; this.eye.color.set(o > 0.15 ? "#5affa0" : "#ff5a4a").multiplyScalar(1.2); }
     void cleanMat;

@@ -75,7 +75,7 @@ export type View = { id: number; clip: "full" };
 export const viewsAt = (f: number): View[] => { const s = SHOTS.find((q) => f >= q.a && f < q.b); return [{ id: s ? s.id : 1, clip: "full" }]; };
 export const shotAt = (f: number) => SHOTS[viewsAt(f)[0].id - 1];
 /** THE CAPTION HEIGHT per shot (allowed .74 - .81) and the caption's middle */
-const CY: Record<number, number> = { 1: 0.79, 2: 0.8, 3: 0.805, 4: 0.79, 5: 0.81, 6: 0.805, 7: 0.78, 8: 0.79, 9: 0.79, 10: 0.79, 11: 0.805, 12: 0.805, 13: 0.81, 14: 0.784, 15: 0.774, 16: 0.79, 17: 0.8, 18: 0.79, 19: 0.79, 20: 0.79, 21: 0.79, 22: 0.79 };
+const CY: Record<number, number> = { 1: 0.79, 2: 0.8, 3: 0.805, 4: 0.79, 5: 0.81, 6: 0.805, 7: 0.78, 8: 0.79, 9: 0.79, 10: 0.805, 11: 0.805, 12: 0.81, 13: 0.81, 14: 0.784, 15: 0.774, 16: 0.79, 17: 0.8, 18: 0.79, 19: 0.79, 20: 0.79, 21: 0.79, 22: 0.79 };
 export const CAP_Y: [number, number, number][] = SHOTS.map((s) => [s.a, s.b + (s.b === TOTAL ? 1 : 0), CY[s.id]]);
 export const CAP_X: [number, number, number][] = [];
 
@@ -200,7 +200,7 @@ export const pandaAt = (f: number): Panda => {
   if (id === 18) { o.look = [0.7, 0]; o.lid = 0.3; o.mouth = "smile"; o.bow = 0.3 * win(f, 590, 604, 4, 6); return o; }
   if (id === 21) { const m = smooth((f - BEAT.looksMeal) / 4), b = smooth((f - BEAT.looksBean) / 4), t = smooth((f - BEAT.thinks) / 5), n = smooth((f - BEAT.nod1 + 2) / 3); o.look = [0.6 * (1 - m) - 0.1 * m + 0.85 * b * (1 - t) - 0.3 * t * (1 - n) + 0.6 * n, 0.95 * m * (1 - b) - 0.9 * t * (1 - n)]; o.lid = 0.15 + 0.2 * m * (1 - b) + 0.7 * lidEnv(f, 687, 1, 1, 1); o.brow = 0.7 * b * (1 - n) + 0.3 * t * (1 - n); o.mouth = n > 0.5 ? "smile" : "flat"; o.tilt = -0.05 * m * (1 - b) + 0.07 * t * (1 - n); o.bow = 0.32 * arc((f - BEAT.nod1) / 7) + 0.4 * arc((f - BEAT.nod2) / 8); o.lid = Math.max(o.lid, 0.9 * smooth(o.bow * 3.4)); return o; }
   if (id === 22) {
-    const full = f >= 731 && f < BEAT.gulp + 2; o.bow = k1(f, [[713, 0.1], [716, 0], [719, 0], [725, 1.12], [730, 1.06], [736, 0], [756, 0], [759, 0.72], [761, 0.68], [765, 0.36], [768, 0.36]]);
+    const full = f >= 731 && f < BEAT.gulp + 2; o.bow = k1(f, [[713, 0.1], [716, 0], [719, 0], [725, 1.12], [730, 1.06], [736, 0], [756, 0], [759, 0.72], [761, 0.66], [764, 0.06], [766, 0.06], [768, 0.36]]);
     o.cheek = full ? 1 - 0.0 * f : f < 731 ? 0 : 1 - smooth((f - BEAT.gulp - 2) / 2.5); if (f >= 731 && f < BEAT.gulp) { const c = (f - 736) * 0.92; o.chew = Math.sin(c); o.sq += 0.012 * Math.cos(2 * c); }
     o.look = f < 731 ? [0.3, 0.5] : [0.75 - 0.75 * win(f, 741, 750, 2, 2), 0]; o.lid = f > 758 ? Math.max(0.16, 0.3 * smooth(o.bow * 2) + 0.7 * smooth((o.bow - 0.4) * 2.5)) : Math.max(0.42, smooth(o.bow * 1.8)); if (f >= 736 && f < 757) o.lid = 0.44 + 0.5 * lidEnv(f, 747, 1.5, 1, 1.5); o.mouth = f >= 731 && f < 757 ? "flat" : "smile"; o.sq += -0.05 * win(f, BEAT.gulp - 2, BEAT.gulp + 5, 2, 4); if (f >= 763) o.look = [0.7, 0.05]; o.brow = 0.0; return o;
   }
@@ -309,7 +309,7 @@ export const HOPS: HopDef[] = [{ w: "bean", f: 2, h: 0.05, n: 7, an: 0, sq: 0.08
 /** ONE-OFF EVENTS [frame, kick 0..1.6, what, shots]: camera bump + a hit in the sound */
 export type Ev = { f: number; kick: number; id: string; in: number[] };
 export const EVENTS: Ev[] = [
-  { f: 0, kick: 0.6, id: "LIDOPEN", in: [1] }, { f: BEAT.lidLands, kick: 0.25, id: "lidlands", in: [1] }, { f: BEAT.meal, kick: 0.9, id: "MEAL", in: [2] }, { f: BEAT.you, kick: 1.3, id: "YOU", in: [3] }, { f: BEAT.too, kick: 1.6, id: "TOO", in: [3] }, { f: BEAT.fall1 + 5, kick: 0.7, id: "boardfalls1", in: [5] }, { f: BEAT.fall2 + 5, kick: 0.9, id: "boardfalls2", in: [5] }, { f: BEAT.lampLands, kick: 0.35, id: "lanternfalls", in: [5] },
+  { f: 0, kick: 0, id: "LIDOPEN", in: [1] }, { f: BEAT.lidLands, kick: 0.25, id: "lidlands", in: [1] }, { f: BEAT.meal, kick: 0.9, id: "MEAL", in: [2] }, { f: BEAT.you, kick: 1.3, id: "YOU", in: [3] }, { f: BEAT.too, kick: 1.6, id: "TOO", in: [3] }, { f: BEAT.fall1 + 5, kick: 0.7, id: "boardfalls1", in: [5] }, { f: BEAT.fall2 + 5, kick: 0.9, id: "boardfalls2", in: [5] }, { f: BEAT.lampLands, kick: 0.35, id: "lanternfalls", in: [5] },
   ...[BEAT.row1, BEAT.row2, BEAT.row3, BEAT.row4].map((f, i) => ({ f, kick: 0.3, id: "lanterns" + (i + 1), in: [6] })), { f: BEAT.hatchUp + 4, kick: 0.4, id: "HATCH", in: [7] },
   { f: BEAT.plate1 + 4, kick: 0.5, id: "plateENJOY", in: [8] }, { f: BEAT.plate2 + 4, kick: 0.4, id: "plateYOUR", in: [8] }, { f: BEAT.ding + 9, kick: 0.6, id: "ding", in: [8] }, ...SLABS.map((s, i) => ({ f: s[0], kick: 0.45 + 0.08 * i, id: "slab" + (i + 1), in: [9] })), { f: BEAT.answer + 3, kick: 0.8, id: "ANSWER", in: [10] }, { f: BEAT.sendLid + 3, kick: 0.5, id: "answerlid", in: [10] }, { f: BEAT.send, kick: 1.0, id: "SEND", in: [10] }, { f: BEAT.plate3 + 4, kick: 0.4, id: "plateMEAL", in: [10] },
   { f: BEAT.dark, kick: 0.7, id: "LIGHTSOUT", in: [11] }, { f: BEAT.lastPan + 8, kick: 0.3, id: "lastpan", in: [11] }, { f: BEAT.slid, kick: 1.3, id: "WALL", in: [12] }, { f: BEAT.boxOut, kick: 0.6, id: "BOXOUT", in: [13] }, { f: BEAT.boxOn, kick: 1.0, id: "BOXLANDS", in: [14] }, { f: BEAT.stamp, kick: 1.2, id: "STAMP", in: [14] },
@@ -442,7 +442,7 @@ export const CAMS: Record<number, CK[]> = {
   10: [FR(285, K(0, STEP_Y, 0), 2.16, 0.5, 40, 0, { hy: 0.52, cy: 0.9 }), FR(335, K(0, STEP_Y, 0), 2.08, 0.5, 40, 0, { hy: 0.52, cy: 0.9, ease: "push" })],
   11: [FR(335, K(0, STEP_Y, 0), 1.6, 0.42, 40, 0, { hy: 0.44, cy: 0.5 }), FR(377, K(0, STEP_Y, 0), 1.42, 0.42, 40, 0, { hy: 0.44, cy: 0.5, ease: "push" })],
   12: [FR(377, K(0, STEP_Y, 0), 2.1, 0.56, 40, 0, { hy: 0.5, cy: 0.5 }), FR(398, K(0, STEP_Y, 0), 2.1, 0.56, 40, 0, { hy: 0.5, cy: 0.5, ease: "lin" }), FR(412, K(0, STEP_Y, 0), 3.3, 0.632, 48, 0, { hy: 0.44, cy: 0.62 }), FR(436, K(0, STEP_Y, 0), 3.4, 0.638, 48, 0, { hy: 0.44, cy: 0.62, ease: "lin" })],
-  13: [FR(436, K(0, STEP_Y, 0), 2.0, 0.53, 40, 0, { hy: 0.5, cy: 0.75 }), FR(477, K(0, STEP_Y, 0), 1.92, 0.53, 40, 0, { hy: 0.5, cy: 0.75, ease: "push" })],
+  13: [FR(436, K(0.05, STEP_Y, 0), 2.24, 0.53, 40, 0, { hy: 0.5, cy: 0.75 }), FR(477, K(0.05, STEP_Y, 0), 2.16, 0.53, 40, 0, { hy: 0.5, cy: 0.75, ease: "push" })],
   14: [FR(477, K(0.0, STEP_Y, 0), 2.18, 0.51, 40, 7, { hy: 0.44, cy: 0.62 }), FR(504, K(0.0, STEP_Y, 0), 2.1, 0.51, 40, 7, { hy: 0.44, cy: 0.62, ease: "push" })],
   15: [FR(504, at(DOOR, -0.06, 0, 0.35), 1.54, 0.46, 40, -8, { cy: 1.2, sx: 0.0 }), FR(525, at(DOOR, -0.06, 0, 0.35), 1.5, 0.46, 40, -8, { cy: 1.2, sx: 0.0, ease: "push" })],
   16: [FR(525, at(WALK, 0.035, 0, 0), 1.6, 0.47, 40, 0, { cy: 1.25 }), ...Array.from({ length: 8 }, (_, i) => FR(531 + 2 * i, at(WALK, 0.035 + walkX((2 * i) / 14), 0, 0), 1.6, 0.47, 40, 0, { cy: 1.25, ease: "lin" }))],
