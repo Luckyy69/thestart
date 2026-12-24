@@ -134,7 +134,7 @@ export const DUCK0: V3 = [0.42, 0.3, -1.2];
 /** the panel [x, y, size] as the lens of each picture needs it */
 export const panelAt = (f: number): [number, number, number] => (hookSide(f) ? [0.28, PANEL.y, 1] : shotAt(f).id === 16 ? [0.47, 1.83, 0.86] : [PANEL.x, PANEL.y, 1]);
 /** one grey square of paper blows past low over the empty road */
-export const paperAt = (f: number): { on: boolean; p: V3; r: V3 } => { const u = (f - BEAT.paperIn) / (BEAT.paperOut - BEAT.paperIn); return { on: u >= 0 && u <= 1 && shotAt(f).id === 14, p: [1.25 - 2.5 * (u + 0.05 * Math.sin(u * 9)), 0.09 + 0.1 * Math.abs(Math.sin(u * 7.5)), 1.3], r: [-0.5 + 0.35 * Math.sin(u * 11), 0.5 * Math.sin(u * 8), u * 7] }; };
+export const paperAt = (f: number): { on: boolean; p: V3; r: V3 } => { const u = (f - BEAT.paperIn) / (BEAT.paperOut - BEAT.paperIn); return { on: u >= 0 && u <= 1 && shotAt(f).id === 14, p: [1.1 - 2.2 * (u + 0.05 * Math.sin(u * 9)), 0.07 + 0.06 * Math.abs(Math.sin(u * 7.5)), 1.52], r: [-0.5 + 0.35 * Math.sin(u * 11), 0.5 * Math.sin(u * 8), u * 7] }; };
 
 // ================================================================ THE BUTTON ================================================================
 /** EVERY PUSH: f = the frame the plate goes in, k = how hard, an = frames of run-up, how; w = who (undefined = BEAN) */
@@ -168,11 +168,11 @@ export const satAt = (f: number): { inn: number; out: number; r: number } => { c
 // ================================================================ THE DUCK ================================================================
 export type DuckS = { on: boolean; p: V3; yaw: number; hy: number; hp: number; hr: number; look: [number, number]; lid: number; sq: number; step: number; s: number };
 /** its walk [frame, x, y, z, size, yaw]: off the step, out behind the cabinet; back in large in the foreground, across to the other side */
-const DUCK_K: number[][] = [[BEAT.duckGo, 0.42, 0.3, -1.2, 1.3, 0.5], [781, 0.8, 0.2, -1.2, 1.3, 1.1], [BEAT.duckExit, 1.8, 0, -1.15, 1.3, 1.2], [BEAT.duckEnter, 1.25, 0, 0.95, 0.9, -0.75], [808, 0.36, 0, 1.9, 0.87, -0.55], [BEAT.duckThere, 0.27, 0, K2 + 0.2, 0.76, -0.1]];
+const DUCK_K: number[][] = [[BEAT.duckGo, 0.42, 0.3, -1.2, 1.3, 0.5], [781, 0.8, 0.2, -1.2, 1.3, 1.1], [BEAT.duckExit, 1.8, 0, -1.15, 1.3, 1.2], [BEAT.duckEnter, 1.25, 0, 0.95, 0.9, -0.75], [808, 0.36, 0, 1.9, 0.87, -0.55], [BEAT.duckThere, 0.3, 0, K2 + 0.2, 0.76, -0.1]];
 export const duckAt = (f: number): DuckS => {
   const o: DuckS = { on: true, p: [...DUCK0], yaw: -0.12, hy: -0.32, hp: 0, hr: 0, look: [-0.55, 0.1], lid: 0.3, sq: 0.008 * cycSin(f, 1), step: 0, s: 1.3 }, id = shotAt(f).id, bl = (p: number) => { o.lid = Math.max(o.lid, lidEnv(f, p, 2, 2, 3)); };
   if (hookSide(f)) {                  // THE HOOK: very slowly it rises over the cabinet, looks at him, then at us
-    if (f < BEAT.duckRises || f >= SHOTS[0].b) return { ...o, on: false }; const u = smooth((f - BEAT.duckRises) / 13), him = whip(f, BEAT.duckPeeks - 3, 6, 0, 0.04), us = whip(f, BEAT.duckAside - 2, 5, 0.02, 0.04); o.p = [0.2, DUCK0[1] + 0.06 - 0.56 * (1 - u), DUCK0[2]]; o.hy = -0.55 * him + 0.55 * us; o.look = [-0.8 * him + 0.8 * us, 0.05]; o.lid = 0.34; return o; }
+    if (f < BEAT.duckRises || f >= SHOTS[0].b) return { ...o, on: false }; const u = smooth((f - BEAT.duckRises) / 13), him = whip(f, BEAT.duckPeeks - 3, 6, 0, 0.04), us = whip(f, BEAT.duckAside - 2, 5, 0.02, 0.04); o.p = [0.25, DUCK0[1] + 0.06 - 0.56 * (1 - u), DUCK0[2]]; o.hy = -0.55 * him + 0.55 * us; o.look = [-0.8 * him + 0.8 * us, 0.05]; o.lid = 0.34; return o; }
   if (!(shotAt(f).place === "city" || id === 8)) return { ...o, on: false };
   if (id === 8) { o.p = at(YEARS, ...DUCK0); o.hy = 0; o.look = [0, 0.05]; o.sq += ring(f, BEAT.winter, -0.04, 3, 0.9); return o; }
   if (id === 2) { o.look = [k1(f, [[59, -0.5], [67, -0.95], [74, -0.95], [80, -0.35], [90, -0.6]]), 0.1]; o.hy = k1(f, [[59, -0.25], [68, -0.5], [74, -0.5], [81, -0.15], [92, -0.35]]); bl(93); return o; }
@@ -188,7 +188,7 @@ export const duckAt = (f: number): DuckS => {
   if (f > BEAT.duckExit && f < BEAT.duckEnter) return { ...o, on: false };
   const [px, py, pz, ps, yw] = l1v(f, DUCK_K); o.p = [px, py, pz]; o.s = ps; o.yaw = yw; o.hy = -0.6 * yw * (f > BEAT.duckEnter ? 1 : 0.4);
   const w = f < BEAT.duckThere ? smooth((f - BEAT.duckGo) / 3) : Math.exp(-(f - BEAT.duckThere) / 2), ph = ((f - BEAT.duckGo) / 8) * Math.PI; o.step = Math.sin(ph) * w; o.hr = -0.07 * Math.sin(ph) * w; o.p[1] += 0.035 * Math.abs(Math.cos(ph)) * w; o.sq += ring(f, BEAT.duckThere, -0.05, 4, 0.8);
-  const him = whip(f, BEAT.duckHim - 2, 5, 0.03, 0.05), us = whip(f, BEAT.duckUs - 1, 4, 0.02, 0.04); o.hy = o.hy - 0.85 * him + 0.85 * us; o.look = [-0.9 * him + 0.9 * us, 0.05]; o.lid = 0.3 + 0.16 * us; bl(808); return o;
+  const him = whip(f, BEAT.duckHim - 2, 5, 0.03, 0.05), us = whip(f, BEAT.duckUs - 1, 4, 0.02, 0.04); o.hy = o.hy - 0.45 * him + 0.45 * us; o.look = [-0.9 * him + 0.9 * us, 0.05]; o.lid = 0.3 + 0.16 * us; bl(808); return o;
 };
 
 // ================================================================ THE HAMSTER ================================================================
@@ -260,7 +260,7 @@ const beanMove = (f: number): { x: number; lean: number; hop: number; sq: number
 };
 /** THE LEAP: crouched far left, a high arc, both feet land on the plate */
 const LEAP = { x0: -0.5, h: 0.25 };
-const beanX = (f: number): number => { const id = shotAt(f).id; if (hookSide(f)) return BX + k1(clockOf(f), [[C0, -0.17], [-5, -0.17], [0, 0], [3, 0], [12, -0.17]]) + beanMove(f).x; if (id === 4) return f < BEAT.leapUp ? LEAP.x0 : f < BEAT.again3 ? LEAP.x0 + (BX - LEAP.x0) * ((f - BEAT.leapUp) / (BEAT.again3 - BEAT.leapUp)) : BX; if (id === 5 && f >= 196) return BX + 0.05 * smooth((f - 196) / 10) + beanMove(f).x; if (id === 15) return BX; return BX + beanMove(f).x; };
+const beanX = (f: number): number => { const id = shotAt(f).id; if (hookSide(f)) return BX + k1(clockOf(f), [[C0, -0.17], [-5, -0.17], [0, 0], [3, 0], [12, -0.17]]) + beanMove(f).x; if (id === 4) return f < BEAT.leapUp ? LEAP.x0 : f < BEAT.again3 ? LEAP.x0 + (BX - LEAP.x0) * ((f - BEAT.leapUp) / (BEAT.again3 - BEAT.leapUp)) : BX; if (id === 5 && f >= 196) return BX + 0.3 * smooth((f - 196) / 8) - 0.25 * smooth((f - 209) / 9) + beanMove(f).x; if (id === 15) return BX; return BX + beanMove(f).x; };
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = hookSide(f) ? 1 : shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
@@ -412,11 +412,11 @@ export const CAMS: Record<number, CK[]> = {
   12: [FR(520, BRAIN, 1.62, 0.29, 40, 0, { cy: 1.45, hy: 1.38 }), FR(575, BRAIN, 1.5, 0.3, 40, 0, { cy: 1.45, hy: 1.38, ease: "push" })],
   13: [FR(575, BRAIN, 1.52, 0.29, 40, 0, { cy: 1.2, hy: 1.38 }), FR(597, BRAIN, 1.6, 0.27, 40, 0, { cy: 0.35, hy: 1.38 }), FR(643, BRAIN, 1.54, 0.27, 40, 0, { cy: 0.35, hy: 1.38, ease: "push" })],   // (+ deskY: the lens rides up with him)
   14: [FR(643, X(-0.02), 1.62, 0.29, 40, 0, { cy: 1.0 }), FR(702, X(0.0), 1.56, 0.295, 40, 0, { cy: 1.0, ease: "push" })],
-  15: [FR(702, X(-0.1), 1.22, 0.37, 40, 0, { cy: 0.95 }), FR(744, X(-0.12), 1.17, 0.37, 40, 0, { cy: 0.95, ease: "push" })],
+  15: [FR(702, X(-0.15), 1.24, 0.37, 40, 0, { cy: 0.95 }), FR(744, X(-0.17), 1.19, 0.37, 40, 0, { cy: 0.95, ease: "push" })],
   16: [FR(744, X(0.01), 1.6, 0.5, 16, 0, { cy: 0.9 }), FR(798, X(0.01), 1.57, 0.5, 16, 0, { cy: 0.9, ease: "push" }), FR(822, X(0.01), 1.6, 0.425, 16, 0, { cy: 0.72, ease: "in" }), FR(841, X(0.01), 1.58, 0.425, 16, 0, { cy: 0.72, ease: "push" })],
 };
 /** THE JOURNEY (shot 5): round the cabinet on his side, down, and into the open back [frame, bearing (deg), distance, lens height, look x, y, z, fov] */
-export const TRIP: number[][] = [[149, 0, 3.98, 1.0, -0.03, 0.68, 0, 40], [184, 0, 3.88, 1.0, -0.03, 0.74, 0, 40], [196, -62, 3.8, 1.2, 0.02, 0.8, -0.04, 40], [207, -140, 3.75, 1.2, 0.16, 0.7, -0.1, 40], [218, -190, 3.72, 1.05, 0.2, 0.52, -0.15, 40], [250, -193, 3.6, 1.05, 0.2, 0.53, -0.15, 40]];
+export const TRIP: number[][] = [[149, 0, 3.98, 1.0, -0.03, 0.68, 0, 40], [184, 0, 3.88, 1.0, -0.03, 0.74, 0, 40], [196, -62, 3.8, 1.2, 0.02, 0.8, -0.04, 40], [207, -140, 3.75, 1.2, 0.16, 0.7, -0.1, 40], [218, -190, 3.72, 1.05, 0.16, 0.52, -0.15, 40], [250, -193, 3.6, 1.05, 0.16, 0.53, -0.15, 40]];
 /** Catmull-Rom through the keys: one flowing arc */
 const flow = (f: number, K: number[][]): number[] => { if (f <= K[0][0]) return K[0].slice(1); let i = 0; while (i < K.length - 2 && f >= K[i + 1][0]) i++; const A = K[i], B = K[i + 1]; if (f >= B[0]) return B.slice(1); const P = K[i - 1], N = K[i + 2], n = B[0] - A[0], u = (f - A[0]) / n, u2 = u * u, u3 = u2 * u; return A.slice(1).map((a, j) => { const b = B[j + 1], m0 = P && i > 1 ? ((b - P[j + 1]) / (B[0] - P[0])) * n : 0, m1 = N && i < K.length - 3 ? ((N[j + 1] - a) / (N[0] - A[0])) * n : 0; return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * b + (u3 - u2) * m1; }); };
 const tripCam = (f: number): Cam => { const [b, d, y, lx, ly, lz, fov] = flow(f, TRIP), a = (b * Math.PI) / 180; return { pos: [lx + Math.sin(a) * d, y, lz + Math.cos(a) * d], look: [lx, ly, lz], fov, roll: 0 }; };

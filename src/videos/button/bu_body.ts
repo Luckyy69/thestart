@@ -232,7 +232,7 @@ const legs = (p: Pen, s: Sit) => {
   for (const i of [far, 1 - far]) {
     const sd = i ? 1 : -1, ft = i ? s.lL : s.lR, dx = ft[0], up = ft[1], air = Math.max(sm(s.floor / 0.1), sm(up / 0.12)), X = (x: number, h: number) => x + dx * (1 - h / top), a = W * 1.0, b = W * 1.05;
     // the shoe: long, low, flat on the ground
-    { const x0 = sd * 0.02 + dx, x1 = sd * (W + 0.075) + dx, h = 0.062 * (1 - 0.2 * s.shoeSq), d = -0.02 * air; p.poly([Q(x0, up + h), Q(x0 + sd * 0.13, up + h * 1.05), Q(x1 - sd * 0.055, up + h * 0.86), Q(x1 - sd * 0.012, up + h * 0.6), Q(x1, up + d + 0.008), Q(x1 - sd * 0.012, up + d - 0.004), Q(x0, up - 0.004)], K.sh, 5); p.poly([Q(x0, up + 0.012), Q(x1 - sd * 0.004, up + d + 0.012), Q(x1 - sd * 0.012, up + d - 0.004), Q(x0, up - 0.004)], K.shDk, 0); }
+    { const x0 = sd * 0.001 + dx, x1 = sd * (W + 0.075) + dx, h = 0.062 * (1 - 0.2 * s.shoeSq), d = -0.02 * air; p.poly([Q(x0, up + h), Q(x0 + sd * 0.13, up + h * 1.05), Q(x1 - sd * 0.055, up + h * 0.86), Q(x1 - sd * 0.012, up + h * 0.6), Q(x1, up + d + 0.008), Q(x1 - sd * 0.012, up + d - 0.004), Q(x0, up - 0.004)], K.sh, 5); p.poly([Q(x0, up + 0.012), Q(x1 - sd * 0.004, up + d + 0.012), Q(x1 - sd * 0.012, up + d - 0.004), Q(x0, up - 0.004)], K.shDk, 0); }
     p.poly([Q(sd * a * 0.98, top), Q(X(sd * a, y1), up + y1 - 0.01), Q(X(sd * G, y1), up + y1 - 0.01), Q(sd * G, split), Q(0, split), Q(0, top)], K.tr, 0);
     p.poly([Q(sd * a * 0.98, top), Q(X(sd * a, y1), up + y1 - 0.01)], null, 5); p.poly([Q(sd * G, split), Q(X(sd * G, y1), up + y1 - 0.01)], null, 4.4);
     p.poly([Q(X(sd * G, y0), up + y1), Q(X(sd * b, y0), up + y1), Q(X(sd * b, y0), up + y0), Q(X(sd * G, y0), up + y0)], turn, 5);
