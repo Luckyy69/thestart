@@ -43,7 +43,7 @@ def fallpath(C):
     B = C["beats"]; a, z = B["falls"], B["plop"]; u = np.linspace(0, 1, len(FALLING)) ** 1.25; return [(a + (z - a) * q, m) for q, m in zip(u, FALLING)]
 
 # how loud every scene is on its own, before anything ducks it (LUFS, momentary maximum)
-LEVEL = dict(show1=-17, show2=-18, show3=-18.5, show4=-19.5, jing1=-14.5, jing2=-15, jing3=-15.5, jing4=-16.5, giant=-16.5, slow=-22, clicks=-19, doubt=-24, weird=-17, blue=-16.5, error=-16.5, puzzled=-20, hall=-19, faster=-17.5, tired=-18.5, closing=-22, peel=-20, fall=-14.5, empty=-23, silly=-19, wake=-18.5, lid=-18, gold=-13, jing6=-13, outro=-17, glance=-21, newword=-18.5)
+LEVEL = dict(show1=-17, show2=-18, show3=-18.5, show4=-19.5, jing1=-14.5, jing2=-15, jing3=-15.5, jing4=-16.5, giant=-16.5, slow=-22, clicks=-19, doubt=-24, weird=-17, blue=-16.5, error=-16.5, puzzled=-20, hall=-19, faster=-17.5, tired=-18.5, closing=-22, peel=-20, fall=-14.5, empty=-23, silly=-19, wake=-18.5, lid=-18, gold=-16, jing6=-14.7, outro=-17, glance=-21, newword=-18.5)
 
 def play(C, N, cache):
     """-> {scene name: stereo bus}. C = cues.mjs"""

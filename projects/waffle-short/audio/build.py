@@ -201,9 +201,9 @@ for a in CUTS:
 sm = lambda x, s=.05: ndimage.uniform_filter1d(np.interp(FR, np.arange(TOTAL + 1), np.append(x, x[0])), ns(s), mode="wrap"); fnum = np.arange(TOTAL)
 def noise2(slope, lo, hi, lev): q_ = rng(int(lo * 7 + hi)); x = circ(lambda z: bp(z, lo, hi, 1), np.stack([colored(N, q_, slope), colored(N, q_, slope)])); return x * lev / x.std()
 gust = lambda k, q: .6 + .4 * np.sin(TAU * k * TIME * SR / N + q)      # (whole numbers of gusts in the film: it closes over the loop)
-ROOMTONE = noise2(1.2, 90, 1800, .0045)
+ROOMTONE = .7 * noise2(1.2, 90, 1800, .0064) + .7 * noise2(1.2, 90, 1790, .0064)[:1]      # (half of it the same on both sides: the quiet beat holds in mono too)
 isin = lambda *k_: np.array([1.0 if any(SH[i] <= f < SH.get(i + 1, TOTAL) for i in k_) else 0.0 for f in fnum])
-WINDF = .5 * isin(1, 2, 3, 4, 5, 6, 7, 15, 17, 19, 20, 21) * np.where((fnum >= FREEZE) & (fnum < RESUME), 0, 1) + np.interp(fnum, [SH[16] - 1, SH[16], OFF, CLOUD, PLOP, SH[17] - 1, SH[17]], [0, 2.8, 5.8, 5.4, 3.2, 1.8, 0])
+WINDF = .5 * isin(1, 2, 3, 4, 5, 6, 7, 15, 17, 19, 20, 21) * np.where((fnum >= FREEZE) & (fnum < RESUME), 0, 1) + np.interp(fnum, [SH[16] - 1, SH[16], OFF, CLOUD, PLOP, SH[17] - 1, SH[17]], [0, 4.0, 8.6, 8.0, 4.6, 2.4, 0])
 WINDS = (noise2(.9, 170, 520, .0042) * gust(9, 0) + noise2(.8, 420, 1250, .0036) * gust(13, 2) + noise2(.7, 1000, 3000, .0016) * gust(7, 4)) * sm(WINDF, .06)      # THE WIND: three wide bands that swell one after the other: air over clouds, never a whistle (no narrow band); in the fall it is all round him
 amb = ROOMTONE + WINDS + noise2(1.1, 80, 400, .0050) * sm(isin(8, 9)) + noise2(1.0, 150, 900, .0036) * sm(isin(10, 11, 12, 13, 14, 18))
 
