@@ -24,7 +24,7 @@ export const HOOK_OUT = 66, HOOK_TOP = 0.118, HOOK_BOTTOM = 0.3, HOOK_SIZE = 116
 export const HOOK_PULSE = [30];
 export const CAP_OFF: [number, number] = [0, 66];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 48, 0.8], [48, 79, 0.8], [79, 104, 0.8], [104, 131, 0.79], [131, 168, 0.8], [168, 203, 0.8], [203, 218, 0.8], [218, 242, 0.805], [242, 270, 0.76], [270, 312, 0.78], [312, 345, 0.76], [345, 424, 0.805], [424, 463, 0.8], [463, 526, 0.8], [526, 545, 0.8], [545, 564, 0.775], [564, 590, 0.76], [590, 665, 0.8], [665, 712, 0.775], [712, 753, 0.805], [753, TOTAL + 1, 0.785]];
+export const CAP_Y: [number, number, number][] = [[0, 48, 0.8], [48, 79, 0.8], [79, 104, 0.8], [104, 131, 0.79], [131, 168, 0.8], [168, 203, 0.8], [203, 218, 0.8], [218, 242, 0.805], [242, 270, 0.76], [270, 312, 0.78], [312, 345, 0.76], [345, 424, 0.805], [424, 463, 0.8], [463, 526, 0.8], [526, 545, 0.8], [545, 564, 0.8], [564, 590, 0.76], [590, 665, 0.8], [665, 712, 0.8], [712, 753, 0.805], [753, TOTAL + 1, 0.785]];
 /** THE BEAT: 852 frames = 57 beats; beat k starts at frame k * 14.947 = sample k * 23915.79 */
 export const LOOP_N = 57, BEATS = 57, BEAT0 = 0;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -125,9 +125,9 @@ export const WL = -0.42;
 export const DEEP: V3 = [400, 0, 0], ROOM: V3 = [800, 0, 0];
 export const STAGE = { z: -42, spk: 8.6, w: 5.8, h: 7.2 };
 /** the hippo (its waterline point), its button, the BASS desk behind it */
-export const HIP = { x: 1.86, z: -10.4 }, DESK = { x: 1.86, z: -11.9, w: 2.1, h: 1.28 };
+export const HIP = { x: 1.86, z: -10.4 }, DESK = { x: 1.86, z: -11.9, w: 2.1, h: 1.62 };
 /** the counter of the laboratory raft: its top, its front face */
-export const COUNTER = { top: 0.97, z0: 0.36, z1: 0.66 };
+export const COUNTER = { top: 0.97, post: 0.66, z0: 0.36, z1: 0.66 };
 /** the low broad gunwale of a raft that is framed close: top, z */
 export const WALL = { top: 0.4, z0: 0.4, z1: 0.56 };
 /** (the group picture) the wall between the two rows, the platform of the back row */
@@ -353,7 +353,7 @@ const beanAct = (f0: number): Pose => {
   }
   if (id === 11) { const R = BEAT.silentRing; listen(o, f, 0); const z = smooth((f - 338) / 3); o.eyeK = 0.7 * z; o.brow = 4 + 9 * z; if (z > 0.4) o.mouth = "o"; void R; return o; }
   if (id === 12) {
-    const F = BEAT.off1, on = f < F; put(o, danceAt("guard", on ? b : 25, on ? 1.05 : 1)); strict(o); if (!on) { o.hop = 0; o.sq = -0.09 + ring(f, F, 0.05, 4, 0.9); o.lean = -0.17; o.bend = 0.17; o.brow = T(f, [[F, -9], [F + 5, 9]]); o.lidL = o.lidR = 0.2 * (1 - smooth((f - F) / 3)); o.eyeK = 0.5 * smooth((f - F) / 4); o.mouth = "flat"; o.look = [T(f, [[F, 0], [F + 5, 0], [F + 8, 0.9], [F + 13, 0.9]]), 0]; } return o;
+    const F = BEAT.off1, on = f < F; put(o, danceAt("guard", on ? b : 25, on ? 1.05 : 1)); strict(o); if (!on) { o.hop = 0; o.sq = -0.09 + ring(f, F, 0.05, 4, 0.9); o.lean = -0.1; o.bend = 0.12; o.brow = T(f, [[F, -9], [F + 5, 9]]); o.lidL = o.lidR = 0.2 * (1 - smooth((f - F) / 3)); o.eyeK = 0.5 * smooth((f - F) / 4); o.mouth = "flat"; o.look = [T(f, [[F, 0], [F + 5, 0], [F + 8, 0.9], [F + 13, 0.9]]), 0]; } return o;
   }
   if (id === 17) { put(o, danceAt("guard", b, 0.8)); o.mouth = "wobble"; o.mk = 1; o.brow = 11; o.worry = 9; o.eyeK = 0.55; o.look = [T(f, [[545, 0], [551, 0.8], [555, 0.8], [558, 0]]), T(f, [[545, 0.85], [549, 0.03]])]; o.shrug += 0.04; return o; }
   if (id === 18) { put(o, danceAt("guard", b, 0.75)); strict(o, 0.8); o.look = [T(f, [[564, 0], [570, -0.9], [576, -0.9], [579, 0.9], [586, 0.9], [589, 0]]), 0]; return o; }
@@ -444,7 +444,7 @@ export const CAMS: Record<number, CK[]> = {
   4: [PT(104, [-3.5, 2.0, -3.4], [-3.72, 0.8, -15]), PT(131, [-3.5, 1.95, -4.0], [-3.72, 0.82, -15], 40, "push")],
   5: [FR(131, RB("bean"), 1.62, 0.295, { cy: 1.5 }), FR(168, RB("bean"), 1.57, 0.295, { cy: 1.5, ease: "push" })],
   6: [FR(168, HP, 3.3, 0.6, { hy: 0, cy: 1.5, yaw: -36 }), FR(203, HP, 2.4, 0.6, { hy: 0.02, cy: 0.42, yaw: -36, ease: "in" })],
-  7: [PT(203, [0, 6.2, 9.5], [0, -0.9, -8]), PT(218, [0, 5.2, 8.5], [0, -0.7, -8], 40, "push")],
+  7: [PT(203, [0, 6.2, 9.5], [0, -1.4, -8]), PT(218, [0, 5.2, 8.5], [0, -1.2, -8], 40, "push")],
   8: [FR(218, RB("lady"), 1.72, 0.32, { cy: 1.25 }), FR(242, RB("lady"), 1.64, 0.315, { cy: 1.25, ease: "push" })],
   9: [FR(242, RX("lab"), 1.6, 0.42, { cy: 1.45 }), FR(270, RX("lab"), 1.52, 0.42, { cy: 1.35, ease: "push" })],
   10: [PT(270, D3(0, -1.5, 8), D3(-0.6, -7, -8), 50), PT(BEAT.bottom, D3(0, -44, 64), D3(0, -92, -9), 50, "in"), PT(312, D3(0, -47, 58), D3(0, -92, -9), 50, "push")],
@@ -454,13 +454,13 @@ export const CAMS: Record<number, CK[]> = {
   14: [FR(424, HP, 2.5, 0.6, { hy: 0, cy: 0.7 }), FR(463, HP, 2.25, 0.6, { hy: 0, cy: 0.75, ease: "push" })],
   15: [FR(463, [22, 0, 0], 1.72, 0.45, { cy: 1.3 }), FR(526, [22, 0, 0], 1.66, 0.45, { cy: 1.3, ease: "push" })],
   16: [FR(526, [-24, 0, 0.2], 1.98, 0.56, { cy: 1.6 }), FR(545, [-24, 0, 0.2], 1.92, 0.56, { cy: 1.6, ease: "push" })],
-  17: [FR(545, RX("post"), 1.158, 0.47, { cy: 1.6 }), FR(564, RX("post"), 1.12, 0.47, { cy: 1.6, ease: "push" })],
+  17: [FR(545, RX("post"), 1.158, 0.4, { cy: 1.6 }), FR(564, RX("post"), 1.13, 0.4, { cy: 1.6, ease: "push" })],
   18: [FR(564, RX("lab"), 1.7, 0.42, { cy: 1.45 }), FR(590, RX("lab"), 1.62, 0.42, { cy: 1.35, ease: "push" })],
   19: [FR(590, ROOM, 1.86, 0.36, { cy: 1.0 }), FR(619, ROOM, 1.82, 0.36, { cy: 1.0, ease: "push" })],
   20: [FR(619, ROOM, 1.82, 0.36, { cy: 1.0 }), FR(665, ROOM, 1.8, 0.36, { cy: 1.0, ease: "push" })],
-  21: [FR(665, RX("post"), 1.158, 0.45, { cy: 1.7 }), FR(712, RX("post"), 1.1, 0.45, { cy: 1.7, ease: "push" })],
-  22: [FR(712, RB("bean"), 1.66, 0.315, { cy: 1.3 }), FR(753, RB("bean"), 1.64, 0.315, { cy: 1.5, ease: "push" })],
-  23: [FR(753, RX("lab"), 1.74, 0.485, { cy: 1.45 }), FR(805, RX("lab"), 1.66, 0.485, { cy: 1.35, ease: "push" })],
+  21: [FR(665, RX("post"), 1.158, 0.42, { cy: 1.7 }), FR(712, RX("post"), 1.12, 0.42, { cy: 1.7, ease: "push" })],
+  22: [FR(712, RB("bean"), 1.66, 0.315, { cy: 1.3 }), FR(753, RB("bean"), 1.64, 0.315, { cy: 2.7, ease: "push" })],
+  23: [FR(753, RX("lab"), 1.74, 0.505, { cy: 1.45 }), FR(805, RX("lab"), 1.66, 0.505, { cy: 1.35, ease: "push" })],
 };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

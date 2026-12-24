@@ -20,7 +20,7 @@ export const Labels: React.FC = () => {
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <svg width="100%" height="100%" viewBox={`0 0 ${OW} ${OH}`} style={{ position: "absolute", left: 0, top: 0 }}>
-        <Plate s="+12%" x={0.345 * OW} y={0.2 * OH} cap={122} bg="#ff2f7a" lo="#a81a50" k={k} />
+        <Plate s="+12%" x={0.325 * OW} y={0.2 * OH} cap={122} bg="#ff2f7a" lo="#a81a50" k={k} />
       </svg>
     </AbsoluteFill>
   );
