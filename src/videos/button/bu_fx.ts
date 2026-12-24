@@ -45,7 +45,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   const g0 = clockOf(f), hk = hookSide(f);
   // ---- the bump: two or three soft puffs at the foot of the cabinet
   const foot = (b: number, u: number, sd: number) => roll([CAB.x - 0.05, 0.05, CAB.z + 0.42], 0.6, u, g0 - b, sd, 3, 0.04, 1.2, "gold");
-  if (id === 1 && hk) foot(BEAT.clack0, 0.16, 3); if (id === 2) foot(BEAT.again1, 0.2, 5); if (id === 3) foot(BEAT.again2, 0.2, 7); if (id === 14) foot(BEAT.press4, 0.14, 9);
+  if (id === 1 && hk) foot(BEAT.clack0, 0.26, 3); if (id === 2) foot(BEAT.again1, 0.32, 5); if (id === 3) foot(BEAT.again2, 0.32, 7); if (id === 14) foot(BEAT.press4, 0.24, 9);
   // ---- THE LEAP: he lands with his whole weight
   if (id === 4) { roll([PLATE.x, 0.05, PLATE.z + 0.2], 0.6, 0.34, f - BEAT.again3, 11, 6, 0.06, 1.3, "gold"); foot(BEAT.again3, 0.22, 15); }
   // ---- the row: one little puff per step
