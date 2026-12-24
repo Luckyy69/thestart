@@ -21,12 +21,12 @@ const leafGeo = () => {
   for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { put(i, j); put(i + 1, j); put(i + 1, j + 1); put(i, j); put(i + 1, j + 1); put(i, j + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); LEAF = g; return g;
 };
-let LFM: THREE.Material | null = null; const leafMat = () => { if (!LFM) { LFM = cleanMat().clone(); const src = cleanMat(); LFM.onBeforeCompile = src.onBeforeCompile; LFM.customProgramCacheKey = () => "lrLeafDS"; LFM.side = THREE.DoubleSide; } return LFM; };
+let LFM: THREE.Material | null = null; const leafMat = () => { if (!LFM) { LFM = cleanMat().clone(); const src = cleanMat(); LFM.onBeforeCompile = (s, r) => { src.onBeforeCompile.call(LFM as THREE.Material, s, r); s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.85;"); }; LFM.customProgramCacheKey = () => "lrLeafDS"; LFM.side = THREE.DoubleSide; } return LFM; };
 /** a leaf of length L from the point p, toward az (deg, 0 = +z), lifted by el (deg) */
 export const leaf = (B: Bat, p: [number, number, number], L: number, az: number, el: number, col: string, w = 1, roll = 0) => {
   const g = leafGeo().clone(), c = g.getAttribute("color") as THREE.BufferAttribute, K = new THREE.Color(col); for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * K.r, c.getY(i) * K.g, c.getZ(i) * K.b);
   B.add(g, leafMat(), new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler((-el * Math.PI) / 180, (az * Math.PI) / 180, (roll * Math.PI) / 180, "YXZ")), new THREE.Vector3(L * w, L, L)));
 };
-export const GREENS = ["#2f9e4a", "#1f8456", "#57b83e", "#157060", "#8ccc3a"];
+export const GREENS = ["#3cb84e", "#2aa060", "#6cd040", "#229078", "#a0e040"];
 /** a low clump of broad leaves fanning out over an edge */
 export const clump = (B: Bat, p: [number, number, number], L: number, n: number, az0: number, az1: number, el: number, seed: number) => { for (let i = 0; i < n; i++) { const h = (q: number) => hash2(seed + i * 1.7, q), u = n > 1 ? i / (n - 1) : 0.5; leaf(B, [p[0] + 0.12 * L * (h(1) - 0.5), p[1] - 0.05 * L * h(5), p[2] + 0.12 * L * (h(2) - 0.5)], L * (0.75 + 0.4 * h(3)), az0 + (az1 - az0) * u + 14 * (h(4) - 0.5), el * (0.5 + 0.9 * h(6)), GREENS[Math.floor(h(7) * GREENS.length)], 1.05, 24 * (h(8) - 0.5)); } };

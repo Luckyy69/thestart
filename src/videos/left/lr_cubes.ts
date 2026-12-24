@@ -14,11 +14,11 @@ export class Cubes {
   root = new THREE.Group(); private up = new THREE.Group(); private things: THREE.Group[] = []; private sky = new THREE.Group(); private pink = new THREE.Group(); private table = new THREE.Group(); private front = new THREE.Group(); private cl: CloudCards; private cl2: CloudCards;
   constructor() {
     const C = cleanMat(), R = this.root; R.position.set(...CUBES);
-    const world = (g: THREE.Group, a: [string, string], b: [string, string], c: [string, string], fl: string, led: [string, string], ins: [string, string]) => {
+    const world = (g: THREE.Group, a: [string, string], b: [string, string], c: [string, string], fl: string, led: [string, string], ins: [string, string], up = 0) => {
       const B = new Bat(); B.box(C, -40, -0.6, -60, 40, -0.4, 6, fl); blk(B, -6.6, -2.4, -0.5, 3.4, -9.4, -5.2, a, 0.2, C); blk(B, 1.9, 5.7, -0.5, 2.3, -8.6, -4.8, b, 0.2, C); blk(B, 3.0, 6.0, 2.32, 5.0, -8.4, -5.4, c, 0.2, C); blk(B, -9, -3.6, -0.5, 7.4, -17, -11.6, c, 0.24, C); blk(B, 5.5, 11, -0.5, 9, -20, -14.6, a, 0.24, C); blk(B, -1.6, 2.2, -0.5, 1.4, -14, -10.2, b, 0.2, C);
-      blk(B, -3, 3, 0, DESK.top, DESK.z0, DESK.z1, led, 0.06, C); for (let i = -2; i <= 2; i++) blk(B, i * 0.8 - 0.34, i * 0.8 + 0.34, 0.06, 0.56, DESK.z1 - 0.1, DESK.z1 + 0.012, i & 1 ? ins : led, 0.04, C); B.build(g, true); R.add(g);
+      blk(B, -3, 3, 0, DESK.top + up, DESK.z0, DESK.z1, led, 0.06, C); for (let i = -2; i <= 2; i++) blk(B, i * 0.8 - 0.34, i * 0.8 + 0.34, 0.06, 0.56, DESK.z1 - 0.1, DESK.z1 + 0.012, i & 1 ? ins : led, 0.04, C); B.build(g, true); R.add(g);
     };
-    world(this.sky, ["#58b0e8", "#a0e8f8"], ["#f08ab8", "#ffc8dc"], ["#ffc04a", "#ffe89a"], "#8ae0d0", ["#e88a3a", "#ffd45a"], ["#e0588a", "#ff9ac0"]); world(this.pink, ["#a878f0", "#d8b8ff"], ["#ffb04a", "#ffe08a"], ["#4ac0d8", "#a0f0f0"], "#ff9ac0", ["#6a4ad8", "#b08aff"], ["#ffb83a", "#ffe07a"]);
+    world(this.sky, ["#58b0e8", "#a0e8f8"], ["#f08ab8", "#ffc8dc"], ["#ffc04a", "#ffe89a"], "#8ae0d0", ["#e88a3a", "#ffd45a"], ["#e0588a", "#ff9ac0"]); world(this.pink, ["#a878f0", "#d8b8ff"], ["#ffb04a", "#ffe08a"], ["#4ac0d8", "#a0f0f0"], "#ff9ac0", ["#6a4ad8", "#b08aff"], ["#ffb83a", "#ffe07a"], 0.05);
     // blocks the things land on
     const S = new Bat(); blk(S, -1.02, -0.36, 0, 0.62, -1.08, -0.42, ["#1ea090", "#6ae8c8"], 0.05, C); blk(S, 0.36, 1.02, 0, 0.5, -1.86, -1.14, ["#8a5ae0", "#c8a0ff"], 0.05, C); S.build(this.sky, true);
     // UP
@@ -31,8 +31,8 @@ export class Cubes {
   }
   update(id: number, f: number) {
     const pk = SHOTS[id - 1].look === "pinkCubes"; this.pink.visible = pk; this.sky.visible = !pk;
-    if (!pk) { const y = upAt(f); this.up.position.set(0.0, y, -1.0); FALL.forEach((q, i) => { const o = fallAt(i, f), g = this.things[i]; g.position.set(q.x, q.y + o.dy, q.z); g.rotation.z = o.rot; const k = 1 + o.sq; g.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k)); }); }
-    else { this.table.rotation.y = -spinAt(f); const k = frontAt(f); this.front.visible = k > 0.01; this.front.position.set(0, 1.3 + 0.62 * k, -0.62); this.front.scale.setScalar(Math.max(0.01, k)); }
+    if (!pk) { const y = upAt(f); this.up.position.set(-0.04, y + 0.02, -1.0); this.up.scale.setScalar(0.86); FALL.forEach((q, i) => { const o = fallAt(i, f), g = this.things[i]; g.position.set(q.x, q.y + o.dy, q.z); g.rotation.z = o.rot; const k = 1 + o.sq; g.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k)); }); }
+    else { this.table.rotation.y = -spinAt(f); const k = frontAt(f); this.front.visible = k > 0.01; this.front.position.set(0, 1.3 + 0.61 * k, -0.62); this.front.scale.setScalar(Math.max(0.01, 0.53 * k)); }
     this.cl.update(f / FPS, new THREE.Color("#ffffff"), 0.95); this.cl2.update(f / FPS, new THREE.Color("#ffffff"), 0.95);
   }
 }

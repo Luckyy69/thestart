@@ -20,11 +20,11 @@ const offL = mk({ lit: [1.46, 1.22, 0.92], shade: [0.42, 0.5, 0.96], lift: [0.03
 const stuL = mk({ ...cubeL, lit: [1.44, 1.28, 1.08], shade: [0.62, 0.52, 0.94] });
 const gateL = mk({ ...goldL, lit: [1.52, 1.24, 0.9], shade: [0.54, 0.46, 0.78] });
 const L = (light: LightPreset, c: string[], e: number[], sat: number, fog: [string, number, number], sunAz: number, sunEl: number, bounce: C3, shadowMin = 10): LookDef => ({ light, sky: { c, e }, fog, sat, bounce, sunAz, sunEl, near: 0.05, shadowMin, cardGain: 1.03 });
-const flat = (c: string) => [c, c, c, c, c], E = [0, 8, 19, 32, 50], EI = [0, 4, 11, 21, 38], GS = ["#fff0b8", "#ffdf98", "#ffc684", "#8fdcd8", "#3fb0d8"];
+const flat = (c: string) => [c, c, c, c, c], E = [0, 8, 19, 32, 50], EI = [0, 4, 11, 21, 38], GS = ["#fff4c0", "#ffe9a8", "#9fe6d4", "#46c4dc", "#2a9cd8"];
 export const LOOKS: Record<Look, LookDef> = {
   gold: L(goldL, GS, EI, 1.2, ["#ffdca4", 16, 190], 128, 30, [0.14, 0.08, 0.04], 34),
   thinkL: L(thinkLt, ["#ffd890", "#ffc684", "#f0a080", "#58b8c0", "#2f90c0"], EI, 1.2, ["#ffc684", 12, 120], 128, 30, [0.12, 0.07, 0.06], 34),
-  sunset: L(setL, ["#ffe07a", "#ffae5a", "#ff7a6a", "#e0508a", "#8a3aa8"], EI, 1.2, ["#ff9a70", 16, 170], 90, 34, [0.18, 0.06, 0.06], 34),
+  sunset: L(setL, ["#fff0a0", "#ffd078", "#ffa884", "#ff86a8", "#cc66c8"], EI, 1.2, ["#ff9a70", 16, 170], 90, 34, [0.18, 0.06, 0.06], 34),
   hallDark: L(hallD, flat("#12325c"), E, 1.16, [hallD.fog, 8, 60], -90, 13, [0.03, 0.08, 0.14], 16),
   hallSun: L(hallS, ["#ffe070", "#ffb040", "#ff8a3a", "#f0605a", "#c83a70"], EI, 1.2, [hallS.fog, 10, 90], -90, 13, [0.2, 0.08, 0.06], 16),
   cubes: L(cubeL, ["#e8fff4", "#b8f4f0", "#78dcf4", "#48b8f4", "#2f94ee"], EI, 1.2, ["#b8f0f4", 20, 120], 50, 48, [0.1, 0.1, 0.09]),

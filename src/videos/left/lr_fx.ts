@@ -50,11 +50,11 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- BOING: the floor block, up and down
   if (id === 3) { for (const L of [BEAT.boing, BEAT.down]) roll([0, 0.03, 0.2], 1.1, 0.24, f - L, L, 5, 0.03, 1.2); }
   // ---- the slabs grind apart
-  if (id === 5) { const k = slabAt(f); if (f > BEAT.slabs - 1 && f < BEAT.slabsOpen + 12) for (const sd of [-1, 1]) for (let j = 0; j < 7; j++) { const h = (q: number) => hash2(j + sd * 5, q), g = ((f - BEAT.slabs) / 11 + h(1)) % 1; pf(P(HALL, sd * (0.2 + 2.45 * k + 0.5 * h(2)), 0.08 + 0.42 * g, SLAB_Z + 0.5 + 0.5 * h(3)), 0.62 * Math.sin(Math.PI * g) * (1 - smooth((f - BEAT.slabsOpen) / 11)), j, 1, 0.8, "gold"); } }
+  if (id === 5) { const k = slabAt(f); if (f > BEAT.slabs - 1 && f < BEAT.slabsOpen + 12) for (const sd of [-1, 1]) for (let j = 0; j < 7; j++) { const h = (q: number) => hash2(j + sd * 5, q), g = ((f - BEAT.slabs) / 11 + h(1)) % 1; pf(P(HALL, sd * (0.2 + 1.3 * k + 0.5 * h(2)), 0.08 + 0.42 * g, SLAB_Z + 0.5 + 0.5 * h(3)), 0.62 * Math.sin(Math.PI * g) * (1 - smooth((f - BEAT.slabsOpen) / 11)), j, 1, 0.8, "gold"); } }
   // ---- the cubes and the pillow land
   if (id === 7) FALL.forEach((q, i) => roll(P(CUBES, q.x, q.y + 0.02, q.z + q.s * 0.4), q.s * 1.1, 0.17, f - q.L, 40 + i, 3, 0.04, 1));
   // ---- the question block lands: every, single, TIME
-  if (pl === "office") { const L = id === 12 ? BEAT.tile1 : id === 13 ? BEAT.every + 1 : id === 14 ? BEAT.single + 1 : BEAT.time + 1; roll(P(OFFICE, 0, DESK.top + 0.01, 0.84), 0.24, 0.13 + 0.03 * (id - 12), f - L, id, 4); if (id === 15) for (const sd of [-1, 1]) roll(P(OFFICE, sd * 0.74, DESK.top + 0.01, 0.8), 0.5, 0.2, f - L - 1, 60 + sd, 4); }
+  if (pl === "office") { const L = id === 12 ? BEAT.tile1 : id === 13 ? BEAT.every + 1 : id === 14 ? BEAT.single + 1 : BEAT.time + 1; roll(P(OFFICE, 0, DESK.top + 0.01, 0.62), 0.24, 0.13 + 0.03 * (id - 12), f - L, id, 4); if (id === 15) for (const sd of [-1, 1]) roll(P(OFFICE, sd * 0.42, DESK.top + 0.01, 0.7), 0.5, 0.2, f - L - 1, 60 + sd, 4); }
   // ---- the halves close
   if (id === 20) for (const sd of [-1, 1]) roll([sd * 0.6, COURT + 0.7, WALLZ + 1.8], 3, 1.6, f - BEAT.folded, 70, 4, 0.2, 1);
   // ---- the run and the splash

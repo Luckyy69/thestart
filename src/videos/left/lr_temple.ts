@@ -57,7 +57,7 @@ export class Temple {
     blk(G, -6.4, 6.4, COURT, COURT + 0.3, -20.3, -18.4, HOT, 0.06); blk(G, -5.9, 5.9, COURT + 0.28, COURT + 0.58, -20.3, -19.1, HOT, 0.06);
     for (const s of [-1, 1]) for (const [x0, x1, z0, z1] of [[1.5, 1.8, -17.6, -12], [4.9, 5.2, -17.6, -12], [1.5, 5.2, -17.6, -17.3], [1.5, 5.2, -12.3, -12]] as number[][]) blk(G, s * x0, s * x1, COURT, COURT + 0.34, z0, z1, HOT, 0.05);
     // the causeway: a broad low wall right across the court, seen a hair from above
-    courses(G, -8, 8, COURT, WAY.y - 0.16, WAY.z - 0.8, WAY.z + 0.62, 2, 7, DEEP, { gap: 0.04, r: 0.07, seed: 5 }); blk(G, -8.2, 8.2, WAY.y - 0.18, WAY.y, WAY.z - 0.9, WAY.z + 0.74, ["#d8925a", "#ffdc98"], 0.06);
+    courses(G, -8, 8, COURT, WAY.y - 0.16, WAY.z - 0.8, WAY.z + 0.3, 2, 7, DEEP, { gap: 0.04, r: 0.07, seed: 5 }); blk(G, -8.2, 8.2, WAY.y - 0.18, WAY.y, WAY.z - 0.9, WAY.z + 0.42, ["#d8925a", "#ffdc98"], 0.06); for (let i = -7; i <= 7; i++) blk(G, i * 0.98 + 0.5 - 0.3, i * 0.98 + 0.5 + 0.3, WAY.y - 0.86, WAY.y - 0.3, WAY.z + 0.2, WAY.z + 0.38, ["#1c8a96", "#3cc8b4"], 0.05);
     // far terraces and green hills behind
     for (const [x, z, w, h, c] of [[-14, -34, 9, 5.4, "#d8a868"], [-16, -34, 5, 7.2, "#e8bc78"], [15, -38, 10, 4.6, "#d8a868"], [17, -38, 6, 6.6, "#e8bc78"]] as [number, number, number, number, string][]) blk(G, x - w / 2, x + w / 2, COURT, COURT + h, z - 4, z, [mixH(c, "#a05a6a", 0.3), c], 0.12);
     G.build(R, true);
@@ -68,12 +68,13 @@ export class Temple {
     Lf.build(R, true);
     // ---------------- BEAN's terrace: the parapet with five square tiles in its top, big reliefs on its front
     const P = new Bat(); blk(P, -3, 3, 0.1, PARA.top - 0.1, PARA.z0 + 0.1, PARA.z1 - 0.06, ["#b0603c", "#e09a54"], 0.03); blk(P, -3.05, 3.05, PARA.top - 0.13, PARA.top, PARA.z0, PARA.z1, ["#d88e50", "#f8cc86"], 0.03);
+    blk(P, -3, 3, PARA.top - 0.1, PARA.top + 0.006, 0.54, 0.98, ["#14607a", "#1a7a8c"], 0.004);
     for (let i = -3; i <= 3; i++) blk(P, i * 0.62 - 0.27, i * 0.62 + 0.27, 0.16, 0.66, PARA.z1 - 0.1, PARA.z1 - 0.01, i % 2 ? ["#1c8a96", "#3cc8b4"] : ["#c87446", "#f0b466"], 0.03);
     B.m.clear(); P.box(L, -3, -0.1, -1.4, -0.62, 0, 0.36, "#e8ac66"); P.box(L, 0.62, -0.1, -1.4, 3, 0, 0.36, "#e8ac66"); P.box(L, -0.62, -0.1, -1.4, 0.62, 0, -0.55, "#e8ac66");
     blk(P, -3, 3, COURT, -0.02, -1.5, -1.3, DEEP, 0.05); P.build(R, true);
     const Lc = new Bat(); for (const s of [-1, 1]) { clump(Lc, [s * 0.98, 0.86, -0.55], 0.52, 5, s * -40 - 45, s * -40 + 45, 34, 80 + s); clump(Lc, [s * 1.5, 0.9, -0.8], 0.7, 5, s * -30 - 50, s * -30 + 50, 44, 90 + s); } void leaf; Lc.build(R, true);
-    const lb = new Bat(); blk(lb, -0.6, 0.6, -0.95, 0, -0.52, 0.33, ["#c86a4a", "#ffc878"], 0.05); blk(lb, -0.42, 0.42, -0.78, -0.2, 0.28, 0.345, ["#1c8a96", "#3cc8b4"], 0.03); lb.build(this.lift, true); R.add(this.lift);
-    for (let i = 0; i < 5; i++) { const mat = new THREE.MeshLambertMaterial({ color: "#ffffff" }), m = new THREE.Mesh(rbox(0.142, 0.05, 0.2, 0.018), mat); m.position.set((i - 2) * 0.165, PARA.top, 0.7); m.receiveShadow = true; m.frustumCulled = false; R.add(m); this.tiles.push({ m, mat }); }
+    const lb = new Bat(); blk(lb, -0.6, 0.6, -1.4, 0, -0.52, 0.31, ["#c86a4a", "#ffc878"], 0.05); blk(lb, -0.42, 0.42, -1.2, -0.3, 0.27, 0.33, ["#1c8a96", "#3cc8b4"], 0.03); lb.build(this.lift, true); R.add(this.lift);
+    for (let i = 0; i < 5; i++) { const mat = new THREE.MeshLambertMaterial({ color: "#ffffff" }), m = new THREE.Mesh(rbox(0.158, 0.06, 0.3, 0.02), mat); m.position.set((i - 2) * 0.186, PARA.top, 0.76); m.receiveShadow = true; m.frustumCulled = false; R.add(m); this.tiles.push({ m, mat }); }
     this.clouds = new CloudCards(R, "lrT", [[-17, 25, 22], [16, 22, 20], [2, 33, 26], [-34, 18, 22], [34, 20, 22]], 380, 0, "#fff8e0", "#ffe4b8", "#ffb888", "#e88a80", -1); void sm; void ramp; void rbox; void TRS; void texMat;
   }
   update(id: number, f: number) {
@@ -82,7 +83,7 @@ export class Temple {
     this.face.position.z = 0.1 + fa.out; for (const i of [0, 1]) { const s = i ? 1 : -1, b = fa.brow; this.brow[i].position.set(s * 0.98, 0.98 - 0.36 * b, 0.86 + 0.06 * b); this.brow[i].rotation.z = s * (0.2 * b - 0.04); this.lids[i].scale.y = Math.max(0.02, 0.3 + 0.75 * fa.lid - 0.15 * Math.max(0, 1 - b)); this.pup[i].position.set(s * 0.92 + 0.26 * fa.look[0], 0.2 - 0.2 * fa.look[1], 0.94); }
     if (o > 0.01) { const p = pudAt(f); this.pud.set(p.a * 0.55, p.ph, p.dent); }
     const l = liftAt(f); this.lift.position.y = l; this.lift.visible = true;
-    this.tiles.forEach(({ m, mat }, i) => { const { k, red } = tileAt(i, f), u = Math.min(1, k); mat.color.set("#b87048").lerp(new THREE.Color("#ffd84a"), u).lerp(new THREE.Color("#ff3a4a"), red * u); mat.emissive.set("#000000").lerp(new THREE.Color("#ffb020"), 0.75 * u).lerp(new THREE.Color("#e01a34"), red * u * 0.9); m.position.y = PARA.top + 0.012 + 0.03 * k; });
+    this.tiles.forEach(({ m, mat }, i) => { const { k, red } = tileAt(i, f), u = Math.min(1, k); mat.color.set("#2aa49a").lerp(new THREE.Color("#ffd84a"), u).lerp(new THREE.Color("#ff3a4a"), red * u); mat.emissive.set("#000000").lerp(new THREE.Color("#ffb020"), 0.75 * u).lerp(new THREE.Color("#e01a34"), red * u * 0.9); m.position.y = PARA.top - 0.006 + 0.045 * k; });
     const s = shotAt(f).look === "sunset" && !hk; this.clouds.update((spin ? c : f) / FPS, new THREE.Color(s ? "#ffb8a0" : "#ffffff"), id === 4 ? 0.4 : s ? 0.85 : 0.95);
   }
 }

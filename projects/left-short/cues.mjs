@@ -1,0 +1,27 @@
+// node out/left/cues.mjs [out.json]: beats, events + per-frame tables of "Left" for audio/build.py (read LIVE from the picture's story.ts; nothing typed here)
+import { build } from "/home/user/thestart/node_modules/esbuild/lib/main.js";
+import { writeFileSync } from "fs";
+const D = "/home/user/thestart/src/videos/left";
+const r = await build({ stdin: { contents: `export * from "./story";`, resolveDir: D, loader: "ts" }, bundle: true, format: "esm", write: false, jsx: "automatic", logLevel: "error" });
+const S = await import("data:text/javascript;base64," + Buffer.from(r.outputFiles[0].text).toString("base64"));
+const F = Array.from({ length: S.TOTAL }, (_, f) => f), R = (v) => +(+v).toFixed(4), B = S.BEAT, id = (f) => S.viewsAt(f)[0].id, per = (fn) => F.map((f) => R(fn(f) ?? 0)), T = S.TOTAL;
+const place = (f) => (S.hookSide(f) ? "temple" : S.SHOTS[id(f) - 1].place), first = (a, b, ok) => { for (let f = a; f < b; f++) if (ok(f)) return f; return null; };
+const edges = (a, b, v, th = 0.5) => { const o = []; for (let f = a + 1; f < b; f++) if (v(f) > th && v(f - 1) <= th) o.push(f); return o; };
+// the sloth: eyes shut (every slow blink), its place
+const slothBlinks = (() => { const o = []; for (let f = 1; f < T; f++) { const a = S.slothAt(f - 1), c = S.slothAt(f); if (a.on && c.on && c.lid > 0.9 && a.lid <= 0.9) o.push(f); } return o; })();
+const drawers = []; for (let j = 0; j < S.DRAW.ny; j++) for (let i = 0; i < S.DRAW.nx; i++) for (const s of S.SHOTS.filter((q) => q.place === "office")) { const f = first(s.a, s.b, (q) => S.drawerAt(i, j, q) > 0.15); if (f !== null) drawers.push({ i, j, shot: s.id, f }); }
+// contact = the frame on which a hop / a thing lands
+const o = { total: T, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beatP: S.BEAT_P, beatSamples: S.BEAT_SAMPLES, beatsN: S.BEATS, loopN: S.LOOP_N, beats: B, shots: S.SHOTS, cuts: S.CUTS, words: S.WF, wordEnds: S.WEF,
+  hops: S.HOPS.map((h) => ({ ...h, land: h.f + h.n })), events: S.EVENTS, looks: S.LOOK_RAMPS,
+  hook: { out: S.HOOK_OUT, pulse: S.HOOK_PULSE, wallTurns: [T + S.C0, B.wallStop], browSlam: B.slam, gatesOpen: [first(T - 4, T, (f) => S.gateAt(f) > 0.02), first(0, 20, (f) => S.gateAt(f) >= 1)], eyesLeft: B.eyeL, eyesRight: B.eyeR, tiles: [0, 1, 2, 3, 4].map((i) => first(0, 58, (f) => S.tileAt(i, f).k > 0.5)), tilesRed: first(0, 58, (f) => S.tileAt(0, f).red > 0.5), buzz: B.buzz },
+  slow: { slothCut: B.slothCut, boing: B.boing, blockUp: [B.boing, first(69, 92, (f) => S.liftAt(f) >= S.LIFT)], top: B.top, blockDown: [82, B.down], lands: B.down, thinkTiles: B.cross - 4, eyesCross: B.cross },
+  hall: { slabs: [B.slabs, B.slabsOpen], sunIn: B.sunIn }, cubes: { upRises: [B.upRise, B.up], hatFloats: [201, 212], letGo: B.letGo, lands: S.FALL.map((q) => ({ f: q.L, what: q.kind ? "pillow" : "cube", size: q.s })), hatLands: B.hat, slothFloats: [B.slothFloats, B.slothFloats + 40], turntable: [B.spin0, B.face + 2], backToUs: edges(278, 340, (f) => (Math.cos(S.spinAt(f)) < -0.95 ? 1 : 0)), faceToUs: edges(278, 340, (f) => (Math.cos(S.spinAt(f)) > 0.95 ? 1 : 0)), face: B.face, frontSign: [B.frontSign - 2, B.frontSign + 4] },
+  mirror: { leftLabel: S.WF.left2, rightLabel: S.WF.right, swaps: [[B.swap1, B.swap1End], [B.swap2, B.swap2End]] },
+  office: { tile1: B.tile1, drawersOut: B.drawers1, drawersBack: [506, 512], every: B.every + 1, single: B.single + 1, time: B.time + 1, piles: [S.pileAt(500), S.pileAt(520), S.pileAt(540), S.pileAt(560)], drawers, dizzy: 557 },
+  study: { boardLands: B.board, lean: B.lean, seventhAlone: B.lean + 1, lamps: [0, 1, 2, 3, 4, 5, 6].map((i) => first(606, 635, (f) => S.lampAt(i, f) > 0.5)), oneIn7: S.WF.seven, looksBack: B.notice, looksAtUs: 650 },
+  symmetrical: { looksUp: B.notStupid, fold: [B.fold, B.folded], fountains: [B.fold - 2, 746] },
+  end: { bubble: B.bubble, tell: B.tell, windup: B.windup, steps: [0, 1, 2].map((i) => R(B.go + ((i + 0.5) * Math.PI) / 1.05 + Math.PI / 2 / 1.05)).filter((f) => f < B.leap), leap: B.leap, splash: B.splash, blobsLand: [B.splash + 10, B.splash + 16], headUp: B.headUp, grin: B.grin, whipPan: [B.whip, B.whipEnd], slothBlink: B.crownBlink, wallStarts: B.wall, wallStops: B.wallStop },
+  sloth: { blinks: slothBlinks }, bubWin: S.BUB_WIN, tellWin: S.TELL_WIN, labelsOff: B.labelsOff,
+  frames: { shot: F.map(id), place: F.map(place), gate: per((f) => (place(f) === "temple" ? S.gateAt(f) : 0)), brow: per((f) => (place(f) === "temple" ? S.faceAt(f).brow : 0)), wallYaw: per((f) => S.wallAt(f)), lift: per((f) => S.liftAt(f)), slab: per((f) => S.slabAt(f)), up: per((f) => (id(f) === 6 ? S.upAt(f) : 0)), hat: per((f) => S.hatAt(f)), spin: per((f) => S.spinAt(f)), turn: per((f) => S.foldAt(f).turn), fold: per((f) => S.foldAt(f).fold), confetti: per((f) => (S.fountAt(f) >= 0 ? 1 : 0)),
+    signLeft: per((f) => S.signAt(f)[0]), signRight: per((f) => S.signAt(f)[1]), pile: per((f) => (place(f) === "office" ? S.pileAt(f) : 0)), drawersOpen: per((f) => { if (place(f) !== "office") return 0; let n = 0; for (let j = 0; j < S.DRAW.ny; j++) for (let i = 0; i < S.DRAW.nx; i++) n += S.drawerAt(i, j, f); return n / (S.DRAW.nx * S.DRAW.ny); }), pudding: per((f) => (place(f) === "gates" || (place(f) === "temple" && S.gateAt(f) > 0.1) ? S.pudAt(f).a : 0)), slothX: per((f) => { const o = S.slothAt(f); return o.on && place(f) === "temple" ? o.p[0] : 99; }) } };
+const j = JSON.stringify(o, null, 1); if (process.argv[2]) writeFileSync(process.argv[2], j); else console.log(j);

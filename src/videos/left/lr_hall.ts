@@ -10,7 +10,7 @@ import { HALL, SLAB_Z, slabAt } from "./story";
 export class Hall {
   root = new THREE.Group(); private slab: THREE.Group[] = []; private sun: THREE.Mesh; private rays: THREE.Mesh;
   constructor() {
-    const L = landMat(), R = this.root, B = new Bat(); R.position.set(...HALL); const W: [string, string] = ["#2a7a8c", "#4ab0b4"], F1 = "#58a4ac", F2 = "#4a94a2";
+    const L = landMat(), R = this.root, B = new Bat(); R.position.set(...HALL); const W: [string, string] = ["#2a7a8c", "#4ab0b4"], F1 = "#c8a0a0", F2 = "#b08c98";
     // the floor: big square slabs
     for (let i = -3; i <= 3; i++) for (let j = 0; j < 8; j++) blk(B, i * 1.5 - 0.735, i * 1.5 + 0.735, -0.3, 0, 2.6 - j * 1.5 - 1.485, 2.6 - j * 1.5 - 0.015, [F2, (i + j) & 1 ? F1 : F2], 0.02);
     B.box(L, -9, -0.4, -10, 9, -0.05, 3, "#2a5a74");
@@ -25,5 +25,5 @@ export class Hall {
     // the wedge of light on the floor grows with the gap (painted, additive, soft edges)
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, map: canvasTex("lrWedge", 256, 256, (g) => { const q = g.createLinearGradient(0, 0, 256, 0); q.addColorStop(0, "#000"); q.addColorStop(0.12, "#b0641e"); q.addColorStop(0.88, "#b0641e"); q.addColorStop(1, "#000"); g.fillStyle = q; g.fillRect(0, 0, 256, 256); const v = g.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.75)"); g.fillStyle = v; g.fillRect(0, 0, 256, 256); }) })); m.rotation.x = -Math.PI / 2; m.position.set(0, 0.006, -2.2); m.layers.set(NOINK); m.frustumCulled = false; m.renderOrder = 2; R.add(m); this.rays = m;
   }
-  update(_id: number, f: number) { const k = slabAt(f); this.slab.forEach((g, i) => { g.position.x = (i ? 1 : -1) * 2.45 * k; g.position.y = 0; }); this.rays.scale.set(Math.max(0.001, 5.6 * k), 9.6, 1); this.rays.visible = k > 0.005; this.sun.visible = true; }
+  update(_id: number, f: number) { const k = slabAt(f); this.slab.forEach((g, i) => { g.position.x = (i ? 1 : -1) * 1.3 * k; g.position.y = 0; }); this.rays.scale.set(Math.max(0.001, 3.1 * k), 9.6, 1); this.rays.visible = k > 0.005; this.sun.visible = true; }
 }
