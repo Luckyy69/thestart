@@ -240,7 +240,7 @@ export const inShot = (id: number): Who[] => { if (id === 8) return ["gran", "bi
 /** asleep on the window frame 0..1 (the hook side: awake) */
 export const leanK = (f: number): number => { const id = shotAt(f).id; if (hookSide(f) || id < 4) return 0; if (id === 4) return f < 101 ? 0 : 0.35 + 0.65 * Math.pow(clamp01((f - 100) / (BEAT.cheek - 100)), 1.5) + ring(f, BEAT.cheek, 0.05, 3, 1.1) - (f >= BEAT.cheek ? 0.05 * Math.exp(-(f - BEAT.cheek) / 3) : 0); if (id === 18 && f >= BEAT.awake) return 1 - whip(f, BEAT.awake - 1, 4, 0, 0.12); return 1; };
 /** the inner edge of the window frame as the lens sees it on his own plane (m) */
-const frameX = (f: number): number => { const c = camPlain(shotAt(f).id, f), x = CAR.wl + 0.02; return c.pos[0] + ((x - c.pos[0]) * c.pos[2]) / Math.max(0.6, c.pos[2] - CAR.side); };
+const frameX = (f: number): number => { const c = camPlain(shotAt(f).id, f), x = CAR.wl + 0.02, D = shotAt(f).id === 16 ? Math.hypot(c.pos[1] - c.look[1], c.pos[2]) : c.pos[2]; return c.pos[0] + ((x - c.pos[0]) * D) / Math.max(0.6, D - CAR.side); };
 /** the side sway of the sleeper / the lean he rests with */
 export const REST = -0.075, SWAY = (f: number) => (shotAt(f).id === 16 ? 0 : 0.42 * rockAt(f - 6));
 /** where everybody stands at frame f (undefined = not in this picture) */
@@ -249,7 +249,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
   if (w === "mini") return at(SEA, 0, raftAt(f).y + 0.118, WZ(RAFT_I) + 0.25);
   if (w === "res") return at(LAB, 0, 0, RES_Z);
   if (w === "gran" || w === "biz") { const x = w === "gran" ? BEDS.rock : BEDS.still; if (id === 8 || id === 9) return at(LAB, x, BEDS.piv, BEDS.z); if (id === 10) return at(DEEP, 0, BEDS.piv, 0); return at(LAB, w === "gran" ? 0.42 : -0.42, 0, -1.2); }
-  let x = CAR.bean; const k = leanK(f); if (k > 0 && id !== 16) x += k * (frameX(f) + 0.176 - (CAR.bean + 1.28 * REST)); else if (k > 0) x -= 0.12; return tfPt(f, inCar(f, [x, 0, 0]));
+  let x = CAR.bean; const k = leanK(f); if (k > 0) x += k * (frameX(f) + 0.176 - (CAR.bean + 1.28 * REST)); if (id === 16) x = Math.min(x, -0.42); return tfPt(f, inCar(f, [x, 0, 0]));
 };
 /** the researcher stands in front of the two beds */
 export const RES_Z = -0.25;
