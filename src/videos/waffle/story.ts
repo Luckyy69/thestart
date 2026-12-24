@@ -214,7 +214,7 @@ export const stickerAt = (f: number): Stick => {
     const t = f - BEAT.falls, u = t / (BEAT.plop - BEAT.falls), a = u * 7.4 + 0.3, d = 11 * Math.exp(0.0093 * t + 0.0045 * Math.max(0, t - 12) ** 2), [x, y] = fallXY(f), h = 2 * d * Math.tan((SKY_FOV * RAD) / 2);
     o.on = f < BEAT.plop + 2; o.space = "sky"; o.at = [(x - 0.5) * h * 0.5625, (0.5 - y) * h, -d]; o.rot = [-0.22 + 0.34 * Math.cos(a), 0.42 * Math.cos(a), 0.22 + 1.1 * u]; o.bend = 0.13 * Math.sin(a + 0.9); return o;
   }
-  if (id === 19) { const u = (f - 653) / 11; o.on = f >= 655; o.space = "world"; const e = Math.pow(clamp01((f - 655) / 8), 1.1); o.at = [-17.4, -7 + 25 * e, 7.8]; o.rot = [-0.1, 1.9 + 0.5 * u, 0.5 - 0.9 * u]; o.bend = 0.1; o.s = 1.15; return o; }
+  if (id === 19) { const u = (f - 653) / 11; o.on = f >= 655; o.space = "world"; const e = Math.pow(clamp01((f - 655) / 8), 1.1); o.at = [-18.0, -7 + 25 * e, 6.7]; o.rot = [-0.1, 1.9 + 0.5 * u, 0.5 - 0.9 * u]; o.bend = 0.1; o.s = 1.15; return o; }
   if (id === 20) { const u = clamp01((f - 663) / (BEAT.slap - 663)), d = 1 - u; o.on = true; o.at = [-0.5 * d, 0.9 * d, 3.4 * d]; o.rot = [0.5 * d, -0.35 * d, 0.45 * d]; o.bend = 0.16 * d; return o; }
   return o;
 };
