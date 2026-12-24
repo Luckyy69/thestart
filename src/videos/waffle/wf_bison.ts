@@ -3,7 +3,7 @@ import { Pen } from "../bridge/toon";
 import { P2, UM, rgba, rrect, thru, local, glow, WHITE } from "./wf_kit";
 import { Pose } from "./story";
 import { eye } from "./wf_head";
-const FUR = "#9a5a3c", FUR_D = "#5a2c34", WOOL = "#5a3038", WOOL_D = "#34182c", VEST = "#8a2f9a", VEST_D = "#4e1668", MUZ = "#d8a07a", HORN = "#fff0cc", HORN_D = "#d8b48a", INKC = "#1c1433";
+const FUR = "#9a5a3c", FUR_D = "#5a2c34", WOOL = "#5a3038", WOOL_D = "#34182c", VEST = "#8a2f9a", VEST_D = "#4e1668", MUZ = "#d8a07a", HORN = "#75647f", HORN_D = "#43344f", INKC = "#1c1433";
 const X = (x: number) => 300 + x * UM, Y = (y: number) => 975 - y * UM, M = (m: number) => m * UM;
 const bx = (x0: number, x1: number, y0: number, y1: number, r: number, n = 7): P2[] => rrect(X(x0), Y(y1), X(x1), Y(y0), M(r), n);
 export const BIS_H = 0.72, BIS_R = 0.4;
@@ -13,9 +13,9 @@ export const drawBison = (p: Pen, o: Pose, lt: number) => {
   const B = bx(-0.45, 0.45, 0.055, 0.6, 0.09); p.shadedFill(B, FUR, FUR_D, lt, M(0.45), 0.3); p.poly(B, null, 5.4);
   const V = bx(-0.465, 0.465, 0.12, 0.56, 0.05); p.shadedFill(V, VEST, VEST_D, lt, M(0.46), 0.28); p.clip(V, () => { p.poly(bx(-0.6, 0.6, 0.1, 0.175, 0.002), "#ffcf4a", 4); glow(p, X(0), Y(0.54), M(0.42), "#2a0a3a", 0.5); glow(p, X(-0.3), Y(0.34), M(0.2), "#d070e0", 0.4); }); p.poly(V, null, 5.4);
   for (const s of [-1, 1]) { const A = bx(s * 0.485 - 0.075, s * 0.485 + 0.075, 0.26, 0.5, 0.06); p.shadedFill(A, FUR, FUR_D, lt, M(0.08), 0.3); p.poly(A, null, 5); p.poly(bx(s * 0.49 - 0.08, s * 0.49 + 0.08, 0.2, 0.3, 0.035), "#2c1c34", 5); }
-  // the head: horns first (flat blocks close to its sides), the box, the woolly cap, the muzzle
+  // the head: horns first (short broad flat plum-grey blocks that lie against its sides), the box, the woolly cap, the muzzle
   g.save(); if (o.tilt) { g.translate(X(0), Y(0.5)); g.rotate(o.tilt); g.translate(-X(0), -Y(0.5)); }
-  for (const s of [-1, 1]) { const x = s * 0.455 - tx * 0.3, H = bx(x - 0.1, x + 0.1, 0.79 + 0.4 * py, 0.905 + 0.4 * py, 0.034); p.shadedFill(H, HORN, HORN_D, lt, M(0.1), 0.3); p.poly(H, null, 5); }
+  for (const s of [-1, 1]) { const x = s * 0.4 - tx * 0.3, H = bx(x - 0.085, x + 0.085, 0.755 + 0.4 * py, 0.925 + 0.4 * py, 0.045); p.shadedFill(H, HORN, HORN_D, lt, M(0.1), 0.3); p.poly(H, null, 5); }
   const H = bx(-0.41, 0.41, 0.41, 0.97, 0.12); p.shadedFill(H, FUR, FUR_D, lt, M(0.42), 0.32); p.clip(H, () => { glow(p, X(-0.22), Y(0.78), M(0.3), "#e09a6a", 0.4); p.poly(bx(-0.5, 0.5, 0.36, 0.46, 0.01), rgba(FUR_D, 0.55), 0); }); p.inkRing(H, 6, -0.6, 0.35);
   { const cx = tx * 0.55, y0 = 0.885 + py * 0.4, q: P2[] = [[X(cx - 0.335), Y(y0)], [X(cx - 0.335), Y(1.02)], ...thru([X(cx - 0.32), Y(1.045)], [X(cx), Y(1.075)], [X(cx + 0.32), Y(1.045)], 12), [X(cx + 0.335), Y(1.02)], [X(cx + 0.335), Y(y0)]]; for (let i = 3; i > 0; i--) { const x1 = cx - 0.335 + 0.2233 * i, x0 = x1 - 0.2233; q.push(...thru([X(x1), Y(y0)], [X((x0 + x1) / 2), Y(y0 - 0.052)], [X(x0), Y(y0)], 8)); } p.shadedFill(q, WOOL, WOOL_D, lt, M(0.34), 0.3); p.clip(q, () => { g.lineCap = "round"; p.stroke(thru([X(cx - 0.24), Y(0.985)], [X(cx - 0.1), Y(1.025)], [X(cx + 0.06), Y(1.02)], 10), 15, rgba("#a86a62", 0.6)); }); p.poly(q, null, 5.4); }
   const mx = tx * 1.2, my = 0.535 + py, Z = bx(mx - 0.27, mx + 0.27, my - 0.095, my + 0.085, 0.07); p.shadedFill(Z, MUZ, "#a8684e", lt, M(0.26), 0.3); p.poly(Z, null, 5); p.stroke([[X(mx - 0.13), Y(my - 0.045)], [X(mx + 0.13), Y(my - 0.045)]], 7.5);

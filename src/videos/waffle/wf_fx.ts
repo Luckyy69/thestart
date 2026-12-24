@@ -1,7 +1,7 @@
 // OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story): round soft clouds only: the dust of the landing sheet, of his feet, of the cabinet, of the laboratory's stage.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, BEAT, HOPS, SLABS, BOARD, SIGN, HB, inShot, hash2, smooth, placeOf, stickerAt, onSlab, floorY, at, SKY } from "./story";
+import { V3, FPS, BEAT, HOPS, SLABS, BOARD, SIGN, HB, inShot, hash2, smooth, placeOf, onSlab, floorY, at, SKY, SKY_FOV, fallXY } from "./story";
 import { F, rgba } from "./wf_kit";
 import { camB, ndc, visH } from "./wf_cam";
 import { castOn, headAt, headScr } from "./wf_cast";
@@ -51,7 +51,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   for (const h of HOPS) if (h.w === "wc" && inShot(id).includes("wc")) { const L = h.f + h.n, p = placeOf("wc", f); if (p && f >= L && f < L + 20) roll(at(p, 0, 0, 0.08), 0.42, 0.05 + 0.16 * h.h, f - L, 90 + h.f, 3, 0.04, 1, "gold"); }
   // ---- the meaning comes loose; it falls into the last cloud; it is back
   if (id === 15) { const g = f - BEAT.loose; if (g >= 0) for (let j = 0; j < 5; j++) { const u = g / (10 + 3 * hash2(j, 3)); if (u < 1) { const P = onSlab(BOARD, -1.25 + 0.5 * j - 0.3 * u, 0.25 + 0.12 * hash2(j, 4) + 0.3 * u, 0.3 + 0.3 * u); pf(P, 0.5 * (0.6 + 0.6 * u), j, 1 - smooth((u - 0.4) / 0.6), 0.8, "white"); } } }
-  if (id === 16) { const g = f - BEAT.plop, S = stickerAt(BEAT.plop).at; if (g >= 0) for (let j = 0; j < 7; j++) { const u = g / 12; if (u < 1) { const a = (j / 7) * Math.PI * 2; pf(at(SKY, S[0] + Math.cos(a) * (1.5 + 4 * u), S[1] + 2.5, S[2] + Math.sin(a) * (1.5 + 4 * u)), 4.4 * (0.7 + 0.5 * u), j, 1 - smooth((u - 0.5) / 0.5), 0.8, "gold"); } } }
+  if (id === 16) { const g = f - BEAT.plop, D = 4, H = 2 * D * Math.tan((SKY_FOV * Math.PI) / 360), [X, Y] = fallXY(BEAT.plop); if (g >= 0) for (let j = 0; j < 5; j++) { const u = g / (11 + (j % 2)); if (u < 1) { const e = 1 - Math.pow(1 - u, 2.2); pf(at(SKY, (X - 0.5) * 0.5625 * H + (j - 2) * (0.055 + 0.05 * e) * H * 0.5, (0.5 - Y + 0.004 + (0.03 - 0.006 * Math.abs(j - 2)) * e) * H, -D), 0.62 * (0.6 + 0.5 * u), j, 1 - smooth((u - 0.5) / 0.5), 0.6, "gold"); } } }
   if (id === 20) { const g = f - BEAT.slap, q = SLABS[BOARD].q; if (g >= 0) for (let j = 0; j < 10; j++) { const u = g / (12 + 4 * hash2(j, 7)); if (u >= 1) continue; const sd = j % 2 ? 1 : -1, y = 0.25 + (Math.floor(j / 2) / 4) * (q - 0.5), e = 1 - Math.pow(1 - u, 2.5); pf(onSlab(BOARD, sd * (q / 2 + 0.1 + 0.55 * e), y + 0.2 * e, 0.15), 0.62 * (0.6 + 0.5 * e), j, 1 - smooth((u - 0.4) / 0.6), 0.8, "gold"); } }
   if (id === 21) { const g = f - BEAT.open, s = SLABS[0]; if (g >= 0) for (let j = 0; j < 8; j++) { const u = g / 16; if (u < 1) pf(onSlab(0, (j - 3.5) * s.q * 0.17, 0.3 + 0.7 * u, 0.2 - 1.2 * (j % 3)), 1.1 * (0.6 + 0.5 * u), j, 1 - smooth((u - 0.4) / 0.6), 0.8, j % 2 ? "white" : "gold"); } }
   void SIGN; void HB;

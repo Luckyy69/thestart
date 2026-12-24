@@ -112,6 +112,8 @@ const topPts = (s: Sit): P2[] => {
   for (let i = 1; i < 8; i++) R.push(w(0.236 - (0.472 * i) / 8, y1)); return [...R, ...L.reverse()];
 };
 const torsoShape = (s: Sit) => { const h = hemOf(s); return { c: bodyU(s.hip, s.phi, 0, (topOf(s) + h) / 2 + s.br * 0.3), pts: topPts(s) }; };
+/** the coral stripes, from the shoulders (0) to the hem (1) */
+const STRIPES: [number, number][] = [[0.14, 0.32], [0.46, 0.64], [0.78, 0.91]];
 const torso = (p: Pen, s: Sit) => {
   const T0 = torsoShape(s), c = T0.c, RX = M(0.257), RY = M((topOf(s) - hemOf(s)) / 2), tx = M(0.03) * s.twist;
   const [c0, c1] = shirt(s);
@@ -123,6 +125,8 @@ const torso = (p: Pen, s: Sit) => {
       glow(p, Math.cos(s.lt) * RX * 0.5, -RY * 0.42, RX * 0.85, "#fff2d8", 0.4); glow(p, -Math.cos(s.lt) * RX * 0.9, RY * 0.7, RX * 0.9, s.rimC, 0.3);
       // the white sweater keeps one straight knitted hem; the shirt-jacket lies open over it: two broad straight panels with a square pocket each (no V, no button line)
       const K = cosOf(s.who, s.cos), q = tx * 0.7, e = M(0.112), y0 = -RY - 8, y1 = RY + 8;
+      // (broad knitted stripes across the sweater: white and coral, a straight white hem)
+      for (const [a, b] of STRIPES) p.poly([[-RX * 3, -RY + 2 * RY * a], [RX * 3, -RY + 2 * RY * a], [RX * 3, -RY + 2 * RY * b], [-RX * 3, -RY + 2 * RY * b]], "#ff8a74", 0);
       p.poly([[-RX * 3, RY - M(0.05)], [RX * 3, RY - M(0.05)], [RX * 3, RY + 9], [-RX * 3, RY + 9]], mul(c0, [0.86, 0.88, 0.97]), 4.4); glow(p, q, -RY * 0.95, M(0.13), "#8a94c8", 0.5);
       for (const sd of [-1, 1]) { const P: P2[] = [[q + sd * e, y0], [sd * RX * 3, y0], [sd * RX * 3, y1], [q + sd * e, y1]]; p.shadedFill(P, K.c2, K.slDk, s.lt, RX, 0.2); glow(p, sd * RX * 0.75, -RY * 0.45, RX * 0.55, sd < 0 ? "#7aa8ff" : "#4a86ff", 0.55); p.poly([[q + sd * e, y0], [q + sd * (e + M(0.026)), y0], [q + sd * (e + M(0.026)), y1], [q + sd * e, y1]], mul(K.c2, [1.12, 1.12, 1.0]), 0); p.stroke([[q + sd * e, y0], [q + sd * e, y1]], 5); }
     });

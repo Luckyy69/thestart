@@ -26,7 +26,7 @@ export const CAP_OFF: [number, number] = [0, 62], CAP_END = 691;
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
 export const CAP_Y: [number, number, number][] = [[0, TOTAL + 1, 0.785]];
 /** the caption's middle per picture [from, to, x] */
-export const CAP_X: [number, number, number][] = [[42, 65, 0.36], [114, 164, 0.68], [204, 239, 0.67], [391, 431, 0.4], [500, 546, 0.68], [586, 631, 0.33], [653, 664, 0.67], [664, 682, 0.68], [682, 700, 0.27]];
+export const CAP_X: [number, number, number][] = [[42, 65, 0.36], [114, 164, 0.68], [204, 239, 0.67], [391, 431, 0.4], [500, 546, 0.7], [586, 631, 0.29], [653, 664, 0.67], [664, 682, 0.72], [682, 700, 0.27]];
 /** THE LOOP grid: 776 frames = 64 beats = 16 bars of 4/4 at 148.45 BPM; beat k starts at frame k * 12.125 = sample k * 19400 (exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -197,13 +197,22 @@ export const tilesAt = (f0: number): Tile[] => {
 // ================================================================ THE MEANING ================================================================
 /** the golden picture on the board: L = how far it has peeled (m along the diagonal from its top right corner), at = where its middle is relative to its seat [right, up, front] (m) or in the world; rot (rad), bend (1 / m) */
 export type Stick = { on: boolean; space: "board" | "sky" | "world"; L: number; at: V3; rot: V3; bend: number; s: number };
+export const SKY_FOV = 46;
+/** THE FALL on the screen: the middle of the meaning (0..1); at BEAT.plop it is behind the edge of the sea of clouds */
+export const fallXY = (f: number): [number, number] => { const t = f - BEAT.falls, u = t / (BEAT.plop - BEAT.falls); return [0.5 + 0.085 * Math.sin(u * 7.4 + 0.3) * (1 - 0.25 * u), 0.37 + 0.05 * u + 0.255 * Math.pow(clamp01(u), 4)]; };
+/** how far the lens itself has sunk 0 .. 0.75 (fast, then calm) */
+export const sinkAt = (f: number) => 0.75 * (1 - Math.pow(1 - clamp01((f - BEAT.falls) / 40), 1.8));
+/** (for the sound) the depth and the sway of the fall, in metres */
+export const fallDeep = (f: number): [number, number] => { const u = (f - BEAT.falls) / (BEAT.plop - BEAT.falls), d = 10.5 * Math.exp(Math.min(1.02, u) * Math.log(7.4)); return [d, (0.085 * Math.sin(u * 7.4 + 0.3) - 0.005) * d]; };
 export const stickerAt = (f: number): Stick => {
   const id = shotAt(f).id, o: Stick = { on: false, space: "board", L: 0, at: [0, 0, 0], rot: [0, 0, 0], bend: 0, s: 1 };
   if (id === 15) { // it tears off slowly, corner first, hangs by the last corner ... and slides away
     const u = clamp01((f - BEAT.peel) / (BEAT.loose - BEAT.peel)), e = Math.max(0, f - BEAT.loose + 2); o.on = true; o.L = 0.5 * smooth((f - BEAT.peel + 3) / 7) + 2.5 * Math.pow(smooth(u), 1.3) + 0.04 * Math.sin(f * 0.9) * u; o.at = [-0.012 * e * e, -0.03 * e * e, 0.03 * e]; o.rot = [0, 0, 0.009 * e * e]; return o;
   }
   if (id === 16) { // THE FALL: from the lens down to the lowest clouds, swinging like a leaf
-    const u = (f - BEAT.falls) / (BEAT.plop - BEAT.falls), d = 10.5 * Math.exp(Math.min(1.02, u) * Math.log(7.4)), sw = Math.sin(u * 7.4 + 0.3); o.on = f < BEAT.plop + 1; o.space = "sky"; o.at = [(0.085 * sw - 0.005) * d, -d, (-0.225 + 0.03 * Math.cos(u * 6.1)) * d]; o.rot = [-Math.PI / 2 + 0.38 * Math.cos(u * 7.4 + 0.3), 0.5 * Math.cos(u * 7.4 + 0.3), 0.3 + 1.1 * u]; o.bend = 0.2 * Math.sin(u * 7.4 + 1.2); return o;
+    // (big and near until about 560, then it sinks away; the picture is SKY_FOV high, x / y = where its middle stands on the screen)
+    const t = f - BEAT.falls, u = t / (BEAT.plop - BEAT.falls), a = u * 7.4 + 0.3, d = 11 * Math.exp(0.0093 * t + 0.0045 * Math.max(0, t - 12) ** 2), [x, y] = fallXY(f), h = 2 * d * Math.tan((SKY_FOV * RAD) / 2);
+    o.on = f < BEAT.plop + 2; o.space = "sky"; o.at = [(x - 0.5) * h * 0.5625, (0.5 - y) * h, -d]; o.rot = [-0.22 + 0.34 * Math.cos(a), 0.42 * Math.cos(a), 0.22 + 1.1 * u]; o.bend = 0.13 * Math.sin(a + 0.9); return o;
   }
   if (id === 19) { const u = (f - 653) / 11; o.on = f >= 655; o.space = "world"; const e = Math.pow(clamp01((f - 655) / 8), 1.1); o.at = [-17.4, -7 + 25 * e, 7.8]; o.rot = [-0.1, 1.9 + 0.5 * u, 0.5 - 0.9 * u]; o.bend = 0.1; o.s = 1.15; return o; }
   if (id === 20) { const u = clamp01((f - 663) / (BEAT.slap - 663)), d = 1 - u; o.on = true; o.at = [-0.5 * d, 0.9 * d, 3.4 * d]; o.rot = [0.5 * d, -0.35 * d, 0.45 * d]; o.bend = 0.16 * d; return o; }
@@ -268,7 +277,7 @@ export const inShot = (id: number): Who[] => { const p = SHOTS[id - 1].place; if
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
-  if (w === "bean") { if (id === 15) return onSlab(BOARD, -0.62, floorOn(-0.62, 4), 4); if (id === 17) return onSlab(BOARD, 0.5, floorOn(0.5, 4.6), 4.6); if (id === 20) return onSlab(BOARD, -0.62, floorOn(-0.62, 4), 4); return [0, 0, 0]; }
+  if (w === "bean") { if (id === 15) return onSlab(BOARD, -0.39, floorOn(-0.39, 5.3), 5.3); if (id === 17) return onSlab(BOARD, 0.39, floorOn(0.39, 5.3), 5.3); if (id === 20) return onSlab(BOARD, -0.39, floorOn(-0.39, 5.3), 5.3); return [0, 0, 0]; }
   if (w === "bison") return [POD.x, POD.h, POD.z];
   const i = CELLS.indexOf(w);
   if (id === 9) return at(CTRL, (i - 2) * 0.52, CONS.y + 0.02, -0.35);
@@ -427,7 +436,9 @@ const FU = (f: number, p: V3, w: number, u: number, fy: number, fov = 40, yaw = 
 const B0: V3 = [0, 0, 0], H0 = (x: number, y: number, z: number): V3 => at(HALL, x, y, z), C0L = (x: number, y: number, z: number): V3 => at(CTRL, x, y, z);
 /** the picture of frame 775 = the picture of frame 0 */
 const HOOK_CAM = (f: number, ease?: CK["ease"]): CK => FU(f, B0, 1.32, 0.668, 0.575, 40, 0, { cy: 1.2, ease });
-const P15 = onSlab(BOARD, -0.62, 0, 4), P17 = onSlab(BOARD, 0.5, 0, 4.6), P20 = P15, YB = SLABS[BOARD].yaw;
+/** the middle of his hair: the dive ends in calm brown */
+const HAIR_Y = 1.486;
+const P15 = onSlab(BOARD, -0.39, 0, 5.3), P17 = onSlab(BOARD, 0.39, 0, 5.3), P20 = P15, YB = SLABS[BOARD].yaw;
 export const CAMS: Record<number, CK[]> = {
   1: [HOOK_CAM(0), HOOK_CAM(6, "lin"), FU(42, B0, 1.26, 0.675, 0.575, 40, 0, { cy: 1.2, ease: "push" })],
   2: [FU(42, B0, 1.2, 0.36, 0.605, 40, -38, { cy: 1.2 }), FU(65, B0, 1.16, 0.36, 0.605, 40, -38, { cy: 1.2, ease: "push" })],
@@ -436,19 +447,19 @@ export const CAMS: Record<number, CK[]> = {
   5: [FU(114, B0, 2.45, 0.33, 0.6, 60, 45, { cy: 0.85 }), FU(BEAT.freeze, B0, 2.3, 0.33, 0.6, 60, 45, { cy: 0.85, ease: "lin" }), FU(164, B0, 2.2, 0.33, 0.6, 60, 45, { cy: 0.85, ease: "push" })],
   6: [FU(164, B0, 1.18, 0.5, 0.58, 40, 0, { cy: 1.25 }), FU(204, B0, 1.15, 0.5, 0.58, 40, 0, { cy: 1.25, ease: "push" })],
   7: [FU(204, B0, 1.56, 0.3, 0.56, 40, 122, { cy: 1.05 }), FU(239, B0, 1.48, 0.3, 0.55, 40, 122, { cy: 1.05, ease: "push" })],
-  8: [FU(239, B0, 1.158, 0.5, 0.5, 40, 122, { cy: 1.2 }), FU(249, B0, 0.12, 0.5, 0.5, 40, 122, { hy: 1.4, cy: 1.4, ease: "in" })],
+  8: [FU(239, B0, 1.1, 0.5, 0.56, 40, 122, { hy: 1.34, cy: 1.25 }), FU(243, B0, 0.034, 0.5, 0.5, 40, 122, { hy: HAIR_Y, cy: HAIR_Y, ease: "in" }), FU(249, B0, 0.03, 0.5, 0.5, 40, 122, { hy: HAIR_Y, cy: HAIR_Y, ease: "lin" })],
   9: [FR(249, C0L(0, 0, -0.35), 2.8, 0.675, 40, 0, { hy: 0.75, cy: 1.0 }), FR(282, C0L(0, 0, -0.35), 2.68, 0.68, 40, 0, { hy: 0.75, cy: 1.0, ease: "push" })],
   10: [FR(282, H0(0, 0, 0), 2.0, 0.66, 44, 0, { hy: 0.35, cy: 1.35 }), FR(342, H0(0, 0, 0), 1.92, 0.66, 44, 0, { hy: 0.35, cy: 1.35, ease: "push" })],
   11: [FR(342, H0(0, 0, 0), 1.36, 0.565, 40, -HYAW, { hy: 0.42, cy: 0.6 }), FR(391, H0(0, 0, 0), 1.24, 0.565, 40, -HYAW, { hy: 0.42, cy: 0.6, ease: "push" })],
   12: [FU(391, H0(0, 0, 0), 2.05, 0.35, 0.66, 46, 8, { hy: 0.35, cy: 1.2 }), FU(431, H0(0, 0, 0), 1.97, 0.35, 0.66, 46, 8, { hy: 0.35, cy: 1.2, ease: "push" })],
   13: [FR(431, H0(0, 0, 0), 1.3, 0.57, 40, HYAW, { hy: 0.36, cy: 0.75 }), FR(469, H0(0, 0, 0), 1.16, 0.6, 40, HYAW, { hy: 0.2, cy: 0.6, ease: "push" })],
   14: [FR(469, H0(0, 0, 0), 1.62, 0.6, 40, HYAW, { hy: 0.2, cy: 0.8 }), FR(500, H0(0, 0, 0), 1.5, 0.6, 40, HYAW, { hy: 0.2, cy: 0.8, ease: "push" })],
-  15: [FU(500, P15, 2.36, 0.235, 0.545, 48, YB, { cy: 1.5 }), FU(546, P15, 2.28, 0.23, 0.55, 48, YB, { cy: 1.5, ease: "push" })],
-  16: [{ f: 546, pos: at(SKY, 0, 0, 0), look: at(SKY, 0, -20, -3.2), fov: 46 }, { f: 586, pos: at(SKY, 0, -2.2, 0), look: at(SKY, 0, -22.2, -3.6), fov: 42, ease: "lin" }],
-  17: [FU(586, P17, 2.02, 0.75, 0.56, 48, YB, { cy: 1.5 }), FU(631, P17, 1.95, 0.755, 0.565, 48, YB, { cy: 1.5, ease: "push" })],
+  15: [FU(500, P15, 1.56, 0.262, 0.6, 48, YB, { cy: 1.5 }), FU(546, P15, 1.5, 0.26, 0.605, 48, YB, { cy: 1.5, ease: "push" })],
+  16: [{ f: 546, pos: at(SKY, 0, 0, 0), look: at(SKY, 0, 0, -20), fov: SKY_FOV }, { f: 586, pos: at(SKY, 0, 0, 0), look: at(SKY, 0, 0, -20), fov: SKY_FOV, ease: "lin" }],
+  17: [FU(586, P17, 1.56, 0.722, 0.6, 48, YB, { cy: 1.5 }), FU(631, P17, 1.5, 0.72, 0.605, 48, YB, { cy: 1.5, ease: "push" })],
   18: [FR(631, H0(0, 0, 0), 1.6, 0.62, 40, HYAW, { hy: 0.2, cy: 0.8 }), FR(653, H0(0, 0, 0), 1.45, 0.6, 40, HYAW, { hy: 0.3, cy: 0.5, ease: "push" })],
   19: [FU(653, B0, 1.56, 0.29, 0.6, 40, 118, { cy: 0.9 }), FU(664, B0, 1.54, 0.29, 0.6, 40, 118, { cy: 0.9, ease: "lin" })],
-  20: [FU(664, P20, 2.3, 0.23, 0.55, 48, YB, { cy: 1.5 }), FU(682, P20, 2.5, 0.25, 0.545, 48, YB, { cy: 1.5, ease: "hit" })],
+  20: [FU(664, P20, 1.5, 0.29, 0.605, 48, YB, { cy: 1.5 }), FU(682, P20, 1.56, 0.285, 0.6, 48, YB, { cy: 1.5, ease: "hit" })],
   21: [FU(682, B0, 1.44, 0.675, 0.58, 40, 0, { cy: 1.2 }), FU(BEAT.card - 8, B0, 1.38, 0.675, 0.576, 40, 0, { cy: 1.2, ease: "push" }), FU(BEAT.card + 6, B0, 1.33, 0.665, 0.505, 40, 0, { cy: 1.2, ease: "push" }), FU(BEAT.upLook - 1, B0, 1.31, 0.665, 0.5, 40, 0, { cy: 1.2, ease: "lin" }), HOOK_CAM(TOTAL - 1, "push"), HOOK_CAM(TOTAL, "lin")],
 };
 const mix3 = mix;
