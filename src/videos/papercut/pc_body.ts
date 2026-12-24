@@ -105,8 +105,10 @@ const rim = (p: Pen, pts: P2[], lt: number, w: number, al: number, col = "#fffae
   g.save(); g.globalCompositeOperation = "screen"; g.fillStyle = rgba(col, al); g.fill("evenodd"); g.restore();
 });
 /** the torso (body frame): one soft rounded long-sleeved top; its front (buttons, apron, neckline) slides a little with the head turn */
+/** how much lower than the other tops the poncho hangs (m) */
+const LONG = 0.17;
 /** THE PONCHO: one broad flat piece: narrow at the neck, wide at the bottom, its hem ONE straight line */
-const ponchoPts = (): P2[] => { const y0 = -M(0.31), y1 = M(0.31), w = M(0.292), n = M(0.105), sh = M(0.2), r = M(0.012), R: P2[] = [[n, y0], ...thru([n, y0], [sh, y0 + M(0.072)], [w * 0.94, y0 + M(0.27)], 14).slice(1), [w, y1 - r], [w - r, y1]]; return [...R, ...R.slice().reverse().map(([x, y]): P2 => [-x, y])]; };
+const ponchoPts = (): P2[] => { const y0 = -M(0.31), y1 = M(0.31 + LONG), w = M(0.3), n = M(0.105), sh = M(0.2), r = M(0.012), R: P2[] = [[n, y0], ...thru([n, y0], [sh, y0 + M(0.072)], [w * 0.94, y0 + M(0.27)], 14).slice(1), [w, y1 - r], [w - r, y1]]; return [...R, ...R.slice().reverse().map(([x, y]): P2 => [-x, y])]; };
 const torsoShape = (s: Sit) => { const h = hemOf(s); if (cosOf(s.who, s.cos).f === "poncho") return { c: bodyU(s.hip, s.phi, 0, (topOf(s) + h) / 2 + s.br * 0.3), pts: ponchoPts() }; return { c: bodyU(s.hip, s.phi, 0, (topOf(s) + h) / 2 + s.br * 0.3), pts: blobPts(0, 0, { a: M(wide(s)), b: M((topOf(s) - h) / 2), nTop: 2.0 + 0.16 * s.fat, nBot: 6 - 3.4 * Math.min(1, s.fat), egg: 0.1 - 0.06 * s.fat, asym: 0, rot: 0, noise: 0.004, seed: 31 }, 72) }; };
 const torso = (p: Pen, s: Sit) => {
   const T0 = torsoShape(s), c = T0.c, RX = M(wide(s)), RY = M((topOf(s) - hemOf(s)) / 2), tx = M(0.03) * s.twist;
@@ -121,7 +123,7 @@ const torso = (p: Pen, s: Sit) => {
       const band = (y: number, h: number, col: string) => { const q: P2[] = []; for (let i = 0; i <= 16; i++) { const u = (i / 16) * 2 - 1; q.push([u * RX * 1.08, y + M(0.035) * (1 - u * u)]); } for (let i = 16; i >= 0; i--) { const u = (i / 16) * 2 - 1; q.push([u * RX * 1.08, y + h + M(0.035) * (1 - u * u)]); } p.poly(q, col, 0); };
       const K = cosOf(s.who, s.cos), F0 = K.f, ink = 4.4;
       if (F0 === "poncho") {   // two dark bands and between them ONE row of big squares; everything as straight as the hem
-        const sq = M(0.088), yb = RY - M(0.35), dx = tx * 0.9; p.poly([[-RX * 2, yb - M(0.034)], [RX * 2, yb - M(0.034)], [RX * 2, yb + sq + M(0.034)], [-RX * 2, yb + sq + M(0.034)]], "#0a4a72", 0); for (let i = -3; i <= 3; i++) { const x = i * sq * 1.62 + dx; p.poly(rrect(x - sq / 2, yb, x + sq / 2, yb + sq, 4), i % 2 ? "#ff7a4a" : K.c2, 4); } p.poly([[-RX * 2, RY - M(0.014)], [RX * 2, RY - M(0.014)], [RX * 2, RY + 9], [-RX * 2, RY + 9]], K.c2, 0);
+        const sq = M(0.088), yb = RY - M(0.35), dx = tx * 0.9; p.poly([[-RX * 2, yb - M(0.034)], [RX * 2, yb - M(0.034)], [RX * 2, yb + sq + M(0.034)], [-RX * 2, yb + sq + M(0.034)]], "#0a4a72", 0); for (let i = -3; i <= 3; i++) { const x = i * sq * 1.62 + dx; p.poly(rrect(x - sq / 2, yb, x + sq / 2, yb + sq, 4), i % 2 ? "#ff7a4a" : K.c2, 4); } p.poly([[-RX * 2, RY + M(LONG - 0.02)], [RX * 2, RY + M(LONG - 0.02)], [RX * 2, RY + M(LONG) + 9], [-RX * 2, RY + M(LONG) + 9]], K.c2, 0);
         for (const sd of [-1, 1]) p.stroke(thru([sd * M(0.075) + dx, -RY + M(0.09)], [sd * M(0.09) + dx, -RY + M(0.14)], [sd * M(0.1) + dx, yb - M(0.055)], 10), 5, rgba(c1, 0.55));
       }
       if (F0 === "stripe") band(M(-0.004), M(0.062), K.c2);
@@ -169,6 +171,9 @@ const sleeve = (p: Pen, A: MArm, s: Sit) => {
   p.stroke(path, SW + 10.5, INK); p.stroke(path, SW, c0);
   const in1 = rgba(c1, 0.45); if (in1) p.stroke(path.slice(4).map(([x, y]) => [x + 5, y + 6] as P2), SW * 0.3, in1);
   p.stroke(path.slice(1, 15).map(([x, y]) => [x - SW * INKS.k * 0.27, y - 3] as P2), SW * 0.12, rgba("#fffaeb", 0.4));
+  if (SPEC[s.who].style === "doc") {   // broad plates over the shoulder: the shell reaches round to the front
+    const q = path.slice(0, 11), hw = SW * INKS.k * 0.5 + M(0.012); p.stroke(q, SW + 18 + 10.5, INK); p.stroke(q, SW + 18, "#9a80c8"); p.stroke(q.slice(0, 5), SW + 18, "#b8a0e0"); for (const i of [3, 7, 10]) { const [x, y] = path[i], [x1, y1] = path[i + 1], l = Math.hypot(x1 - x, y1 - y) || 1, nx = -(y1 - y) / l, ny = (x1 - x) / l; p.stroke(thru([x + nx * hw, y + ny * hw], [x + ((x1 - x) / l) * 7, y + ((y1 - y) / l) * 7], [x - nx * hw, y - ny * hw], 8), 5); }
+  }
   if (K.f === "poncho" && s.plaster && A === s.armL) {   // THE PLASTER: a crumb, square, on his sleeve
     const [q0, q1] = [path[10], path[11]], an = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]), z = M(0.021); local(p, q0[0], q0[1], an, () => { p.poly(rrect(-z, -z, z, z, z * 0.3), "#fff0dc", 5.5); p.poly(rrect(-z * 0.42, -z * 0.42, z * 0.42, z * 0.42, 2), "#ffb0a0", 0); });
   }
@@ -213,7 +218,7 @@ const sqWrap = (p: Pen, s: Sit, fn: () => void) => {
   g.save(); g.translate(o[0], o[1]); g.rotate(s.lean); g.scale(sx, sy); g.translate(-o[0], -o[1]); fn(); g.restore();
 };
 /** THE SHELL: a boxy stack of broad plates behind him; it stands out on both sides */
-const shell = (p: Pen, s: Sit) => { const c = bodyU(s.hip, s.phi, 0, 0.235), w = M(0.325), y0 = -M(0.4), y1 = M(0.36), sh = -M(0.02) * s.twist, Q = rrect(-w + sh, y0, w + sh, y1, M(0.12), 8); local(p, c[0], c[1], -s.phi, () => { p.shadedFill(Q, "#9a80c8", "#54408e", s.lt, w * 1.3, 0.3); p.clip(Q, () => { const n = 5, h = (y1 - y0) / n; for (let i = 0; i < n; i++) { const y = y0 + i * h; p.poly([[-w * 1.2 + sh, y], [w * 1.2 + sh, y], [w * 1.2 + sh, y + h * 0.3], [-w * 1.2 + sh, y + h * 0.3]], rgba("#c8b4ec", 0.75), 0); if (i) p.stroke([[-w * 1.2 + sh, y], [w * 1.2 + sh, y]], 5); } }); p.poly(Q, null, 5.4); }); };
+const shell = (p: Pen, s: Sit) => { const c = bodyU(s.hip, s.phi, 0, 0.235), w = M(0.33), y0 = -M(0.46), y1 = M(0.36), sh = -M(0.02) * s.twist, Q = rrect(-w + sh, y0, w + sh, y1, M(0.12), 8); local(p, c[0], c[1], -s.phi, () => { p.shadedFill(Q, "#9a80c8", "#54408e", s.lt, w * 1.3, 0.3); p.clip(Q, () => { const n = 5, h = (y1 - y0) / n; for (let i = 0; i < n; i++) { const y = y0 + i * h; p.poly([[-w * 1.2 + sh, y], [w * 1.2 + sh, y], [w * 1.2 + sh, y + h * 0.3], [-w * 1.2 + sh, y + h * 0.3]], rgba("#c8b4ec", 0.75), 0); if (i) p.stroke([[-w * 1.2 + sh, y], [w * 1.2 + sh, y]], 5); } }); p.poly(Q, null, 5.4); }); };
 /** BODY layer: the torso + the head */
 export const drawSitBody = (p: Pen, s: Sit) => { sqWrap(p, s, () => { const olS = p.ol; p.ol = 5; if (SPEC[s.who].style === "doc") shell(p, s); torso(p, s); drawHead(p, s.h, s.hc, s.hs); p.ol = olS; }); dimmed(p, s); };
 /** only the head (in bed: the quilt has the rest) */
@@ -227,23 +232,16 @@ const legU = (s: Sit, x: number, h: number): P2 => {
 /** the LEGS (LAP layer): each leg = one straight block from the waist to its own shoe (s.lR / s.lL = foot out, foot up); above the split both melt into one plain pair of trousers (no middle line); then the ROUND shoes with a
  *  pale sole. The ringmaster's square coat tails hang BEHIND the legs as one broad block. */
 const legs = (p: Pen, s: Sit) => {
-  const K = cosOf(s.who, s.cos), C = [K.top, K.dk, K.tr, K.trDk, K.col, K.sh, K.shDk], W = WIDE[s.who] * 0.88 * (1 + 0.8 * s.fat), top = HIP_Y + 0.02, yb = 0.05, Q = (x: number, y: number) => legU(s, x, y), lit = Math.cos(s.lt) < 0 ? -1 : 1;
-  p.g.lineCap = "round"; p.g.lineJoin = "round"; const mv = Math.min(1, Math.max(Math.abs(s.lR[0]), Math.abs(s.lL[0]), s.lR[1] * 1.4, s.lL[1] * 1.4) / 0.09), split = 0.142 + 0.13 * mv;
-  if (K.f === "ring") { const w0 = W * 1.12, w1 = W * 1.24, T0: P2[] = [Q(-w0, 0.5), Q(w0, 0.5), Q(w1, 0.215), Q(-w1, 0.215)]; p.poly(T0, C[1], 5); p.poly([Q(w1 * 0.985, 0.25), Q(w1, 0.215), Q(-w1, 0.215), Q(-w1 * 0.985, 0.25)], K.cuff, 4.4); }
-  const L: { sd: number; f: P2; pts: P2[] }[] = ([[-1, s.lR], [1, s.lL]] as [number, P2][]).map(([sd, f]) => { const x = sd * 0.112 + f[0], y = f[1] + yb, a = W - 0.112 + 0.004, b = 0.112 - 0.033, n = 9, o: P2[] = [], i: P2[] = []; for (let k = 0; k <= n; k++) { const u = k / n, e = sm(u); o.push(Q(sd * W + (x + sd * a - sd * W) * e, top + (y - top) * u)); i.push(Q((x - sd * b) * e, split + (y - split) * u)); } return { sd, f, pts: [Q(-sd * 0.02, top), ...o, ...i.reverse(), Q(0, split)] }; });
+  const K = cosOf(s.who, s.cos), pon = K.f === "poncho", W = (pon ? 0.274 : WIDE[s.who] * 1.02) * (1 + 0.8 * s.fat), FX = W * 0.52, top = HIP_Y + 0.02, yb = 0.036, Q = (x: number, y: number) => legU(s, x, y);
+  p.g.lineCap = "round"; p.g.lineJoin = "round"; const mv = Math.min(1, Math.max(Math.abs(s.lR[0]), Math.abs(s.lL[0]), s.lR[1] * 1.4, s.lL[1] * 1.4) / 0.09), split = 0.15 + 0.06 * mv, hemY = HIP_Y + hemOf(s) - (pon ? LONG : 0);
+  // broad flat trousers: as wide as the garment over them, every leg a straight block with a broad turn-up in a second colour
+  const L: { sd: number; f: P2; pts: P2[]; cuff: P2[] }[] = ([[-1, s.lR], [1, s.lL]] as [number, P2][]).map(([sd, f]) => { const x = sd * FX + f[0], y = f[1] + yb, a = W - FX, b = FX - 0.012, n = 9, o: P2[] = [], i: P2[] = []; for (let k = 0; k <= n; k++) { const u = k / n, e = sm(u); o.push(Q(sd * W + (x + sd * a - sd * W) * e, top + (y - top) * u)); i.push(Q((x - sd * b) * e, split + (y - split) * u)); } const c = 0.066; return { sd, f, pts: [Q(-sd * 0.02, top), ...o, ...i.reverse(), Q(0, split)], cuff: [Q(x - sd * (b + 0.004), y), Q(x + sd * (a + 0.012), y), Q(x + sd * (a + 0.012), y + c), Q(x - sd * (b + 0.004), y + c)] }; });
   const far = s.lR[1] > s.lL[1] ? 0 : 1, order = s.lR[0] - s.lL[0] > 0.24 ? [1, 0] : [far, 1 - far];
-  const paint = (pts: P2[]) => p.clip(pts, () => {
-    const g = p.g, A = Q(lit * W, 0.3), Z = Q(-lit * W, 0.3), q = g.createLinearGradient(A[0], A[1], Z[0], Z[1]); q.addColorStop(0, rgba("#fff6e0", 0.42)); q.addColorStop(0.26, rgba("#fff6e0", 0.04)); q.addColorStop(0.5, rgba(C[3], 0)); q.addColorStop(1, rgba(C[3], 1)); g.fillStyle = q; g.fillRect(A[0] - 900, A[1] - 900, 1800, 1800);
-    const y = HIP_Y + hemOf(s); { const a0 = Q(0, y), a1 = Q(0, y - 0.09), h = g.createLinearGradient(a0[0], a0[1], a1[0], a1[1]); h.addColorStop(0, rgba("#1c0c40", 0.55)); h.addColorStop(1, rgba("#1c0c40", 0)); g.fillStyle = h; g.fillRect(a0[0] - 900, a0[1] - 60, 1800, M(0.09) + 60); }
-  });
-  const foot = (q: { sd: number; f: P2 }) => {
-    const sd = q.sd, sq = s.shoeSq, up = q.f[1], air = Math.max(sm(s.floor / 0.1), sm(up / 0.12)), x = sd * 0.112 + q.f[0]; p.poly([Q(x - 0.084, up + 0.112), Q(x + 0.084, up + 0.112), Q(x + 0.084, up + yb - 0.004), Q(x - 0.084, up + yb - 0.004)], mul(C[2], [1.16, 1.14, 1.06]), 4.4);
-    const sc = Q(x, up + 0.055 - 0.012 * air), rx = M(0.115) * (1 + 0.16 * sq), ry = M(0.075) * (1 - 0.24 * sq);
-    local(p, sc[0], sc[1], s.lean * air + sd * 0.16 * air, () => { p.ell(0, ry * 0.42, rx * 1.04, ry * 0.5, C[6], 4.4); p.ell(0, 0, rx, ry, C[5], 5); p.clip(blobPts(0, 0, { a: rx, b: ry, nTop: 2, nBot: 2, egg: 0, asym: 0, rot: 0, noise: 0, seed: 1 }, 40), () => { p.ell(0, ry * 0.95, rx * 1.1, ry * 0.7, rgba(C[6], 0.75), 0); }); p.ell(-rx * 0.38, -ry * 0.22, rx * 0.3, ry * 0.18, rgba(WHITE, 0.6), 0); p.ell(0, 0, rx, ry, null, 5); });
-  };
-  for (const i of order) { p.poly(L[i].pts, C[2], 5); paint(L[i].pts); foot(L[i]); }
-  // (above the split: one plain front, no line down the middle)
-  const mid: P2[] = [Q(-W * 0.8, top), Q(W * 0.8, top), Q(W * 0.8, HIP_Y - 0.1), Q(0.03, split + 0.016), Q(0, split + 0.006), Q(-0.03, split + 0.016), Q(-W * 0.8, HIP_Y - 0.1)]; p.poly(mid, C[2], 0); paint(mid);
+  const paint = (pts: P2[]) => p.clip(pts, () => { const a0 = Q(0, hemY); p.g.fillStyle = K.trDk; p.g.fillRect(a0[0] - 900, a0[1] - 900, 1800, 900 + M(0.03)); });   // (one flat colour, one flat shadow under the hem)
+  // the shoes: long, low and flat, turned a little outwards
+  const foot = (q: { sd: number; f: P2 }) => { const air = Math.max(sm(s.floor / 0.1), sm(q.f[1] / 0.12)), c = Q(q.sd * FX + q.f[0], q.f[1] + 0.004), X = (x: number) => q.sd * M(x), S: P2[] = [[X(-0.085), 0], [X(-0.085), -M(0.05)], [X(0.05), -M(0.054)], ...thru([X(0.06), -M(0.054)], [X(0.135), -M(0.042)], [X(0.176), -M(0.016)], 8), [X(0.18), 0]]; local(p, c[0], c[1], s.lean * air + q.sd * 0.12 * air, () => { p.poly(S, K.sh, 5); p.clip(S, () => p.poly([[-M(0.3), -M(0.016)], [M(0.3), -M(0.016)], [M(0.3), M(0.02)], [-M(0.3), M(0.02)]], K.shDk, 0)); p.poly(S, null, 5); }); };
+  for (const i of order) { foot(L[i]); p.poly(L[i].pts, K.tr, 5); paint(L[i].pts); p.poly(L[i].cuff, K.cuff, 5); }
+  const mid: P2[] = [Q(-W * 0.8, top), Q(W * 0.8, top), Q(W * 0.8, HIP_Y - 0.1), Q(0.03, split + 0.016), Q(0, split + 0.006), Q(-0.03, split + 0.016), Q(-W * 0.8, HIP_Y - 0.1)]; p.poly(mid, K.tr, 0); paint(mid);
 };
 /** the legs layer: everything OUTSIDE the top's own outline (the hem of the BODY layer shows through: the two layers meet on its ink line, no seam across the belly) */
 export const drawSitLap = (p: Pen, s: Sit) => {
@@ -258,9 +256,9 @@ export const drawSitHands = (p: Pen, s: Sit) => { sqWrap(p, s, () => {
 }); dimmed(p, s); };
 export const bodyPts = (s: Sit): P2[] => {
   const a = HEAD_K * s.hs * B_A * 2.2;
-  return [bodyU(s.hip, s.phi, -0.42, -0.34), bodyU(s.hip, s.phi, 0.42, 0.74), [s.hc[0] - a - Math.abs(M(s.h.hatX)), s.hc[1] - a * 1.1 - M(Math.max(0, s.h.hatY))], [s.hc[0] + a * 1.05 + Math.abs(M(s.h.hatX)), s.hc[1] + a * 0.8]].map((q) => sqT(s, q as P2));
+  return [bodyU(s.hip, s.phi, -0.54, -0.34), bodyU(s.hip, s.phi, 0.54, 0.74), [s.hc[0] - a - Math.abs(M(s.h.hatX)), s.hc[1] - a * 1.1 - M(Math.max(0, s.h.hatY))], [s.hc[0] + a * 1.05 + Math.abs(M(s.h.hatX)), s.hc[1] + a * 0.8]].map((q) => sqT(s, q as P2));
 };
-export const lapPts = (s: Sit): P2[] => [U(s.hip[0] - 0.5, s.floor - 0.05 + Math.min(0, s.lift, s.liftL) - 0), U(s.hip[0] + 0.5, s.hip[1] + 0.12 + Math.max(0, s.lift, s.liftL))].map((q) => sqT(s, q));
+export const lapPts = (s: Sit): P2[] => [U(s.hip[0] - 0.7, s.floor - 0.05 + Math.min(0, s.lift, s.liftL) - 0), U(s.hip[0] + 0.7, s.hip[1] + 0.12 + Math.max(0, s.lift, s.liftL))].map((q) => sqT(s, q));
 export const handPts = (s: Sit): P2[] => {
   const pts: P2[] = [];
   for (const A of [s.armR, s.armL]) pts.push(A.S, A.E, [A.W[0] - M(0.14), A.W[1] - M(0.14)], [A.W[0] + M(0.14), A.W[1] + M(0.14)]);

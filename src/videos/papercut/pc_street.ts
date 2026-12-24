@@ -55,7 +55,7 @@ export class Street {
     // ---- the houses
     for (const [list, dir, y0, G] of [[LEFT, 1, 0, this.left], [RIGHT, -1, 0, this.right], [UPL, 1, DECK.y, this.left], [UPR, -1, DECK.y, this.right]] as [House[], number, number, THREE.Group][]) for (const h of list) this.house(G, h, dir, y0);
     // ---- the calm yellow wall at the end of the lower street (the giant shadow falls on it)
-    { const b = new Bat(), z = WALL_Z; blk(b, -5.2, 5.2, 0, 4.9, z - 0.6, z, ["#f0a838", "#ffd76a"], 0.02); blk(b, -2.7, 2.7, 4.85, 5.7, z - 0.5, z - 0.02, ["#ffcf5a", "#ffdf7e"], 0.02); blk(b, -5.3, 5.3, 4.72, 4.95, z - 0.3, z + 0.14, "#e8443a", 0.03); blk(b, -2.85, 2.85, 5.62, 5.82, z - 0.3, z + 0.14, "#e8443a", 0.03); outline(b.build(this.town, true), 0.006); }
+    { const b = new Bat(), z = WALL_Z; blk(b, -5.2, 5.2, 0, 6.0, z - 0.6, z, ["#f0a838", "#ffd76a"], 0.02); blk(b, -5.3, 5.3, 5.85, 6.1, z - 0.3, z + 0.14, "#e8443a", 0.03); outline(b.build(this.town, true), 0.006); }
     // ---- far away: one low flat band of mountains; the sun stands right over the end of the boards
     { const f = new Bat(); for (const [x0, x1, y, zz, c] of [[-60, -7.2, 3.6, 62, "#b04a86"], [-60, -11, 6.0, 64, "#c45c88"], [7.2, 60, 3.2, 62, "#b04a86"], [12, 60, 6.8, 64, "#c45c88"]] as [number, number, number, number, string][]) blk(f, x0, x1, -1, y, zz, zz + 2, [c, mixH(c, "#ffb060", 0.4)], 0.02); f.build(R, false, NOINK); }
     // ---- the painting on the terracotta house
@@ -77,8 +77,8 @@ export class Street {
   }
   /** THE FIRST-AID CABINET: as big as a wardrobe, one square plaster on it, four broad wheels, a step for the doctor (its origin = the doctor's feet) */
   private cabinet() {
-    const b = new Bat(), w = CAB.w / 2, x0 = -0.95, x1 = -0.42; blk(b, x0, x1, 0.12, CAB.h, -w, w, ["#cfe0f4", "#ffffff"], 0.05, C(), 4); blk(b, x0 - 0.04, x1 + 0.05, CAB.h - 0.04, CAB.h + 0.1, -w - 0.05, w + 0.05, "#3cc4a4", 0.03); blk(b, x0, 0.34, 0.1, 0.19, -w, w, ["#1f8a7a", "#3cc4a4"], 0.02); blk(b, x1, x1 + 0.03, 0.34, 1.5, -w + 0.08, -0.03, ["#e4eefa", "#ffffff"], 0.02); blk(b, x1, x1 + 0.03, 0.34, 1.5, 0.03, w - 0.08, ["#e4eefa", "#ffffff"], 0.02);
-    blk(b, x1, x1 + 0.05, 1.68, 2.1, -0.21, 0.21, "#ffe4c8", 0.05, C(), 4); blk(b, x1 + 0.04, x1 + 0.065, 1.79, 1.99, -0.1, 0.1, "#ff8a7a", 0.02); for (const z of [-w + 0.17, w - 0.17]) b.add(cylZ(0.1, 0.09, 0, 0, 0, 40), C(), TRS(0.35, 0.1, z, Math.PI / 2), "#4a2a86"); outline(b.build(this.cab, true), 0.004); this.root.add(this.cab);
+    const b = new Bat(), w = CAB.w / 2, x0 = -0.95, x1 = -0.42; blk(b, x0, x1, 0.12, CAB.h, -w, w, ["#cfe0f4", "#ffffff"], 0.05, C(), 4); blk(b, x0 - 0.04, x1 + 0.05, CAB.h - 0.04, CAB.h + 0.1, -w - 0.05, w + 0.05, "#3cc4a4", 0.03); blk(b, x0, 0.3, 0.1, 0.19, -w, w, ["#1f8a7a", "#3cc4a4"], 0.02); blk(b, x1, x1 + 0.03, 0.34, 1.5, -w + 0.08, -0.03, ["#e4eefa", "#ffffff"], 0.02); blk(b, x1, x1 + 0.03, 0.34, 1.5, 0.03, w - 0.08, ["#e4eefa", "#ffffff"], 0.02);
+    blk(b, x1, x1 + 0.05, 1.68, 2.1, -0.21, 0.21, "#ffe4c8", 0.05, C(), 4); blk(b, x1 + 0.04, x1 + 0.065, 1.79, 1.99, -0.1, 0.1, "#ff8a7a", 0.02); for (const z of [-w + 0.17, w - 0.17]) b.add(cylZ(0.092, 0.09, 0, 0, 0, 40), C(), TRS(0.31, 0.1, z, Math.PI / 2), "#4a2a86"); outline(b.build(this.cab, true), 0.004); this.root.add(this.cab);
   }
   /** THE MAGNIFYING PANEL: one square glass in a broad frame on a broad foot; it stands by itself */
   private panel() {
@@ -104,7 +104,7 @@ export class Street {
     const s = paperAt(f), l = glowAt(f); this.sheet.g.visible = s.on; if (s.on) { this.sheet.g.position.set(...s.p); this.sheet.g.rotation.set(0, s.yaw, s.roll, "YXZ"); this.sheet.s.pose((v) => s.lean + s.bend * Math.pow(v, 1.4)); }
     PAP.uPl.value.set(...l.l, s.on ? l.k : 0); PAP.uPb.value.set(...s.p); { const a = s.lean + 0.6 * s.bend, c = Math.cos(s.yaw), n = Math.sin(s.yaw), U = new THREE.Vector3(c, 0, -n), B = new THREE.Vector3(-n, 0, -c), V = new THREE.Vector3(0, Math.cos(a), 0).addScaledVector(B, Math.sin(a)), cr = Math.cos(s.roll), sr = Math.sin(s.roll); PAP.uPu.value.copy(U).multiplyScalar(cr).addScaledVector(V, sr); PAP.uPv.value.copy(V).multiplyScalar(cr).addScaledVector(U, -sr); } PAP.uPs.value.set(SHEET.w, SHEET.h, SHEET.c);
     // the doctor's things
-    const doc = id === 6 || id === 7 || id === 9, rc = rollCab(f); this.cab.visible = doc; this.cab.position.set(MX, 0, MZ - 0.42 - rc.d); this.cab.rotation.x = rc.tip; this.pan.visible = id === 7 || id === 9; if (this.pan.visible) { this.drawGlass(f, id === 9); this.glassM.color.setScalar(id === 9 ? 0.8 + 0.5 * magAt(f).glow : 1.05); }
+    const doc = id === 6 || id === 7 || id === 9, rc = rollCab(f); this.cab.visible = doc; this.cab.position.set(MX, 0, MZ - 0.44 - rc.d); this.cab.rotation.x = rc.tip; this.pan.visible = id === 7 || id === 9; if (this.pan.visible) { this.drawGlass(f, id === 9); this.glassM.color.setScalar(id === 9 ? 0.8 + 0.5 * magAt(f).glow : 1.05); }
     // the street full of sheets
     const a = armyAt(f); this.army.visible = a.on && id === 24; if (this.army.visible) { this.aGeo.pose((v) => -a.lean - a.bend * v * v); let i = 0; for (let r = 0; r < ARMY.rows; r++) for (let c = 0; c < ARMY.cols; c++) { this.M.makeScale(ARMY.s, ARMY.s, ARMY.s); this.M.setPosition(ARMY.x(r, c), 0.004 + a.hop + a.up, ARMY.z(r) + a.step + a.hop * 0.6); this.army.setMatrixAt(i++, this.M); } this.army.instanceMatrix.needsUpdate = true; }
   }

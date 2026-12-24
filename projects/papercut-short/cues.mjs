@@ -17,7 +17,7 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   dusk: { shadowGrows: [B.sink, B.sunGone], allBlue: B.blue, glassLightsUp: B.why, zoomsIntoGlass: [B.dive, cut(10)] },
   city: { gate: cut(10), label: cut(10), sleepingBoxes: cut(11), pullBack: [287, 304], aFewPeek: B.peek },
   layers: { shown: cut(12), sheetComesDown: [B.sheetIn, B.tick], tick: B.tick, sheetStuck: B.stuck },
-  hatch: { sheetPulledOut: B.sheetOff, roofSlides: [B.open0, B.open1], eyesOpen: B.open0 + 3, inside: B.inside, lampWaves: S.WAVES },
+  hatch: { sheetPulledOut: B.sheetOff, roofSlides: [B.open0, B.open1] /* ONE big hatch slides away sideways, to the right */, eyesOpen: B.open0 + 3, inside: B.inside, lampWaves: S.WAVES },
   lab: { shown: cut(15), sheetsPop: S.WANTED, windowWall: cut(16), jellyFalls: [B.jelly - 7, B.jelly], jellyLands: B.jelly },
   thin: { pressComesDown: [512, B.thinTouch], touches: B.thinTouch, buckles: B.thinFold, flopsOver: B.thinFlop },
   thick: { firstPush: [568, B.bump1], bump: B.bump1, liftsOff: [B.bump1 + 5, 595], secondPush: [595, B.bump2], bigBump: B.bump2, jellyRests: B.thickRest },

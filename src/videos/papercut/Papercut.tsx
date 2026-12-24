@@ -11,7 +11,7 @@ import { InkPass, noInkFallback } from "../bridge/ink";
 import { LensBlur, GrainEffect } from "../bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../bridge/grade";
 import { Kit } from "../bridge/build";
-import { TOTAL, CUTS, CAP_OFF, CAP_Y, TELL_WIN, viewsAt, View, dofAt } from "./story";
+import { TOTAL, CUTS, CAP_OFF, CAP_X, CAP_Y, TELL_WIN, viewsAt, View, dofAt } from "./story";
 import { WORDS } from "./words";
 import { Bubble } from "./pc_bubble";
 import { Captions } from "../common/Captions";
@@ -109,6 +109,7 @@ const CAP_WORDS = WORDS.filter((w) => w.s * 30 < TELL_WIN[0]).map((w) => {
 export const CAP_ISSUES = CAP_WORDS.filter((w) => BOUNDS.some((B) => w.s < B / 30 - 0.005 && w.e > B / 30)).map((w) => `${w.w}@${Math.round(w.s * 30)}`);
 if (CAP_ISSUES.length) console.warn("papercut captions straddle a boundary:", CAP_ISSUES.join(" "));
 const capY = (f: number) => { for (const [a, b, y] of CAP_Y) if (f >= a && f < b) return y; return 0.78; };
+const capX = (f: number) => { for (const [a, b, x] of CAP_X) if (f >= a && f < b) return x; return 0.5; };
 /** the caption's soft dark halo everywhere (busy sets) */
 const capStrong = (_f: number) => true;
 
@@ -125,7 +126,7 @@ export const PapercutShort: React.FC = () => {
       <Picture kit={kit} />
       {P.noOverlays ? null : <Bubble />}
       {P.noHook ? null : <Hook />}
-      {P.noCaptions || !capsOn(f) ? null : <Captions words={CAP_WORDS} y={capY(f)} strong={capStrong(f)} />}
+      {P.noCaptions || !capsOn(f) ? null : <AbsoluteFill style={{ transform: `translateX(${(capX(f) - 0.5) * 100}%)` }}><Captions words={CAP_WORDS} y={capY(f)} strong={capStrong(f)} /></AbsoluteFill>}
       {P.noWatermark ? null : <Watermark />}
     </AbsoluteFill>
   );

@@ -11,10 +11,10 @@ export type Spec = { skin: string; ear: string; lid: string; hair: string; hi: s
 const S = (skin: string, ear: string, lid: string, hair: string, hi: string, style: Hair, wide: number, cos: Cos, o: Partial<Spec> = {}): Spec => ({ skin, ear, lid, hair, hi, style, brow: hair, hatC: "#ffd23c", hatB: "#e8246c", wide, cos, ...o });
 const P = PC_PAL;
 export const SPEC: Record<Folk, Spec> = {
-  // the toughest hero in town: a petrol poncho with a band of big squares, plum trousers, yellow boots
-  bean: S("#ffdcc0", "#e8907a", "#f0b295", "#7a4527", "#a8653c", "west", 0.222, C(P.poncho, P.ponchoDk, "poncho", P.square, P.plum, P.plumDk, "#0a5a7e", P.yellow, P.yellowDk, P.square), { brow: "#9a6a48", hatC: P.hat, hatB: P.hatDk, out: 0.275 }),
+  // the toughest hero in town: a petrol poncho with a band of big squares, broad plum trousers with yellow turn-ups, flat red-brown shoes
+  bean: S("#ffdcc0", "#e8907a", "#f0b295", "#7a4527", "#a8653c", "west", 0.222, C(P.poncho, P.ponchoDk, "poncho", P.square, P.plum, P.plumDk, "#0a5a7e", "#9c3a2a", "#5e1c22", P.square), { brow: "#9a6a48", hatC: P.hat, hatB: P.hatDk, out: 0.275 }),
   // the armadillo doctor: lilac grey, a boxy shell of broad plates, a white coat
-  doc: S("#d8cce4", "#8f78b8", "#a893c6", "#8a70b8", "#b8a4dc", "doc", 0.246, C("#ffffff", "#a8b8e4", "coat", "#3cc4a4", "#1f8a7a", "#0c4c56", "#3cc4a4", "#ff7a3a", "#b8402a", "#3cc4a4"), { brow: "#6a5296", glove: "#c4b4d8" }),
+  doc: S("#d8cce4", "#8f78b8", "#a893c6", "#8a70b8", "#b8a4dc", "doc", 0.246, C("#ffffff", "#a8b8e4", "coat", "#3cc4a4", "#1f8a7a", "#0c4c56", "#3cc4a4", "#5a4a8e", "#33265e", "#3cc4a4"), { brow: "#6a5296", glove: "#c4b4d8" }),
   s1: S("#8a5638", "#6a3a30", "#724430", "#241a3a", "#54407a", "bun", 0.226, C("#ffffff", "#a8b8e8", "coat", "#2f5bf0", "#e8344e", "#8e1a4a", "#2f5bf0", "#2f5bf0", "#1a2f8e", "#2f5bf0"), { lash: true, glass: "#ffd23c" }),
   s2: S("#ffcfae", "#e88a74", "#eaa586", "#ff8a2a", "#ffc06a", "side", 0.24, C("#ffffff", "#a8b8e8", "coat", "#ffd02a", "#2f5bf0", "#1a2f8e", "#ffd02a", "#e8344e", "#8e1a4a", "#ffd02a"), { mo: "#ff9a3a", brow: "#c85a14" }),
 };

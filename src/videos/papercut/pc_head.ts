@@ -181,22 +181,23 @@ const brows = (p: Pen, s: HeadS) => {
   }
 };
 
-/** THE ARMADILLO: a broad boxy head, three broad plates over the brow, two small ears, a flat square nose on a wide box of a snout, a mouth that never moves */
+/** THE ARMADILLO: a long head that tapers into a narrow snout, broad plates over the brow, two tall pointed ears, a mouth that never moves */
 const docHead = (p: Pen, s: HeadS, hc: P2, hk: number) => {
   const S0 = SPEC[s.who]; local(p, hc[0], hc[1], s.tilt, () => {
-    const tx = Math.sin(s.yaw) * a, py = 0.13 * s.pitch * a;
-    for (const sd of [-1, 1]) local(p, sd * 0.62 * a - 0.16 * tx, -0.92 * a + 0.3 * py, sd * 0.3, () => { const q = rrect(-0.2 * a, -0.25 * a, 0.2 * a, 0.3 * a, 0.13 * a); p.shadedFill(q, "#a48cc8", "#5c4892", s.lt, 0.3 * a, 0.3); p.poly(q, null, 5); p.poly(rrect(-0.095 * a, -0.14 * a, 0.095 * a, 0.2 * a, 0.07 * a), "#e8b8d0", 0); });
-    const hp = blobPts(0, 0, { a: 1.06 * a, b: 0.96 * a, nTop: 3.4, nBot: 3.0, egg: 0.03, asym: 0, rot: 0, noise: 0, seed: 1 }, 88);
+    const tx = Math.sin(s.yaw) * a, py = 0.13 * s.pitch * a, sw = (y: number) => 1.15 * tx * Math.pow(Math.max(0, Math.min(1, (y + 0.1) / 1.25)), 1.3);   // (the snout swings with the head)
+    for (const sd of [-1, 1]) local(p, sd * 0.6 * a - 0.16 * tx, -0.72 * a + 0.3 * py, sd * 0.26, () => { const leaf = (k: number): P2[] => { const w = 0.27 * a * k, h = 0.98 * a * k, b = 0.1 * a; return [...thru([-w * 0.6, b], [-w * 1.12, -h * 0.5], [0, -h], 12), ...thru([0, -h], [w * 1.12, -h * 0.5], [w * 0.6, b], 12).slice(1)]; }; const q = leaf(1); p.shadedFill(q, "#a48cc8", "#5c4892", s.lt, 0.4 * a, 0.3); p.poly(q, null, 5); p.poly(leaf(0.62), "#e8b8d0", 0); });
+    const HR: P2[] = [[0, -0.98], [0.5, -0.95], [0.88, -0.74], [1.03, -0.36], [1.0, 0.04], [0.82, 0.36], [0.58, 0.66], [0.4, 0.98], [0.3, 1.2], [0.14, 1.3], [0, 1.31]], K0: P2[] = [...HR, ...HR.slice(1, -1).reverse().map(([x, y]): P2 => [-x, y])].map(([x, y]): P2 => [x * a + sw(y), y * a + py * Math.max(0, y)]), hp: P2[] = [], N = K0.length;
+    for (let i = 0; i < N; i++) { const [A, B, C, D] = [K0[(i + N - 1) % N], K0[i], K0[(i + 1) % N], K0[(i + 2) % N]]; for (let k = 0; k < 5; k++) { const u = k / 5, f = (j: 0 | 1) => 0.5 * (2 * B[j] + (C[j] - A[j]) * u + (2 * A[j] - 5 * B[j] + 4 * C[j] - D[j]) * u * u + (3 * B[j] - A[j] - 3 * C[j] + D[j]) * u * u * u); hp.push([f(0), f(1)]); } }
     p.shadedFill(hp, S0.skin, mul(S0.skin, [0.74, 0.68, 0.86]), s.lt, a, 0.4);
     p.clip(hp, () => { // the plates: each one a broad band, its lower edge a calm curve that follows the nod
-      const e = (y: number, d: number): P2[] => thru([-1.3 * a, (y + d) * a + py], [0.25 * tx, y * a + py], [1.3 * a, (y + d) * a + py], 20); const cs = ["#b8a0e0", "#9c82cc", "#8468b8"]; [[-0.36, 0.24], [-0.58, 0.2], [-0.78, 0.14]].forEach(([y, d], i) => { const q = e(y, d); p.poly([...q, [1.4 * a, -1.5 * a], [-1.4 * a, -1.5 * a]], cs[i], 0); p.stroke(q, 5.2); });
-      const dx = -Math.cos(s.lt) * 7, dy = -Math.sin(s.lt) * 7, g = p.g; g.beginPath(); for (const [ox, oy] of [[0, 0], [dx, dy]]) { hp.forEach(([x, y], i) => (i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy))); g.closePath(); } g.fillStyle = "rgba(255,250,235,0.45)"; g.fill("evenodd"); const bx = Math.cos(s.lt) * 8, by = Math.sin(s.lt) * 5; g.beginPath(); for (const [ox, oy] of [[0, 0], [bx, by]]) { hp.forEach(([x, y], i) => (i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy))); g.closePath(); } g.fillStyle = rgba(s.rim, 0.7); g.fill("evenodd"); });
+      const e = (y: number, d: number): P2[] => thru([-1.3 * a, (y + d) * a + py], [0.25 * tx, y * a + py], [1.3 * a, (y + d) * a + py], 20); const cs = ["#b8a0e0", "#9c82cc", "#8468b8"]; [[-0.4, 0.24], [-0.6, 0.2], [-0.79, 0.14]].forEach(([y, d], i) => { const q = e(y, d); p.poly([...q, [1.4 * a, -1.5 * a], [-1.4 * a, -1.5 * a]], cs[i], 0); p.stroke(q, 5.2); });
+      const dx = -Math.cos(s.lt) * 7, dy = -Math.sin(s.lt) * 7, g = p.g; g.beginPath(); for (const [ox, oy] of [[0, 0], [dx, dy]]) { hp.forEach(([x, y], i) => (i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy))); g.closePath(); } g.fillStyle = "rgba(255,250,235,0.45)"; g.fill("evenodd"); });
     p.inkRing(hp, 6, thickAngle(s.lt), 0.4);
-    // the snout: a broad box, one flat nose, one flat line
-    const mx = 0.52 * tx, my = 0.42 * a + 1.25 * py, M0 = rrect(mx - 0.6 * a, my - 0.31 * a, mx + 0.6 * a, my + 0.4 * a, 0.2 * a, 8); p.shadedFill(M0, "#f4ecf8", "#b8a4d0", s.lt, 0.6 * a, 0.35); p.poly(M0, null, 5);
-    const N = rrect(mx + 0.05 * tx - 0.27 * a, my - 0.4 * a, mx + 0.05 * tx + 0.27 * a, my - 0.1 * a, 0.1 * a, 6); p.shadedFill(N, "#5a3a86", "#2a1a50", s.lt, 0.3 * a, 0.3); p.poly(N, null, 5); p.ell(mx - 0.11 * a, my - 0.31 * a, 0.085 * a, 0.035 * a, rgba(WHITE, 0.85), 0);
-    p.g.lineCap = "round"; p.stroke([[mx - 0.2 * a, my + 0.14 * a], [mx + 0.2 * a, my + 0.14 * a]], 7.5);
-    for (const [sd, lid] of [[-1, s.lidL], [1, s.lidR]] as [number, number][]) { const x = (sd * 0.44 * a + 0.3 * tx), y = -0.13 * a + py; local(p, x, y, 0, () => eye(p, s, lid, 0, S0.lid, s.pupil), 1 + 0.25 * s.eyeK); const bv = s.brow + (sd < 0 ? s.bL : s.bR); p.g.lineCap = "round"; p.stroke([[x - 24, y - 41 - bv], [x + 24, y - 41 - bv]], 10); }
+    // three calm folds across the snout, a small flat nose right at its tip, one flat line
+    for (const [y, w] of [[0.42, 0.3], [0.58, 0.24]]) p.stroke(thru([sw(y) - w * a, y * a + py * y], [sw(y), (y + 0.07) * a + py * y], [sw(y) + w * a, y * a + py * y], 10), 4.5, rgba("#6a5296", 0.8));
+    const nx = sw(1.02), ny = 0.96 * a + py, Nz = rrect(nx - 0.23 * a, ny - 0.12 * a, nx + 0.23 * a, ny + 0.1 * a, 0.09 * a, 6); p.shadedFill(Nz, "#5a3a86", "#2a1a50", s.lt, 0.3 * a, 0.3); p.poly(Nz, null, 5); p.ell(nx - 0.08 * a, ny - 0.05 * a, 0.07 * a, 0.03 * a, rgba(WHITE, 0.85), 0);
+    p.g.lineCap = "round"; p.stroke([[sw(1.17) - 0.15 * a, 1.17 * a + py], [sw(1.17) + 0.15 * a, 1.17 * a + py]], 7);
+    for (const [sd, lid] of [[-1, s.lidL], [1, s.lidR]] as [number, number][]) { const x = (sd * 0.44 * a + 0.3 * tx), y = -0.08 * a + py; local(p, x, y, 0, () => eye(p, s, lid, 0, S0.lid, s.pupil), 1 + 0.25 * s.eyeK); const bv = s.brow + (sd < 0 ? s.bL : s.bR); p.g.lineCap = "round"; p.stroke([[x - 24, y - 41 - bv], [x + 24, y - 41 - bv]], 10); }
   }, HEAD_K * hk);
 };
 /** THE HEAD at card point hc: hk = extra scale */
