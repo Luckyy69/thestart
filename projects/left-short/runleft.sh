@@ -10,7 +10,7 @@ export REMOTION_TMP=/home/user/remotion-tmp TMPDIR=/home/user/remotion-tmp
 B=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
 # CHUNKS: seams on the hard cuts
 dir=out/chunks_left; total=852; P=4; mkdir -p $dir; : > $dir/list.txt
-STARTS=(0 46 100 146 188 227 261 321 360 405 441 484 525 577 611 644 689 731 797 843 $total)
+STARTS=(0 58 69 92 138 195 237 278 318 355 395 466 518 533 548 570 606 635 662 701 746 797 843 $total)
 for ((i=0; i<${#STARTS[@]}-1; i++)); do
   a=${STARTS[$i]}; b=$((${STARTS[$((i+1))]}-1))
   c=$dir/c_$(printf %05d $a).mp4; echo "file '$(basename $c)'" >> $dir/list.txt
