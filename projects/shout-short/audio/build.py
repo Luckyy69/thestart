@@ -107,7 +107,7 @@ taken = lambda f, d=1: min([min(abs(f - s_[0]), TOTAL - abs(f - s_[0])) for s_ i
 cut_ = lambda q: sum(c <= q for c in CUTS)
 XB = lambda f: px("bean", f)
 def wave(f, d, g, name, **k):                         # HIS VOICE: the storm on both sides at once (two different winds: wide), never a voice and never a roar
-    for c, p in enumerate((-.8, .8)): S(nrm(G.storm(r_(), d, **k)), f + .15 * c, g, p, name if c == 0 else "", "start")
+    for c, p in enumerate((-.62, .62)): S(nrm(G.storm(r_(), d, **k)), f + .15 * c, g, p, name if c == 0 else "", "start")
 SCALE = score.SCALE
 # ---- the events of the picture, by name
 DOM = (62, 59, 57, 54); MISS = []; WIN_ = C["bird"]["windowsFlyOpen"]; HITG = C["shout"]["screensHitGround"]
@@ -151,10 +151,10 @@ if not taken(HOUSEUP): S(add(nrm(G.spring(r_(), 93, .1, 5)), .4 * nrm(I.xylo(105
 S(add(drop(81), .5 * nrm(I.marimba(69, r_(), .4))), SH[2], .10, -.3, "THE SILENT GARDEN: one drop falls: plink"); S(drop(76), SH[2] + 9, .06, .45, "... and another"); S(nrm(G.inswell(r_(), (62, 69, 74, 81), F(LAND - BREATH) - .02)), BREATH, .08, 0, "he fills up: a chord played backwards (no breath, no throat): wwwUM", "start"); S(add(nrm(I.pizz(69, r_(), .3)), .5 * drop(74)), BREATH, .09, .2, "")
 # ---- LAND: hats, screens, the sun
 X_ = C["shout"]; S(add(nrm(G.puff(r_(), .9, .25)), 1.0 * nrm(G.plates(r_(), .2, 40, 74)), .6 * nrm(I.woodblock(86, r_())), .5 * THUMP(160, 60, .2, .05)), BLOW, .5, 0, "the wave hits everybody: fwump")
-hf = X_["hatsFly"]; S(add(nrm(slide(74, 93, .22, .16, .7)), .6 * nrm(slide(69, 88, .24, .14, .7)), .5 * flp()), hf[0], .30, -.6, "the hats fly: fwiip")
+hf = X_["hatsFly"]; S(add(nrm(slide(83, 101, .16, .16, .7)), .5 * nrm(slide(74, 93, .2, .14, .7)), .5 * nrm(I.woodblock(98, r_()))), hf[0], .42, -.6, "the hats fly: fwiip")
 for k, f in enumerate(X_["screensFall"]):
     if k and not taken(f, .6): S(add(flp(.07, 450, 2000), .5 * nrm(G.creak(r_(), .06, .9))), f, .22, .6 * (-1) ** (k + 1), f"screen {k + 1} tips over: fp")
-for k, f in enumerate(HITG): S(add(nrm(G.screen(r_(), DOM[k % 4] - 58)), .6 * nrm(I.marimba(DOM[k % 4], r_(), .3))), f, .50, .6 * (-1) ** (k + 1), f"screen {k + 1} falls like a domino: KLONK, one note deeper")
+for k, f in enumerate(HITG): S(add(nrm(G.screen(r_(), DOM[k % 4] - 58)), .6 * nrm(I.marimba(DOM[k % 4], r_(), .3)), .45 * nrm(I.woodblock(88 - 2 * k, r_())), .3 * flp(.06, 1500, 5000)), f, .50, .6 * (-1) ** (k + 1), f"screen {k + 1} falls like a domino: KLONK, one note deeper")
 S(add(nrm(ting(93, .5)), .6 * nrm(I.marimba(81, r_(), .3))), SUNOUT, .26, 0, "the sun is suddenly free: ting"); S(add(nrm(I.taiko(r_(), 40, .5, .3)), .6 * nrm(G.crate(r_(), .8))), X_["mountainSlides"][1], .26, .7, "the mountain stops: domp")
 # ---- AND YOU DON'T EVEN NOTICE
 Y_ = C["notice"]; S(add(bip(74, .12), .8 * nrm(I.sqbass(50, r_(), .16)), .5 * nrm(G.block(r_(), 0))), SH[3], .30, XB(SH[3]), "close: he only hears his headphones: bopp"); S(nrm(G.plates(r_(), F(8), 15, 57)), Y_["screenSailsBy"][0], .24, .5, "a screen sails past behind him: flap-flap-flap", "start"); S(nrm(G.whirr(r_(), F(HATLANDS - HATIN) * .9, 9, 15)), HATIN, .20, -.4, "a last hat sails in, in no hurry: frr ... frr", "start")

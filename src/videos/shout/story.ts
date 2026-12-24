@@ -71,7 +71,7 @@ export type View = { id: number; clip: "full" };
 export const viewsAt = (f: number): View[] => { const s = SHOTS.find((q) => f >= q.a && f < q.b); return [{ id: s ? s.id : 1, clip: "full" }]; };
 export const shotAt = (f: number) => SHOTS[viewsAt(f)[0].id - 1];
 /** THE CAPTION HEIGHT per shot (allowed .74 - .81) and the caption's middle */
-const CY: Record<number, number> = { 1: 0.805, 2: 0.795, 3: 0.79, 4: 0.79, 5: 0.79, 6: 0.79, 7: 0.79, 8: 0.81, 9: 0.79, 10: 0.79, 11: 0.79, 12: 0.79, 13: 0.79, 14: 0.79, 15: 0.79, 16: 0.79, 17: 0.79, 18: 0.81, 19: 0.79 };
+const CY: Record<number, number> = { 1: 0.805, 2: 0.795, 3: 0.79, 4: 0.79, 5: 0.81, 6: 0.79, 7: 0.79, 8: 0.81, 9: 0.79, 10: 0.79, 11: 0.79, 12: 0.79, 13: 0.79, 14: 0.79, 15: 0.79, 16: 0.79, 17: 0.79, 18: 0.81, 19: 0.79 };
 export const CAP_Y: [number, number, number][] = SHOTS.map((s) => [s.a, s.b + (s.b === TOTAL ? 1 : 0), CY[s.id]]);
 export const CAP_X: [number, number, number][] = [[293, 330, 0.285]];
 
@@ -421,13 +421,13 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
   return { f, pos: Q, look: [Q[0] - Math.sin(a) * Math.cos(pt) * d, Q[1] + Math.sin(pt) * d, Q[2] - Math.cos(a) * Math.cos(pt) * d], fov, roll: o.roll ?? 0, ease: o.ease };
 };
 const X = (x: number, z = 0): V3 => [x, 0, z], BR = (x: number, y: number, z: number): V3 => at(BRAIN, x, y, z), CT = (x: number, y: number, z: number): V3 => at(CITY, x, y, z), SE = (x: number, y: number, z: number): V3 => at(SEA, x, y, z);
-const CAM1 = (f: number, w: number, ease?: CK["ease"]) => FR(f, X(0), w, 0.47, 40, 0, { cy: 1.02, sx: -0.185, ease });
+const CAM1 = (f: number, w: number, ease?: CK["ease"]) => FR(f, X(0), w, 0.49, 40, 0, { cy: 1.02, sx: -0.185, ease });
 export const CAMS: Record<number, CK[]> = {
   1: [CAM1(0, 1.2), CAM1(39, 1.15, "push")],
   2: [FR(39, X(0), 1.86, 0.54, 44, 0, { cy: 1.68 }), FR(66, X(0), 1.74, 0.54, 44, 0, { cy: 1.65, ease: "push" }), FR(70, X(0), 1.62, 0.54, 44, 0, { cy: 1.65, ease: "hit" }), FR(87, X(0), 1.74, 0.55, 44, 0, { cy: 1.68, ease: "lin" })],
   3: [FR(87, X(0), 1.24, 0.46, 38, -49, { cy: 1.12, sx: 0.19 }), FR(131, X(0), 1.19, 0.46, 38, -49, { cy: 1.12, sx: 0.19, ease: "push" })],
   4: [FR(131, [WARD.x, WARD.y, WARD.z], 1.06, 0.575, 48, 6, { hy: 0.32, cy: 0.22, sx: 0.0 }), FR(162, [WARD.x, WARD.y, WARD.z], 1.0, 0.575, 48, 6, { hy: 0.32, cy: 0.22, sx: 0.0, ease: "push" })],
-  5: [FR(162, BR(-0.335, 0.3, 0), 1.58, 0.325, 40, 0, { cy: 1.0 }), FR(196, BR(-0.335, 0.5, 0), 1.56, 0.325, 40, 0, { cy: 1.0, ease: "push" }), FR(213, BR(-0.335, 1.02, 0), 1.56, 0.325, 40, 0, { cy: 1.0 })],
+  5: [FR(162, BR(-0.335, 0.3, 0), 1.58, 0.303, 40, 0, { cy: 1.0 }), FR(196, BR(-0.335, 0.5, 0), 1.56, 0.303, 40, 0, { cy: 1.0, ease: "push" }), FR(213, BR(-0.335, 1.02, 0), 1.56, 0.325, 40, 0, { cy: 1.0 })],
   6: [FR(213, at(EARS, 0, 0, 0), 1.6, 0.42, 44, 0, { cy: 1.2 }), FR(262, at(EARS, 0, 0, 0), 1.5, 0.42, 44, 0, { cy: 1.2, ease: "push" })],
   9: [FR(330, BR(GAL.x, GAL.y, GAL.z), 1.22, 0.46, 40, 0, { cy: 1.12, sx: -0.2 }), FR(369, BR(GAL.x, GAL.y, GAL.z), 1.18, 0.46, 40, 0, { cy: 1.12, sx: -0.2, ease: "push" })],
   10: [FR(369, X(0), 1.57, 0.575, 42, 25, { sx: -0.02, cy: 0.86 }), FR(388, X(0), 1.52, 0.575, 42, 25, { sx: -0.02, cy: 0.86 }), FR(427, X(0), 1.5, 0.575, 42, 25, { sx: -0.02, cy: 0.86, ease: "lin" })],
