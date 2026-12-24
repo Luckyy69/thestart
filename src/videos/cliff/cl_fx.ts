@@ -1,7 +1,7 @@
 // OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story): round soft clouds only: the dust of the landing sheet, of his feet, of the cabinet, of the laboratory's stage.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, BEAT, inShot, hash2, smooth, placeOf, LAB, HALL, MUR, WALL, MAP, MP, DESK, PIC, LASTS, at } from "./story";
+import { V3, FPS, BEAT, inShot, hash2, smooth, placeOf, LAB, MAP, MP, DESK, PIC, at } from "./story";
 import { F, rgba } from "./cl_kit";
 import { camB, ndc, visH } from "./cl_cam";
 import { castOn, headAt, headScr } from "./cl_cast";
@@ -42,15 +42,10 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
       pf([c[0] + sd * (w * (0.5 - 0.1 * h(7)) + run * e), c[1] + r * 0.62 + up * e, c[2] + dz * (0.4 + 0.9 * h(8))], r * 2.3, seed + j + (sd > 0 ? 2 : 0) + (big ? 0 : 1), Math.min(1, (g + 1) / 2) * (1 - smooth((k - 0.35) / 0.65)), big ? 0.74 : 0.86, tn);
     }
   };
-  // ---- CLONK: a soft ring of dust round the last tile
-  if (id === 1) roll([WALL.x + (WALL.cx + 0.5) * WALL.t, WALL.cy * WALL.t + 0.02, WALL.z + 0.06], WALL.t * 0.9, 0.12, f + 2, 5, 3, 0.03, 1.2, "white");
   // ---- the square brakes: two banks of cloud under the raft
   if (id === 4) for (const x of [-1.5, 1.7]) roll([x, -0.45, 1.2], 0.3, 0.26, f - BEAT.stop, 23 + Math.round(x * 4), 4, 0.05, 1.2, "night");
   if (id === 15) for (const x of [0.4, 1.5]) roll([x, -0.5, 1.2], 0.4, 0.34, f - BEAT.edge, 31 + Math.round(x * 4), 4, 0.05, 1.2, "pink");
-  // ---- the mural's last tiles
-  if (id === 6) LASTS.forEach(([c, r, F], i) => roll(at(HALL, (c - (MUR.nx - 1) / 2) * MUR.t, r * MUR.t + 0.05, MUR.z + 0.1), MUR.t * 0.8, 0.16, f - F, 41 + i, 3, 0.03, 1, "gold"));
   // ---- the blind lands; the three come home
-  if (id === 8) for (const x of [-0.8, 0, 0.8]) roll(at(LAB, x, 0.12, DESK.z + 0.1), 0.4, 0.12, f - BEAT.blind, 47 + Math.round(x * 3), 3, 0.03, 0.8, "white");
   if (id === 12) [BEAT.in1, BEAT.in2, BEAT.in3].forEach((F, i) => roll(at(LAB, PIC.x[i], PIC.y + 0.02, DESK.z + 0.06), PIC.t * 3, 0.11, f - F, 53 + i, 3, 0.03, 1, "gold"));
   // ---- the map: the end, the middle
   if (id === 16) { roll(at(MAP, MP.end + 0.3, MP.y - 0.12, 0.6), 0.3, 0.16, f - BEAT.end, 61, 3, 0.03, 1, "pink"); roll(at(MAP, MP.mid, MP.y - 0.12, 0.62), 0.9, 0.16, f - BEAT.middle, 67, 3, 0.03, 1, "white"); }

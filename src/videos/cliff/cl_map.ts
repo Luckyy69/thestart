@@ -29,7 +29,7 @@ export class MapSet {
   }
   update(f: number, LK: LookDef) {
     const m = mapAt(f), fog = LK.fog[0], fr: [number, number] = [LK.fog[1], LK.fog[2]]; this.raft.update(f); this.raft.g.position.set(m.x, MP.y, 0); this.raft.g.rotation.z = -m.tip; this.plates.look(LK.tr, fog, fr, 0, 0);
-    const sun = keyDir({ sunAz: LK.sunAz, sunEl: 46 }); this.sea.look(LK.cl, fog, fr, sun); this.sea.scroll(0, 0, 52, 0.5); this.mead.look(["#d8ffb0", "#7ae08a", "#2aa07a"], fog, fr, sun); this.mead.scroll(0, 0, 400, 0.5);
+    const sun = keyDir({ sunAz: LK.sunAz, sunEl: 46 }); this.sea.look(LK.cl, fog, fr, sun); this.sea.scroll(0, 0, 52, 0.5); this.mead.look(["#b4f2b0", "#84e2a4", "#4cc096"], fog, fr, sun); this.mead.scroll(0, 0, 400, 0.5);
     this.red.color.set("#4a2a78").lerp(new THREE.Color("#ff2a4a"), Math.min(1, m.red)).multiplyScalar(1 + 0.25 * m.red); this.green.color.set("#4a2a78").lerp(new THREE.Color("#22e078"), Math.min(1, m.green)).multiplyScalar(1 + 0.2 * m.green);
     this.gl.pos(0, new THREE.Vector3(MAP[0] + MP.edge - 0.36, 1.74, -0.6)); this.gl.pos(1, new THREE.Vector3(MAP[0] + MP.mid, 1.74, -0.6)); this.gl.col(0, new THREE.Color("#ff3a4a"), 0.4 * m.red); this.gl.col(1, new THREE.Color("#3af08a"), 0.32 * m.green); this.gl.commit(true);
   }

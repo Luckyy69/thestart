@@ -31,7 +31,7 @@ export class Hall {
   }
   update(_id: number, f: number) {
     this.mu.uniforms.w.value = WAVES.map((F) => (f < F ? -9 : (f - F) * WAVE_V)); this.mu.uniforms.base.value = 0.96;
-    for (const q of this.last) { const u = clamp01((f - q.F + 11) / 11), y = 3.4 * (1 - Math.pow(u, 1.5)); q.t.position.y = q.y + y; q.d.visible = f < q.F; (q.t.children[1] as THREE.Mesh).visible = q.t.visible = f < q.F + 40; const k = f >= q.F ? 1 + 0.5 * Math.exp(-(f - q.F) / 3) : 1; void k; }
+    for (const q of this.last) { const u = clamp01((f - q.F + 11) / 11), y = 3.4 * (1 - Math.pow(u, 1.5)); q.t.position.y = q.y + y; q.d.visible = f < q.F; (q.t.children[1] as THREE.Mesh).visible = q.t.visible = f < q.F + 7; const k = f >= q.F ? 1 + 0.5 * Math.exp(-(f - q.F) / 3) : 1; void k; }
     this.lampM.forEach((m, i) => { const row = (i % 12) / 3 | 0, w = Math.max(...WAVES.map((F) => (f < F ? 0 : Math.exp(-Math.abs(f - F - 3 - 3 * (3 - row)) / 3.5)))); m.color.set("#7a3ad0").lerp(new THREE.Color("#ffe08a"), 0.25 + 0.75 * w); });
     const v = Math.max(...WAVES.map((F) => (f < F ? 0 : Math.exp(-(f - F) / 5)))); this.gl.uniforms.k.value = 0.8 + 0.5 * v; this.glow.pos(0, new THREE.Vector3(HALL[0] + HOLE[0], HOLE[1], MUR.z)); this.glow.col(0, new THREE.Color("#ff5a2a"), 0.3 * v * smooth((f - BEAT.hates) / 3)); this.glow.commit(true); this.glow.mesh.matrixAutoUpdate = false;
   }

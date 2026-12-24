@@ -21,7 +21,7 @@ export const beavHead = (p: Pen, o: Pose, lt: number) => {
   const N = bx(mx * 1.06 - 0.085, mx * 1.06 + 0.085, my + 0.02, my + 0.115, 0.036); p.poly(N, "#3a2048", 5); p.ell(X(mx * 1.06 - 0.03), Y(my + 0.09), M(0.026), M(0.011), rgba(WHITE, 0.85), 0);
   for (const [s, lid] of [[-1, o.lidL], [1, o.lidR]] as [number, number][]) {
     const k = 1.62 * (1 + 0.2 * o.eyeK), ex = Math.max(-0.285, Math.min(0.285, s * 0.185 + tx * 0.95)), ey = 0.815 + py; local(p, X(ex), Y(ey), 0, () => eye(p, { wide: 1, happy: o.happy, look: o.look, wet: 0 }, lid, 0, "#8a4a34", o.pupil), k);
-    const bv = 0.0021 * (o.brow + (s < 0 ? o.bL : o.bR)), by = ey + 0.118 + 0.022 * o.eyeK + bv; p.stroke([[X(ex - 0.075), Y(by)], [X(ex + 0.075), Y(by)]], 15, INKC);
+    const bv = 0.0021 * (o.brow + (s < 0 ? o.bL : o.bR)), by = Math.min(0.938 + 0.3 * py, ey + 0.118 + 0.022 * o.eyeK + bv); p.stroke([[X(ex - 0.075), Y(by)], [X(ex + 0.075), Y(by)]], 15, INKC);
   }
 };
 export const drawBeav = (p: Pen, o: Pose, lt: number) => {
