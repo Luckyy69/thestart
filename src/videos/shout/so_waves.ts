@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { canvasTex } from "./so_pkit";
 import { NOINK } from "../bridge/ink";
-import { V3, WAVES, hash2, smooth, clamp01, at, EARS, CITY, SEA, BEAT, NOTES, stormAt, cityAt, boatAt, orcaAt, shotAt } from "./story";
+import { V3, WAVES, hash2, smooth, clamp01, at, EARS, CITY, SEA, BEAT, NOTES, stormAt, cityAt, boatAt, orcaAt, shotAt, placeOf } from "./story";
 export type Pl = { p: V3; s: number; c: string; r: number };
 const N = 420, NOISE = ["#ff5a5a", "#ff9a2a", "#ffe04a", "#ff5a9a"], NIGHT = ["#ff5a7a", "#ff9a3a", "#ffd84a", "#8a6aff"];
 export const platesAt = (id: number, f: number): Pl[] => {
@@ -40,6 +40,8 @@ export class Waves {
     const P = platesAt(id, f), c = cam.position, F = new THREE.Vector3(); cam.getWorldDirection(F); P.sort((a, b) => (b.p[0] - a.p[0]) * F.x + (b.p[1] - a.p[1]) * F.y + (b.p[2] - a.p[2]) * F.z);
     // THE WATERMARK corner stays free: a plate shrinks before it gets there
     const v = new THREE.Vector3(), pc = cam as THREE.PerspectiveCamera; for (const q of P) { v.set(...q.p).project(pc); const x = (v.x + 1) / 2, y = (1 - v.y) / 2, r = q.s / (2 * Math.max(0.1, new THREE.Vector3(...q.p).sub(c).dot(F)) * Math.tan((pc.fov * Math.PI) / 360)), dx = Math.max(0, x - 0.46) * 0.5625, dy = Math.max(0, y - 0.125), d = Math.hypot(dx, dy) - r * 0.5; q.s *= smooth((d + 0.012) / 0.035); }
+    // and so do the faces of the visitors: no plate ever crosses an eye
+    if (shotAt(f).place === "garden") for (const w of ["v1", "v2", "v3", "v4", "v5"] as const) { const h = placeOf(w, f); if (!h) continue; const hp = new THREE.Vector3(h[0], h[1] + 1.2, h[2]), k = 1 / (2 * Math.max(0.1, hp.clone().sub(c).dot(F)) * Math.tan((pc.fov * Math.PI) / 360)); hp.project(pc); for (const q of P) { v.set(...q.p).project(pc); const z = 1 / (2 * Math.max(0.1, new THREE.Vector3(...q.p).sub(c).dot(F)) * Math.tan((pc.fov * Math.PI) / 360)); if (z < k) continue; const d = Math.hypot((v.x - hp.x) * 0.5 * 0.5625, (v.y - hp.y) * 0.5) - q.s * z * 0.5 - 0.22 * k; q.s *= smooth((d + 0.012) / 0.02); } }
     this.mesh.count = Math.min(N, P.length); this.mesh.visible = P.length > 0;
     P.slice(0, N).forEach((q, i) => { this.Q.copy(cam.quaternion).multiply(this.Z.setFromAxisAngle(this.ax, q.r)); this.M.compose(new THREE.Vector3(...q.p), this.Q, new THREE.Vector3(q.s, q.s, 1)); this.mesh.setMatrixAt(i, this.M); this.mesh.setColorAt(i, this.C.set(q.c)); });
     this.mesh.instanceMatrix.needsUpdate = true; if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true; void clamp01;
