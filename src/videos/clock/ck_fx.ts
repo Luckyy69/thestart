@@ -2,27 +2,17 @@
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
 import { V3, FPS, BEAT, BOX, BX, HALL, STG, OFF, HATCH, SLOT, CT, inShot, hash2, smooth, LAB, at } from "./story";
-import { F, rgba } from "./ck_kit";
+import { F } from "./ck_kit";
 import { camB, ndc, visH } from "./ck_cam";
 import { castOn, headAt, headScr } from "./ck_cast";
 type G = CanvasRenderingContext2D;
-/** the clouds' lobes in a 256 x 256 card (x, y, r): long flat banks (0, 1), a round one (2), a small one (3) */
-const LOBES: [number, number, number][][] = [
-  [[34, 160, 24], [62, 140, 34], [98, 116, 40], [142, 96, 42], [182, 118, 38], [212, 144, 30], [236, 164, 17], [136, 150, 46], [94, 154, 36], [184, 156, 32]],
-  [[26, 164, 18], [54, 144, 32], [90, 126, 36], [128, 138, 34], [164, 112, 40], [200, 132, 34], [228, 158, 24], [100, 158, 32], [156, 152, 42]],
-  [[52, 148, 32], [84, 114, 38], [128, 88, 40], [170, 112, 38], [202, 146, 32], [128, 136, 52]],
-  [[78, 146, 32], [112, 116, 38], [156, 110, 36], [184, 144, 32], [130, 146, 36]],
-];
 type Tint = "dust" | "gold" | "white" | "night" | "pink" | "cyan" | "violet";
 const TINT: Record<Tint, [string, string, string]> = { dust: ["#fff2dc", "#ffd4a8", "#d8906a"], gold: ["#fff9c8", "#ffe05a", "#f0a030"], white: ["#ffffff", "#f0ecff", "#a8a8e8"], night: ["#d0ccff", "#9a90ec", "#5a50b8"], pink: ["#ffeaf4", "#ffb4d4", "#e86aa4"], violet: ["#ffffff", "#dccbff", "#9a78f0"], cyan: ["#ecffff", "#a8f0f4", "#4ab8cc"] };
-/** one cloud: a clean flat silhouette painted with soft light only: a lit top melting into a warm body + a tinted foot, no line, no rim */
+/** one cloud of dust: two or three FLAT layered sheets with square ends and a gently wavy upper edge (no balls, no lobes) */
 const cloud = (g: G, v: number, c: Tint) => {
-  const L = LOBES[v], [hi, md, dk] = TINT[c], shape = () => { g.beginPath(); for (const [x, y, r] of L) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } };
-  const lob = (x: number, y: number, r: number, col: string, a0: number, core: number) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(col, a0)); q.addColorStop(core, rgba(col, a0)); q.addColorStop(1, rgba(col, 0)); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-  g.save(); g.beginPath(); g.rect(0, 0, 256, 178); g.clip(); shape(); g.fillStyle = md; g.fill(); shape(); g.clip();
-  const q = g.createLinearGradient(0, 118, 0, 180); q.addColorStop(0, rgba(dk, 0)); q.addColorStop(1, rgba(dk, 0.75)); g.fillStyle = q; g.fillRect(0, 0, 256, 256);
-  for (const [x, y, r] of [...L].sort((a, b) => a[1] - b[1])) lob(x - r * 0.12, y - r * 0.3, r * 1.1, hi, 0.62, 0.2);
-  g.restore();
+  const [hi, md, dk] = TINT[c], sheet = (x0: number, x1: number, y0: number, y1: number, ph: number, top: string, foot: string) => { g.beginPath(); const r = 9; g.moveTo(x0, y1 - r); g.lineTo(x0, y0 + r + 3); for (let i = 0; i <= 24; i++) { const u = i / 24; g.lineTo(x0 + (x1 - x0) * u, y0 + 4 * Math.sin(u * 7.5 + ph) + (i === 0 || i === 24 ? r : i === 1 || i === 23 ? 3 : 0)); } g.lineTo(x1, y1 - r); g.quadraticCurveTo(x1, y1, x1 - r, y1); g.lineTo(x0 + r, y1); g.quadraticCurveTo(x0, y1, x0, y1 - r); g.closePath(); const q = g.createLinearGradient(0, y0 - 4, 0, y1); q.addColorStop(0, top); q.addColorStop(1, foot); g.fillStyle = q; g.fill(); };
+  const L: [number, number, number, number][][] = [[[48, 190, 92, 136], [20, 236, 118, 172]], [[86, 226, 88, 134], [24, 212, 116, 172]], [[54, 202, 96, 172]], [[78, 236, 98, 140], [22, 180, 122, 172]]];
+  L[v].forEach(([x0, x1, y0, y1], i) => sheet(x0, x1, y0, y1, v * 1.7 + i * 2.1, i || L[v].length < 2 ? hi : md, i || L[v].length < 2 ? md : dk));
 };
 export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   const out: FxPlace[] = [], f = t * FPS, B = camB(id, Math.max(0, F(t))), tint: Tint = "white"; 
