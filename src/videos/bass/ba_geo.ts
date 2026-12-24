@@ -1,0 +1,13 @@
+// OWNER: lead (sets). Shared bits of the places: world-scaled UVs, clipped-hedge leaves, wood, wallpaper, the square paper lanterns, painted signs.
+import * as THREE from "three";
+import { NOINK } from "../bridge/ink";
+/** uv = metres x k (by the dominant normal): a painted map keeps its size on every box */
+export const wuv = <G extends THREE.BufferGeometry>(g: G, k = 1): G => { const p = g.getAttribute("position"), n = g.getAttribute("normal"), uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); if (ay > ax && ay > az) uv.set([p.getX(i) * k, -p.getZ(i) * k], i * 2); else if (ax > az) uv.set([p.getZ(i) * k, p.getY(i) * k], i * 2); else uv.set([p.getX(i) * k, p.getY(i) * k], i * 2); } g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); return g; };
+/** a painted unlit card (NOINK) */
+export const card = (w: number, h: number, map: THREE.Texture, transparent = false) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, fog: false, transparent, depthWrite: !transparent })); m.layers.set(NOINK); m.frustumCulled = false; return m; };
+export const FONT = "'Inter Display', 'Inter', 'Arial Black', sans-serif";
+/** big display letters with a thick ink edge, centred on (x, y), at most maxW wide */
+export const sign = (g: CanvasRenderingContext2D, s: string, x: number, y: number, px: number, fill: string, ink = "#241736", sw = 0.16, maxW = 1e4) => { g.save(); g.font = `900 ${px}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = px * sw; g.strokeStyle = ink; g.strokeText(s, x, y, maxW); g.fillStyle = fill; g.fillText(s, x, y, maxW); g.restore(); };
+/** display letters of a sign: a word on a plain square panel (transparent edge), as big as its box allows; the font's own widths, no measuring */
+const EMW: Record<string, number> = { A: 0.764, B: 0.65, S: 0.685, C: 0.73, E: 0.632, F: 0.605, G: 0.74, H: 0.727, I: 0.281, L: 0.575, N: 0.738, O: 0.746, P: 0.648, R: 0.666, T: 0.656, U: 0.705, "?": 0.605, "!": 0.27, " ": 0.184 };
+export const word = (g: CanvasRenderingContext2D, s: string, cx: number, cy: number, maxW: number, maxH: number, fill: string, ink = "#241736", sw = 0.14) => { const em = [...s].reduce((a, c) => a + (EMW[c] ?? 0.7), 0), px = Math.min(maxW / (em + sw), maxH / (0.73 + sw)); g.save(); g.font = `900 ${px}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round"; g.lineWidth = px * sw; g.strokeStyle = ink; g.strokeText(s, cx, cy + px * 0.364); g.fillStyle = fill; g.fillText(s, cx, cy + px * 0.364); g.restore(); };
