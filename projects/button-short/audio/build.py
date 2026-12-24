@@ -120,7 +120,9 @@ for n_, q in enumerate(PU):
     if q["runUp"] % TOTAL > SH[2] and q["an"] and not taken(q["runUp"], .5) and f != C0: S(add(nrm(G.tock(r_(), 420, .05)), .5 * nrm(G.flap(r_(), .06, 600, 2400))), q["runUp"], .14, px("bean", q["runUp"]), "he swings back: tp")
 # ---- THE HOOK: ... and then NOTHING
 S(nrm(G.drip(rng(5))), BT["nothing"] - 1, .075, .45, "NOTHING: one drop falls into a puddle: plink")
-S(nrm(G.flap(r_(), .07, 500, 1900)), BT["sinks"], .07, px("bean", BT["sinks"]), "his smile sinks: cloth"); S(add(nrm(G.flap(r_(), .08, 500, 2600)), .5 * nrm(G.tok(r_(), -2))), C["hook"]["textOut"], .20, 0, "the hook text leaves")
+f = C["hook"]["plateWobbles"][0]; S(add(*[at(.6 ** k * nrm(modal(.03, [(1510, 1, .005), (2480, .6, .003)], r_())), F(4.4 * k)) for k in range(3)]), f, .07, .6 * px("cab", f), "the plate still trembles: tk .. tk"); TOK = nrm(G.duckstep(rng(46))[:ns(.05)])
+for k_, nm in (("duckRises", "the duck rises into the picture: tok"), ("duckPeeks", "the duck peeks at him: tok"), ("duckAside", "the duck looks at us: tok")): S(TOK.copy(), BT[k_], .05, px("duck", BT[k_]), nm)      # (the held beat stays bare: one tiny dry woodblock each)
+S(add(nrm(G.flap(r_(), .08, 500, 2600)), .5 * nrm(G.tok(r_(), -2))), C["hook"]["textOut"], .20, 0, "the hook text leaves")
 # ---- again and again
 if not taken(A2 - 8): S(add(nrm(G.flap(r_(), .10, 600, 3200)), .5 * nrm(G.slide(69, 81, .16, .1))), A2 - 8, .22, px("bean", A2 - 8), "he turns round himself: fwip")
 for f in MV["sign"]: S(add(nrm(G.tunedcreak(r_(), 84, .20, (16, 26))), .8 * nrm(modal(.12, [(3350, 1, .018), (5230, .6, .010)], r_()))), f, .24, -.3, "the roof sign tilts: krrk", "start")
@@ -175,6 +177,12 @@ S(add(nrm(I.glock(96, r_(), .7)), .7 * nrm(I.celesta(89, r_(), .6)), .5 * nrm(G.
 S(add(.8 * CLACK(1.0), .6 * nrm(G.spring(r_(), 72, .16, 6))), f, .44, 0, "he pushes it again, blissful: clack")
 # ---- the grey street . YOU
 S(add(nrm(I.felt(50, r_(), .5)), .8 * nrm(G.block(r_(), -4))), SH[14], .30, 0, "back in the grey street: a dull tock"); LT(BT["light"], .30, "the LIGHT: tk"); S(add(nrm(I.felt(57, r_(), .5)), .6 * nrm(G.block(r_(), -2))), BT["you1"], .26, 0, "closer: a soft tock")
+PA, PB = C["mood"]["paperBlowsPast"]
+for k in range(3): S(nrm(G.rustle(r_(), F(5), .8)), PA + (PB - PA) * k / 3, .16, .7 - .6 * k, "a square of paper blows past: rustle" if k == 0 else "", "start")
+S(add(nrm(G.flap(r_(), .06, 700, 3000)), .4 * nrm(G.tock(r_(), 700, .04))), PB, .14, -.7, "the paper is gone: flap")
+for k_, nm in (("duckRed", "the duck looks at the light: tok"), ("duckBean", "the duck looks at him: tok")):
+    f = BT[k_]; S(TOK.copy(), f + (1 if any(q["who"] == "duck" and q["f"] == f + 2 for q in MV["heads"]) else 0), .16, px("duck", f), nm)      # (his head really turns two frames after the cue: the sound sits between)
+S(pip(1300), BT["duckBlink"], .13, px("duck", BT["duckBlink"]), "the duck blinks: tk")
 woosh(BT["wave"] + 6, BT["wave"] - 1, BT["you"] + 2, .22, 500, 2600, 0, "the golden wave"); S(nrm(bells((72, 77, 79, 84, 89), F(3), .8)), BT["wave"], .26, 0, "the colours come back: a rising row of bells", "start")
 S(add(.9 * nrm(I.taiko(r_(), 41, .9, .15)), .8 * chordn(I.felt, (53, 57, 60, 64, 69), .9), .5 * nrm(I.vibes(77, r_(), .9, .4)), .3 * nrm(I.celesta(84, r_(), .8))), YOU, .52, 0, "YOU!: the warmest chord")
 # ---- the outro
@@ -186,6 +194,7 @@ S(add(nrm(G.flap(r_(), .08, 500, 2600)), .5 * nrm(G.tok(r_(), -2))), LABOFF, .20
 S(add(nrm(ting(96, .9)), .9 * at(nrm(ting(101, .9)), .075), .5 * nrm(I.celesta(84, r_(), .7)), .4 * LIGHT), BT["green"], .46, px("light", BT["green"]), "GREEN: a bright little chime: ti-ling"); S(add(nrm(I.harp(81, r_(), .5)), .6 * nrm(I.celesta(76, r_(), .5))), BT["admire"], .24, px("bean", BT["admire"]), "HIS button!: a small sigh of bells")
 S(STEP.copy(), BT["duckGo"], .30, px("duck", BT["duckGo"]), "the duck simply goes: tok")
 for f in DUCK: S(STEP.copy(), f, .30, px("duck", f), "the duck walks: tok")
+S(add(nrm(G.flap(r_(), .06, 500, 2200)), .5 * nrm(G.tock(r_(), 420, .05))), BT["duckExit"], .18, px("duck", BT["duckExit"]), "the duck leaves the picture: fp"); S(add(THUMP(170, 78, .15, .03), .8 * nrm(G.flap(r_(), .06, 500, 2200))), BT["duckEnter"], .22, px("duck", BT["duckEnter"]), "... and comes back, large: tup")
 S(fades(add(nrm(I.woodblock(60, r_(), .09)), .8 * nrm(G.block(r_(), -5))[:ns(.09)], .5 * LIGHT), .0004, .02), RED + .15, .46, px("light", RED), "RED: tock. the music stops dead")
 S(add(nrm(G.flap(r_(), .07, 500, 2200)), .7 * nrm(pip(1100))), BT["looksUp"], .20, px("bean", BT["looksUp"]), "he looks up: tk"); S(add(.8 * STEP, .4 * nrm(G.flap(r_(), .06, 500, 2000))), BT["duckHim"], .22, px("duck", BT["duckHim"]), "the duck looks at him: tok"); S(add(STEP, .5 * nrm(I.pizz(53, r_(), .08))), BT["duckUs"], .24, px("duck", BT["duckUs"]), "... at us: tok")
 S(add(nrm(G.flap(r_(), .10, 600, 2800)), .7 * nrm(G.spring(r_(), 65, .14, 5)), .5 * nrm(G.tock(r_(), 420, .06))), GO, .28, px("bean", GO), "he swings back again: fwip")
@@ -523,6 +532,7 @@ aud.sort(); chk("every effect stands clearly out of the rest of the bed in at le
 need = {("event " + q["id"], q["f"] % TOTAL) for q in EV} | {("cut", a) for a in CUTS} | {("chevron", f) for f in MV["bob"]} | {("hop", h["f"]) for h in C["hops"]} | {("landing", h["f"] + h["n"]) for h in C["hops"]} | {("head " + h["who"], h["f"]) for h in HEADS}
 need |= {("push", q["f"]) for q in PU} | {(f"{w} lands", f) for w, f, _ in LANDS} | {("sign", f) for f in MV["sign"]} | {("lamp row", f) for f, _ in ROWS} | {("lamp flickers", C["map"]["ownLampFlickers"][0]), ("map", C["map"]["pullsUp"][0]), ("label", C["map"]["label"])} | {("tile", f) for f in TILES} | {("small lamp", f) for f in C["hall"]["ownLampBlinks"]}
 need |= {("step", f) for f in STEPS} | {("clock", f) for f in TICKS} | {("duck step", f) for f in DUCK} | {("desk", f) for f in C["brain"]["deskRises"]} | {("second hop", C["brain"]["secondHop"]), ("takes off", C["brain"]["takesOff"]), ("bubble", C["bubWin"][0]), ("bubble off", C["ending"]["bubbleOff"]), ("tell", C["tellWin"][0]), ("hook text", C["hook"]["textOut"]), ("text pulse", C["hook"]["textPulse"]), ("crouch", C["again"]["crouch"])}
+need |= {("plate wobbles", C["hook"]["plateWobbles"][0]), ("paper in", PA), ("paper out", PB)}
 need |= {("beat " + k_, BT[k_]) for k_ in BT if k_ != "endF"}
 have = np.array([s_[0] for s_ in SY]); miss = [q for q in sorted(need, key=lambda q: q[1]) if np.minimum(np.abs(have - q[1]), TOTAL - np.abs(have - q[1])).min() > 1.01]; chk(f"every listed picture event has a sound within 1 frame ({len(need)} checked)", not miss, miss or "none missing"); print("events of the picture without a sound of their own (they got a plain knock):", MISS or "none")
 C2, MV2 = timing(); same_ = lambda a_, b_: all(a_[k] == b_[k] for k in a_ if k != "frames"); SAME = same_(C, C2) and MV == MV2; chk("the picture's timing did not change during this build", SAME, "same" if SAME else "changed")

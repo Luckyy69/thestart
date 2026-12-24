@@ -32,7 +32,7 @@ def grid(C): B = C["beats"]; b = (B["again3"] - B["again1"]) / 4; return B["agai
 def waltz(C): B = C["beats"]; c = C["journey"]["clack"]; return c[0], (c[1] - c[0]) / 3      # frame of a "one", frames per quarter
 def hallgrid(C): t = [q["f"] for q in C["hall"]["tilesTurn"]]; return t[0], (t[-1] - t[0]) / (len(t) - 1)      # one beat = one tile
 def dance(C): s = C["dance"]["steps"]; return s[0], (s[-1] - s[0]) / (len(s) - 1)
-def outro(C): d = C["laugh"]["duckSteps"]; return d[0], (d[-1] - d[0]) / (len(d) - 1) / 2      # frame of a duck step, one sixteenth = half a step
+def outro(C): d = C["laugh"]["duckSteps"]; return d[-1], (d[-1] - d[-3]) / 2 / 2      # frame of his last step (he is out of the picture for a moment: the tempo is read from the last three), one sixteenth = half a step
 def rundown(C):                                      # the waiting: the frames of the notes, later and later
     B = C["beats"]; a, b = B["brain"], C["shots"][12]["a"]; out, f, d = [], a + 2.0, 4.2
     while f < b - 3: out.append(f); f += d; d *= 1.24
