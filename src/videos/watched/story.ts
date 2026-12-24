@@ -23,7 +23,7 @@ export const HOOK_OUT = 64, HOOK_TOP = 0.128, HOOK_X = 0.272;
 export const HOOK_PULSE = [26];
 export const CAP_OFF: [number, number] = [0, 43];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, TOTAL + 1, 0.795]];
+export const CAP_Y: [number, number, number][] = [[0, 717, 0.795], [717, 753, 0.772], [753, TOTAL + 1, 0.795]];
 /** THE LOOP grid: 812 frames = 64 beats = 16 bars of 4/4 at 141.9 BPM; beat k starts at frame k * 12.6875 = sample k * 20300 (exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -258,7 +258,7 @@ export const coneAt = (k: number, f: number, back = false): number => { if (shot
 export const ballAt = (w: Who, f: number): { on: boolean; p: V3; rot: number; sq: number } => {
   const id = shotAt(f).id, off = { on: false, p: [0, -50, 0] as V3, rot: 0, sq: 0 }; if (id === 9) return w === "p0" ? { on: true, p: [0, 0, -1.2], rot: 0, sq: ring(f, BEAT.ballHop, -0.05, 4, 0.8) } : off;
   if (id === 11 || (id !== 10 && id !== 12 && id !== 13 && id !== 14)) return off; const x0 = runAt(w, f), run = id === 12 ? smooth((f - 409) / 22) * 1.0 : 0, x = x0 + 0.52 + run;
-  return { on: true, p: [x, 0, weaveZ(x0 + 0.4, w) + 0.12], rot: x / 0.17, sq: 0.03 * Math.sin(f * 0.8) };
+  return { on: true, p: [x, 0, weaveZ(id === 12 ? x0 + 0.4 : x, w) + 0.03], rot: x / 0.17, sq: 0.03 * Math.sin(f * 0.8) };
 };
 /** the flip board: 0 = its picture side .. 1 = LOOK AT YOUR FEET */
 export const signAt = (f: number): number => (f < BEAT.sign ? 0 : f < 404 ? whip(f, BEAT.sign, 6, 0.04, 0.06) : 1);
@@ -422,7 +422,7 @@ const HOOK_K: CK[] = [FR(C0, X(-0.235), 1.22, 0.57, 72, 0, { cy: 0.68 }), FR(43,
 /** the runners' camera: it travels with p0 */
 const RUN = (a: number, b: number, w0: number, w1: number, fy: number, dx: number, yaw = 0, cy = 0.9): CK[] => [0, 1, 2, 3, 4].map((i) => { const f = a + ((b - 1 - a) * i) / 4; return FR(i === 4 ? b : f, ST(runAt("p0", f) + dx, PITCH.laneZ), w0 + ((w1 - w0) * i) / 4, fy, 45, yaw, { cy, ease: "lin" }); });
 export const CAMS: Record<number, CK[]> = {
-  2: [FR(43, X(-0.84, -0.9), 1.86, 0.36, 52, 0, { cy: 0.62 }), FR(65, X(-0.3, -0.9), 1.8, 0.36, 52, 0, { cy: 0.62, ease: "lin" })],
+  2: [FR(43, X(-0.97, -0.9), 1.86, 0.36, 52, 0, { cy: 0.62 }), FR(65, X(-0.3, -0.9), 1.8, 0.36, 52, 0, { cy: 0.62, ease: "lin" })],
   3: [FR(65, X(-0.12), 1.62, 0.5, 25, 0, { cy: 0.97 }), FR(111, X(0.1), 1.5, 0.5, 25, 0, { cy: 0.97, ease: "push" })],
   4: [FR(111, SEAT, 0.6, 0.47, 30, 0, { cy: 0.62, hy: 0.62 }), FR(137, SEAT, 0.5, 0.47, 30, 0, { cy: 0.62, hy: 0.62, ease: "push" })],
   5: [FR(137, X(0.03), 1.14, 0.49, 56, 7.5, { cy: 0.68 }), FR(156, X(0.03), 1.18, 0.495, 56, 7.5, { cy: 0.68, ease: "push" }), FR(183, X(0.03), 1.57, 0.565, 66, 10, { cy: 0.68, ease: "push" })],
@@ -432,7 +432,7 @@ export const CAMS: Record<number, CK[]> = {
   9: [FR(290, ST(0), 1.62, 0.5, 40, 0, { cy: 0.98 }), FR(324, ST(0), 1.54, 0.5, 40, 0, { cy: 0.98, ease: "push" })],
   10: RUN(324, 364, 1.95, 1.85, 0.35, -0.2),
   11: [FR(364, ST(0), 1.62, 0.55, 44, 0, { cy: 0.95 }), FR(404, ST(0), 1.52, 0.55, 44, 0, { cy: 0.95, ease: "push" })],
-  12: [FR(404, ST(PITCH.laneX + 4.05, PITCH.laneZ), 1.95, 0.36, 45, 0, { cy: 0.9 }), FR(448, ST(PITCH.laneX + 4.4, PITCH.laneZ), 1.85, 0.36, 45, 0, { cy: 0.9, ease: "push" })],
+  12: [FR(404, ST(PITCH.laneX + 3.82, PITCH.laneZ), 1.95, 0.36, 45, 0, { cy: 0.9 }), FR(448, ST(PITCH.laneX + 4.4, PITCH.laneZ), 1.85, 0.36, 45, 0, { cy: 0.9, ease: "push" })],
   13: RUN(448, 498, 1.95, 1.85, 0.36, -0.25), 14: RUN(498, 523, 1.9, 1.8, 0.36, -0.15),
   15: [FR(523, CO(0), 1.6, 0.455, 40, 0, { cy: 1.3 }), FR(577, CO(0), 1.5, 0.455, 40, 0, { cy: 1.3, ease: "push" })],
   16: [FR(577, CO(0), 1.57, 0.455, 40, 0, { cy: 1.3 }), FR(628, CO(0), 1.53, 0.455, 40, 0, { cy: 1.3, ease: "push" })],
