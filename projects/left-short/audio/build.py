@@ -145,7 +145,7 @@ for q in EV:
     elif i == "question": S(add(nrm(G.stamp(r_(), 1.0)), .5 * nrm(bloop(300, 620, .16, .06))), f, .52, 0, "the question lands on the desk: STAMP")
     elif i == "drawers": pass                         # (every drawer is played below)
     elif i in ("EVERY", "SINGLE", "TIME"):
-        k = ("EVERY", "SINGLE", "TIME").index(i); S(add(nrm(G.stamp(r_(), (1.1, .95, .75)[k])), (.5, .7, 1.2)[k] * THUMP((150, 145, 135)[k], (60, 50, 38)[k], (.25, .35, .6)[k], (.06, .09, .15)[k]), (.2, .5, .8)[k] * nrm(I.taiko(r_(), (45, 41, 37)[k]))), f, (.38, .90, 1.18)[k], 0, ("every: STAMP", "single: STAMP, bigger", "TIME!: THE BIGGEST STAMP")[k])
+        k = ("EVERY", "SINGLE", "TIME").index(i); S(add(nrm(G.stamp(r_(), (1.1, .95, .75)[k])), (.5, .7, 1.2)[k] * THUMP((150, 145, 135)[k], (60, 50, 38)[k], (.25, .35, .6)[k], (.06, .09, .15)[k]), (.2, .5, .8)[k] * nrm(I.taiko(r_(), (45, 41, 37)[k]))), f, (.34, .90, 1.18)[k], 0, ("every: STAMP", "single: STAMP, bigger", "TIME!: THE BIGGEST STAMP")[k])
         if k == 2: echo(nrm(G.stamp(r_(), .8)), f, .22, .7); [S(add(nrm(G.block(r_(), m)), .4 * nrm(G.tok(r_(), m + 7))), PILE + t, .34, p, "the pile tumbles: tok" if t == 0 else "") for t, m, p in ((0, -3, -.5), (1.6, 2, .5), (3.1, -5, -.2), (4.9, 0, .6))]
     elif i == "board": S(add(nrm(G.block(r_(), -6)), .7 * nrm(G.stone(r_(), 1.4)), .5 * THUMP(150, 60, .25, .05)), f, .42, 0, "the big board says LEFT: donk")
     elif i == "LEAN":
@@ -160,7 +160,7 @@ for q in EV:
         d = F(WHIPEND - f); moving(G.wobble(d, 60, 3.2, 9.5, 5.0, .42, (0, 7, 12, 16)), f, [px("pudding", g_) for g_ in np.linspace(f, WHIPEND, 40)], .26, "the long comic wobble: boi-oi-oi-oing")
     else: S(add(THUMP(170, 72, .25, .05), .4 * nrm(G.tock(r_(), 600))), f, .12 + .2 * kick, 0, "event " + i)      # (a new one from the picture)
 # ---- the hook: his eyes
-for f, p, nm in ((EYEL, -.8, "left?"), (EYER, .8, "right?")): S(add(nrm(I.pizz(79, rng(7), .25)), .6 * nrm(I.woodblock(91, rng(8)))), f, .28, p, f"his eyes: {nm}")
+for f, p, nm in ((EYEL, -.8, "left?"), (EYER, .8, "right?")): S(add(nrm(I.pizz(79, rng(7), .25)), .6 * nrm(I.woodblock(91, rng(8)))), f, .24, p, f"his eyes: {nm}")
 # ---- Too SLOW!: a dry stop, the sloth, the spring
 S(add(nrm(I.woodblock(69, r_())), .8 * nrm(lp(G.tock(r_(), 420), 1500))), SLOTHCUT, .34, 0, "everything stops: tk")
 S(I.panflute(88, r_(), .16, 81), TOPF, .20, 0, "up there he hangs: hm?", "start"); f = C["slow"]["blockDown"][0]; S(nrm(slide(86, 55, F(DOWN - f) * .96, .12, 1.7)), f, .20, 0, "and down: wheeee", "start")
@@ -173,7 +173,8 @@ S(add(nrm(I.glock(87, r_(), .5)), .5 * nrm(I.glock(94, r_(), .5)), .6 * nrm(I.gl
 S(nrm(slide(60, 84, F(UP - UPRISE) * .97, .12, .8)), UPRISE, .17, 0, "the sign cube rises: wooop", "start"); S(nrm(slide(79, 91, F(10), .05, .7)) * np.linspace(1, .3, ns(F(10))), C["cubes"]["hatFloats"][0], .10, 0, "the hat floats off his head", "start")
 S(add(nrm(I.pizz(74, r_(), .3)), .6 * nrm(I.woodblock(81, r_()))), LETGO, .30, 0, "let go: pick"); a, b_ = C["cubes"]["slothFloats"]; t = tt(F(b_ - a) * .97); S(fades((np.sin(phase(I.m2f(81 - 9 * (t / t[-1])))) + .5 * np.sin(phase(I.m2f(81.06 - 9 * (t / t[-1]))))) * (.75 + .25 * np.sin(TAU * 3 * t)), .02, .15), a, .075, px("sloth", LETGO + 8), "only the sloth takes for ever to fall", "start")
 # ---- FRONT: the turntable
-S(add(nrm(G.creak(r_(), .3, 420, 520, 45)), .5 * nrm(G.gear(r_(), .6)), .7 * nrm(I.woodblock(70, r_()))), SPIN0, .24, 0, "the turntable starts: krrk"); S(nrm(slide(72, 84, F(5), .12, .8)), C["cubes"]["frontSign"][0] - 6, .10, 0, "FRONT is coming", "start")
+S(add(nrm(G.creak(r_(), .3, 420, 520, 45)), .5 * nrm(G.gear(r_(), .6)), .7 * nrm(I.woodblock(70, r_()))), SPIN0, .24, 0, "the turntable starts: krrk"); S(nrm(slide(72, 84, F(5), .12, .8)), FACE - 7, .10, 0, "the last half turn: wheee", "start"); f = BT["frontSign"]
+if not taken(f, .4): S(add(nrm(I.woodblock(79, r_())), .7 * nrm(bloop(380, 820, .14, .05)), .4 * nrm(I.marimba(72, r_(), .3))), f, .30, 0, "the sign FRONT pops up: plop")
 # ---- THE OFFICE: drawers run out where they are, the two signs light up: left, right, left ...
 for s_ in sorted({q["shot"] for q in C["office"]["drawers"]}):
     qs = sorted((q for q in C["office"]["drawers"] if q["shot"] == s_), key=lambda q: q["f"]); big = s_ - min(q["shot"] for q in C["office"]["drawers"]); lastp = {}
@@ -203,7 +204,7 @@ for k, f in enumerate(C["end"]["steps"]):
     if not taken(f, .6): S(add(nrm(G.stone(r_(), 1.5, .2)), .5 * THUMP(170, 80, .12, .03)), f, .34, px("bean", f), "a proud step: tap")
 S(add(nrm(I.pizz(62, r_(), .3)), .8 * nrm(slide(67, 86, F(SPLASH - LEAP) * .95, .15, .6))), LEAP, .30, px("bean", LEAP), "he leaps: hiii", "start")
 S(add(nrm(I.pizz(72, r_(), .3)), .9 * nrm(G.spring(r_(), 67, .22, 7)), .6 * nrm(I.woodblock(74, r_()))), HEADUP, .32, 0, "his head pops up: pwing"); S(ting(93, .3), GRIN, .24, 0, "he is thoroughly pleased: ting")
-for f, m, p in zip(C["end"]["blobsLand"], (67, 60), (-.6, .6)): S(add(nrm(I.pizz(m, r_(), .25)), .8 * nrm(G.spring(r_(), m, .14, 3)), .4 * THUMP(170, 85, .12, .03)), f, .34, p, "a square blob lands: pip")
+for f, m, p in zip(C["end"]["blobsLand"], (67, 60), (-.6, .6)): S(add(nrm(I.pizz(m, r_(), .25)), .8 * nrm(G.spring(r_(), m, .14, 3)), .4 * THUMP(170, 85, .12, .03)), f, .28, p, "a square blob lands: pip")
 x = shape(colored(ns(F(WHIPEND - WHIP)), r_(), .6), lambda T, Fq: np.exp(-0.5 * (np.log2(np.maximum(Fq[:, None], 20) / 1500) / .9) ** 2) * np.ones((1, len(T))), 1024, 256) * np.sin(np.pi * np.linspace(.12, 1, ns(F(WHIPEND - WHIP)))); moving(x, WHIP, np.linspace(-.3, .8, 9), .24, "the picture whips over to the left gate")
 S(add(nrm(I.triangle(r_(), .25)), .5 * nrm(I.glock(98, r_(), .25))) * np.exp(-tt(.25) / .06), WHIPEND, .060, 0, "a crown: (tiny) ting")
 S(SLOTHN(F(WALL - BLINK) * .97), BLINK, .22, 0, "the sloth blinks: one slow sleepy note")
@@ -308,6 +309,7 @@ def guard(B):                                        # a click guard for the bed
     for fc, top in ((2500, .062), (1200, .080)):
         HI = B - circ(lambda z: signal.sosfiltfilt(signal.butter(2, fc, fs=SR, output="sos"), z, axis=-1), B); e = ndimage.maximum_filter1d(np.abs(np.diff(B, axis=1, prepend=B[:, -1:])).max(0), ns(.004), mode="wrap"); k = ndimage.uniform_filter1d(np.minimum(1, top / (e + 1e-9)), ns(.002), mode="wrap") ** 1.5; B = B - HI * (1 - k)
     H9 = circ(lambda z: signal.sosfiltfilt(signal.butter(3, 9000, "highpass", fs=SR, output="sos"), z, axis=-1), B); e = ndimage.maximum_filter1d(np.sqrt(np.maximum(ndimage.uniform_filter1d((H9 ** 2).mean(0), ns(.0005), mode="wrap"), 0)), ns(.004), mode="wrap"); k = ndimage.uniform_filter1d(np.minimum(1, .0105 / (e + 1e-9)), ns(.002), mode="wrap"); return B - H9 * (1 - k)
+SLK = np.zeros(len(words))                           # what the click guard takes out of a big blow is given back to it (dB, learnt from the last round)
 def make_bed():
     dry_, sfx = render(); mk = musk() * 10 ** (-3.0 * duck / 20); bed = circ(lambda z: hp(z, 28), mus * mk + sfx * 10 ** (-1.5 * duck / 20) + amb)
     BL = circ(lambda z: signal.sosfiltfilt(SOS, z, axis=-1), bed); BX = circ(lambda z: signal.sosfiltfilt(SOX, z, axis=-1), bed); BH = bed - BL - BX      # bass + the rest (zero phase): under a word the bass gives way only half as much
@@ -317,7 +319,7 @@ def make_bed():
         return VRS - lev_(s_), VRF - lev_(f_), G3
     g, gb = np.zeros(len(words)), np.zeros(len(words))      # g: the whole bed under a word; gb: the bass alone (a drum must not push the tune away)
     for it_ in range(110):
-        a_, b_, G3 = ratio2(curve_g(g), curve_g(gb)); d, dF = a_ - want, b_ - FULL_
+        a_, b_, G3 = ratio2(curve_g(g), curve_g(gb)); d, dF = a_ - want + SLK, b_ - FULL_ + SLK
         room_ = np.array([i in HITW for i in range(len(g))]) & (d > .3) & (dF > .3) & (g < 0)      # (under a big blow no decibel is given away)
         if (d > -0.05).all() and (dF > -0.05).all() and (not room_.any() or it_ > 60): break
         g = np.where(room_, np.minimum(0, g + .5 * np.minimum(d, dF)), g)
@@ -329,7 +331,9 @@ def make_bed():
         for a_, b_e in [*zip(range(len(g) - 1), range(1, len(g))), *zip(range(len(g) - 1, 0, -1), range(len(g) - 2, -1, -1))]:       # no pumping: neighbours inside a phrase differ by 9 dB at most
             if words[min(a_, b_e)]["w"][-1] not in ".!?" and a_ not in HITW | FRW and b_e not in HITW | FRW and max(words[a_]["s"], words[b_e]["s"]) - min(words[a_]["e"], words[b_e]["e"]) < 0.16: g[b_e] = min(g[b_e], g[a_] + 9)
     B = sum(fine(q) * x for q, x in zip(G3, T3_)); global MUSB; MUSB = mus * mk * 10 ** (fine(curve_g(g)) / 20)      # MUSB: the music alone, as it sits in the mix
-    return dry_, sfx, bed, g, circ(lambda z: signal.sosfiltfilt(SO15, z, axis=-1), guard(B))
+    B = circ(lambda z: signal.sosfiltfilt(SO15, z, axis=-1), guard(B)); rs_, rf_ = ratios(B), ratiosF(B)
+    for i in HITW: SLK[i] = np.clip(SLK[i] + .8 * min(rs_[i] - want[i], rf_[i] - FULL_[i]), 0, 2.5)
+    return dry_, sfx, bed, g, B
 BANDS = [(80, 200), (200, 450), (450, 1000), (1000, 2200), (2200, 5000), (5000, 9000)]
 cd = lambda a, b: (a - b + TOTAL / 2) % TOTAL - TOTAL / 2      # frames from b to a, over the loop
 CHORDS = [CHEER + q * (FOLDED - CHEER) / 2 for q in (3, 4)]      # (the two big chords inside the full theme count as the next blow)
@@ -361,8 +365,9 @@ def balance(steps=26, floor=3.0, aim=4.5, cap=8.0): # THE SCRIPT FINDS ITS OWN G
         o_ = json.load(open(GF))
         for k, key in enumerate(KEY):
             if key in o_: SY[k][3] = G0[k] * 10 ** (o_[key][0] / 20); DIP[k] = o_[key][1]
+    for _ in range(2): make_bed()                     # (warm up SLK)
     for it in range(steps):
-        DRYSFX, sfx, bed, g, B = make_bed(); aud = audible(B, g); low = [(a_, k) for a_, nm, f, k in aud if a_ < floor]
+        DRYSFX, sfx, bed, g, B = make_bed(); aud = audible(B, g); low = [(a_, k) for a_, nm, f, k in aud if a_ < (floor if not FOLDED < f < END else 2.3)]
         sc = (len([1 for a_, _ in low if a_ < 2]), -min(a_ for a_, *_ in aud))
         stale = stale + 1 if best is not None and sc[1] > best[0][1] - .05 and sc[0] >= best[0][0] else 0
         if best is None or sc < best[0]: best = (sc, [s_[3] for s_ in SY], list(DIP))
@@ -370,7 +375,7 @@ def balance(steps=26, floor=3.0, aim=4.5, cap=8.0): # THE SCRIPT FINDS ITS OWN G
         if not low or done: break
         if it == steps - 2 or (stale >= 5 and not done): _, gs_, dp_ = best; [s_.__setitem__(3, q) for s_, q in zip(SY, gs_)]; DIP[:] = dp_; done = True; continue      # (the best one found, once more, for the checks)
         for a_, k in low:
-            f = SY[k][0]; need = min(aim - a_, 4); same_f = [j for j in range(len(SY)) if abs(cd(SY[j][0], f)) <= 1.5]; stuck = k in prev and a_ < prev[k] + .4
+            f = SY[k][0]; need = min((aim if not FOLDED < f < END else 2.9) - a_, 4); same_f = [j for j in range(len(SY)) if abs(cd(SY[j][0], f)) <= 1.5]; stuck = k in prev and a_ < prev[k] + .4
             SY[k][3] = min(SY[k][3] * 10 ** (need / 20), G0[k] * 10 ** (cap / 20))
             if stuck or SY[k][3] >= G0[k] * 10 ** (3 / 20): DIP[k] = max(DIP[k], min(DIP[k] + 1.5 * need, 1 if FOLDED <= f < END else 5 if it < 9 else 7))      # (a deeper dip only when nothing else helps)
             if stuck and it > 3:

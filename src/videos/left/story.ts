@@ -39,7 +39,7 @@ export const BEAT = {
   office: 466, tile1: 481, look1: 484, drawers1: 490, every: 518, single: 533, time: 548, crash: 551,
   study: 570, board: 582, wide: 606, lean: WF.seven, oneIn7: WF.seven, odd: 635, notice: 641,
   sunset: 662, notStupid: WF.stupid, cheer: 701, fold: WF.symmetrical, folded: 721, fountains: 721,
-  end: 746, bubble: WF.happened, tell: WF.tell, labelsOff: 800, windup: 789, go: 797, leap: 803, splash: 811, headUp: 818, grin: 822, whip: 829, whipEnd: 834, crownBlink: 837, wall: 843, wallStop: 851, endF: TOTAL,
+  end: 746, bubble: WF.happened, tell: WF.tell - 3, labelsOff: 793, windup: 789, go: 797, leap: 803, splash: 811, headUp: 818, grin: 822, whip: 829, whipEnd: 834, crownBlink: 837, wall: 843, wallStop: 851, endF: TOTAL,
 } as const;
 
 export type Look = "gold" | "thinkL" | "hallDark" | "hallSun" | "cubes" | "pinkCubes" | "mirror" | "office" | "study" | "sunset" | "gates";
@@ -141,7 +141,7 @@ export const PASS: Folk[] = ["p0", "p1", "p2", "p3", "p4", "p5", "p6"];
 export const FOLKS: Folk[] = ["bean", "mini", ...PASS], ALL: Who[] = [...FOLKS, "sloth"];
 export const SIZE: Record<Who, number> = { bean: 1, mini: 1, p0: 1.08, p1: 1.02, p2: 1.1, p3: 1.06, p4: 1.02, p5: 1.08, p6: 1.05, sloth: 1 };
 /** the seven stand side by side behind the counter */
-export const ROW = { x0: -1.305, d: 0.395 }, rowX = (i: number) => ROW.x0 + ROW.d * i + (i === 6 ? 0.16 : 0);
+export const ROW = { x0: -1.27, d: 0.382 }, rowX = (i: number) => ROW.x0 + ROW.d * i + (i === 6 ? 0.12 : 0);
 const ROW16 = 0.5;   // (the first three stand a hair further apart in their close picture)
 export const inShot = (id: number): Who[] => { const s = SHOTS[id - 1]; if (id === 2) return ["sloth"]; if (id === 4 || id === 6) return ["bean"]; if (s.place === "office") return ["mini"]; if (s.place === "study") return id === 16 ? PASS.slice(0, 3) : id === 18 ? ["p6"] : PASS; if (id === 8 || id === 9) return ["bean"]; return ["bean", "sloth"]; };
 /** where everybody stands at frame f (undefined = not in this picture) */
@@ -363,9 +363,9 @@ export const poseAt = (who: Who, t: number): Pose => {
 
 // ---------------- labels + ending ----------------
 export const BUBBLE_SCR: [number, number, number] = [0.47, 0.215, 0.058], TELL_SCR: [number, number, number] = [0.5, 0.79, 0.06];
-export const BUB_WIN: [number, number] = [748, 797], TELL_WIN: [number, number] = [777, 805];
+export const BUB_WIN: [number, number] = [748, 797], TELL_WIN: [number, number] = [774, 797];
 export const bubbleAt = (t: number) => labelFrom(t * FPS, BUB_WIN[0], WF.happened, 792, 4);
-export const arrowAt = (t: number) => { const f = t * FPS; return { k: labelFrom(f, TELL_WIN[0] - 0.6, WF.tell + 2, BEAT.labelsOff, 4), bob: f > 783 && f < 806 ? Math.abs(Math.sin(((f - 783) / (BEAT_P / 1.5)) * Math.PI)) : 0 }; };
+export const arrowAt = (t: number) => { const f = t * FPS; return { k: labelFrom(f, TELL_WIN[0] - 0.6, BEAT.tell, BEAT.labelsOff, 4), bob: f > 783 && f < 806 ? Math.abs(Math.sin(((f - 783) / (BEAT_P / 1.5)) * Math.PI)) : 0 }; };
 /** the flat labels over the picture: LEFT? and RIGHT? (each on its own side), 1 IN 7 */
 export const lrLabel = (f: number): [number, number] => (f < 355 || f >= 396 ? [0, 0] : [labelFrom(f, WF.left2 - 3, WF.left2 + 2, 390, 4), labelFrom(f, WF.right - 3, WF.right + 2, 390, 4)]);
 export const sevenAt = (f: number) => (f < 600 || f >= 662 ? 0 : labelFrom(f, WF.seven - 3, WF.seven + 3, 657, 4));

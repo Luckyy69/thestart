@@ -87,7 +87,7 @@ def play(C, N, cache):
         n = int(round((bz - (t0 - 2 * tn)) / tn))
         for i in range(n):                               # tick (left), tock (right): block, log, marimba, all together on one side, then all on the other
             f, p = t0 + (i - 2) * tn, -.8 if i % 2 == 0 else .8; m = (55, 58, 55, 60, 55, 61, 62, 63)[min(i, 7)]
-            M(I.woodblock(84 if i % 2 == 0 else 79, r_()), f, .13, p); M(I.marimba(m + 12, r_(), .3), f, .12 if i else .20, p); M(I.logdrum(m, r_(), .25), f, .12, p); M(I.pizz(43 if i % 2 == 0 else 38, r_(), .3), f, .10, 0); M(I.conga(r_(), "s"), f + tn / 2, .04 + .01 * i, p)
+            M(I.woodblock(84 if i % 2 == 0 else 79, r_()), f, .13, p); M(I.marimba(m + 12, r_(), .3), f, .12 if i else .30, p); M(I.logdrum(m, r_(), .25), f, .12, p); M(I.pizz(43 if i % 2 == 0 else 38, r_(), .3), f, .10, 0); M(I.conga(r_(), "s"), f + tn / 2, .04 + .01 * i, p)
             if i == n - 1: [M(I.woodblock(84 if k % 2 == 0 else 79, r_()), f + k * tn / 4, .08 + .02 * k, .8 * (-1) ** k * (1 if p > 0 else -1)) for k in (1, 2, 3)]
         held((66, 72), t0 + tn, bz - .3, .03, .5, .5, .05)
     scene("hook", wall, bz, hook, 1, .4, "temple", .06)
@@ -149,7 +149,7 @@ def play(C, N, cache):
             ro, pcs = chord_at(WALTZH, i % 6)
             if i % 3 == 0: M(I.tuba(ro, r_(), F(wb) * .7), a + i * wb, .12 + .03 * k, -.1); k > 1 and M(I.taiko(r_(), 40), a + i * wb, .06 * k)
             else: [M(I.pizz(m, r_(), .2) if k < 2 else I.horn(m, r_(), F(wb) * .5), a + i * wb, .05 + .01 * k, -.4 + .3 * j) for j, m in enumerate(near(pcs, 55)[:3])]; k > 1 and M(I.march_snare(r_()), a + i * wb, .03 * k, .3)
-    for nm, a, b, k in (("w1", of, db, 0), ("w2", db, ev, 0), ("w3", ev, si, 1), ("w4", si, ti, 2), ("w5", ti, st, 3)): scene(nm, a, b - .15, lambda: waltz(a, b, k), .05, .6, "wood", .03)
+    for nm, a, b, k in (("w1", of, db, 0), ("w2", db, ev, 0), ("w3", ev, si, 1), ("w4", si, ti, 2), ("w5", ti, st, 3)): scene(nm, a, b - .15, lambda: waltz(a, b, k), .05, .6 if k < 3 else 8, "wood", .03)      # (the last one runs out of breath)
     # ============ 7. THE STUDY: tidy and sober ... six equal notes ============
     le, od, su = B["lean"], CUT(18), CUT(19)
     def study():

@@ -72,7 +72,7 @@ export class Temple {
     for (let i = -3; i <= 3; i++) blk(P, i * 0.62 - 0.27, i * 0.62 + 0.27, 0.16, 0.66, PARA.z1 - 0.1, PARA.z1 - 0.01, i % 2 ? ["#1c8a96", "#3cc8b4"] : ["#c87446", "#f0b466"], 0.03);
     B.m.clear(); P.box(L, -3, -0.1, -1.4, -0.62, 0, 0.36, "#e8ac66"); P.box(L, 0.62, -0.1, -1.4, 3, 0, 0.36, "#e8ac66"); P.box(L, -0.62, -0.1, -1.4, 0.62, 0, -0.55, "#e8ac66");
     blk(P, -3, 3, COURT, -0.02, -1.5, -1.3, DEEP, 0.05); P.build(R, true);
-    const Lc = new Bat(); for (const s of [-1, 1]) { clump(Lc, [s * 1.22, 0.8, -0.55], 0.5, 5, s * -40 - 45, s * -40 + 45, 34, 80 + s); clump(Lc, [s * 1.72, 0.82, -0.8], 0.66, 5, s * -30 - 50, s * -30 + 50, 44, 90 + s); } void leaf; Lc.build(R, true);
+    const Lc = new Bat(); for (const s of [-1, 1]) { clump(Lc, [s * 1.1, 0.8, -0.55], 0.5, 5, s * -40 - 45, s * -40 + 45, 34, 80 + s); clump(Lc, [s * 1.72, 0.82, -0.8], 0.66, 5, s * -30 - 50, s * -30 + 50, 44, 90 + s); } void leaf; Lc.build(R, true);
     const lb = new Bat(); blk(lb, -0.6, 0.6, -1.4, 0, -0.52, 0.31, ["#c86a4a", "#ffc878"], 0.05); blk(lb, -0.42, 0.42, -1.2, -0.3, 0.27, 0.33, ["#1c8a96", "#3cc8b4"], 0.03); lb.build(this.lift, true); R.add(this.lift);
     for (let i = 0; i < 5; i++) { const mat = new THREE.MeshLambertMaterial({ color: "#ffffff" }), m = new THREE.Mesh(rbox(0.14, 0.06, 0.3, 0.02), mat); m.position.set((i - 2) * 0.162, PARA.top, 0.76); m.receiveShadow = true; m.frustumCulled = false; R.add(m); this.tiles.push({ m, mat }); }
     this.clouds = new CloudCards(R, "lrT", [[-17, 25, 22], [16, 22, 20], [2, 33, 26], [-34, 18, 22], [34, 20, 22]], 380, 0, "#fff8e0", "#ffe4b8", "#ffb888", "#e88a80", -1); void sm; void ramp; void rbox; void TRS; void texMat;
