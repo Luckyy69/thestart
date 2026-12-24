@@ -15,11 +15,11 @@ const INK = "#160c2c";
 const flat = (w: number, h: number, m: THREE.Material) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.layers.set(NOINK); return o; };
 /** a wall of big soft squares; the rings of light start at c (panel units) */
 const panels = (w: number, h: number, t: number, lo: string, hi: string, lit: string) => { const c = (s: string) => { const q = new THREE.Color(); untone(s, q); return { value: q }; };
-  return new THREE.ShaderMaterial({ uniforms: { n: { value: new THREE.Vector2(w / t, h / t) }, c: { value: new THREE.Vector2(w / t / 2, 0) }, r: { value: RINGS.map(() => -9) }, a: c(lo), b: c(hi), l: c(lit), base: { value: 0 }, dim: { value: 1 } },
+  return new THREE.ShaderMaterial({ uniforms: { n: { value: new THREE.Vector2(w / t, h / t) }, c: { value: new THREE.Vector2(w / t / 2, 0) }, r: { value: RINGS.map(() => -9) }, a: c(lo), b: c(hi), l: c(lit), base: { value: 0 }, amp: { value: 1 }, dim: { value: 1 } },
     vertexShader: "varying vec2 q; void main(){ q = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }",
-    fragmentShader: `uniform vec2 n, c; uniform float r[${RINGS.length}]; uniform vec3 a, b, l; uniform float base, dim; varying vec2 q; float sq( vec2 p, float s, float k ){ vec2 d = abs( p ) - s + k; return length( max( d, 0.0 ) ) + min( max( d.x, d.y ), 0.0 ) - k; }
+    fragmentShader: `uniform vec2 n, c; uniform float r[${RINGS.length}]; uniform vec3 a, b, l; uniform float base, amp, dim; varying vec2 q; float sq( vec2 p, float s, float k ){ vec2 d = abs( p ) - s + k; return length( max( d, 0.0 ) ) + min( max( d.x, d.y ), 0.0 ) - k; }
       void main(){ vec2 u = q * n, i = floor( u ), p = fract( u ) - 0.5; vec2 d2 = abs( i + 0.5 - c ); float d = max( d2.x, d2.y ), g = 0.0; for ( int k = 0; k < ${RINGS.length}; k++ ) { float x = r[k] - d; g = max( g, step( -8.0, r[k] ) * smoothstep( -0.8, 0.1, x ) * exp( -max( 0.0, x ) * 0.8 ) ); }
-        float s = sq( p, 0.42, 0.1 ), w = fwidth( u.x ) * 1.2; vec3 wall = mix( a * 0.55, a * 0.8, q.y ), pan = mix( a, b, 0.25 + 0.75 * q.y ) * ( 0.94 + 0.12 * mod( i.x + i.y, 2.0 ) ); pan = mix( pan, l, clamp( base + g, 0.0, 1.0 ) * 0.9 ); vec3 col = mix( pan, wall + l * 0.12 * g, smoothstep( -w, w, s ) ); col = mix( col, a * 0.18, ( 1.0 - smoothstep( 0.012, 0.012 + w, abs( s ) ) ) * 0.9 ); gl_FragColor = vec4( col * dim, 1.0 ); }` }); };
+        g *= amp; float s = sq( p, 0.42, 0.1 ), w = fwidth( u.x ) * 1.2; vec3 wall = mix( a * 0.55, a * 0.8, q.y ), pan = mix( a, b, 0.25 + 0.75 * q.y ) * ( 0.94 + 0.12 * mod( i.x + i.y, 2.0 ) ); pan = mix( pan, l, clamp( base + g, 0.0, 1.0 ) * 0.9 ); vec3 col = mix( pan, wall + l * 0.12 * g, smoothstep( -w, w, s ) ); col = mix( col, a * 0.18, ( 1.0 - smoothstep( 0.012, 0.012 + w, abs( s ) ) ) * 0.9 ); gl_FragColor = vec4( col * dim, 1.0 ); }` }); };
 export class Hall {
   root = new THREE.Group(); private wall: THREE.ShaderMaterial; private lamp: THREE.MeshLambertMaterial; private tiles: THREE.MeshBasicMaterial[] = []; private cnt = new Dyn(420, 420); private closed = new THREE.Group(); private halo: Glows; private flo: THREE.ShaderMaterial;
   constructor() {
@@ -39,6 +39,8 @@ export class Hall {
   }
   update(f: number) {
     const id = shotAt(f).id, k = fireAt(f), s = signAt(f), rd = 1 - 0.0 * k; this.wall.uniforms.r.value = this.flo.uniforms.r.value = RINGS.map((F) => (f < F || f > F + 40 || (F < 600) !== (f < 600) ? -9 : (f - F) * RING_V)); (this.wall.uniforms.c.value as THREE.Vector2).set(6, 0.5); (this.flo.uniforms.c.value as THREE.Vector2).set(5, 5.86);
+    // (the fast jumps: a steady warm room with soft ripples, never a flashing wall)
+    this.wall.uniforms.base.value = id === 12 ? 0.34 * smooth((f - 388) / 8) : 0; this.wall.uniforms.amp.value = this.flo.uniforms.amp.value = id === 12 ? 0.4 : 1;
     const tired = id === 14 ? 1 : id === 13 ? smooth((f - BEAT.tired) / 14) : id === 18 ? 1 - smooth((f - BEAT.awake + 3) / 5) : 0; this.wall.uniforms.dim.value = this.flo.uniforms.dim.value = (1 - 0.42 * tired) * rd;
     this.lamp.color.set("#c9a45a").lerp(new THREE.Color("#ffd35a"), Math.min(1, k)); this.lamp.emissive.set("#ffb030").multiplyScalar(0.55 * k); for (const m of this.tiles) m.color.setScalar(0.62 + 0.55 * s); const n = countAt(f);
     this.cnt.set(String(n), (g) => { g.beginPath(); g.roundRect(8, 8, 404, 404, 44); g.fillStyle = "#fff6e0"; g.fill(); g.lineWidth = 16; g.strokeStyle = INK; g.stroke(); sign(g, String(n), 210, 224, 280, "#5a2378", INK, 0, 350); });
