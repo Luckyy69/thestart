@@ -22,7 +22,7 @@ export const HOOK_OUT = 64, HOOK_TOP = 0.122, HOOK_SIZE = 104, HOOK_WORD_GAP = 0
 export const HOOK_PULSE = [26];
 export const CAP_OFF: [number, number] = [0, 39];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 57, 0.785], [57, 101, 0.79], [101, 129, 0.81], [129, 199, 0.795], [199, 239, 0.808], [239, 318, 0.8], [318, 368, 0.775], [368, 467, 0.79], [467, 531, 0.802], [531, TOTAL + 1, 0.79]];
+export const CAP_Y: [number, number, number][] = [[0, 57, 0.806], [57, 101, 0.79], [101, 129, 0.81], [129, 199, 0.795], [199, 239, 0.808], [239, 318, 0.8], [318, 368, 0.775], [368, 467, 0.79], [467, 531, 0.802], [531, TOTAL + 1, 0.79]];
 /** THE LOOP grid: 852 frames = 64 beats = 16 bars of 4/4 at 135.2 BPM; beat k starts at frame k * 13.3125 = sample k * 21300 (exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -198,7 +198,7 @@ export const tiltAt = (f: number): number => {
 /** the falling last plate over the big tower: metres above its place, its roll */
 export const plateAt = (f: number): { y: number; rot: number } => { if (!hookSide(f)) return { y: 0, rot: 0 }; const c = clockOf(f), L = BEAT.plate, u = clamp01((c + 7) / (L + 7)); return { y: c < L ? 0.95 * (1 - u * u) : 0.05 * Math.abs(Math.sin((c - L) * 0.7)) * Math.exp(-(c - L) / 3), rot: c < L ? 0.35 * (1 - u) * Math.cos(c * 0.6) : ring(c, L, -0.05, 4, 0.9) }; };
 /** THE PLATES: [x, z, how many, colour set] (the first = the big tower). They creep toward the heavy side */
-export const PILES: [number, number, number, number][] = [[0.44, 0.56, 6, 0], [-0.46, 0.66, 4, 1], [0.98, 0.6, 9, 1], [1.5, 0.6, 5, 0], [2.05, 0.62, 10, 2], [2.7, 0.6, 7, 1], [-1.02, 0.6, 8, 0], [-1.56, 0.62, 5, 2], [-2.1, 0.6, 9, 1], [-2.7, 0.62, 6, 0]];
+export const PILES: [number, number, number, number][] = [[0.5, 0.56, 6, 0], [-0.46, 0.66, 4, 1], [0.98, 0.6, 9, 1], [1.5, 0.6, 5, 0], [2.05, 0.62, 10, 2], [2.7, 0.6, 7, 1], [-1.02, 0.6, 8, 0], [-1.56, 0.62, 5, 2], [-2.1, 0.6, 9, 1], [-2.7, 0.62, 6, 0]];
 export const PLATE = { w: 0.33, h: 0.036, step: 0.044 };
 export const pilesOn = (f: number) => hookSide(f) || (f >= 57 && f < 239);
 /** how far the plates have slid (m, toward screen-left), how they lean, how they tremble / hop (m) */
@@ -246,7 +246,7 @@ export const gaugeAt = (f: number): { k: number; word: "FULL" | "EMPTY" | ""; sq
   const id = shotAt(f).id;
   if (id === 9 || id === 10) { const k = f < 243 ? 0.4 : k1(f, [[243, 0.4], [250, 0.6], [264, 0.8], [BEAT.full - 3, 0.8], [BEAT.full, 1]]); return { k, word: f >= BEAT.full - 1 ? "FULL" : "", sq: ring(f, BEAT.full, 0.16, 4, 0.8) }; }
   const T = [BEAT.taste1, BEAT.taste2, BEAT.taste3, BEAT.taste4], i = T.filter((q) => f >= q).length - 1; if (id === 16) return f < BEAT.reset ? { k: 1, word: "FULL", sq: 0 } : { k: 0, word: "EMPTY", sq: ring(f, BEAT.reset, 0.2, 4, 0.8) };
-  if (i < 0) return { k: 1, word: "FULL", sq: 0 }; const g = f - T[i], n = (T[i + 1] ?? 577) - T[i]; const k = g < 2 ? 1 - g / 2 : g < n - 3 || i === 3 ? 0 : (g - n + 3) / 2.5; return { k: clamp01(k), word: g < 1 ? "FULL" : clamp01(k) > 0.6 ? "FULL" : "EMPTY", sq: ring(f, T[i] + 1, 0.12, 3, 0.9) };
+  if (i < 0) return { k: 1, word: "FULL", sq: 0 }; const g = f - T[i], n = (T[i + 1] ?? 577) - T[i]; const k = g < 2 ? 1 - g / 2 : g < n - 3 || i === 3 ? 0 : (g - n + 3) / 2.5; return { k: clamp01(k), word: g < 2 ? "FULL" : clamp01(k) > 0.6 ? "FULL" : "EMPTY", sq: ring(f, T[i] + 1, 0.12, 3, 0.9) };
 };
 /** the cinema: which slide (they are all the same), the push between two 0..1 */
 export const SLIDES = [250, 262, 274, 288, 303, BEAT.slide1, BEAT.slide2, 346, BEAT.slide3];

@@ -26,7 +26,7 @@ export class Train {
     b.rbox(C, L + 0.04, 0.09, 0.16, 0.025, TRS(0, y0 + 0.4, z + 0.01), P.gold, 3); b.rbox(C, L + 0.04, 0.07, 0.16, 0.025, TRS(0, y1 - 0.06, z + 0.01), P.gold, 3); b.add(ramp(rbox(L + 0.14, 0.34, D + 0.3, 0.15, 6), TRS(0, y1 + 0.14, z - D / 2), "#c81e52", "#ff4f7e"), C); for (const s of [-1, 1]) b.rbox(C, 0.1, y1 - y0, D, 0.02, TRS(s * (L / 2 - 0.05), (y0 + y1) / 2, z - D / 2), "#0a5a50", 2); b.box(C, -L / 2, y0, z - D, L / 2, y0 + 0.08, z, "#0a4a48");
     n.add(ramp(rbox(L - 0.1, y1 - y0, 0.04, 0.01), TRS(0, (y0 + y1) / 2, z - D + 0.1), "#ff9a3a", "#ffd870"), this.warm); n.build(g, false, NOINK);
     // the bogies: broad dark blocks, two flat wheels each, half hidden
-    for (const s of [-1, 1]) { b.rbox(C, 1.16, 0.26, 0.3, 0.05, TRS(s * 1.24, y0 - 0.1, z - 0.1), "#2c2350", 4); for (const q of [-1, 1]) { const w = new THREE.CylinderGeometry(0.23, 0.23, 0.12, 40); w.rotateX(Math.PI / 2); b.add(w, C, TRS(s * 1.24 + q * 0.34, 0.27, z - 0.02), "#4a3a80"); const h = new THREE.CylinderGeometry(0.1, 0.1, 0.14, 28); h.rotateX(Math.PI / 2); b.add(h, C, TRS(s * 1.24 + q * 0.34, 0.27, z - 0.015), P.gold); } }
+    for (const s of [-1, 1]) { b.rbox(C, 1.16, 0.26, 0.3, 0.05, TRS(s * 1.24, y0 - 0.1, z - 0.1), "#2c2350", 4); for (const q of [-1, 1]) { const w = new THREE.CylinderGeometry(0.23, 0.23, 0.12, 40); w.rotateX(Math.PI / 2); b.add(w, C, TRS(s * 1.24 + q * 0.34, 0.27, z - 0.02), "#4a3a80"); const h = new THREE.CylinderGeometry(0.1, 0.1, 0.2, 28); h.rotateX(Math.PI / 2); b.add(h, C, TRS(s * 1.24 + q * 0.34, 0.27, z - 0.015), P.gold); } }
     if (hero) b.rbox(C, 0.9, 0.2, 0.06, 0.03, TRS(0, y0 + 0.19, z + 0.06), P.gold, 3); b.build(g, true);
   }
   update(f: number, cam: THREE.PerspectiveCamera, pal: string[]) {

@@ -47,12 +47,12 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   const burst = (p: V3, g: number, n: number, rx: number, ry: number, u: number, L: number, seed: number, tn: Tint = tint, dirx = 0) => { if (g < 0 || g >= L) return; for (let j = 0; j < n; j++) { const h = (q: number) => hash2(seed * 11 + j, q), k = Math.min(1, g / (L * (0.7 + 0.3 * h(1)))), e = 1 - Math.pow(1 - k, 2.4), a = (j / n) * 6.283 + h(2); pf([p[0] + (Math.cos(a) * rx + dirx) * e, p[1] + (Math.sin(a) * 0.5 + 0.4) * ry * e - 0.1 * k * k, p[2] + 0.1 * Math.sin(a)], u * (0.7 + 0.6 * h(3)) * (0.6 + 0.5 * e), j, Math.min(1, (g + 1) / 2) * (1 - smooth((k - 0.3) / 0.7)), 0.8, tn); } };
   // ---- landings (behind tables only the big ones)
   for (const h of HOPS) { if (hk !== h.f < 39) continue; const g = hk ? c : f, L = g - h.f - h.n, [a, b] = hk ? [C0, 39] : cutAt(h.f + h.n); if (L < 0 || L > 20 || g < a || g >= b || h.h < 0.12) continue; const p = placeOf(h.w, f); if (p) roll([p[0], p[1] + 0.7, p[2] + 0.1], 0.4, 0.14, L, h.f, 3); }
-  if (hk) roll([0.42, TABLE.top + 0.24, 0.72], 0.34, 0.09, c - BEAT.plate, 3, 2, 0.02, 1, "white");
+  if (hk) roll([0.5, TABLE.top + 0.24, 0.72], 0.34, 0.09, c - BEAT.plate, 3, 2, 0.02, 1, "white");
   if (id === 3) roll([-0.1, TABLE.top + 0.01, 0.9], 0.12, 0.05, f - BEAT.crumbStop, 11, 2, 0.02, 1, "gold");
   // ---- the doors, the dessert glides in
   if (id === 5) { const z = cakeAt(f).p[2]; roll([AISLE[0], 0.12, -5.0], 2.4, 0.5, f - BEAT.doors, 21, 4, 0.2, 1.4, "gold"); roll([AISLE[0], 0.1, z + 0.8], 2.0, 0.42, f - BEAT.cakeStop + 1, 23, 5, 0.1, 1.2, "gold"); }
   // ---- THE PUFF: thin again
-  if (id === 7) { const g = f - BEAT.room; for (const sd of [-1, 1]) for (let j = 0; j < 9; j++) { const h = (q: number) => hash2(j + sd * 17, q), k = g / (15 + 6 * h(1)); if (g < 0 || k >= 1) continue; const e = 1 - Math.pow(1 - k, 3); pf([sd * (0.34 + (0.3 + 0.32 * h(2)) * e), 0.84 + 0.055 * j + 0.1 * e * (h(3) - 0.3), 0.16 + 0.1 * h(4)], (0.2 + 0.16 * h(5)) * (0.7 + 0.5 * e), j, 1 - smooth((k - 0.35) / 0.65), 0.8, "white"); } }
+  if (id === 7) { const g = f - BEAT.room; for (const sd of [-1, 1]) for (let j = 0; j < 9; j++) { const h = (q: number) => hash2(j + sd * 17, q), k = g / (15 + 6 * h(1)); if (g < 0 || k >= 1) continue; const e = 1 - Math.pow(1 - k, 3); pf([sd * (0.3 + 0.085 * (j % 5) + (0.24 + 0.2 * h(2)) * e), 0.86 + (j > 4 ? 0.1 : 0) + 0.05 * h(3) + 0.05 * e, 0.16 + 0.1 * h(4)], (0.24 + 0.12 * h(5)) * (0.75 + 0.5 * e), j, 1 - smooth((k - 0.35) / 0.65), 0.8, "white"); } }
   // ---- the crates, the crate marked 2
   if (id === 17) { roll([-0.47, TABLE.top + 0.01, 0.74], 0.36, 0.11, f - BEAT.second, 31, 3, 0.02, 1, "white"); burst([-0.47, TABLE.top + 0.16, 0.6], f - BEAT.no2 - 1, 4, 0.24, 0.2, 0.13, 16, 33, "white"); }
   // ---- the courses land
