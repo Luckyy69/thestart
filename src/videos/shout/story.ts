@@ -255,7 +255,7 @@ export const boatAt = (f: number): { x: number; roll: number; on: boolean } => {
 /** THE HEADPHONES on their own way (off a head): p (world middle of the band's head), s = 1 for BEAN, rot (rad) */
 export const phonesAt = (f: number): { on: boolean; p: V3; s: number; rot: number } => {
   const id = shotAt(f).id;
-  if (id === 18 && f >= BEAT.phonesHop + 4 && f < BEAT.phonesPlop + 2) { const u = (f - BEAT.phonesHop - 4) / (BEAT.phonesPlop - BEAT.phonesHop - 4), v = smooth(u); return { on: true, p: [-0.62 * v - 0.1 * u, HEAD_Y + 0.17 + 0.42 * Math.sin(Math.min(1, u * 1.35) * Math.PI * 0.74) - 1.75 * u * u, -0.05 - 2.2 * v], s: 1, rot: 0.5 * Math.sin(u * 5) + 0.35 * u }; }
+  if (id === 18 && f >= BEAT.phonesHop + 4 && f < BEAT.phonesPlop + 2) { const u = (f - BEAT.phonesHop - 4) / (BEAT.phonesPlop - BEAT.phonesHop - 4), v = smooth(u); return { on: true, p: [-0.08 * v /* (straight down into the pond, wholly behind him: it crosses nobody's eyes, and nothing sticks out at his side) */, HEAD_Y + 0.17 + 0.42 * Math.sin(Math.min(1, u * 1.35) * Math.PI * 0.74) - 1.75 * u * u, -0.05 - 2.2 * smooth(u * 1.5)], s: 1, rot: 0.3 * Math.sin(u * 7) * (1 - smooth(u * 1.8)) }; }
   if (id === 19 && f >= BEAT.phonesOff && f < BEAT.phonesOn) { const u = (f - BEAT.phonesOff) / (BEAT.phonesOn - BEAT.phonesOff), A: V3 = [POND_ORCA[0], POND_ORCA[1] + ORCA_HEAD * ORCA_S, POND_ORCA[2] + 0.1], Z: V3 = [0, HEAD_Y + 0.01, 0.03], q = mix(A, Z, u ** 1.15); q[1] += 1.3 * Math.sin(u ** 0.7 * Math.PI); return { on: true, p: q, s: ORCA_PH * ORCA_S + (1 - ORCA_PH * ORCA_S) * smooth(u * 1.05), rot: 0.3 * Math.sin(u * Math.PI * 2) * smooth(u * 4) }; }
   return { on: false, p: [0, 0, 0], s: 1, rot: 0 };
 };
