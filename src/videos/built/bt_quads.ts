@@ -29,7 +29,7 @@ export class Quads {
     if (id === 18) this.hearts(18, f, "bean", 678, 688, 4, 0.09, 0.3);
     if (id === 19) for (const [u, s] of [[-0.75, 1], [0, 2], [0.75, 3]]) this.joy(inBox(RIVAL, u, 2.95, -0.5), f, BEAT.your + s, 9, 0.42, 0.75, 20, 0.12, s, 0.2, 0.3, [0, 1]);
     if (id === 20) for (const [u, s] of [[-1.12, 1], [1.12, 3]]) this.joy(inBox(JUDGE, u, 2.95, -0.35), f, 702 + s, 12, 0.5, 0.9, 27, 0.12, s, 0.2, 0.3, [0, 1]);
-    if (id === 22) this.hearts(22, f, "bean", BEAT.proud, 830, 1, 0.16, 0.8, 0.95, 16); if (id === 24) this.hearts(24, f, "bean", 829, 838, 1.5, 0.1, 0.4, 0.5, 14);
+    if (id === 22) this.hearts(22, f, "bean", BEAT.proud, 827, 1, 0.16, 0.8, 0.95, 16); if (id === 24) this.hearts(24, f, "bean", 829, 838, 1.5, 0.1, 0.4, 0.5, 14);
     this.m.forEach((m, i) => { m.count = this.n[i]; m.visible = this.n[i] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
   }
 }

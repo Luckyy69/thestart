@@ -33,7 +33,7 @@ export const BEAT = {
   weird: WF.now, sun0: 191, sun1: 207, study: WF.in, popup: 229, sheets: 246, folded: WF.folded, fold0: 263, ugly: WF.ugly, strangers: WF.strangers, pay: WF.pay, five: WF.five, cents: WF.cents, droop: 423,
   but: WF.but2, made: WF.made, twenty: WF.twentythree, price23: 487, because: WF.because, roll0: 541, rollStop: 558, brain: WF.your, thinks: WF.thinks, frameGo: 605, master: WF.masterpiece, frameLand: 614, tears: 622,
   notBad: WF.so2, your: WF.your2, koala: 710, blinkK2: 720, end: WF.has, bubble: WF.happened, tell: WF.tell, leaf0: 774, labelsOff: 791,
-  laugh: 797, leafLand: 804, creak: 806, fall: 808, fallen: 819, look: 820, proud: 823, koala2: 831, blinkK3: 833, flip01: 836, restack: 843, endF: TOTAL,
+  laugh: 797, leafLand: 802, creak: 803, fall: 805, fallen: 816, look: 817, proud: 819, koala2: 828, blinkK3: 830, flip01: 832, restack: 843, endF: TOTAL,
 } as const;
 
 export type Look = "noon" | "low" | "sunset" | "paper" | "gala" | "galaHot";
@@ -62,12 +62,12 @@ export const SHOTS: ShotDef[] = [
   SH(19, 689, 710, "sunset", "arena"), // YOUR: the rivals melt
   SH(20, 710, 731, "sunset", "arena"), // only the koala does not
   SH(21, 731, 797, "sunset", "arena"), // HAPPENED TO YOU?
-  SH(22, 797, 831, "sunset", "arena"), // the leaf ... the chair falls apart ... he is even prouder
-  SH(23, 831, 843, "sunset", "arena"), // 0.1
+  SH(22, 797, 828, "sunset", "arena"), // the leaf ... the chair falls apart ... he is even prouder
+  SH(23, 828, 843, "sunset", "arena"), // 0.1
   SH(24, 843, TOTAL, "noon", "arena"), // the blocks stack themselves
 ];
 /** light turns per shot [id, from, to, f0, f1] */
-export const LOOK_RAMPS: [number, Look, Look, number, number][] = [[7, "noon", "low", BEAT.sun0, BEAT.sun1], [23, "sunset", "noon", BEAT.flip01 - 1, 842]];
+export const LOOK_RAMPS: [number, Look, Look, number, number][] = [[7, "noon", "low", BEAT.sun0, BEAT.sun1], [23, "sunset", "noon", BEAT.flip01, 842]];
 /** every hard change of picture */
 export const CUTS = SHOTS.slice(1).map((s) => s.a);
 export type View = { id: number; clip: "full" };
@@ -154,7 +154,7 @@ const FLY = 6.2;
 export const CH = { s: 1.05, p: [0.44, STAGE.top, -0.92] as V3, yaw: 0.36 };
 /** the whole chair's sway (rad, + = it tips to the right): it wobbles all the time like a living thing */
 export const wobbleAt = (f: number): number => {
-  if (f >= 797) { const c = smooth((f - 797) / 3); return f < BEAT.leafLand ? 0.03 * cycSin(f, 1) * (1 - c) + 0.004 * c : f < BEAT.fall ? 0.05 * Math.sin((f - 804) * 2.2) : 0; }
+  if (f >= 797) { const c = smooth((f - 797) / 3); return f < BEAT.leafLand ? 0.03 * cycSin(f, 1) * (1 - c) + 0.004 * c : f < BEAT.fall ? 0.05 * Math.sin((f - BEAT.leafLand) * 2.2) : 0; }
   if (f < 25) return f < 7 ? 0.02 * Math.sin(f * 1.2) : ring(f, 7, 0.085, 5, 0.8) + 0.02 * cycSin(f, 1);
   if (f >= 73 && f < 100) { const K = [[73, 0], [77, -0.06], [81, 0.15], [87, -0.13], [93, 0.15], [100, -0.12]]; return k1(f, K); }
   const p = shotAt(f).place; if (p === "gala") return f < BEAT.rollStop ? 0.07 * Math.sin(f * 0.8) : ring(f, BEAT.rollStop, 0.13, 5, 0.7) + 0.03 * cycSin(f, 1);
@@ -190,14 +190,14 @@ export const leafAt = (f: number): { p: V3; r: V3 } | null => {
   const d = clamp01((f - BEAT.fall) / 6), hop = f >= BEAT.fall ? 0.16 * 4 * clamp01((f - BEAT.fall) / 11) * (1 - clamp01((f - BEAT.fall) / 11)) : 0; return { p: [seat[0] + 0.1 * d, seat[1] + 0.05 - 0.012 * (f - L < 2 ? 1 : 0) + hop + (-0.455 * CH.s + 0.575) * d, seat[2] + 0.02 * d], r: [-0.95, 0.25 - 0.5 * d, 0.12 + 0.2 * d] };
 };
 /** THE SCORE [the number, the flap 0 .. 1 (1 = shown), the number before it] */
-export const scoreAt = (f: number): { s: string; k: number; was: string } => { const at0 = f >= 700 && f < 843 ? BEAT.flip01 : BEAT.zero2; if (f >= BEAT.flip01 && f < 843) return { s: "0.1", k: clamp01((f - at0) / 3.5), was: "0.0" }; return f >= at0 && f < 188 ? { s: "0.0", k: clamp01((f - at0) / 4), was: "0.0" } : { s: "0.0", k: 1, was: "0.0" }; };
+export const scoreAt = (f: number): { s: string; k: number; was: string } => { const at0 = f >= 700 && f < 843 ? BEAT.flip01 : BEAT.zero2; if (f >= BEAT.flip01 && f < 843) return { s: "0.1", k: clamp01((f - at0) / 3), was: "0.0" }; return f >= at0 && f < 188 ? { s: "0.0", k: clamp01((f - at0) / 4), was: "0.0" } : { s: "0.0", k: 1, was: "0.0" }; };
 /** the koala: lids 0 .. 1 (he is always half asleep), look, a slow breath */
 export const koalaAt = (f: number): { lid: number; look: [number, number]; sq: number; tilt: number } => {
   const b = Math.max(lidEnv(f, BEAT.blinkK1, 2, 2, 3), lidEnv(f, BEAT.blinkK2, 3, 3, 3), lidEnv(f, BEAT.blinkK3, 1.5, 0.5, 1.5)), side = f < 188 ? [k1(f, [[150, 0.8], [163, 0.8], [168, 0.8], [176, 0.8], [179, 0]]), 0.2] : f < 800 ? [k1(f, [[712, -0.7], [715, -0.7], [719, 0]]), 0.1] : [0, 0.12];
   return { lid: 0.46 + 0.54 * b, look: side as [number, number], sq: 0.008 * cycSin(f, 0.5) + (f >= 700 ? ring(f, BEAT.flip01, -0.02, 3, 0.9) : ring(f, BEAT.zero2, -0.02, 3, 0.9)), tilt: 0 };
 };
 /** the sun's disc over the rim 0 (high, noon) .. 1 (it has dropped under the rim) */
-export const sunAt = (f: number) => (f < 188 || f >= 843 ? 0 : f < 227 ? smooth((f - BEAT.sun0) / (BEAT.sun1 - BEAT.sun0)) : f >= 831 ? 1 - smooth((f - BEAT.flip01 + 1) / 7) : 1);
+export const sunAt = (f: number) => (f < 188 || f >= 843 ? 0 : f < 227 ? smooth((f - BEAT.sun0) / (BEAT.sun1 - BEAT.sun0)) : f >= BEAT.koala2 ? 1 - smooth((f - BEAT.flip01) / 8) : 1);
 
 // ================================================================ THE PAPER WORLD ================================================================
 /** the savannah stands up like a pop-up book: d = the delay of this piece (0 .. 1) */
@@ -426,8 +426,8 @@ export const CAMS: Record<number, CK[]> = {
   19: [FR(689, [CH.p[0], 0, CH.p[2]], 1.62, 0.54, 40, -60, { hy: 1.4, cy: 1.35 }), FR(710, [CH.p[0], 0, CH.p[2]], 1.56, 0.54, 40, -60, { hy: 1.4, cy: 1.35, ease: "push" })],
   20: [FR(710, JD, 3.1, 0.54, 40, 48, { hy: 2.5, cy: 2.3 }), FR(731, JD, 3.0, 0.54, 40, 48, { hy: 2.5, cy: 2.3, ease: "push" })],
   21: [FR(731, A(0.1), 1.8, 0.55, 40, 0, { hy: KY, cy: 2.05 }), FR(797, A(0.1), 1.72, 0.55, 40, 0, { hy: KY, cy: 2.05, ease: "push" })],
-  22: [FR(797, A(0.03), 1.52, 0.57, 40, 0, { hy: KY, cy: 2.05 }), FR(831, A(0.03), 1.42, 0.57, 40, 0, { hy: KY, cy: 2.05, ease: "push" })],
-  23: [FR(831, JD, 1.9, 0.5, 40, 48, { hy: 2.55, cy: 2.3 }), FR(843, JD, 1.84, 0.5, 40, 48, { hy: 2.55, cy: 2.3, ease: "push" })],
+  22: [FR(797, A(0.03), 1.52, 0.57, 40, 0, { hy: KY, cy: 2.05 }), FR(828, A(0.03), 1.42, 0.57, 40, 0, { hy: KY, cy: 2.05, ease: "push" })],
+  23: [FR(828, JD, 1.9, 0.5, 40, 48, { hy: 2.55, cy: 2.3 }), FR(843, JD, 1.84, 0.5, 40, 48, { hy: 2.55, cy: 2.3, ease: "push" })],
   24: [{ ...HOOK[0], f: 843 }, { ...HOOK[1], f: 852 }],
 };
 const mix3 = mix;
