@@ -19,7 +19,7 @@ export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 -
 
 /** the hook text: [line, size px at 1080, key word]; a left block on the calm red cloth, beside the tower */
 export const HOOK_LINES: [string, number, boolean][] = [["EASY UNTIL", 80, false], ["SOMEONE", 96, false], ["WATCHES", 98, true]];
-export const HOOK_OUT = 64, HOOK_TOP = 0.128, HOOK_X = 0.29;
+export const HOOK_OUT = 64, HOOK_TOP = 0.128, HOOK_X = 0.272;
 export const HOOK_PULSE = [26];
 export const CAP_OFF: [number, number] = [0, 43];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
@@ -162,7 +162,7 @@ export const seatAt = (who: Who, id: number): V3 => placeOf(who, SHOTS[id - 1].a
 /** HOPS [who, take-off, height m, frames in the air, crouch frames, squash] (landing = f + n; hook = hook clock) */
 export type HopDef = { w: Who; f: number; h: number; n: number; an: number; sq: number };
 export const HOPS: HopDef[] = [
-  { w: "bean", f: WF.perfectly, h: 0.05, n: 7, an: 2, sq: 0.07 }, { w: "bean", f: BEAT.spin, h: 0.1, n: 8, an: 2, sq: 0.09 },
+  { w: "bean", f: WF.perfectly, h: 0.075, n: 7, an: 2, sq: 0.08 }, { w: "bean", f: BEAT.spin, h: 0.1, n: 8, an: 2, sq: 0.09 },
   { w: "bean", f: BEAT.wob - 3, h: 0.03, n: 5, an: 0, sq: 0.08 },
   { w: "p0", f: BEAT.ballHop, h: 0.07, n: 8, an: 3, sq: 0.1 }, { w: "p1", f: 308, h: 0.07, n: 8, an: 3, sq: 0.1 }, { w: "p0", f: BEAT.sign, h: 0.03, n: 5, an: 0, sq: 0.08 }, { w: "p0", f: BEAT.worse, h: 0.05, n: 7, an: 0, sq: 0.12 },
   { w: "p0", f: BEAT.better, h: 0.1, n: 9, an: 2, sq: 0.1 }, { w: "p1", f: BEAT.better + 2, h: 0.1, n: 9, an: 2, sq: 0.1 },
@@ -212,8 +212,8 @@ export type Rest = { p: V3; ry: number; t0: number; L: number };
 const TB = RING.top, YB = RING.y0;
 const R = (x: number, y: number, z: number, ry: number, t0: number, L: number): Rest => ({ p: [x, y, z], ry, t0: 695 + t0, L });
 export const FALLS: Rest[] = [
-  R(-0.75, TB, 2.2, 0.12, 0, 703), R(0.76, TB, 2.2, -0.14, 0.4, 704), R(-1.35, YB, -3.25, 0.2, 0.8, 708), R(-0.74, TB + BOXES[0].h, 2.2, -0.2, 1.2, 707), R(0.76, TB + BOXES[1].h, 2.2, 0.16, 1.4, 708), R(-0.5, YB, -3.2, -0.16, 1.8, 710),
-  R(-1.32, YB + BOXES[2].h, -3.25, -0.1, 2.0, 712), R(-0.98, TB, -2.2, 0.3, 2.2, 711), R(1.44, YB, -3.3, 0.1, 2.4, 713), R(-0.75, TB + BOXES[0].h + BOXES[3].h, 2.2, 0.3, 2.6, 712), R(0.77, TB + BOXES[1].h + BOXES[4].h, 2.2, -0.3, 2.8, 713), R(0.6, TB, -2.2, -0.2, 3.0, 714),
+  R(-0.75, TB, 2.2, 0.12, 0, 703), R(0.76, TB, 2.2, -0.14, 0.4, 704), R(-1.42, YB, -3.25, 0.2, 0.8, 708), R(-0.74, TB + BOXES[0].h, 2.2, -0.2, 1.2, 707), R(0.76, TB + BOXES[1].h, 2.2, 0.16, 1.4, 708), R(-0.92, YB, -3.25, -0.16, 1.8, 710),
+  R(-1.4, YB + BOXES[2].h, -3.25, -0.1, 2.0, 712), R(-0.98, TB, -2.2, 0.3, 2.2, 711), R(1.44, YB, -3.3, 0.1, 2.4, 713), R(-0.75, TB + BOXES[0].h + BOXES[3].h, 2.2, 0.3, 2.6, 712), R(0.77, TB + BOXES[1].h + BOXES[4].h, 2.2, -0.3, 2.8, 713), R(1.0, TB, -2.2, -0.2, 3.0, 714),
 ];
 /** the cubes burst into soft puffs where they come down [x, y, z, frame] */
 export const CFALL: [number, number, number, number][] = [[-1.1, 1.2, 1.1, 702], [1.15, 1.1, 1.2, 703], [-0.7, 1.9, 0.7, 704], [0.85, 1.8, 0.8, 705], [-1.4, 1.6, 0, 706], [1.4, 1.7, 0.2, 707], [-0.9, 2.4, 0.4, 708], [0.95, 2.3, 0.2, 708], [-1.7, 1.1, 0.6, 709], [1.8, 1.0, 0.4, 710], [-0.3, 2.9, -1, 711], [0.5, 3, -1.4, 712], [SEAT[0], YB + 0.8, SEAT[2], 709]];
@@ -371,7 +371,7 @@ const playAct = (w: "p0" | "p1", f: number): Pose => {
   if (id === 11) { const s = BEAT.sign + 4, a = smooth((f - s) / 3), g = smooth((f - BEAT.gaze) / 5); walk(o, (f - 364) * 0.3, 0.02, 0.03, 1, 1 - g); o.look = [T(f, [[s, 0], [s + 3, -0.1], [BEAT.gaze, 0]]), T(f, [[s - 1, 0], [s + 2, -0.95], [BEAT.gaze, -0.95], [BEAT.gaze + 5, 0.98]])]; o.pitch = -0.3 * a * (1 - g) + 0.42 * g; o.eyeK = 0.35 * a + 0.2 * g; o.brow = 4 + 9 * a * (1 - 0.7 * g); o.worry = 8 * g; o.mouth = f < s ? "smile" : f < BEAT.gaze + 2 ? "o" : "wobble"; o.mk = 0.7; o.neck = 0.03 * g; o.tilt = T(f, [[364, 0.02], [BEAT.gaze, -0.03], [390, 0.07], [404, 0.06]]); o.bend = 0.06 * g; return o; }
   if (id === 12) {                    // watching every single step: the feet get in each other's way
     const e = f - d, W0 = BEAT.worse, ph = (e - 404) * 0.42, k = e < W0 ? 1 : 1 - smooth((e - W0) / 5); walk(o, ph, 0.1, 0.1, 1, k); o.look = [0.15, 0.95]; o.pitch = 0.36; o.eyeK = 0.4; o.brow = 7; o.worry = 9; o.mouth = "wobble"; o.mk = 1; o.turn = 0.12; o.lean += 0.13 * Math.sin((e - 404) * 0.55) * smooth((e - 404) / 6) * (e < W0 ? 1 : Math.exp(-(e - W0) / 7)); o.tilt = -0.7 * o.lean;
-    if (e >= W0) { const g = smooth((e - W0) / 4); o.lR = [0.12 * g, 0]; o.lL = [-0.12 * g, 0]; o.shrug = 0.04 * g; o.eyeK = 0.55; if (e > 432) { o.look = [T(e, [[432, 0.15], [435, 0]]), T(e, [[432, 0.95], [435, 0.05]])]; o.pitch = 0.36 * (1 - smooth((e - 432) / 4)); o.mouth = "frown"; } } return o;
+    if (e >= W0) { const g = smooth((e - W0) / 4) * (1 - 1.35 * smooth((e - 430) / 4)); o.lR = [0.12 * g, 0]; o.lL = [-0.12 * g, 0]; o.shrug = 0.03; o.eyeK = 0.55; if (e > 432) { o.look = [T(e, [[432, 0.15], [435, 0]]), T(e, [[432, 0.95], [435, 0.05]])]; o.pitch = 0.36 * (1 - smooth((e - 432) / 4)); o.mouth = "frown"; } } return o;
   }
   if (id === 13) { const n = smooth((f - BEAT.notice - d * 0.6) / 4); run(0.5 + 0.0, 1); o.look = [T(f, [[448, 0.1], [BEAT.notice + d * 0.6, 0.1], [BEAT.notice + 4 + d * 0.6, 0.35], [498, 0.75]]), 0.9 - 1.75 * n]; o.pitch = 0.3 * (1 - n) - 0.34 * n; o.eyeK = 0.25 + 0.55 * n; o.wet = 0.8 * n; o.pupil = 1 + 0.2 * n; o.brow = 5 + 9 * n; o.worry = 7 * (1 - n); o.mouth = n < 0.5 ? "wobble" : f < 474 + d ? "o" : "grin"; o.mk = 0.85; o.blush = 0.8 + 0.7 * n; o.turn = 0.1 + 0.18 * n; o.tilt = 0.05 * n; return o; }
   // BETTER!
@@ -432,7 +432,7 @@ export const CAMS: Record<number, CK[]> = {
   9: [FR(290, ST(0), 1.62, 0.5, 40, 0, { cy: 0.98 }), FR(324, ST(0), 1.54, 0.5, 40, 0, { cy: 0.98, ease: "push" })],
   10: RUN(324, 364, 1.95, 1.85, 0.35, -0.2),
   11: [FR(364, ST(0), 1.62, 0.55, 44, 0, { cy: 0.95 }), FR(404, ST(0), 1.52, 0.55, 44, 0, { cy: 0.95, ease: "push" })],
-  12: [FR(404, ST(PITCH.laneX + 4.05, PITCH.laneZ), 1.95, 0.36, 45, 0, { cy: 0.9 }), FR(448, ST(PITCH.laneX + 4.3, PITCH.laneZ), 1.85, 0.36, 45, 0, { cy: 0.9, ease: "push" })],
+  12: [FR(404, ST(PITCH.laneX + 4.05, PITCH.laneZ), 1.95, 0.36, 45, 0, { cy: 0.9 }), FR(448, ST(PITCH.laneX + 4.4, PITCH.laneZ), 1.85, 0.36, 45, 0, { cy: 0.9, ease: "push" })],
   13: RUN(448, 498, 1.95, 1.85, 0.36, -0.25), 14: RUN(498, 523, 1.9, 1.8, 0.36, -0.15),
   15: [FR(523, CO(0), 1.6, 0.455, 40, 0, { cy: 1.3 }), FR(577, CO(0), 1.5, 0.455, 40, 0, { cy: 1.3, ease: "push" })],
   16: [FR(577, CO(0), 1.57, 0.455, 40, 0, { cy: 1.3 }), FR(628, CO(0), 1.53, 0.455, 40, 0, { cy: 1.3, ease: "push" })],

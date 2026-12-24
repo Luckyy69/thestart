@@ -89,7 +89,7 @@ export class World {
     const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, LK.shadowMin, 220);
     this.sun.position.copy(focus).addScaledVector(sunDir, 500); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera;
-    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 1100; sc.updateProjectionMatrix();
+    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 460 - Rr; sc.far = 540 + Rr; /* (a short range: the shadow starts right at the feet) */ sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
     this.sun.shadow.radius = 7; this.sun.shadow.intensity = 0.7;
     TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
@@ -129,7 +129,7 @@ export class World {
       a.mesh.visible = true; a.mesh.position.set(p.x, p.y, p.z);
       a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
       a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
-      a.mesh.castShadow = L.actorShadow && !p.key.includes("|noshadow"); // a card key containing "|noshadow" casts no shadow (reaching arm cards over signs)
+      a.mesh.castShadow = false; // (the shadow of a figure = the solid stand-in of wa_light.ts: whole from the feet up, however the card is cropped)
       a.mesh.receiveShadow = false;
       used.push(a);
     }
