@@ -233,7 +233,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
     if (id === 22) return [0, 0, 0.54]; return [0, 0, 0];
   }
   if (w === "doc") return [MX, CAB.step, MZ - 0.42 - (id === 6 ? rollCab(f).d : 0)];
-  const sd = w === "s1" ? -1 : 1, st = id === 21 ? 0.11 * whip(f, BEAT.step + (w === "s1" ? 0 : 2), 6, 0.05, 0.08) : 0; return at(LAB, sd * ((id === 19 ? 0.34 : id >= 16 && id <= 20 ? 0.45 : 0.37) + st), 0, SCI_Z);
+  const sd = w === "s1" ? -1 : 1, st = id === 21 ? 0.18 * whip(f, BEAT.step + (w === "s1" ? 0 : 2), 6, 0.05, 0.08) : 0; return at(LAB, sd * ((id === 19 ? 0.34 : id >= 16 && id <= 20 ? 0.45 : 0.37) + st), 0, SCI_Z);
 };
 /** the cabinet: its step (m) he rides on, its size */
 export const CAB = { step: 0.1, w: 1.25, h: 2.25 };
@@ -379,17 +379,17 @@ export const CAMS: Record<number, CK[]> = {
   14: [FR(400, CT(0, 0, 0.18), 1.5, 0.62, 48, 0, { hy: 0.2, cy: 0.45 }), FR(419, CT(0, 0, 0.18), 1.72, 0.62, 48, 0, { hy: 0.2, cy: 0.5, ease: "push" })],
   15: [FR(419, LB(0, SCI_Z), 1.52, 0.49, 40, 0, { cy: 1.3 }), FR(471, LB(0, SCI_Z), 1.44, 0.49, 40, 0, { cy: 1.3, ease: "push" })],
   16: [FR(471, LB(0, SCI_Z), 1.6, 0.33, 40, 0, { cy: 1.55 }), FR(507, LB(0, SCI_Z), 1.56, 0.33, 40, 0, { cy: 1.55, ease: "push" })],
-  17: [FR(507, LB(0, SCI_Z), 1.58, 0.33, 40, 0, { cy: 1.55 }), FR(564, LB(0, SCI_Z), 1.54, 0.33, 40, 0, { cy: 1.55, ease: "push" })],
+  17: [FR(507, LB(0, SCI_Z), 1.555, 0.33, 40, 0, { cy: 1.55 }), FR(564, LB(0, SCI_Z), 1.52, 0.33, 40, 0, { cy: 1.55, ease: "push" })],
   18: [FR(564, LB(0, SCI_Z), 1.58, 0.33, 40, 0, { cy: 1.55 }), FR(624, LB(0, SCI_Z), 1.54, 0.33, 40, 0, { cy: 1.55, ease: "push" })],
   19: [FR(624, LB(0, SCI_Z), 1.32, 0.45, 40, 0, { cy: 1.35 }), FR(655, LB(0, SCI_Z), 1.24, 0.45, 40, 0, { cy: 1.35, ease: "push" })],
   20: [FR(655, LB(0, SCI_Z), 1.6, 0.31, 40, 0, { cy: 1.7 }), FR(705, LB(0, SCI_Z), 1.55, 0.31, 40, 0, { cy: 1.7, ease: "push" })],
-  21: [FR(705, LB(0, SCI_Z), 1.5, 0.49, 40, 0, { cy: 1.45 }), FR(721, LB(0, SCI_Z), 1.6, 0.49, 40, 0, { cy: 1.45, ease: "push" })],
+  21: [FR(705, LB(0, SCI_Z), 1.5, 0.49, 40, 0, { cy: 1.45 }), FR(BEAT.step, LB(0, SCI_Z), 1.51, 0.49, 40, 0, { cy: 1.45, ease: "lin" }), FR(721, LB(0, SCI_Z), 1.74, 0.49, 40, 0, { cy: 1.45 })],
   22: [FR(721, [0, 0, 0.95], 1.66, 0.51, 44, -90, { cy: 1.85 }), FR(779, [0, 0, 0.95], 1.62, 0.51, 44, -90, { cy: 1.85, ease: "push" })],
   23: [FR(779, X(0), 1.2, 0.5, 40, 0, { cy: 1.0 }), FR(791, X(0), 1.16, 0.5, 40, 0, { cy: 1.0, ease: "push" })],
   24: [FR(791, X(0), 1.2, 0.5, 44, 180, { cy: 1.15 }), FR(BEAT.pull, X(0), 1.16, 0.5, 44, 180, { cy: 1.15, ease: "lin" }), FR(BEAT.full, X(0, 0), 2.5, 0.33, 44, 180, { cy: 2.1 }), FR(TOTAL, X(0, 0), 2.4, 0.33, 44, 180, { cy: 2.1, ease: "push" })],
 };
 /** shot 4: the lens runs along the houses with him; he stays left of the middle */
-const reelCam = (f: number): Cam => { let z = -0.1; for (let i = -4; i <= 4; i++) z += reel(f + i)[2] / 9; const k = FR(f, [-2.0, 0, z], 1.62, 0.5, 40, 78, { cy: 1.55 }); return { pos: k.pos, look: k.look, fov: k.fov, roll: 0.025 * Math.sin((f - 69) * 0.42) }; };
+const reelCam = (f: number): Cam => { let z = -0.1; for (let i = -4; i <= 4; i++) z += reel(f + i)[2] / 9; const k = FR(f, [-2.0, 0, z], 1.62, 0.56, 40, 78, { cy: 1.55 }); return { pos: k.pos, look: k.look, fov: k.fov, roll: 0.025 * Math.sin((f - 69) * 0.42) }; };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const len = (a: V3) => Math.hypot(a[0], a[1], a[2]);
