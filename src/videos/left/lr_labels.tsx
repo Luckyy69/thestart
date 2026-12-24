@@ -23,7 +23,7 @@ export const Labels: React.FC = () => {
       <svg width="100%" height="100%" viewBox={`0 0 ${OW} ${OH}`} style={{ position: "absolute", left: 0, top: 0 }}>
         <Plate s="LEFT?" x={0.335 * OW} y={0.178 * OH} cap={98} dir={-1} bg="#ff9a1e" lo="#c8541a" k={a} />
         <Plate s="RIGHT?" x={0.64 * OW} y={0.282 * OH} cap={98} dir={1} bg="#14b090" lo="#0c6a68" k={b} />
-        <Plate s={"1\u00a0 IN\u00a0 7"} x={0.64 * OW} y={0.19 * OH} cap={118} dir={0} bg="#ff3f6e" lo="#a81a50" k={c} />
+        <Plate s={"1\u00a0 IN\u00a0 7"} x={0.6 * OW} y={0.19 * OH} cap={108} dir={0} bg="#ff3f6e" lo="#a81a50" k={c} />
       </svg>
     </AbsoluteFill>
   );
