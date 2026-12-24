@@ -1,7 +1,7 @@
 // OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story): round soft clouds only: the dust of the landing car, small puffs behind the wheels, the soft ground of deep sleep.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, BEAT, inShot, hash2, smooth, clockOf, hookSide, rowP, STEPS, ROW, BX, BZ, CAB, BRAIN, DESK_H, PLATE } from "./story";
+import { V3, FPS, BEAT, inShot, hash2, smooth, clockOf, hookSide, rowP, STEPS, ROW, RP, CAB, BRAIN, DESK_H, PLATE } from "./story";
 import { F, rgba } from "./bu_kit";
 import { camB, ndc, visH } from "./bu_cam";
 import { castOn, headAt, headScr } from "./bu_cast";
@@ -49,7 +49,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- THE LEAP: he lands with his whole weight
   if (id === 4) { roll([PLATE.x, 0.05, PLATE.z + 0.2], 0.6, 0.34, f - BEAT.again3, 11, 6, 0.06, 1.3, "gold"); foot(BEAT.again3, 0.22, 15); }
   // ---- the row: one little puff per step
-  if (id === 11) for (const s of STEPS) for (let i = 0; i < 3; i++) { const q = rowP(i); roll([ROW[0] + q[0] + BX - CAB.x + 0.05, 0.05, q[2] + BZ - CAB.z + 0.14], 0.3, 0.1, f - s, 20 + i, 2, 0.03, 1, "gold"); }
+  if (id === 11) for (const s of STEPS) for (let i = 0; i < 3; i++) { const q = rowP(i); roll([ROW[0] + q[0] + RP[0] + 0.05, 0.05, q[2] + RP[1] + 0.14], 0.34, 0.2, f - s, 20 + i, 2, 0.03, 1, "gold"); }
   // ---- MINI lands on the red button
   if (id === 13) roll([BRAIN[0], 0.12 + DESK_H, 0.3], 0.7, 0.22, f - BEAT.control, 31, 5, 0.05, 1.2, "white");
   return out;

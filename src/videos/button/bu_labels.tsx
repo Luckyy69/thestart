@@ -13,7 +13,7 @@ export const Labels: React.FC = () => {
             <g key={i} transform={`translate(${x} ${y}) rotate(${l.rot}) scale(${snap(Math.min(k, 1.08))} ${snap(k)})`} opacity={ovOp(k)}>
               <Word s={l.s} x={-w / 2} y={cap * 0.07} cap={cap} fill="#1d1424" stroke="#1d1424" sw={cap * 0.54} sx={sx} />
               <Word s={l.s} x={-w / 2} y={cap * 0.09} cap={cap} fill={l.edge} stroke={l.edge} sw={cap * 0.36} sx={sx} />
-              <Word s={l.s} x={-w / 2} y={0} cap={cap} fill={l.fill} stroke="#1d1424" sw={cap * 0.13} sx={sx} />
+              <Word s={l.s} x={-w / 2} y={0} cap={cap} fill={l.fill} stroke="#1d1424" sw={cap * 0.085} sx={sx} />
             </g>
           ); })}
       </svg>
