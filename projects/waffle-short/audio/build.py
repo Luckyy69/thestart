@@ -455,7 +455,7 @@ def note_at(n_, f, z):                               # which of the four notes s
         k0, k1_ = np.searchsorted(f_, I.m2f(m + 12 - .9)), np.searchsorted(f_, I.m2f(m + 12 + .9)); a = X[k0:k1_]; j = int(a.argmax())
         if 0 < j < len(a) - 1 and a[j] > best[0]: best = (a[j], i, 1200 * np.log2(f_[k0 + j] / I.m2f(m + 12)))
     if best[1] == 0:                                  # (both DOs sound here: only the low one has another octave of brass under it)
-        if X[np.abs(f_ - I.m2f(60)) < 14].max() < .25 * X[np.abs(f_ - I.m2f(72)) < 28].max(): best = (0, 3, best[2])
+        if X[np.abs(f_ - I.m2f(60)) < 14].max() < .35 * X[np.abs(f_ - I.m2f(72)) < 28].max(): best = (0, 3, best[2])
     return best[1], best[2]
 def heardj(n_, w_, q0, z): on = [w_(q0 + q[0]) for q in score.JINGLE] + [min(z, w_(q0 + 10))]; return [note_at(n_, on[i], min(on[i + 1], on[i] + 7)) for i in range(4)]
 HJ = [heardj(f"jing{k + 1}", GRID, QL[k], SH[k + 2]) for k in range(4)] + [heardj("jing6", W2, 0, W2(10))]; ordr = [[a_ for a_, _ in q] for q in HJ]; off_ = [float(np.mean([abs(c_) for _, c_ in q])) for q in HJ]
