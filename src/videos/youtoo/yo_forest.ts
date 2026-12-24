@@ -21,8 +21,12 @@ const massTex = (key: string, w: number, h: number, c: [string, string, string],
   massPath(g, W, H, px, seed, amp, 120); fill(0, 1, c[1], c[0]); g.save(); massPath(g, W, H, px, seed, amp, 120); g.clip();
   for (const [y0, y1, x0, x1, a] of [[0.04, 0.4, 0.2, 1.02, 0.85], [0.46, 0.74, 0.42, 1.02, 0.55]]) { massPath(g, W, H, px, seed + 5 * y0 + 1, amp * 0.9, 90, y0, y1, x0, x1); g.globalAlpha = a; fill(y0, y1, c[2], c[1]); } g.globalAlpha = 1; g.restore();
   massPath(g, W, H, px, seed, amp, 120); g.lineWidth = px; g.strokeStyle = ink; if (px > 0) g.stroke(); }); };
+/** THE SHEET: one flat bank with a gently wavy edge all round and a slanting front; four broad flat bands of light inside */
+const sheetTex = () => canvasTex("yoSheet", 2048, 482, (g) => { const W = 2048, H = 482, top = (x: number) => 26 + 9 * Math.sin(x / 90) + 5 * Math.sin(x / 41 + 1), bot = (x: number) => H - 30 + 9 * Math.sin(x / 110 + 2) + 4 * Math.sin(x / 47), fr = (y: number) => W - 150 + 118 * ((y / H) ** 1.4) + 12 * Math.sin(y / 38);
+  const P = () => { g.beginPath(); g.moveTo(-10, top(0)); for (let x = 0; x <= fr(top(W)) - 24; x += 8) g.lineTo(x, top(x)); for (let y = top(W) + 18; y <= bot(W) - 18; y += 6) g.lineTo(fr(y), y); for (let x = fr(bot(W)) - 24; x >= 0; x -= 8) g.lineTo(x, bot(x)); g.lineTo(-10, bot(0)); g.closePath(); }; g.lineJoin = "round";
+  P(); const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, "#c4c8ff"); q.addColorStop(0.5, "#8a94e4"); q.addColorStop(1, "#5058b0"); g.fillStyle = q; g.fill(); g.save(); P(); g.clip(); const C = ["#e4e8ff", "#c0c8ff", "#a4aef8", "#8e98ec"]; C.forEach((c, i) => { const y0 = 26 + i * 108, w = (x: number) => 13 * Math.sin(x / (120 + 17 * i) + i * 1.7); g.beginPath(); g.moveTo(-10, y0 + w(0)); for (let x = 0; x <= W; x += 8) g.lineTo(x, y0 + w(x)); g.lineTo(W, y0 + 58); for (let x = W; x >= 0; x -= 8) g.lineTo(x, y0 + 56 + w(x + 60) * 0.8); g.closePath(); g.fillStyle = c; g.globalAlpha = 0.85; g.fill(); g.globalAlpha = 1; g.lineWidth = 3; g.strokeStyle = "rgba(58,66,144,0.55)"; g.beginPath(); for (let x = -10; x <= W; x += 8) g.lineTo(x, y0 + 57 + w(x + 60) * 0.8); g.stroke(); }); g.restore(); P(); g.lineWidth = 5; g.strokeStyle = "#3a4290"; g.stroke(); });
 export class Forest {
-  root = new THREE.Group(); private ms: M[] = []; private sheets: M[] = [];
+  root = new THREE.Group(); private ms: M[] = []; private sheet: M;
   private card(tex: THREE.Texture, w: number, h: number, x: number, y: number, z: number, gold: string, dusk: string, order: number, dr = 0): M {
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.layers.set(NOINK); m.frustumCulled = false; m.renderOrder = order; this.root.add(m);
     const q = { m, mat, gold: new THREE.Color(gold), dusk: new THREE.Color(dusk), x, dr }; this.ms.push(q); return q;
@@ -46,13 +50,12 @@ export class Forest {
     this.card(T("f7", 15, 6, ["#0a544c", "#187a5e", "#3a9e62"], 13.4, I, 10, "crown"), 15, 6, -11.6, 6.6, -18.5, W1, D2, 10);
     this.card(T("t4", 4.8, 56, ["#5a2c4c", "#8a4a4e", "#d07c4e"], 14.8, I, 16), 4.8, 56, 10.4, 8, -21, W1, D2, 9);
     this.card(T("f8", 15, 6.4, ["#0a544c", "#1c8060", "#58b464"], 15.9, I, 10, "crown"), 15, 6.4, 12.8, 7.6, -20, W1, D2, 10);
-    // THE GIGANTIC SHEET: flat layers over each other, it slides in from the left right under the sun
-    const cs: [number, number, number, number, [string, string, string], number][] = [[134, 10, 36, -92, ["#98a2ec", "#b4bcf6", "#d6daff"], 15.9], [130, 8, 28.5, -88, ["#8a94e0", "#a8b0f0", "#ccd0ff"], 17.2], [124, 9.5, 21.5, -80, ["#7078d0", "#929cec", "#b8c0ff"], 18.8], [116, 9.5, 14.5, -72, ["#5a62bc", "#7c86dc", "#a0aaf6"], 20.4], [100, 5, 8.4, -64, ["#4c54a8", "#6a74cc", "#8c98ec"], 21.7]];
-    cs.forEach(([w, h, y, z, c, sd], i) => this.sheets.push(this.card(T("s" + i, w, h, c, sd, "#3a4290", 6), w, h, 0, y, z, W1, "#7a8ae8", 1 + i * 0.1)));
+    // THE GIGANTIC SHEET: it slides in from the left right under the sun
+    this.sheet = this.card(sheetTex(), 170, 38, 0, 29.5, -84, W1, "#7a8ae8", 1.2);
   }
   update(f: number, place: Place) {
     const k = duskAt(f), T = Math.sin(2 * Math.PI * loopT(f)), O = originOf(place); this.root.position.set(...O); this.root.rotation.y = place === "back" ? 0.35 : place === "door" ? 0.12 : place === "walk" ? -0.2 : 0;
     for (const q of this.ms) { q.mat.color.copy(q.gold).lerp(q.dusk, k); q.m.position.x = q.x + q.dr * T; }
-    const c = cloudAt(f), on = shotAt(f).id === 6 || place === "back"; this.sheets.forEach((q, i) => { q.m.visible = on; q.m.position.x = [14, 22, 8, 16, 2][i] - (112 + [44, 28, 12, 20, 0][i]) * c; });
+    const c = cloudAt(f), on = shotAt(f).id === 6 || place === "back"; this.sheet.m.visible = on; this.sheet.m.position.x = -101 + 74 * (1 - c);
   }
 }

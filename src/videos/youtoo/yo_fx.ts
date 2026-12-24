@@ -31,7 +31,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   const pf = (Pt: V3, w0: number, v = 0, al = 1, flat = 0.8, tn: Tint = tint) => {
     if (w0 < 0.01 || al < 0.04 || out.length >= 140) return; const [nx, ny, d] = ndc(B, Pt); if (d < 0.35) return; const x = (nx + 1) * 720, y = (1 - ny) * 1280, px = 2560 / visH(B, d); let r = (w0 / 2) * px;
     if (x + r < -20 || x - r > 1460 || y - r > 2580 || y + r < -20) return; r = Math.min(r, Math.hypot(Math.max(0, x - 0.46 * 1440), Math.max(0, y - 0.135 * 2560))); for (const h of men) if (d < h.d + 0.12) r = Math.min(r, Math.max(0, Math.hypot(x - h.x, y - h.y) - h.r * 1.2));
-    if (r < 6) return; const w = ((2 * r) / px) * Math.pow(Math.min(1, al), 0.6), vv = v % 4; out.push({ key: `kecl|${vv}|${tn}`, cw: 256, ch: 256, draw: (p) => cloud(p.g, vv, tn), x: Pt[0], y: Pt[1], z: Pt[2], w, h: w * flat });
+    if (r < 6) return; const w = ((2 * r) / px) * Math.pow(Math.min(1, al), 0.6), vv = Math.abs(Math.round(v)) % 4; out.push({ key: `kecl|${vv}|${tn}`, cw: 256, ch: 256, draw: (p) => cloud(p.g, vv, tn), x: Pt[0], y: Pt[1], z: Pt[2], w, h: w * flat });
   };
   /** the puffs of a landing: a low bank rolling outward from both sides. c = the foot centre, w = its width, u = the size (m), g = frames since, n = clouds per side */
   const roll = (c: V3, w: number, u: number, g: number, seed: number, n: number, dz = 0.03, up0 = 1, tn: Tint = tint, side = 0) => {
@@ -46,7 +46,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- the steam of the lasagne: a few flat round puffs that rise one by one, spread wide and shrink away
   if ((id === 1 || id === 2 || id === 21) && foodAt(f).on) for (let i = 0; i < 6; i++) { const P0 = 34, a = (((f + i * (P0 / 6) + 17) % P0) + P0) % P0, k = a / P0, x = PLATE[0] + (hash2(i, 3) - 0.5) * 0.5 + 0.03 * Math.sin(f * 0.09 + i * 2); pf([x, 0.99 + 0.34 * k, 0.6], 0.15 * (0.6 + 0.9 * k), i, smooth(k * 5) * (1 - smooth((k - 0.35) / 0.6)) * (id === 1 ? 1 : 0.8), 0.7, "gold"); }
   // ---- the lid opens: light and a flat bank to both sides
-  if (id === 1) { roll([PLATE[0], TT + 0.1, 1.0], 0.6, 0.24, f + 3, 5, 4, 0.02, 1.6, "gold"); roll([-1.72, TT, 0.98], 0.7, 0.1, f - BEAT.lidLands, 7, 2, 0.02, 0.8, "white"); }
+  if (id === 1) { roll([PLATE[0], TT + 0.1, 1.0], 0.6, 0.24, f + 3, 5, 4, 0.02, 1.6, "gold"); roll([-1.82, TT, 0.98], 0.7, 0.1, f - BEAT.lidLands, 7, 2, 0.02, 0.8, "white"); }
   if (id === 2) roll([PLATE[0], TT + 0.12, 1.0], 0.62, 0.17, f - BEAT.meal, 9, 3, 0.02, 1.4, "gold");
   // ---- YOU / TOO!
   if (id === 3) { roll([-0.17, TT, 0.5], 0.5, 0.17, f - BEAT.you, 11, 3, 0.03, 1, "white"); roll([0.17, TT, 0.5], 0.5, 0.21, f - BEAT.too, 13, 4, 0.03, 1.1, "gold"); }
@@ -65,7 +65,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 20) { const m = racerAt("mouth", f); roll(at(TRK, m.p[0], 0.02, m.p[2] + 0.1), 0.8, 0.24, f - BEAT.finish - 7, 37, 4, 0.03, 1.1, "gold"); roll(at(TRK, m.p[0] - 0.1, 0.02, -1.4), 0.9, 0.34, f - BEAT.finish + 2, 39, 4, 0.05, 1, "white"); }
   // ---- lids that clap, land, rattle
   if (id === 17) roll(TC, 0.72, 0.14, f - BEAT.clap - 1, 41, 3, 0.02, 1, "white");
-  if (id === 22) { roll(TC, 0.72, 0.15, f - BEAT.lidDown, 43, 3, 0.02, 1, "white"); for (const e of [724, 727, 730]) roll(TC, 0.74, 0.11, f - e, e, 2, 0.02, 1.4, "gold"); roll([-1.72, TT, 0.98], 0.7, 0.1, f - BEAT.lidUp - 9, 45, 2, 0.02, 0.8, "white"); roll(TC, 0.72, 0.1, f - BEAT.lidNextDown, 47, 2, 0.02, 0.8, "white"); }
+  if (id === 22) { roll(TC, 0.72, 0.15, f - BEAT.lidDown, 43, 3, 0.02, 1, "white"); for (const e of [724, 727, 730]) roll(TC, 0.74, 0.11, f - e, e, 2, 0.02, 1.4, "gold"); roll([-1.82, TT, 0.98], 0.7, 0.1, f - BEAT.lidUp - 9, 45, 2, 0.02, 0.8, "white"); roll(TC, 0.72, 0.1, f - BEAT.lidNextDown, 47, 2, 0.02, 0.8, "white"); }
   void clamp01; void shotAt; void pandaAt; void quokkaAt;
   return out;
 };
