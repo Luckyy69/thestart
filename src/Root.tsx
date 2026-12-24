@@ -107,6 +107,7 @@ import { WatchedShort, WATCHED_FRAMES } from "./videos/watched/Watched";
 import { CradleShort, CRADLE_FRAMES } from "./videos/cradle/Cradle";
 import { ButtonShort, BUTTON_FRAMES } from "./videos/button/Button";
 import { PapercutShort, PAPERCUT_FRAMES } from "./videos/papercut/Papercut";
+import { ShoutShort, SHOUT_FRAMES } from "./videos/shout/Shout";
 import { UmmShort, UMM_FRAMES } from "./videos/umm/Umm";
 import { CliffShort, CLIFF_FRAMES } from "./videos/cliff/Cliff";
 import { PhotoShort, PHOTO_FRAMES } from "./videos/photo/Photo";
@@ -272,6 +273,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="CradleShort" component={CradleShort} durationInFrames={CRADLE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ButtonShort" component={ButtonShort} durationInFrames={BUTTON_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="PapercutShort" component={PapercutShort} durationInFrames={PAPERCUT_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="ShoutShort" component={ShoutShort} durationInFrames={SHOUT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="UmmShort" component={UmmShort} durationInFrames={UMM_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CliffShort" component={CliffShort} durationInFrames={CLIFF_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="PhotoShort" component={PhotoShort} durationInFrames={PHOTO_FRAMES} fps={30} width={1080} height={1920} />
