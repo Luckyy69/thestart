@@ -17,7 +17,7 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   big: { rumbleStarts: B.shake, rumble: [B.shake, B.bigUp + 4], somethingRises: [B.shake + 2, B.bigUp], breaksOverTheHill: B.big, headsTurnFrom: B.headsTurn, gooseTurns: B.gooseTurn, standsStill: B.bigUp + 4 },
   brain: { asleep: [cut(9), B.wave], lidsOpen: [B.wave - 3, B.wave + 5], wave: [B.wave, B.waveEnd], waveRows: Array.from({ length: S.HELP.rows }, (_, r) => S.wakeF(r, 0)).sort((a, b) => a - b), allAwake: B.attention, smallHop: B.leanIn, blinkTogether: 422 },
   lab: { shown: cut(10), close: cut(11), greyBlocksLand: [B.shelf1, B.shelf2], goldFliesIn: [B.better - 9, B.better], goldClonk: B.better, greysSlideOff: S.SHELF.filter((q) => !q.gold).map((q) => q.off), greysLandOnCushions: S.SHELF.filter((q) => !q.gold).map((q) => q.off + 11) },
-  replay: { shown: cut(12), wordsGoGrey: [532, 557], uhFalls: [B.uhIn, B.uhLand], uhLands: B.uhLand, labelUH: B.uh, nextWordTurnsGold: B.gold, bothHop: B.gold + 1 },
+  replay: { shown: cut(12), wordsGoGrey: [532, 557], uhJumpsUpFromInFront: [B.uhIn, B.uhLand], uhLands: B.uhLand, labelUH: B.uh, nextWordTurnsGold: B.gold, bothHop: B.gold + 1 },
   blank: { tiny: cut(13), pullIn: [cut(13), 634], blocksGoBlank: B.blanks, eyesPop: S.WF.blank },
   panic: { spin: cut(14), wobbleRun: cut(15), frozenClose: cut(16) },
   breathe: { breathIn: [cut(17), 676], breathOut: [676, 690], ummComes: B.umm2 - 2, ummUp: B.umm2Land, villageComesBack: [B.village, 706], lanternsWave: [B.lamps2 - 4, B.lamps2 + 7], theyLookAtEachOther: B.umm2Land + 4 },
