@@ -49,7 +49,7 @@ const Inner: React.FC<{ kit: Kit; live: React.MutableRefObject<Live> }> = ({ kit
   const world = useMemo(() => new World(kit), [kit]);
   const on = useMemo(toggles, []);
   const fx = useMemo(() => ({
-    ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
+    ink: new InkPass(scene, camera as THREE.PerspectiveCamera, { widthFar: 2.5, distFar: 105 }),
     lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
     bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),

@@ -9,6 +9,7 @@ import { CARD_K } from "../bridge/cardshade";
 import { Pool, Actor, Fx, Stage } from "../bridge/cast";
 import { FPS, hookSide, clockOf, SHOTS, LOOK_RAMPS, camAt, moonAt, nightAt, rollAt, hash2 } from "./story";
 import { Glows } from "./cd_glow";
+import { canvasTex } from "./cd_pkit";
 import { LOOKS, LookDef, keyDir } from "./cd_looks";
 import { Sets } from "./cd_sets";
 import { LightFx } from "./cd_light";
@@ -65,7 +66,7 @@ export class World {
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 48, 24), this.skyMat);
     this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(NOINK); R.add(this.sky);
     // the moon and a few square stars: outside the cradle, they never rock
-    { const d = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ color: "#fff2c4", fog: false })); d.layers.set(NOINK); this.moon.add(d); for (const [x, y, r] of [[-0.34, 0.3, 0.24], [0.36, -0.12, 0.3], [-0.2, -0.46, 0.17]]) { const c = new THREE.Mesh(new THREE.ShapeGeometry(sq(r)), new THREE.MeshBasicMaterial({ color: "#f2d898", fog: false })); c.position.set(x, y, 0.01); c.layers.set(NOINK); c.renderOrder = 1; this.moon.add(c); }
+    { const mt = canvasTex("cdMoon", 1024, 1024, (g) => { g.fillStyle = "#fff2c4"; g.fillRect(0, 0, 1024, 1024); g.fillStyle = "#f2dca0"; for (const [x, y, r] of [[-0.3, 0.34, 0.23], [0.36, -0.1, 0.29], [-0.24, -0.42, 0.17]]) { g.beginPath(); g.roundRect(512 + (x - r) * 512, 512 - (y + r) * 512, 2 * r * 512, 2 * r * 512, r * 150); g.fill(); } }), d = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ map: mt, fog: false })); d.layers.set(NOINK); d.renderOrder = 3; this.moon.add(d);
       this.stars = new THREE.MeshBasicMaterial({ color: "#c8d0ff", fog: false }); for (let i = 0; i < 26; i++) { const a = (-36 + 72 * hash2(i, 1)) * (Math.PI / 180), e = (7 + 26 * hash2(i, 2)) * (Math.PI / 180), m = new THREE.Mesh(new THREE.ShapeGeometry(sq(2.4 + 2.2 * hash2(i, 3))), this.stars); m.position.set(Math.sin(a) * Math.cos(e) * 950, Math.sin(e) * 950, -Math.cos(a) * Math.cos(e) * 950); m.lookAt(0, 0, 0); m.rotateZ(Math.PI / 4); m.layers.set(NOINK); this.heaven.add(m); } this.moon.traverse((o) => { (o as THREE.Mesh).frustumCulled = false; }); this.heaven.add(this.moon); R.add(this.heaven); this.halo = new Glows(R, [{ p: new THREE.Vector3(), s: 1 }], 0.2, true); }
     this.hemi = new THREE.HemisphereLight("#cfe6ff", "#6c5c8c", 1.1);
     this.sun = new THREE.DirectionalLight("#fff0d6", 2.6); this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096); this.sun.shadow.radius = 4; this.sun.shadow.blurSamples = 12;   // (cam pass) softer sun-strip edges (PCF / VSM; ignored by PCFSoft)
@@ -85,7 +86,7 @@ export class World {
     // ---- camera ----
     const c = camAt(id, f);
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); const right = V(1, 0, 0).applyQuaternion(cam.quaternion); cam.rotateZ(c.roll); cam.userData.roll = c.roll;   // (the painted light of the cards never turns with the picture)
-    cam.fov = c.fov; cam.near = LK.near; cam.far = 12000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.fov = c.fov; cam.near = s.id === 16 ? Math.max(LK.near, 0.015 * Math.hypot(c.pos[0], c.pos[1], c.pos[2])) : LK.near; cam.far = 12000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     cam.layers.enable(NOINK);
     // ---- light rig ----
@@ -113,7 +114,7 @@ export class World {
     const e = LK.sky.e.map((deg) => THREE.MathUtils.degToRad(deg));
     su.e.value.set(e[1], e[2], e[3], e[4]);
     this.sky.position.copy(cam.position); this.sky.rotation.z = rollAt(f);
-    { const m = moonAt(f), D = 940, a = THREE.MathUtils.degToRad(m.az), e = THREE.MathUtils.degToRad(m.el), n = s.place === "land" ? nightAt(f) : 0, up = m.el - 9 * (1 - n), E2 = THREE.MathUtils.degToRad(up); void e; this.heaven.visible = n > 0.02; this.heaven.position.copy(cam.position); this.heaven.rotation.z = rollAt(f); this.moon.position.set(Math.sin(a) * Math.cos(E2) * D, Math.sin(E2) * D, -Math.cos(a) * Math.cos(E2) * D); this.moon.rotation.y = -a; const rr = D * Math.tan(THREE.MathUtils.degToRad(m.r)); this.moon.scale.setScalar(rr); this.stars.color.set("#c8d0ff").multiplyScalar(0.3 + 0.7 * n); const w = this.moon.position.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), rollAt(f)).add(cam.position); this.halo.pos(0, w, rr * 5.2); this.halo.col(0, new THREE.Color("#a8b8ff"), 0.34 * n); this.halo.commit(n > 0.02); }
+    { const m = moonAt(f), D = 940, a = THREE.MathUtils.degToRad(m.az), e = THREE.MathUtils.degToRad(m.el), n = s.place === "land" ? nightAt(f) : 0, up = m.el - 9 * (1 - n), E2 = THREE.MathUtils.degToRad(up); void e; this.heaven.visible = n > 0.02; this.heaven.position.copy(cam.position); this.heaven.rotation.z = rollAt(f); this.moon.position.set(Math.sin(a) * Math.cos(E2) * D, Math.sin(E2) * D, -Math.cos(a) * Math.cos(E2) * D); this.moon.rotation.y = -a; const rr = D * Math.tan(THREE.MathUtils.degToRad(m.r)); this.moon.scale.setScalar(rr); this.stars.color.set("#c8d0ff").multiplyScalar(0.3 + 0.7 * n); const w = this.moon.position.clone().multiplyScalar(1.12).applyAxisAngle(new THREE.Vector3(0, 0, 1), rollAt(f)).add(cam.position); this.halo.pos(0, w, rr * 5.8); this.halo.col(0, new THREE.Color("#a8b8ff"), 0.34 * n); this.halo.commit(n > 0.02); }
     untone(LK.fog[0], this.fog.color); this.fog.near = LK.fog[1]; this.fog.far = LK.fog[2];
     scene.fog = this.fog; scene.background = null;
     // ---- places + props ----

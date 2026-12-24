@@ -38,7 +38,7 @@ export const BEAT = {
   tunIn: 126, dark: 131, lamp1: 134, lamp2: 139, tunOut: 143, night: 152, meter: 163, full: WF.tired, peek: 188, shut2: 201, rock: WF.rocked, rockPeak: 232,
   res: WF.scientists, adults: WF.adults, bedGo: 289, half: 303, asleep: 311, side: 322, back: 334, sink: 347, bottom: WF.faster, morning: WF.they2, pic: 415, both: WF.more, wrong1: 447, wrong2: 459, wrong3: 470,
   sea: WF.because, raft: 490, lock0: 527, lockEnd: 561, rhythm: WF.rhythm, cosy: WF.so, eye3: 593, shut3: 610, car: WF.car2, up: 641, edge: 664, giant: WF.giant, cradle: WF.cradle,
-  has: WF.has, bubble: WF.happened, eye4: 726, shut4: 742, tell: WF.tell, labelsOff: 771, stop: 781, awake: 781, panel: 787, him: 792, us: 797, go: 804, endF: TOTAL,
+  has: WF.has, bubble: WF.happened, eye4: 726, shut4: 742, tell: WF.tell, labelsOff: 771, stop: 781, awake: 781, panel: 785, him: 789, us: 797, go: 804, endF: TOTAL,
 } as const;
 
 export type Look = "gold" | "tunnel" | "night" | "moon" | "lab" | "deep" | "morning" | "sea" | "calm";
@@ -187,7 +187,7 @@ export const sheepAt = (f: number): { yaw: number; pitch: number; roll: number; 
   if (id === 2) o.sq += ring(g, BEAT.land, -0.12, 3.5, 0.85); if (id === 3) for (const t of TH) o.sq += ring(g, t, -0.03, 2.5, 0.9);
   if (id === 4) { o.sq += ring(g, BEAT.tick1, 0.03, 3, 0.9); o.lid = 0.16 - 0.1 * win(g, 109, 121, 3, 3); }
   if (id === 18) { // it stops. the panel ... him ... us
-    const a = whip(g, BEAT.panel - 2, 5, 0.05, 0.06), b = whip(g, BEAT.him - 1, 5, 0.05, 0.06), c = whip(g, BEAT.us, 5, 0.05, 0.05); o.yaw = 0.6 + 0.15 * a - 1.5 * b + 0.77 * c; o.pitch = 0.16 * a - 0.16 * b; o.look = [0.55 + 0.3 * a - 1.6 * b + 0.75 * c, 0.6 * a - 0.6 * b]; o.lid = 0.16 + 0.22 * c; o.sq += ring(g, BEAT.stop, -0.05, 4, 0.7); o.roll = 0;
+    const a = whip(g, BEAT.panel - 2, 4, 0.05, 0.06), b = whip(g, BEAT.him - 1, 4, 0.03, 0.06), c = whip(g, BEAT.us - 1, 4, 0.03, 0.05); o.yaw = 0.6 + 0.15 * a - 1.5 * b + 0.77 * c; o.pitch = 0.16 * a - 0.16 * b; o.look = [0.55 + 0.3 * a - 1.6 * b + 0.75 * c, 0.6 * a - 0.6 * b]; o.lid = 0.16 + 0.22 * c; o.sq += ring(g, BEAT.stop, -0.05, 4, 0.7); o.roll = 0;
   }
   return o;
 };
@@ -246,7 +246,7 @@ export const REST = -0.075, SWAY = (f: number) => (shotAt(f).id === 16 ? 0 : 0.4
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = hookSide(f) ? 1 : shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
-  if (w === "mini") return at(SEA, 0, raftAt(f).y + 0.09, WZ(RAFT_I) + 0.25);
+  if (w === "mini") return at(SEA, 0, raftAt(f).y + 0.118, WZ(RAFT_I) + 0.25);
   if (w === "res") return at(LAB, 0, 0, RES_Z);
   if (w === "gran" || w === "biz") { const x = w === "gran" ? BEDS.rock : BEDS.still; if (id === 8 || id === 9) return at(LAB, x, BEDS.piv, BEDS.z); if (id === 10) return at(DEEP, 0, BEDS.piv, 0); return at(LAB, w === "gran" ? 0.42 : -0.42, 0, -1.2); }
   let x = CAR.bean; const k = leanK(f); if (k > 0 && id !== 16) x += k * (frameX(f) + 0.176 - (CAR.bean + 1.28 * REST)); else if (k > 0) x -= 0.12; return tfPt(f, inCar(f, [x, 0, 0]));
@@ -401,19 +401,19 @@ export const CAMS: Record<number, CK[]> = {
   5: [FR(123, X(DUO), 1.74, 0.49, 40, 0, { cy: 1.1 }), FR(159, X(DUO), 1.64, 0.46, 40, 0, { cy: 1.1, ease: "push" })],
   6: [FR(159, X(-0.5), 1.12, 0.52, 40, 0, { cy: 1.2 }), FR(210, X(-0.5), 1.04, 0.52, 40, 0, { cy: 1.2, ease: "push" })],
   7: [FR(210, X(0.05), 2.02, 0.385, 44, 0, { cy: 1.0 }), FR(246, X(0.05), 2.08, 0.385, 44, 0, { cy: 1.0, ease: "push" })],
-  8: [FR(246, LB(0, RES_Z), 1.6, 0.455, 40, 0, { cy: 2.6 }), FR(285, LB(0, RES_Z), 1.54, 0.455, 40, 0, { cy: 2.6, ease: "push" })],
-  9: [FR(285, LB(0.08, BEDS.z, BEDS.piv), 1.78, 0.42, 40, 0, { cy: 1.85, hy: 1.41 }), FR(347, LB(0.08, BEDS.z, BEDS.piv), 1.72, 0.42, 40, 0, { cy: 1.85, hy: 1.41, ease: "push" })],
+  8: [FR(246, LB(0, RES_Z), 1.6, 0.42, 40, 0, { cy: 2.6 }), FR(285, LB(0, RES_Z), 1.54, 0.42, 40, 0, { cy: 2.6, ease: "push" })],
+  9: [FR(285, LB(0.05, BEDS.z, BEDS.piv), 1.82, 0.42, 40, 0, { cy: 1.85, hy: 1.41 }), FR(347, LB(0.05, BEDS.z, BEDS.piv), 1.76, 0.42, 40, 0, { cy: 1.85, hy: 1.41, ease: "push" })],
   10: [FR(347, at(DEEP, 0, BEDS.piv, 0), 1.36, 0.45, 40, 0, { cy: 1.85, hy: 1.41 }), FR(407, at(DEEP, 0, BEDS.piv, 0), 1.24, 0.45, 40, 0, { cy: 1.85, hy: 1.41, ease: "push" })],
   11: [FR(407, LB(0.42, -1.2), 1.26, 0.465, 40, 0, { cy: 1.3, hy: 1.41 }), FR(439, LB(0.42, -1.2), 1.2, 0.465, 40, 0, { cy: 1.3, hy: 1.41, ease: "push" })],
   12: [FR(439, LB(0, -1.2), 1.66, 0.475, 40, 0, { cy: 1.3, hy: 1.41 }), FR(478, LB(0, -1.2), 1.6, 0.475, 40, 0, { cy: 1.3, hy: 1.41, ease: "push" })],
-  13: [FR(478, SE(0), 1.86, 0.325, 40, 0, { cy: 2.2, hy: 1.75 }), FR(525, SE(0), 1.78, 0.325, 40, 0, { cy: 2.2, hy: 1.75, ease: "push" })],
-  14: [FR(525, SE(0), 1.82, 0.325, 40, 0, { cy: 2.2, hy: 1.75 }), FR(584, SE(0), 1.88, 0.325, 40, 0, { cy: 2.3, hy: 1.75, ease: "push" })],
+  13: [FR(478, SE(0), 1.86, 0.31, 40, 0, { cy: 2.2, hy: 1.75 }), FR(525, SE(0), 1.78, 0.31, 40, 0, { cy: 2.2, hy: 1.75, ease: "push" })],
+  14: [FR(525, SE(0), 1.82, 0.31, 40, 0, { cy: 2.2, hy: 1.75 }), FR(584, SE(0), 1.88, 0.31, 40, 0, { cy: 2.3, hy: 1.75, ease: "push" })],
   15: [FR(584, X(DUO), 1.67, 0.46, 40, 0, { cy: 1.2 }), FR(638, X(DUO), 1.63, 0.46, 40, 0, { cy: 1.2, ease: "push" })],
   17: [FR(715, X(DUO), 1.67, 0.51, 40, 0, { cy: 1.2 }), FR(777, X(DUO), 1.63, 0.51, 40, 0, { cy: 1.2, ease: "push" })],
   18: [FR(777, X(DUO), 1.66, 0.47, 40, 0, { cy: 1.2 }), FR(781, X(DUO), 1.66, 0.47, 40, 0, { cy: 1.2, ease: "lin" }), FR(804, X(DUO), 1.62, 0.47, 40, 0, { cy: 1.2, ease: "push" })],
 };
 /** THE PULL-OUT (shot 16): up through the roof, back and back, the wooden edge ... LANDING on the whole cradle at BEAT.cradle, then a breath of drift */
-export const PULL = { d1: 107, el1: 0.37, look: [0, 3.2, -5] as V3 };
+export const PULL = { d1: 119, el1: 0.36, look: [-0.9, 2.6, -5] as V3 };
 const pullCam = (f: number): Cam => {
   const A = FR(638, X(DUO), 1.63, 0.46, 40, 0, { cy: 1.2 }), d0 = A.pos[2], v = clamp01((f - 639) / (BEAT.cradle - 639)), u = v * v * v * (v * (6 * v - 15) + 10), e = 0.35 * smooth(v) + 0.65 * u, d = Math.exp(Math.log(d0) + (Math.log(PULL.d1) - Math.log(d0)) * e) * (1 - 0.02 * smooth((f - BEAT.cradle) / 21));
   const el = T(f, [[638, 0], [644, 0.02], [660, 0.42], [674, 0.54], [BEAT.cradle, PULL.el1], [715, PULL.el1]]), w = clamp01((d - d0) / (PULL.d1 - d0)), lk: V3 = [DUO + (PULL.look[0] - DUO) * Math.sqrt(w), A.look[1] + (PULL.look[1] - A.look[1]) * w + 0.5 * win(f, 640, 668, 10, 14), PULL.look[2] * Math.pow(w, 0.7)];

@@ -219,7 +219,7 @@ const legs = (p: Pen, s: Sit) => {
   const K = cosOf(s.who, s.cos), C = [K.top, K.dk, K.tr, K.trDk, K.col, K.sh, K.shDk], W = WIDE[s.who] * 0.88 * (1 + 0.8 * s.fat), top = HIP_Y + 0.02, yb = 0.05, Q = (x: number, y: number) => legU(s, x, y), lit = Math.cos(s.lt) < 0 ? -1 : 1;
   p.g.lineCap = "round"; p.g.lineJoin = "round"; const mv = Math.min(1, Math.max(Math.abs(s.lR[0]), Math.abs(s.lL[0]), s.lR[1] * 1.4, s.lL[1] * 1.4) / 0.09), split = 0.142 + 0.13 * mv;
   if (K.f === "ring") { const w0 = W * 1.12, w1 = W * 1.24, T0: P2[] = [Q(-w0, 0.5), Q(w0, 0.5), Q(w1, 0.215), Q(-w1, 0.215)]; p.poly(T0, C[1], 5); p.poly([Q(w1 * 0.985, 0.25), Q(w1, 0.215), Q(-w1, 0.215), Q(-w1 * 0.985, 0.25)], K.cuff, 4.4); }
-  const L: { sd: number; f: P2; pts: P2[] }[] = ([[-1, s.lR], [1, s.lL]] as [number, P2][]).map(([sd, f]) => { const x = sd * 0.112 + f[0], y = f[1] + yb, a = W - 0.112 + 0.004, b = 0.112 - 0.033, n = 9, o: P2[] = [], i: P2[] = []; for (let k = 0; k <= n; k++) { const u = k / n, e = sm(u); o.push(Q(sd * W + (x + sd * a - sd * W) * e, top + (y - top) * u)); i.push(Q((x - sd * b) * e, split + (y - split) * u)); } return { sd, f, pts: [Q(-sd * 0.02, top), ...o, ...i.reverse(), Q(-sd * 0.02, split)] }; });
+  const L: { sd: number; f: P2; pts: P2[] }[] = ([[-1, s.lR], [1, s.lL]] as [number, P2][]).map(([sd, f]) => { const x = sd * 0.112 + f[0], y = f[1] + yb, a = W - 0.112 + 0.004, b = 0.112 - 0.033, n = 9, o: P2[] = [], i: P2[] = []; for (let k = 0; k <= n; k++) { const u = k / n, e = sm(u); o.push(Q(sd * W + (x + sd * a - sd * W) * e, top + (y - top) * u)); i.push(Q((x - sd * b) * e, split + (y - split) * u)); } return { sd, f, pts: [Q(-sd * 0.02, top), ...o, ...i.reverse(), Q(0, split)] }; });
   const far = s.lR[1] > s.lL[1] ? 0 : 1, order = s.lR[0] - s.lL[0] > 0.24 ? [1, 0] : [far, 1 - far];
   const paint = (pts: P2[]) => p.clip(pts, () => {
     const g = p.g, A = Q(lit * W, 0.3), Z = Q(-lit * W, 0.3), q = g.createLinearGradient(A[0], A[1], Z[0], Z[1]); q.addColorStop(0, rgba("#fff6e0", 0.42)); q.addColorStop(0.26, rgba("#fff6e0", 0.04)); q.addColorStop(0.5, rgba(C[3], 0)); q.addColorStop(1, rgba(C[3], 1)); g.fillStyle = q; g.fillRect(A[0] - 900, A[1] - 900, 1800, 1800);
@@ -232,7 +232,7 @@ const legs = (p: Pen, s: Sit) => {
   };
   for (const i of order) { p.poly(L[i].pts, C[2], 5); paint(L[i].pts); foot(L[i]); }
   // (above the split: one plain front, no line down the middle)
-  const mid: P2[] = [Q(-W * 0.8, top), Q(W * 0.8, top), Q(W * 0.8, HIP_Y - 0.1), Q(0.05, split + 0.012), Q(-0.05, split + 0.012), Q(-W * 0.8, HIP_Y - 0.1)]; p.poly(mid, C[2], 0); paint(mid);
+  const mid: P2[] = [Q(-W * 0.8, top), Q(W * 0.8, top), Q(W * 0.8, HIP_Y - 0.1), Q(0.03, split + 0.016), Q(0, split + 0.006), Q(-0.03, split + 0.016), Q(-W * 0.8, HIP_Y - 0.1)]; p.poly(mid, C[2], 0); paint(mid);
 };
 /** the legs layer: everything OUTSIDE the top's own outline (the hem of the BODY layer shows through: the two layers meet on its ink line, no seam across the belly) */
 export const drawSitLap = (p: Pen, s: Sit) => {
