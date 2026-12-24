@@ -44,7 +44,7 @@ def grids(C):
     return W
 
 # how loud every scene is on its own, before anything ducks it (LUFS, momentary maximum)
-LEVEL = dict(hook=-15, box=-29, empty=-21, board=-17.5, again=-16.3, weird=-19.5, arrive=-20, march=-14.5, carpet=-15.5, fall=-15.5, sad=-20.5, bored=-20.5, late=-16.5, dull=-21, line=-21, lab=-17.5, kay=-15.5, blank=-23, whirl=-20.5, drop=-24.5, hammock=-19.5, broken=-20, bossa=-16.3, slump=-17, ask=-16.2)
+LEVEL = dict(hook=-15, box=-31.5, empty=-21, board=-17.5, again=-16.3, weird=-19.5, arrive=-20, march=-14.5, carpet=-15.5, fall=-15.5, sad=-20.5, bored=-20.5, late=-16.5, dull=-21, line=-21, lab=-17.5, kay=-15.5, blank=-23, whirl=-20.5, drop=-24.5, hammock=-19.5, broken=-20, bossa=-16.3, slump=-17, ask=-16.2)
 
 def play(C, N, cache):
     """-> {scene name: stereo bus}. C = cues.mjs"""
@@ -150,7 +150,7 @@ def play(C, N, cache):
     def carpet():
         a = s[8]; e = (ar - a) / 1.75; w_ = lambda q: a + q * e
         for (q, m, d), (b, c) in zip(MOTIF, (GOLD[0], GOLD[1], GOLD[2])): z = w_(q + d) if q < 1 else ar; [M(fn(m + t, r_(), F(z - w_(q))), w_(q), g, p) for fn, t, g, p in ((tb, -12, .13, 0), (tb, 0, .10, .1), (I.horn, -12, .06, -.2))]; [M(tb(x, r_(), F(z - w_(q)), .6), w_(q), .045, p) for x, p in zip(c, (-.7, .7, -.3, .3))]; M(I.oom(b, r_(), .3), w_(q), .13); M(I.timp(b, r_(), .3), w_(q), .08)
-        [M(I.march_snare(r_()), a + i * e / 4, .02 + .01 * (i % 4 == 0), .3) for i in range(7)]; z = tp - .3; [M(tb(m, r_(), F(z - ar), .7) * np.linspace(.45, 1, ns(F(z - ar))), ar, .06, p) for m, p in ((56, -.7), (62, .7), (64, -.35), (71, .35), (74, 0), (76, .1))]; held((76, 80, 83, 86), ar, z, .035, tr=13, sh=[(0, .15), (1, 1)]); k = int((z - ar) / 1.12); [M(I.timp(40, r_(), .2), ar + 1.12 * i, .02 + .10 * i / k) for i in range(k)]; [M(I.march_snare(r_()), ar + 1.12 * i, .008 + .03 * i / k, .3) for i in range(k)]
+        [M(I.march_snare(r_()), a + i * e / 4, .02 + .01 * (i % 4 == 0), .3) for i in range(7)]; z = tp - .3; [M(tb(m, r_(), F(z - ar), .7) * np.linspace(.2, 1, ns(F(z - ar))) ** 1.2, ar, .10, p) for m, p in ((56, -.7), (62, .7), (64, -.35), (71, .35), (74, 0), (76, .1))]; held((76, 80, 83, 86), ar, z, .055, tr=13, sh=[(0, .15), (1, 1)]); k = int((z - ar) / 1.12); [M(I.timp(40, r_(), .2), ar + 1.12 * i, .02 + .10 * i / k) for i in range(k)]; [M(I.march_snare(r_()), ar + 1.12 * i, .008 + .03 * i / k, .3) for i in range(k)]
     scene("carpet", s[8], tp - .2, carpet, .05, .12, "hall", .012)      # (... and is cut off: a dry button)
     # ============ 10. THREW IT IN THE TRASH: the whole golden chord slides down the hatch ============
     fl, tr_ = B["fall"], B["trash"]
@@ -170,7 +170,7 @@ def play(C, N, cache):
     def late():
         a = s[12]; ts = (a, a + .6 * (p2 - a), p2)
         for k, f in enumerate(ts): z = (ts + (la - .5,))[k + 1]; [M(fn(MOTIF[k][1] + t, r_(), F(z - f)), f, g, p) for fn, t, g, p in ((tb, 0, .16, 0), (tb, -12, .07, .1))]; [M(tb(x, r_(), F(z - f), .6), f, .04, p) for x, p in zip(GOLD[k][1], (-.7, .7, -.3, .3))]; M(I.timp(45, r_(), .25), f, .09)
-        z = st_ - .4; held((68, 74, 78), la, z, .04, tr=13, sh=[(0, .2), (1, 1)]); k = int((z - la) / 1.12); [M(I.march_snare(r_()), la + 1.12 * i, .006 + .035 * i / k, .3) for i in range(k)]; [M(I.timp(40, r_(), .2), la + 1.12 * i, .01 + .08 * i / k) for i in range(k)]; h = np.pi / .42; [M(add(nrm(I.pizz(m, r_(), .25)), .6 * nrm(I.vibes(m, r_(), .4))), la + h * i, .08 + .02 * i, .2 * (-1) ** i) for i, m in enumerate((76, 78, 80)) if la + h * i < z - 1]
+        z = st_ - .4; held((68, 74, 78, 83), la, z, .06, tr=13, sh=[(0, .15), (1, 1)]); k = int((z - la) / 1.12); [M(I.march_snare(r_()), la + 1.12 * i, .006 + .035 * i / k, .3) for i in range(k)]; [M(I.timp(40, r_(), .2), la + 1.12 * i, .01 + .08 * i / k) for i in range(k)]; h = np.pi / .42; [M(add(nrm(I.pizz(m, r_(), .25)), .6 * nrm(I.vibes(m, r_(), .4))), la + h * i, .08 + .02 * i, .2 * (-1) ** i) for i, m in enumerate((76, 78, 80)) if la + h * i < z - 1]
     scene("late", s[12], st_ - .3, late, .05, .12, "hall", .012)
     dl = B["dull"]
     def dull(): z = s[14]; n = ns(F(z - dl)); u = np.linspace(0, 1, n); [M(I.bend(m - 5 * u, r_(), "clar") * np.interp(u, [0, .6, 1], [1, .7, 0]), dl, .07, p) for m, p in ((57, -.4), (61, .4), (45, 0))]
