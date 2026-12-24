@@ -35,7 +35,7 @@ export class Circus {
     }
     ringB.build(this.root, false); ringF.build(this.front, false); flatB.build(this.root, false, NOINK); flatF.build(this.front, false, NOINK); this.root.add(this.front);
     // the benches
-    for (let i = 0; i < R.rows; i++) for (let k = -3; k <= 3; k++) { const y = R.y0 + i * R.bh, r = R.b0 + i * R.bd; b.add(ramp(sideBlock(k, r, r + R.bd + 0.02, y - 0.95, y - 0.07), new THREE.Matrix4(), "#2f1a7c", "#5a34b8"), C); b.add(sideBlock(k, r - 0.05, r + R.bd + 0.02, y - 0.09, y), C, undefined, i % 2 ? "#7a48dc" : "#8a56ea"); }
+    for (let i = 0; i < R.rows; i++) for (let k = -3; k <= 3; k++) { const y = R.y0 + i * R.bh, r = R.b0 + i * R.bd; b.add(ramp(sideBlock(k, r, r + R.bd + 0.02, y - 0.95, y - 0.07), new THREE.Matrix4(), "#2f1a7c", "#5a34b8"), C); b.add(sideBlock(k, r - 0.09, r + R.bd + 0.02, y - 0.1, y), C, undefined, i % 2 ? "#7a48dc" : "#8a56ea"); }
     b.build(this.root, false);
     // the cloth walls + the roof
     const red = texMat(cloth("r", "#d8203c", "#8e0f3a", "#ff4a52"), 0.12), cream = texMat(cloth("c", "#ffe9c0", "#e8b07a", "#fffaea"), 0.12), W = R.wall, y0 = R.y0 + (R.rows - 1) * R.bh - 0.1, add = (g: THREE.BufferGeometry, m: THREE.Material, to: THREE.Object3D = this.root) => { const o = new THREE.Mesh(g, m); (m as THREE.MeshLambertMaterial).side = THREE.DoubleSide; o.frustumCulled = false; o.receiveShadow = false; to.add(o); };
@@ -44,7 +44,7 @@ export class Circus {
     { const e = new Bat(); for (let k = 0; k < 8; k++) e.add(sideBlock(k, 0.02, R.hole + 0.35, 0, 0.14), C, undefined, k % 2 ? "#d8203c" : "#ffe0b0"); for (let k = 0; k < 8; k++) e.add(sideBlock(k, R.hole + 0.1, R.hole + 0.45, -0.06, 0.2), C, undefined, P.goldDk); e.build(this.lid, false); this.root.add(this.lid); }
     // the low sun in the open side
     this.sun = new THREE.Mesh(new THREE.CircleGeometry(4.6, 48), new THREE.MeshBasicMaterial({ color: "#fff3b8", fog: false })); this.sun.position.set(13, 14, -56); this.sun.layers.set(NOINK); this.root.add(this.sun);
-    this.seat = new THREE.MeshBasicMaterial({ color: "#ffe9a0", transparent: true, fog: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); const sq = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.78), this.seat); sq.rotation.x = -Math.PI / 2; sq.position.set(SEAT[0], SEAT[1] + 0.004, SEAT[2] + 0.02); sq.layers.set(NOINK); sq.renderOrder = 2; this.root.add(sq); const rs = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.086), this.seat); rs.position.set(SEAT[0], SEAT[1] - 0.045, -(R.b0 - 0.055)); rs.layers.set(NOINK); rs.renderOrder = 2; this.root.add(rs);
+    this.seat = new THREE.MeshBasicMaterial({ color: "#ffe9a0", transparent: true, fog: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); const sq = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.78), this.seat); sq.rotation.x = -Math.PI / 2; sq.position.set(SEAT[0], SEAT[1] + 0.004, SEAT[2] + 0.02); sq.layers.set(NOINK); sq.renderOrder = 2; this.root.add(sq); const rs = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.1), this.seat); rs.position.set(SEAT[0], SEAT[1] - 0.05, -(R.b0 - 0.095)); rs.layers.set(NOINK); rs.renderOrder = 2; this.root.add(rs);
     this.bird = new Bird(this.root); this.crowd = new Crowd(this.root); this.root.add(this.tower.root);
   }
   update(id: number, f: number) {
