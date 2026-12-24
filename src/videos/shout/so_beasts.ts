@@ -50,7 +50,7 @@ const drawOrca = (p: Pen, s: OrcaS) => {
   // its face: big calm eyes, a small closed mouth
   for (const sd of [-1, 1]) { const x = sd * M(0.5), y = Y(1.36); eyeB(p, x, y, M(0.155), s.look, s.lid, NAVY, I, 0.56); const b = s.brow, yb = y - M(0.225 + 0.03 * b), q = thru([x - sd * M(0.14), yb + M(b < 0 ? -0.075 * b : -0.02 * b)], [x, yb - M(0.028)], [x + sd * M(0.15), yb + M(0.015)], 10); p.stroke(q, 25, INK); p.stroke(q, 11, "#8fa8f0"); }
   for (const sd of [-1, 1]) p.ell(sd * M(0.62), Y(0.98), M(0.1), M(0.055), rgba("#ff7a9a", 0.5), 0);
-  const y = Y(0.86); if (s.mouth === "smile") p.stroke(thru([-M(0.2), y - M(0.02)], [0, y + M(0.07)], [M(0.2), y - M(0.02)], 16), 15); else if (s.mouth === "purse") p.stroke(thru([-M(0.075), y + M(0.012)], [0, y - M(0.012)], [M(0.075), y + M(0.012)], 10), 17); else p.stroke([[-M(0.15), y + M(0.01)], [M(0.15), y + M(0.01)]], 15);
+  const y = Y(0.86); if (s.mouth === "smile") p.stroke(thru([-M(0.2), y - M(0.02)], [0, y + M(0.07)], [M(0.2), y - M(0.02)], 16), 15); else if (s.mouth === "blast") { const c = M(0.29), q: P2[] = Array.from({ length: 41 }, (_, i) => { const u = i / 20 - 1; return [u * c, y + M(0.02) + M(0.05) * Math.sin(u * 6.6)]; }); for (const sd of [-1, 1]) p.ell(sd * M(0.54), y + M(0.0), M(0.14), M(0.1), rgba("#ff7a9a", 0.5), 0); p.stroke(q, 21); } else if (s.mouth === "purse") p.stroke(thru([-M(0.075), y + M(0.012)], [0, y - M(0.012)], [M(0.075), y + M(0.012)], 10), 17); else p.stroke([[-M(0.15), y + M(0.01)], [M(0.15), y + M(0.01)]], 15);
   if (s.phones > 0.5) drawPhones(p, M(0.22 * ORCA_PH), 0.04 * M(0.22 * ORCA_PH), Y(ORCA_HEAD), 0, s.lt, 0, I);
   g.restore();
 };

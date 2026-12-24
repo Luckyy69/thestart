@@ -7,7 +7,7 @@ import { TONE, CHAR, untone } from "../bridge/shade";
 import { NOINK } from "../bridge/ink";
 import { CARD_K } from "../bridge/cardshade";
 import { Pool, Actor, Fx, Stage } from "../bridge/cast";
-import { FPS, hookSide, clockOf, SHOTS, LOOK_RAMPS, camAt, sunAt, rollAt } from "./story";
+import { FPS, hookSide, clockOf, SHOTS, LOOK_RAMPS, camAt, sunAt, darkAt, smooth, rollAt } from "./story";
 import { Glows } from "./so_glow";
 import { LOOKS, LookDef, keyDir } from "./so_looks";
 import { Sets } from "./so_sets";
@@ -113,7 +113,7 @@ export class World {
     const e = LK.sky.e.map((deg) => THREE.MathUtils.degToRad(deg));
     su.e.value.set(e[1], e[2], e[3], e[4]);
     this.sky.position.copy(cam.position); this.sky.rotation.z = rollAt(f);
-    { const m = sunAt(f), D = 900, a = THREE.MathUtils.degToRad(m.az), el = THREE.MathUtils.degToRad(m.el), on = (s.place === "garden" || s.place === "city") && m.k > 0.01, rr = D * Math.tan(THREE.MathUtils.degToRad(m.r)); this.disc.visible = on; this.disc.position.set(Math.sin(a) * Math.cos(el) * D, Math.sin(el) * D, -Math.cos(a) * Math.cos(el) * D).add(cam.position); this.disc.lookAt(cam.position); this.disc.scale.setScalar(rr); this.halo.pos(0, this.disc.position.clone().sub(cam.position).multiplyScalar(1.1).add(cam.position), rr * 7.5); this.halo.col(0, new THREE.Color(L.lit[0] > 1 ? "#ffb860" : "#7a80ff"), 0.36 * m.k); this.halo.commit(on); }
+    { const m = sunAt(f), D = 900, a = THREE.MathUtils.degToRad(m.az), el = THREE.MathUtils.degToRad(m.el), on = (s.place === "garden" || s.place === "city") && m.k > 0.01, rr = D * Math.tan(THREE.MathUtils.degToRad(m.r)); this.disc.visible = on; this.disc.position.set(Math.sin(a) * Math.cos(el) * D, Math.sin(el) * D, -Math.cos(a) * Math.cos(el) * D).add(cam.position); this.disc.lookAt(cam.position); this.disc.scale.setScalar(rr); this.halo.pos(0, this.disc.position.clone().sub(cam.position).multiplyScalar(1.1).add(cam.position), rr * 7.5); this.halo.col(0, new THREE.Color(L.lit[0] > 1 ? "#ffb860" : "#7a80ff"), 0.36 * m.k * (id === 4 ? smooth((darkAt(f) - 0.62) / 0.36) : 1)) /* (the bank swallows the halo before it reaches the disc) */; this.halo.commit(on); }
     untone(LK.fog[0], this.fog.color); this.fog.near = LK.fog[1]; this.fog.far = LK.fog[2];
     scene.fog = this.fog; scene.background = null;
     // ---- places + props ----

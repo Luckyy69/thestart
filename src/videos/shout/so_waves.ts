@@ -1,6 +1,7 @@
 // OWNER: fx. THE SOUND: flat square plates, instanced, always facing the lens, each with its own clean ink edge. Square rings (a voice), streams (noise), neat rows (the bird), one wall (the orca). Pure functions of (id, f) off story.WAVES + the events.
 import * as THREE from "three";
 import { canvasTex } from "./so_pkit";
+import { headScr } from "./so_cast";
 import { NOINK } from "../bridge/ink";
 import { V3, WAVES, hash2, smooth, clamp01, at, EARS, CITY, SEA, BEAT, NOTES, stormAt, cityAt, boatAt, orcaAt, shotAt, placeOf } from "./story";
 export type Pl = { p: V3; s: number; c: string; r: number };
@@ -41,7 +42,7 @@ export class Waves {
     // THE WATERMARK corner stays free: a plate shrinks before it gets there
     const v = new THREE.Vector3(), pc = cam as THREE.PerspectiveCamera; for (const q of P) { v.set(...q.p).project(pc); const x = (v.x + 1) / 2, y = (1 - v.y) / 2, r = q.s / (2 * Math.max(0.1, new THREE.Vector3(...q.p).sub(c).dot(F)) * Math.tan((pc.fov * Math.PI) / 360)), dx = Math.max(0, x - 0.46) * 0.5625, dy = Math.max(0, y - 0.125), d = Math.hypot(dx, dy) - r * 0.5; q.s *= smooth((d + 0.012) / 0.035); }
     // and so do the faces of the visitors: no plate ever crosses an eye
-    if (shotAt(f).place === "garden") for (const w of ["v1", "v2", "v3", "v4", "v5"] as const) { const h = placeOf(w, f); if (!h) continue; const hp = new THREE.Vector3(h[0], h[1] + 1.2, h[2]), k = 1 / (2 * Math.max(0.1, hp.clone().sub(c).dot(F)) * Math.tan((pc.fov * Math.PI) / 360)); hp.project(pc); for (const q of P) { v.set(...q.p).project(pc); const z = 1 / (2 * Math.max(0.1, new THREE.Vector3(...q.p).sub(c).dot(F)) * Math.tan((pc.fov * Math.PI) / 360)); if (z < k) continue; const d = Math.hypot((v.x - hp.x) * 0.5 * 0.5625, (v.y - hp.y) * 0.5) - q.s * z * 0.5 - 0.22 * k; q.s *= smooth((d + 0.012) / 0.02); } }
+    if (shotAt(f).place === "garden") for (const w of ["v1", "v2", "v3", "v4", "v5"] as const) { const h = placeOf(w, f), hs = headScr(id, f / 30, w); if (!h || !isFinite(hs[0])) continue; const k = 1 / (2 * Math.max(0.1, new THREE.Vector3(...h).sub(c).dot(F)) * Math.tan((pc.fov * Math.PI) / 360)); for (const q of P) { v.set(...q.p).project(pc); const z = 1 / (2 * Math.max(0.1, new THREE.Vector3(...q.p).sub(c).dot(F)) * Math.tan((pc.fov * Math.PI) / 360)); if (z < k) continue; const d = Math.hypot(((v.x + 1) * 720 - hs[0]) / 2560, ((1 - v.y) * 1280 - hs[1]) / 2560) - q.s * z * 0.6 - (hs[2] / 2560) * 0.95; q.s *= smooth((d + 0.012) / 0.02); } }
     this.mesh.count = Math.min(N, P.length); this.mesh.visible = P.length > 0;
     P.slice(0, N).forEach((q, i) => { this.Q.copy(cam.quaternion).multiply(this.Z.setFromAxisAngle(this.ax, q.r)); this.M.compose(new THREE.Vector3(...q.p), this.Q, new THREE.Vector3(q.s, q.s, 1)); this.mesh.setMatrixAt(i, this.M); this.mesh.setColorAt(i, this.C.set(q.c)); });
     this.mesh.instanceMatrix.needsUpdate = true; if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true; void clamp01;

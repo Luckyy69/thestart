@@ -23,6 +23,9 @@ const patch = (m: THREE.MeshLambertMaterial, key: string, rim: number, grain: bo
 let LM: THREE.MeshLambertMaterial | null = null, CM: THREE.MeshLambertMaterial | null = null;
 export const landMat = () => (LM = LM ?? patch(twoTone(new THREE.MeshLambertMaterial({ vertexColors: true })), "L", 0.7, true));
 export const cleanMat = () => (CM = CM ?? patch(twoTone(new THREE.MeshLambertMaterial({ vertexColors: true })), "C", 0.5, false));
+let HM: THREE.MeshLambertMaterial | null = null;
+/** matte: no light rim at all (the clipped hedges, the wall under them) */
+export const hedgeMat = () => (HM = HM ?? patch(twoTone(new THREE.MeshLambertMaterial({ vertexColors: true })), "H", 0, false));
 const TM = new Map<string, THREE.MeshLambertMaterial>();
 /** a painted map (repeating) */
 export const texMat = (map: THREE.Texture, glow = 0) => { const k = map.uuid + glow; let m = TM.get(k); if (!m) { m = patch(twoTone(new THREE.MeshLambertMaterial({ map })), "T", 0.4, false, glow); TM.set(k, m); } return m; };
