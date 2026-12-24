@@ -71,9 +71,9 @@ export type View = { id: number; clip: "full" };
 export const viewsAt = (f: number): View[] => { const s = SHOTS.find((q) => f >= q.a && f < q.b); return [{ id: s ? s.id : 1, clip: "full" }]; };
 export const shotAt = (f: number) => SHOTS[viewsAt(f)[0].id - 1];
 /** THE CAPTION HEIGHT per shot (allowed .74 - .81) and the caption's middle */
-const CY: Record<number, number> = { 1: 0.805, 2: 0.795, 3: 0.79, 4: 0.79, 5: 0.79, 6: 0.79, 7: 0.79, 8: 0.79, 9: 0.79, 10: 0.79, 11: 0.79, 12: 0.79, 13: 0.79, 14: 0.79, 15: 0.79, 16: 0.79, 17: 0.79, 18: 0.79, 19: 0.79 };
+const CY: Record<number, number> = { 1: 0.805, 2: 0.795, 3: 0.79, 4: 0.79, 5: 0.79, 6: 0.79, 7: 0.79, 8: 0.81, 9: 0.79, 10: 0.79, 11: 0.79, 12: 0.79, 13: 0.79, 14: 0.79, 15: 0.79, 16: 0.79, 17: 0.79, 18: 0.81, 19: 0.79 };
 export const CAP_Y: [number, number, number][] = SHOTS.map((s) => [s.a, s.b + (s.b === TOTAL ? 1 : 0), CY[s.id]]);
-export const CAP_X: [number, number, number][] = [];
+export const CAP_X: [number, number, number][] = [[293, 330, 0.285]];
 
 // ---------------- helpers ----------------
 /** eased piecewise keys [frame, ...values] */
@@ -157,6 +157,8 @@ export const sunAt = (f: number): { az: number; el: number; r: number; k: number
 /** the wide square lanterns 0..1 (they come on under the dark cloud) */
 export const lampsAt = (f: number, i = 0): number => (shotAt(f).id === 4 ? pop(f, BEAT.lamps + i * 1.6, 4) : 0);
 
+/** the letters of the board light up when it stands 0..1 */
+export const titleOn = (f: number) => (f < BEAT.titleSet - 4 ? 0 : pop(f, BEAT.titleSet - 4, 5));
 /** THE LOMBARD BOARD: how far it has risen 0..1, how askew (rad) */
 export const titleAt = (f: number) => ({ up: whip(f, BEAT.titleUp - 3, 14, 0.0, 0.05), tilt: f < BEAT.shout2 ? 0.02 * Math.sin((f - 376) * 0.5) * win(f, 376, 390, 2, 6) : -0.13 * whip(f, BEAT.shout2, 5, 0.0, 0.3), on: shotAt(f).id === 10 });
 
@@ -199,13 +201,13 @@ export const snailHat = (): V3 => [WARD.x - 0.15, WARD.y + 0.43, WARD.z + 0.04];
 
 // ================================================================ INSIDE THE HEAD ================================================================
 /** the slider: half width, height, the front of its block; he stands sunk in it by SUNK (m under its top); where UP stands */
-export const SL = { w: 0.43, h: 1.0, z: 0.12, sunk: 0.62, top: 3.9 }, UPS: V3 = [0.84, 5.62, -0.4], GAL = { x: -0.76, y: 3.5, z: 2.2 };
+export const SL = { w: 0.43, h: 1.0, z: 0.12, sunk: 0.62, top: 3.9 }, UPS: V3 = [0.84, 5.62, -0.4], GAL = { x: -0.84, y: 3.5, z: 2.2 };
 /** the foot of the block (m) */
 export const slideAt = (f: number): number => {
   const id = shotAt(f).id; if (id === 5) { const st = (e: number, a: number) => a * whip(f, e - 1, 6, 0.0, 0.18); return 0.3 + st(BEAT.notch1, 0.13) + st(BEAT.notch2, 0.15) + 0.62 * smooth((f - BEAT.climb) / 15) + 0.008 * Math.sin(f * 1.9) * win(f, 165, 178, 3, 1); }
   if (id === 7) { let y = 1.25; for (const [k, e] of [BEAT.up1, BEAT.up2, BEAT.up3].entries()) y += (0.13 + 0.03 * k) * whip(f, e, 5, 0.25, 0.2); return y - 0.03 * arc((f - 263) / 5); }
   if (id === 8) { if (f < BEAT.shoot) return 1.73 + 0.17 * whip(f, BEAT.up4, 5, 0.0, 0.2) - 0.16 * smooth((f - BEAT.dip + 3) / 5) + 0.012 * Math.sin(f * 2.2) * smooth((f - 299) / 6); if (f < BEAT.top) return 1.74 + (SL.top - 1.74) * ((f - BEAT.shoot) / (BEAT.top - BEAT.shoot)) ** 1.2; return SL.top + ring(f, BEAT.top, 0.09, 4, 1.2); }
-  if (id === 9) { let y = SL.top; for (const [e, a] of [[BEAT.self1, 0.05], [BEAT.self2, 0.09], [BEAT.self3, 0.05]] as [number, number][]) y += a * arc((f - e) / 6); return y; }
+  if (id === 9) { let y = SL.top; for (const [e, a] of [[BEAT.self1, 0.12], [BEAT.self2, 0.24], [BEAT.self3, 0.12]] as [number, number][]) y += a * arc((f - e) / 7); return y; }
   return 0.3;
 };
 /** the lamps of the steps light up as the slider passes them */
@@ -223,7 +225,7 @@ export const stormAt = (f: number): number => (shotAt(f).id === 6 ? 0.35 + 0.65 
 export const birdAt = (f: number) => {
   const id = shotAt(f).id, o = { hop: 0, sq: 0, puff: 0, beak: 0, brow: 0, look: [0, 0] as [number, number], lid: 0, tilt: 0, wing: 0, back: id === 13 };
   if (id === 11) { for (const n of NOTES) { o.beak = Math.max(o.beak, win(f, n - 1, n + 5, 2, 3)); o.sq += ring(f, n, 0.045, 3, 0.9); o.hop += 0.035 * arc((f - n) / 5); } const a = smooth((f - BEAT.annoyed + 3) / 4); o.lid = f < BEAT.annoyed - 3 ? 0.75 * (1 - win(f, 427, 431, 0.01, 2)) : 0.3 * a; o.brow = -1 * a; o.look = [0.35 * a, 0.95 * a]; o.tilt = -0.05 * Math.sin((f - 427) * 0.24) * (1 - a) + 0.1 * a; if (f > 472) { o.look = [0, 0]; o.tilt = 0.1 * (1 - smooth((f - 472) / 4)); } return o; }
-  if (id === 12) { o.brow = -1; o.puff = smooth((f - BEAT.puff + 3) / 11) * (1 - 0.55 * smooth((f - BEAT.sing) / 4)); o.sq = 0.05 * smooth((f - BEAT.puff) / 10) * (f < BEAT.sing ? 1 : 0) + ring(f, BEAT.sing, 0.1, 5, 0.9); o.beak = f < BEAT.sing ? 0 : 1; o.lid = f < BEAT.sing ? 0.1 + 0.25 * o.puff : 0; o.wing = f < BEAT.sing ? 0.3 * o.puff : 1; o.tilt = 0.02 * Math.sin(f * 1.7) * (f > BEAT.sing ? 1 : o.puff); return o; }
+  if (id === 12) { o.brow = -1; o.puff = smooth((f - BEAT.puff + 3) / 11) * (1 - 0.2 * smooth((f - BEAT.sing) / 4)); o.sq = 0.05 * smooth((f - BEAT.puff) / 10) * (f < BEAT.sing ? 1 : 0) + ring(f, BEAT.sing, 0.1, 5, 0.9); o.beak = f < BEAT.sing ? 0 : 1; o.lid = f < BEAT.sing ? 0.1 + 0.25 * o.puff : 0; o.wing = f < BEAT.sing ? 0.3 * o.puff : 1; o.tilt = 0.02 * Math.sin(f * 1.7) * (f > BEAT.sing ? 1 : o.puff); return o; }
   if (id === 13) { o.puff = 0.5; o.beak = 1; o.wing = 1; o.sq = 0.03 * Math.sin((f - 514) * 0.95); o.tilt = 0.03 * Math.sin((f - 514) * 0.48); return o; }
   return o;
 };
@@ -269,8 +271,8 @@ export const SIZE: Record<Who, number> = { bean: 1, mini: 1, v1: 1, v2: 1.02, v3
 /** which way the wind blows them (away from the middle) */
 export const SIDE: Partial<Record<Who, number>> = { v1: -1, v2: 1, v3: 1, v4: -1, v5: 1 };
 export const partOf = (_w: Who, _id: number): "all" | "car" | "head" => "all";
-export const inShot = (id: number): Who[] => { if (id >= 5 && id <= 9) return ["mini"]; if (id === 13) return ["bean"]; if (id === 4 || (id >= 11 && id <= 15)) return []; if (id === 1) return ["bean", "v3"]; if (id === 3) return ["bean", "v2", "v3"]; return ["bean", ...VIS]; };
-const VP: Record<string, V3> = { v1: onTer(0, -17), v2: onTer(0, 22), v3: onTer(1, 14), v4: onTer(1, -15), v5: onTer(1, 33) };
+export const inShot = (id: number): Who[] => { if (id >= 5 && id <= 9) return ["mini"]; if (id === 13) return ["bean"]; if (id === 4 || (id >= 11 && id <= 15)) return []; if (id === 1) return ["bean", "v3"]; if (id === 3 || id === 16) return ["bean", "v5"]; return ["bean", ...VIS]; };
+const VP: Record<string, V3> = { v1: onTer(0, -17), v2: onTer(0, 22), v3: onTer(1, 14), v4: onTer(1, -15), v5: onTer(1, 44) };
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
@@ -388,7 +390,7 @@ export const WAVES: Wave[] = [
   ...rings(2, BEAT.land, 4, 3, { v: 0.19, dz: -0.42, s: 0.56, n: 3, life: 20, r0: 0.8, src: [0, 1.35, -1.7] }),
   ...rings(3, 85, 2, 4, H3), ...rings(3, 104, 2, 4, H3), ...rings(3, 117, 2, 4, H3),
   ...rings(10, BEAT.shout2, 4, 2, { v: 0.15, dz: -0.3, s: 0.34, life: 17 }),
-  ...rings(12, BEAT.sing, 5, 2.5, { src: at(CITY, 0, 0.62, -0.3), r0: 0.55, v: 0.16, dz: -0.03, s: 0.27, life: 16, c: ["#ffe04a", "#ffffff"] }),
+  ...rings(12, BEAT.sing, 5, 2.5, { src: at(CITY, 0, 0.62, -0.3), r0: 0.62, v: 0.17, dz: -0.02, s: 0.44, n: 3, life: 14, c: ["#ffe04a", "#ffffff"] }),
   ...rings(13, 510, 9, 5, { src: at(CITY, 0, 0.9, -0.6), r0: 0.5, v: 0.13, dz: -0.27, s: 0.34, life: 20, c: ["#ffe04a", "#ffffff"], n: 3 }),
   ...rings(19, BEAT.blast, 6, 2, { src: [POND_ORCA[0], POND_ORCA[1] + ORCA_HEAD * ORCA_S, POND_ORCA[2] - 0.12], r0: 1.7, v: 0.24, dz: 0.02, s: 0.5, n: 5, life: 14 }), ...rings(19, 825, 2, 4, H1), ...rings(19, 834, 1, 4, H1),
 ];
@@ -420,15 +422,15 @@ const X = (x: number, z = 0): V3 => [x, 0, z], BR = (x: number, y: number, z: nu
 const CAM1 = (f: number, w: number, ease?: CK["ease"]) => FR(f, X(0), w, 0.47, 40, 0, { cy: 1.02, sx: -0.185, ease });
 export const CAMS: Record<number, CK[]> = {
   1: [CAM1(0, 1.2), CAM1(39, 1.15, "push")],
-  2: [FR(39, X(0), 1.86, 0.53, 44, 0, { cy: 2.05 }), FR(66, X(0), 1.72, 0.53, 44, 0, { cy: 2.0, ease: "push" }), FR(70, X(0), 1.6, 0.53, 44, 0, { cy: 2.0, ease: "hit" }), FR(87, X(0), 1.72, 0.535, 44, 0, { cy: 2.05, ease: "lin" })],
-  3: [FR(87, X(0), 1.26, 0.46, 38, -47, { cy: 1.12, sx: 0.17 }), FR(131, X(0), 1.22, 0.46, 38, -47, { cy: 1.12, sx: 0.17, ease: "push" })],
+  2: [FR(39, X(0), 1.86, 0.54, 44, 0, { cy: 1.68 }), FR(66, X(0), 1.74, 0.54, 44, 0, { cy: 1.65, ease: "push" }), FR(70, X(0), 1.62, 0.54, 44, 0, { cy: 1.65, ease: "hit" }), FR(87, X(0), 1.74, 0.55, 44, 0, { cy: 1.68, ease: "lin" })],
+  3: [FR(87, X(0), 1.32, 0.46, 38, -49, { cy: 1.12, sx: 0.185 }), FR(131, X(0), 1.28, 0.46, 38, -49, { cy: 1.12, sx: 0.185, ease: "push" })],
   4: [FR(131, [WARD.x, WARD.y, WARD.z], 1.06, 0.575, 48, 6, { hy: 0.32, cy: 0.22, sx: 0.0 }), FR(162, [WARD.x, WARD.y, WARD.z], 1.0, 0.575, 48, 6, { hy: 0.32, cy: 0.22, sx: 0.0, ease: "push" })],
   5: [FR(162, BR(-0.35, 0.3, 0), 1.68, 0.325, 40, 0, { cy: 1.0 }), FR(196, BR(-0.35, 0.5, 0), 1.66, 0.325, 40, 0, { cy: 1.0, ease: "push" }), FR(213, BR(-0.35, 1.02, 0), 1.66, 0.325, 40, 0, { cy: 1.0 })],
   6: [FR(213, at(EARS, 0, 0, 0), 1.6, 0.42, 44, 0, { cy: 1.2 }), FR(262, at(EARS, 0, 0, 0), 1.5, 0.42, 44, 0, { cy: 1.2, ease: "push" })],
   9: [FR(330, BR(GAL.x, GAL.y, GAL.z), 1.32, 0.46, 40, 0, { cy: 1.12, sx: -0.2 }), FR(369, BR(GAL.x, GAL.y, GAL.z), 1.26, 0.46, 40, 0, { cy: 1.12, sx: -0.2, ease: "push" })],
-  10: [FR(369, X(0), 1.62, 0.575, 42, 32, { sx: 0.09, cy: 0.86 }), FR(388, X(0), 1.56, 0.575, 42, 32, { sx: 0.09, cy: 0.86 }), FR(427, X(0), 1.54, 0.575, 42, 32, { sx: 0.09, cy: 0.86, ease: "lin" })],
+  10: [FR(369, X(0), 1.62, 0.575, 42, 25, { sx: 0.04, cy: 0.86 }), FR(388, X(0), 1.56, 0.575, 42, 25, { sx: 0.04, cy: 0.86 }), FR(427, X(0), 1.54, 0.575, 42, 25, { sx: 0.04, cy: 0.86, ease: "lin" })],
   11: [FR(427, CT(0, 0, 0), 1.72, 0.5, 40, 0, { hy: 0.42, cy: 0.62 }), FR(481, CT(0, 0, 0), 1.6, 0.5, 40, 0, { hy: 0.42, cy: 0.62, ease: "push" })],
-  12: [FR(481, CT(0, 0, 0), 1.6, 0.52, 40, -18, { hy: 0.45, cy: 0.3 }), FR(500, CT(0, 0, 0), 1.45, 0.52, 40, -18, { hy: 0.45, cy: 0.3, ease: "push" }), FR(504, CT(0, 0, 0), 1.75, 0.52, 40, -18, { hy: 0.45, cy: 0.3, ease: "hit" }), FR(514, CT(0, 0, 0), 1.72, 0.52, 40, -18, { hy: 0.45, cy: 0.3, ease: "lin" })],
+  12: [FR(481, CT(0, 0, 0), 1.6, 0.52, 40, -18, { hy: 0.45, cy: 0.3 }), FR(500, CT(0, 0, 0), 1.45, 0.52, 40, -18, { hy: 0.45, cy: 0.3, ease: "push" }), FR(504, CT(0, 0, 0), 1.66, 0.52, 40, -18, { hy: 0.45, cy: 0.3, ease: "hit" }), FR(514, CT(0, 0, 0), 1.62, 0.52, 40, -18, { hy: 0.45, cy: 0.3, ease: "lin" })],
   13: [FR(514, CT(0, 0, 0), 2.0, 0.63, 40, 0, { hy: 0.4, cy: 1.15 }), FR(553, CT(0, 0, 0), 1.9, 0.63, 40, 0, { hy: 0.4, cy: 1.15, ease: "push" })],
   14: [FR(553, SE(0, 0.9, 0), 2.7, 0.45, 40, 0, { hy: 1.1, cy: 1.1 }), FR(587, SE(0, 0.9, 0), 2.5, 0.45, 40, 0, { hy: 1.1, cy: 1.1, ease: "push" })],
   15: [FR(587, SE(0, 0, 0), 4.0, 0.56, 44, 0, { hy: 1.8, cy: 1.6 }), FR(620, SE(0, 0, 0), 3.85, 0.56, 44, 0, { hy: 1.8, cy: 1.6, ease: "push" }), FR(649, SE(0, 0, 0), 3.75, 0.56, 44, 0, { hy: 1.8, cy: 1.6, ease: "lin" })],

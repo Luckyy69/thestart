@@ -6,7 +6,7 @@ import { blk, Rmp } from "./so_blk";
 import { outline } from "./so_line";
 import { Glows } from "./so_glow";
 import { NOINK } from "../bridge/ink";
-import { CITY, FAC, WY, WINS, winAt, cityAt } from "./story";
+import { CITY, FAC, WY, WINS, winAt, cityAt, BEAT } from "./story";
 const grp = (p: THREE.Object3D, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
 export class City {
   root = new THREE.Group(); private town: THREE.Group; private house: THREE.Group; private flap: THREE.Group[] = []; private inn: THREE.MeshBasicMaterial[] = []; private glow: Glows;
@@ -23,5 +23,5 @@ export class City {
       const g = grp(H, X(c), WY(r) + hh, 0.02), F = new Bat(); blk(F, -w, w, -hh, 0, -0.05, 0.03, ["#0e6a8a", "#2ab0b8"], 0.03); blk(F, -w + 0.12, w - 0.12, -hh + 0.12, -0.12, 0.02, 0.055, ["#1c86a0", "#4ad0cc"], 0.03); outline(F.build(g, true), 0.004); if (i >= 0) { this.flap[i] = g; it[i] = { p: new THREE.Vector3(CITY[0] + X(c), WY(r) + hh / 2, -FAC + 0.1), s: 2.6, bias: 0.1 }; } }
     this.glow = new Glows(this.root, it, 0.3, true);
   }
-  update(id: number, f: number) { this.house.visible = id === 13; this.town.visible = id !== 13; this.flap.forEach((g, i) => { const k = winAt(f, i); g.rotation.x = -1.95 * k; this.glow.col(i, new THREE.Color("#ffb040"), 0.42 * k); }); this.glow.commit(id === 13); void cityAt; }
+  update(id: number, f: number) { this.house.visible = id === 13; this.town.visible = id !== 13; this.flap.forEach((g, i) => { const k = winAt(f, i); g.rotation.x = -1.95 * k; this.glow.col(i, new THREE.Color("#ffb040"), (i === 5 ? 0.12 : 0.42) * k); }); this.glow.commit(id === 13); const g = f - BEAT.sing; this.town.position.y = id === 12 && g > 0 && g < 14 ? 0.5 * Math.abs(Math.sin((g / 14) * Math.PI * 2)) * (1 - g / 14) : 0; void cityAt; }
 }

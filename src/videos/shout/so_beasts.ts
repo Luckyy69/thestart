@@ -78,7 +78,7 @@ const drawBird = (p: Pen, s: BirdS) => {
   const tail = () => { const q = rrect(-M(0.13), -M(0.36), M(0.13), -M(0.0), M(0.03)); p.shadedFill(q, "#1c8cbc", TD, s.lt, M(0.25), 0.3); p.poly(q, null, I); }; if (!s.back) local(p, M(w * 0.72), -M(0.34), 0.95, tail);
   for (const sd of [-1, 1]) local(p, sd * M(w * 0.93), -M(0.5), -sd * (0.12 + 0.95 * s.wing), () => { const q = rrect(sd > 0 ? -M(0.05) : -M(0.11), -M(0.02), sd > 0 ? M(0.11) : M(0.05), M(0.27), M(0.04)); p.shadedFill(q, "#1c8cbc", TD, s.lt, M(0.25), 0.3); p.poly(q, null, I); });
   const Q = rrect(-M(w), -M(y1), M(w), -M(y0), M(0.12), 10); p.shadedFill(Q, T, TD, s.lt, M(0.5), 0.35); lightOn(p, Q, s.lt, M(0.33), "#a8f4ff", 0.5, "rgba(255,214,140,0.7)");
-  if (s.back) { p.poly(Q, null, I); local(p, 0, -M(0.06), 0, () => { const q = rrect(-M(0.12), -M(0.3), M(0.12), M(0.0), M(0.03)); p.shadedFill(q, "#1c8cbc", TD, s.lt, M(0.25), 0.3); p.poly(q, null, I); }); g.restore(); return; }
+  if (s.back) { p.poly(Q, null, I); local(p, 0, -M(0.06), 0, () => { const q = rrect(-M(0.19), -M(0.22), M(0.19), M(0.0), M(0.03)); p.shadedFill(q, "#1c8cbc", TD, s.lt, M(0.25), 0.3); p.poly(q, null, I); }); g.restore(); return; }
   p.clip(Q, () => { const c = rrect(-M(w * 0.7), -M(0.31 + 0.12 * s.puff), M(w * 0.7), M(0.1), M(0.07), 8); p.shadedFill(c, "#ffffff", "#c0d8f4", s.lt, M(0.4), 0.3); p.poly(c, null, I); }); p.poly(Q, null, I);
   p.poly(rrect(-M(0.05), -M(y1 + 0.07), M(0.07), -M(y1 - 0.015), M(0.018)), "#1c8cbc", I);   // (one flat square tuft)
   const ey = y1 - 0.2; for (const sd of [-1, 1]) { const x = sd * M(0.145 + 0.03 * s.puff), y = -M(ey); eyeB(p, x, y, M(0.082), s.look, s.lid, "#1c9cc0", I, 0.56); const b = s.brow, yb = y - M(0.112), q: P2[] = [[x - sd * M(0.07), yb - M(0.035 * b)], [x + sd * M(0.075), yb + M(0.02 * b)]]; p.stroke(q, 17, "#0e3a78"); }
@@ -94,7 +94,7 @@ export const beastsAt = (id: number, t: number, cam: CamInfo): Big[] => {
   if (pl === "garden") {
     const S0 = snailAt(f), s: SnailS = { brow: S0.brow, lid: S0.lid, look: S0.look, flat: S0.flat, sq: S0.sq, lt }; card(out, B, "snail|" + q(s), [WARD.x, WARD.y + S0.hop, WARD.z + 0.03], [-0.42, -0.02, 0.46, 0.5], -S0.lean, (p) => drawSnail(p, s));
     if (S0.hat) { const H = SPEC.v1; card(out, B, "hat|sn|" + lt, [WARD.x - 0.185, WARD.y + (0.44 + 0.045 * Math.max(0, S0.brow)) * (1 + S0.sq), WARD.z + 0.05], [-0.26, -0.08, 0.26, 0.16], -0.06 + 0.12 * Math.max(0, S0.brow) - S0.lean, (p) => drawHat(p, M(0.135), lt, H.hatC, H.hatB, H.hatBand, 5)); }
-    for (const w of HATS) { const h = hatAt(w, f); if (!h.on || !castOn(id, t, w)) continue; const H = SPEC[w], d = (p: Pen) => drawHat(p, M(0.22), lt, H.hatC, H.hatB, H.hatBand); if (h.free) { card(out, B, `hat|${w}|${lt}`, h.free, [-0.4, -0.11, 0.4, 0.21], -h.rot, d); continue; }
+    for (const w of HATS) { const h = hatAt(w, f); if (!h.on || (!h.free && !castOn(id, t, w))) continue; const H = SPEC[w], d = (p: Pen) => drawHat(p, M(0.22), lt, H.hatC, H.hatB, H.hatBand); if (h.free) { card(out, B, `hat|${w}|${lt}`, h.free, [-0.4, -0.11, 0.4, 0.21], -h.rot, d); continue; }
       const st = sitAt(w, id, t, B.C, lt), K = nearer(seatK(w, id, t), B.C, 0.03), P = unitW(K, headPt(st, [0, -0.6 * 114])); card(out, B, `hat|${w}|${lt}`, [P[0], P[1] + h.up, P[2]], [-0.4, -0.11, 0.4, 0.21], -(st.tilt + st.lean) - h.rot, d); }
     const h = phonesAt(f); if (h.on) card(out, B, `phones|${rk(h.s, 40)}|${lt}`, h.p, [-0.38 * h.s, -0.2 * h.s, 0.38 * h.s, 0.38 * h.s], h.rot, (p) => drawPhones(p, M(0.22 * h.s), 0.04 * M(0.22 * h.s), 0, 0, lt, 0, 5.4 * Math.sqrt(h.s)));
   }
