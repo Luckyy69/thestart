@@ -30,7 +30,7 @@ const CUR = { lid: "#efb79a" };
 const W = (s: HeadS, x: number, y: number): P2 => { const u = Math.max(-1, Math.min(1, (x - C0) / R)), an = s.spin ? wrapA(Math.asin(u) + s.yaw + s.spin) : Math.max(-1.57, Math.min(1.57, Math.asin(u) + s.yaw)); return [(C0 + Math.sin(an) * R) * a, (y + 0.13 * s.pitch * Math.cos(Math.asin(u)) * Math.sqrt(Math.max(0.1, 1 - y * y))) * a]; };
 const sxAt = (s: HeadS, x: number) => { const u = Math.asin(Math.max(-0.98, Math.min(0.98, (x - C0) / R))); const k = Math.cos(u + s.yaw + s.spin) / Math.cos(u); return s.spin ? Math.max(0.06, Math.min(1.08, k)) : Math.max(0.55, Math.min(1.08, k)); };
 /** is the point x of the face on our side of the head? */
-const seen = (s: HeadS, x: number) => !s.spin || Math.cos(Math.asin(Math.max(-1, Math.min(1, (x - C0) / R))) + s.yaw + s.spin) > 0.12;
+const seen = (s: HeadS, x: number) => !s.spin || Math.cos(Math.asin(Math.max(-1, Math.min(1, (x - C0) / R))) + s.yaw + s.spin) > 0.26;
 
 export const MOUTH_Y = 0.45 * a;
 /** (contract) the head-local mouth centre */
@@ -123,7 +123,7 @@ const spinHair = (p: Pen, s: HeadS) => {
 };
 /** THE EXPLORER'S HELMET: a wide, low, SQUARE white crown with a broad red band and one square red badge, a wide flat square brim with a red edge */
 const helmet = (p: Pen, s: HeadS) => {
-  const A = wrapA(s.yaw + s.spin), sh = s.sym ? 0 : Math.max(-1, Math.min(1, s.yaw)) * 0.12 * a, dy = -0.07 * a * Math.max(-0.5, s.hy) - 0.05 * a * s.pitch - s.hatY * a, cx = s.sym ? 0 : -0.05 * a + sh, sw = 0.1 * s.hl * a, yb = -0.6 * a, t = -1.34 * a, w0 = 1.02 * a, w1 = 0.9 * a, bow = 0.1 * a, up = s.hatY > 0.05 ? 1 : 0;
+  const A = wrapA(s.yaw + s.spin), sh = s.sym ? 0 : Math.max(-1, Math.min(1, s.yaw)) * 0.12 * a, dy = -0.05 * a - 0.07 * a * Math.max(-0.5, s.hy) - 0.05 * a * s.pitch - s.hatY * a, cx = s.sym ? 0 : -0.05 * a + sh, sw = 0.1 * s.hl * a, yb = -0.6 * a, t = -1.34 * a, w0 = 1.02 * a, w1 = 0.9 * a, bow = 0.1 * a, up = s.hatY > 0.05 ? 1 : 0;
   local(p, 0, dy, 0.12 * s.hl + (up ? 0.05 * Math.sin(s.hatY * 9) : 0), () => {
     if (up) p.ell(cx, yb + 0.02 * a, w0 * 0.98, 0.16 * a, "#7c1a34", 5);   // (its dark red inside, only while it floats)
     const cr: P2[] = [...thru([cx - w0, yb], [cx - w0 * 1.0 + sw * 0.4, (yb + t) / 2], [cx - w1 + sw, t + 0.13 * a], 8), ...thru([cx - w1 + sw, t + 0.13 * a], [cx - w1 + sw + 0.02 * a, t + 0.02 * a], [cx - w1 + sw + 0.14 * a, t], 6).slice(1), ...thru([cx - w1 + sw + 0.14 * a, t], [cx + sw, t - 0.045 * a], [cx + w1 + sw - 0.14 * a, t], 14).slice(1), ...thru([cx + w1 + sw - 0.14 * a, t], [cx + w1 + sw - 0.02 * a, t + 0.02 * a], [cx + w1 + sw, t + 0.13 * a], 6).slice(1), ...thru([cx + w1 + sw, t + 0.13 * a], [cx + w0 + sw * 0.4, (yb + t) / 2], [cx + w0, yb], 8).slice(1), ...thru([cx + w0, yb], [cx, yb + bow * 1.3], [cx - w0, yb], 14).slice(1)];
@@ -208,7 +208,7 @@ export const drawHead = (p: Pen, s: HeadS, hc: P2, hk = 1) => {
     brows(p, s); if (S0.glass) glasses(p, s, S0.glass);
     if (!back) { const n = W(s, 0, 0.17); local(p, n[0] + Math.sin(s.yaw) * 9, n[1] + 3 * s.pitch, 0, () => { const c = S0.skin === "#ffdcc0" ? ["#ff5a4a", "#d2342e"] : [mul(S0.skin, [1.02, 0.72, 0.66]), mul(S0.skin, [0.82, 0.5, 0.5])], q = 1; p.shadedFill(blobPts(0, 0, { a: 19 * q, b: 15.5 * q, nTop: 2, nBot: 2, egg: 0, asym: 0, rot: 0, noise: 0, seed: 1 }, 40), c[0], c[1], s.lt, 18, 0.4); p.ell(0, 0, 19 * q, 15.5 * q, null, 5); p.ell(-5.5, -5.5, 5.2, 3.4, rgba(WHITE, 0.92), 0); }); }
     if (S0.mo) moust(p, s, S0.mo);
-    const m = W(s, 0, S0.mo ? 0.56 : 0.5), mk = sxAt(s, 0); if (seen(s, 0)) local(p, m[0], m[1], 0, () => mouth(p, s.mouth, s.mk), full ? mk : Math.max(0.8, mk), 1);
+    const m = W(s, 0, S0.mo ? 0.56 : 0.5), mk = sxAt(s, 0); if (!full || Math.cos(s.yaw + s.spin) > 0.52) local(p, m[0], m[1], 0, () => mouth(p, s.mouth, s.mk), full ? mk : Math.max(0.8, mk), 1);
     if (s.helmet) helmet(p, s);
   }, HEAD_K * hk);
   p.ol = olS;

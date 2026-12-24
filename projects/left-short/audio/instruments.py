@@ -24,11 +24,6 @@ def fiddle(m, r, d, a=.035, vib=.16, m0=None, br=1.0):
     y = sum(np.sin(k * ph + r.uniform(0, 6)) / k * body(k * fm) * np.exp(-k * fm / (4200 * br)) for k in range(1, int(min(26, 9000 / fm)) + 1)); y = y + .05 * nrm(bp(r.standard_normal(len(t)), 2000, 6000, 1))
     return fades(y * env(t, d + .04, a, .05, .8), .002, .02)
 
-def recorder(m, r, d, m1=None, vib=.10):
-    """a small wooden flute: nearly a triangle wave, a chiff, a breath"""
-    t = tt(d); g = m + ((m1 if m1 is not None else m) - m) * (t / d) ** 1.4 + vib * np.sin(TAU * 5.3 * t) * np.clip((t - .1) / .15, 0, 1); ph = phase(m2f(g)); n = nrm(bp(r.standard_normal(len(t)), 1800, 5200, 1))
-    return fades((np.sin(ph) + .10 * np.sin(2 * ph) + .13 * np.sin(3 * ph) + .03 * np.sin(5 * ph)) * np.minimum(t / .018, 1) * np.interp(t / d, [0, .75, 1], [1, .85, 0]) + n * (.22 * np.exp(-t / .012) + .03) * np.interp(t / d, [0, .8, 1], [1, .8, 0]), .002, .012)
-
 def pizz(m, r, d=.45): return nrm(pluck(m2f(m), .8, r, d, .22, .23))
 def dbass(m, r, d=.4): t = tt(d); ph = phase(m2f(m) * (1 + .03 * np.exp(-t / .015))); return fades(nrm(pluck(m2f(m), .8, r, d, .2, .3)) + .7 * (np.sin(ph) + .35 * np.sin(2 * ph)) * np.exp(-t / .22) * (1 - np.exp(-t / .004)), .001, .05)
 def triangle(r, d=.9): return fades(modal(d, [(2620, .5, .5), (4310, 1, .55), (5870, .7, .35), (7420, .4, .2)], r), .0006, .1)
@@ -47,28 +42,12 @@ def clarinet(m, r, d, m1=None):
 def xylo(m, r, d=.35): f = m2f(m); return fades(modal(d, [(f, 1, .10), (f * 3.0, .45, .03), (f * 6.1, .15, .010)], r) + .3 * nrm(lp(r.standard_normal(ns(d)), 2400)) * np.exp(-tt(d) / .003), .0005, .04)
 def glock(m, r, d=1.0): f = m2f(m); return fades(modal(d, [(f, 1, .5), (f * 2.756, .3, .14), (f * 5.4, .1, .05)], r), .0006, .06)
 def timp(m, r, d=.7): f = m2f(m); return fades(modal(d, [(f, 1, .28), (f * 1.5, .6, .18), (f * 1.99, .4, .12), (f * 2.44, .2, .08)], None, .06, .03) + .35 * lp(r.standard_normal(ns(d)), 600) * np.exp(-tt(d) / .012), .0008, .06)
-def snare(r, d=.1): return fades(nrm(modal(d, [(330, 1, .02), (540, .5, .012)], r)) + .8 * nrm(bp(r.standard_normal(ns(d)), 1700, 6000, 1) * np.exp(-tt(d) / .026)), .0006, .015)
-
 def cymbal(r, d=2.0):
     n = ns(d); t = np.arange(n) / SR; y = np.zeros(n)
     for f in np.exp(r.uniform(np.log(380), np.log(11500), 130)): y += r.uniform(.3, 1) * np.exp(-t / (1.6 * (900 / f) ** .45)) * np.sin(TAU * f * t + r.uniform(0, TAU)) / 11
     return fades((y + hp(r.standard_normal(n), 5200) * np.exp(-t / .6) * .5) * (1 - np.exp(-t / .002)), .0005, .2)
 
-def pad(ms, dur, r, att=0.4, rel=0.4, warm=900.0, detune=7.0):
-    """soft strings: three detuned saw voices per note through a gentle roll-off; stereo"""
-    n = ns(dur + rel); t = np.arange(n) / SR; e = np.ones(n); a = ns(att); e[:a] = ramp(a); d = ns(dur); e[d:] *= ramp(n - d)[::-1]; out = np.zeros((2, n))
-    for m in ms:
-        f = m2f(m)
-        for dc, pn in ((-detune, -.6), (0., 0.), (detune, .6)):
-            ph = phase(f * 2 ** ((dc + 3 * np.sin(TAU * r.uniform(.15, .4) * t + r.uniform(0, TAU))) / 1200)); y = sum((1 / k) / (1 + (k * f / warm) ** 2) * np.sin(k * ph + r.uniform(0, TAU)) for k in range(1, max(1, int(min(26, 4200 / f))) + 1)); th = (pn + 1) * np.pi / 4; out += np.stack([y * np.cos(th), y * np.sin(th)])
-    return out * e / np.sqrt(len(ms) * 3)
-
-# ---- new for this film
-def oboe(m, r, d, m1=None):
-    """a small dignified reed: strong 2nd to 4th partial, a slow vibrato"""
-    t = tt(d); g = m + ((m1 if m1 is not None else m) - m) * np.clip((t / d - .3) / .7, 0, 1) + .12 * np.sin(TAU * 5.4 * t) * np.clip((t - .1) / .15, 0, 1); ph = phase(m2f(g)); f0 = m2f(m)
-    return fades(sum(a * np.sin(k * ph + .7 * k) for k, a in ((1, .55), (2, .9), (3, 1), (4, .55), (5, .3), (6, .18), (7, .1), (8, .05)) if k * f0 < 6000) * np.minimum(t / .02, 1) * np.interp(t / d, [0, .75, 1], [1, .85, 0]), .003, .02)
-
+# ---- more players
 def horn(m, r, d, br=.5):
     """a round horn: slower to speak than a trumpet, few partials"""
     t = tt(d); ph = phase(m2f(m - .5 * np.exp(-t / .03) + .06 * np.sin(TAU * 5 * t) * np.clip((t - .15) / .15, 0, 1))); e = np.minimum(t / .028, 1) * np.interp(t / d, [0, .2, .75, 1], [1, .85, .75, 0])
@@ -91,10 +70,6 @@ def bend(ms, r, kind="str"):
     ks = ((1, 1), (2, .07), (3, .5), (5, .22), (7, .1)) if kind == "clar" else tuple((k, 1 / k * np.exp(-k * f / 3400)) for k in range(1, 14)); return fades(sum(a * np.sin(k * ph + (0 if kind == "clar" else 1.9 * k * k)) for k, a in ks), .004, .03)
 
 # ---- mallets and small things
-def toypiano(m, r, d=.5):
-    """little steel rods hit by plastic hammers"""
-    f = m2f(m); return fades(modal(d, [(f, 1, .20), (f * 2.02, .35, .10), (f * 2.92, .30, .06), (f * 5.1, .10, .02)], r) + .22 * nrm(bp(r.standard_normal(ns(d)), 900, 3500, 1)) * np.exp(-tt(d) / .003), .0005, .05)
-
 def lowbrass(m, r, d, br=1.0): x = brass(m, r, d, .75 * br); return add_(x, .5 * horn(m, r, d, .7))
 def add_(a, b): n = max(len(a), len(b)); y = np.zeros(n); y[:len(a)] += a; y[:len(b)] += b; return y
 
@@ -109,21 +84,9 @@ def conga(r, k="o"):
     return fades(y + (.30 if k != "s" else .8) * nrm(lp(r.standard_normal(ns(d)), 1500 if k != "s" else 3200)) * np.exp(-tt(d) / (.004 if k != "s" else .009)), .0008, .03)
 def shaker(r, d=.07): t = tt(d); return fades(bp(r.standard_normal(len(t)), 3800, 8800, 1) * np.sin(np.pi * np.clip(t / d, 0, 1) ** .7) ** 2, .002, .01)
 
-# ---- new for this film
-def chairbar(m, r, d=.55, off=None):
-    """THE CHAIR'S OWN INSTRUMENT: home-made wooden bars, no two of them quite in tune (the same bar is always wrong by the same amount), each one wobbles a little on its string"""
-    c = (.17, -.13, .08, -.21, .24, -.09, .15, -.18, .06, .21, -.15, .10)[int(m) % 12] if off is None else off; f = m2f(m + c); t = tt(d); k = (300 / f) ** .4; ph = phase(f * (1 + .007 * np.sin(TAU * 6.5 * t + r.uniform(0, 6)) * np.minimum(t / .05, 1)))
-    y = np.exp(-t / (.17 * k)) * np.sin(ph) + .28 * np.exp(-t / (.07 * k)) * np.sin(2.76 * ph) + .16 * np.exp(-t / .02) * np.sin(5.4 * ph); return fades(y + .30 * nrm(bp(r.standard_normal(len(t)), 500, 2400, 1)) * np.exp(-t / .004), .0006, .05)
-def deadpan(cents=-25, m=57, d=.42):
-    """THE JUDGE'S NOTE: hollow, flat, no vibrato, no feelings"""
-    t = tt(d); ph = phase(m2f(m + cents / 100) * np.ones(len(t))); return fades(sum(a * np.sin(k * ph) for k, a in ((1, 1), (2, .05), (3, .42), (5, .20), (7, .08))) * np.interp(t, [0, .012, d - .05, d], [0, 1, .9, 0]), .001, .02)
+# ---- more players
 def march_snare(r, d=.13): return fades(.8 * nrm(modal(d, [(205, 1, .03), (340, .7, .02), (510, .3, .01)], r)) + nrm(bp(r.standard_normal(ns(d)), 1500, 6500, 1) * np.exp(-tt(d) / .034)), .0006, .02)
 def tuba(m, r, d): return add_(lowbrass(m, r, d, .7), .5 * dbass(m, r, d))
-def muted(m, r, d):
-    """a show trumpet with a tin mute"""
-    return peq(hp(brass(m, r, d, 1.3), 700, 1), 1900, 6, 1.2)
-def brush(r, d=.12): t = tt(d); return fades(bp(r.standard_normal(len(t)), 1800, 7000, 1) * np.sin(np.pi * np.clip(t / d, 0, 1) ** .5) ** 1.5, .003, .02)
-
 # ---- new for "Left": the jungle temple
 def panflute(m, r, d, m0=None, vib=.14):
     """a row of bamboo tubes: nearly a sine, a wooden chiff, a little air that has the pitch of the tube; it slides up into the note"""

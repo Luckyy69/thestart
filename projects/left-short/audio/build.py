@@ -14,7 +14,7 @@ import hashlib, json, os, re, subprocess, sys, tempfile, time
 import numpy as np
 from scipy import ndimage, signal
 from dsp import (SR, TAU, ns, tt, rng, lp, hp, bp, shelf, colored, fades, pan, st, integrated, read_wav, write_wav,
-                 shape, make_ir, convolve_st, true_peak, momentary, limiter, modal)
+                 shape, make_ir, convolve_st, true_peak, momentary, limiter, modal, phase)
 import instruments as I
 import score
 import sfx_gen as G
@@ -38,7 +38,7 @@ def timing():
         rj = rng(int(JIT)); TOTAL_ = c["total"]; keep = set(c["words"].values()) | set(c["cuts"]) | {s["a"] for s in c["shots"]} | {TOTAL_}; mp = {f: int(rj.integers(-2, 3)) for f in range(1, TOTAL_)}
         for f in mp: mp[f] = 0 if any(f < q <= f + mp[f] + 1 or f + mp[f] <= q <= f for q in c["cuts"]) else mp[f]      # (never over a cut: the picture cannot do that either)
         def mv(q):
-            if isinstance(q, dict): return {k: (v if k in ("n", "h", "an", "sq", "kick", "in", "high", "who", "w", "id", "i", "j", "x", "y", "t", "time", "first", "sq", "side", "to", "piles", "bubble_", "size", "what", "shot") else mv(v)) for k, v in q.items()}
+            if isinstance(q, dict): return {k: (v if k in ("n", "tickN", "h", "an", "sq", "kick", "in", "high", "who", "w", "id", "i", "j", "x", "y", "t", "time", "first", "sq", "side", "to", "piles", "bubble_", "size", "what", "shot") else mv(v)) for k, v in q.items()}
             if isinstance(q, list): return [mv(x) for x in q]
             return q + mp.get(q, 0) if isinstance(q, int) and not isinstance(q, bool) and q not in keep else q
         for k in ("beats", "events", "hops", "hook", "slow", "hall", "cubes", "mirror", "office", "study", "symmetrical", "end", "sloth"): c[k] = mv(c[k])
@@ -73,6 +73,7 @@ SY = []                                              # [frame, name, sound (peak
 def S(x, f, g, p=0.0, name="", how="hit"):
     for h in HUSH:                                    # nothing rings on into the two silences
         if f < h - 1 < f + len(x) / SPF: x = x * np.interp(np.arange(len(x)) / SPF, [0, max(.1, h - 3 - f), h - .3 - f], [1, 1, 0]); x = x[:max(int((h - .2 - f) * SPF), ns(.05))]
+    assert len(x) and np.isfinite(x).all() and np.abs(x).max() > 0, f"empty or broken sound: {name} at {f}"
     SY.append([f, name, x / (np.abs(x).max() + 1e-12), g, p, how])
 def woosh(peak_f, f0, f1, g, lo, hi, p=0.0, name=""):      # a soft air sweep whose loudest point sits on peak_f
     a, b = F(peak_f - f0), F(f1 - peak_f); n = ns(a + b); t = np.arange(n) / SR; e = np.where(t < a, (t / a) ** 2, np.exp(-(t - a) / (b * 0.28))); fc = lambda T: lo * (hi / lo) ** np.interp(T, t, e)
@@ -103,7 +104,7 @@ gold = lambda sd, frames, dens: keep(G.crystals, sd, F(frames), np.asarray(dens,
 SLOTHN = lambda d=.7: add(nrm(I.marimba(45, rng(45), d)), .35 * nrm(I.marimba(57, rng(46), d)), .15 * nrm(I.woodblock(69, rng(47))))      # THE SLOTH'S NOTE: always the same, low, slow, sleepy
 # ---- the giant wall turns round once: the gates change sides, and so does the sound; it rolls into frame 0
 yaw = np.array([C["frames"]["wallYaw"][min(int(f), TOTAL - 1)] for f in np.linspace(WALL, WSTOP, 24)]); d_ = F(TOTAL - WALL)
-for sd, k, sg, nm in ((31, 1.0, -1, "THE GIANT WALL TURNS: the gold gate's side of it"), (32, .8, 1, "the pudding gate's side of it")): moving(G.grind(rng(sd), d_, (.45, .7, .85, 1, 1, .8), k), WALL, sg * np.cos(yaw), .55, nm)
+for sd, k, sg, nm in ((31, 1.0, -1, "THE GIANT WALL TURNS: the gold gate's side of it"), (32, .8, 1, "the pudding gate's side of it")): moving(G.grind(rng(sd), d_, (.40, .55, .7, .85, 1, .9), k), WALL, sg * np.cos(1.7 * yaw), .27, nm)
 S(add(nrm(G.stone(r_(), .8)), .5 * nrm(I.taiko(r_(), 38, .5))), WSTOP, .55, 0, "the wall stops: dunk")
 # ---- the events of the picture, by name
 nthump, nswap = 0, 0
@@ -119,7 +120,7 @@ for q in EV:
     elif i == "BUZZ":                                 # a clean quiz buzzer: two reeds a semitone apart, twice, high enough to be a machine
         t = tt(.24); z = sum(np.sin(TAU * I.m2f(m) * k * t) / k * np.exp(-k / 5) for m in (64, 65, 71) for k in range(1, 9)) * np.interp(t, [0, .004, .085, .095, .115, .120, .225, .24], [0, 1, 1, 0, 0, 1, 1, 0]); S(add(nrm(z), .6 * THUMP(150, 55, .25, .06), .4 * nrm(I.woodblock(72, r_()))), f, .42, 0, "time is up: ehn-ehn")
     elif i == "BOING": S(add(nrm(G.boing(r_(), .72, 59, 10)), .6 * THUMP(170, 60, .25, .05), .45 * nrm(G.stone(r_(), 1.3, .3))), f, .80, 0, "Too SLOW!: the floor tile throws him up: BOINNNG")
-    elif i == "tiledown": S(add(nrm(G.stone(r_(), 1.0)), .5 * THUMP(140, 55, .3, .06)), f, .52, 0, "down again: dunk")
+    elif i == "tiledown": S(add(nrm(G.stone(r_(), 1.0)), .5 * THUMP(140, 55, .3, .06)), f, .42, 0, "down again: dunk")
     elif i == "THINK": S(add(nrm(I.woodblock(76, r_())), .8 * nrm(I.marimba(64, r_(), .5)), .6 * THUMP(150, 62, .25, .05), .5 * nrm(G.gear(r_(), .7))), f, .46, 0, "THINK: the big wheel snaps in")
     elif i == "SLABSGO":
         S(add(nrm(G.stone(r_(), .9)), .5 * nrm(I.taiko(r_(), 36))), f, .46, 0, "the giant wall cracks open")
@@ -137,26 +138,26 @@ for q in EV:
     elif i == "FACE": S(add(nrm(ting(89, .9)), .7 * nrm(I.glock(93, r_(), .9)), .6 * nrm(I.musicbox(77, r_())), .8 * THUMP(150, 55, .35, .08)), f, .62, 0, "FACE!: a happy PLING"); [S(I.glock(m, r_(), .6), f + 2.5 * (k + 1), .20, (-.6, .6)[k], "and two small ones") for k, m in enumerate((96, 101))]
     elif i in ("leftlabel", "rightlabel"): S(add(nrm(I.glock(88, rng(88), .7)), .8 * nrm(I.marimba(76, rng(76), .4)), .5 * nrm(I.woodblock(76, rng(75)))), f, .36, -.8 if i == "leftlabel" else .8, "LEFT: pling, from the left" if i == "leftlabel" else "RIGHT: exactly the same pling, from the right")
     elif i == "SWAP":
-        a = (SW1, SW2)[min(nswap, 1)]; n_ = ns(F(f - a)); e = np.sin(np.pi * np.linspace(0, 1, n_)) ** 1.2; x = shape(colored(n_, rng(60 + nswap), .6), lambda T, Fq: np.exp(-0.5 * (np.log2(np.maximum(Fq[:, None], 20) / (500 * 3.2 ** np.sin(np.pi * np.clip(T / F(f - a), 0, 1)))[None, :]) / .8) ** 2), 1024, 256); x = x / (np.abs(x).max() + 1e-9) * (e + .04) + .25 * nrm(slide(64, 64, F(f - a), .1, 1, .8))[:n_] * e; x = fades(x, .002, .01); u = np.linspace(-.8, .8, 25)
-        S(add(x * np.cos((np.interp(np.linspace(0, 1, n_), np.linspace(0, 1, 25), u) + 1) * np.pi / 4), x * np.sin((np.interp(np.linspace(0, 1, n_), np.linspace(0, 1, 25), u) + 1) * np.pi / 4)), a, .15, -.8, "left goes right ...", "start"); y_ = SY[-1]; S(y_[2].copy(), a, .15, .8, "... and right goes left: the same swoosh", "start")
-        for p in (-.8, .8): S(add(nrm(I.woodblock(79, rng(78))), .7 * nrm(I.marimba(67, rng(67), .4)), .4 * THUMP(170, 80, .15, .03) * 0 if False else nrm(I.marimba(67, rng(67), .4))), f, .27, p, "the halves lock in: tock" if p < 0 else "")
+        a = (SW1, SW2)[min(nswap, 1)]; n_ = ns(F(f - a)); e = np.interp(np.linspace(0, 1, n_), [0, .05, .5, 1], [.35, .6, 1, .1]); x = shape(colored(n_, rng(60 + nswap), .6), lambda T, Fq: np.exp(-0.5 * (np.log2(np.maximum(Fq[:, None], 20) / (500 * 3.2 ** np.sin(np.pi * np.clip(T / F(f - a), 0, 1)))[None, :]) / .8) ** 2), 1024, 256); x = x / (np.abs(x).max() + 1e-9) * (e + .04) + .25 * nrm(slide(64, 64, F(f - a), .1, 1, .8))[:n_] * e; x = fades(x, .002, .01)
+        for sg in (-1, 1): moving(x, a, sg * np.linspace(.8, -.8, 25), .15, "left goes right ..." if sg < 0 else "... and right goes left: the same swoosh")
+        for p in (-.8, .8): S(add(nrm(I.woodblock(79, rng(78))), nrm(I.marimba(67, rng(67), .4))), f, .27, p, "the halves lock in: tock" if p < 0 else "")
         nswap += 1
     elif i == "question": S(add(nrm(G.stamp(r_(), 1.0)), .5 * nrm(bloop(300, 620, .16, .06))), f, .52, 0, "the question lands on the desk: STAMP")
     elif i == "drawers": pass                         # (every drawer is played below)
     elif i in ("EVERY", "SINGLE", "TIME"):
-        k = ("EVERY", "SINGLE", "TIME").index(i); S(add(nrm(G.stamp(r_(), (1.1, .95, .75)[k])), (.5, .7, 1.2)[k] * THUMP((150, 145, 135)[k], (60, 50, 38)[k], (.25, .35, .6)[k], (.06, .09, .15)[k]), (.2, .5, .8)[k] * nrm(I.taiko(r_(), (45, 41, 37)[k]))), f, (.42, .66, 1.25)[k], 0, ("every: STAMP", "single: STAMP, bigger", "TIME!: THE BIGGEST STAMP")[k])
+        k = ("EVERY", "SINGLE", "TIME").index(i); S(add(nrm(G.stamp(r_(), (1.1, .95, .75)[k])), (.5, .7, 1.2)[k] * THUMP((150, 145, 135)[k], (60, 50, 38)[k], (.25, .35, .6)[k], (.06, .09, .15)[k]), (.2, .5, .8)[k] * nrm(I.taiko(r_(), (45, 41, 37)[k]))), f, (.38, .90, 1.18)[k], 0, ("every: STAMP", "single: STAMP, bigger", "TIME!: THE BIGGEST STAMP")[k])
         if k == 2: echo(nrm(G.stamp(r_(), .8)), f, .22, .7); [S(add(nrm(G.block(r_(), m)), .4 * nrm(G.tok(r_(), m + 7))), PILE + t, .34, p, "the pile tumbles: tok" if t == 0 else "") for t, m, p in ((0, -3, -.5), (1.6, 2, .5), (3.1, -5, -.2), (4.9, 0, .6))]
     elif i == "board": S(add(nrm(G.block(r_(), -6)), .7 * nrm(G.stone(r_(), 1.4)), .5 * THUMP(150, 60, .25, .05)), f, .42, 0, "the big board says LEFT: donk")
     elif i == "LEAN":
         S(add(THUMP(150, 58, .3, .07), .7 * nrm(I.woodblock(72, r_())), .4 * nrm(I.marimba(57, r_(), .4))), f, .44, 0, "SEVEN: everybody leans"); moving(air(F(6), 500, 2600, .4), f, np.linspace(0, -.8, 9), .15, "six lean to the left"); S(nrm(slide(69, 74, F(5), .15, .7)), LEAN + 1, .13, C["rowX"][6], "the seventh alone to the right", "start")
     elif i == "FOLDED":
-        S(add(1.2 * THUMP(130, 36, .8, .20), .9 * nrm(lp(G.gong(), 420)), .22 * nrm(G.gong()), .6 * nrm(I.taiko(r_(), 36, 1.0)), .25 * nrm(G.stone(r_(), 1.2))), f, 1.9, 0, "SYMMETRICAL!: THE PICTURE FOLDS TOGETHER"); echo(nrm(G.gong(.5)), f, .32, .9)
+        S(add(1.3 * THUMP(130, 40, .5, .11), .25 * nrm(lp(G.gong(), 500)), .10 * nrm(G.gong()), .7 * nrm(lp(I.taiko(r_(), 36, 1.0), 400)), .12 * nrm(G.stone(r_(), 1.2))), f, 1.45, 0, "SYMMETRICAL!: THE PICTURE FOLDS TOGETHER"); echo(nrm(lp(G.gong(.5), 400)), f, .22, .9)
         for c, p in enumerate((-.8, .8)): S(gold(810 + c, END - f - 2, np.linspace(1, .4, 20)), f, .24, p, "gold confetti from both sides" if c == 0 else "", "start")
     elif i == "happened": S(add(nrm(I.marimba(77, r_(), .3)), .5 * nrm(G.tok(r_(), 5)), .4 * nrm(bloop(300, 700, .12, .05))), f, .34, 0, "the bubble pops on 'happened'")
     elif i == "SPLASH":                               # clean: a huge soft drum, a marimba slide that springs back, and the wobble
         t = tt(.34); gl = np.zeros(ns(.8)); [G.put(gl, (.9 - .05 * k) * nrm(I.marimba(m, r_(), .4)), .022 * k) for k, m in enumerate((72, 67, 64, 60, 55, 52, 48, 55, 60, 64, 67, 72, 76))]
-        S(add(1.25 * nrm(lp(G.thump(r_(), 125, 40, .6, .15), 500)), .55 * nrm(I.taiko(r_(), 38, .8, .3)), .50 * nrm(gl), .7 * nrm(slide(62, 45, .34, .05, .6)) * np.exp(-t / .12)), f, 1.45, px("pudding", f), "SPLASH: the giant pudding: FWOOMP, soft"); echo(nrm(lp(G.thump(r_(), 150, 60, .4, .1), 700)), f, .22, .5)
-        d = F(WHIPEND - f); moving(G.wobble(d, 60, 3.2, 9.5, 5.0, .42, (0, 7, 12, 16)), f, [px("pudding", g_) for g_ in np.linspace(f, WHIPEND, 40)], .62, "the long comic wobble: boi-oi-oi-oing")
+        S(add(1.25 * nrm(lp(G.thump(r_(), 125, 40, .6, .15), 500)), .55 * nrm(I.taiko(r_(), 38, .8, .3)), .50 * nrm(gl), .7 * nrm(slide(62, 45, .34, .05, .6)) * np.exp(-t / .12)), f, .34, px("pudding", f), "SPLASH: the giant pudding: FWOOMP, soft"); echo(nrm(lp(G.thump(r_(), 150, 60, .4, .1), 700)), f, .12, .5)
+        d = F(WHIPEND - f); moving(G.wobble(d, 60, 3.2, 9.5, 5.0, .42, (0, 7, 12, 16)), f, [px("pudding", g_) for g_ in np.linspace(f, WHIPEND, 40)], .26, "the long comic wobble: boi-oi-oi-oing")
     else: S(add(THUMP(170, 72, .25, .05), .4 * nrm(G.tock(r_(), 600))), f, .12 + .2 * kick, 0, "event " + i)      # (a new one from the picture)
 # ---- the hook: his eyes
 for f, p, nm in ((EYEL, -.8, "left?"), (EYER, .8, "right?")): S(add(nrm(I.pizz(79, rng(7), .25)), .6 * nrm(I.woodblock(91, rng(8)))), f, .28, p, f"his eyes: {nm}")
@@ -167,7 +168,7 @@ S(I.panflute(88, r_(), .16, 81), TOPF, .20, 0, "up there he hangs: hm?", "start"
 f = C["slow"]["thinkTiles"]; x = np.zeros(ns(F(24))); [G.put(x, nrm(I.musicbox(m, r_(), .25)), F(2.6 * k)) for k, m in enumerate((79, 83, 82, 79, 83, 82, 79, 83))]; moving(x[:ns(F(22))], f, .8 * np.sin(np.linspace(.4, 2 * TAU, 60)), .20, "question tiles go round and round his hat")
 for sg in (-1, 1): moving(nrm(slide(81 + 2 * sg, 76 + sg, F(6), .15, .8)), CROSS, sg * np.linspace(.8, 0, 9), .15, "his eyes roll to the middle, from the " + ("left" if sg < 0 else "right"))
 # ---- the hall
-S(add(nrm(I.glass(68, r_(), F(SLABSO - SUNIN), .2)), .4 * nrm(I.glass(75, r_(), F(SLABSO - SUNIN), .3))), SUNIN, .10, 0, "a crack of low sun", "start")
+S(add(nrm(I.glock(87, r_(), .5)), .5 * nrm(I.glock(94, r_(), .5)), .6 * nrm(I.glass(75, r_(), F(SLABSO - SUNIN), .02))), SUNIN, .20, 0, "a crack of low sun", "start")
 # ---- UP
 S(nrm(slide(60, 84, F(UP - UPRISE) * .97, .12, .8)), UPRISE, .17, 0, "the sign cube rises: wooop", "start"); S(nrm(slide(79, 91, F(10), .05, .7)) * np.linspace(1, .3, ns(F(10))), C["cubes"]["hatFloats"][0], .10, 0, "the hat floats off his head", "start")
 S(add(nrm(I.pizz(74, r_(), .3)), .6 * nrm(I.woodblock(81, r_()))), LETGO, .30, 0, "let go: pick"); a, b_ = C["cubes"]["slothFloats"]; t = tt(F(b_ - a) * .97); S(fades((np.sin(phase(I.m2f(81 - 9 * (t / t[-1])))) + .5 * np.sin(phase(I.m2f(81.06 - 9 * (t / t[-1]))))) * (.75 + .25 * np.sin(TAU * 3 * t)), .02, .15), a, .075, px("sloth", LETGO + 8), "only the sloth takes for ever to fall", "start")
@@ -201,22 +202,22 @@ S(add(nrm(I.taiko(r_(), 43, .4)), .5 * nrm(G.flap(r_(), .06, 500, 2400))), GO, .
 for k, f in enumerate(C["end"]["steps"]):
     if not taken(f, .6): S(add(nrm(G.stone(r_(), 1.5, .2)), .5 * THUMP(170, 80, .12, .03)), f, .34, px("bean", f), "a proud step: tap")
 S(add(nrm(I.pizz(62, r_(), .3)), .8 * nrm(slide(67, 86, F(SPLASH - LEAP) * .95, .15, .6))), LEAP, .30, px("bean", LEAP), "he leaps: hiii", "start")
-S(add(nrm(I.pizz(72, r_(), .3)), .9 * nrm(G.spring(r_(), 67, .22, 7)), .6 * nrm(I.woodblock(74, r_()))), HEADUP, .46, 0, "his head pops up: pwing"); S(ting(93, .3), GRIN, .24, 0, "he is thoroughly pleased: ting")
+S(add(nrm(I.pizz(72, r_(), .3)), .9 * nrm(G.spring(r_(), 67, .22, 7)), .6 * nrm(I.woodblock(74, r_()))), HEADUP, .32, 0, "his head pops up: pwing"); S(ting(93, .3), GRIN, .24, 0, "he is thoroughly pleased: ting")
 for f, m, p in zip(C["end"]["blobsLand"], (67, 60), (-.6, .6)): S(add(nrm(I.pizz(m, r_(), .25)), .8 * nrm(G.spring(r_(), m, .14, 3)), .4 * THUMP(170, 85, .12, .03)), f, .34, p, "a square blob lands: pip")
 x = shape(colored(ns(F(WHIPEND - WHIP)), r_(), .6), lambda T, Fq: np.exp(-0.5 * (np.log2(np.maximum(Fq[:, None], 20) / 1500) / .9) ** 2) * np.ones((1, len(T))), 1024, 256) * np.sin(np.pi * np.linspace(.12, 1, ns(F(WHIPEND - WHIP)))); moving(x, WHIP, np.linspace(-.3, .8, 9), .24, "the picture whips over to the left gate")
 S(add(nrm(I.triangle(r_(), .25)), .5 * nrm(I.glock(98, r_(), .25))) * np.exp(-tt(.25) / .06), WHIPEND, .060, 0, "a crown: (tiny) ting")
-S(SLOTHN(F(WALL - BLINK) * .97), BLINK, .34, 0, "the sloth blinks: one slow sleepy note")
+S(SLOTHN(F(WALL - BLINK) * .97), BLINK, .22, 0, "the sloth blinks: one slow sleepy note")
 # ---- the sloth's blinks in the rest of the film
 for f in C["sloth"]["blinks"]:
-    if abs(f - BLINK) <= 2: continue
+    if abs(f - BLINK) <= 2 or place_(f) == "gates": continue
     if place_(f) == "mirror": [S(SLOTHN(), f, .22, p, "both sloths blink: the same note twice" if p < 0 else "") for p in (-.8, .8)]
-    else: S(SLOTHN(), f, .30, px("sloth", f), "the sloth blinks: doom")
+    else: S(SLOTHN() if not FOLD < f < END else add(SLOTHN(), .8 * nrm(I.woodblock(69, rng(47)))), f, (.22 if place_(f) != "hall" else .15) if not FOLD < f < END else 1.3, px("sloth", f), "the sloth blinks: doom")
 # ---- people hop and land, heads turn, eyes blink
-cut_ = lambda q: sum(c <= q for c in CUTS)
+cut_ = lambda q: sum(c <= q for c in CUTS); GLORY = lambda: add(nrm(I.tamb(r_())), .7 * nrm(I.woodblock(98, r_())), .5 * nrm(hp(I.march_snare(r_()), 2500)))      # in the middle of the full theme a hop is a bright, small sound: it stands out without weight
 for h in sorted(C["hops"], key=lambda q: q["f"]):
     f, z, w = h["f"], h["f"] + h["n"], h["w"]
-    if not taken(f, 1.0): S(add(nrm(I.pizz(65, r_(), .2)), .5 * nrm(G.flap(r_(), .08, 600, 3000))), f, .24, px(w, f), f"{w} hops")
-    if z < TOTAL and cut_(f) == cut_(z) and not taken(z): S(add(THUMP(170, 75, .2, .04), .5 * nrm(G.tock(r_(), 380))), z, .24 + .8 * h["h"], px(w, z), f"{w} lands")
+    if not taken(f, 1.0): S(add(nrm(I.pizz(65, r_(), .2)), .5 * nrm(G.flap(r_(), .08, 600, 3000))) if not FOLD < f < END else GLORY(), f, .24 if not FOLD < f < END else 1.2, px(w, f), f"{w} hops")
+    if z < TOTAL and cut_(f) == cut_(z) and not taken(z): S(add(THUMP(170, 75, .2, .04), .6 * nrm(G.tock(r_(), 380)), .5 * nrm(I.woodblock(74, r_()))) if not FOLD < z < END else GLORY(), z, (.24 if not FOLD < z < END else 1.3) + .8 * h["h"], px(w, z), f"{w} lands")
 HEADS = MV["heads"]
 for q in HEADS:
     f, w = q["f"], q["who"]
@@ -252,7 +253,7 @@ for i, (a_, b_e) in enumerate(PH):                   # per phrase: a gentle treb
     lo = 0 if i == 0 else (words[PH[i - 1][1]]["e"] + words[a_]["s"]) / 2; hi = N / SR if i == len(PH) - 1 else (words[b_e]["e"] + words[PH[i + 1][0]]["s"]) / 2
     w_ = np.interp(TIME, [lo - 0.004, lo + 0.004, hi - 0.004, hi + 0.004], [0 if i else 1, 1, 1, 0 if i < len(PH) - 1 else 1]); v1 += shelf(vx, 2500, tg[i], "high") * w_ * 10 ** (pg[i] / 20)
 wl = np.array([rms(v1[ns(w["s"]):ns(w["e"])]) for w in words]); wr = (np.median(wl) - wl) * np.where(wl < np.median(wl), 0.85, 0.5); wr = np.clip(wr, -3.5, 10.0)
-wr[[i for i, w in enumerate(words) if w["w"] in ("LOVE", "UGLY!", "TWENTY-THREE!", "MASTERPIECE!")]] += 1.0; wr[next(i for i, w in enumerate(words) if w["w"] == "MASTERPIECE!")] += .5; wr[next(i for i, w in enumerate(words) if w["w"] == "TERRIBLE!")] -= 1.0; xs, ys = [], []
+wr[[i for i, w in enumerate(words) if w["w"] in ("LEFT?", "SAME", "SEVEN", "TIME!", "SYMMETRICAL!")]] += 1.0; wr[next(i for i, w in enumerate(words) if w["w"] == "SYMMETRICAL!")] += .5; xs, ys = [], []
 for w, g in zip(words, wr): xs += [w["s"], w["e"]]; ys += [g, g]
 v1 *= 10 ** (ndimage.uniform_filter1d(np.interp(TIME, xs, ys), ns(0.05)) / 20)
 def to_lufs(x, target): return x * 10 ** ((target - integrated(x)) / 20)
@@ -260,27 +261,27 @@ v = to_lufs(st(fades(v1, 0.002, 0.02)), -16.0); vl = limiter(v, -6.0, 0.003, 0.0
 lv2 = np.array([loud(v[0, ns(words[a_]["s"]):ns(words[b_e]["e"])]) for a_, b_e in PH])
 
 # ============================ MIX ============================
-MARGIN, FIRST_ = 9.8, 12.0; HITS = [LAST, UGLY, TW, MASTER]; HITW = {next(i for i, w in enumerate(words) if w["s"] - .1 <= F(f) <= w["e"]) for f in HITS if any(w["s"] - .1 <= F(f) <= w["e"] for w in words)}      # the words that are spoken INTO a big blow
+MARGIN, FIRST_ = 9.8, 12.0; HITS = [SLAM, SLABSO, TIME_, FOLDED]; HITW = {next(i for i, w in enumerate(words) if w["s"] - .1 <= F(f) <= w["e"]) for f in HITS if any(w["s"] - .1 <= F(f) <= w["e"] for w in words)}      # the words that are spoken INTO a big blow
 FULL_ = np.array([2.5 if i in HITW else 6.5 for i in range(len(words))])      # (all frequencies: only under these big words the drum and the bass may come closer)
 duck = np.zeros(N)
 for w in words: duck[max(0, ns(w["s"] - 0.04)):ns(w["e"] + 0.05)] = 1
 duck = ndimage.uniform_filter1d(ndimage.maximum_filter1d(duck, ns(0.06), mode="wrap"), ns(0.07), mode="wrap")
 gG, gS = (10 ** (float(os.environ.get(k, d)) / 20) for k, d in (("MUSIC", 0.0), ("SFX", 0.0)))
 mus = mus * gG; DIP = [0.0] * len(SY)                # DIP: dB the band gives way for one effect, for four frames
-CDIP = np.minimum.reduce([np.interp(FR - f, [-1.5, -.5, 3, 6], [0, -d, -d, 0]) for f, d in ((LAST, 4), (UGLY, 4), (TW, 3), (MASTER, 3))])      # the blow is the star: the band steps back for it
+CDIP = np.minimum.reduce([np.interp(FR - f, [-1.5, -.5, 3, 6], [0, -d, -d, 0]) for f, d in ((SLAM, 3), (SLABSO, 3), (TIME_, 3), (FOLDED, 0))])      # the blow is the star: the band steps back for it
 def musk():                                          # the band, making room where an effect needs it
     e = np.zeros(TOTAL * 4)
     for (f, *_), d_ in zip(SY, DIP):
         if d_: i0 = int(round((f - .75) * 4)); k = np.arange(i0, i0 + 18) % len(e); e[k] = np.minimum(e[k], -d_)
     return 10 ** ((CDIP + ndimage.gaussian_filter1d(np.interp(FR * 4, np.arange(len(e)), e, period=len(e)), ns(.006), mode="wrap")) / 20)
-DRYK = envf([(0, 1), (LAUGH, .5), (LEAF - .5, 0), (FALL - .5, 0), (FALL, .25), (FALLEN - 2, .1), (FALLEN, 0), (RESTACK - .5, 0), (RESTACK + 1, 1), (TOTAL, 1)])      # the last laugh is dry
+DRYK = envf([(0, 1), (SLOTHCUT - .5, 1), (SLOTHCUT, .15), (BOING, .5), (CUTS[2], 1), (SPLASH, .6), (WHIPEND, 0), (BLINK - .5, 0), (BLINK, .4), (WALL, 1), (TOTAL, 1)])      # Too SLOW! and the pause of the last laugh are dry
 def render():
     x = bus()
     for f, nm, y, gg, p, how in SY: P(x, y, F(how[1] if isinstance(how, tuple) else f), gg * gS, p)
     return x, x + .055 * DRYK * circ(lambda z: convolve_st(z, WET), x * DRYK)
 HK = np.zeros(N)                                     # under a big word its hit keeps its first blow (85 ms), the ringing after it makes room
-for f in HITS: HK = np.maximum(HK, np.interp(TIME - F(f), [-.03, -.008, .085, .16] if f != MASTER else [-.03, -.008, .12, .22], [0, 8, 8, 0] if f != MASTER else [0, 9, 9, 0]))
-for f in (WIDE, LOVE, YOUR): HK = np.maximum(HK, np.interp(TIME - F(f), [-.02, -.006, .055, .085], [0, 6, 6, 0]))      # the sour stop, the hearts, the melting
+for f in HITS: HK = np.maximum(HK, np.interp(TIME - F(f), [-.03, -.008, .085, .16] if f != FOLDED else [-.03, -.008, .26, .40], [0, 8, 8, 0] if f != FOLDED else [0, 9, 9, 0]))
+for f in (BOING, FACE, LEAN): HK = np.maximum(HK, np.interp(TIME - F(f), [-.02, -.006, .055, .085], [0, 6, 6, 0]))      # the spring, FACE!, SEVEN
 FRW = set()
 SOS = signal.butter(2, 180, "lowpass", fs=SR, output="sos"); SO15 = signal.butter(4, 15500, "lowpass", fs=SR, output="sos"); SOX = signal.butter(3, 6000, "highpass", fs=SR, output="sos")
 IW = [(ns(w["s"]), ns(w["e"])) for w in words]
@@ -292,7 +293,7 @@ def curve_g(g):                                      # per-word gains (dB) -> a 
     xs, ys = [], []
     for i, w in enumerate(words):
         nx = words[i + 1]["s"] if i + 1 < len(words) else words[0]["s"] + N / SR; we = WEND[i]; xs += [w["s"], we]; ys += [g[i], g[i]]; gap = nx - we
-        if gap > 0.16: r = min(0.12, gap * 0.4); xs += [we + r, nx - r * 0.7]; ys += [0, 0]
+        if gap > 0.145: r = min(0.12, gap * 0.4); xs += [we + r, nx - r * 0.7]; ys += [0, 0]
     xs, ys = np.array(xs), np.array(ys); o = np.argsort(xs, kind="stable"); c = np.interp(TB_, xs[o], ys[o], period=N / SR); return np.minimum(c + HKB, np.maximum(c, 0))
 fine = lambda c: np.interp(TIME, TB_, c, period=N / SR)
 speech = lambda x: bp(x, 300, 5000)                  # THE SPEECH BAND
@@ -317,7 +318,9 @@ def make_bed():
     g, gb = np.zeros(len(words)), np.zeros(len(words))      # g: the whole bed under a word; gb: the bass alone (a drum must not push the tune away)
     for it_ in range(110):
         a_, b_, G3 = ratio2(curve_g(g), curve_g(gb)); d, dF = a_ - want, b_ - FULL_
-        if (d > -0.05).all() and (dF > -0.05).all(): break
+        room_ = np.array([i in HITW for i in range(len(g))]) & (d > .3) & (dF > .3) & (g < 0)      # (under a big blow no decibel is given away)
+        if (d > -0.05).all() and (dF > -0.05).all() and (not room_.any() or it_ > 60): break
+        g = np.where(room_, np.minimum(0, g + .5 * np.minimum(d, dF)), g)
         if it_ == 30:                                  # (something loud sits under the breath of this word: hold the bed down to its very end)
             for i in np.nonzero((d < -.05) | (dF < -.05) | (g < -14))[0]:
                 if WEND[i] < words[i]["e"]: WEND[i] = words[i]["e"]; g[i] = gb[i] = 0
@@ -328,25 +331,28 @@ def make_bed():
     B = sum(fine(q) * x for q, x in zip(G3, T3_)); global MUSB; MUSB = mus * mk * 10 ** (fine(curve_g(g)) / 20)      # MUSB: the music alone, as it sits in the mix
     return dry_, sfx, bed, g, circ(lambda z: signal.sosfiltfilt(SO15, z, axis=-1), guard(B))
 BANDS = [(80, 200), (200, 450), (450, 1000), (1000, 2200), (2200, 5000), (5000, 9000)]
-def audible(B, g):                                   # per effect: how far it stands out of everything else in its best octave band (dB)
+cd = lambda a, b: (a - b + TOTAL / 2) % TOTAL - TOTAL / 2      # frames from b to a, over the loop
+CHORDS = [CHEER + q * (FOLDED - CHEER) / 2 for q in (3, 4)]      # (the two big chords inside the full theme count as the next blow)
+def audible(B, g, mono=False):                                   # per effect: how far it stands out of everything else in its best octave band (dB)
     cg_ = curve_g(g); CV = [10 ** (-1.5 * duck / 20) * 10 ** (fine(q * cg_) / 20) for q in (.45, 1.0, KXB)]; aud = []      # (bass, middle and highs give way differently, see make_bed)
     for k, (f, nm, x, gg, p, how) in enumerate(SY):
         if isinstance(how, tuple): a0_, L2 = ns(F(f - 2)), ns(F(4))
-        else: nx_ = min([(f2 - f) % TOTAL for f2, _, _, _, _, h2 in SY if 1.5 < (f2 - f) % TOTAL < 400 and not isinstance(h2, tuple)] + [9]); a0_, L2 = ns(F(f)), ns(min(.12, F(nx_), max(.045, len(x) / SR)))      # (until the next effect starts; a click of 20 ms is measured over 45 ms, not over 120)
+        else: nx_ = min([(f2 - f) % TOTAL for f2, _, _, _, _, h2 in SY if 1.5 < (f2 - f) % TOTAL < 400 and not isinstance(h2, tuple)] + [9]); nx_ = min([nx_] + [q - f for q in CHORDS if q - f > 1.5]); a0_, L2 = ns(F(f)), ns(min(.12, F(nx_), max(.045, len(x) / SR)))      # (until the next effect starts; a click of 20 ms is measured over 45 ms, not over 120)
         wins = [(a0_, L2)]
         own = np.zeros((2, L2))                       # everything that belongs to this one moment (+-1.5 frames)
         for f2, nm2, x2, g2, p2, h2 in SY:
-            if abs(f2 - f) <= 1.5:
-                o2 = ns(F(h2[1] if isinstance(h2, tuple) else f2)) - a0_; k_ = np.arange(max(0, o2), min(L2, o2 + len(x2)))
+            if abs(cd(f2, f)) <= 1.5:
+                o2 = ns(F(f + cd(h2[1] if isinstance(h2, tuple) else f2, f))) - a0_; k_ = np.arange(max(0, o2), min(L2, o2 + len(x2)))
                 own[:, k_] += pan(x2[k_ - o2] * g2 * gS, p2)
         idx = (np.arange(L2) + a0_) % N; BI = B[:, idx]; res = []
+        if mono: own, BI = own.mean(0)[None], BI.mean(0)[None]
         for w0, wl_ in wins: s_ = slice(w0 - a0_, w0 - a0_ + wl_); res.append(max(rms(bp(own[:, s_] * CV[j][idx][s_], *q)) - rms(bp(BI[:, s_] - own[:, s_] * CV[j][idx][s_], *q)) for q, j in zip(BANDS, (0, 1, 1, 1, 1, 2))))
         aud.append((min(res), nm, f, k))
     return aud
 WIN12 = 8
-def peakof(B):                                       # the loudest 8 frames of the music: MASTERPIECE!, and anywhere else
+def peakof(B):                                       # the loudest 8 frames of the music: SYMMETRICAL!, and anywhere else
     e = np.mean(B[:, :N // 1600 * 1600].reshape(2, -1, 1600) ** 2, axis=(0, 2)); w = np.convolve(np.concatenate([e, e[:WIN12]]), np.ones(WIN12) / WIN12, "valid")[:TOTAL]; w = 10 * np.log10(w + EPS)
-    ins = np.zeros(TOTAL, bool); ins[MASTER - 5:NOTBAD] = True; return float(w[ins].max()), float(w[~ins].max()), int(np.argmax(np.where(ins, w, -99))), int(np.argmax(np.where(ins, -99, w)))
+    ins = np.zeros(TOTAL, bool); ins[FOLDED - 5:END] = True; return float(w[ins].max()), float(w[~ins].max()), int(np.argmax(np.where(ins, w, -99))), int(np.argmax(np.where(ins, -99, w)))
 GF = os.path.join(CACHE, "gains.json"); seen_ = {}
 KEY = [f"{s_[1]}|{seen_.setdefault(s_[1], []).append(0) or len(seen_[s_[1]])}" for s_ in SY]      # an effect is known by its name and its turn
 def balance(steps=26, floor=3.0, aim=4.5, cap=8.0): # THE SCRIPT FINDS ITS OWN GAINS: a drowned effect is lifted first; near its cap (or if lifting did not help) the band dips for it and its louder neighbours step back
@@ -364,12 +370,12 @@ def balance(steps=26, floor=3.0, aim=4.5, cap=8.0): # THE SCRIPT FINDS ITS OWN G
         if not low or done: break
         if it == steps - 2 or (stale >= 5 and not done): _, gs_, dp_ = best; [s_.__setitem__(3, q) for s_, q in zip(SY, gs_)]; DIP[:] = dp_; done = True; continue      # (the best one found, once more, for the checks)
         for a_, k in low:
-            f = SY[k][0]; need = min(aim - a_, 4); same_f = [j for j in range(len(SY)) if abs(SY[j][0] - f) <= 1.5]; stuck = k in prev and a_ < prev[k] + .4
+            f = SY[k][0]; need = min(aim - a_, 4); same_f = [j for j in range(len(SY)) if abs(cd(SY[j][0], f)) <= 1.5]; stuck = k in prev and a_ < prev[k] + .4
             SY[k][3] = min(SY[k][3] * 10 ** (need / 20), G0[k] * 10 ** (cap / 20))
-            if stuck or SY[k][3] >= G0[k] * 10 ** (3 / 20): DIP[k] = max(DIP[k], min(DIP[k] + 1.5 * need, 5 if it < 9 else 7))      # (a deeper dip only when nothing else helps)
+            if stuck or SY[k][3] >= G0[k] * 10 ** (3 / 20): DIP[k] = max(DIP[k], min(DIP[k] + 1.5 * need, 1 if FOLDED <= f < END else 5 if it < 9 else 7))      # (a deeper dip only when nothing else helps)
             if stuck and it > 3:
                 for j in range(len(SY)):              # louder neighbours that ring into it (or a sweep over it): a step back, at most 4 dB
-                    if j not in same_f and min(abs(SY[j][0] - q) for q in BIG) > 1.5 and -9 <= SY[j][0] - f <= 5: SY[j][3] = max(SY[j][3] * 10 ** (-1.0 / 20), G0[j] * 10 ** (-4 / 20))
+                    if j not in same_f and min(abs(cd(SY[j][0], q)) for q in BIG) > 1.5 and -9 <= cd(SY[j][0], f) <= 5: SY[j][3] = max(SY[j][3] * 10 ** (-1.0 / 20), G0[j] * 10 ** (-4 / 20))
         prev = {k: a_ for a_, _, _, k in aud}
     lift = [(round(20 * np.log10(s_[3] / q), 1), round(d_, 1), s_[1] or "-", s_[0]) for s_, q, d_ in zip(SY, G0, DIP) if abs(20 * np.log10(s_[3] / q)) > .1 or d_]
     if not JIT: json.dump({key: [round(20 * np.log10(s_[3] / q), 3), round(d_, 3)] for key, s_, q, d_ in zip(KEY, SY, G0, DIP)}, open(GF, "w"))
@@ -409,7 +415,7 @@ chk("true peak after AAC 256k <= -1.5", aP <= -1.5, aP)
 rs, rf = ratios(B), ratiosF(B); i, j = int(np.argmin(rs)), int(np.argmin(rf))
 print("word margins (speech band / full band, dB): " + " ".join(f"{w['w']}{a:.0f}/{b:.0f}" for w, a, b in zip(words, rs, rf)))
 chk("voice >= 9 dB over the bed in the speech band (300-5000 Hz), every word", rs.min() >= 9, f"worst {rs.min():.1f} ({words[i]['w']}), median {np.median(rs):.1f}"); chk("  full band (bass included) >= 6 dB (the words spoken into a big blow >= 2)", (rf >= FULL_ - .5).all(), f"worst {rf.min():.1f} ({words[j]['w']}), closest to its limit: {words[int(np.argmin(rf - FULL_))]['w']} {rf[int(np.argmin(rf - FULL_))]:.1f}")
-l0 = rms(v[:, IW[0][0]:IW[0][1]]) - np.median([rms(v[:, p:q]) for p, q in IW]); chk("first word 'This' clear", rs[0] >= 11 and l0 > -4, f"{rs[0]:.1f} dB over, {l0:+.1f} dB vs the median word")
+l0 = rms(v[:, IW[0][0]:IW[0][1]]) - np.median([rms(v[:, p:q]) for p, q in IW]); chk("first word 'Quick!' clear", rs[0] >= 11 and l0 > -4, f"{rs[0]:.1f} dB over, {l0:+.1f} dB vs the median word")
 spread = lambda x: float(np.max(x) - np.min(x)); chk("the voice sounds like one take (phrase spread <= 5 dB)", spread(lv2) <= 5, f"{spread(lv):.1f} -> {spread(lv2):.1f} dB")
 sj = np.abs(mx[:, 0] - mx[:, -1]).max(); typ = np.percentile(np.abs(np.diff(mx[:, -ns(0.1):])), 99); h = hp(np.concatenate([mx[:, -SR:], mx[:, :SR]], 1), 9000); e = lambda a_, b_e: rms(h[:, SR + ns(a_):SR + ns(b_e)])
 chk("loop seam clean (step <= normal steps; no click in the last 1 ms)", sj <= max(typ, 0.01) and e(-0.001, 0) <= e(-0.05, 0) + 9, f"step {sj:.4f} vs p99 {typ:.4f}; >9k last ms {e(-.001, 0):.0f} vs last 50 ms {e(-.05, 0):.0f} dB")
@@ -427,33 +433,54 @@ def chroma(a_, b_e, x=None, lo=100):
     s_ = (mus if x is None else x)[:, np.arange(ns(F(a_)), ns(F(b_e))) % N].mean(0); z = np.abs(np.fft.rfft(s_ * np.hanning(len(s_)))) ** 2; f_ = np.fft.rfftfreq(len(s_), 1 / SR); o_ = np.zeros(12); q_ = (f_ > lo) & (f_ < 2400)
     np.add.at(o_, np.round(69 + 12 * np.log2(f_[q_] / 440)).astype(int) % 12, z[q_]); return o_ / np.linalg.norm(o_)
 tot = mus * g_; mub = MUSB * g_; L3 = lambda x: np.array([rms(x[:, ns(F(f)):ns(F(f + 3))]) for f in range(TOTAL - 2)]); m3, b3, dry3 = L3(mx), L3(b1), L3(DRYSFX); top = lambda x, f: float(x[max(0, f - 1):f + 3].max())
-med = float(np.median(b3)); bl = {n_: top(b3, f) for n_, f in (("the last block", LAST), ("UGLY", UGLY), ("TWENTY-THREE", TW), ("MASTERPIECE", MASTER), ("the crash", CRASH))}
+med = float(np.median(b3)); bl = {n_: top(b3, f) for n_, f in (("SLAM", SLAM), ("the slabs are open", SLABSO), ("TIME!", TIME_), ("SYMMETRICAL!", FOLDED), ("SPLASH", SPLASH))}
 chk("big moments clearly bigger: every big blow >= 9 dB over the median of the bed", min(bl.values()) >= med + 9, f"median {med:.1f} dB; " + ", ".join(f"{k_} {q:.1f}" for k_, q in bl.items()))
-t3 = np.argsort(-b3)[:12]; chk("the loudest places of the bed are big moments (nothing small sticks out)", all(any(-3 <= t_ - q <= 14 for q in (*BIG, FLIP01)) or MASTER <= t_ < NOTBAD for t_ in t3), f"frames {sorted(t3.tolist())}")
-km_ = momentary(np.concatenate([mx, mx[:, :ns(.4)]], 1), 1 / 30); mo_ = km_[:TOTAL - 12]; m_in, m_out = mo_[MASTER - 6:NOTBAD - 6].max(), np.delete(mo_, np.arange(MASTER - 12, NOTBAD)).max(); chk("MASTERPIECE! is the biggest blow of the film (bed), and with the voice it is within 2 LU of the loudest shouted word", bl["MASTERPIECE"] >= max(bl.values()) and m_in > m_out - 2, f"loudest elsewhere at frame {int(np.argmax(np.where((np.arange(len(mo_)) >= MASTER - 12) & (np.arange(len(mo_)) < NOTBAD), -99, mo_)))}; bed {bl['MASTERPIECE']:.1f} vs {max(q for k_, q in bl.items() if k_ != 'MASTERPIECE'):.1f} dB; mix {m_in:.1f} vs {m_out:.1f} LUFS")
+t3 = np.argsort(-b3)[:12]; chk("the loudest places of the bed are big moments (nothing small sticks out)", all(any(-3 <= t_ - q <= 14 for q in BIG) or FOLDED <= t_ < END or t_ >= WSTOP - 3 for t_ in t3), f"frames {sorted(t3.tolist())}")
+km_ = momentary(np.concatenate([mx, mx[:, :ns(.4)]], 1), 1 / 30); mo_ = km_[:TOTAL - 12]; m_in, m_out = mo_[FOLDED - 6:END - 6].max(), np.delete(mo_, np.arange(FOLDED - 12, END)).max(); chk("SYMMETRICAL! is the biggest blow of the film (bed), and with the voice it is within 2 LU of the loudest shouted word", bl["SYMMETRICAL!"] >= max(bl.values()) and m_in > m_out - 2, f"bed {bl['SYMMETRICAL!']:.1f} vs {max(q for k_, q in bl.items() if k_ != 'SYMMETRICAL!'):.1f} dB; mix {m_in:.1f} vs {m_out:.1f} LUFS")
 def domf(x, a_, L, lo=60, hi=6000): s_ = x[ns(F(a_)):ns(F(a_)) + ns(L)]; z = np.abs(np.fft.rfft(s_ * np.hanning(len(s_)), 1 << 16)); f_ = np.fft.rfftfreq(1 << 16, 1 / SR); z[(f_ < lo) | (f_ > hi)] = 0; return float(f_[int(z.argmax())])
-drop = lambda f, a_=1, b_e=6: (lvb(f - 5, f - .3, tot), lvb(f + a_, f + b_e, tot)); lvs = lambda a_, b_e: rms(dry3b[:, ns(F(a_)):ns(F(b_e))]); dry3b = DRYSFX * g_
-d0, d1 = lvb(WIDE + .1, WIDE + 6, SC["sour"] + SC["hook"]) + gain, lvb(WIDE + 8, WIDE + 11, SC["sour"] + SC["hook"]) + gain; pc = chroma(WIDE, WIDE + 6); half = sum(pc[k] * pc[(k + 1) % 12] for k in range(12)) / sum(chroma(LAST, LAST + 6)[k] * chroma(LAST, LAST + 6)[(k + 1) % 12] for k in range(12))
-chk("TERRIBLE!: a sour stop (twice as many rubbing semitones as the proud chord before; the band is >= 12 dB down 8 frames later)", half > 2 and d1 < d0 - 12, f"{half:.1f} times; {d0:.1f} -> {d1:.1f} dB")
-MAJ = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88]); MIN = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17]); hist = np.bincount([m_ % 12 for _, m_, d_ in score.CROOK], [d_ for *_, d_ in score.CROOK], 12); kc = sorted(((np.corrcoef(np.roll(p_, k), hist)[0, 1], f"{'C C# D Eb E F F# G Ab A Bb B'.split()[k]} {n_}") for p_, n_ in ((MAJ, "major"), (MIN, "minor")) for k in range(12)), reverse=True); chk("the crooked tune is in a major key (Krumhansl profile)", kc[0][1].endswith("major"), kc[:2])
-off_ = [100 * (12 * np.log2(domf(I.chairbar(m_, rng(3)), 0, .3, 150, 1500) / I.m2f(m_))) for _, m_, _ in score.CROOK]; chk("the chair's bars are slightly out of tune (5 to 30 cents each, up and down) and always by the same amount", 4 <= min(map(abs, off_)) and max(map(abs, off_)) <= 30 and min(off_) < 0 < max(off_), np.round(off_).astype(int).tolist())
-l1, l2 = lvb(CROOKED, CUTS[2], mus), lvb(LOVE, ZERO - 1, mus); chk("LOVE it!: the lush strings are much bigger than the chair alone (music, >= 6 dB)", l2 >= l1 + 6, f"{l1 + gain:.1f} -> {l2 + gain:.1f} dB")
-z_ = lvb(ZERO + .3, WEIRD - 7, tot); chk("0.0: the score board cuts the music off (none from the flap to the weird part)", z_ < -60, f"music {z_:.0f} dB")
-dn = [s_ for s_ in SY if "JUDGE" in s_[1]]; dp_ = [domf(s_[2], 0, .4, 100, 1500) for s_ in dn]; chk("the judge has one flat note; for 0.1 it is a semitone better", len(dn) == 2 and abs(12 * np.log2(dp_[1] / dp_[0]) - 1) < .15, np.round(dp_, 1).tolist())
-cr_ = float(chroma(CROOKED, BUILT_) @ chroma(WEIRD + 1, STUDY)); chk("'Now the weird part' changes the harmony (pitch-class likeness to the chair's tune < 0.5) and sinks (centre of the music lower)", cr_ < .5 and cenf(mus, WEIRD + 1, STUDY) < cenf(mus, CROOKED, BUILT_), f"{cr_:.2f}; {cenf(mus, CROOKED, BUILT_):.0f} -> {cenf(mus, WEIRD + 1, STUDY):.0f} Hz")
-pf = lambda a_, b_e: float(np.mean([.0] + [1.0 * (("fold" in s_[1]) or ("paper" in s_[1]) or ("page" in s_[1]) or ("sheet" in s_[1]) or ("packet" in s_[1]) or ("bird" in s_[1]) or ("elephant" in s_[1]) or ("frog" in s_[1])) for s_ in SY if a_ <= s_[0] < b_e and s_[1]])); chk("the paper world is made of paper (>= 60 % of its effects until the animals stand there)", pf(STUDY, STRANGE) >= .6, f"{100 * pf(STUDY, STRANGE):.0f} %")
-lc_ = next(s_ for s_ in SY if s_[1] == "one limp chord")[2]; ce = [cenf(st(lc_), a_, a_ + 4) for a_ in (0, 12)]; chk("UGLY!: the chord goes limp (it sinks and fades)", ce[1] < ce[0] * .9 and rms(lc_[ns(F(13)):]) < rms(lc_[:ns(F(6))]) - 6, f"centre {ce[0]:.0f} -> {ce[1]:.0f} Hz")
-one, sh_ = next(s_ for s_ in SY if "one tiny coin" in s_[1]), [s_ for s_ in SY if s_[1] == "a real little coin shower"][0]
-def strokes(x): e_ = np.sqrt(np.maximum(ndimage.uniform_filter1d(hp(np.concatenate([np.zeros(2400), x, np.zeros(480)]), 2000) ** 2, 96), 0))[::48]; d_ = np.maximum(np.diff(np.log(e_ + .02 * e_.max())), 0); return len(signal.find_peaks(d_, height=.25, distance=8)[0])
-n1, n2 = strokes(one[2]), strokes(sh_[2]); chk("five CENTS! is ONE tiny coin, TWENTY-THREE! a real shower (>= 12 strokes in each of three voices) and >= 10 dB bigger", n1 == 1 and n2 >= 12 and lvs(TW, TW + 3) > lvs(CENTS + 3, CENTS + 5) + 10, f"{n1} vs {n2} strokes; {lvs(CENTS + 3, CENTS + 5):.1f} -> {lvs(TW, TW + 3):.1f} dB (effects)")
-r1, r2 = lvb(BRAIN + 1, BRAIN + 8, SC["roll"]), lvb(MASTER - 6, MASTER - .5, SC["roll"]); chk("the drum roll grows into MASTERPIECE! (>= 6 dB)", r2 > r1 + 6, f"{r1 + gain:.1f} -> {r2 + gain:.1f} dB")
-inn, out, wi, wo = peakof(mub); chk("MASTERPIECE! is the biggest musical moment of the mix (8-frame level of the music, >= 2 dB over all others)", inn >= out + 2, f"frames {wi}-{wi + 8}: {inn:.1f} dB, next best elsewhere {out:.1f} dB at {wo}")
-ex = {k_: float(momentary(np.concatenate([np.zeros((2, SR // 2)), SC[k_], np.zeros((2, SR // 2))], 1)).max()) for k_ in SC}; chk("in the score MASTERPIECE!, TWENTY-THREE! and LOVE it! are the biggest, in this order", sorted(ex, key=ex.get)[-3:] == ["love", "p23", "master"], {k_: round(q, 1) for k_, q in sorted(ex.items(), key=lambda q: -q[1])[:6]})
-nm_ = lvb(LAUGH, RESTACK, tot); chk("no music at all in the last laugh", nm_ < -70, f"music {nm_:.0f} dB")
-q0, q1 = lvb(LEAF - 1, LEAF, mx), lvb(LEAF, LEAF + min(1.5, max(CREAK - LEAF, 1) - .1), mx); chk("the leaf: light air, not a hole (between -52 and -32 dB), and the landing is almost nothing (2 to 14 dB over it)", -52 < q0 < -32 and 2 <= q1 - q0 <= 14, f"{q0:.1f} -> {q1:.1f} dB")
-cx = lvb(CRASH, CRASH + 4, mx); chk("the crash breaks the silence (>= 22 dB over it)", cx > q0 + 22, f"{q0:.1f} -> {cx:.1f} dB")
-pz_ = [lvb(x, x + 2, mx) for x in range(FALLEN + 4, FLIP01 - 1)]; nq = [s_[1] for s_ in SY if FALLEN + 1 < s_[0] < FLIP01 - .5]; chk("the long comic pause: only air and two tiny things (between -52 and -26 dB), then the flap (>= 12 dB over it)", -52 < min(pz_) and max(pz_) < -26 and len(nq) <= 2 and top(m3, FLIP01) > np.median(pz_) + 12, f"{min(pz_):.1f} .. {max(pz_):.1f} dB, flap {top(m3, FLIP01):.1f} dB; {nq}")
-bl_ = sorted(q["filmFrame"] if q["filmFrame"] > 400 else q["filmFrame"] + TOTAL for q in C["hook"]["blocks"]); chk("the blocks stack through the seam: eight pitched knocks, no gap over 3 frames, each heard", len(bl_) == 8 and max(np.diff(bl_)) <= 3 and min(a_ for a_, nm, *_ in aud if nm.startswith("block:")) >= 2 and abs(top(m3, TOTAL - 4) - top(m3, 1)) < 12, f"frames {bl_}; mix {top(m3, TOTAL - 4):.1f} | {top(m3, 1):.1f} dB")
+name_ = lambda t_: [s_ for s_ in SY if t_ in s_[1]]
+def lr(x, a_, b_e): i_ = np.arange(ns(F(a_)), ns(F(b_e))) % N; return rms(x[0, i_]) - rms(x[1, i_])      # > 0: more from the left (dB)
+# --- LEFT AND RIGHT ARE CORRECT
+hops_ = [lr(hp(SC["hook"], 500), f, f + 2) for f in range(TICK0 - 2 * BT["tickN"], BUZZ - 1, BT["tickN"])]; chk("the quiz clock hops left, right, left ... (music, >= 4 dB to the right side each time)", len(hops_) >= 6 and all(q * (-1) ** k >= 4 for k, q in enumerate(hops_)), np.round(hops_).astype(int).tolist())
+wrong_, n_lr = [], 0
+def where(who, f): return XS[who][int(round(f)) % TOTAL]
+SIDES = [("GOLD", "gold"), ("THE PUDDING wobbles", "pudding"), ("left gate flies", "gold"), ("right gate flies", "pudding")]
+for f, nm, x, gg, p, how in SY:
+    sx_ = next((where(w, f) for t_, w in SIDES if t_ in nm), None)
+    if "sloth blinks" in nm: sx_ = where("sloth", f)
+    if "cube lands" in nm: sx_ = MV["cubes"][sum(1 for s_ in name_("cube lands") if s_[0] < f)]
+    if nm.startswith("lamp") : sx_ = C["rowX"][int(nm[5]) - 1]
+    if nm.startswith("tile"): sx_ = MV["tilesX"][int(nm[5]) - 1]
+    if sx_ is None or abs(sx_) < .1: continue
+    n_lr += 1; m_ = pan(x[:4800], p); d_ = rms(m_[0]) - rms(m_[1])
+    if d_ * -sx_ <= 0 or abs(d_) < 1: wrong_.append((nm, f, round(sx_, 2), round(d_, 1)))
+chk(f"what is left in the picture sounds from the left, what is right from the right ({n_lr} sounds against their live screen x)", n_lr >= 18 and not wrong_, wrong_ or "all correct")
+l_, r2_ = name_("LEFT: pling")[0], name_("RIGHT: exactly")[0]; chk("LEFT and RIGHT are the same pling, one on each side", np.allclose(l_[2], r2_[2]) and l_[4] == -r2_[4] < 0, f"pan {l_[4]} / {r2_[4]}")
+def path_(t_): z = [k for k, s_ in enumerate(SY) if t_ in s_[1]][0]; a_, b_ = (SY[z][2] * SY[z][3], SY[z + 1][2] * SY[z + 1][3]); q = len(a_) // 4; return rms(a_[:q]) - rms(b_[:q]), rms(a_[-q:]) - rms(b_[-q:])
+pa, pb = path_("gold gate's side of it"), path_("pudding gate's side of it"); chk("the wall turns: the gold side travels right -> left, the pudding side left -> right (as in the picture)", pa[0] < -3 and pa[1] > 3 and pb[0] > 3 and pb[1] < -3, np.round([*pa, *pb], 1).tolist())
+for a_, b_e in C["mirror"]["swaps"]: z = sum(pan(SY[k][2] * SY[k][3], SY[k][4])[:, :ns(F(b_e - a_)) - 2] for k in TRAVEL if SY[k][0] == a_); chk(f"the halves change places ({a_}-{b_e}): swap the loudspeakers and NOTHING changes", np.abs(z[0] - z[1]).max() < 1e-9 * max(1, np.abs(z).max()) + 1e-12, f"largest difference {np.abs(z[0] - z[1]).max():.1e}")
+M_ = list(zip(score.MIRT, score.MIRROR, score.MIRP)); a_, b_ = C["shots"][10]["a"], C["shots"][11]["a"]; i_ = np.arange(ns(F(a_)), ns(F(b_)) - ns(F(.1))); e_ = np.sqrt(np.maximum(ndimage.uniform_filter1d(hp(SC["same"][:, i_], 300) ** 2, ns(.03), axis=1), 0)); on_ = ndimage.gaussian_filter1d(np.maximum(np.diff(e_[:, ::480], axis=1), 0), 2, axis=1); n_ = int(round((b_ - a_) * SPF / 480)); cen = lambda q: q[:, :n_ - 1]
+rev = on_[::-1, ::-1]; best_ = max(float(np.corrcoef(on_[:, max(0, k):min(on_.shape[1], on_.shape[1] + k)].ravel(), rev[:, max(0, -k):min(on_.shape[1], on_.shape[1] - k)].ravel())[0, 1]) for k in range(-6, 7)); nosw = max(float(np.corrcoef(on_[:, max(0, k):min(on_.shape[1], on_.shape[1] + k)].ravel(), on_[:, ::-1][:, max(0, -k):min(on_.shape[1], on_.shape[1] - k)].ravel())[0, 1]) for k in range(-6, 7))
+chk("SAME: a palindrome: backwards in time AND left/right swapped it is itself (notes, times and places; measured: the note starts of the left loudspeaker = those of the right one backwards, likeness > 0.9, and clearly less without the swap)", all(abs(M_[k][0] + M_[-1 - k][0]) < 1e-9 and M_[k][1] == M_[-1 - k][1] and M_[k][2] == -M_[-1 - k][2] for k in range(len(M_))) and best_ > .9 and nosw < best_ - .3, f"likeness {best_:.2f}, without the swap {nosw:.2f}")
+bs = [float(rms((mus * g_)[0, ns(F(f)):ns(F(f + 5))]) - rms((mus * g_)[1, ns(F(f)):ns(F(f + 5))])) for f in range(FOLDED, END - 5, 5)]; Lm, Rm = (SC["master"][:, ns(F(FOLDED)):ns(F(END))]); cc_ = float(np.corrcoef(Lm, Rm)[0, 1]); chk("SYMMETRICAL!: the theme comes equally from both sides (<= 1 dB apart all the time) and is wide (two choirs, not one: likeness of the sides 0.1 .. 0.9)", max(map(abs, bs)) <= 1 and .1 < cc_ < .9, f"{np.round(bs, 1).tolist()} dB, likeness {cc_:.2f}")
+# --- MONO: a phone speaker plays left + right as one
+mono = mx.mean(0); im = integrated(st(mono)) - integrated(mx); w_ = ns(.1); ml = np.array([rms(mono[k:k + w_]) - rms(mx[:, k:k + w_]) for k in range(0, N - w_, w_ // 2)]); chk("mono: nothing cancels (whole film <= 1.5 LU quieter, no 0.1 s more than 3.5 dB; one side alone = 3)", im > -1.5 and ml.min() > -3.5, f"{im:.2f} LU, worst 0.1 s {ml.min():.1f} dB at frame {int(np.argmin(ml)) * w_ / 2 / SPF:.0f}")
+audm = audible(B, g, True); audm.sort(); chk("mono: every effect is still heard (>= 1.5 dB over everything else in one octave band)", audm[0][0] >= 1.5, [(a_[1], round(a_[2], 1), round(float(a_[0]), 1)) for a_ in audm[:5]]); vm = v.mean(0); bm = speech(np.stack([B.mean(0)] * 2)); rm_ = np.array([rms(vS[:, p:q]) - rms(bm[:, p:q]) for p, q in IW]); chk("mono: voice >= 9 dB over the bed in the speech band, every word", rm_.min() >= 9, f"worst {rm_.min():.1f}")
+# --- the scenes
+d0, d1 = lvb(BUZZ - 8, BUZZ, tot), lvb(SLOTHCUT + 1, CUTS[2] - .5, tot); chk("Too SLOW!: a dry stop (no music at all until THINK), and the spring is the star (>= 8 dB over the rest around it)", d1 < -60 and top(b3, BOING) > np.median(b3[SLOTHCUT + 1:BOING - 1]) + 8, f"music {d0:.0f} -> {d1:.0f} dB; bed {np.median(b3[SLOTHCUT + 1:BOING - 1]):.1f} -> {top(b3, BOING):.1f} dB")
+c4, c5, c6 = CUTS[2], CUTS[3], CUTS[4]; cr_ = float(chroma(0, BUZZ) @ chroma(SLABSO, c6)); chk("'Now the weird part' changes the harmony (pitch-class likeness to the hook < 0.5) and sinks (centre of the music lower)", cr_ < .5 and cenf(mus, WEIRD + 1, c6) < cenf(mus, 1, BUZZ), f"{cr_:.2f}; {cenf(mus, 1, BUZZ):.0f} -> {cenf(mus, WEIRD + 1, c6):.0f} Hz")
+fq_ = [s_[2] for s_ in name_("something falls")]; dn_ = [12 * np.log2(domf(x, 0, .1, 200) / domf(x[-ns(.09):], 0, .09, 100)) for x in fq_]; hi_f = [q[1] for q in score.FALLS]; chk("UP / gravity: every falling thing sinks in pitch (>= 6 semitones), the tune under it only goes down", len(fq_) == 4 and min(dn_) >= 6 and all(np.diff(hi_f) < 0), np.round(dn_, 1).tolist())
+sp_ = [q["f"] for q in C["eighth"]]; chk("FRONT: the music box sits on the turntable (a note for every eighth turn, >= 16 notes) and FACE! is a pling over it (>= 6 dB)", len([f for f in sp_ if f < FACE]) >= 16 and top(b3, FACE) > np.median(b3[SPIN0 + 8:FACE - 2]) + 6, f"{len(sp_)} notes; {np.median(b3[SPIN0 + 8:FACE - 2]):.1f} -> {top(b3, FACE):.1f} dB")
+ws_ = [C["shots"][11]["a"], C["office"]["drawersBack"][0], EVERY, SINGLE, TIME_]; wl_ = [chroma(f, f + 10, SC[f"w{k + 1}"], 280) for k, f in enumerate(ws_)]; lk = [float(wl_[0] @ q) for q in wl_[1:]]; chk("the office waltz starts again from the beginning, five times (pitch classes of the first 10 frames alike, >= 0.8)", min(lk) >= .8, np.round(lk, 2).tolist())
+e3 = [top(b3, f) for f in (EVERY, SINGLE, TIME_)]; chk("every / single / TIME!: three beats, each bigger (>= 2 dB each)", e3[1] >= e3[0] + 2 and e3[2] >= e3[1] + 2, np.round(e3, 1).tolist())
+od_ = C["shots"][17]["a"]; six_ = [domf(SC["six"].mean(0), LEAN + i * (od_ - LEAN) / 6 + .3, .09, 500, 900) for i in range(6)]; wn = domf(name_("one WRONG note")[0][2], .3, .12, 400, 900); chk("one in SEVEN: six equal notes (within 25 cents) and one wrong (more than a semitone off, and between the keys)", max(six_) / min(six_) < 2 ** (.25 / 12) and abs(12 * np.log2(wn / np.median(six_))) > 1, f"{np.round(six_, 0).tolist()} Hz, then {wn:.0f} Hz")
+inn, out, wi, wo = peakof(mub); chk("SYMMETRICAL! is the biggest musical moment of the mix (8-frame level of the music, >= 2 dB over all others)", inn >= out + 2, f"frames {wi}-{wi + 8}: {inn:.1f} dB, next best elsewhere {out:.1f} dB at {wo}")
+ex = {k_: float(momentary(np.concatenate([np.zeros((2, SR // 2)), SC[k_], np.zeros((2, SR // 2))], 1)).max()) for k_ in SC}; chk("in the score SYMMETRICAL! is the biggest by far", max(ex, key=ex.get) == "master", {k_: round(q, 1) for k_, q in sorted(ex.items(), key=lambda q: -q[1])[:5]})
+r1, r2 = lvb(GO, SPLASH - 1), lvb(SPLASH, SPLASH + 4); nm_ = lvb(SPLASH + .5, WALL, tot); chk("the last laugh: the run-up breaks off at the splash (no music at all until the wall turns), the splash is bigger (>= 3 dB)", nm_ < -60 and r2 >= r1 + 3, f"music {nm_:.0f} dB; run-up {r1:.1f}, splash {r2:.1f} dB")
+wb_ = name_("long comic wobble")[0]; zw = pan(wb_[2], 0).mean(0); fs_ = [domf(zw, k * .5, .05, 90, 2000) for k in range(int(len(zw) / SPF * 2) - 5)]; pr_ = 12 * np.log2(np.array(fs_) / I.m2f(60)); spw = np.abs(np.fft.rfft(zw)) ** 2; fw = np.fft.rfftfreq(len(zw), 1 / SR); hiw, low_ = (10 * np.log10(spw[q].sum() / spw.sum()) for q in (fw > 1800, fw < 150)); spl = name_("SPLASH")[0][2]; ss_ = np.abs(np.fft.rfft(spl)) ** 2; fs2 = np.fft.rfftfreq(len(spl), 1 / SR); his = 10 * np.log10(ss_[fs2 > 2500].sum() / ss_.sum())
+chk("THE PUDDING IS CLEAN: a pitched, springy wobble (>= 3 nods, nothing over 1.8 kHz above -30 dB, nothing low and rough under 150 Hz above -20 dB); the splash is a soft drum and a marimba (over 2.5 kHz < -25 dB: no hiss, nothing wet)", len(signal.find_peaks(pr_, prominence=.8)[0]) >= 3 and hiw < -30 and low_ < -20 and his < -25, f"{len(signal.find_peaks(pr_, prominence=.8)[0])} nods; {hiw:.0f} dB, {low_:.0f} dB; splash {his:.0f} dB")
+pz_ = [lvb(x, x + 1, mx) for x in range(int(WHIPEND) + 1, max(int(BLINK), int(WHIPEND) + 2))]; nq = [s_[1] for s_ in SY if WHIPEND < s_[0] < WALL - .5 and s_[1]]; bk = lvb(BLINK, BLINK + 3, mx); chk("the pause: only air (between -52 and -28 dB), then ONE sleepy note (8 to 26 dB over it)", -52 < min(pz_) and max(pz_) < -28 and len(nq) == 1 and 8 <= bk - np.median(pz_) <= 26, f"{min(pz_):.1f} .. {max(pz_):.1f} dB, the note {bk:.1f} dB; {nq}")
+wl4 = [lvb(f, f + 2, mx) for f in range(WALL, TOTAL - 1, 2)]; chk("the wall rumbles into frame 0 (it grows, no hole before the slam)", wl4[-1] > wl4[0] and min(wl4) > bk - 6, np.round(wl4, 1).tolist())
 # --- EVENT SYNC, measured on the signal: (1) where each sound really starts / peaks, (2) where it sits in the finished effects track (cross-correlation), (3) what is left audible in the bed
 STEM = DRYSFX / gS; bad, cor = [], []
 def onset(x, how):
@@ -471,15 +498,16 @@ for f, nm, x, gg, p, how in SY:
 worst = max(abs(onset(x, h_) - f if isinstance(h_, tuple) else onset(x, h_)) for f, nm, x, gg, p, h_ in SY); chk(f"event sync: all {len(SY)} effects start (sweeps on cuts: peak) within 1 frame", not bad, bad or f"worst {worst:.2f} frames")
 cor.sort(reverse=True); chk("event sync, found again in the finished effects track by cross-correlation: within 1 frame", cor[0][0] <= 1, [(c_[1], c_[2], round(c_[3], 2)) for c_ in cor[:3]])
 aud.sort(); chk("every effect stands clearly out of the rest of the bed in at least one octave band (>= 2 dB; the last films: 0)", aud[0][0] >= 2, [(a_[1], round(a_[2], 1), round(a_[0], 1)) for a_ in aud[:14]])
-need = {("event " + q["id"], q["f"]) for q in EV} | {("cut", a) for a in CUTS if a not in QUIETC} | {("chevron", f) for f in MV["bob"]} | {("hop", h["f"]) for h in C["hops"]} | {("landing", h["f"] + h["n"]) for h in C["hops"]} | {("head " + h["who"], h["f"]) for h in HEADS}
-need |= {("block " + q["block"], q["filmFrame"]) for q in C["hook"]["blocks"]} | {("pile " + q["block"], q["land"]) for q in C["laugh"]["blocksLand"]} | {(f"fold {w}", f) for w, fs in C["paper"]["folds"].items() for f in fs} | {("sheet " + w, f) for w, f in C["paper"]["sheetsLand"].items()} | {("pops open: " + w, f) for w, f in C["paper"]["popOpen"].items()}
-need |= {("animal lands", q["f"]) for q in MV["lands"]} | {("animal grows", q["f"]) for q in MV["prides"]} | {("maker melts", f) for f in C["paper"]["makersMelt"]} | {("board", C["paper"][k_][0]) for k_ in ("boardUp", "boardUp23", "five", "twentyThree")} | {("leaf swings", f) for f in MV["leafSwings"] if f < LEAF - 3}
-need |= {("beat " + k_, BT[k_]) for k_ in BT if k_ not in ("study", "end", "endF", "crooked", "wobbly", "folded", "pay", "made", "twenty", "price23", "thinks", "notBad", "look", "laugh", "koala2", "fallen", "restack", "master", "brain", "built", "five", "because", "strangers", "but", "koala", "weird", "leaf0")} | {("beat " + k_, BT[k_]) for k_ in ("built", "leaf0", "end")}
-have = np.array([s_[0] for s_ in SY]); miss = [q for q in sorted(need, key=lambda q: q[1]) if np.abs(have - q[1]).min() > 1.01]; chk(f"every listed picture event has a sound within 1 frame ({len(need)} checked)", not miss, miss or "none missing")
+need = {("event " + q["id"], q["f"] % TOTAL) for q in EV} | {("cut", a) for a in CUTS if a not in QUIETC} | {("chevron", f) for f in MV["bob"]} | {("hop", h["f"]) for h in C["hops"]} | {("landing", h["f"] + h["n"]) for h in C["hops"]} | {("head " + h["who"], h["f"]) for h in HEADS} | {("sign", q["f"]) for q in MV["signs"]}
+need |= {("sloth blinks", f) for f in C["sloth"]["blinks"]} | {("lands: " + q["what"], q["f"]) for q in C["cubes"]["lands"]} | {("tile", f) for f in C["hook"]["tiles"]} | {("lamp", f) for f in C["study"]["lamps"]} | {("swap starts", a_) for a_, _ in C["mirror"]["swaps"]} | {("step", f) for f in C["end"]["steps"]} | {("blob", f) for f in C["end"]["blobsLand"]} | {("drawers of picture", min(q["f"] for q in C["office"]["drawers"] if q["shot"] == s_)) for s_ in {q["shot"] for q in C["office"]["drawers"]}}
+need |= {("office", C["office"][k_]) for k_ in ("every", "single", "time", "dizzy")} | {("drawers back", f) for f in C["office"]["drawersBack"]} | {("study", C["study"][k_]) for k_ in ("boardLands", "seventhAlone", "looksBack", "looksAtUs")} | {("fountains", C["symmetrical"]["fountains"][0]), ("hat floats", C["cubes"]["hatFloats"][0]), ("question tiles", C["slow"]["thinkTiles"]), ("tile falls", C["slow"]["blockDown"][0])}
+need |= {("beat " + k_, BT[k_]) for k_ in BT if k_ not in ("tickN", "endF", "slothBlink", "weird", "look1", "spinEnd", "oneIn7", "wide", "cheer", "study", "office")}
+have = np.array([s_[0] for s_ in SY]); miss = [q for q in sorted(need, key=lambda q: q[1]) if np.minimum(np.abs(have - q[1]), TOTAL - np.abs(have - q[1])).min() > 1.01]; chk(f"every listed picture event has a sound within 1 frame ({len(need)} checked)", not miss, miss or "none missing")
 C2, MV2 = timing(); same_ = lambda a_, b_: all(a_[k] == b_[k] for k in a_ if k != "frames"); SAME = same_(C, C2) and MV == MV2; chk("the picture's timing did not change during this build", SAME, "same" if SAME else "changed")
 # --- the tunes against well-known ones and our last films (intervals in semitones, any key): longest shared run
 def notes(s): return np.diff([int(x) for x in s.split()]).tolist()
 KNOWN = {k_: notes(s) for k_, s in {
+    "(own film) Built crooked": "72 69 65 71 72 74 69 67 70 64 65", "(own film) Built march": "65 69 72 70 77 74 70 72 67 70 69 65", "(own film) Built paper": "78 74 81 79 73 76 74 69 71 78 76 74 79 73 74", "(own film) Built gala": "79 76 81 82 84 79 75 76 72", "Jeopardy": "67 72 67 60 67 72 67 67 72 67 72 76 74 72 71 69 68", "Lion Sleeps Tonight": "65 67 69 67 69 70 69 67 65 67 69 67", "El Condor Pasa": "64 69 68 69 71 72 71 72 74 76", "Good Bad Ugly": "69 74 69 74 69 65 67 62", "Jurassic Park": "70 69 70 65 63 70 69 70 65 63", "Bare Necessities": "67 69 72 76 74 76 74 72", "Game of Thrones": "67 60 63 65 67 60 63 65 62", "Zelda": "70 65 70 70 72 74 75 77", "Final Countdown": "73 71 73 66 74 73 74 73 71",
     "(own film) Eleven": "78 74 76 69 71 74 73 76 71 69 66 67", "(own film) Eleven city": "79 74 76 83 81 78 79 74 72 76 69", "(own film) Eleven salon": "77 81 79 76 72 74 82 81 79 76", "(own film) Eleven rescue": "69 74 71 76 78 73 81 78 83", "Pomp and Circumstance": "67 66 67 69 64 62 60 59 60 62 57 55", "Entry of the Gladiators": "72 71 72 71 70 71 70 69 68 69 68", "Colonel Bogey": "67 64 64 65 67 76 76 72", "Washington Post": "67 69 70 71 72 76 74 72 71 69 71 69", "Stars and Stripes": "75 75 74 73 74 75 75 74 75 74 75 77", "Liberty Bell": "67 64 64 63 64 65 64 64 62 62", "Champions": "65 64 65 60 57 62 57", "Champions League (Zadok)": "62 66 69 74 73 74 78", "Zarathustra": "60 67 72 76 75", "Trumpet Voluntary": "74 69 70 72 69 67 66 67 69 67 66 64 62", "Baby Elephant Walk": "60 64 67 72 74 72 69 67 72", "Hello Dolly": "60 64 67 69 67 64 69 67", "Thatll be Entertainment": "67 69 71 72 74 76 74 72", "Muppet Show": "72 72 69 71 69 71 67 72 72 69 71 69 67", "Mickey Mouse March": "67 67 67 69 71 72 69 67 72", "(own film) Crunch": "70 79 77 74 75 80 72 74 70 77 84 82 79 75 76 77 74 75", "(own film) Crunch study": "65 74 70 72 67 69 76 70 74 69 65", "(own film) Crunch gavotte": "74 79 71 72 74 67", "Imperial March": "55 55 55 51 58 55 51 58 55 62 62 62 63 58 54 51 58 55", "Dies irae": "65 64 65 62 64 60 62 62", "Toccata in D minor": "69 67 69 67 65 64 62 61 62", "Doggie in the Window": "71 71 69 67 62 64 62 64 67 71 71 71 69 71 69", "Funeral March (Chopin)": "58 58 58 58 61 60 60 58 58 57 58", "Funeral March of a Marionette": "61 66 66 65 66 68 61 66 66 65 66 68", "Pathetique": "67 72 72 74 75 76 77 68",
     "(own film) Petvoice": "62 68 69 65 74 72 70 67 69 64 65 61 62", "(own film) Petvoice toys": "62 68 69 66 74 73 71 67 69 64 66 61 62", "Three Little Birds": "76 74 72 72 72 76 74 72 72", "Banana Boat Song": "67 64 67 67 64 67 69 67 64", "La Paloma": "67 72 71 72 74 72 71 69", "Aloha Oe": "60 62 64 69 67 64 65 67", "Over the Rainbow": "60 72 71 67 69 71 72 60 69 67", "Drunken Sailor": "69 69 69 69 69 69 69 62 65 69 67 67 67 67 67 67 67 60 64 67", "Sailors Hornpipe": "79 78 79 67 67 79 78 79 83 79 83 86", "Pirates": "69 72 74 74 74 76 77 77 77 79 76 76 74 72 72 74", "Superman": "67 67 67 72 72 79 76 79 76 72 79", "Indiana Jones": "64 65 67 72 62 64 65 67 69 71 77", "Rocky": "64 67 69 69 71 67 69 64", "Close Encounters": "74 76 72 60 67", "Olympic Fanfare": "67 72 72 76 79 77 76 74 77 76", "Westminster": "71 67 69 62 62 69 71 67", "Under the Sea": "64 67 72 72 72 71 72 69 67 64", "Tequila": "67 70 72 70 72 70 67 65", "Jamaica Farewell": "67 67 67 65 64 65 67 64 62 62 65 64 62", "Twilight Zone": "68 69 68 64 68 69 68 64", "(own film) Cringe": "73 76 74 78 80 81 78 76 80 73 74 78 83 80 76 81 85 83 80 78 74 76 73 71 80 81",
     "Figaro Largo al factotum": "67 67 67 72 67 64 67 72 67 64 67 69 71 72 74", "Barber overture": "76 76 77 76 75 76 79 76 72 71 71 72 71 70 71 74 71 67", "William Tell galop": "67 67 67 67 67 72 74 76 67 67 67 67 72 76 76 74 71 67", "La donna e mobile": "76 76 76 79 77 74 74 74 74 77 76 72", "Libiamo": "65 74 74 72 70 69 70 74 72 65 65 74 74", "Toreador": "67 69 67 64 64 64 62 64 65 64", "Habanera": "74 73 72 72 71 70 69 69 69 68 67 66 65 64 65", "Ride of the Valkyries": "66 71 66 71 74 71 74 71 74 78 74 78 74 78 81 69 74 69 74 78", "Queen of the Night": "77 77 77 77 77 77 77 77 72 76 72 76 79 76 79 82 84", "Papageno": "67 72 72 74 74 76 72 79 79 77 76 74", "Non piu andrai": "72 72 67 64 60 67 67 67 72 72 72 74 74 74 76", "Figaro overture": "74 73 74 73 74 74 73 74 76 78 79 78 79 78 79 81 83", "Nessun dorma": "71 69 67 62 71 69 67 76 74 71", "Anvil Chorus": "64 71 71 71 69 71 73 71 69 68 66 64", "Aida march": "63 68 68 70 72 68 72 73 75 75 75 73 72 70", "Radetzky March": "74 74 74 74 73 74 75 74 74 74 74 73 74 71 74 72 69 66", "Wedding March": "72 72 72 72 71 66 69 67 65 62 67", "Bridal Chorus": "60 65 65 65 60 67 64 65", "Dance of the Hours": "80 76 76 80 76 76 80 81 80 78 78", "Swan Lake": "78 71 73 74 76 78 74 78 74 78 71 74 71 67 74 71", "O mio babbino": "68 70 72 80 75 73 72 73 70 72 68", "Light Cavalry": "69 69 69 74 69 69 69 74 69 69 69 74 76 77", "Nutcracker March": "74 74 74 74 76 74 76 78 74 78 79 81 78", "Beethoven 5": "67 67 67 63 65 65 65 62", "Sabre Dance": "69 69 69 69 69 69 69 68 67 66", "Barcarolle": "78 79 78 79 78 79 81 79 78", "Marriage: Voi che sapete": "70 65 70 72 74 72 70 75 74 72",
@@ -496,8 +524,8 @@ def run(a_, b_e): return max((next((q for q in range(min(len(a_) - i, len(b_e) -
 sims = sorted(((max(run(iv, x) for iv in IVS), n_) for n_, x in KNOWN.items()), reverse=True); chk("the tunes match no well-known one and none of the last films (shared interval run < 5)", sims[0][0] < 5, f"{len(KNOWN)} tunes, longest: {sims[:3]}")
 if "-v" in sys.argv:
     for s_ in sorted(SY, key=lambda q: q[0]): print(f"  f{s_[0]:6.1f}  {s_[1]}  ({20 * np.log10(s_[3]):.0f} dB)") if s_[1] else None
-    print("bed gains:", [(w["w"], int(round(x))) for w, x in zip(words, g)])
-    E_ = sorted({0, LAST, LAST + 5, *CUTS, 35, 60, BUILT_, 132, LOVE, ZERO, ZERO + 8, SUN0, SUN1, POPUP, SHEETS, 280, 300, UGLY, UGLY + 9, CENTS, DROOP, 463, TW, TW + 9, 505, ROLL0, ROLLSTOP, FGO, MASTER, TEARS, 632, 666, YOUR, BUB, TELL, OFF, LEAF - 1, LEAF + 1, FALL, CRASH, FALLEN, PROUD, FLIP01, 848, TOTAL})
+    print("gains of the word SYMMETRICAL!:", {w["w"]: (round(float(a), 1), round(float(b), 1), round(c_, 2), w["e"]) for w, a, b, c_ in zip(words, rs, rf, WEND) if w["w"] in ("SYMMETRICAL!", "TIME!", "below!")}); print("bed gains:", [(w["w"], int(round(x))) for w, x in zip(words, g)])
+    E_ = sorted({0, 5, *CUTS, TICK0, BUZZ, DOWN, SLABS, SLABSO, FACE, FACE + 5, SW1, SW1E, SW2, SW2E, TILE1, DRAW1, LEAN, FOLD, FOLDED, FOLDED + 5, SPLASH, SPLASH + 5, HEADUP, WHIP, WHIPEND, BLINK, WSTOP, TOTAL})
     for a_, b_e in zip(E_, E_[1:]): f3 = lambda x: f"{lvb(a_, b_e, x):6.1f}"; print(f"  {a_:3d}-{b_e:3d} voice {f3(v * g_)} bed {f3(b1)} music {f3(tot)} sfx {f3(sfx * g_)} air {f3(amb * g_)} mix {f3(mx)}")
     pre = np.abs(raw * g_).max(0); gr = 20 * np.log10((ndimage.maximum_filter1d(np.abs(mix).max(0), 480) + 1e-9) / (ndimage.maximum_filter1d(pre, 480) + 1e-9)); gr[pre < 0.05] = 0; print("gain", round(gain, 2), "max limiter GR", round(float(gr.min()), 1), "at frame", round(float(FR[int(np.argmin(gr))])), [(round(float(gr[ns(F(f)):ns(F(f + 4))].min()), 1), f) for f in BIG])
 if os.environ.get("BED"): write_wav(os.environ["BED"], b1)

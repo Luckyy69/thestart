@@ -23,7 +23,7 @@ const L = (light: LightPreset, c: string[], e: number[], sat: number, fog: [stri
 const flat = (c: string) => [c, c, c, c, c], E = [0, 8, 19, 32, 50], EI = [0, 4, 11, 21, 38], GS = ["#fff4c0", "#ffe9a8", "#9fe6d4", "#46c4dc", "#2a9cd8"];
 export const LOOKS: Record<Look, LookDef> = {
   gold: L(goldL, GS, EI, 1.2, ["#ffdca4", 16, 190], 128, 30, [0.14, 0.08, 0.04], 34),
-  thinkL: L(thinkLt, ["#ffd890", "#ffc684", "#f0a080", "#58b8c0", "#2f90c0"], EI, 1.2, ["#ffc684", 12, 120], 128, 30, [0.12, 0.07, 0.06], 34),
+  thinkL: L(thinkLt, GS, EI, 1.2, ["#ffdca4", 14, 160], 128, 30, [0.12, 0.07, 0.06], 34),
   sunset: L(setL, ["#fff0a0", "#ffd078", "#ffa884", "#ff86a8", "#cc66c8"], EI, 1.2, ["#ff9a70", 16, 170], 90, 34, [0.18, 0.06, 0.06], 34),
   hallDark: L(hallD, flat("#12325c"), E, 1.16, [hallD.fog, 8, 60], -90, 13, [0.03, 0.08, 0.14], 16),
   hallSun: L(hallS, ["#ffe070", "#ffb040", "#ff8a3a", "#f0605a", "#c83a70"], EI, 1.2, [hallS.fog, 10, 90], -90, 13, [0.2, 0.08, 0.06], 16),

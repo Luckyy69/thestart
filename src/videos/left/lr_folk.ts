@@ -22,6 +22,6 @@ export const SPEC: Record<Folk, Spec> = {
   p3: S("#7a4a34", "#56302a", "#623a2c", "#201828", "#4a3a5c", "curls", 0.236, C("#ff9a1e", "#cc5a14", "halves", "#ffd23c", "#1f8a80", "#0e5452", "#ffffff"), { glass: "#ffffff" }),
   p4: S("#e6ab82", "#c0745c", "#cf8f6c", "#3a5ad0", "#7a9af4", "bob", 0.215, C("#fff0d0", "#d8b89a", "yoke", "#5a7af0", "#c8346a", "#801844", "#5a7af0"), { lash: true }),
   p5: S("#c98a60", "#a05c48", "#b0744e", "#4a2a2a", "#7a4c46", "afro", 0.226, C("#8a5ae0", "#5226a4", "check", "#c8a8ff", "#e87a1e", "#a84a10", "#ffd23c")),
-  p6: S("#ffd6ba", "#e88e7a", "#efb49a", "#c8a03a", "#f0d06a", "side", 0.232, C("#ff5a3a", "#b42a2a", "square", "#ffe9c8", "#2a3fb8", "#16227a", "#ffe9c8"), { mo: "#c8a03a", brow: "#a07a28" }),
+  p6: S("#ffd6ba", "#e88e7a", "#efb49a", "#c8a03a", "#f0d06a", "side", 0.232, C("#3a58e8", "#1e2f9c", "square", "#ffe9c8", "#c8346a", "#801844", "#ffe9c8"), { mo: "#c8a03a", brow: "#a07a28" }),
 };
 export const cosOf = (w: Folk, _c: Costume): Cos => SPEC[w].cos;

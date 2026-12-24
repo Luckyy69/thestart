@@ -7,7 +7,7 @@
 # Every scene is drawn from its own random seed, levelled to its own loudness (LEVEL below) and cached on disk under a key made of this source and its frames: a rebuild only plays what moved.
 import hashlib, os, re, zlib
 import numpy as np
-from scipy import signal
+from scipy import ndimage, signal
 from dsp import shelf, SR, ns, rng, lp, hp, make_ir, momentary, pan
 import instruments as I
 import sfx_gen as G
@@ -16,7 +16,7 @@ from sfx_gen import nrm, add
 HERE = os.path.dirname(os.path.abspath(__file__)); SPF = 1600
 def F(f): return f * SPF / SR
 # (beat, midi, beats)
-THEME = [(0, 62, .72), (.75, 69, .24), (1, 67, .48), (1.5, 71, .48), (2, 74, .95), (3, 72, .32), (3.33, 71, .32), (3.67, 67, .32), (4, 69, 1.4), (5.5, 65, .48), (6, 67, 1.9)]      # G mixolydian: a big step up, a proud top note, down again, and the flat seventh of an old temple
+THEME = [(0, 62, .72), (.75, 69, .24), (1, 67, .48), (1.5, 71, .48), (2, 74, .95), (3, 76, .32), (3.33, 74, .32), (3.67, 72, .32), (4, 69, 1.4), (5.5, 65, .48), (6, 67, 1.9)]      # G mixolydian: a big step up to a proud long note, one more, down again, and the flat seventh of an old temple
 THEMEH = [(0, "G"), (3, "C"), (4, "F"), (6, "G")]
 WEIRD = [(0, 63, .9), (1, 68, .45), (1.5, 66, .9), (2.5, 61, 1.4)]
 THINK = [(0, 50, .5), (1, 53, .4), (1.5, 52, .8), (2.5, 56, .4), (3, 55, .8), (4, 49, .5), (4.5, 50, .8)]
@@ -35,7 +35,7 @@ def near(pcs, lo, n=4): return [m for m in range(lo, lo + 30) if m % 12 in pcs][
 def chord_at(h, q): return CH[[c for k, c in h if q >= k - .01][-1]]
 
 # how loud every scene is on its own, before anything ducks it (LUFS, momentary maximum)
-LEVEL = dict(hook=-14.0, think=-20, weird=-18, up=-19.5, fall=-17.5, front=-19, face=-15.5, but=-21, same=-17, w1=-19.5, w2=-19.5, w3=-17, w4=-15, w5=-12.5, study=-20, six=-18, odd=-23, sunset=-18, build=-12.5, master=-6.0, outro=-17.5, windup=-17.5, run=-12)
+LEVEL = dict(hook=-14.0, think=-20, weird=-22, up=-20.5, fall=-17.5, front=-19, face=-15.5, but=-21, same=-17, w1=-19.5, w2=-19.5, w3=-17, w4=-15, w5=-12.5, study=-20, six=-18, odd=-23, sunset=-18, build=-12.5, master=-6.0, outro=-17.5, windup=-18.5, run=-16)
 
 def play(C, N, cache):
     """-> {scene name: stereo bus}. C = cues.mjs + the frame numbers"""
@@ -52,6 +52,7 @@ def play(C, N, cache):
         else:
             R[0] = rng(zlib.crc32(name.encode())); i0, L = ns(F(a)), ns(F(b - a)); orig[0] = i0; buf[0] = np.zeros((2, L + ns(tail))); fn(); u = np.arange(L + ns(tail)) / SPF; x = buf[0] * np.clip(u / fi, 0, 1) * np.clip((b - a - u) / fo, 0, 1); ir, w = ROOM[room]
             if ir is not None: x = x + w * np.stack([signal.fftconvolve(hp(x[c], 200), ir[c])[:x.shape[1]] for c in range(2)]) * np.interp(np.arange(x.shape[1]), [0, x.shape[1] - ns(min(.4, tail * .8)) - 1, x.shape[1] - 1], [1, 1, 0])
+            if name == "master": e = np.sqrt(ndimage.uniform_filter1d(x ** 2, ns(.12), axis=1) + 1e-9); x = x * np.clip(e.mean(0) / e, .8, 1.25)      # (two choirs, equally strong at every moment)
             x = shelf(shelf(x, 2200, 3.0, 'high'), 160, -1.5, 'low')
             x *= 10 ** ((LEVEL[name] - momentary(x if x.shape[1] > ns(.42) else np.pad(x, ((0, 0), (0, ns(.45))))).max()) / 20); [os.remove(os.path.join(cache, q)) for q in os.listdir(cache) if q.startswith(f"m_{name}_")]; np.save(p, x.astype(np.float32))
         o = BUS[name] = np.zeros((2, N)); np.add.at(o, (slice(None), (np.arange(x.shape[1]) + ns(F(a))) % N), x)
@@ -67,9 +68,9 @@ def play(C, N, cache):
     def gliss(f0, f1, ms, g, p0=-.6, p1=.6, fn=I.harp):
         for i, m in enumerate(ms): u = i / max(len(ms) - 1, 1); M(fn(m, r_()), f0 + (f1 - f0) * u, g * (.6 + .4 * u), p0 + (p1 - p0) * u)
     def swell(ms, f0, f1, g, e0=.15, br=.8, rate=13):   # tremolo strings that grow
-        for i, m in enumerate(ms): x = I.trem(m, r_(), F(f1 - f0), rate, br); M(x * np.interp(np.linspace(0, 1, len(x)), [0, 1], [e0, 1]) ** 1.3, f0, g, -.7 + 1.4 * i / max(len(ms) - 1, 1))
+        for i, m in enumerate(ms if f1 - f0 > 1 else ()): x = I.trem(m, r_(), F(f1 - f0), rate, br); M(x * np.interp(np.linspace(0, 1, len(x)), [0, 1], [e0, 1]) ** 1.3, f0, g, -.7 + 1.4 * i / max(len(ms) - 1, 1))
     def held(ms, f0, f1, g, a=.12, br=.55, vib=.12):
-        for i, m in enumerate(ms): M(I.section(m, r_(), F(f1 - f0), min(a, F(f1 - f0) * .4), vib, br), f0, g, -.6 + 1.2 * i / max(len(ms) - 1, 1))
+        for i, m in enumerate(ms if f1 - f0 > 1 else ()): M(I.section(m, r_(), F(f1 - f0), min(a, F(f1 - f0) * .4), vib, br), f0, g, -.6 + 1.2 * i / max(len(ms) - 1, 1))
     def tune(notes, a, bp, voices, b0=-9, b1=99, tr0=0):       # voices = [(instrument, transpose, gain, pan)]
         for q, m, d in notes:
             if b0 <= q < b1:
@@ -82,11 +83,11 @@ def play(C, N, cache):
     def hook():
         for i, f in enumerate(np.linspace(wall, -1.2, 7)): M(I.taiko(r_(), 38 + i, .5), f, .04 + .03 * i, .5 * (-1) ** i)
         held((38, 50, 57), wall, 0, .05, .2, .5); bp = float(B["gatesOpen"]); tutti(0, F(bp) * .7, (55, 59, 62, 67, 71, 74), 43, 1.0, 1.1, 1.3)
-        tune(THEME, 0, bp, [(br, 0, .13, -.25), (hn, 0, .11, .35), (br, -12, .08, .2), (fl, 12, .09, 0)], .01, 2.01); [M(I.taiko(r_(), m), f, g, 0) for m, f, g in ((38, bp, .16), (43, 1.5 * bp, .10), (43, 2 * bp, .24))]; held((55, 62, 67), 2 * bp, t0 - tn, .04, .02, .6)
+        tune(THEME, 0, bp, [(br, 0, .13, -.25), (hn, 0, .11, .35), (br, -12, .08, .2), (fl, 12, .09, 0)], .01, 2.01); [M(I.taiko(r_(), m), f, g, 0) for m, f, g in ((38, bp, .16), (43, 1.5 * bp, .10), (43, 2 * bp, .24))]; held((55, 62, 67), 2 * bp, t0 - 2 * tn, .03, .02, .6)
         n = int(round((bz - (t0 - 2 * tn)) / tn))
         for i in range(n):                               # tick (left), tock (right): block, log, marimba, all together on one side, then all on the other
             f, p = t0 + (i - 2) * tn, -.8 if i % 2 == 0 else .8; m = (55, 58, 55, 60, 55, 61, 62, 63)[min(i, 7)]
-            M(I.woodblock(84 if i % 2 == 0 else 79, r_()), f, .13, p); M(I.marimba(m + 12, r_(), .3), f, .12, p); M(I.logdrum(m, r_(), .25), f, .12, p); M(I.pizz(43 if i % 2 == 0 else 38, r_(), .3), f, .10, 0); M(I.conga(r_(), "s"), f + tn / 2, .04 + .01 * i, p)
+            M(I.woodblock(84 if i % 2 == 0 else 79, r_()), f, .13, p); M(I.marimba(m + 12, r_(), .3), f, .12 if i else .20, p); M(I.logdrum(m, r_(), .25), f, .12, p); M(I.pizz(43 if i % 2 == 0 else 38, r_(), .3), f, .10, 0); M(I.conga(r_(), "s"), f + tn / 2, .04 + .01 * i, p)
             if i == n - 1: [M(I.woodblock(84 if k % 2 == 0 else 79, r_()), f + k * tn / 4, .08 + .02 * k, .8 * (-1) ** k * (1 if p > 0 else -1)) for k in (1, 2, 3)]
         held((66, 72), t0 + tn, bz - .3, .03, .5, .5, .05)
     scene("hook", wall, bz, hook, 1, .4, "temple", .06)
@@ -101,7 +102,7 @@ def play(C, N, cache):
     # ============ 3. THE WEIRD PART: dark, low; the slabs open, the low sun: warm, far away in E flat ============
     up_, so = CUT(6), B["slabsOpen"]
     def weird():
-        held((39, 46), wd, up_, .06, .4, .3, .04); M(I.taiko(r_(), 35, 1.0), wd, .13); held((51, 55, 58, 63), B["sunIn"], up_, .055, .4, .5, .08); M(I.taiko(r_(), 39, 1.1), so, .2); M(I.dbass(39, r_(), .8), so, .12); b = (up_ - so) / 4.05; tune(WEIRD, so, b, [(fl, 12, .10, -.2), (hn, 0, .06, .25)]); [M(I.marimba(m, r_(), .8), so + 6 * i + 3, .045, .6 * (-1) ** i) for i, m in enumerate((63, 58, 67, 70))]; swell((67, 70, 75), so, up_, .02, .2, .6, 9)
+        held((39, 46), wd, up_, .10, .4, .3, .04); M(I.taiko(r_(), 35, 1.0), wd, .13); held((51, 55, 58, 63), B["sunIn"], up_, .055, .4, .5, .08); M(I.taiko(r_(), 39, 1.1), so, .2); M(I.dbass(39, r_(), .8), so, .12); b = (up_ - so) / 4.05; tune(WEIRD, so, b, [(fl, 0, .10, -.2), (hn, -12, .08, .25)]); [M(I.marimba(m, r_(), .8), so + 6 * i + 3, .045, .6 * (-1) ** i) for i, m in enumerate((51, 58, 55, 63))]; swell((51, 55, 58), so, up_, .015, .2, .6, 9)
     scene("weird", wd, up_ - .3, weird, .3, .8, "sky", .12)
     # ============ 4. UP and FRONT ============
     lt, fr, u1 = B["letGo"], CUT(8), B["up"]
@@ -172,8 +173,8 @@ def play(C, N, cache):
     scene("build", ch, fo - .15, build, .1, .3, "temple", .02)
     def master():                                       # THE THEME, TWO EQUAL CHOIRS
         V = [(fn, tr, g, p) for fn, tr, g in ((br, 0, .13), (br, -12, .09), (vn, 12, .10), (fl, 12, .10), (hn, 0, .10), (gk, 24, .03)) for p in (-.8, .8)]; tune(THEME, ch, bt, V, 1.99, 4.45)
-        for q, ms, ba, g, d in ((2, (55, 59, 62, 67, 71, 74, 79), 43, 1.2, .9), (3, (55, 60, 64, 67, 72), 36, .9, .8), (4, (53, 57, 60, 65, 69, 77), 41, 1.0, .5)): tutti(ch + q * bt, F(bt) * d, ms, ba, g, 1.15, 2.2, True)
-        crash(fo, .09); [M(I.taiko(r_(), 41 if q % 1 == 0 else 46, .7), ch + q * bt, .16, p) for q in (2.5, 3, 3.33, 3.67, 4, 4.25) for p in (-.7, .7)]; [gliss(fo, fo + 8, near((7, 11, 2), 72, 11), .045, p, p, I.glock) for p in (-.8, .8)]
+        for q, ms, ba, g, d in ((2, (55, 59, 62, 67, 71, 74, 79), 43, 1.2, .9), (3, (55, 60, 64, 67, 72), 36, .9, .8), (4, (53, 57, 60, 65, 69, 77), 41, 1.0, .5)): tutti(ch + q * bt, F(bt) * d, ms, ba, g, 1.15, 1.3, True)
+        crash(fo, .05); [M(I.taiko(r_(), 41 if q % 1 == 0 else 46, .7), ch + q * bt, .16, p) for q in (2.5, 3, 3.33, 3.67, 4, 4.25) for p in (-.7, .7)]; [gliss(fo, fo + 8, near((7, 11, 2), 72, 11), .03, p, p, I.glock) for p in (-.8, .8)]
     scene("master", fo, en - .15, master, .02, .5, "temple", .10)
     # ============ 9. THE OUTRO: the theme goes home, light . the run-up . (then nothing) ============
     te, go, sp = B["tell"], B["go"], B["splash"]

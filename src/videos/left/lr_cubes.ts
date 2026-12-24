@@ -31,8 +31,8 @@ export class Cubes {
   }
   update(id: number, f: number) {
     const pk = SHOTS[id - 1].look === "pinkCubes"; this.pink.visible = pk; this.sky.visible = !pk;
-    if (!pk) { const y = upAt(f); this.up.position.set(-0.04, y + 0.02, -1.0); this.up.scale.setScalar(0.86); FALL.forEach((q, i) => { const o = fallAt(i, f), g = this.things[i]; g.position.set(q.x, q.y + o.dy, q.z); g.rotation.z = o.rot; const k = 1 + o.sq; g.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k)); }); }
-    else { this.table.rotation.y = -spinAt(f); const k = frontAt(f); this.front.visible = k > 0.01; this.front.position.set(0, 1.3 + 0.61 * k, -0.62); this.front.scale.setScalar(Math.max(0.01, 0.53 * k)); }
+    if (!pk) { const y = upAt(f); this.up.position.set(0.09, y + 0.02, -0.62); this.up.scale.setScalar(0.86); FALL.forEach((q, i) => { const o = fallAt(i, f), g = this.things[i]; g.position.set(q.x, q.y + o.dy, q.z); g.rotation.z = o.rot; const k = 1 + o.sq; g.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k)); }); }
+    else { this.table.rotation.y = -spinAt(f); const k = frontAt(f); this.front.visible = k > 0.01; if (id === 8) { this.front.position.set(0, 3.2 - 1.12 * k, -0.62); this.front.scale.setScalar(0.72); } else { this.front.position.set(0, 1.95, -0.62); this.front.scale.setScalar(0.53 * k); }; }
     this.cl.update(f / FPS, new THREE.Color("#ffffff"), 0.95); this.cl2.update(f / FPS, new THREE.Color("#ffffff"), 0.95);
   }
 }

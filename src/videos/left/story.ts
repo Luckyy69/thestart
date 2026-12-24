@@ -23,7 +23,7 @@ export const HOOK_OUT = 58, HOOK_TOP = 0.12, HOOK_BOTTOM = 0.236, HOOK_SIZE = 11
 export const HOOK_PULSE = [39];
 export const CAP_OFF: [number, number] = [0, 58];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 58, 0.79], [58, 69, 0.8], [69, 92, 0.808], [92, 138, 0.805], [138, 195, 0.8], [195, 355, 0.805], [355, 466, 0.805], [466, 570, 0.805], [570, 606, 0.8], [606, 635, 0.79], [635, 662, 0.8], [662, TOTAL + 1, 0.79]];
+export const CAP_Y: [number, number, number][] = [[0, 58, 0.79], [58, 69, 0.8], [69, 92, 0.808], [92, 138, 0.805], [138, 195, 0.8], [195, 355, 0.805], [355, 466, 0.805], [466, 570, 0.805], [570, 606, 0.8], [606, 635, 0.805], [635, 662, 0.8], [662, TOTAL + 1, 0.79]];
 /** THE LOOP grid: 852 frames = 64 beats = 16 bars of 4/4 at 135.21 BPM; beat k starts at frame k * 13.3125 = sample k * 21300 (exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -34,7 +34,7 @@ export const BEAT = {
   slam: 0, gatesOpen: 5, jump: 1, land: 11, eyeL: 13, eyeR: 19, tick0: 24, tickN: 6, buzz: 54, slothCut: 58, slothBlink: 60, boing: WF.slow, top: 77, down: 89,
   think: WF.think, cross: 104, weird: WF.weird, slabs: 149, slabsOpen: 166, sunIn: 154,
   upRise: 195, up: 203, letGo: 237, cube1: 243, cube2: 247, cube3: 252, pillow: 257, hat: WF.you2, slothFloats: 238,
-  spin0: 278, spinEnd: 334, face: WF.face, frontSign: 331,
+  spin0: 278, spinEnd: 334, face: WF.face, frontSign: 279,
   left: WF.left2, right: WF.right, swap1: 416, swap1End: 432, swap2: 445, swap2End: 457,
   office: 466, tile1: 481, look1: 484, drawers1: 490, every: 518, single: 533, time: 548, crash: 551,
   study: 570, board: 582, wide: 606, lean: WF.seven, oneIn7: WF.seven, odd: 635, notice: 641,
@@ -236,7 +236,7 @@ export const hatAt = (f: number): number => { if (f < 195 || f >= 278) return 0;
 export const spinAt = (f: number): number => { if (f < 278 || f >= 355) return 0; const T0 = 2 * Math.PI, E = BEAT.face + 2; if (f < 318) return T0 * k1f(f, [[278, 0], [286, 0.12], [318, 2.42]]); return f < E ? T0 * (3 - 0.5 * Math.pow(1 - clamp01((f - 318) / (E - 318)), 0.8) * (1 - 0.0) ) : ring(f, E, 0.16, 4, 0.7); };
 const k1f = (f: number, K: number[][]) => { if (f < K[1][0]) { const u = (f - K[0][0]) / (K[1][0] - K[0][0]); return K[1][1] * u * u; } const u = clamp01((f - K[1][0]) / (K[2][0] - K[1][0])); return K[1][1] + (K[2][1] - K[1][1]) * u; };
 /** the sign FRONT pops up behind him: 0 .. 1 */
-export const frontAt = (f: number) => (f >= 318 && f < 355 ? whip(f, BEAT.frontSign - 2, 6, 0, 0.1) : 0);
+export const frontAt = (f: number) => (f >= 278 && f < 355 ? whip(f, BEAT.spin0 + 1, 7, 0, 0.12) + 0.1 * ring(f, BEAT.face, 1, 4, 0.8) : 0);
 
 // ================================================================ THE MIRROR ================================================================
 /** the picture as a mirror: on; turn = the two halves change places (0 .. 1, a half turn about the middle), gap = they part (share of the width); fold = the left half closes over the right one like a page (0 .. 1) */
@@ -393,7 +393,7 @@ const HOOK_K: CK[] = [HK(C0, 1.16, 0.545), HK(18, 1.158, 0.545, "lin"), HK(HOOK_
 const TW = (f: number, w: number, fy: number, ease?: CK["ease"]) => FR(f, X(0), w, fy, 40, 0, { cy: 1.42, ease });
 export const CAMS: Record<number, CK[]> = {
   2: [FR(58, [1.46, WAY.y, WAY.z], 1.42, 0.49, 40, 0, { hy: 0.62, cy: 0.75 }), FR(69, [1.455, WAY.y, WAY.z], 1.3, 0.49, 40, 0, { hy: 0.62, cy: 0.74, ease: "push" })],
-  3: [TW(69, 1.57, 0.62), TW(74, 1.57, 0.785), TW(83, 1.57, 0.785, "lin"), TW(89, 1.56, 0.625), TW(92, 1.55, 0.62, "push")],
+  3: [TW(69, 1.57, 0.595), TW(74, 1.57, 0.785), TW(83, 1.57, 0.785, "lin"), TW(89, 1.56, 0.6), TW(92, 1.55, 0.595, "push")],
   4: [FR(92, X(0), 1.0, 0.475, 40, 0, { cy: 1.45 }), FR(138, X(0), 0.93, 0.475, 40, 0, { cy: 1.45, ease: "push" })],
   5: [FR(138, HX, 1.5, 0.285, 40, 0, { cy: 1.15 }), FR(195, HX, 1.57, 0.285, 40, 0, { cy: 1.15, ease: "push" })],
   6: [FR(195, CX(), 1.56, 0.545, 42, -4, { cy: 1.36 }), FR(237, CX(), 1.5, 0.545, 42, -2, { cy: 1.36, ease: "push" })],
@@ -407,8 +407,8 @@ export const CAMS: Record<number, CK[]> = {
   14: [FR(533, OX(), 1.45, 0.5, 40, 0, { cy: 1.5 }), FR(548, OX(), 1.42, 0.5, 40, 0, { cy: 1.5, ease: "push" })],
   15: [FR(548, OX(), 1.38, 0.49, 40, 0, { cy: 1.5 }), FR(570, OX(), 1.33, 0.49, 40, 0, { cy: 1.5, ease: "push" })],
   16: [FR(570, SX(rowX(1)), 1.86, 0.55, 40, 0, { cy: 1.42 }), FR(606, SX(rowX(1)), 1.78, 0.55, 40, 0, { cy: 1.42, ease: "push" })],
-  17: [FR(606, SX(0), 3.76, 0.585, 34, 0, { cy: 1.6 }), FR(635, SX(0), 3.66, 0.585, 34, 0, { cy: 1.6, ease: "push" })],
-  18: [FR(635, SX(rowX(6) + 0.36), 1.56, 0.53, 40, 0, { cy: 1.42 }), FR(662, SX(rowX(6) + 0.33), 1.46, 0.53, 40, 0, { cy: 1.42, ease: "push" })],
+  17: [FR(606, SX(0), 3.76, 0.565, 34, 0, { cy: 1.6 }), FR(635, SX(0), 3.66, 0.565, 34, 0, { cy: 1.6, ease: "push" })],
+  18: [FR(635, SX(rowX(6) + 0.36), 1.56, 0.585, 40, 0, { cy: 1.42 }), FR(662, SX(rowX(6) + 0.33), 1.48, 0.585, 40, 0, { cy: 1.42, ease: "push" })],
   19: [TW(662, 1.57, 0.585), TW(701, 1.48, 0.58, "push")],
   20: [TW(701, 1.57, 0.6), TW(746, 1.5, 0.595, "push")],
   21: [TW(746, 1.57, 0.585), TW(797, 1.5, 0.585, "push")],

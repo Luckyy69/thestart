@@ -35,7 +35,7 @@ export const lapDz = (_who: Sitter, _id: number) => LAP_DZ;
 export const U = (wx: number, wy: number): P2 => [300 + wx * UM, 975 - wy * UM];
 const M = (m: number) => m * UM;
 /** the back light per shot (the place's own edge light) + the soft second edge on the key side */
-export const rimAt = (id: number, f: number): [string, string] => { const s = SHOTS[id - 1]; return ({ temple: s.look === "sunset" ? ["#ffb27a", "#ffe0c0"] : ["#ffe08a", "#fff2cc"], hall: f > 160 ? ["#ff9a3a", "#ffd090"] : ["#6fd0e0", "#d8f4ff"], cubes: ["#ffffff", "#fff6d8"], mirror: ["#ffffff", "#fff4d0"], office: ["#ffd98a", "#fff2cc"], study: ["#ffffff", "#fff6d8"], gates: ["#ffe08a", "#fff2cc"] } as Record<string, [string, string]>)[s.place]; };
+export const rimAt = (id: number, f: number): [string, string] => { const s = SHOTS[id - 1]; return ({ temple: s.look === "sunset" ? ["#ffb27a", "#ffe0c0"] : ["#ffe08a", "#fff2cc"], hall: f > 160 ? ["#ff9a3a", "#ffd090"] : ["#6fd0e0", "#d8f4ff"], cubes: ["#ffe2b8", "#fff6d8"], mirror: ["#ffe2c8", "#fff4d0"], office: ["#ffd98a", "#fff2cc"], study: ["#ffb49c", "#ffe6d0"], gates: ["#ffe08a", "#fff2cc"] } as Record<string, [string, string]>)[s.place]; };
 
 // ---------------- the body frame ----------------
 const HIP_Y = 0.56, HEAD_UP = 0.74;
