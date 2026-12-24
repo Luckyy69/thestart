@@ -65,7 +65,7 @@ export class World {
     this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(NOINK); R.add(this.sky);
     // THE SUN and THE MOON: one clean disc each and its halo
     const disc = (c: string, k: number) => { const o = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), fog: false })); o.layers.set(NOINK); o.frustumCulled = false; o.renderOrder = -0.5; (o.material as THREE.Material).depthWrite = false; R.add(o); return o; }, halo = () => new Glows(R, [{ p: new THREE.Vector3(), s: 1 }], 0.2, true);
-    this.disc = disc("#fff0a8", 1.2); this.moon = disc("#fff6e0", 1.05); this.halo = halo(); this.halo2 = halo();
+    this.disc = disc("#ff9068", 1.12); this.moon = disc("#fff6e0", 1.05); this.halo = halo(); this.halo2 = halo();
     this.hemi = new THREE.HemisphereLight("#cfe6ff", "#6c5c8c", 1.1);
     this.sun = new THREE.DirectionalLight("#fff0d6", 2.6); this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096); this.sun.shadow.radius = 4; this.sun.shadow.blurSamples = 12;   // (cam pass) softer sun-strip edges (PCF / VSM; ignored by PCFSoft)
     R.add(this.hemi, this.sun, this.sun.target);
@@ -113,7 +113,7 @@ export class World {
     this.sky.position.copy(cam.position); this.sky.rotation.z = rollAt(f);
     const orb = (m: { az: number; el: number; r: number; k: number }, o: THREE.Mesh, h: Glows, col: string, k: number) => { const D = 900, a = THREE.MathUtils.degToRad(m.az), el = THREE.MathUtils.degToRad(m.el), on = m.k > 0.01, rr = D * Math.tan(THREE.MathUtils.degToRad(m.r)); o.visible = on; o.position.set(Math.sin(a) * Math.cos(el) * D, Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D).add(cam.position); o.lookAt(cam.position); o.scale.setScalar(rr); h.pos(0, o.position.clone().sub(cam.position).multiplyScalar(1.1).add(cam.position), rr * 6.5); h.col(0, new THREE.Color(col), k * m.k); h.commit(on); };
     orb(sunAt(f), this.disc, this.halo, "#ff9a50", 0.32); orb({ ...sunAt(f), k: 0 }, this.moon, this.halo2, "#8a90ff", 0);
-    untone(LK.fog[0], this.fog.color); this.fog.near = LK.fog[1]; this.fog.far = LK.fog[2];
+    untone(LK.fog[0], this.fog.color); this.fog.near = s.place === "sky" ? 1e4 : LK.fog[1]; this.fog.far = s.place === "sky" ? 2e4 : LK.fog[2];   // (the fall: only its clouds sink into the deep)
     scene.fog = this.fog; scene.background = null;
     // ---- places + props ----
     this.sets.update(id, f, LK);

@@ -24,7 +24,7 @@ export const drawCell = (p: Pen, w: Who, o: Pose, lt: number, lit: number) => {
   for (const s of [-1, 1]) p.poly(bx(s * W * 0.5 - 0.085, s * W * 0.5 + 0.085, 0, 0.075, 0.025), "#3a2050", 5);
   // the crown of three flat blocks, the short arms
   for (const s of [-1, 0, 1]) { const q = bx(s * W * 0.64 - 0.066 * h, s * W * 0.64 + 0.066 * h, top - 0.05, top + 0.062 * Math.max(0.55, v), 0.022); p.shadedFill(q, c[2], c[0], lt, M(0.07), 0.3); p.poly(q, null, 5); }
-  for (const s of [-1, 1]) { const u = 0.02 * Math.max(0, o.hop > 0.05 ? 1 : 0), q = bx(s * (W + 0.018) - 0.042, s * (W + 0.018) + 0.042, yy(0.3) + u, yy(0.52) + u, 0.03); p.shadedFill(q, c[0], c[1], lt, M(0.06), 0.3); p.poly(q, null, 5); }
+  if (!o.press) for (const s of [-1, 1]) { const u = 0.02 * Math.max(0, o.hop > 0.05 ? 1 : 0), q = bx(s * (W + 0.018) - 0.042, s * (W + 0.018) + 0.042, yy(0.3) + u, yy(0.52) + u, 0.03); p.shadedFill(q, c[0], c[1], lt, M(0.06), 0.3); p.poly(q, null, 5); }
   const B = bx(-W, W, y0, top, 0.075); p.shadedFill(B, c[0], c[1], lt, M(0.27), 0.3); p.clip(B, () => { glow(p, X(-0.12), Y(yy(0.82)), M(0.26), c[2], 0.75); if (w === "wc" && lit > 0.05) glow(p, X(0), Y(yy(0.5)), M(0.42), "#fffbe0", Math.min(0.8, 0.62 * lit)); }); p.poly(B, null, 5.6);
   const ey = yy(0.66), er = 0.068, ery = 0.076 * (0.42 + 0.58 * v), ex = 0.106 * (0.5 + 0.5 * h); eyeSq(p, X(-ex + tx), Y(ey), M(er), M(ery), o, o.lidL, c); eyeSq(p, X(ex + tx), Y(ey), M(er), M(ery), o, o.lidR, c);
   for (const s of [-1, 1]) { const by = ey + ery * (1 + 0.14 * o.eyeK) + 0.026 + 0.0016 * o.brow, d = -0.0012 * o.worry; g.lineCap = "round"; if (v > 0.62) p.stroke([[X(s * ex - 0.045 + tx), Y(by + (s > 0 ? -d : d))], [X(s * ex + 0.045 + tx), Y(by + (s > 0 ? d : -d))]], 9, INKC); }

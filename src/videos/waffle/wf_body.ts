@@ -34,7 +34,7 @@ export const lapDz = (_who: Sitter, _id: number) => LAP_DZ;
 export const U = (wx: number, wy: number): P2 => [300 + wx * UM, 975 - wy * UM];
 const M = (m: number) => m * UM;
 /** the back light per shot (the place's own edge light) + the soft second edge on the key side */
-const RIMS: Record<Look, [string, string]> = { day: ["#ffb060", "#fff2c0"], night: ["#ffb450", "#c8d0ff"], pale: ["#e8eeff", "#ffffff"], hall: ["#ffb04a", "#fff0c8"], ctrl: ["#ffb04a", "#fff0c8"] };
+const RIMS: Record<Look, [string, string]> = { day: ["#ffb060", "#fff2c0"], night: ["#ffb450", "#c8d0ff"], pale: ["#e8eeff", "#ffffff"], fall: ["#e8eeff", "#ffffff"], hall: ["#ffb04a", "#fff0c8"], ctrl: ["#ffb04a", "#fff0c8"] };
 export const rimAt = (id: number, f: number): [string, string] => RIMS[id === 7 ? (f > 218 ? "night" : "day") : id === 15 ? (f > 526 ? "pale" : "night") : id === 19 ? (f > 657 ? "day" : "pale") : SHOTS[id - 1].look];
 
 // ---------------- the body frame ----------------
@@ -188,7 +188,7 @@ export const drawSitBody = (p: Pen, s: Sit) => { sqWrap(p, s, () => { const olS 
 /** only the head (in bed: the quilt has the rest) */
 export const drawHeadOnly = (p: Pen, s: Sit) => { sqWrap(p, s, () => { const olS = p.ol; p.ol = 5; drawHead(p, s.h, s.hc, s.hs); p.ol = olS; }); dimmed(p, s); };
 /** outside the pool of light: a cool violet veil on what is already drawn */
-export const dimmed = (p: Pen, s: { dim: number }) => { if (s.dim < 0.02) return; const g = p.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = rgba("#1d1560", s.dim); g.fillRect(0, 0, 5000, 5000); g.restore(); };
+export const dimmed = (p: Pen, s: { dim: number }) => { if (s.dim < 0.02) return; const g = p.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = rgba("#2a1a80", s.dim); g.fillRect(0, 0, 5000, 5000); g.restore(); };
 /** THE FEET STAY PLANTED: below the hip the lean fades to nothing (the trousers bend like one soft block, the shoes never tilt off the floor); in the air the whole figure turns. (x, h) = metres from the foot point */
 const legU = (s: Sit, x: number, h: number): P2 => {
   const [sx, sy] = sqS(s), o = sqFoot(s), pl = 1 - sm(s.floor / 0.07), an = s.lean * (1 - pl + pl * sm(h / 0.44)), X = x * sx, Y = h * sy, c = Math.cos(an), n = Math.sin(an); return [o[0] + M(X * c + Y * n), o[1] - M(Y * c - X * n)];

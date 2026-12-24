@@ -1,7 +1,7 @@
 // OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story): round soft clouds only: the dust of the landing sheet, of his feet, of the cabinet, of the laboratory's stage.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, BEAT, HOPS, SLABS, BOARD, SIGN, HB, inShot, hash2, smooth, placeOf, slabAt, stickerAt, onSlab, floorY, at, SKY } from "./story";
+import { V3, FPS, BEAT, HOPS, SLABS, BOARD, SIGN, HB, inShot, hash2, smooth, placeOf, stickerAt, onSlab, floorY, at, SKY } from "./story";
 import { F, rgba } from "./wf_kit";
 import { camB, ndc, visH } from "./wf_cam";
 import { castOn, headAt, headScr } from "./wf_cast";
@@ -14,7 +14,7 @@ const LOBES: [number, number, number][][] = [
   [[78, 146, 32], [112, 116, 38], [156, 110, 36], [184, 144, 32], [130, 146, 36]],
 ];
 type Tint = "dust" | "gold" | "white" | "night" | "pink" | "cyan" | "violet";
-const TINT: Record<Tint, [string, string, string]> = { dust: ["#fff2dc", "#ffd4a8", "#d8906a"], gold: ["#fff9c8", "#ffe05a", "#f0a030"], white: ["#ffffff", "#f0ecff", "#a8a8e8"], night: ["#d0ccff", "#9a90ec", "#5a50b8"], pink: ["#ffeaf4", "#ffb4d4", "#e86aa4"], violet: ["#ffffff", "#dccbff", "#9a78f0"], cyan: ["#ecffff", "#a8f0f4", "#4ab8cc"] };
+const TINT: Record<Tint, [string, string, string]> = { dust: ["#fff2dc", "#ffd4a8", "#d8906a"], gold: ["#fffbe6", "#ffe8b0", "#eeb070"], white: ["#ffffff", "#f0ecff", "#a8a8e8"], night: ["#d0ccff", "#9a90ec", "#5a50b8"], pink: ["#ffeaf4", "#ffb4d4", "#e86aa4"], violet: ["#ffffff", "#dccbff", "#9a78f0"], cyan: ["#ecffff", "#a8f0f4", "#4ab8cc"] };
 /** one cloud: a clean flat silhouette painted with soft light only: a lit top melting into a warm body + a tinted foot, no line, no rim */
 const cloud = (g: G, v: number, c: Tint) => {
   const L = LOBES[v], [hi, md, dk] = TINT[c], shape = () => { g.beginPath(); for (const [x, y, r] of L) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } };
@@ -52,7 +52,8 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- the meaning comes loose; it falls into the last cloud; it is back
   if (id === 15) { const g = f - BEAT.loose; if (g >= 0) for (let j = 0; j < 5; j++) { const u = g / (10 + 3 * hash2(j, 3)); if (u < 1) { const P = onSlab(BOARD, -1.25 + 0.5 * j - 0.3 * u, 0.25 + 0.12 * hash2(j, 4) + 0.3 * u, 0.3 + 0.3 * u); pf(P, 0.5 * (0.6 + 0.6 * u), j, 1 - smooth((u - 0.4) / 0.6), 0.8, "white"); } } }
   if (id === 16) { const g = f - BEAT.plop, S = stickerAt(BEAT.plop).at; if (g >= 0) for (let j = 0; j < 7; j++) { const u = g / 12; if (u < 1) { const a = (j / 7) * Math.PI * 2; pf(at(SKY, S[0] + Math.cos(a) * (1.5 + 4 * u), S[1] + 2.5, S[2] + Math.sin(a) * (1.5 + 4 * u)), 4.4 * (0.7 + 0.5 * u), j, 1 - smooth((u - 0.5) / 0.5), 0.8, "gold"); } } }
-  if (id === 20) { const g = f - BEAT.slap, q = SLABS[BOARD].q; if (g >= 0) for (let j = 0; j < 10; j++) { const u = g / (12 + 4 * hash2(j, 7)); if (u >= 1) continue; const sd = j % 2 ? 1 : -1, y = 0.25 + (Math.floor(j / 2) / 4) * (q - 0.5), e = 1 - Math.pow(1 - u, 2.5); pf(onSlab(BOARD, sd * (q / 2 + 0.1 + 0.55 * e), y + 0.2 * e, 0.15), 0.62 * (0.6 + 0.5 * e), j, 1 - smooth((u - 0.4) / 0.6), 0.8, "gold"); } SLABS.forEach((s, i) => { if (i === BOARD || i === 4) return; const o = slabAt(i, f), g2 = f - BEAT.open - 9 - (i === 3 ? 1.5 : i === 2 ? 3 : 0); if (o.open > 0 && g2 >= 0) for (let j = 0; j < 6; j++) { const u = g2 / 14; if (u < 1) pf(onSlab(i, (j - 2.5) * s.q * 0.24, 0.35 + 0.4 * u, 0.3 + 0.6 * u), 0.9 * (0.6 + 0.5 * u), j, 1 - smooth((u - 0.4) / 0.6), 0.8, "gold"); } }); }
+  if (id === 20) { const g = f - BEAT.slap, q = SLABS[BOARD].q; if (g >= 0) for (let j = 0; j < 10; j++) { const u = g / (12 + 4 * hash2(j, 7)); if (u >= 1) continue; const sd = j % 2 ? 1 : -1, y = 0.25 + (Math.floor(j / 2) / 4) * (q - 0.5), e = 1 - Math.pow(1 - u, 2.5); pf(onSlab(BOARD, sd * (q / 2 + 0.1 + 0.55 * e), y + 0.2 * e, 0.15), 0.62 * (0.6 + 0.5 * e), j, 1 - smooth((u - 0.4) / 0.6), 0.8, "gold"); } }
+  if (id === 21) { const g = f - BEAT.open - 9, s = SLABS[0]; if (g >= 0) for (let j = 0; j < 8; j++) { const u = g / 16; if (u < 1) pf(onSlab(0, (j - 3.5) * s.q * 0.17, 0.3 + 0.7 * u, 0.2 - 1.2 * (j % 3)), 1.1 * (0.6 + 0.5 * u), j, 1 - smooth((u - 0.4) / 0.6), 0.8, j % 2 ? "white" : "gold"); } }
   void SIGN; void HB;
   void placeOf; void smooth; return out;
 };
