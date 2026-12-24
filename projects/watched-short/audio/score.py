@@ -81,11 +81,12 @@ def play(C, N, cache):
     CUT = lambda k: C["shots"][k - 1]["a"]                # the first frame of picture k
     # ============ 1. NOBODY WATCHES: the band plays by itself ... and breaks off in the middle of a bar ============
     g0, bp = grid(C); hk = C["laugh"]["hookStarts"] - TOTAL; st = B["seat"]
-    def hook():
+    def hook():                                         # (the tune rests on beat 2: only the soft bass keeps time while the tossed boxes come home)
+        THEME_ = [q for q in THEME if q[0] != 2]
         tune(PICKUP, g0, bp, [(xy, 0, .10, .3), (tp, 0, .10, -.3), (mb, -12, .05, .2)]); [M(I.brush(r_()), g0 + (k - 4) * bp / 4.6, .03 + .012 * k, .3) for k in range(1, 4)]
         for m, p in ((53, -.5), (57, -.2), (60, .1), (65, .4), (69, .6)): M(I.brass(m, r_(), .20, .8), g0, .075, p)
         M(I.timp(41, r_(), .5), g0, .14); M(lp(I.cymbal(r_(), 1.2), 8000), g0, .035, .3)
-        polka(g0, bp, 0, 5, THEMEH, 1.0); polka(g0, bp, 5, 8, THEMEH, .85); tune(THEME, g0, bp, [(xy, 0, .125, .3), (tp, 0, .12, -.3), (tp, 12, .035, -.3)], -.01, 5.5); tune(THEME, g0, bp, [(xy, 0, .105, .3), (tp, 0, .10, -.3)], 5.5); tune(THEME, g0, bp, [(mb, -12, .085, .2)], -.01, 5.5); tune(THEME, g0, bp, [(I.clarinet, -12, .05, -.1)], 3.9)
+        polka(g0, bp, 0, 5, THEMEH, 1.0); polka(g0, bp, 5, 8, THEMEH, .85); tune(THEME_, g0, bp, [(xy, 0, .125, .3), (tp, 0, .12, -.3), (tp, 12, .035, -.3)], -.01, 5.5); tune(THEME, g0, bp, [(xy, 0, .105, .3), (tp, 0, .10, -.3)], 5.5); tune(THEME_, g0, bp, [(mb, -12, .085, .2)], -.01, 5.5); tune(THEME, g0, bp, [(I.clarinet, -12, .05, -.1)], 3.9)
     scene("hook", hk, st - .15, hook, .5, .10, "tent", .05)      # (its tail is cut as well: a hole you can hear)
     # (100 .. 137, the pigeon stares: no music at all)
     # ============ 2. IT HAS FORGOTTEN HOW TO PLAY ============
@@ -96,7 +97,7 @@ def play(C, N, cache):
     scene("walk", s6, s7 - .3, walk, .05, .4, "wood", .08)
     def human():                                        # a clock that cannot count, and the theme with all its steps a little wrong
         swell((68, 69, 75), s7, s8, .012, .4, .5, 9)
-        tries(s7, L_(s7, s8, 36, [(4, tp, 77, .4, .12, -.3), (9.5, tp, 80, .4, .11, -.3), (11, wbr, 0, 0, .05, .3), (14, om, 40, .16, .2, 0), (15.2, tp, 85, .5, .12, -.3), (21, om, 42, .13, .2, 0), (22.3, xy, 82, .3, .11, .3), (24, tp, 78, .5, .11, -.3), (29.5, om, 37, .13, .2, 0), (30.4, wbr, 0, 0, .06, .3), (33, tp, 75, .4, .12, -.3)]))
+        tries(s7, L_(s7, s8, 36, [(4, tp, 77, .4, .12, -.3), (9.5, tp, 80, .4, .11, -.3), (11, wbr, 0, 0, .05, .3), (14, om, 40, .16, .2, 0), (15.2, tp, 85, .5, .12, -.3), (21, om, 42, .13, .2, 0), (22.3, xy, 82, .3, .11, .3), (24, tp, 78, .5, .11, -.3), (29.5, om, 37, .13, .15, 0), (30.4, wbr, 0, 0, .06, .3), (33, tp, 75, .4, .12, -.3)]))
     scene("human", s7, s8 - .3, human, .1, .5, "wood", .10)
     # ============ 3. THE WEIRD PART: the harmony closes like the roof: F -> B major nine, soft and low ============
     ld, sh, s9 = B["lid"], B["lidShut"], CUT(9)

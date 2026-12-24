@@ -1,5 +1,5 @@
 // node moves.mjs out.json: what MOVES in the picture of "Watched" and WHERE ON THE SCREEN it is, read live from story.ts, for build.py (the named beats and events come from ../cues.mjs):
-// footsteps, blinks, heads that turn, the pigeon's feet, slalom blocks that are passed, the falling and returning boxes, the round chevron, and for everything that sounds its screen x (-1 = left edge, 0 = middle, 1 = right edge).
+// footsteps, blinks, heads that turn, the pigeon's feet, the low blocks that jump aside, the falling boxes, the round chevron, and for everything that sounds its screen x (-1 = left edge, 0 = middle, 1 = right edge).
 import { build } from "/home/user/thestart/node_modules/esbuild/lib/main.js";
 import { writeFileSync } from "fs";
 const r = await build({ stdin: { contents: `export * from "./story";`, resolveDir: process.env.STORY_DIR ?? "/home/user/thestart/src/videos/watched", loader: "ts" }, bundle: true, format: "esm", write: false, logLevel: "error" });
@@ -18,13 +18,12 @@ for (const w of S.ALL) for (const leg of ["lR", "lL"]) { let up = 0; for (const 
 steps.sort((a, b) => a.f - b.f);
 // ---- the pigeon walks away: it reaches the next row when its z has come that far
 const birdSteps = []; { const row = (f) => (S.SEAT[2] - S.pigeonAt(f).p[2]) / S.RING.bd; let n = 1; for (let f = B.leave; f < 780; f++) if (S.pigeonAt(f).on && row(f) >= n - 0.02) { birdSteps.push({ f, x: xs.bird[f] }); n++; } }
-// ---- slalom blocks that p0 passes
-const passes = []; for (let f = 1; f < T; f++) if (same(f) && [10, 12, 13, 14].includes(id(f))) { const k = (g) => Math.floor((S.runAt("p0", g) - S.PITCH.laneX) / S.PITCH.gap); if (k(f) > k(f - 1)) passes.push({ f, k: k(f), x: xs.p0[f] }); }
-const cones = S.CONEF.map(([k, f]) => ({ tips: f, flat: f + 7, x: sx([S.STUDY[0] + S.PITCH.laneX + k * S.PITCH.gap, 0.3, S.PITCH.laneZ], f + 7) }));
+// ---- the low blocks along the lane jump aside; the shy box in the tower (box SHY, half way out)
+const blocks = S.CONEF.map(([k, f]) => { const at = (g) => sx([S.STUDY[0] + S.PITCH.laneX + k * S.PITCH.blk + S.blockAt(k, g).x, 0.1, S.STUDY[2] + S.PITCH.blkZ], g); return { jumps: f, lands: f + 9, x: at(f), x1: at(f + 9) }; });
 const falls = S.FALLS.map((q, i) => ({ i, f: q.L, x: sx(q.p, q.L) })), puffs = S.CFALL.map((q) => ({ f: q[3], x: sx([q[0], q[1], q[2]], q[3]) }));
 // ---- blinks and heads
 const blinks = []; for (const w of S.ALL) for (const f of F) { const p = pose(w, f), q = f && pose(w, f - 1); if (p && q && same(f) && p.happy < 0.1 && p.lidL > 0.97 && q.lidL <= 0.97) blinks.push({ who: w, f }); }
 const heads = []; for (const w of S.ALL) for (const s of S.SHOTS) if (pose(w, s.a)) { const v = (g) => pose(w, g)?.turn ?? 0; for (let f = s.a + 1; f < s.b; f++) { const d = v(f) - v(f - 1); if (Math.abs(d) >= 0.055 && !(f > s.a + 1 && Math.abs(v(f - 1) - v(f - 2)) >= 0.055 && Math.sign(v(f - 1) - v(f - 2)) === Math.sign(d))) heads.push({ who: w, f, to: Math.sign(d) }); } }
 const birdBlinks = []; for (const f of F) if (same(f) && S.pigeonAt(f).on && S.pigeonAt(f).lid > 0.85 && S.pigeonAt(f - 1).lid <= 0.85) birdBlinks.push(f);
 const bob = []; for (let f = B.tell; f < B.labelsOff; f++) { const h = (g) => S.arrowAt(g / S.FPS).bob; if (h(f) <= h(f - 1) && h(f) < h(f + 1)) bob.push(f); }
-writeFileSync(process.argv[2], JSON.stringify({ steps, birdSteps, passes, cones, falls, puffs, blinks, heads, birdBlinks, bob, xs }, null, 0));
+writeFileSync(process.argv[2], JSON.stringify({ steps, birdSteps, blocks, falls, puffs, blinks, heads, birdBlinks, bob, xs }, null, 0));

@@ -4,9 +4,10 @@
 # STEREO: a thing sounds where it is in the picture (pan = 1.25 x screen x, at most .85). It still works in mono (checked).
 # THE STORY IN SOUND
 #   THE TOWER IS A CHORD: twelve boxes = twelve tuned wooden blocks (score.TOWER, F six-nine). Calm = a clean chord. Nervous = at every swing the boxes knock one after the other, the chord climbs and gets more and more dissonant (it follows the picture's own nerve curve).
+#   THE TOSS = the hook: the twelve boxes go up as one quick sweep and come home as twelve quick notes, bottom first: the chord builds itself.   THE SHY BOX = one box creeps out of the tower, higher and higher ... nothing ... and slides home: click, phew.
 #   THE BAND plays by itself until someone WATCHES: then it breaks off in the middle of a bar: one seat lamp, one dry tap.   THE PIGEON = always the same one dry foot tap, nothing else.
 #   HUMAN = blinking and smiling are switches (tk ... tk, ting / tunk).   WEIRD PART = the roof slides shut; the lamps are a rising row of bells.
-#   THE STUDY = wooden blocks tip over one by one; WORSE! = a flat stamp with a note that hangs down, BETTER! = a shining stamp.   THE WHEEL = a wheel as big as a table lands, the floor tips.
+#   THE STUDY = low wooden blocks jump aside one by one, short and dull; WORSE! = a flat stamp with a note that hangs down, BETTER! = a shining stamp.   THE WHEEL = a wheel as big as a table lands, the floor tips.
 #   TOO MUCH = thought cubes on a rising scale, the roof lifts, a breath of nothing ... and THE BIGGEST CRASH OF THE FILM: wooden boxes, round and funny, not hard; the last cube sits down on the pigeon: pf, tap.
 #   THE LAST LAUGH = tiny feet that leave, one soft chord, the boxes hop home as the clean chord; the light: a full circus; a thousand small heads turn in ONE movement (one whoosh, one click); the tower leans; the boxes fall in rhythm into frame 0.
 #   NOTHING HERE MAY SOUND LIKE A BODY OR A VOICE: no low rough noise, no bubbles, nothing wet; the tuba of the band is a steady round tone without buzz (checked); the breath of relief is a chord.
@@ -44,7 +45,7 @@ def timing():
             if isinstance(q, dict): return {k: (v if k in ("n", "h", "an", "sq", "kick", "in", "who", "w", "id", "i", "x", "to", "k", "leg") else mv(v)) for k, v in q.items()}
             if isinstance(q, list): return [mv(x) for x in q]
             return q + mp.get(q, 0) if isinstance(q, int) and not isinstance(q, bool) and q not in keep else q
-        for k in ("beats", "events", "hops", "hook", "stroll", "bird", "nerves", "walk", "human", "roof", "study", "cockpit", "thoughts", "collapse", "ending", "laugh"): c[k] = mv(c[k])
+        for k in ("beats", "events", "hops", "hook", "stroll", "bird", "nerves", "walk", "human", "roof", "study", "cockpit", "thoughts", "collapse", "ending", "laugh", "shyBox"): c[k] = mv(c[k])
         m = {k: (v if k == "xs" else mv(v)) for k, v in m.items()}
     return c, m
 C, MV = timing()
@@ -115,7 +116,14 @@ bx = C["hook"]["boxLands"]
 for i, f in enumerate(bx[:-1]): S(add(BOX(i), .25 * THUMP(170, 80, .12, .03)), f, .14 + .014 * i, .25 * (-1) ** i, "twelve boxes fall in rhythm: tok, tok, tok ..." if i == 0 else f"box {i + 1} lands")
 S(add(1.5 * THUMP(150, 50, .40, .10), 1.0 * BOX(11), .8 * nrm(G.block(r_(), 0)), .5 * nrm(I.taiko(r_(), 41, .7, .6)), .5 * BOX(4), .25 * nrm(ting(101, .5))), STRIKE, 1.0, .1, "THE LAST BOX lands on the tower: TOK! the chord is complete"); echo(nrm(I.woodbox(65, r_())), STRIKE, .12)
 S(TW(0, .62, 5, False), LAST + 3, .24, 0, "the tower nods and settles: a clean wooden chord", "start")
-S(add(nrm(I.pizz(77, r_(), .2)), .5 * nrm(G.tok(r_(), 4))), C["hook"]["glance"], .2, px("bean", C["hook"]["glance"]), "a bored glance: plip"); S(add(nrm(I.toypiano(89, r_(), .4)), .5 * nrm(I.woodblock(77, r_()))), C["hook"]["textPulse"], .2, .3, "the word WATCHES nods: pling")
+S(add(pip(2900), .7 * nrm(I.woodblock(96, r_())), .4 * nrm(I.pizz(89, r_(), .15))), BT["blink"], .20, px("bean", BT["blink"]), "a bored blink: tk")
+# ---- THE TOSS: one small hop and the whole tower opens in the air: up it goes, a little air ... and home it comes, bottom first: twelve wooden notes build the chord. The hook: it has to be a delight (the band steps back for it)
+TO = C["hook"]["toss"]; TL = TO["boxLands"]; f = TO["takeOff"]
+y = np.zeros(ns(F(4.4) + .30)); [G.put(y, (.55 + .04 * i) * nrm(add(nrm(I.woodbox(m + 12, r_(), .22)), .5 * nrm(I.xylo(m + 12, r_())[:ns(.2)]))), F(.36 * i)) for i, m in enumerate(score.TOWER)]
+S(add(y, .45 * THUMP(170, 85, .12, .03)), f, .34, px("bean", f), "THE TOSS: up they go, all twelve: trrrrip", "start"); woosh(f + 3, f, TO["beanLands"], .20, 700, 3600, px("bean", f + 3), "the tower opens in the air: fffuit")
+S(add(THUMP(170, 75, .2, .04), .5 * nrm(I.woodblock(74, r_()))), TO["beanLands"], .22, px("bean", TO["beanLands"]), "his feet are back first: tup")
+for i, f in enumerate(TL): S(add(BOX(i, 0, .55 if i < 11 else .8), (.45 + .03 * i) * nrm(I.xylo(score.TOWER[i] + 12, r_())), .25 * nrm(G.tok(r_(), i - 4)), *((.8 * THUMP(160, 62, .25, .06), .5 * BOX(4, 0, .8), .5 * BOX(8, 0, .8)) if i == 11 else ())), f, .30 + .015 * i if i < 11 else .62, .30 * (-1) ** i * (1 - i / 11), "and home, bottom first: twelve wooden notes build the chord: tktktktktk" if i == 0 else "the twelfth box: TOK, the chord stands" if i == 11 else f"tossed box {i + 1} is home")
+S(add(nrm(I.glock(101, r_(), .5)), .8 * nrm(I.pizz(77, r_(), .3)), .5 * nrm(I.toypiano(89, r_(), .4))), TO["smile"], .26, px("bean", TO["smile"]), "a small smile: ting")
 S(add(nrm(G.flap(r_(), .08, 500, 2600)), .5 * nrm(G.tok(r_(), -2))), C["hook"]["textOut"], .2, .3, "the hook text leaves")
 # ---- Easy!: steps, a spin, the boxes follow a moment later
 woosh((SPIN + BT["spinEnd"]) / 2, SPIN - 1, BT["spinEnd"] + 1, .22, 500, 2600, px("bean", SPIN + 3), "one spin: fffuit")
@@ -126,7 +134,7 @@ for k, f in enumerate(C["bird"]["hops"]): S(BIRD(), f, .18 + .025 * k, .55, "tin
 MISS = []
 for q in EV:
     f, i, kick = q["f"] % TOTAL, q["id"], q["kick"]
-    if i == "LASTBOX": continue                       # (played above)
+    if i in ("LASTBOX", "TOSS", "TOSSLANDS"): continue      # (played above)
     elif i == "spinlands": S(add(.8 * THUMP(165, 68, .22, .05), nrm(STEP())), f, .44, px("bean", f), "he lands: tup"); S(TW(0, .5, 6), BT["spinEnd"] + 1, .24, px("bean", f), "the boxes follow a moment later: tokatokatok", "start")
     elif i == "BIRDSITS": S(add(BIRD(), .5 * nrm(I.woodbox(58, r_(), .2)), .4 * THUMP(160, 80, .12, .03)), f, .34, .55, "it sits down like a cube: tup")
     elif i == "SEATLIGHT": S(add(nrm(G.gear(r_(), .8)), .8 * nrm(I.woodblock(60, r_())), .5 * nrm(I.vibes(72, r_(), .7, .4)), .4 * nrm(I.glass(79, r_(), .4, .02))), f, .42, px("bird", f) or .5, "ONE seat lamp: klack")
@@ -153,7 +161,7 @@ for q in EV:
         for p in (-.6, .6): S(G.clatter(r_()), HEADE, .30, p, "... klack" if p < 0 else "")
     else: MISS.append(i); S(add(THUMP(170, 72, .25, .05), .4 * nrm(G.tock(r_(), 600))), f, .12 + .2 * kick, 0, "event " + i)      # (a new one from the picture)
 # ---- the pigeon only stares; it always makes the same sound
-for f, g in ((EYES, .60), *((f, .42) for f in MV["birdBlinks"]), (C["bird"]["headTilt"][0], .42), (TURN, .42), (LEAVE, .36), *((q["f"], .30 - .07 * k) for k, q in enumerate(MV["birdSteps"]))): S(BIRD(), f, g, 0 if EYES <= f < SH[5] else px("bird", f), {EYES: "WATCHES!: ONE dry tap", TURN: "the pigeon turns round: tap", LEAVE: "it leaves: tiny feet"}.get(f, "the pigeon: tap"))
+for f, g in ((EYES, .60), *((f, .42 if f < SH[17] else .28) for f in MV["birdBlinks"]), (C["bird"]["headTilt"][0], .42), (TURN, .42), (LEAVE, .36), *((q["f"], .30 - .07 * k) for k, q in enumerate(MV["birdSteps"]))): S(BIRD(), f, g, 0 if EYES <= f < SH[5] else px("bird", f), {EYES: "WATCHES!: ONE dry tap", TURN: "the pigeon turns round: tap", LEAVE: "it leaves: tiny feet"}.get(f, "the pigeon: tap"))
 # ---- one eye; the tower begins to sway: the chord of wooden boxes climbs and goes wrong
 S(add(pip(1500), .5 * nrm(I.pizz(79, r_(), .2))), C["nerves"]["oneEye"], .26, px("bean", C["nerves"]["oneEye"]), "one eye opens: tk")
 SWY = np.array(C["frames"]["swayTop"]); NV = C["frames"]["nerve"]; SWINGS = []; last_ = 0.0
@@ -162,6 +170,7 @@ for f in range(1, TOTAL - 1):                         # every time the top of th
     if C["frames"]["place"][f] == "circus" and (SWY[f] - SWY[f - 1]) * (SWY[f + 1] - SWY[f]) < 0 and abs(SWY[f] - last_) > .10 and f < BT["cubes"] - 1: SWINGS.append(f); last_ = SWY[f]
 if not any(abs(f - WOB) <= 1 for f in SWINGS): SWINGS = sorted(SWINGS + [WOB])
 for k, f in enumerate(SWINGS):
+    if C["shyBox"]["slidesOut"][0] < f <= C["shyBox"]["relief"]: continue      # (while the shy box is out the tower holds its breath)
     n = NV[f]; p = float(np.clip(1.6 * SWY[f] + px("bean", f), -.8, .8)); en = min([c for c in CUTS if c > f] + [TOTAL]); x = TW(n, .62, 20 + k); d = F(4 + 3 * n)
     for j, i in enumerate((2, 6, 10)): x = add(x, (.5 + .4 * n) * nrm(G.tunedcreak(r_(), score.TOWER[i] + n * (7 + WRONG[i]), d, (12, 20 + 5 * n))))
     x = x[:max(ns(F(en - f + 1)), ns(.12))]; S(fades(x, .0006, .04), f, .11 + .05 * n, p, "the tower begins to sway: krrk, a wooden chord" if f == SWINGS[0] else "the tower sways", "start")
@@ -173,18 +182,26 @@ if not taken(C["walk"]["feetCross"]): S(add(nrm(G.block(r_(), 0)), at(nrm(G.bloc
 hu = C["human"]
 for f, m, nm in ((hu["blinkLeft"], 1750, "how does one blink? the left eye: tk"), (hu["blinkRight"], 1250, "... the right eye: tk")): S(add(pip(m), .5 * nrm(I.woodblock(86 if m > 1500 else 80, r_()))), f, .34, -.3 if m > 1500 else .3, nm)
 for f in hu["smileOn"]: S(add(nrm(I.toypiano(88, r_(), .4)), .7 * nrm(I.toypiano(92, r_(), .4)), .5 * nrm(I.glock(100, r_(), .4)), .4 * nrm(G.gear(r_(), 1.2))), f, .30, 0, "smile on: ting")
-for f in hu["smileOff"]: S(add(nrm(I.woodblock(63, r_())), .8 * nrm(I.pizz(58, r_(), .2)), .5 * nrm(G.gear(r_(), .8))), f, .30, 0, "smile off: tunk")
+for f in hu["smileOff"]: S(add(nrm(I.woodblock(63, r_())), .8 * nrm(I.pizz(58, r_(), .2)), .5 * nrm(G.gear(r_(), .8))), f, .24, 0, "smile off: tunk")
 # ---- the roof slides shut, the lamps go on one after the other
 a, b_ = C["roof"]["lidSlides"]; S(G.roof(r_(), F(b_ - a) * .97), a, .26, 0, "the roof slides shut: ssshhhh, tk tk tktk", "start")
 S(add(nrm(I.pizz(75, r_(), .25)), .7 * nrm(I.woodblock(84, r_()))), C["roof"]["eyebrow"], .22, 0, "one eyebrow: plip")
 LMP = C["roof"]["lamps"]
 for k, f in enumerate(LMP): S(add(nrm(I.celesta(score.LAMPS[min(k, 23)], r_(), .6)), .5 * nrm(I.glock(score.LAMPS[min(k, 23)], r_(), .6))), f, .13, .75 * np.sin(TAU * k / max(len(LMP), 1)), "the lamps of the ring: a rising row of bells" if k == 0 else f"lamp {k + 1}")
+# ---- the shy box: it creeps out of the tower, higher and higher ... nothing moves ... and it slides home: click, phew
+SB = C["shyBox"]; a, e_ = SB["slidesOut"]; d = F(e_ - a); m = score.TOWER[2]; t = tt(d); u = t / d
+S(add(nrm(I.bend(m + 12 + 5 * u ** 1.3, r_())) * np.interp(u, [0, .15, .9, 1], [.15, .4, 1, 0]) * .45, *(at((.55 + .09 * j) * nrm(add(nrm(I.woodbox(m + 5 * (j / 7) ** 1.3, r_(), .12)), .6 * nrm(G.tok(r_(), -3 + .9 * j)))), d * j / 7.6) for j in range(8)), .35 * nrm(air(d, 500, 2200, .85))), a, .30, px("bean", a), "a shy box creeps out of the tower: krr, krr, krr ...?", "start")
+S(add(nrm(I.pizz(84, r_(), .2)), .4 * pip(1700)), SB["eyesUp"], .18, px("bean", SB["eyesUp"]), "only his eyes go up: plip"); S(BIRD(), SB["birdLooks"][0], .26, px("bird", SB["birdLooks"][0]), "the pigeon: tap (it looks at the box)")
+f, e_ = SB["slidesBack"]; d = F(e_ - f); u = tt(d) / d
+S(add(.6 * nrm(slide(m + 17, m + 9, d, .15, .7)), nrm(air(d, 500, 2400, .3)), *(at((.8 - .1 * j) * nrm(I.woodbox(m + 4 - j, r_(), .12)), d * j / 5) for j in range(5))), f, .26, px("bean", f), "and slides home: ffrrt", "start")
+S(add(nrm(lp(G.tok(r_(), 2), 3000)), .4 * nrm(G.gear(r_(), 1.1))), SB["slidesOut"][1], .16, px("bean", SB["slidesOut"][1]), "it stops: tk ... (nothing moves)")
+S(add(BOX(2, 0, .3), .8 * nrm(G.tok(r_(), 0)), .4 * nrm(G.gear(r_(), .9))), e_, .30, px("bean", e_), "click"); S(add(nrm(I.vibes(65, r_(), .5)), .8 * nrm(I.vibes(69, r_(), .5)), .6 * nrm(I.vibes(72, r_(), .5)), .5 * nrm(I.pizz(77, r_(), .2))), SB["relief"] + .5, .30, 0, "phew: one soft chord")
 # ---- the study
-for q in MV["passes"]: S(add(nrm(I.woodblock(72 + (0, 4, 7, 12)[q["k"] % 4], r_())), .4 * nrm(G.flap(r_(), .06, 700, 3000)), .6 * nrm(G.gear(r_(), 1.3))), q["f"], .22 if q["f"] < BETTER else .5, scr(q["x"]), "round a block: tik")
 a = SIGN; S(add(nrm(air(F(5), 500, 2600, .6)), .5 * nrm(G.creak(r_(), F(4), 1.1, (16, 26)))), a, .24, 0, "the big board turns: ffrr", "start")
 S(add(nrm(slide(84, 70, F(7), .08, .8)), .5 * nrm(I.pizz(72, r_(), .3))), GAZE, .20, 0, "his eyes sink to his shoes: wiuuu", "start"); S(add(nrm(G.block(r_(), 1)), at(.9 * nrm(G.block(r_(), -2)), F(1.7)), .5 * THUMP(160, 70, .2, .05)), FEET, .36, px("p0", FEET), "FEET: tock-tock")
-for k, q in enumerate(MV["cones"]):
-    S(add(nrm(G.tok(r_(), 2 - k)), .5 * nrm(G.creak(r_(), F(4), 1.2, (14, 24)))), q["tips"], .28, scr(q["x"], .8), "a slalom block tips: krk", "start"); S(add(nrm(I.woodbox((69, 67, 64, 62, 57)[k % 5], r_(), .3)), .7 * nrm(G.block(r_(), 2 - 2 * k)), .5 * THUMP(160, 70, .18, .04)), q["flat"], .42, scr(q["x"], .8), f"block {k + 1} falls over: TOCK")
+for k, q in enumerate(MV["blocks"]):                  # short, dull, wooden: the blocks jump aside and sit down again
+    S(add(nrm(lp(G.tok(r_(), -5 - k % 2), 2600)), .6 * nrm(lp(G.flap(r_(), .05, 400, 1800), 2000))), q["jumps"], .30, scr(q["x"], .8), f"block {k + 1} jumps aside: tp")
+    if not taken(q["lands"], 1): S(add(nrm(lp(G.block(r_(), (-3, -5, -2, -6, -4)[k % 5]), 1800)), .7 * nrm(lp(G.crate(r_(), 1.5), 1500)[:ns(.14)]), .4 * THUMP(150, 70, .14, .03)), q["lands"], .40, scr(q["x1"], .8), f"block {k + 1} sits down: tock")
 for k, nm in (("worse", "WORSE! pops up"), ("better", "BETTER! pops up")): S(add(nrm(I.pizz(65 if k == "worse" else 77, r_(), .2)), .5 * nrm(G.flap(r_(), .06, 600, 2600))), C["study"][k], .22, 0, nm)
 S(add(nrm(I.timp(48, r_(), .5)), .6 * nrm(I.march_snare(r_())), .7 * nrm(I.triangle(r_(), .5)), .6 * nrm(I.toypiano(84, r_(), .4))), PARADE, .34, -.3, "a parade of square balloons: bom, ting"); S(add(nrm(slide(76, 88, F(5), .08, .6)), .8 * nrm(I.glock(88, r_(), .5)), .5 * nrm(I.pizz(76, r_(), .3))), NOTICE, .28, px("p0", NOTICE), "oh! they look up: wiiing", "start")
 # ---- the cockpit
@@ -220,9 +237,9 @@ HEADS = [q for q in MV["heads"] if not (HEADS_ - 2 <= q["f"])]
 for q in HEADS:
     f, w = q["f"], q["who"]
     if not taken(f, 1.01): S(add(nrm(G.flap(r_(), .07, 500, 2200)), .4 * nrm(lp(G.tock(r_(), 300, .06), 900))), f, .19, float(np.clip(px(w, f) + .5 * q["to"], -.8, .8)), f"{w} looks " + ("left" if q["to"] < 0 else "right"))
-for q in MV["blinks"]:                                # ordinary blinks are heard only when nothing else is (not under the full march)
+for q in MV["blinks"]:                                # ordinary blinks are heard only when nothing else is (not under the full march, not in the smile after the toss)
     f = q["f"]
-    if not (SEAT < f < SH[5] or SH[9] <= f < SH[11] or SH[14] <= f < SH[15]) and not taken(f, 2.5) and not any(0 <= f - c <= 4 for c in CUTS): S(pip(1500), f, .13, px(q["who"], f), f"{q['who']} blinks: tk")
+    if not (TL[0] <= f < TO["smile"] + 6 or SEAT < f < SH[5] or SH[9] <= f < SH[11] or SH[14] <= f < SH[15]) and not taken(f, 2.5) and not any(0 <= f - c <= 4 for c in CUTS): S(pip(1500), f, .13, px(q["who"], f), f"{q['who']} blinks: tk")
 # ---- soft air on the cuts that have no sound of their own
 own_ = [s_[0] for s_ in SY if s_[1]]; nc = 0
 for a in CUTS:
@@ -274,7 +291,7 @@ for w in words: duck[max(0, ns(w["s"] - 0.04)):ns(w["e"] + 0.05)] = 1
 duck = ndimage.uniform_filter1d(ndimage.maximum_filter1d(duck, ns(0.06), mode="wrap"), ns(0.07), mode="wrap")
 gG, gS = (10 ** (float(os.environ.get(k, d)) / 20) for k, d in (("MUSIC", 0.0), ("SFX", 0.0)))
 mus = mus * gG; DIP = [0.0] * len(SY)                # DIP: dB the band gives way for one effect, for four frames
-CDIP = np.minimum.reduce([np.interp(FR - f, [-1.5, -.5, 3, 6], [0, -d, -d, 0]) for f, d in ((LAST, 2), (BETTER, 1.5), (WHEEL, 2), (BOOM, 0))])      # the blow is the star: the band steps back for it
+CDIP = np.minimum.reduce([np.interp(FR - f, [-1.5, -.5, 3, 6], [0, -d, -d, 0]) for f, d in ((LAST, 2), (BETTER, 1.5), (WHEEL, 2), (BOOM, 0))] + [np.interp(FR, [TO["takeOff"] - 1, TO["takeOff"], TO["beanLands"], TL[0], TL[-1] + 1, TL[-1] + 4], [0, -2.5, -2.5, -4, -4, 0])])      # the blow is the star: the band steps back for it
 def musk():                                          # the band, making room where an effect needs it
     e = np.zeros(TOTAL * 4)
     for (f, *_), d_ in zip(SY, DIP):
@@ -360,7 +377,7 @@ def audible(B, g, mono=False):                                   # per effect: h
 GF = os.path.join(CACHE, "gains.json"); seen_ = {}
 KEY = [f"{s_[1]}|{seen_.setdefault(s_[1], []).append(0) or len(seen_[s_[1]])}" for s_ in SY]      # an effect is known by its name and its turn
 def balance(steps=26, floor=3.0, aim=4.5, cap=8.0): # THE SCRIPT FINDS ITS OWN GAINS: a drowned effect is lifted first; near its cap (or if lifting did not help) the band dips for it and its louder neighbours step back
-    G0 = [s_[3] for s_ in SY]; BLOW = {max((k for k in range(len(SY)) if SY[k][0] == f and SY[k][1]), key=lambda k: SY[k][3]): d_ for f, d_ in ((STRIKE, 10.0), (SHUT, 10.0), (WORSE, 9.9), (BETTER, 10.2), (WHEEL, 10.0), (BOOM, 13.2), (HEADS_ + 1, 10.2))}      # the big blows find their size too: so many dB over the median of the bed; the crash is the biggest
+    G0 = [s_[3] for s_ in SY]; BLOW = {max((k for k in range(len(SY)) if SY[k][0] == f and SY[k][1]), key=lambda k: SY[k][3]): d_ for f, d_ in ((STRIKE, 10.0), (SHUT, 10.0), (WORSE, 9.9), (BETTER, 10.2), (WHEEL, 9.2), (BOOM, 13.2), (HEADS_ + 1, 10.2))}      # the big blows find their size too: so many dB over the median of the bed; the crash is the biggest
     twin = lambda k: [j for j in range(len(SY)) if SY[j][0] == SY[k][0] and abs(G0[j] - G0[k]) < 1e-9]; prev = {}; best = None; stale, done = 0, False
     if os.path.exists(GF) and not JIT and "-fresh" not in sys.argv:
         o_ = json.load(open(GF))
@@ -453,7 +470,7 @@ def low_db(x, fc): z = np.abs(np.fft.rfft(np.pad(x, (0, SR // 4)))) ** 2; f_ = n
 # --- WHERE IT SOUNDS
 wrong_, n_lr = [], 0
 for f, nm, x, gg, p, how in SY:
-    w = next((w for t_, w in (("the pigeon: tap", "bird"), ("the pigeon turns", "bird"), ("it leaves", "bird"), ("ONE seat lamp", "bird"), ("the seat lamp goes", "bird"), ("a step", "bean"), ("a stiff step", "bean"), ("a bored glance", "bean"), ("one eye opens", "bean"), ("p0 hops", "p0"), ("p1 hops", "p1"), ("p0 lands", "p0"), ("p1 lands", "p1"), ("round a block", "p0")) if t_ in nm), None)
+    w = next((w for t_, w in (("the pigeon: tap", "bird"), ("the pigeon turns", "bird"), ("it leaves", "bird"), ("ONE seat lamp", "bird"), ("the seat lamp goes", "bird"), ("a step", "bean"), ("a stiff step", "bean"), ("a bored glance", "bean"), ("one eye opens", "bean"), ("p0 hops", "p0"), ("p1 hops", "p1"), ("p0 lands", "p0"), ("p1 lands", "p1")) if t_ in nm), None)
     if w and "stiff" not in nm and "step" in nm and f < SH[3]: pass
     if w is None: continue
     sx_ = XS[w][int(round(f)) % TOTAL]
@@ -523,7 +540,7 @@ worst = max(abs(onset(x, h_) - f if isinstance(h_, tuple) else onset(x, h_)) for
 cor.sort(reverse=True); chk("event sync, found again in the finished effects track by cross-correlation: within 1 frame", cor[0][0] <= 1, [(c_[1], c_[2], round(c_[3], 2)) for c_ in cor[:3]])
 aud.sort(); chk("every effect stands clearly out of the rest of the bed in at least one octave band (>= 2 dB; the last films: 0)", aud[0][0] >= 2, [(a_[1], round(a_[2], 1), round(a_[0], 1)) for a_ in aud[:14]])
 need = {("event " + q["id"], q["f"] % TOTAL) for q in EV} | {("cut", a) for a in CUTS} | {("chevron", f) for f in MV["bob"]} | {("hop", h["f"]) for h in C["hops"]} | {("landing", h["f"] + h["n"]) for h in C["hops"]} | {("head " + h["who"], h["f"]) for h in HEADS}
-need |= {("step", q["f"]) for q in BST} | {("pigeon hop", f) for f in C["bird"]["hops"]} | {("pigeon leaves", q["f"]) for q in MV["birdSteps"]} | {("pigeon blinks", f) for f in MV["birdBlinks"]} | {("pigeon tilts its head", C["bird"]["headTilt"][0])} | {("lamp", f) for f in LMP} | {("block tips", q["tips"]) for q in MV["cones"]} | {("block down", q["flat"]) for q in MV["cones"]} | {("round a block", q["f"]) for q in MV["passes"]}
+need |= {("step", q["f"]) for q in BST} | {("pigeon hop", f) for f in C["bird"]["hops"]} | {("pigeon leaves", q["f"]) for q in MV["birdSteps"]} | {("pigeon blinks", f) for f in MV["birdBlinks"]} | {("pigeon tilts its head", C["bird"]["headTilt"][0])} | {("lamp", f) for f in LMP} | {("block jumps", q["jumps"]) for q in MV["blocks"]} | {("block down", q["lands"]) for q in MV["blocks"]} | {("tossed box home", f) for f in TL} | {("toss", TO["takeOff"]), ("he lands", TO["beanLands"]), ("smile", TO["smile"])} | {("shy box", f) for f in (*SB["slidesOut"][:1], *SB["slidesBack"], SB["eyesUp"], *SB["birdLooks"], SB["relief"])}
 need |= {("box lands", f) for f in bx} | {("box falls", q["f"]) for q in MV["falls"]} | {("puff", q["f"]) for q in MV["puffs"]} | {("box home", f) for f in C["ending"]["boxesBack"]} | {("thought", f) for f in CUB} | {("smile", f) for f in hu["smileOn"] + hu["smileOff"]} | {("the tower turns back", f) for f in SWINGS}
 need |= {("bubble", C["bubWin"][0]), ("tell", C["tellWin"][0]), ("boxes rise", C["ending"]["boxesRise"][0]), ("hook text", C["hook"]["textOut"]), ("text pulse", C["hook"]["textPulse"]), ("glance", C["hook"]["glance"]), ("feet cross", C["walk"]["feetCross"]), ("label", C["study"]["worse"]), ("label", C["study"]["better"]), ("wheel falls", C["cockpit"]["wheelFalls"][0]), ("tower tips", C["laugh"]["tips"][0])}
 need |= {("beat " + k_, BT[k_]) for k_ in BT if k_ not in ("endF", "much")}      # ("much" is only the word: the crash is "boom")
