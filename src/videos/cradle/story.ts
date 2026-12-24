@@ -3,7 +3,7 @@
 //
 // THE PICTURE IDEA: THE PLAY-CARPET WORLD. BEAN rides through a toy land: a road = a broad band on a huge carpet, houses of building blocks, hills = folded quilts. The whole horizon tips gently from side to side, a carved wooden edge closes it.
 //   THE TWIST at "giant CRADLE!": the lens rises out of the car and the whole land lies INSIDE one gigantic wooden cradle under a huge moon.
-//   RUNNING JOKE: a dead serious sheep drives; a square panel on the dashboard counts every time BEAN's eyes fall shut.   LAST LAUGH: the car STOPS and in that same instant he is WIDE awake; it rolls again = frame 0.
+//   RUNNING JOKE: a dead serious sheep drives; a square panel on the dashboard counts every time BEAN's eyes fall shut.   LAST LAUGH: the car STOPS and in a dead-still beat later he is WIDE awake; it rolls again = frame 0.
 // ONE TABLE: SHOTS / CUTS / viewsAt, rockAt, speedOf + landX, carAt, sheepAt, countAt, TH (thumps), SIGNS, tunnelAt, meterAt, bedRock, sinkAt, PICS, LOCK + waveY, raftAt, tfAt, HOPS, EVENTS, poseAt, CAMS. Picture and sound both read it: `node out/cradle/cues.mjs [out.json]`.
 // PLACES (metres; the lens looks along - z): LAND (0) = the car stands at the origin, the land runs past, LAB (200) = the sleep lab, DEEP (400) = the shaft of deep sleep, SEA (600) = inside the head.
 // THE ROCK: ONE rhythm for everything: a full swing = 102 frames (8 beats), its right-hand turning points at 28 + 102 n (232 = ROCKED!), the left-hand ones at 79 + 102 n (691 = the landing on the cradle).
@@ -38,7 +38,7 @@ export const BEAT = {
   tunIn: 126, dark: 131, lamp1: 134, lamp2: 139, tunOut: 143, night: 152, meter: 163, full: WF.tired, peek: 188, shut2: 201, rock: WF.rocked, rockPeak: 232,
   res: WF.scientists, adults: WF.adults, bedGo: 289, half: 303, asleep: 311, side: 322, back: 334, sink: 347, bottom: WF.faster, morning: WF.they2, pic: 415, both: WF.more, wrong1: 447, wrong2: 459, wrong3: 470,
   sea: WF.because, raft: 490, lock0: 527, lockEnd: 561, rhythm: WF.rhythm, cosy: WF.so, eye3: 593, shut3: 610, car: WF.car2, up: 641, edge: 664, giant: WF.giant, cradle: WF.cradle,
-  has: WF.has, bubble: WF.happened, eye4: 726, shut4: 742, tell: WF.tell, labelsOff: 771, stop: 781, awake: 781, panel: 785, him: 789, us: 797, go: 804, endF: TOTAL,
+  has: WF.has, bubble: WF.happened, eye4: 726, shut4: 742, tell: WF.tell, labelsOff: 771, stop: 781, awake: 786, panel: 791, him: 795, us: 800, go: 804, endF: TOTAL,
 } as const;
 
 export type Look = "gold" | "tunnel" | "night" | "moon" | "lab" | "deep" | "morning" | "sea" | "calm";
@@ -135,7 +135,9 @@ export const BEDS = { still: -0.46, rock: 0.5, z: -2.4, piv: -0.2 };
 /** how far everything leans (rad) in the land */
 const rockAmp = (f: number): number => { const g = loopF(f); if (g < 123 || g >= 715) return 0.03; if (g < 246) return k1(g, [[123, 0.03], [150, 0.03], [181, 0.075], [212, 0.12], [226, 0.18], [246, 0.18]]); if (g < 638) return 0.05; return k1(g, [[638, 0.05], [672, 0.085], [715, 0.095]]); };
 /** THE ROCK of the whole land: rad, + = everything leans to screen-right */
-export const rockAt = (f: number): number => { const g = loopF(f), p = shotAt(g).place; return p !== "land" ? 0 : rockAmp(g) * Math.cos((2 * Math.PI * (g - ROCK_PEAK)) / ROCK_P); };
+/** THE DEAD-STILL BEAT of the last laugh: from the stop to his eyes nothing moves at all; then the rock catches up until the car rolls again */
+const holdF = (g: number) => { if (g < BEAT.stop || g >= BEAT.go) return g; if (g < BEAT.awake) return BEAT.stop; const n = BEAT.go - BEAT.stop, m = BEAT.go - BEAT.awake, u = (g - BEAT.awake) / m, e = m / n; return BEAT.stop + n * ((3 - e) * u * u + (e - 2) * u * u * u); };
+export const rockAt = (f: number): number => { const g = holdF(loopF(f)), p = shotAt(g).place; return p !== "land" ? 0 : rockAmp(g) * Math.cos((2 * Math.PI * (g - ROCK_PEAK)) / ROCK_P); };
 /** shot 16: how much of the rock has gone over from the lens to the cradle itself 0..1 */
 export const tfK = (f: number) => (shotAt(f).id === 16 ? smooth((f - 652) / 22) : 0);
 /** the cradle rolls on its rockers: a land point -> the world, + the angle it is turned by (rad, + = to screen-right) */
@@ -170,7 +172,7 @@ export const carAt = (f: number): { x: number; y: number; rot: number; sq: numbe
   if (id === 3) { for (const t of TH) { o.y += Math.max(0, swing(g, t, 0.034, 2.4, 0.75)); o.rot += swing(g, t, 0.012, 3, 0.8); } return o; }
   if (id === 7) { o.rot = 0.35 * rockAt(g - 5); return o; }
   if (id === 16) { o.x = 0.02 * Math.max(0, g - 655); o.wheel = o.x / 0.2; return o; }
-  if (id === 18) { o.rot = swing(g, BEAT.stop - 1, 0.06, 5, 0.55); o.y = 0.006 * Math.abs(Math.sin(g * 0.8)) * (1 - smooth((g - 777) / 4)); return o; }
+  if (id === 18) { o.rot = 0.035 * win(g, 776, BEAT.stop, 3, 2); o.y = 0.006 * Math.abs(Math.sin(g * 0.8)) * (1 - smooth((g - 777) / 4)); return o; }
   if (hookSide(g)) { const c = clockOf(g); o.rot = -0.03 * win(c, -12, -1, 4, 7); o.y = 0.012 * Math.abs(Math.sin(((c + 12) * Math.PI) / 13)) * smooth((c + 12) / 6); return o; }
   o.y = 0.01 * Math.abs(Math.sin(g * 0.24)); return o;
 };
@@ -178,16 +180,17 @@ export const carAt = (f: number): { x: number; y: number; rot: number; sq: numbe
 export const inCar = (f: number, p: V3): V3 => { const c = carAt(f), a = c.rot, px = 0.08, py = 0.2, x = p[0] - px, y = p[1] - py; return [c.x + px + x * Math.cos(a) + y * Math.sin(a), c.y + py - x * Math.sin(a) + y * Math.cos(a), p[2]]; };
 /** THE PANEL counts BEANs: the frames of the ticks */
 export const TICKS: number[] = [BEAT.tick1, BEAT.shut2, BEAT.shut3, BEAT.shut4];
-export const countAt = (f: number): number => (hookSide(f) ? 0 : TICKS.filter((t) => f >= t).length);
+export const countAt = (f: number): number => (hookSide(f) || (shotAt(f).id === 18 && f >= BEAT.panel) ? 0 : TICKS.filter((t) => f >= t).length);
+/** ... and at BEAT.panel it falls back to 0: he is awake, the count starts again (= frame 0) */
 /** the flap of the panel: 0 = settled; 1 .. 0 while the new number falls */
-export const flapAt = (f: number): number => { for (const t of TICKS) if (f >= t && f < t + 5) return 1 - (f - t + 1) / 5; return 0; };
+export const flapAt = (f: number): number => { for (const t of [...TICKS, BEAT.panel]) if (f >= t && f < t + 5) return 1 - (f - t + 1) / 5; return 0; };
 /** THE SHEEP: yaw (0 = it faces us, + = the road ahead), nod, tilt, the pupils, squash, brow (one lid up) */
 export const sheepAt = (f: number): { yaw: number; pitch: number; roll: number; look: [number, number]; sq: number; lid: number } => {
   const g = loopF(f), o = { yaw: 0.6, pitch: 0, roll: 0, look: [0.55, 0] as [number, number], sq: 0.006 * cycSin(g, 1), lid: 0.16 }, id = shotAt(g).id; o.roll = -0.35 * rockAt(g - 4);
   if (id === 2) o.sq += ring(g, BEAT.land, -0.12, 3.5, 0.85); if (id === 3) for (const t of TH) o.sq += ring(g, t, -0.03, 2.5, 0.9);
   if (id === 4) { o.sq += ring(g, BEAT.tick1, 0.03, 3, 0.9); o.lid = 0.16 - 0.1 * win(g, 109, 121, 3, 3); }
   if (id === 18) { // it stops. the panel ... him ... us
-    const a = whip(g, BEAT.panel - 2, 4, 0.05, 0.06), b = whip(g, BEAT.him - 1, 4, 0.03, 0.06), c = whip(g, BEAT.us - 1, 4, 0.03, 0.05); o.yaw = 0.6 + 0.15 * a - 1.5 * b + 0.77 * c; o.pitch = 0.16 * a - 0.16 * b; o.look = [0.55 + 0.3 * a - 1.6 * b + 0.75 * c, 0.6 * a - 0.6 * b]; o.lid = 0.16 + 0.12 * c; o.sq += ring(g, BEAT.stop, -0.05, 4, 0.7); o.roll = 0;
+    const a = whip(g, BEAT.panel - 1, 3, 0.05, 0.06), b = whip(g, BEAT.him - 1, 3, 0.03, 0.06), c = whip(g, BEAT.us - 1, 3, 0.03, 0.05); o.yaw = 0.6 + 0.15 * a - 1.5 * b + 0.77 * c; o.pitch = 0.16 * a - 0.16 * b; o.look = [0.55 + 0.3 * a - 1.6 * b + 0.75 * c, 0.6 * a - 0.6 * b]; o.lid = 0.16 + 0.12 * c; o.sq = -0.03 * win(g, 777, BEAT.stop, 2, 2); o.roll = 0;
   }
   return o;
 };
@@ -328,7 +331,7 @@ const beanAct = (f0: number): Pose => {
     asleep(o, f); const k = win(f, BEAT.eye4 - 2, BEAT.shut4, 4, 7); o.lidL = 1 - 0.8 * k; o.lidR = 1 - 0.92 * k; o.eyeK = 0.25 * k; o.bR = 9 * k; o.brow = 4 + 5 * k; o.look = [0.12 * k, 0]; if (k > 0.3) { o.mouth = "half"; o.mk = 1; } o.lean += SWAY(f); return car();
   }
   if (id === 18) {                    // it stops: PING
-    if (f < BEAT.awake) { asleep(o, f); return car(); } const g = f - BEAT.awake, k = clamp01((g + 1) / 2); o.lean = REST * leanK(f); o.eyeK = 0.2 + 0.72 * k; o.pupil = 0.8 + 0.12 * clamp01(g / 8); o.wet = 0.35; o.brow = 13; o.mouth = g < 5 ? "o" : "grin"; o.mk = g < 5 ? 0.7 : 1; o.sq = ring(f, BEAT.awake + 1, 0.09, 4, 0.8); o.hop = 0.05 * Math.max(0, Math.sin(Math.min(Math.PI, (g / 7) * Math.PI))); o.neck = 0.02 * k; o.shrug = 0.02; o.blush = 1.2; o.look = [T(f, [[789, 0], [791, 0.8], [798, 0.8], [800, 0]]), 0]; o.turn = T(f, [[788, 0], [792, 0.22], [797, 0.22], [801, 0]]); o.fly = 0.7 * win(f, BEAT.awake - 1, BEAT.awake + 7, 1, 5); return car();
+    if (f < BEAT.awake) { asleep(o, Math.min(f, BEAT.stop)); return car(); } const g = f - BEAT.awake, k = clamp01((g + 1) / 2); o.lean = REST * leanK(f); o.eyeK = 0.2 + 0.72 * k; o.pupil = 0.8 + 0.12 * clamp01(g / 8); o.wet = 0.35; o.brow = 13; o.mouth = g < 5 ? "o" : "grin"; o.mk = g < 5 ? 0.7 : 1; o.sq = ring(f, BEAT.awake + 1, 0.09, 4, 0.8); o.hop = 0.05 * Math.max(0, Math.sin(Math.min(Math.PI, (g / 7) * Math.PI))); o.neck = 0.02 * k; o.shrug = 0.02; o.blush = 1.2; o.look = [T(f, [[793, 0], [795, 0.8], [799, 0.8], [802, 0]]), 0]; o.turn = T(f, [[792, 0], [796, 0.22], [799, 0.22], [803, 0]]); o.fly = 0.7 * win(f, BEAT.awake - 1, BEAT.awake + 7, 1, 5); return car();
   }
   asleep(o, f); if (id !== 16) o.lean += SWAY(f); return car();
 };
@@ -410,7 +413,7 @@ export const CAMS: Record<number, CK[]> = {
   14: [FR(525, SE(0), 1.82, 0.31, 40, 0, { cy: 2.2, hy: 1.75 }), FR(584, SE(0), 1.88, 0.31, 40, 0, { cy: 2.3, hy: 1.75, ease: "push" })],
   15: [FR(584, X(DUO), 1.67, 0.46, 40, 0, { cy: 1.2 }), FR(638, X(DUO), 1.63, 0.46, 40, 0, { cy: 1.2, ease: "push" })],
   17: [FR(715, X(DUO), 1.67, 0.51, 40, 0, { cy: 1.2 }), FR(777, X(DUO), 1.63, 0.51, 40, 0, { cy: 1.2, ease: "push" })],
-  18: [FR(777, X(DUO), 1.66, 0.47, 40, 0, { cy: 1.2 }), FR(781, X(DUO), 1.66, 0.47, 40, 0, { cy: 1.2, ease: "lin" }), FR(804, X(DUO), 1.62, 0.47, 40, 0, { cy: 1.2, ease: "push" })],
+  18: [FR(777, X(DUO), 1.66, 0.47, 40, 0, { cy: 1.2 }), FR(BEAT.awake, X(DUO), 1.66, 0.47, 40, 0, { cy: 1.2, ease: "lin" }), FR(804, X(DUO), 1.62, 0.47, 40, 0, { cy: 1.2, ease: "push" })],
 };
 /** THE PULL-OUT (shot 16): up through the roof, back and back, the wooden edge ... LANDING on the whole cradle at BEAT.cradle, then a breath of drift */
 export const PULL = { d1: 119, el1: 0.36, look: [-0.9, 2.6, -5] as V3 };
@@ -435,7 +438,7 @@ const camKey = (ks: CK[], f: number): Cam => {
 export const camPlain = (id: number, f: number): Cam => ({ ...(hookSide(f) ? camKey(HOOK_K, clockOf(f)) : id === 16 ? pullCam(f) : camKey(CAMS[id], f)), roll: rollAt(f) });
 export const camAt = (id: number, f0: number): Cam => {
   let c = camPlain(id, f0); const hk = hookSide(f0), f = clockOf(f0), dist = len(sub(c.look, c.pos)); let s = 0; if (id === 2 && !hk && f < BEAT.land) { const y = carAt(f).y; c = { ...c, pos: at(c.pos, 0, y, 0), look: at(c.look, 0, y, 0) }; }   // the lens falls with the car
-  for (const e of EVENTS) { const d = f - e.f; if (e.in.includes(hk ? 1 : id) && d >= 0 && d < 10) s -= 0.0085 * e.kick * Math.exp(-d / 2.6) * Math.cos(d * 1.25); }   // CAMERA BUMPS: straight from EVENTS
+  for (const e of EVENTS) { const d = f - e.f; if (e.id !== "CARSTOPS" && e.in.includes(hk ? 1 : id) && d >= 0 && d < 10) s -= 0.0085 * e.kick * Math.exp(-d / 2.6) * Math.cos(d * 1.25); }   // CAMERA BUMPS: straight from EVENTS
   if (s) { const k = (c.fov / 40) * s; c = { ...c, look: at(c.look, 0, -k * dist, 0), pos: at(c.pos, 0, -k * dist * 0.2, 0) }; }
   return c;
 };

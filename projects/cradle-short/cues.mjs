@@ -26,8 +26,8 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   cosy: { eyeOpens: B.eye3, shut: B.shut3, car: B.car },
   pullOut: { rises: B.up, edgeSeen: B.edge, landsOnCradle: B.cradle, cradleTurns: turns((f) => S.tfAt(f).a, 660, 715) },
   ending: { bubble: S.BUB_WIN[0], bubbleSettled: B.bubble, eyeOpens: B.eye4, shut: B.shut4, tell: B.tell, labelsOff: B.labelsOff },
-  // THE LAST LAUGH: calm rolling ... the car stops and in the same frame he is wide awake; the sheep: panel, him, us; the car rolls again = the hook
-  laugh: { brakes: [777, B.stop], stops: B.stop, wideAwake: B.awake, sheepLooks: { panel: B.panel, him: B.him, us: B.us }, rollsAgain: B.go, end: B.endF },
+  // THE LAST LAUGH: calm rolling ... the car stops and five frames of nothing at all, then his eyes snap open; the panel falls back to 0 and the sheep looks at it, at him, at us; the car rolls again = the hook
+  laugh: { brakes: [777, B.stop], stops: B.stop, deadStill: [B.stop, B.awake], wideAwake: B.awake, panelResets: B.panel, sheepLooks: { panel: B.panel, him: B.him, us: B.us }, rollsAgain: B.go, end: B.endF },
   bubWin: S.BUB_WIN, tellWin: S.TELL_WIN,
   frames: { place: F.map(pl), look: F.map((f) => S.shotAt(f).look), rock: per(S.rockAt), roll: per(S.rollAt), cradle: per((f) => S.tfAt(f).a), speed: per(S.speedOf), night: per(S.nightAt), count: F.map((f) => S.countAt(f)), bedRock: per(S.bedRock), sink: per((f) => (pl(f) === "deep" ? S.sinkAt(f) : 0)), locked: per((f) => (pl(f) === "sea" ? S.LOCK.reduce((a, _, i) => a + Math.min(1, S.lockK(f, i)), 0) / S.WAVES : 0)), raftY: per((f) => (pl(f) === "sea" ? S.raftAt(f).y : 0)), carY: per((f) => S.carAt(f).y), tunLamp: per((f) => (id(f) === 5 ? S.tunLamp(f) : 0)),
     lids: per((f) => { const p = pose("bean", f); return p.on ? (p.lidL + p.lidR) / 2 : 0; }), beanHop: per((f) => { const p = pose("bean", f); return p.on ? p.hop : 0; }), on: Object.fromEntries(S.ALL.map((w) => [w, F.map((f) => (S.placeOf(w, f) ? 1 : 0))])) } };

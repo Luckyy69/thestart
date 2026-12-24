@@ -47,7 +47,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- a small puff at every thump
   if (id === 3) TH.forEach((t, i) => roll([-0.46, 0.04, CAR.side + 0.1], 0.3, 0.1, f - t, 20 + i, 2, 0.03, 1, "dust"));
   // ---- little puffs that stay behind on the road
-  if (shotAt(f).place === "land" && id !== 16 && speedOf(f) > 0.05 && (id !== 2 || f > BEAT.land)) for (let j = 0; j < 4; j++) { const p = 7, s0 = Math.floor(f / p) * p - j * p, g = f - s0, k = g / 26; if (k >= 1 || shotAt(s0).id !== shotAt(f).id) continue; pf([carAt(f).x + CAR.x0 - 0.1 - 0.05 * g, 0.1 + 0.1 * k, 0.42], 0.24 * (0.6 + 0.9 * k), (s0 / p) & 3, 0.85 * (1 - k), 0.8, nightAt(f) > 0.5 ? "night" : "dust"); }
+  if (shotAt(f).place === "land" && id !== 16 && id !== 18 && speedOf(f) > 0.05 && (id !== 2 || f > BEAT.land)) for (let j = 0; j < 4; j++) { const p = 7, s0 = Math.floor(f / p) * p - j * p, g = f - s0, k = g / 26; if (k >= 1 || shotAt(s0).id !== shotAt(f).id) continue; pf([carAt(f).x + CAR.x0 - 0.1 - 0.05 * g, 0.1 + 0.1 * k, 0.42], 0.24 * (0.6 + 0.9 * k), (s0 / p) & 3, 0.85 * (1 - k), 0.8, nightAt(f) > 0.5 ? "night" : "dust"); }
   // ---- the bed comes to rest on the ground of deep sleep
   if (id === 10) { roll([DEEP[0], BEDS.piv + 0.24, 0.95], 0.9, 0.3, f - BEAT.bottom, 41, 4, 0.05, 1.3, "cyan"); }
   return out;
