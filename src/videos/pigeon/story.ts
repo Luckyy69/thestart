@@ -25,7 +25,7 @@ export const CAP_OFF: [number, number] = [-1, -1];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
 export const CAP_Y: [number, number, number][] = [[0, 58, 0.8], [58, 125, 0.8], [125, 176, 0.8], [176, 211, 0.8], [211, 273, 0.8], [273, 303, 0.8], [303, 352, 0.8], [352, 404, 0.8], [404, 445, 0.8], [445, 495, 0.8], [495, 548, 0.8], [548, 603, 0.8], [603, 624, 0.8], [624, 679, 0.8], [679, TOTAL + 1, 0.8]];
 /** the caption's middle per picture [from, to, x]: where it does not stand in the middle, there is somebody */
-export const CAP_X: [number, number, number][] = [[0, 58, 0.74], [58, 125, 0.72], [144, 176, 0.73], [176, 211, 0.72], [404, 445, 0.3], [548, 603, 0.72], [624, 679, 0.72], [679, 722, 0.68]];
+export const CAP_X: [number, number, number][] = [[0, 58, 0.74], [58, 125, 0.72], [144, 176, 0.73], [176, 211, 0.72], [239, 247, 0.525], [247, 273, 0.66], [404, 445, 0.3], [495, 548, 0.4], [548, 603, 0.72], [624, 679, 0.72], [679, 722, 0.68]];
 /** THE LOOP grid: 788 frames = 64 beats = 16 bars of 4/4 at 146.2 BPM; beat k starts at frame k * 12.3125 = sample k * 19700 (exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -37,13 +37,13 @@ export const BEAT = {
   ask: 58, posterDrop: 83, posterLand: 92, posterPulse: WF.baby, away: 113,
   spin: 125, peek: 134, peekEnd: 141, exactly: WF.exactly, partnerBlink: 158,
   weird: 176, sunGo: 178, sunGone: 193, rows: [190, 194, 198, 202] as number[], lamp: 203,
-  missing: 211, up: 222, top: 250, freeze: 252, babies: 273, lookEach: 276, sink: 284, peekUp: 293,
+  missing: 211, up: 238, top: 255, freeze: 257, babies: 273, lookEach: 276, sink: 284, peekUp: 293,
   month: 303, monthPulse: WF.month, twice: 352, pack: 356, go: WF.twice, gone: 394, stay: 404, momOut: 424, full28: 436,
   door: 445, doorJerk: 453, doorUp: WF.finally, doorTop: 484, out: 495, step1: 503, full: WF.full, size: WF.size,
   square: 548, partnerLook: WF.have2, crowdKnows: 590, closeup: 603, slowBlink: 608, sideLook: 617,
   reveal: 624, wind: 630, hatOff: 651, grownup: WF.grownup, tuftPop: 656, clueBeak: 662, clueNeck: 668, headTurn: 657, headThere: 676,
   bubble: WF.spotted, shade: 696, momLand: 706, tell: WF.tell, tidy1: 727, tidy2: 735, spring: 742, labelsOff: 748,
-  last: 752, momLooks: 755, hatFall: 757, hatLand: 765, blink1: 767, toLens: 772, crowdBack: 774, endF: TOTAL,
+  momGo: 768, last: 752, momLooks: 754, hatFall: 754, hatLand: 762, blink1: 767, toLens: 773, crowdBack: 774, endF: TOTAL,
 } as const;
 
 export type Look = "gold" | "dusk" | "night" | "deep" | "morn";
@@ -131,11 +131,11 @@ export const seq = (f: number, v0: number, K: [number, number][], d = 5, ov = 0.
 export const HEAD_Y = 1.28;
 export const ROOF: V3 = [200, 0, 0], HOME: V3 = [400, 0, 0], DOOR: V3 = [600, 0, 0];
 /** BEAN's place; the wall he stands in front of (top y, its middle z); the partner's and the mother's place on it */
-export const BEAN0: V3 = [-0.285, 0, 0], WALL = { y: 0.84, z0: -0.66, z1: -0.2 }, PART: V3 = [0.3, WALL.y, -0.4], MOM: V3 = [1.25, WALL.y, -0.42];
+export const BEAN0: V3 = [-0.285, 0, 0], WALL = { y: 0.84, z0: -0.66, z1: -0.2 }, PART: V3 = [0.325, WALL.y, -0.4], MOM: V3 = [1.25, WALL.y, -0.42];
 /** the steps of the square: [top y, front z, back z, half width] */
-export const STEPS: [number, number, number, number][] = [[0.66, -1.15, -2.2, 3.4], [0.95, -2.2, -3.3, 4.2], [1.22, -3.3, -4.4, 5.0], [1.46, -4.4, -8.2, 5.8]];
+export const STEPS: [number, number, number, number][] = [[0.66, -1.15, -2.2, 3.4], [0.95, -2.2, -3.3, 4.2], [1.17, -3.3, -4.4, 5.0], [1.34, -4.4, -8.2, 5.8]];
 /** the poster on the rose house: middle, width, height, the wall's z */
-export const POSTER = { x: -4.15, y: 4.05, w: 2.9, h: 2.75, z: -8.0 };
+export const POSTER = { x: -3.95, y: 3.78, w: 2.6, h: 2.46, z: -8.0 };
 /** the pigeons of the square [x, row] */
 export const CROWD: [number, number][] = [[-0.62, 0], [0.01, 0], [0.64, 0], [-0.87, 1], [-0.29, 1], [0.29, 1], [0.87, 1], [-1.1, 2], [-0.55, 2], [0, 2], [0.55, 2], [1.1, 2], [-1.26, 3], [-0.43, 3], [0.41, 3], [1.27, 3], [1.36, 0], [1.98, 0], [1.6, 1], [2.24, 1], [1.8, 2], [2.42, 2], [2.05, 3], [-1.36, 0], [-1.6, 1], [-1.8, 2], [-2.05, 3]];
 const ROWZ = [-1.62, -2.72, -3.82, -4.95];
@@ -143,13 +143,13 @@ const ROWZ = [-1.62, -2.72, -3.82, -4.95];
 export const NEST = { x0: 0.02, x1: 1.98, h: 2.3, zb: -1.05, cx: 1.0, z: -0.42 }, SONG = { x0: -2.0, x1: -0.42, h: 1.95, cx: -1.21 }, FLOOR = 1.98, CAL = { x: 1.0, y: 1.66, w: 1.2, h: 0.98, z: -1.0 };
 export const DW = { x0: -0.58, x1: 0.98, h: 1.16 };
 /** the wide window over the grand door: BEAN and the partner watch from there */
-export const LOOK = { x0: -0.56, x1: 0.96, y: 1.64, h: 1.06 };
+export const LOOK = { x0: -0.66, x1: 0.8, y: 1.64, h: 1.06 };
 
 // ================================================================ THE SET'S CLOCKWORK ================================================================
 /** the poster: 0 = rolled up out of sight .. 1 = hanging; its sway */
 export const posterAt = (f: number): { k: number; sw: number; big: number } => { const id = shotAt(f).id; if (id === 1) return { k: 0, sw: 0, big: 0 }; if (id === 2) { const a = BEAT.posterDrop, b = BEAT.posterLand; return { k: f < a ? 0 : f < b ? Math.pow((f - a) / (b - a), 1.7) : 1 + Math.abs(ring(f, b, 0.03, 3, 0.9)), sw: ring(f, b, 0.02, 6, 0.6), big: Math.max(0, ring(f, BEAT.posterPulse, 1, 5, 0.7)) }; } return { k: 1, sw: 0, big: 0 }; };
 /** the evening sun over the roofs: [bearing from - z (deg, + = right), elevation (deg)] */
-export const sunAt = (f: number): [number, number] => (shotAt(f).id === 5 ? [k1(f, [[176, 8.2], [BEAT.sunGone, 4.4]]), k1(f, [[176, 11.2], [BEAT.sunGo, 10.8], [BEAT.sunGone, 2.0]])] : [-20, 8]);
+export const sunAt = (f: number): [number, number] => (shotAt(f).id === 5 ? [k1(f, [[176, -8.6], [BEAT.sunGo, -8.4], [BEAT.sunGone, 0]]), k1(f, [[176, 13.6], [BEAT.sunGo, 13.4], [BEAT.sunGone, 5.0]])] : [-20, 8]);
 /** the windows of the city light up row by row: row i 0..1 */
 export const rowAt = (f: number, i: number): number => { if (shotAt(f).id !== 5) return 1; const g = f - BEAT.rows[Math.min(3, i)]; return g < 0 ? 0 : 1 + 0.35 * Math.exp(-g / 3); };
 export const lampAt = (f: number): number => { const id = shotAt(f).id; if (id !== 5) return 0; const g = f - BEAT.lamp; return g < 0 ? 0 : 1 + 0.3 * Math.exp(-g / 3); };
@@ -192,7 +192,7 @@ const crowdAct = (f: number, i: number): PigS => {
 const BLP = [4, 27, 66, 104, 182, 206, 216, 226, 559, 577, 634, 672, 690, 716, 750, 778];
 const partnerAct = (f: number): PigS | null => {
   const id = shotAt(f).id; if (![1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16, 17, 18].includes(id)) return null;
-  const P: V3 = id === 5 ? at(ROOF, PART[0], WALL.y, PART[2]) : id === 6 ? at(HOME, 1.36, -2 * FLOOR + 0.02, -0.42) : id === 11 || id === 12 ? at(DOOR, LOOK.x1 - 0.42, LOOK.y, -0.4) : [...PART]; const o = PG("partner", "partner", P, { hat: [0, 0, 0], lid: 0.36 }); o.sq = 0.01 * Math.sin((f * 2 * Math.PI) / 24.6);
+  const P: V3 = id === 5 ? at(ROOF, PART[0], WALL.y, PART[2]) : id === 6 ? at(HOME, 1.41, -2 * FLOOR + 0.02, -0.42) : id === 11 || id === 12 ? at(DOOR, LOOK.x1 - 0.37, LOOK.y, -0.4) : id === 4 || id === 13 ? [PART[0] + 0.12, PART[1], PART[2]] : [...PART]; const o = PG("partner", "partner", P, { hat: [0, 0, 0], lid: 0.36 }); o.sq = 0.01 * Math.sin((f * 2 * Math.PI) / 24.6);
   if (id === 1 || id === 18) { const g = id === 18 ? f - TOTAL : f, L = BEAT.hatLand - TOTAL, F0 = BEAT.hatFall - TOTAL;
     o.yaw = seq(g, 0.6, [[L - 3, 0], [BEAT.turn1 + 4, 0], [14, 0.55], [24, 0], [48, -0.5]], 7, 0.05); o.look = [0.8 * o.yaw, 0];
     if (id === 18) { const k = smooth((g - L) / 4); o.lid = 0.12 + 0.24 * k; o.tuft = g < L - 1 ? 1 : 1 - smooth((g - L + 1) / 1.5); if (g < F0) o.hat = null; else { const u = clamp01((g - F0) / (L - F0)); o.hat = u < 1 ? [0.2 * Math.sin((1 - u) * 4.2) * (1 - u), 1.35 * (1 - u * u), 0.55 * Math.sin((1 - u) * 5) * (1 - u)] : [0, Math.max(0, 0.05 * Math.sin((g - L) * 0.7) * Math.exp(-(g - L) / 3)), ring(g, L, 0.07, 4, 0.9)]; } o.sq += ring(g, L, -0.12, 3.5, 0.8); o.look = [0.8 * o.yaw, g < L ? -0.7 * smooth((g - F0) / 3) : 0]; if (g < F0) o.yaw = 0.6; }
@@ -201,7 +201,7 @@ const partnerAct = (f: number): PigS | null => {
   if (id === 3) { o.yaw = 0; o.look = [0, 0]; o.lid = 0.4; }
   if (id === 4) { const b = win(f, BEAT.partnerBlink - 4, BEAT.partnerBlink + 7, 4, 4); o.lid = 0.36 + 0.64 * b; o.look = [f < 151 ? -0.8 : 0, 0]; o.yaw = seq(f, -0.55, [[150, 0]], 6, 0.05); o.sq += ring(f, 146, -0.04, 4, 0.8); }
   if (id === 5) { o.yaw = seq(f, 0.35, [[195, 0]], 8, 0.04); o.look = [f < 197 ? 0.8 * o.yaw : 0, f < 197 ? -0.3 : 0]; }
-  if (id === 6) { o.yaw = seq(f, -0.4, [[214, 0]], 7, 0.05); o.look = [o.yaw, 0]; o.look = [o.yaw, -0.8 * smooth((f - BEAT.up) / 5)]; }
+  if (id === 6) { o.yaw = seq(f, -0.4, [[214, 0]], 7, 0.05); o.look = [o.yaw, -0.85 * smooth((f - BEAT.up + 3) / 4)]; }
   if (id === 11 || id === 12) { o.lid = 0.3; o.look = [-0.25, 0.85]; if (id === 12) { o.look = [T(f, [[495, -0.1], [532, -0.1], [536, 0], [548, 0]]), T(f, [[495, 0.85], [532, 0.85], [536, 0]])]; for (const b of [BEAT.full, BEAT.size]) { const q = hopA(f, b, 0.03, 6, 0.5, 0.07); o.hop += q.y; o.sq += q.sq; } } }
   if (id === 13) { o.yaw = seq(f, -0.7, [[BEAT.partnerLook, 0]], 9, 0.03); o.look = [0.85 * o.yaw, 0]; o.lid = 0.3; }
   if (id === 14) { const b = win(f, BEAT.slowBlink - 3, BEAT.slowBlink + 6, 4, 4); o.lid = 0.3 + 0.7 * b; const s = smooth((f - BEAT.sideLook) / 3); o.look = [-0.9 * s, 0]; o.yaw = -0.16 * s; }
@@ -219,12 +219,12 @@ export const MOM_S = 1.6;
 const momAct = (f: number): PigS | null => {
   const id = shotAt(f).id, L = BEAT.momLand;
   if (id === 10) { const k = whip(f, BEAT.momOut, 7, 0.02, 0.05); if (f < BEAT.momOut) return null; const o = PG("mom", "mom", at(HOME, 2.02 + 0.95 * (1 - k), 0, 0.32), { S: 1.16, lid: 0.4 }); o.hop = 0.05 * Math.abs(Math.sin(clamp01(k) * Math.PI * 2)); o.yaw = -0.8; o.look = [-0.8, 0]; const b = lidEnv(f, 439, 1, 1, 1); o.lid = Math.max(o.lid, b); o.sq = 0.01 * Math.sin(f * 0.25); return o; }
-  if (id === 11 || id === 12) { const s = sagAt(f), o = PG("mom", "mom", at(DOOR, -1.02, 0, 0.34), { S: 1.16, lid: 0.34 }); o.p[1] -= s[0] * 0.6; o.lean = s[1]; if (id === 11) { o.yaw = 0.6; o.look = [0.8, 0]; o.sq = 0.012 * Math.sin(f * 0.26); const q = hopA(f, BEAT.doorJerk + 1, 0.03, 5, 1, 0.08); o.sq += q.sq; o.hop = q.y; return o; } o.yaw = seq(f, 0.7, [[BEAT.size + 8, 0]], 7, 0.05); o.look = [o.yaw, 0]; for (const b of [BEAT.step1 + 3, BEAT.full, BEAT.size]) { const q = hopA(f, b, 0.05, 6, 0.5, 0.1); o.hop += q.y; o.sq += q.sq; } o.eyeK = 0.35 * win(f, BEAT.full, 534, 2, 4); o.lid = 0.34 - 0.24 * win(f, BEAT.full, 534, 2, 4); return o; }
+  if (id === 11 || id === 12) { const s = sagAt(f), o = PG("mom", "mom", at(DOOR, -0.94, 0, 0.34), { S: 1.16, lid: 0.34 }); o.p[1] -= s[0] * 0.6; o.lean = s[1]; if (id === 11) { o.yaw = 0.6; o.look = [0.8, 0]; o.sq = 0.012 * Math.sin(f * 0.26); const q = hopA(f, BEAT.doorJerk + 1, 0.03, 5, 1, 0.08); o.sq += q.sq; o.hop = q.y; return o; } o.yaw = seq(f, 0.7, [[BEAT.size + 8, 0]], 7, 0.05); o.look = [o.yaw, 0]; for (const b of [BEAT.step1 + 3, BEAT.full, BEAT.size]) { const q = hopA(f, b, 0.05, 6, 0.5, 0.1); o.hop += q.y; o.sq += q.sq; } o.eyeK = 0.35 * win(f, BEAT.full, 534, 2, 4); o.lid = 0.34 - 0.24 * win(f, BEAT.full, 534, 2, 4); return o; }
   if (id < 16 || (id === 16 && f < L - 8)) return null;
   const o = PG("mom", "mom", [...MOM], { S: MOM_S, lid: 0.34 }); if (f < L) { const u = clamp01((f - L + 8) / 8); o.hop = 3.0 * (1 - u * u); o.wR = o.wL = 1; o.sq = 0.06; o.yaw = -0.4; o.look = [-0.5, 0.5]; return o; }
   o.sq = ring(f, L, -0.2, 5, 0.65) + 0.01 * Math.sin(f * 0.24); o.wR = o.wL = 1 - smooth((f - L - 2) / 6); o.yaw = seq(f, -0.4, [[L + 9, -0.75], [BEAT.momLooks, -0.95]], 8, 0.04); o.look = [-0.85, 0.1];
   if (id === 17) { o.reach = smooth((f - 722) / 5) * (1 - smooth((f - BEAT.tidy2 - 4) / 5)); o.pat = momPat(f); o.look = [-0.8, 0.3]; o.lid = 0.42; if (f > BEAT.spring) { o.lid = 0.55; o.brow = 4; } }
-  if (id === 18) { const k = smooth((f - BEAT.momLooks) / 5); o.lid = 0.42 + 0.06 * k; o.brow = -4 * k; o.look = [-0.95, 0.1]; o.sq += -0.05 * win(f, 758, 770, 5, 6); const b = win(f, 761, 768, 2.5, 2.5); o.lid = Math.max(o.lid, b); o.tilt = -0.05 * k; } return o;
+  if (id === 18) { const k = smooth((f - BEAT.momLooks) / 5); o.lid = 0.42 + 0.06 * k; o.brow = -4 * k; o.look = [-0.95, 0.1]; o.sq += -0.05 * win(f, 756, 766, 4, 4); const b = win(f, 757, 764, 2.5, 2.5); o.lid = Math.max(o.lid, b); o.tilt = -0.05 * k; const G = BEAT.momGo; if (f >= G - 3) { const c = smooth((f - G + 3) / 3), u = clamp01((f - G) / 7); if (u >= 1) return null; o.wR = o.wL = c; o.sq = -0.14 * c * (1 - smooth((f - G) / 2)) + 0.08 * smooth((f - G) / 2); o.hop = 3.4 * u * u; } } return o;
 };
 /** the two babies */
 const babyAct = (f: number, i: 0 | 1): PigS | null => {
@@ -233,14 +233,14 @@ const babyAct = (f: number, i: 0 | 1): PigS | null => {
     const st = (a: number) => smooth((f - a) / 7), u = 0.55 * st(498) + 0.45 * st(508); o.p = at(DOOR, 0.2, 0, -0.62 + 0.98 * u); o.hop = 0.05 * (Math.sin(clamp01((f - 498) / 6) * Math.PI) + Math.sin(clamp01((f - 508) / 7) * Math.PI)); o.p[1] -= s[0] * 1.05; o.lean = s[1]; o.tilt = 0.06 * Math.sin((f - 498) * 0.45) * (1 - u); for (const b of [BEAT.full, BEAT.size]) { const q = hopA(f, b - 6, 0.07, 6, 3, 0.16); o.hop += q.y; o.sq += q.sq; } o.yaw = seq(f, 0, [[BEAT.size + 5, -0.65]], 7, 0.05); o.look = [0.85 * o.yaw, 0]; o.tuft = 1 + ring(f, BEAT.full, 0.4, 4, 0.9) + ring(f, BEAT.size, 0.4, 4, 0.9); for (const p of [500, 521, 541]) o.lid = Math.max(o.lid, lidEnv(f, p, 1, 1, 1)); return o; }
   if (id < 6 || id > 10) return null;
   const g = growAt(f), S0 = 0.74 + 0.5 * g, o = PG("baby" + i, "baby", at(HOME, NEST.cx + sd * (0.3 * S0 + 0.035), 0.2 - 0.02 * g, NEST.z + (i ? 0.03 : 0)), { S: S0 * (i ? 0.97 : 1), fluff: 1 - smooth((g - 0.2) / 0.7), tuft: 1, lid: 0, eyeK: 0.5 * (1 - g) }); o.sq = 0.012 * Math.sin(f * 0.28 + i * 2);
-  if (id === 6) { const F = BEAT.freeze, k = smooth((f - F) / 2); o.hop = (1 - k) * 0.12 * Math.abs(Math.sin((f - 230) * 0.38 + i * 1.5)); o.wR = o.wL = (1 - k) * (0.5 + 0.5 * Math.sin(f * 0.9 + i)); o.yaw = (1 - k) * -sd * 0.6; o.eyeK = 0.5 + 0.45 * k; o.sq = k * ring(f, F, -0.1, 3, 0.9) + 0.02 * k * Math.sin(f * 2.2) * Math.exp(-(f - F) / 6); o.look = [-sd * 0.6 * (1 - k), 0]; o.brow = 8 * k; if (i) o.lid = lidEnv(f, 266, 1, 1, 1); return o; }
+  if (id === 6) { const F = BEAT.freeze, k = smooth((f - F) / 2); o.hop = (1 - k) * 0.12 * Math.abs(Math.sin((f - 236) * 0.5 + i * 1.5)); o.wR = o.wL = (1 - k) * (0.5 + 0.5 * Math.sin(f * 0.9 + i)); o.yaw = (1 - k) * -sd * 0.6; o.eyeK = 0.5 + 0.45 * k; o.sq = k * ring(f, F, -0.1, 3, 0.9) + 0.02 * k * Math.sin(f * 2.2) * Math.exp(-(f - F) / 6); o.look = [-sd * 0.6 * (1 - k), 0]; o.brow = 8 * k; if (i) o.lid = lidEnv(f, 266, 1, 1, 1); return o; }
   if (id === 7) { const e = win(f, BEAT.lookEach, BEAT.sink + 1, 3, 3), d = smooth((f - BEAT.sink) / 5) * (1 - smooth((f - BEAT.peekUp) / 4)); o.yaw = -sd * 0.7 * e; o.look = [-sd * 0.85 * e, 0]; o.eyeK = 0.95; o.brow = 8; o.p[1] -= 0.17 * d; o.sq -= 0.1 * d; o.tuft = 1 + ring(f, BEAT.peekUp, 0.35, 4, 0.9); o.lid = Math.max(o.lid, lidEnv(f, i ? 281 : 298, 1, 1, 1)); return o; }
   if (id === 8) { o.look = [0, -0.7 * win(f, 305, 316, 2, 4)]; o.yaw = -sd * 0.25; o.tilt = sd * 0.03 * Math.sin(f * 0.3); o.eyeK = 0.5 * (1 - g); o.lid = Math.max(0.1 * g, lidEnv(f, 320 + i * 9, 1, 1, 1), lidEnv(f, 343 + i * 3, 1, 1, 1)); return o; }
   if (id === 9) { const w = win(f, 358, 390, 4, 5); o.yaw = -0.75 * w; o.look = [-0.85 * w, 0]; if (f > 390) { const e = smooth((f - 392) / 4); o.yaw = -sd * 0.6 * e; o.look = [-sd * 0.8 * e, 0]; } o.lid = Math.max(0.1, lidEnv(f, 399 + i, 1, 1, 1)); return o; }
   { const m = smooth((f - 430) / 4); o.yaw = -sd * 0.12 + 0.6 * m; o.look = [0.7 * m, 0]; o.lid = Math.max(0.3 * g, lidEnv(f, 420 + i * 4, 1, 1, 1)); o.tilt = -sd * 0.03 * g; return o; }
 };
 /** the pigeon on the ledge you pass on the way up */
-const passAct = (f: number): PigS | null => { if (shotAt(f).id !== 6) return null; const o = PG("pass", "crowd", at(HOME, 1.3, -FLOOR, 0.26), { v: 3 }), k = smooth((f - 230) / 4); o.yaw = 0.75 * k; o.look = [0.6 * k, -0.7 * k]; o.wh = k; o.brow = 6 * k; o.tilt = 0.06 * Math.sin(f * 0.5) * k; return o; };
+const passAct = (f: number): PigS | null => { if (shotAt(f).id !== 6) return null; const o = PG("pass", "crowd", at(HOME, 0.62, -FLOOR, 0.0), { v: 3 }), k = smooth((f - 241) / 4); o.yaw = 0.75 * k; o.look = [0.6 * k, -0.7 * k]; o.wh = k; o.brow = 6 * k; o.tilt = 0.06 * Math.sin(f * 0.5) * k; return o; };
 export const pigsAt = (f: number): PigS[] => { const pl = shotAt(f).place, o: PigS[] = [], add = (q: PigS | null) => { if (q) o.push(q); }; if (pl === "square") CROWD.forEach((_, i) => add(crowdAct(f, i))); add(passAct(f)); add(babyAct(f, 1)); add(babyAct(f, 0)); add(momAct(f)); add(partnerAct(f)); return o; };
 
 // ================================================================ THE SONGBIRDS NEXT DOOR ================================================================
@@ -248,9 +248,9 @@ export const pigsAt = (f: number): PigS[] => { const pl = shotAt(f).place, o: Pi
 export type SongS = { key: string; c: number; p: V3; S: number; yaw: number; look: [number, number]; lid: number; hop: number; sq: number; tilt: number };
 export const songsAt = (f: number): SongS[] => {
   const id = shotAt(f).id; if (id < 8 || id > 10) return []; if (id === 10) return []; const o: SongS[] = [], G = BEAT.go;
-  for (let i = 0; i < 7; i++) { const cs = i >= 4, X = [-1.78, -1.4, -1.1, -0.87, -0.67, -0.49, -0.31][i], g = f - (G + [0, 2, 4, 6, 8, 10, 12][i]), n = 5, u = g < 0 ? 0 : g / n, x = X - 0.31 * (g < 0 ? 0 : Math.floor(u) + smooth(u - Math.floor(u))), z = cs ? 0.34 : 0.2, hp = g < 0 ? 0 : 0.11 * Math.abs(Math.sin((u % 1) * Math.PI)); if (x < -3.0) continue;
+  for (let i = 0; i < 6; i++) { const cs = i >= 4, X = [-1.78, -1.44, -1.16, -0.95, -0.75, -0.54][i], g = f - (G + [0, 2, 4, 6, 8, 9][i]), n = 5, u = g < 0 ? 0 : g / n, x = X - 0.31 * (g < 0 ? 0 : Math.floor(u) + smooth(u - Math.floor(u))), z = cs ? -0.37 : -0.4, hp = g < 0 ? 0 : 0.11 * Math.abs(Math.sin((u % 1) * Math.PI)); if (x < -3.0) continue;
     const s: SongS = { key: "s" + i, c: i, p: at(HOME, x, 0, z), S: cs ? 1.45 : i < 2 ? 1.62 : 1.18, yaw: 0, look: [0, 0], lid: 0, hop: hp, sq: g < 0 ? 0.015 * Math.sin(f * 0.4 + i) : 0.05 * Math.cos(u * 2 * Math.PI), tilt: 0 };
-    if (id === 8) { s.p = at(HOME, X + (cs ? 9 : 0), cs ? 0 : 0.1, cs ? 0.3 : -0.35); if (cs) continue; } else if (f < G) { const a = clamp01((f - BEAT.pack - i) / 5); if (cs) { s.hop = 0.5 * 4 * a * (1 - a) * 0.4; s.p[2] = HOME[2] - 0.3 + 0.64 * a; s.p[1] += 0.1 * (1 - a); } else { s.p[2] = HOME[2] - 0.35 + 0.55 * a; s.p[1] += 0.1 * (1 - a); s.hop = 0.35 * a * (1 - a); } s.yaw = -0.5 * a; }
+    if (id === 8) { s.p = at(HOME, X + (cs ? 9 : 0), cs ? 0 : 0.1, cs ? 0.3 : -0.7); if (cs) continue; } else if (f < G) { const a = clamp01((f - BEAT.pack - i) / 5); if (cs) { s.hop = 0.5 * 4 * a * (1 - a) * 0.4; s.p[2] = HOME[2] - 0.62 + 0.25 * a; s.p[1] += 0.1 * (1 - a); } else { s.p[2] = HOME[2] - 0.7 + 0.3 * a; s.p[1] += 0.1 * (1 - a); s.hop = 0.35 * a * (1 - a); } s.yaw = -0.5 * a; }
     if (f >= G) { s.yaw = -0.8; s.look = [-0.6, 0]; if (i === 3) { const k = win(f, G + 2, G + 12, 3, 3); s.yaw += 1.4 * k; s.look = [-0.6 + 1.2 * k, 0]; } } s.lid = lidEnv(f, 360 + i * 7, 1, 1, 1); o.push(s); }
   return o;
 };
@@ -261,12 +261,12 @@ export type Who = Folk;
 export const FOLKS: Folk[] = ["bean", "pa", "pb"], ALL: Who[] = ["pb", "pa", "bean"];
 export const SIZE: Record<Who, number> = { bean: 1, pa: 1, pb: 1 };
 export const partOf = (_w: Who, id: number): "all" | "top" | "head" => (id === 6 || id === 11 || id === 12 ? "top" : "all");
-export const inShot = (id: number): Who[] => { if (id === 5) return ["bean"]; if (id === 14) return []; if (id === 13) return ["bean", "pa", "pb"]; if (id === 11 || id === 12 || id <= 4 || id >= 15) return ["bean"]; if (id === 6) return ["bean", "pb"]; return []; };
+export const inShot = (id: number): Who[] => { if (id === 5) return ["bean"]; if (id === 14) return []; if (id === 13) return ["bean", "pa", "pb"]; if (id === 11 || id === 12 || id <= 4 || id >= 15) return ["bean"]; if (id === 6) return ["bean"]; return []; };
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
-  if (id === 6) return w === "bean" ? at(HOME, 0.72, -2 * FLOOR - 0.7, -0.72) : at(HOME, 0.56, -FLOOR - 0.7, -0.72); if (w !== "bean") return [w === "pa" ? 3.35 : 4.05, STEPS[3][0], -6.3];
-  if (id === 11 || id === 12) return at(DOOR, LOOK.x0 + 0.42, LOOK.y - 0.72, -0.62);
+  if (id === 6) return w === "bean" ? at(HOME, 0.72, -2 * FLOOR - 0.7, -0.72) : at(HOME, 0.56, -FLOOR - 0.7, -0.72); if (w !== "bean") return [w === "pa" ? 2.45 : 3.2, STEPS[3][0], -6.3];
+  if (id === 11 || id === 12) return at(DOOR, LOOK.x0 + 0.33, LOOK.y - 0.72, -0.62);
   return id === 5 ? at(ROOF, BEAN0[0], 0, 0) : [...BEAN0];
 };
 export const growOf = (_w: Who, _f: number) => 1;
@@ -285,7 +285,7 @@ export const EVENTS: Ev[] = [
   ...DAYS.map((f, i) => ({ f, kick: 0.05, id: "leaf" + (i + 2), in: [8, 9, 10] })), { f: BEAT.monthPulse, kick: 0.5, id: "MONTH", in: [8] }, { f: BEAT.pack, kick: 0, id: "pack", in: [9] }, { f: BEAT.go, kick: 0.4, id: "GO", in: [9] }, { f: BEAT.momOut + 5, kick: 0.25, id: "momout", in: [10] }, { f: BEAT.full28, kick: 0.4, id: "FULLNEST", in: [10] },
   { f: BEAT.doorJerk, kick: 0.6, id: "doorjerk", in: [11] }, { f: BEAT.doorUp, kick: 0.2, id: "DOORUP", in: [11] }, { f: BEAT.doorTop, kick: 0.5, id: "doortop", in: [11] }, { f: BEAT.step1 + 3, kick: 0.7, id: "STEP", in: [12] }, { f: BEAT.full, kick: 1.2, id: "FULL", in: [12] }, { f: BEAT.size, kick: 1.3, id: "SIZE", in: [12] },
   { f: BEAT.partnerLook + 6, kick: 0, id: "partnerlooks", in: [13] }, { f: BEAT.slowBlink, kick: 0, id: "slowblink", in: [14] }, { f: BEAT.wind, kick: 0, id: "wind", in: [15] }, { f: BEAT.hatOff, kick: 0.7, id: "HATOFF", in: [15] }, { f: BEAT.tuftPop, kick: 0.3, id: "TUFT", in: [15] }, { f: BEAT.clueBeak, kick: 0.15, id: "CLUEBEAK", in: [15] }, { f: BEAT.clueNeck, kick: 0.15, id: "CLUENECK", in: [15] }, { f: BEAT.headThere, kick: 0, id: "HEADTURN", in: [15] },
-  { f: BEAT.shade, kick: 0, id: "shade", in: [16] }, { f: BEAT.momLand, kick: 1.6, id: "MOTHER", in: [16] }, { f: BEAT.tidy1, kick: 0.15, id: "pat1", in: [17] }, { f: BEAT.tidy2, kick: 0.15, id: "pat2", in: [17] }, { f: BEAT.spring, kick: 0.3, id: "SPRING", in: [17] }, { f: BEAT.momLooks, kick: 0, id: "LOOK", in: [18] }, { f: BEAT.hatLand, kick: 0.3, id: "HATON", in: [18] }, { f: BEAT.blink1, kick: 0, id: "beanblink", in: [18] },
+  { f: BEAT.shade, kick: 0, id: "shade", in: [16] }, { f: BEAT.momLand, kick: 1.6, id: "MOTHER", in: [16] }, { f: BEAT.tidy1, kick: 0.15, id: "pat1", in: [17] }, { f: BEAT.tidy2, kick: 0.15, id: "pat2", in: [17] }, { f: BEAT.spring, kick: 0.3, id: "SPRING", in: [17] }, { f: BEAT.momLooks, kick: 0, id: "LOOK", in: [18] }, { f: BEAT.hatLand, kick: 0.3, id: "HATON", in: [18] }, { f: BEAT.momGo, kick: 0.4, id: "MOMGONE", in: [18] }, { f: BEAT.blink1, kick: 0, id: "beanblink", in: [18] },
 ];
 /** the pools of light (contract of the material kit): none */
 export const spotsAt = (_f: number): { s: [number, number, number, number][]; dim: V3 } => ({ s: [], dim: [1, 1, 1] });
@@ -321,9 +321,9 @@ const beanAct = (f: number): Pose => {
   if (id === 3) { const u = whip(f, BEAT.spin, 7, 0.03, 0.05); o.spin = Math.PI * u; o.lean = 0.04 * Math.sin((f - 131) * 0.35) * smooth((f - 131) / 4); return o; }
   if (id === 4) { const k = smooth((f - 143) / 3), c = smooth((f - 163) / 5); o.spin = 0; lids(o, 0.1 * (1 - k) + 0.34 * c); o.eyeK = 0.45 * k * (1 - c); o.brow = 13 * k - 6 * c; o.mouth = "grin"; o.mk = 0.95; o.blush = 0.95; o.pitch = -0.12; o.look = [T(f, [[144, 0], [160, 0], [164, 0.85], [172, 0.85]]), 0]; o.turn = seq(f, 0, [[160, 0.28]], 7, 0.05); o.shrug = 0.02 * (1 - c); o.neck = 0.015; o.aR = o.aL = [0.014, 0.014]; o.tilt = 0.04 * Math.sin((f - 144) * 0.4) * (1 - c); return o; }
   if (id === 5) { const k = smooth((f - 180) / 4), n = smooth((f - 196) / 5); o.turn = seq(f, 0, [[178, 0.34], [195, 0]], 8, 0.04); o.look = [T(f, [[176, 0], [179, 0], [182, 0.8], [194, 0.7], [198, 0]]), -0.45 * k * (1 - n)]; lids(o, 0.36 - 0.26 * k * (1 - n)); o.brow = -7 + 12 * k * (1 - n); o.mouth = n < 0.5 && k > 0.5 ? "o" : "flat"; o.mk = 0.3; if (n > 0.5) o.mk = 0.7; o.shrug = 0.015 * win(f, 192, 204, 3, 4); return o; }
-  if (id === 6) { o.turn = 0.4 * Math.sin((f - 218) * 0.62) * win(f, 217, 236, 2, 3); o.look = [0.4 * o.turn, -0.8 * smooth((f - BEAT.up) / 5)]; lids(o, 0.34 - 0.2 * smooth((f - BEAT.up) / 5)); return o; }
+  if (id === 6) { o.turn = 0.4 * Math.sin((f - 218) * 0.62) * win(f, 215, 233, 2, 3); o.look = [0.4 * o.turn, -0.85 * smooth((f - BEAT.up + 5) / 4)]; o.pitch = -0.4 * smooth((f - BEAT.up + 5) / 4); lids(o, 0.34 - 0.26 * smooth((f - BEAT.up + 5) / 4)); o.brow = o.brow + 9 * smooth((f - BEAT.up + 5) / 4); return o; }
   if (id === 11 || id === 12) { o.look = [0.35, 0.85]; o.pitch = 0.25; if (id === 11) { const k = smooth((f - 470) / 6); o.brow = -7 + 9 * k; lids(o, 0.34 - 0.24 * k); o.neck = 0.01 * k; o.pitch = 0.2; } else { const k = win(f, BEAT.full, 540, 2, 5); lids(o, 0.1 + 0.22 * smooth((f - 536) / 4)); o.brow = 2 + 9 * k; o.eyeK = 0.4 * k; o.mouth = k > 0.4 ? "o" : "flat"; o.mk = k > 0.4 ? 0.4 : 0.7; for (const b of [BEAT.full, BEAT.size]) { const q = hopA(f, b, 0.03, 6, 0.5, 0.07); o.hop += q.y; o.sq += q.sq; } if (f > 536) { o.look = [0, 0]; o.pitch = 0; } } return o; }
-  if (id === 13) { const q = smooth((f - 556) / 5), n = win(f, 585, 603, 4, 1); o.look = [T(f, [[548, 0], [555, 0], [559, 0.6], [566, 0.6], [570, -0.6], [580, -0.6], [585, 0]]), T(f, [[548, 0], [555, 0], [559, -0.85], [580, -0.85], [585, 0]])]; o.turn = 0.25 * o.look[0]; o.tilt = 0.06 * q * (1 - n); o.mouth = q > 0.5 && n < 0.5 ? "purse" : "flat"; o.mk = 0.8; o.brow = -4 + 7 * q; o.bR = 5 * q; lids(o, 0.3 - 0.15 * q); o.lean = -0.025 * q; o.sq += 0.012 * Math.max(0, Math.sin((f - 556) * 0.4)); return o; }
+  if (id === 13) { const q = smooth((f - 556) / 5), n = win(f, 585, 603, 4, 1); o.look = [T(f, [[548, 0], [555, 0], [559, 0.6], [566, 0.6], [570, -0.6], [580, -0.6], [585, 0]]), T(f, [[548, 0], [555, 0], [559, -0.85], [580, -0.85], [585, 0]])]; o.turn = 0.5 * o.look[0]; o.tilt = 0.06 * q * (1 - n); o.mouth = q > 0.5 && n < 0.5 ? "purse" : "flat"; o.mk = 0.8; o.brow = -4 + 7 * q; o.bR = 5 * q; lids(o, 0.3 - 0.15 * q); o.lean = -0.025 * q; o.sq += 0.012 * Math.max(0, Math.sin((f - 556) * 0.4)); return o; }
   if (id === 15) { const H = BEAT.hatOff, w = win(f, BEAT.wind, H + 6, 6, 5), k = smooth((f - H) / 4), s = smooth((f - BEAT.headTurn) / (BEAT.headThere - BEAT.headTurn)); lids(o, 0.36 * (1 - k)); shockTo(o, k); o.look = [T(f, [[624, 0], [H + 1, 0], [H + 5, 0.1], [658, 0.95], [679, 0.9]]), 0]; o.turn = 0.5 * s; o.lean = -0.03 * w - 0.012 * s; o.tilt = -0.02 * w; o.hat = [0, 0.05 * w * Math.sin(f * 0.9)]; o.neck = -0.01 * k; return o; }
   if (id === 16) { const L = BEAT.momLand, k = smooth((f - L) / 3); shock(o, 1); lids(o, 0); o.turn = 0.5; o.look = [0.9, f > 698 && f < L ? -0.7 * smooth((f - 698) / 3) : 0]; { const b = Math.max(lidEnv(f, 686, 1, 1, 1), lidEnv(f, 691, 1, 1, 1)); lids(o, b); } if (k > 0.3) { o.mouth = "o"; o.mk = 0.5; } o.lean = -0.03 * k; return o; }
   if (id === 17) { shock(o, 1); lids(o, 0); o.turn = 0.48; o.look = [0.9, -0.1]; o.mouth = "wobble"; o.mk = 0.9; if (f > BEAT.spring) { o.mouth = "o"; o.mk = 0.3; } o.lean = -0.02; return o; }
@@ -344,7 +344,7 @@ export const poseAt = (who: Who, t: number): Pose => {
 };
 
 // ---------------- labels + ending ----------------
-export const BUBBLE_SCR: [number, number, number] = [0.5, 0.19, 0.052], TELL_SCR: [number, number, number] = [0.5, 0.79, 0.054];
+export const BUBBLE_SCR: [number, number, number] = [0.45, 0.19, 0.052], TELL_SCR: [number, number, number] = [0.655, 0.79, 0.043];
 export const BUB_WIN: [number, number] = [WF.spotted - 6, 722], TELL_WIN: [number, number] = [722, BEAT.labelsOff + 4];
 export const bubbleAt = (t: number) => (t * FPS >= BUB_WIN[1] ? 0 : labelFrom(t * FPS, WF.spotted - 5, WF.spotted + 3, 760, 4));
 export const arrowAt = (t: number) => { const f = t * FPS; return { k: f >= TELL_WIN[1] ? 0 : labelFrom(f, TELL_WIN[0] - 0.6, WF.tell + 5, BEAT.labelsOff, 4), bob: f > 729 && f < BEAT.labelsOff ? Math.abs(Math.sin(((f - 729) / (BEAT_P / 1.5)) * Math.PI)) : 0 }; };
@@ -370,24 +370,24 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 const X = (x: number, z = 0): V3 => [x, 0, z], RX = (x: number, z = 0): V3 => at(ROOF, x, 0, z), HX = (x: number, z = 0): V3 => at(HOME, x, 0, z), DX = (x: number, z = 0): V3 => at(DOOR, x, 0, z);
 const HK = { cy: 1.62 };
 export const CAMS: Record<number, CK[]> = {
-  1: [FR(0, X(0.0), 1.255, 0.47, 40, 0, HK), FR(58, X(0.0), 1.235, 0.47, 40, 0, { ...HK, ease: "lin" })],
+  1: [FR(0, X(0.01), 1.275, 0.47, 40, 0, HK), FR(58, X(0.01), 1.255, 0.47, 40, 0, { ...HK, ease: "lin" })],
   2: [FR(58, X(0.02), 1.38, 0.56, 40, 25, { cy: 1.3 }), FR(125, X(0.02), 1.32, 0.56, 40, 25, { cy: 1.3, ease: "push" })],
   3: [FR(125, X(0.0), 1.56, 0.61, 40, -9, { cy: 2.3 }), FR(144, X(0.0), 1.52, 0.61, 40, -9, { cy: 2.35, ease: "push" })],
-  4: [FR(144, X(-0.03), 1.24, 0.5, 40, -17, { cy: 1.05 }), FR(176, X(-0.03), 1.19, 0.5, 40, -17, { cy: 1.05, ease: "push" })],
+  4: [FR(144, X(0.0), 1.29, 0.5, 40, -16, { cy: 1.05 }), FR(176, X(0.0), 1.24, 0.5, 40, -14, { cy: 1.05, ease: "push" })],
   5: [FR(176, RX(0.0), 1.5, 0.63, 40, 0, { cy: 1.35 }), FR(211, RX(0.0), 1.44, 0.63, 40, 0, { cy: 1.35, ease: "push" })],
-  6: [FR(211, HX(1.02, -0.5), 1.62, 0.5, 40, 0, { hy: -2 * FLOOR + 0.55, cy: -2 * FLOOR + 0.5 }), FR(BEAT.up, HX(1.02, -0.5), 1.6, 0.5, 40, 0, { hy: -2 * FLOOR + 0.55, cy: -2 * FLOOR + 0.5, ease: "push" }), FR(BEAT.top, HX(1.0, -0.4), 1.26, 0.55, 40, 0, { hy: 0.55, cy: 0.85, ease: "in" }), FR(273, HX(1.0, -0.4), 1.2, 0.55, 40, 0, { hy: 0.55, cy: 0.85, ease: "lin" })],
-  7: [FR(273, HX(1.0, -0.4), 1.08, 0.57, 40, -12, { hy: 0.55, cy: 0.75 }), FR(303, HX(1.0, -0.4), 1.05, 0.57, 40, -12, { hy: 0.55, cy: 0.75, ease: "push" })],
+  6: [FR(211, HX(1.0, -0.5), 1.66, 0.5, 40, 0, { hy: -2 * FLOOR + 0.55, cy: -2 * FLOOR + 0.5 }), FR(BEAT.up, HX(1.0, -0.5), 1.62, 0.5, 40, 0, { hy: -2 * FLOOR + 0.55, cy: -2 * FLOOR + 0.5, ease: "push" }), FR(BEAT.top, HX(1.0, -0.4), 1.26, 0.55, 40, 0, { hy: 0.55, cy: 0.85, ease: "in" }), FR(273, HX(1.0, -0.4), 1.2, 0.55, 40, 0, { hy: 0.55, cy: 0.85, ease: "lin" })],
+  7: [FR(273, HX(1.0, -0.4), 1.08, 0.57, 40, 12, { hy: 0.55, cy: 0.75 }), FR(303, HX(1.0, -0.4), 1.05, 0.57, 40, 12, { hy: 0.55, cy: 0.75, ease: "push" })],
   8: [FR(303, HX(1.0, -0.4), 1.72, 0.645, 40, 0, { hy: 0.6, cy: 1.0 }), FR(352, HX(1.0, -0.4), 1.66, 0.65, 40, 0, { hy: 0.6, cy: 1.0, ease: "push" })],
   9: [FR(352, HX(-1.2, -0.1), 1.92, 0.66, 40, 0, { hy: 0.35, cy: 0.8 }), FR(383, HX(-1.22, -0.1), 1.86, 0.66, 40, 0, { hy: 0.35, cy: 0.8, ease: "push" }), FR(396, HX(0.98, -0.3), 1.98, 0.655, 40, 0, { hy: 0.5, cy: 0.85, ease: "in" }), FR(404, HX(1.0, -0.3), 1.97, 0.655, 40, 0, { hy: 0.5, cy: 0.85, ease: "lin" })],
-  10: [FR(404, HX(1.33, -0.2), 2.24, 0.65, 40, 10, { hy: 0.6, cy: 0.7 }), FR(445, HX(1.33, -0.2), 2.18, 0.65, 40, 10, { hy: 0.6, cy: 0.7, ease: "push" })],
-  11: [FR(445, DX(-0.24, 0), 2.44, 0.59, 40, 0, { hy: 0.5, cy: 0.5 }), FR(495, DX(-0.24, 0), 2.32, 0.62, 40, 0, { hy: 0.5, cy: 0.5, ease: "push" })],
-  12: [FR(495, DX(-0.36, 0.2), 2.24, 0.62, 40, 9, { hy: 0.5, cy: 1.0 }), FR(548, DX(-0.36, 0.2), 2.17, 0.625, 40, 13, { hy: 0.5, cy: 1.0, ease: "push" })],
-  13: [FR(548, X(-0.03), 1.46, 0.52, 40, -24, { cy: 1.3 }), FR(603, X(-0.03), 1.4, 0.52, 40, -24, { cy: 1.3, ease: "push" })],
-  14: [FR(603, X(0.39, -0.4), 0.9, 0.52, 40, -2, { hy: WALL.y + 0.45, cy: 1.4 }), FR(624, X(0.385, -0.4), 0.85, 0.52, 40, -2, { hy: WALL.y + 0.45, cy: 1.4, ease: "push" })],
+  10: [FR(404, HX(1.37, -0.2), 2.34, 0.65, 40, 10, { hy: 0.6, cy: 0.7 }), FR(445, HX(1.37, -0.2), 2.28, 0.65, 40, 10, { hy: 0.6, cy: 0.7, ease: "push" })],
+  11: [FR(445, DX(-0.24, 0), 2.5, 0.59, 40, 0, { hy: 0.5, cy: 0.5 }), FR(495, DX(-0.24, 0), 2.42, 0.62, 40, 0, { hy: 0.5, cy: 0.5, ease: "push" })],
+  12: [FR(495, DX(-0.24, 0.2), 2.3, 0.62, 40, 9, { hy: 0.5, cy: 1.0 }), FR(548, DX(-0.24, 0.2), 2.24, 0.625, 40, 12, { hy: 0.5, cy: 1.0, ease: "push" })],
+  13: [FR(548, X(0.02), 1.46, 0.52, 40, -21, { cy: 1.3 }), FR(603, X(0.02), 1.38, 0.52, 40, -14, { cy: 1.3, ease: "push" })],
+  14: [FR(603, X(0.39, -0.4), 0.92, 0.485, 40, -2, { hy: WALL.y + 0.45, cy: 1.4 }), FR(624, X(0.385, -0.4), 0.88, 0.485, 40, -2, { hy: WALL.y + 0.45, cy: 1.4, ease: "push" })],
   15: [FR(624, X(0.0), 1.3, 0.55, 40, -3, { cy: 1.45 }), FR(679, X(0.0), 1.24, 0.55, 40, -3, { cy: 1.45, ease: "push" })],
   16: [FR(679, X(0.58), 2.44, 0.58, 40, 0, { cy: 1.5 }), FR(722, X(0.58), 2.4, 0.58, 40, 0, { cy: 1.5, ease: "push" })],
   17: [FR(722, X(0.53), 2.46, 0.55, 40, -8, { cy: 1.2 }), FR(752, X(0.53), 2.42, 0.55, 40, -8, { cy: 1.2, ease: "push" })],
-  18: [FR(752, X(0.57), 2.44, 0.52, 40, 0, HK), FR(768, X(0.57), 2.4, 0.52, 40, 0, { ...HK, ease: "lin" }), FR(785, X(0.0), 1.255, 0.47, 40, 0, { ...HK, ease: "in" })],
+  18: [FR(752, X(0.57), 2.44, 0.52, 40, 0, HK), FR(768, X(0.57), 2.4, 0.52, 40, 0, { ...HK, ease: "lin" }), FR(785, X(0.01), 1.275, 0.47, 40, 0, { ...HK, ease: "in" })],
 };
 const mix3 = mix;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

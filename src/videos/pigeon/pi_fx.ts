@@ -41,6 +41,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 11) { roll(at(DOOR, 0.2, 0, -0.1), 1.6, 0.26, on(BEAT.doorJerk + 1), 17, 5, 0.1, 1, "dust"); roll(at(DOOR, 0.2, DW.h + 0.2, 0), 1.7, 0.2, on(BEAT.doorTop), 19, 4, 0.05, 1, "dust"); }
   if (id === 12) { roll(at(DOOR, 0.2, 0, 0.42), 0.66, 0.22, on(BEAT.step1 + 3), 21, 3, 0.05, 1, "dust"); roll(at(DOOR, 0.2, -0.06, 0.5), 0.7, 0.34, on(BEAT.full), 23, 5, 0.05, 1, "dust"); roll(at(DOOR, 0.2, -0.1, 0.5), 0.7, 0.36, on(BEAT.size), 25, 5, 0.05, 1, "dust"); }
   if (id === 16) roll([MOM[0], WALL.y, WALL.z1 + 0.04], 0.9, 0.5, on(BEAT.momLand), 27, 6, 0.06, 1, "dust");
+  if (id === 18) roll([MOM[0], WALL.y, WALL.z1 + 0.04], 0.9, 0.34, on(BEAT.momGo), 31, 4, 0.06, 1, "dust");
   if (id === 18) for (const sd of [-1, 1]) roll([PART[0] + sd * 0.12, PART[1] + 0.68, -0.3], 0.3, 0.07, on(BEAT.hatLand), 29, 1, 0.03, 1, "dust", -sd as 1 | -1);
   return out;
 };

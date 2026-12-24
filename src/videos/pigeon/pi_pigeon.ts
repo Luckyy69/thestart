@@ -58,7 +58,7 @@ export const drawPigeon = (p: Pen, s: PigS, lt: number) => {
     if (s.hat) local(p, M(s.hat[0]) + px * 0.35, -b * 0.8 - M(s.hat[1]), s.hat[2] - 0.03, () => detHat(p, M(0.215), lt, s.yaw));
   });
   if (mom && s.reach > 0.02) { // her wing, broad and flat, over her child's head
-    const r = s.reach, an = lerp(0.07, 1.86, r) - 0.17 * s.pat; local(p, -M(0.2), -M(0.42), an, () => { const W0 = M(0.085), L = M(lerp(0.31, 0.46, r)), Q = rrect(-W0, -M(0.03), W0, L, M(0.035)); p.shadedFill(Q, mix(c0, c1, 0.1), c1, lt, L * 0.8, 0.35); p.clip(Q, () => { for (const y of [0.55, 0.76]) p.poly([[-W0 * 1.3, L * y], [W0 * 1.3, L * y], [W0 * 1.3, L * y + M(0.034)], [-W0 * 1.3, L * y + M(0.034)]], bar, 0); }); p.poly(Q, null, 5); }); }
+    const r = s.reach, an = lerp(0.07, 1.74, r) - 0.2 * s.pat; local(p, -M(0.2), -M(0.42), an, () => { const W0 = M(lerp(0.085, 0.118, r)), Wr = M(0.07), L = M(lerp(0.31, 0.42, r)), k = W0 * 0.6667, st = M(0.045) * r, Q: P2[] = [[-Wr, -M(0.03)], [Wr, -M(0.03)], [W0, L * 0.45], ...thru([W0, L - st - M(0.02)], [W0 - M(0.006), L - st - M(0.004)], [W0 - M(0.02), L - st], 4), [W0 - k, L - st], [W0 - k, L - M(0.012)], [W0 - k - M(0.014), L], [-W0 + k + M(0.014), L], [-W0 + k, L - M(0.012)], [-W0 + k, L - st * 0.7], ...thru([-W0 + M(0.02), L - st * 0.7], [-W0 + M(0.006), L - st * 0.7 - M(0.004)], [-W0, L - st * 0.7 - M(0.02)], 4), [-W0, L * 0.45]]; p.shadedFill(Q, mix(c0, c1, 0.1), c1, lt, L * 0.8, 0.35); p.clip(Q, () => { for (const y of [0.5, 0.68]) p.poly([[-W0 * 1.3, L * y], [W0 * 1.3, L * y], [W0 * 1.3, L * y + M(0.034)], [-W0 * 1.3, L * y + M(0.034)]], bar, 0); }); p.poly(Q, null, 5); }); }
   g.restore();
 };
 /** her satchel: a square bag that stands beside her on its own */
@@ -77,7 +77,7 @@ export const birdCards = (out: Place[], B: CamB, C: V3, id: number, f: number, l
   const K0 = (O: V3, S: number): Card => ({ O, S, yaw: Math.atan2(C[0] - O[0], C[2] - O[2]), roll: 0 });
   for (const s of pigsAt(f)) { const hy = s.hat ? s.hat[1] : 0, hx = s.hat ? s.hat[0] : 0, top = Math.max(0.86, 0.86 + hy) + s.hop / s.S, x1 = 0.4 + Math.max(0, hx) + (s.wL > 0.02 ? 0.3 : 0), x0 = -0.4 + Math.min(0, hx) - (s.wR > 0.02 || s.reach > 0.02 ? 0.36 : 0); if (hx > 1.7 || hy > 2.2) s.hat = null;
     windowed(out, B, `pig|${s.key}|${id}|${lt}|${fkey({ ...s, p: 0, key: 0 })}`, K0(s.p, s.S), bbOf([U(x0, -0.05), U(x1, top)], 6), (p) => drawPigeon(p, s, lt), { cap: 2048 });
-    if (s.k === "mom") { const w = id >= 16 ? 0.19 : 0.44, O: V3 = [s.p[0] + (id >= 16 ? w : -w) * s.S, s.p[1] + s.hop, s.p[2] + 0.14]; windowed(out, B, `pigbag|${id}|${lt}|${fkey({ q: s.sq })}`, K0(O, s.S), bbOf([U(-0.24, -0.03), U(0.24, 0.32)], 6), (p) => satchel(p, s.sq * 0.7, lt), { cap: 1280 }); }
+    if (s.k === "mom" && id !== 11 && id !== 12) { const w = id >= 16 ? 0.19 : 0.44, O: V3 = [s.p[0] + (id >= 16 ? w : -w) * s.S, s.p[1] + s.hop, s.p[2] + 0.14]; windowed(out, B, `pigbag|${id}|${lt}|${fkey({ q: s.sq })}`, K0(O, s.S), bbOf([U(-0.24, -0.03), U(0.24, 0.32)], 6), (p) => satchel(p, s.sq * 0.7, lt), { cap: 1280 }); }
   }
   for (const s of songsAt(f)) windowed(out, B, `pigsong|${id}|${lt}|${fkey({ ...s, p: 0 })}`, K0(s.p, s.S), bbOf([U(-0.2, -0.03), U(0.2, 0.3 + s.hop / s.S)], 5), (p) => drawSong(p, s, lt), { cap: 1280 });
 };

@@ -17,7 +17,7 @@ const mornL = mk({ lit: [1.46, 1.36, 1.16], shade: [0.78, 0.76, 0.98], lift: [0.
 const L = (light: LightPreset, c: string[], sat: number, fog: [string, number, number], sunAz: number, sunEl: number, bounce: C3, tint: C3): LookDef => ({ light, sky: { c, e: E }, fog, sat, bounce, sunAz, sunEl, near: 0.05, shadowMin: 9, cardGain: 1.03, pano: [], sea: [], seaK: 0, tint });
 const E = [-6, 1.5, 9, 19, 34], flat = (c: string) => [c, c, c, c, c];
 export const LOOKS: Record<Look, LookDef> = {
-  gold: L(goldL, ["#fff2b0", "#ffe08a", "#ffb878", "#f98c86", "#d8689a"], 1.16, ["#ffd0a0", 26, 240], 152, 20, [0.14, 0.1, 0.09], [1, 0.97, 0.95]),
+  gold: L(goldL, ["#fff2b0", "#ffe08a", "#ffb878", "#f98c86", "#d8689a"], 1.16, ["#ffd0a0", 26, 240], 126, 19, [0.14, 0.1, 0.09], [1, 0.97, 0.95]),
   dusk: L(duskL, ["#fff2b0", "#ffe08a", "#ffb878", "#f98c86", "#d8689a"], 1.16, ["#ffd0a0", 26, 240], 292, 17, [0.14, 0.1, 0.09], [1, 0.97, 0.95]),
   deep: L(deepL, ["#f0a0b8", "#c088c8", "#7f78d0", "#4f5ec0", "#3448a0"], 1.14, ["#7a7cd8", 26, 260], 292, 17, [0.06, 0.06, 0.12], [0.84, 0.88, 1.0]),
   night: L(nightL, ["#c088c8", "#8f80d0", "#5a68c8", "#3f52b0", "#2c3f94"], 1.14, ["#5a68c8", 26, 260], 130, 40, [0.08, 0.06, 0.1], [0.92, 0.92, 1.0]),

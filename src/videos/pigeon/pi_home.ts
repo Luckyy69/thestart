@@ -11,7 +11,7 @@ import { FONT } from "./pi_geo";
 import { Glows } from "./pi_glow";
 import { NOINK } from "../bridge/ink";
 import { HOME, DOOR, LOOK, NEST, SONG, FLOOR, CAL, DW, dayAt, calAt, doorAt, sagAt, shotAt, hash2 } from "./story";
-const STRAW: [string, string][] = [["#e8a83a", "#ffd268"], ["#d8922e", "#f4bc50"], ["#f0b84a", "#ffe07e"]];
+const STRAW: [string, string][] = [["#e6a63c", "#fcce66"], ["#dfa038", "#f8c65c"], ["#ecb044", "#ffd672"]];
 /** a low square basket: a flat box, its rim laid of short flat straw plates */
 const basket = (R: THREE.Object3D, x0: number, x1: number, z0: number, z1: number, h: number, pl: number, seed: number) => {
   const C = cleanMat(), b = new Bat(); blk(b, x0 + 0.03, x1 - 0.03, 0, h * 0.8, z0, z1 - 0.06, ["#b8742a", "#e0a23c"], 0.03, C, 2); outline(b.build(R, true), 0.004);
@@ -44,9 +44,9 @@ export class Home {
     { const b = new Bat(), w = (x0: number, x1: number, y0: number, y1: number) => wall(b, x0, x1, y0, y1, B, F, W, -8, 3), T = 3.0;
       w(-7, SONG.x0, 0, T); w(SONG.x1, NEST.x0, 0, T); w(NEST.x1, 7, 0, T); w(SONG.x0, SONG.x1, SONG.h, T); w(NEST.x0, NEST.x1, NEST.h, T);
       for (let k = 1; k <= 4; k++) { const y = -k * FLOOR, y1 = y + FLOOR, s = y + 0.02, h = y + 1.4; w(-7, -1.75, y, y1); w(-0.28, 0.12, y, y1); w(1.88, 7, y, y1); w(-1.75, -0.28, h, y1); w(0.12, 1.88, h, y1); w(-1.75, -0.28, y, s); w(0.12, 1.88, y, s); } b.build(R, true).forEach((m) => m.layers.set(NOINK)); }
-    { const b = new Bat(); blk(b, -7.2, 7.2, 3.0, 3.35, -2, 0.1, ["#ffd8a0", "#ffeabc"], 0.04, C, 3); outline(b.build(R, true), 0.01); }
+    { const b = new Bat(); blk(b, -7.2, 7.2, 2.56, 2.7, -0.5, F + 0.1, ["#ffd8a0", "#ffeabc"], 0.03, C, 3); blk(b, -7.2, 7.2, 3.0, 3.35, -2, 0.1, ["#ffd8a0", "#ffeabc"], 0.04, C, 3); outline(b.build(R, true), 0.01); }
     // window and alcove frames
-    { const b = new Bat(), fr = (x0: number, x1: number, y0: number, y1: number, t: number, c: string) => { blk(b, x0 - t, x0, y0, y1 + t, F - 0.1, F + 0.06, c, 0.02, C, 2); blk(b, x1, x1 + t, y0, y1 + t, F - 0.1, F + 0.06, c, 0.02, C, 2); blk(b, x0, x1, y1, y1 + t, F - 0.1, F + 0.06, c, 0.02, C, 2); };
+    { const b = new Bat(), fr = (x0: number, x1: number, y0: number, y1: number, t: number, c: string) => { blk(b, x0 - t, x0 + 0.014, y0, y1 + t, F - 0.1, F + 0.06, c, 0.02, C, 2); blk(b, x1 - 0.014, x1 + t, y0, y1 + t, F - 0.1, F + 0.06, c, 0.02, C, 2); blk(b, x0, x1, y1 - 0.014, y1 + t, F - 0.1, F + 0.06, c, 0.02, C, 2); };
       fr(NEST.x0, NEST.x1, 0, NEST.h, 0.12, "#ffe8b4"); fr(SONG.x0, SONG.x1, 0, SONG.h, 0.1, "#ffe8b4"); for (let k = 1; k <= 4; k++) { const y = -k * FLOOR; fr(-1.75, -0.28, y, y + 1.4, 0.1, "#ffe8b4"); fr(0.12, 1.88, y, y + 1.4, 0.1, "#ffe8b4"); } outline(b.build(R, true), 0.004); }
     // the ledges
     { const b = new Bat(); blk(b, -7.2, 7.2, -0.34, 0, B, 0.62, ["#f0b878", "#fff0c8"], 0.03, C, 3); for (let k = 1; k <= 4; k++) blk(b, -7.2, 7.2, -k * FLOOR - 0.3, -k * FLOOR, B, 0.55, ["#f0b878", "#fff0c8"], 0.03, C, 3); outline(b.build(R, true), 0.004); }
@@ -54,8 +54,9 @@ export class Home {
     { const b = new Bat(); b.add(new THREE.BoxGeometry(2.1, 2.5, 0.05), this.back, TRS(1.0, 1.2, NEST.zb - 0.05)); b.add(new THREE.BoxGeometry(1.8, 2.2, 0.05), this.back2, TRS(SONG.cx, 0.98, -0.95)); b.build(R);
       const p = new Bat(); for (let k = 1; k <= 4; k++) { p.add(new THREE.BoxGeometry(1.9, 1.6, 0.05), this.pane, TRS(1.0, -k * FLOOR + 0.7, -1.1)); p.add(new THREE.BoxGeometry(1.6, 1.6, 0.05), this.pane2, TRS(-1.0, -k * FLOOR + 0.7, -1.1)); } p.build(R); }
     // the cushion, a tiny window over it
-    { const b = new Bat(); blk(b, 0.24, 1.76, 0.1, 0.86, -1.02, -0.78, ["#8a2f8f", "#c85ab8"], 0.09, C, 5); outline(b.build(R, true), 0.004); const q = new Bat(); blk(q, 0.79, 1.21, 1.22, 1.64, -1.08, -0.99, "#ffe8b4", 0.03, C, 2); outline(q.build(R), 0.01); const z = new Bat(); z.add(rbox(0.29, 0.29, 0.04, 0.02, 2), new THREE.MeshBasicMaterial({ color: "#3a4aa8" }), TRS(1, 1.43, -0.97)); z.build(R).forEach((m) => m.layers.set(NOINK)); }
-    basket(R, 0.16, 1.84, -0.8, 0.02, 0.27, 0.24, 1); basket(R, SONG.cx - 0.68, SONG.cx + 0.68, -0.72, -0.12, 0.13, 0.19, 5);
+    { const b = new Bat(); blk(b, 0.24, 1.76, 0.1, 0.86, -1.02, -0.78, ["#8a2f8f", "#c85ab8"], 0.09, C, 5); outline(b.build(R, true), 0.004); const q = new Bat(); blk(q, 0.78, 1.42, 1.16, 1.68, -1.08, -0.99, "#ffe8b4", 0.03, C, 2); outline(q.build(R), 0.01); const z = new Bat(); z.add(rbox(0.5, 0.38, 0.04, 0.02, 2), new THREE.MeshBasicMaterial({ color: "#3a4aa8" }), TRS(1.1, 1.42, -0.97)); z.build(R).forEach((m) => m.layers.set(NOINK)); }
+    { const b = new Bat(); blk(b, -0.02, 2.02, 0.95, 1.05, -1.1, -1.03, "#ffe0a0", 0.015, C, 2); outline(b.build(R), 0.01); }
+    basket(R, 0.16, 1.84, -0.8, 0.02, 0.27, 0.42, 1); basket(R, SONG.cx - 0.68, SONG.cx + 0.68, -0.9, -0.52, 0.13, 0.34, 5);
     R.add(this.cal.root, this.cal2.root); this.cal2.root.scale.setScalar(0.82);
     this.gl = new Glows(R, [{ p: new THREE.Vector3(1, 1.1, -0.6), s: 3.4 }, { p: new THREE.Vector3(-1, 0.6, -0.6), s: 2.2 }], 0.3, true);
   }
@@ -66,18 +67,18 @@ export class Home {
   }
 }
 export class Door {
-  root = new THREE.Group(); private sh = new THREE.Group(); private led = new THREE.Group(); private inn = tintMat(); private room = tintMat(); private gl: Glows;
+  root = new THREE.Group(); private sh = new THREE.Group(); private bd: THREE.Group[] = []; private led = new THREE.Group(); private inn = tintMat(); private room = tintMat(); private gl: Glows;
   constructor() {
     const R = this.root, C = cleanMat(), F = -0.25, { x0, x1, h } = DW; R.position.set(...DOOR); R.add(this.sh, this.led); const W: [string, string] = ["#1f8f88", "#5cc4a8"];
     { const b = new Bat(); wall(b, -7, x0, -5, 4, F - 0.35, F, W, -5, 4); wall(b, x1, 7, -5, 4, F - 0.35, F, W, -5, 4); wall(b, x0, x1, h, LOOK.y, F - 0.12, F, W, -5, 4); wall(b, x0, LOOK.x0, LOOK.y, LOOK.y + LOOK.h, F - 0.35, F, W, -5, 4); wall(b, LOOK.x1, x1, LOOK.y, LOOK.y + LOOK.h, F - 0.35, F, W, -5, 4); wall(b, x0, x1, LOOK.y + LOOK.h, 4, F - 0.35, F, W, -5, 4); wall(b, x0, x1, -5, -0.2, F - 0.35, F, W, -5, 4); b.build(R, true).forEach((m) => m.layers.set(NOINK)); }
-    { const b = new Bat(), t = 0.2; blk(b, x0 - t, x0, 0, h + t, F - 0.2, F + 0.1, ["#f0b060", "#ffe0a0"], 0.03, C, 3); blk(b, x1, x1 + t, 0, h + t, F - 0.2, F + 0.1, ["#f0b060", "#ffe0a0"], 0.03, C, 3); blk(b, x0 - t - 0.1, x1 + t + 0.1, h, h + t + 0.06, F - 0.1, F + 0.2, ["#ffd890", "#fff0c4"], 0.04, C, 3); outline(b.build(R, true), 0.004); }
+    { const b = new Bat(), t = 0.2; blk(b, x0 - t, x0 + 0.014, 0, h + t, F - 0.2, F + 0.1, ["#f0b060", "#ffe0a0"], 0.03, C, 3); blk(b, x1 - 0.014, x1 + t, 0, h + t, F - 0.2, F + 0.1, ["#f0b060", "#ffe0a0"], 0.03, C, 3); blk(b, x0 - t - 0.1, x1 + t + 0.1, h - 0.014, h + t + 0.06, F - 0.1, F + 0.2, ["#ffd890", "#fff0c4"], 0.04, C, 3); outline(b.build(R, true), 0.004); }
     { const b = new Bat(); blk(b, -7.2, 7.2, 3.1, 3.5, -2, 0.1, ["#ffd8a0", "#ffeabc"], 0.04, C, 3); outline(b.build(R, true), 0.01); const w = new Bat(); for (const x of [-3.2, 3.4]) { blk(w, x - 0.55, x + 0.55, 0.9, 2.0, F - 0.05, F + 0.08, "#ffe8b4", 0.03, C, 2); blk(w, x - 0.43, x + 0.43, 1.02, 1.88, F, F + 0.1, ["#2f6a9a", "#5aa0c0"], 0.02, C, 2); } outline(w.build(R, true), 0.01); }
-    { const b = new Bat(), t = 0.1, a = LOOK, y1 = a.y + a.h; blk(b, a.x0 - t, a.x0, a.y, y1 + t, F - 0.2, F + 0.06, "#ffe8b4", 0.02, C, 2); blk(b, a.x1, a.x1 + t, a.y, y1 + t, F - 0.2, F + 0.06, "#ffe8b4", 0.02, C, 2); blk(b, a.x0, a.x1, y1, y1 + t, F - 0.2, F + 0.06, "#ffe8b4", 0.02, C, 2); blk(b, a.x0 - t - 0.06, a.x1 + t + 0.06, a.y - 0.13, a.y, F - 0.3, F + 0.16, ["#f0b060", "#fff0c4"], 0.02, C, 2); outline(b.build(R, true), 0.004); const q = new Bat(); q.add(new THREE.BoxGeometry(1.9, 1.5, 0.05), this.room, TRS(0.2, a.y + 0.55, -1.25)); q.build(R); }
+    { const b = new Bat(), t = 0.1, a = LOOK, y1 = a.y + a.h; blk(b, a.x0 - t, a.x0 + 0.014, a.y, y1 + t, F - 0.2, F + 0.06, "#ffe8b4", 0.02, C, 2); blk(b, a.x1 - 0.014, a.x1 + t, a.y, y1 + t, F - 0.2, F + 0.06, "#ffe8b4", 0.02, C, 2); blk(b, a.x0, a.x1, y1 - 0.014, y1 + t, F - 0.2, F + 0.06, "#ffe8b4", 0.02, C, 2); blk(b, a.x0 - t - 0.06, a.x1 + t + 0.06, a.y - 0.13, a.y, F - 0.38, F + 0.16, ["#f0b060", "#fff0c4"], 0.02, C, 2); outline(b.build(R, true), 0.004); const q = new Bat(); q.add(new THREE.BoxGeometry(1.9, 1.5, 0.05), this.room, TRS(0.2, a.y + 0.55, -1.25)); q.build(R); }
     // the shutter: one broad sheet of flat square boards
-    { const b = new Bat(); for (let i = 0; i < 4; i++) { const H = (h + 0.06) / 4; blk(b, x0 - 0.06, x1 + 0.06, i * H, (i + 1) * H - 0.006, F - 0.24, F - 0.17, i % 2 ? ["#c8344e", "#e85a5a"] : ["#b82a4a", "#d84a54"], 0.012, C, 2); } blk(b, (x0 + x1) / 2 - 0.2, (x0 + x1) / 2 + 0.2, 0.1, 0.18, F - 0.2, F - 0.12, "#ffd23a", 0.02, C, 2); outline(b.build(this.sh, true), 0.004); }
+    for (let i = 0; i < 4; i++) { const b = new Bat(), g = new THREE.Group(), H = (h + 0.06) / 4; this.bd.push(g); this.sh.add(g); blk(b, x0 - 0.06, x1 + 0.06, i * H, (i + 1) * H - 0.006, F - 0.24, F - 0.17, i % 2 ? ["#c8344e", "#e85a5a"] : ["#b82a4a", "#d84a54"], 0.012, C, 2); if (!i) blk(b, (x0 + x1) / 2 - 0.2, (x0 + x1) / 2 + 0.2, 0.1, 0.18, F - 0.2, F - 0.12, "#ffd23a", 0.02, C, 2); outline(b.build(g, true), 0.004); }
     { const b = new Bat(); b.add(new THREE.BoxGeometry(2.4, 1.8, 0.05), this.inn, TRS(0.2, 0.7, -1.35)); b.build(R); }
     { const b = new Bat(); blk(b, -1.95, 1.75, -0.34, 0, -1.4, 0.68, ["#e8a870", "#fff0c8"], 0.04, C, 3); for (const x of [-1.4, 1.2]) blk(b, x - 0.24, x + 0.24, -0.72, -0.32, F - 0.05, 0.3, ["#c8805a", "#f0b880"], 0.04, C, 3); outline(b.build(this.led, true), 0.004); }
     this.gl = new Glows(R, [{ p: new THREE.Vector3(0.2, 0.55, -1.1), s: 3 }], 0.3, true);
   }
-  update(f: number) { const k = doorAt(f), s = sagAt(f); this.sh.position.y = k * (DW.h + 0.06); this.led.position.y = -s[0]; this.led.rotation.z = s[1]; this.room.color.set("#8a5ac0"); this.room.emissive.set("#3a2468").multiplyScalar(0.5); this.inn.color.set("#ffd45a"); this.inn.emissive.set("#ffb030").multiplyScalar(0.75); this.gl.col(0, new THREE.Color("#ffa040"), 0.16); this.gl.commit(k > 0.02); }
+  update(f: number) { const k = doorAt(f), s = sagAt(f); this.sh.position.y = k * (DW.h + 0.06); this.bd.forEach((g, i) => { g.visible = k * (DW.h + 0.06) + (i * (DW.h + 0.06)) / 4 < DW.h + 0.02; }); this.led.position.y = -s[0]; this.led.rotation.z = s[1]; this.room.color.set("#8a5ac0"); this.room.emissive.set("#3a2468").multiplyScalar(0.5); this.inn.color.set("#ffd45a"); this.inn.emissive.set("#ffb030").multiplyScalar(0.75); this.gl.col(0, new THREE.Color("#ffa040"), 0.16); this.gl.commit(k > 0.02); }
 }

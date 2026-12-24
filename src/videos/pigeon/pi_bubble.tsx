@@ -74,15 +74,14 @@ const lay = (): Lay => {
   const bx = clamp(pb.x, 0.075 * OW + G.hw, 0.925 * OW - G.hw) - over / 2, by = Math.max(BUB_TOP + top + bh / 2 + INK_W, Math.min(0.205 * OH, pb.y - (bot - top) / 2));   // (always in the free band over the heads)
   // "TELL ME" (a yellow tag) + the round chevron disc on its RIGHT (bobbing down; the tag stays still): sized so tag + chevron + rims fit
   // BUDGET at the peak of its pop
-  const tc = Math.max(MIN_CAP + 1.5, TELL_SCR[2] * OH), dr = tc * 0.74, GAP = 22, BOB = 28;
+  const tc = TELL_SCR[2] * OH, dr = tc * 0.74, GAP = 22, BOB = 28;
   const tf = fitLine("TELL ME", tc, BUDGET - tc * 0.9 - GAP - 2 * dr - 2 * INK_W);
   const tagW = tf.w + tc * 0.9, tw2 = tagW + GAP + 2 * dr, th = Math.max(tc * 1.6, 2 * dr + BOB);
   const bubR = { x0: bx - bw / 2, x1: bx + bw / 2 + over, y0: by - bh / 2 - top, y1: by + bh / 2 + bot };
   // "TELL ME" (agent b): the LOW band between the chins and the caption band, over the two bodies (soft: a two-shot leaves no body-free
   // lane 0.8 of the frame wide), never on a face or the comment bubble; centred under the gap between the two heads
-  const hb = faceOf("bean", M0, E2), hp = hb, tcx = isFinite(hb[0] + hp[0]) ? (hb[0] + hp[0]) / 2 : TELL_SCR[0] * OW;
-  const tq = solve("tell|body", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR, ...bodiesT], { minY: TELL_MIN, down: 0.8, quiet: true });
-  const pt = tq.ok ? { ...tq } : { ...solve("tell", tcx, TELL_SCR[1] * OH, tw2 / 2 + INK_W, th / 2 + INK_W, [...hardT, bubR], { minY: TELL_MIN, down: 0.8, w: [...wT, 40] }) };
+  // (here: beside BEAN on the calm wall, clear of his coat and trousers)
+  const pt = { x: TELL_SCR[0] * OW, y: TELL_SCR[1] * OH };
   pt.y = Math.min(pt.y, 0.8 * OH);
   pt.x = clamp(pt.x, 0.075 * OW + tw2 / 2 + INK_W, 0.925 * OW - tw2 / 2 - INK_W);
   // the tail points AT BEAN's head: down when the bubble sits above it (the plan), up when a tight framing pushed it below (its x is
