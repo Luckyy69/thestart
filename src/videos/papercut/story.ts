@@ -22,9 +22,9 @@ export const HOOK_OUT = 58, HOOK_TOP = 0.118, HOOK_X = 0.5;
 export const HOOK_PULSE = [13];
 export const CAP_OFF: [number, number] = [0, 27];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 27, 0.79], [27, 42, 0.79], [42, 69, 0.755], [69, 90, 0.79], [90, 115, 0.79], [115, 143, 0.79], [143, 175, 0.79], [175, 207, 0.79], [207, 259, 0.79], [259, 419, 0.79], [419, 721, 0.805], [721, TOTAL + 1, 0.79]];
+export const CAP_Y: [number, number, number][] = [[0, 27, 0.79], [27, 42, 0.79], [42, 69, 0.755], [69, 90, 0.79], [90, 115, 0.79], [115, 143, 0.79], [143, 175, 0.758], [175, 207, 0.79], [207, 259, 0.758], [259, 419, 0.79], [419, 721, 0.805], [721, TOTAL + 1, 0.79]];
 /** the caption's middle per picture [from, to, x]: where it does not stand in the middle, there is somebody */
-export const CAP_X: [number, number, number][] = [[42, 56, 0.34], [56, 69, 0.45], [721, 750, 0.655]];
+export const CAP_X: [number, number, number][] = [[42, 56, 0.34], [56, 69, 0.45], [90, 115, 0.79], [721, 750, 0.655]];
 /** THE LOOP grid: 816 frames = 64 beats = 16 bars of 4/4 at 141.2 BPM; beat k starts at frame k * 12.75 = sample k * 20400 (exact) */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -369,16 +369,16 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
   return { f, pos: Q, look: [Q[0] - Math.sin(a) * Math.cos(pt) * d, Q[1] + Math.sin(pt) * d, Q[2] - Math.cos(a) * Math.cos(pt) * d], fov, roll: o.roll ?? 0, ease: o.ease };
 };
 const X = (x: number, z = 0): V3 => [x, 0, z], LB = (x: number, z: number, y = 0): V3 => at(LAB, x, y, z), CT = (x: number, y: number, z: number): V3 => at(CITY, x, y, z);
-const PF: V3 = [PX, DECK.y, 1.15], MM: V3 = [MX, 0, MZ];
+const PF: V3 = [PX, DECK.y, 1.15];
 export const CAMS: Record<number, CK[]> = {
   1: [FR(0, X(0), 1.24, 0.5, 40, 0, { cy: 0.8 }), FR(27, X(0), 1.2, 0.5, 40, 0, { cy: 0.8, ease: "push" })],
   2: [FR(27, PF, 2.3, 0.5, 40, 180, { hy: 0.14, cy: 0.22 }), FR(BEAT.snap, PF, 2.24, 0.5, 40, 180, { hy: 0.14, cy: 0.22, ease: "lin" }), FR(36, PF, 1.56, 0.45, 40, 180, { hy: 0.14, cy: 0.2, ease: "hit" }), FR(42, PF, 1.5, 0.45, 40, 180, { hy: 0.14, cy: 0.17, ease: "lin" })],
   3: [FR(42, X(0), 1.26, 0.475, 40, 0, { cy: 0.8 }), FR(56, X(0), 1.24, 0.475, 40, 0, { cy: 0.8, ease: "lin" }), FR(60, X(-0.17), 1.18, 0.475, 40, 0, { cy: 0.8, ease: "hit" }), FR(69, X(-0.17), 1.14, 0.475, 40, 0, { cy: 0.8, ease: "lin" })],
   5: [FR(90, [-2.85, 0, PZ], 1.68, 0.565, 40, 90, { cy: 1.05 }), FR(115, [-2.85, 0, PZ], 1.6, 0.565, 40, 90, { cy: 1.05, ease: "push" })],
   6: [FR(115, [MX, 0, MZ], 1.84, 0.3, 40, 90, { cy: 1.2 }), FR(143, [MX, 0, MZ], 1.8, 0.3, 40, 90, { cy: 1.2, ease: "push" })],
-  7: [FR(143, MM, 1.52, 0.32, 40, 90, { cy: 1.25 }), FR(175, MM, 1.46, 0.32, 40, 90, { cy: 1.25, ease: "push" })],
+  7: [FR(143, [MX, 0, MZ + 0.01], 1.62, 0.32, 40, 90, { cy: 1.25 }), FR(175, [MX, 0, MZ + 0.01], 1.57, 0.32, 40, 90, { cy: 1.25, ease: "push" })],
   8: [FR(175, [0, DECK.y, 1.15], 3.3, 0.66, 44, 0, { hy: 0.14, cy: 1.35 }), FR(207, [0, DECK.y, 1.15], 2.7, 0.66, 44, 0, { hy: 0.14, cy: 1.25, ease: "push" })],
-  9: [FR(207, MM, 1.52, 0.32, 40, 90, { cy: 1.25 }), FR(259, MM, 1.47, 0.32, 40, 90, { cy: 1.25, ease: "push" })],
+  9: [FR(207, [MX, 0, MZ + 0.01], 1.62, 0.32, 40, 90, { cy: 1.25 }), FR(259, [MX, 0, MZ + 0.01], 1.57, 0.32, 40, 90, { cy: 1.25, ease: "push" })],
   10: [FR(259, CT(0, 0, 3.4), 4.3, 0.33, 44, 0, { hy: 3.0, cy: 1.5 }), FR(282, CT(0, 0, 3.4), 3.9, 0.33, 44, 0, { hy: 3.0, cy: 1.5, ease: "push" })],
   11: [FR(282, CT(0, 0, 0.18), 0.95, 0.6, 40, 0, { hy: 0.2, cy: 0.5 }), FR(287, CT(0, 0, 0.18), 1.0, 0.6, 40, 0, { hy: 0.2, cy: 0.5, ease: "lin" }), FR(304, CT(0, 0, 0.18), 3.3, 0.7, 40, 0, { hy: 0.2, cy: 2.6 }), FR(328, CT(0, 0, 0.18), 3.7, 0.7, 40, 0, { hy: 0.2, cy: 2.9, ease: "push" })],
   12: [FR(328, at(LAYERS, 0, 0, 0), 2.4, 0.3, 36, 0, { hy: 1.76, cy: 2.3 }), FR(375, at(LAYERS, 0, 0, 0), 2.2, 0.3, 36, 0, { hy: 1.76, cy: 2.3, ease: "push" })],
@@ -387,7 +387,7 @@ export const CAMS: Record<number, CK[]> = {
   15: [FR(419, LB(0, SCI_Z), 1.52, 0.49, 40, 0, { cy: 1.3 }), FR(471, LB(0, SCI_Z), 1.44, 0.49, 40, 0, { cy: 1.3, ease: "push" })],
   16: [FR(471, LB(0, SCI_Z, UP), 1.6, 0.27, 40, 0, { cy: 1.5 }), FR(507, LB(0, SCI_Z, UP), 1.57, 0.27, 40, 0, { cy: 1.5, ease: "push" })],
   17: [FR(507, LB(-0.04, SCI_Z, UP), 1.7, 0.245, 48, 5, { cy: 1.21 }), FR(564, LB(-0.04, SCI_Z, UP), 1.66, 0.245, 48, 5, { cy: 1.21, ease: "push" })],
-  18: [FR(564, LB(0.05, SCI_Z, UP), 1.76, 0.257, 46, -8, { cy: 1.6 }), FR(624, LB(0.05, SCI_Z, UP), 1.72, 0.245, 46, -8, { cy: 1.6, ease: "push" })],
+  18: [FR(564, LB(0.05, SCI_Z, UP), 1.76, 0.262, 46, -8, { cy: 1.6 }), FR(624, LB(0.05, SCI_Z, UP), 1.72, 0.262, 46, -8, { cy: 1.6, ease: "push" })],
   19: [FR(624, LB(0, SCI_Z, UP), 1.32, 0.45, 40, 0, { cy: 1.35 }), FR(655, LB(0, SCI_Z, UP), 1.24, 0.45, 40, 0, { cy: 1.35, ease: "push" })],
   20: [FR(655, LB(0, SCI_Z, UP), 1.64, 0.24, 42, 0, { cy: 1.35 }), FR(705, LB(0, SCI_Z, UP), 1.6, 0.24, 42, 0, { cy: 1.35, ease: "push" })],
   21: [FR(705, LB(0, SCI_Z), 1.5, 0.49, 40, 0, { cy: 1.45 }), FR(BEAT.step, LB(0, SCI_Z), 1.51, 0.49, 40, 0, { cy: 1.45, ease: "lin" }), FR(721, LB(0, SCI_Z), 1.74, 0.49, 40, 0, { cy: 1.45 })],
