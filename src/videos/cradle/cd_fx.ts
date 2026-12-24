@@ -36,16 +36,16 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     if (r < 6) return; const w = ((2 * r) / px) * Math.pow(Math.min(1, al), 0.6), vv = v % 4; out.push({ key: `kecl|${vv}|${tn}`, cw: 256, ch: 256, draw: (p) => cloud(p.g, vv, tn), x: Pt[0], y: Pt[1], z: Pt[2], w, h: w * flat });
   };
   /** the puffs of a landing: a low bank rolling outward from both sides. c = the foot centre, w = its width, u = the size (m), g = frames since, n = clouds per side */
-  const roll = (c: V3, w: number, u: number, g: number, seed: number, n: number, dz = 0.03, up0 = 1, tn: Tint = tint) => {
+  const roll = (c: V3, w: number, u: number, g: number, seed: number, n: number, dz = 0.03, up0 = 1, tn: Tint = tint, side = 0) => {
     if (g < 0 || g > 22) return;
-    for (const sd of [-1, 1]) for (let j = 0; j < n; j++) {
+    for (const sd of [-1, 1]) if (sd !== -side) for (let j = 0; j < n; j++) {
       const h = (q: number) => hash2(seed * 7 + j * 3 + sd, q), big = j % 3 === 0, life = (big ? 15 : 11) + 5 * h(3), k = g / life; if (k >= 1) continue;
       const e = 1 - Math.pow(1 - k, 3), r = u * (big ? 0.36 : j % 3 === 1 ? 0.26 : 0.19) * (0.9 + 0.3 * h(4)) * (0.5 + 0.5 * smooth((g + 1) / 3) + 0.35 * e), run = u * (big ? 0.35 + 0.4 * h(5) : 0.6 + 0.9 * h(5)), up = u * up0 * (big ? 0.06 : 0.05 + 0.1 * h(6));
       pf([c[0] + sd * (w * (0.5 - 0.1 * h(7)) + run * e), c[1] + r * 0.62 + up * e, c[2] + dz * (0.4 + 0.9 * h(8))], r * 2.3, seed + j + (sd > 0 ? 2 : 0) + (big ? 0 : 1), Math.min(1, (g + 1) / 2) * (1 - smooth((k - 0.35) / 0.65)), big ? 0.74 : 0.86, tn);
     }
   };
   // ---- the car lands with its whole weight
-  if (id === 2) for (const x of [-0.46, 0.62]) { roll([x, 0.04, CAR.side + 0.12], 0.4, 0.26, f - BEAT.land, 5 + Math.round(x * 10), 4, 0.05, 1.2, "dust"); }
+  if (id === 2) for (const x of [-0.46, 0.62]) { roll([x, 0.04, CAR.side + 0.12], 0.4, 0.26, f - BEAT.land, 5 + Math.round(x * 10), 5, 0.05, 1.2, "dust", Math.sign(x)) /* (outward only: the word stands between the wheels) */; }
   // ---- a small puff at every thump
   if (id === 3) TH.forEach((t, i) => roll([-0.46, 0.04, CAR.side + 0.1], 0.3, 0.1, f - t, 20 + i, 2, 0.03, 1, "dust"));
   // ---- little puffs that stay behind on the road

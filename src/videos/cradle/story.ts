@@ -25,7 +25,7 @@ export const HOOK_OUT = 62, HOOK_TOP = 0.136, HOOK_X = 0.57;
 export const HOOK_PULSE = [22];
 export const CAP_OFF: [number, number] = [0, 40];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 70, 0.805], [70, 210, 0.785], [210, 246, 0.805], [246, 285, 0.785], [285, 347, 0.81], [347, 407, 0.81], [407, 478, 0.785], [478, 584, 0.805], [584, 638, 0.785], [638, 715, 0.8], [715, TOTAL + 1, 0.742]];
+export const CAP_Y: [number, number, number][] = [[0, 70, 0.81], [70, 210, 0.785], [210, 246, 0.805], [246, 285, 0.785], [285, 347, 0.81], [347, 407, 0.81], [407, 478, 0.785], [478, 584, 0.805], [584, 638, 0.785], [638, 715, 0.8], [715, TOTAL + 1, 0.742]];
 /** THE LOOP grid: 816 frames = 64 beats = 16 bars of 4/4 at 141.2 BPM; beat k starts at frame k * 12.75 = sample k * 20400 (exact); one full swing of the cradle = 8 beats = 102 frames */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -308,7 +308,7 @@ const beanAct = (f0: number): Pose => {
     o.eyeK = 0.72; o.pupil = 0.92; o.wet = 0.35; o.mouth = "grin"; o.mk = 1; o.blush = 1.2; o.brow = 11 + 3 * Math.sin(2 * Math.PI * u); o.look = [T(f, [[-12, 0], [6, 0], [9, 0.75], [17, 0.75], [20, -0.75], [28, -0.75], [31, 0], [40, 0]]), 0.02]; o.turn = T(f, [[-12, 0], [5, 0], [11, 0.24], [17, 0.24], [22, -0.24], [28, -0.24], [34, 0], [40, 0]]); o.tilt = 0.07 * Math.sin(Math.PI * b); o.lean = 0.012 * Math.sin(f * 1.9) * (f % 2 ? 1 : 0.6) * 0.4; o.shrug = 0.02 + 0.02 * u; return car();
   }
   if (id === 2) {                     // up in the air with it ... WHUMP ... yes!
-    const L = BEAT.land, a = clamp01((f - 40) / (L - 40)); o.eyeK = 0.65; o.pupil = 0.85; o.brow = 12; o.mouth = f < L ? "o" : "grin"; o.mk = f < L ? 0.8 : 1; o.hop = f < L ? 0.05 * a : 0.05 * Math.max(0, Math.exp(-(f - L) / 2.5) * Math.cos((f - L) * 0.9)); o.fly = f < L ? 0.8 * a : 0; o.sq = f < L ? 0.05 * a : ring(f, L, -0.12, 4, 0.7); o.look = [T(f, [[60, 0], [63, 0.7], [70, 0.7]]), 0]; o.turn = T(f, [[60, 0], [65, 0.2]]); o.blush = 1.1; o.tilt = swing(f, L, 0.07, 5, 0.6); return car();
+    const L = BEAT.land, a = clamp01((f - 40) / (L - 40)); o.eyeK = 0.65; o.pupil = 0.85; o.brow = 12; o.mouth = f < L ? "o" : "grin"; o.mk = f < L ? 0.8 : 1; o.hop = f < L ? 0 : 0.03 * Math.max(0, Math.exp(-(f - L) / 2.5) * Math.cos((f - L) * 0.9)); o.fly = f < L ? 0.25 * a : 0; o.neck = -0.03; /* (his hair stays clear of the text) */ o.sq = f < L ? 0.015 * a : ring(f, L, -0.12, 4, 0.7); o.look = [T(f, [[60, 0], [63, 0.7], [70, 0.7]]), 0]; o.turn = T(f, [[60, 0], [65, 0.2]]); o.blush = 1.1; o.tilt = swing(f, L, 0.07, 5, 0.6); return car();
   }
   if (id === 3) {                     // THE FIGHT: thump = a lid falls; the other eye pushes with its whole brow; the head sinks, jumps up again ... and goes
     const [A, B, C, D, E] = TH, J = BEAT.jump; o.eyeK = T(f, [[70, 0.25], [A, 0.25], [A + 3, 0.45], [C, 0.4], [C + 2, 0.15], [J, 0.15], [J + 2, 0.95], [D, 0.9], [D + 5, 0.3], [E, 0.2]]); o.pupil = T(f, [[J, 1], [J + 2, 0.62], [D, 0.7], [E, 1]]);
@@ -398,7 +398,7 @@ const X = (x: number): V3 => [x, 0, 0], LB = (x: number, z: number, y = 0): V3 =
 const HOOK_K: CK[] = [FR(C0, X(-0.35), 1.12, 0.625, 40, 0, { cy: 1.22 }), FR(40, X(-0.35), 1.08, 0.627, 40, 0, { cy: 1.22, ease: "push" })];
 const DUO = -0.05;
 export const CAMS: Record<number, CK[]> = {
-  2: [FR(40, X(-0.03), 2.07, 0.435, 44, 0, { cy: 0.95 }), FR(70, X(-0.03), 1.98, 0.43, 44, 0, { cy: 0.95, ease: "push" })],
+  2: [FR(40, X(-0.03), 2.07, 0.443, 44, 0, { cy: 0.95 }), FR(70, X(-0.03), 2.0, 0.438, 44, 0, { cy: 0.95, ease: "push" })],
   3: [FR(70, X(-0.44), 1.08, 0.48, 40, 0, { cy: 1.2 }), FR(101, X(-0.45), 1.0, 0.48, 40, 0, { cy: 1.2, ease: "push" })],
   4: [FR(101, X(DUO), 1.72, 0.46, 40, 0, { cy: 1.2 }), FR(105, X(DUO), 1.66, 0.46, 40, 0, { cy: 1.2, ease: "hit" }), FR(123, X(DUO), 1.64, 0.46, 40, 0, { cy: 1.2, ease: "lin" })],
   5: [FR(123, X(DUO), 1.74, 0.49, 40, 0, { cy: 1.1 }), FR(159, X(DUO), 1.64, 0.46, 40, 0, { cy: 1.1, ease: "push" })],
