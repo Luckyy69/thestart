@@ -25,7 +25,7 @@ export const HOOK_OUT = 62, HOOK_TOP = 0.128, HOOK_X = 0.55;
 export const HOOK_PULSE = [22];
 export const CAP_OFF: [number, number] = [0, 40];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
-export const CAP_Y: [number, number, number][] = [[0, 70, 0.805], [70, 210, 0.785], [210, 246, 0.805], [246, 478, 0.785], [478, 584, 0.805], [584, 638, 0.785], [638, 715, 0.8], [715, TOTAL + 1, 0.785]];
+export const CAP_Y: [number, number, number][] = [[0, 70, 0.805], [70, 210, 0.785], [210, 246, 0.805], [246, 285, 0.785], [285, 347, 0.81], [347, 478, 0.785], [478, 584, 0.805], [584, 638, 0.785], [638, 715, 0.8], [715, TOTAL + 1, 0.742]];
 /** THE LOOP grid: 816 frames = 64 beats = 16 bars of 4/4 at 141.2 BPM; beat k starts at frame k * 12.75 = sample k * 20400 (exact); one full swing of the cradle = 8 beats = 102 frames */
 export const LOOP_N = 32, BEATS = 64;
 export const BEAT_P = TOTAL / BEATS, BEAT_SAMPLES = MIX_SAMPLES / BEATS;
@@ -143,7 +143,7 @@ export const tfAt = (f: number): { a: number; dx: number; dy: number } => { cons
 export const tfPt = (f: number, p: V3): V3 => { const t = tfAt(f); if (!t.a) return p; const c = Math.cos(t.a), s = Math.sin(t.a); return [p[0] * c + p[1] * s + t.dx, -p[0] * s + p[1] * c + t.dy, p[2]]; };
 /** the rocking bed (rad): its own clear rhythm, two swings of the same calm */
 export const BED_P = 51;
-export const bedRock = (f: number): number => { const id = shotAt(f).id; if (id === 9) return 0.1 * smooth((f - BEAT.bedGo) / 12) * Math.sin((2 * Math.PI * (f - BEAT.bedGo)) / BED_P); if (id === 10) return 0.055 * Math.sin((2 * Math.PI * (f - BEAT.bedGo)) / BED_P); return 0; };
+export const bedRock = (f: number): number => { const id = shotAt(f).id; if (id === 9) return 0.09 * smooth((f - BEAT.bedGo) / 12) * Math.sin((2 * Math.PI * (f - BEAT.bedGo)) / BED_P); if (id === 10) return 0.055 * Math.sin((2 * Math.PI * (f - BEAT.bedGo)) / BED_P); return 0; };
 
 // ================================================================ THE DRIVE ================================================================
 /** metres per frame */
@@ -187,7 +187,7 @@ export const sheepAt = (f: number): { yaw: number; pitch: number; roll: number; 
   if (id === 2) o.sq += ring(g, BEAT.land, -0.12, 3.5, 0.85); if (id === 3) for (const t of TH) o.sq += ring(g, t, -0.03, 2.5, 0.9);
   if (id === 4) { o.sq += ring(g, BEAT.tick1, 0.03, 3, 0.9); o.lid = 0.16 - 0.1 * win(g, 109, 121, 3, 3); }
   if (id === 18) { // it stops. the panel ... him ... us
-    const a = whip(g, BEAT.panel - 2, 4, 0.05, 0.06), b = whip(g, BEAT.him - 1, 4, 0.03, 0.06), c = whip(g, BEAT.us - 1, 4, 0.03, 0.05); o.yaw = 0.6 + 0.15 * a - 1.5 * b + 0.77 * c; o.pitch = 0.16 * a - 0.16 * b; o.look = [0.55 + 0.3 * a - 1.6 * b + 0.75 * c, 0.6 * a - 0.6 * b]; o.lid = 0.16 + 0.22 * c; o.sq += ring(g, BEAT.stop, -0.05, 4, 0.7); o.roll = 0;
+    const a = whip(g, BEAT.panel - 2, 4, 0.05, 0.06), b = whip(g, BEAT.him - 1, 4, 0.03, 0.06), c = whip(g, BEAT.us - 1, 4, 0.03, 0.05); o.yaw = 0.6 + 0.15 * a - 1.5 * b + 0.77 * c; o.pitch = 0.16 * a - 0.16 * b; o.look = [0.55 + 0.3 * a - 1.6 * b + 0.75 * c, 0.6 * a - 0.6 * b]; o.lid = 0.16 + 0.12 * c; o.sq += ring(g, BEAT.stop, -0.05, 4, 0.7); o.roll = 0;
   }
   return o;
 };
@@ -261,7 +261,7 @@ export type HopDef = { w: Who; f: number; h: number; n: number; an: number; sq: 
 /** THE HOOK BOUNCE: up and down, one bounce every 13 frames, through the seam */
 export const BOUNCE = { p: 13, h: 0.062 };
 export const HOPS: HopDef[] = [
-  { w: "res", f: 268, h: 0.05, n: 7, an: 3, sq: 0.09 }, { w: "gran", f: 430, h: 0.06, n: 8, an: 3, sq: 0.1 }, { w: "gran", f: 462, h: 0.05, n: 8, an: 3, sq: 0.09 }, { w: "mini", f: BEAT.rhythm, h: 0.06, n: 10, an: 3, sq: 0.1 },
+  { w: "res", f: 268, h: 0.05, n: 7, an: 3, sq: 0.09 }, { w: "gran", f: 430, h: 0.06, n: 8, an: 3, sq: 0.1 }, { w: "gran", f: 462, h: 0.03, n: 8, an: 3, sq: 0.09 }, { w: "mini", f: BEAT.rhythm, h: 0.06, n: 10, an: 3, sq: 0.1 },
 ];
 /** ONE-OFF EVENTS [frame, kick 0..1.6, what, shots]: camera bump + a hit in the sound (hook = hook clock) */
 export type Ev = { f: number; kick: number; id: string; in: number[] };
@@ -402,7 +402,7 @@ export const CAMS: Record<number, CK[]> = {
   6: [FR(159, X(-0.5), 1.12, 0.52, 40, 0, { cy: 1.2 }), FR(210, X(-0.5), 1.04, 0.52, 40, 0, { cy: 1.2, ease: "push" })],
   7: [FR(210, X(0.05), 2.02, 0.385, 44, 0, { cy: 1.0 }), FR(246, X(0.05), 2.08, 0.385, 44, 0, { cy: 1.0, ease: "push" })],
   8: [FR(246, LB(0, RES_Z), 1.6, 0.42, 40, 0, { cy: 2.6 }), FR(285, LB(0, RES_Z), 1.54, 0.42, 40, 0, { cy: 2.6, ease: "push" })],
-  9: [FR(285, LB(0.05, BEDS.z, BEDS.piv), 1.82, 0.42, 40, 0, { cy: 1.85, hy: 1.41 }), FR(347, LB(0.05, BEDS.z, BEDS.piv), 1.76, 0.42, 40, 0, { cy: 1.85, hy: 1.41, ease: "push" })],
+  9: [FR(285, LB(0.07, BEDS.z, BEDS.piv), 1.84, 0.315, 40, 0, { cy: 1.85, hy: 1.41 }), FR(347, LB(0.07, BEDS.z, BEDS.piv), 1.79, 0.315, 40, 0, { cy: 1.85, hy: 1.41, ease: "push" })],
   10: [FR(347, at(DEEP, 0, BEDS.piv, 0), 1.36, 0.45, 40, 0, { cy: 1.85, hy: 1.41 }), FR(407, at(DEEP, 0, BEDS.piv, 0), 1.24, 0.45, 40, 0, { cy: 1.85, hy: 1.41, ease: "push" })],
   11: [FR(407, LB(0.42, -1.2), 1.26, 0.465, 40, 0, { cy: 1.3, hy: 1.41 }), FR(439, LB(0.42, -1.2), 1.2, 0.465, 40, 0, { cy: 1.3, hy: 1.41, ease: "push" })],
   12: [FR(439, LB(0, -1.2), 1.66, 0.475, 40, 0, { cy: 1.3, hy: 1.41 }), FR(478, LB(0, -1.2), 1.6, 0.475, 40, 0, { cy: 1.3, hy: 1.41, ease: "push" })],

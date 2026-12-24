@@ -45,7 +45,7 @@ export class Lab {
   }
   update(id: number, f: number) {
     const am = id > 10; this.desk.visible = id !== 9; this.desk.position.z = am ? 0 : RES_Z + 1.3; this.desk.position.y = am ? 0.22 : 0.06; this.bedR.rotation.z = -bedRock(f); this.sky.color.set(am ? "#ffc46a" : "#2f3fa8"); this.sun.visible = am; this.nightSky.visible = !am; this.pics.visible = am; this.one.visible = id === 12; if (!am) return; const p = placeOf("gran", f)!;
-    PICS.forEach((q, i) => { const g = this.cards[i], u = whip(f, q.f - 6, 8, 0.03, 0.06), c = whip(f, 432, 8, 0.04, 0.06), qx = [-0.127, -0.127, 0.127, 0.127][i], qy = [1.86, 2.115, 2.115, 1.86][i]; g.position.set(p[0] - LAB[0] + q.x * 1.06 * (1 - c) + qx * c, (q.y + 0.12) * (1 - c) + (qy + 0.1) * c + 0.01 * Math.sin(f * 0.16 + i), -1.35); g.rotation.set(0, Math.PI * (1 - (f >= q.f + 40 ? 1 : u)), q.rz * (1 - 0.8 * c)); g.scale.setScalar(1 + 0.12 * Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (f - q.f + 1) / 6))))); });
+    PICS.forEach((q, i) => { const g = this.cards[i], u = whip(f, q.f - 6, 8, 0.03, 0.06), c = id === 11 ? 0 : 0.42 + 0.58 * whip(f, 439, 8, 0.04, 0.06), qx = [-0.127, -0.127, 0.127, 0.127][i], qy = [1.86, 2.115, 2.115, 1.86][i]; g.position.set(p[0] - LAB[0] + q.x * 1.06 * (1 - c) + qx * c, (q.y + 0.12) * (1 - c) + (qy + 0.16) * c + 0.01 * Math.sin(f * 0.16 + i), -1.35); g.rotation.set(0, Math.PI * (1 - (f >= q.f + 40 ? 1 : u)), q.rz * (1 - 0.8 * c)); g.scale.setScalar(1 + 0.12 * Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (f - q.f + 1) / 6))))); });
     if (id === 12) { let a = 0; for (const t of WRONG) a += Math.PI * whip(f, t, 8, 0.02, 0.05); const b0 = placeOf("biz", f)!; this.one.position.set(b0[0] - LAB[0] + 0.0, 2.06 + 0.014 * Math.sin(f * 0.2), -1.35); this.one.rotation.set(0, a, 0.05 * Math.sin(f * 0.2)); }
   }
 }
@@ -54,7 +54,10 @@ export class Shaft {
   root = new THREE.Group(); private bed = bed(true); private floors = new THREE.Group();
   constructor() {
     const C = cleanMat(), b = new Bat(), c: Two[] = [["#ff8f78", "#ffb89a"], ["#e85a86", "#ff8fa8"], ["#a84ac8", "#d07ae8"], ["#5a48d8", "#8a78f4"], ["#2f48c0", "#4a6ae8"], ["#1c2c8c", "#2c48b4"], ["#101a5c", "#18297c"]]; this.root.position.set(...DEEP);
-    for (let j = -2; j <= FLOORS; j++) { const q = c[Math.max(0, j)], y1 = -j * FLOOR_H, y0 = y1 - FLOOR_H; b.add(ramp(rbox(9, FLOOR_H + 0.02, 0.3, 0.01, 2), TRS(0, (y0 + y1) / 2, -1.5), q[0], q[1]), C); if (j < FLOORS) for (const s of [-1, 1]) { blk(b, s * 0.86, s * 4.5, y0 - 0.16, y0 + 0.16, -1.4, 0.7, [mixH(c[Math.max(0, j) + 1][1], "#1c1433", 0.15), mixH(q[1], "#ffffff", 0.3)], 0.06, C, 4); } }
+    for (let j = -2; j <= FLOORS; j++) { const q = c[Math.max(0, j)], y1 = -j * FLOOR_H, y0 = y1 - FLOOR_H; b.add(ramp(rbox(9, FLOOR_H + 0.02, 0.3, 0.01, 2), TRS(0, (y0 + y1) / 2, -1.5), q[0], q[1]), C); }
+    // one broad band across the wall between two floors, flat sheets: clean lines however fast they pass
+    { const fl = new Bat(), sh = (y: number, h: number, dz: number, col: string) => { const g = new THREE.PlaneGeometry(9, h); g.translate(0, y, -1.35 + dz); fl.add(g, C, undefined, col); }; for (let j = -2; j < FLOORS; j++) { const y = -(j + 1) * FLOOR_H; sh(y, 0.5, 0.01, "#160c2c"); sh(y, 0.45, 0.02, mixH(c[Math.max(0, j)][1], "#ffffff", 0.35)); sh(y - 0.13, 0.19, 0.03, mixH(c[Math.max(0, j) + 1][1], "#ffffff", 0.1)); }
+      for (const [x, y, r] of [[-0.74, 1.72, 0.1], [0.76, 1.5, 0.12], [-0.8, 0.95, 0.12], [0.8, 0.72, 0.09]]) { const g = new THREE.PlaneGeometry(2 * r, 2 * r); g.rotateZ(Math.PI / 4); g.translate(x, -FLOORS * FLOOR_H + y, -1.3); fl.add(g, C, undefined, "#7a90f4"); } fl.build(this.floors, false, NOINK); }
     // the ground: the broad darkest blue
     const y = -FLOORS * FLOOR_H; void y; blk(b, -4.5, 4.5, -FLOORS * FLOOR_H - 1.5, -FLOORS * FLOOR_H, -1.4, 3, ["#0c1450", "#22389c"], 0.08, C, 4); b.build(this.floors, true); this.root.add(this.floors); this.bed.position.set(0, BEDS.piv, 0); this.root.add(this.bed); void smooth; void pop; void shotAt;
   }
