@@ -31,7 +31,7 @@ QF = 6.375                                            # a quarter: half a beat o
 def fit(a, b, q=QF): n = max(1, round((b - a) / q)); return (b - a) / n, n
 
 # how loud every scene is on its own, before anything ducks it (LUFS, momentary maximum)
-LEVEL = dict(square=-15.5, hang=-19, goose=-17, rest=-20, hide=-18, shrink=-18.5, limp=-17.5, pretend=-16.5, blue=-17.5, room=-18.5, signal=-15, tiptoe=-18, held=-19, big=-16, asleep=-20, attention=-14, lab=-17, shelf=-18, better=-17.5, replay=-17.5, uh=-18, blank=-36, panic=-17, breathe=-20, friend=-17, nod=-16, climb=-16.5, breathless=-39, back=-20)
+LEVEL = dict(square=-15.5, hang=-19, goose=-17, rest=-20, hide=-18, shrink=-18.5, limp=-17.5, pretend=-16.5, blue=-17.5, room=-18.5, signal=-15, tiptoe=-18, held=-19, big=-16, asleep=-20, attention=-14, lab=-17, shelf=-18, better=-16, replay=-17.5, uh=-18, blank=-36, panic=-17, breathe=-20, friend=-17, nod=-16, climb=-16.5, breathless=-39, back=-20)
 
 def play(C, N, cache):
     """-> {scene name: stereo bus}. C = cues.mjs"""
@@ -124,10 +124,10 @@ def play(C, N, cache):
     scene("room", s[6], sig - .1, room, .1, .4, "control", .06)
     def signal_():                                      # the cushion chord, standing up: wide, noble, wide awake
         z = s[7]; pads((37, 44, 49, 53, 56, 60, 63, 68), sig, z, .07, 1.0, .02); [M(I.horn(m, r_(), F(z - sig) * .95, .9), sig, .055, p) for m, p in ((49, -.5), (56, .5), (60, -.25), (65, .25), (68, 0))]; [M(I.brass(m, r_(), F(z - sig) * .8, .7), sig + .4, .028, p) for m, p in ((72, -.4), (75, .4))]
-        M(I.timp(37, r_(), .9), sig, .17); M(I.timp(44, r_(), .5), sig + 6, .06); e, n = pulse(sig, z, 1.3, 0); [M(I.harp(m, r_(), .9), sig + .7 * i, .06, -.7 + .2 * i) for i, m in enumerate((61, 65, 68, 72, 75, 77, 80, 84))]; [M(I.sqbass((37, 44)[k % 2], r_(), .16), sig + k * e, .09) for k in range(1, n)]
+        M(I.timp(37, r_(), .9), sig, .12); M(I.timp(44, r_(), .5), sig + 6, .06); e, n = pulse(sig, z, 1.3, 0); [M(I.harp(m, r_(), .9), sig + .7 * i, .06, -.7 + .2 * i) for i, m in enumerate((61, 65, 68, 72, 75, 77, 80, 84))]; [M(I.sqbass((37, 44)[k % 2], r_(), .16), sig + k * e, .09) for k in range(1, n)]
     scene("signal", sig, s[7] - .1, signal_, .02, .7, "hall", .25)
     # ============ 5. IT TELLS PEOPLE ... WAIT! ............ something BIG ============
-    ws = B["wait"] - 1; ST = [f for f in C["wait"]["blockSteps"] if f < ws - 2]
+    ws = C["wait"]["barrierStops"]; ST = [f for f in C["wait"]["blockSteps"] if f < ws - 2]
     def tiptoe():
         e = ST[1] - ST[0] if len(ST) > 1 else 8; [M(I.sqbass((37, 44, 41, 44)[k % 4], r_(), .15), f, .12) for k, f in enumerate([s[7]] + [f for f in ST])]
         for k, f in enumerate([s[7]] + ST): [M(I.mando(m, r_(), .2), f + e / 2, .055, p) for m, p in ((60, .4), (65, .1), (68, -.3))]; M(I.hand(69, r_(), .09, .6), f + e / 2, .04, .4); M(I.hand(72, r_(), .08, .6), f + e * .75, .025, .4)
@@ -147,7 +147,7 @@ def play(C, N, cache):
         a, z = s[9], at_; e = (wv - a) / 3; [M(I.mbox(m, r_(), .8, .6), a + k * e, .07, (-.3, .3, -.1)[k]) for k, m in enumerate((77, 72, 69))]; pads((29, 41, 48), a, z, .05, .4, .1); held((60, 65, 69), wv - 3, z, .04, .1, .7, .05, [(0, .1), (1, 1)]); k = 16; [M(I.timp(41, r_(), .25), wv + (z - wv) * i / k, .01 + .06 * (i / k) ** 1.5) for i in range(k)]
     scene("asleep", s[9], at_ - .15, asleep, .3, .4, "hall", .05, tuple(C["brain"]["waveRows"]))
     def attention():                                    # one wide bright chord: thousands of eyes
-        a, z = at_, s[10]; li = B["leanIn"]; pads((29, 41, 48, 53, 57, 60, 65), a, z, .075, 1.0, .015); held((65, 69, 72, 77, 79, 81, 84), a, z, .045, .02, .9, .1, [(0, 1), (.4, .7), (1, .5)]); [M(I.brass(m, r_(), F(z - a) * .8, .85), a, .045, p) for m, p in ((60, -.6), (65, .6), (69, -.3), (72, .3))]; M(I.timp(41, r_(), .9), a, .17); M(lp(I.cymbal(r_(), 1.1), 7000), a, .045)
+        a, z = at_, s[10]; li = B["leanIn"]; pads((29, 41, 48, 53, 57, 60, 65), a, z, .075, 1.0, .015); held((65, 69, 72, 77, 79, 81, 84), a, z, .050, .02, .9, .1, [(0, .7), (.3, .8), (1, 1)]); [M(I.brass(m, r_(), F(z - a) * .95, .85), a, .035, p) for m, p in ((60, -.6), (65, .6), (69, -.3), (72, .3))]; M(I.timp(41, r_(), .9), a, .13); M(lp(I.cymbal(r_(), 1.1), 7000), a, .045)
         [M(add(nrm(I.glock(m, r_(), .8)), .8 * nrm(I.celesta(m - 12, r_(), .8))), a + .55 * i, .08, -.85 + .24 * i) for i, m in enumerate((77, 81, 84, 89, 91, 93, 96, 101))]; e = (z - li) / 3; [M(I.mando(m, r_(), .3), li + k * e, .08, .4 * (-1) ** k) for k, m in enumerate((77, 81, 84))]; [M(I.sqbass(m, r_(), .3), li + k * e, .12) for k, m in ((0, 41), (2, 36))]
     scene("attention", at_, s[10] - .1, attention, .02, .6, "hall", .22)
     # ============ 7. THE LABORATORY: neat pizzicato, three quarters ============

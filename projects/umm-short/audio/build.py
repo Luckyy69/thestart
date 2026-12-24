@@ -84,7 +84,7 @@ LAND, STAMP, CLOTH, SHRINK, SIGN, SUNDOWN, SUNGONE, LAMPS, DOOR, DOOR2, SIGNAL, 
     ("ummLand", "stamp", "clothLand", "shrink", "sign", "sunDown", "sunGone", "lampsOn", "door", "doorOpen", "signal", "cap", "bar", "shake", "big", "bigUp", "wave", "waveEnd", "attention", "leanIn", "better", "uhIn", "uhLand", "uh", "gold", "panic1", "panic2", "panic3", "umm2Land", "tell", "glow", "leanAll", "labelsOff", "forget", "tinyOut", "tiny", "hopOff", "light"))
 PLATE = C["wait"]["barrierStops"]
 EV, CUTS, XS = C["events"], C["cuts"], MV["xs"]; SH = {q["id"]: q["a"] for q in C["shots"]}; LANDS, ROWS, BLANKS = C["hook"]["blocksLand"], C["brain"]["waveRows"], BT["blanks"]; QUIET = C["hook"]["silence"]
-BLOWS = {LAND: 12.4, STAMP: 9.3, SIGNAL: 9.3, PLATE: 9.3, BIGUP: 9.3, ATT: 10.8, BETTER: 9.3}      # the big blows: so many dB over the median of the bed; the cushion is the biggest, ATTENTION the peak of the middle
+BLOWS = {LAND: 12.6, STAMP: 9.3, SIGNAL: 9.3, PLATE: 9.3, BIGUP: 9.3, ATT: 10.7, BETTER: 9.3}      # the big blows: so many dB over the median of the bed; the cushion is the biggest, ATTENTION the peak of the middle
 BIG = [*BLOWS, BIG1, SIGN, UMM2]; LAST_ = {}         # ... and what else may be loud: the ground, the sign over DUMB, the cushion when it comes back as a friend (LAST_: how long a big moment lasts, 14 frames if not said)
 isbig = lambda t_: any(-3 <= cd(t_, q) <= LAST_.get(q, 14) for q in BIG)
 def px(who, f): return scr(next((XS[who][int(round(f + k)) % TOTAL] for k in (0, 1, -1, 2, -2) if XS[who][int(round(f + k)) % TOTAL] is not None), 0))      # where on the screen somebody is = where it sounds
@@ -120,26 +120,26 @@ for q in EV:
         S(add(nrm(UMMC(1.0)), .22 * nrm(G.cloth(r_(), .2)), .20 * nrm(I.taiko(r_(), 37, .5, .1))), f, 1.5, 0, "THE UMM lands on everything: one soft deep chord: FLOMMM")
     elif i == "STAMP":                                # the goose has decided
         S(add(nrm(G.thunk(r_())), .5 * WOOD(62), .35 * nrm(G.crate(r_(), 1.1))[:ns(.12)] * np.linspace(1, 0, ns(.12))), f, 1.1, px("stamp", f) * .6, "NO: the stamp comes down: THUNK, dry and strict")
-        for c, p in enumerate((-.75, .75)): S(nrm(G.village(rng(300 + c), F(12))), f + 2.2 + .3 * c, .30, p, "the whole village rattles: rrtktktk" if c == 0 else "", "start")
+        for c, p in enumerate((-.75, .75)): S(nrm(G.village(rng(300 + c), F(12))), f + 2.2 + .3 * c, .38, p, "the whole village rattles: rrtktktk" if c == 0 else "", "start")
     elif i == "cloth": S(add(nrm(G.cloth(r_())), .7 * THUMP(150, 70, .2, .05), .5 * nrm(I.marimba(53, r_(), .3)), .5 * nrm(G.puff(r_(), .8, .2))), f, .50, px("umm", f), "the cloth falls over the giant: fwomp")
     elif i == "SIGN": S(add(nrm(I.woodbox(50, r_(), .4)), .9 * nrm(G.crate(r_(), 1.0)), .8 * THUMP(150, 58, .25, .06), .5 * nrm(I.sagpluck(65, r_(), .35, 6, .8))), f, .62, 0, "the sign with the question mark drops into place: donk")
     elif i == "sunclick": S(add(nrm(G.gear(r_(), .8)), .8 * WOOD(67), .6 * nrm(I.felt(49, r_(), .5))), f, .34, -.4, "the sun is off: a dimmer clicks: tock")
     elif i == "door": S(add(knock(-5), .7 * nrm(G.gear(r_(), .7)), .5 * nrm(I.woodbox(56, r_(), .4))), f, .40, -.35, "the door in its front stands open: tock")
-    elif i == "SIGNAL": S(add(1.3 * nrm(UMMC(1.3)), 1.3 * nrm(I.taiko(r_(), 37, .8, .2)), .9 * THUMP(140, 54, .35, .09), .45 * nrm(bells((73, 77, 80, 84, 87), .012, .8)), .4 * nrm(I.horn(56, r_(), .6, .9)), .35 * nrm(I.horn(65, r_(), .6, .9)), .15 * nrm(ting(97, .2))), f, .9, 0, "SIGNAL lights up: the same chord, now a noble gate: DAAANG")
-    elif i == "cap": S(add(nrm(I.woodbox(68, r_(), .25)), .6 * nrm(I.celesta(80, r_(), .4)), .8 * WOOD(88), .8 * nrm(G.tick(r_(), 4600, .003))), f, .46, 0, "a small square cap lands on its head: pok")
+    elif i == "SIGNAL": S(add(1.3 * nrm(UMMC(1.3)), 1.3 * nrm(I.taiko(r_(), 37, .8, .2)), .9 * THUMP(140, 54, .35, .09), .30 * nrm(bells((73, 77, 80, 84, 87), .012, .8)), .25 * nrm(I.horn(56, r_(), .6, .9)), .2 * nrm(I.horn(65, r_(), .6, .9)), .15 * nrm(ting(97, .2))), f, .9, 0, "SIGNAL lights up: the same chord, now a noble gate: DAAANG")
+    elif i == "cap": S(add(nrm(I.woodbox(68, r_(), .25)), .6 * nrm(I.celesta(80, r_(), .4)), .8 * WOOD(88), .8 * nrm(G.tick(r_(), 4600, .003))), f, .70, 0, "a small square cap lands on its head: pok")
     elif i == "WAIT": S(add(nrm(G.crate(r_(), 1.0)), 1.1 * THUMP(150, 60, .22, .055), .8 * nrm(I.woodbox(49, r_(), .4)), .5 * WOOD(69), .4 * nrm(I.timp(49, r_(), .4))), f, .85, 0, "WAIT: the plate slams home, soft edge, no echo: DOK")
     elif i == "rumble": S(add(nrm(I.taiko(r_(), 36, .8, .2)), .5 * nrm(G.village(r_(), .25))), f, .34, 0, "the ground stirs: domm, tk-tk")
     elif i == "BIG": S(add(nrm(I.taiko(r_(), 37, 1.0, .3)), .7 * nrm(G.boom(r_(), 1.0, 37)), .4 * nrm(I.horn(49, r_(), .5, .7))), f, .75, 0, "BIG: it breaks over the hill: DOMMM")
-    elif i == "BIGUP": S(add(nrm(I.taiko(r_(), 37, 1.0, .35)), .9 * nrm(G.boom(r_(), 1.1, 37)), .5 * nrm(G.crate(r_(), .75)), .45 * nrm(I.horn(49, r_(), .7, .8)), .4 * nrm(I.horn(56, r_(), .7, .8))), f, .95, 0, "it stands, wide as the horizon: DOOOMMM")
+    elif i == "BIGUP": S(add(nrm(I.taiko(r_(), 37, 1.0, .35)), .9 * nrm(G.boom(r_(), 1.1, 37)), .5 * nrm(G.crate(r_(), .75)), .45 * nrm(I.horn(49, r_(), .7, .8)), .4 * nrm(I.horn(56, r_(), .7, .8))), f, .55, 0, "it stands, wide as the horizon: DOOOMMM")
     elif i == "ATTENTION":                            # everybody is awake
-        S(add(1.0 * nrm(bells((77, 81, 84, 89, 93, 96), .010, .9)), .9 * nrm(I.taiko(r_(), 41, .8, .35)), 1.0 * THUMP(150, 56, .35, .08), .6 * nrm(I.mando(65, r_(), .5)), .6 * nrm(I.mando(72, r_(), .5)), .5 * nrm(I.brass(65, r_(), .5, .85)), .4 * nrm(I.brass(69, r_(), .5, .85)), .3 * nrm(ting(101, .8))), f, .95, 0, "ATTENTION: every eye is open: one wide bright chord: TAAANG")
+        S(add(.40 * nrm(bells((77, 81, 84, 89, 93, 96), .010, .9)), 1.5 * nrm(I.taiko(r_(), 41, .8, .2)), 2.0 * THUMP(140, 52, .4, .10), .25 * nrm(I.mando(65, r_(), .5)), .25 * nrm(I.mando(72, r_(), .5)), .22 * nrm(I.brass(65, r_(), .5, .85)), .18 * nrm(I.brass(69, r_(), .5, .85)), .12 * nrm(ting(101, .8))), f, .95, 0, "ATTENTION: every eye is open: one wide bright chord: TAAANG")
     elif i.startswith("grey"): k = int(i[-1]) - 1; S(add(nrm(I.mutepluck((67, 70)[k % 2], r_(), .14)), .7 * nrm(lp(G.block(r_(), -2 + k), 1400))), f, .36, (-.3, .3)[k % 2], f"grey word {k + 1}: a muted note: tup")
     elif i == "CLONK":                                # the word right after the little UH: gold, and it stays
-        S(add(1.0 * nrm(I.woodbox(65, r_(), .5)), .9 * nrm(I.marimba(65, r_(), .6)), 1.0 * nrm(I.gbell(77, r_(), 1.5)), .7 * nrm(I.gbell(84, r_(), 1.5)), .5 * nrm(I.glock(89, r_(), 1.2)), 2.6 * THUMP(150, 56, .35, .08), 1.1 * nrm(I.taiko(r_(), 41, .5, .2))), f, .95, 0, "BETTER: the golden word drops into the shelf: CLONK, and it keeps ringing")
+        S(add(.7 * nrm(I.woodbox(65, r_(), .5)), .6 * nrm(I.marimba(65, r_(), .6)), 1.0 * nrm(I.gbell(77, r_(), 1.5)), .7 * nrm(I.gbell(84, r_(), 1.5)), .5 * nrm(I.glock(89, r_(), 1.2)), 2.6 * THUMP(150, 56, .35, .08), 1.1 * nrm(I.taiko(r_(), 41, .5, .2))), f, .95, 0, "BETTER: the golden word drops into the shelf: CLONK, and it keeps ringing")
     elif i == "UH": S(add(nrm(I.cushion(rng(77), .45, up=19)), .5 * nrm(G.puff(r_(), 1.1, .12)), .4 * WOOD(74)), f, .42, px("uh", f), "the little UH lands on the belt: a small cushion: fmp")
     elif i == "gold": S(add(nrm(I.gbell(84, r_(), 1.2)), .8 * nrm(I.marimba(72, r_(), .5)), .6 * nrm(I.glock(89, r_(), 1.0)), .5 * nrm(I.mando(77, r_(), .4)), .4 * knock(4)), f, .46, .25, "the word right after it turns gold: cling")
     elif i == "UMM2": S(add(nrm(UMMC(1.4)), .20 * nrm(G.cloth(r_(), .2))), f, .80, 0, "ummm: the old friend is there: the cushion chord, warm")
-    elif i == "TINY": S(add(nrm(I.cushion(rng(77), .7, up=28)), .35 * WOOD(86), .25 * nrm(G.puff(r_(), 1.2, .08))), f, .14, px("tiny", f), "a TINY umm lands on the big one: the same chord, very small and very high: fip")
+    elif i == "TINY": S(add(nrm(I.cushion(rng(77), .7, up=28)), .35 * WOOD(86), .25 * nrm(G.puff(r_(), 1.2, .08))), f, .125, px("tiny", f), "a TINY umm lands on the big one: the same chord, very small and very high: fip")
     elif i == "HOPOFF": S(add(nrm(I.pizz(49, r_(), .3)), .8 * nrm(G.spring(r_(), 62, .16, 9)), .7 * nrm(I.marimba(61, r_(), .3)), .5 * nrm(G.puff(r_(), .9, .15))), f, .30, 0, "both hop out of the picture: b-doing")
     else: MISS.append(i); S(add(THUMP(170, 72, .25, .05), .4 * nrm(G.tock(r_(), 600))), f, .12 + .2 * kick, 0, "event " + i)      # (a new one from the picture)
 # ---- the hook
@@ -152,7 +152,7 @@ a_, b_ = H_["swells"]; S(add(nrm(bells((68, 72, 75, 77), F(b_ - a_) / 4, .25)), 
 S(add(pip(1500), .5 * nrm(I.mutepluck(65, r_(), .1))), BT["ummEyes"], .26, 0, "it opens its sleepy eyes: tk")
 # ---- (the held beat: only the sea) ... the goose
 G_ = C["goose"]; S(add(nrm(G.block(r_(), 5)), .7 * WOOD(81), .5 * nrm(I.sqbass(41, r_(), .15))), SH[2], .36, px("goose", SH[2]), "THE GOOSE: strict: tock"); S(add(WOOD(84), .5 * nrm(G.tok(r_(), 4))), G_["looksAtPedal"], .26, px("goose", G_["looksAtPedal"]), "she looks at her pedal: tk"); S(add(nrm(G.creak(r_(), .10, 1.1, (26, 40))), .7 * WOOD(77)), G_["footUp"], .28, px("goose", G_["footUp"]), "her foot goes up: krk"); S(add(nrm(G.puff(r_(), 1.2, .09)), .6 * nrm(slide(74, 62, .06, .1))), G_["stampFalls"][0], .22, px("stamp", G_["stampFalls"][0]), "the stamp falls: ff")
-S(add(nrm(G.creak(r_(), .16, .9, (22, 34))), .5 * nrm(G.gear(r_(), 1.1))), BT["stampUp"], .30, px("stamp", BT["stampUp"]), "the stamp goes up again: krrk"); S(add(WOOD(79), .8 * nrm(I.pizz(60, r_(), .2))), BT["gooseNod"], .28, px("goose", BT["gooseNod"]), "she nods: so there: tock"); S(add(nrm(G.gear(r_(), .9)), .6 * nrm(G.tok(r_(), -2))), G_["stampGoesUp"][1], .24, px("stamp", G_["stampGoesUp"][1]), "the stamp is back in its place: tschk")
+S(add(nrm(G.creak(r_(), .16, .9, (22, 34))), .5 * nrm(G.gear(r_(), 1.1))), BT["stampUp"], .20, px("stamp", BT["stampUp"]), "the stamp goes up again: krrk"); S(add(WOOD(79), .8 * nrm(I.pizz(60, r_(), .2))), BT["gooseNod"], .20, px("goose", BT["gooseNod"]), "she nods: so there: tock"); S(add(nrm(G.gear(r_(), .9)), .6 * nrm(G.tok(r_(), -2))), G_["stampGoesUp"][1], .24, px("stamp", G_["stampGoesUp"][1]), "the stamp is back in its place: tschk")
 # ---- he hides a giant
 D_ = C["hide"]; S(add(tuck(65), .5 * nrm(I.hand(60, r_(), .12, .4))), SH[3], .30, -.3, "nothing to see here: tack")
 for f, m, nm in ((D_["stepsLeft"], 68, "one step this way: tup"), (D_["stepsRight"], 63, "... and one step that way: tup")): S(add(nrm(I.pizz(m, r_(), .2)), .7 * nrm(I.hand(64, r_(), .1, .5)), .4 * flp()), f, .30, XB(f), nm)
@@ -169,7 +169,7 @@ for k in range(n_):                                   # the lanterns: glass, one
     if abs(f - SUNGONE) > 1.2: S(add(nrm(I.gbell(m, r_(), .8)), .5 * nrm(I.glock(m + 12, r_(), .5)), .4 * nrm(G.tick(r_(), 4200, .002))), f, .28, -.75 + 1.5 * k / (n_ - 1), f"lantern {k + 1}: a glass note: ling")
 # ---- the control room
 D_ = C["signal"]; S(add(nrm(I.felt(49, r_(), .5)), .6 * WOOD(74), .5 * nrm(I.celesta(80, r_(), .4))), SH[6], .32, 0, "face to face in the dark: tomm"); S(add(nrm(G.gear(r_(), 1.0)), .6 * nrm(I.mutepluck(68, r_(), .1))), DOOR, .28, -.2, "a latch: tschk"); S(nrm(G.tunedcreak(r_(), 61, F(DOOR2 - DOOR) - .07, (15, 28))), DOOR + 1.6, .22, -.3, "its front swings open like a cupboard: krr-rrk", "start")
-S(add(nrm(I.celesta(84, r_(), .3)), .6 * WOOD(84), .5 * nrm(I.celesta(87, r_(), .3))), D_["crewLooksUp"], .28, 0, "the small crew looks up: pi-ling"); S(add(pip(1300), .5 * nrm(I.mutepluck(63, r_(), .1))), D_["blinks"], .24, 0, "UMM blinks: tk"); S(add(nrm(G.tok(r_(), 12)), 1.2 * nrm(G.tick(r_(), 4800, .004)), .7 * WOOD(93)), D_["capFalls"][0], .60, .3, "the crew hops for joy: tk-tk")
+S(add(nrm(I.celesta(84, r_(), .3)), .6 * WOOD(84), .5 * nrm(I.celesta(87, r_(), .3))), D_["crewLooksUp"], .28, 0, "the small crew looks up: pi-ling"); S(add(pip(1300), .5 * nrm(I.mutepluck(63, r_(), .1))), D_["blinks"], .24, 0, "UMM blinks: tk"); S(add(nrm(G.tok(r_(), 12)), 1.2 * nrm(G.tick(r_(), 4800, .004)), .7 * WOOD(93)), D_["capFalls"][0], .85, .3, "the crew hops for joy: tk-tk")
 # ---- WAIT
 D_ = C["wait"]; HS = [f for f in D_["blockSteps"] if f < BAR - 1 or f > PLATE + 1]
 if not taken(SH[7]): S(add(nrm(I.pizz(65, r_(), .25)), .6 * knock(1)), SH[7], .30, 0, "the words come hopping along: tock")
@@ -179,12 +179,12 @@ S(nrm(G.plate(r_(), F(PLATE - BAR) * .97)), BAR, .16, .5, "a broad flat plate sl
 for k, f in enumerate(D_["blocksBumpInto"]): S(add(nrm(G.tok(r_(), -3 - 3 * k)), .7 * nrm(I.marimba(65 - 5 * k, r_(), .25)), .5 * WOOD(74 - 3 * k)), f, .32, -.25 - .3 * k, "the next word bumps into it: tok" if k == 0 else "... and the last one: tock")
 S(add(pip(1300), .5 * nrm(I.mutepluck(61, r_(), .1))), D_["blinks"], .24, 0, "UMM blinks: tk")
 # ---- SOMETHING BIG
-D_ = C["big"]; S(add(nrm(I.felt(44, r_(), .6)), .7 * nrm(I.hand(57, r_(), .16, .4)), .4 * WOOD(69)), SH[8], .32, 0, "all of them look: tomm"); S(nrm(G.hoist(r_(), F(BIGUP - D_["somethingRises"][0]) - .10)), D_["somethingRises"][0], .24, .1, "far away something enormous goes up: dok, dok, dok", "start"); S(add(knock(7), .7 * WOOD(86), .5 * flp()), D_["gooseTurns"], .32, px("goose", D_["gooseTurns"]), "even the goose turns round: tk-tock"); S(add(nrm(I.timp(37, r_(), .5)), .5 * nrm(G.village(r_(), .2))), D_["standsStill"], .30, 0, "and it stands: domm")
+D_ = C["big"]; S(add(nrm(I.felt(44, r_(), .6)), .7 * nrm(I.hand(57, r_(), .16, .4)), .4 * WOOD(69)), SH[8], .32, 0, "all of them look: tomm"); S(nrm(G.hoist(r_(), F(BIGUP - D_["somethingRises"][0]) - .10)), D_["somethingRises"][0], .38, .1, "far away something enormous goes up: dok, dok, dok", "start"); S(add(knock(7), .7 * WOOD(86), .5 * flp()), D_["gooseTurns"], .32, px("goose", D_["gooseTurns"]), "even the goose turns round: tk-tock"); S(add(nrm(I.timp(37, r_(), .5)), .5 * nrm(G.village(r_(), .2))), D_["standsStill"], .30, 0, "and it stands: domm")
 # ---- THE BRAIN
 D_ = C["brain"]; S(add(nrm(I.mbox(77, r_(), .5, 1.0)), .7 * nrm(I.felt(53, r_(), .5)), .4 * nrm(G.puff(r_(), .8, .2))), SH[9], .32, 0, "inside: everybody is asleep: ding ..."); S(add(nrm(G.creak(r_(), .14, .8, (18, 32))), .6 * nrm(I.marimba(60, r_(), .3))), D_["lidsOpen"][0], .26, 0, "two big lids go up: krrk")
 S(add(nrm(I.felt(53, r_(), .5)), .6 * nrm(I.gbell(65, r_(), .6)), .4 * nrm(G.tok(r_(), -3))), WAVE, .28, -.8, "a glow comes in from the left: domm")
 for k, f in enumerate(ROWS): m = score.WAKE[k % 6]; S(add(nrm(I.celesta(m + 12, r_(), .4)), .8 * nrm(I.mando(m, r_(), .25)), .5 * nrm(I.xylo(m + 12, r_())), .4 * nrm(G.tok(r_(), 2 * k))), f, .30 + .03 * k, -.8 + 1.6 * k / max(len(ROWS) - 1, 1), f"row {k + 1} wakes up: pling, one note higher, further to the right")
-S(add(nrm(I.hand(64, r_(), .14, .5)), .8 * nrm(I.marimba(77, r_(), .3)), .6 * nrm(I.celesta(89, r_(), .4))), D_["smallHop"], .34, 0, "they lean in: tup-ling"); S(add(pip(1500), .7 * nrm(I.celesta(84, r_(), .25)), .4 * pip(1100)), D_["blinkTogether"], .30, 0, "all of them blink together: tk")
+S(add(nrm(I.hand(64, r_(), .14, .5)), .8 * nrm(I.marimba(77, r_(), .3)), .6 * nrm(I.celesta(89, r_(), .4))), D_["smallHop"], .34, 0, "they lean in: tup-ling"); S(add(pip(1500), .7 * nrm(I.celesta(84, r_(), .25)), .4 * pip(1100)), D_["blinkTogether"], .42, 0, "all of them blink together: tk")
 # ---- THE LABORATORY
 D_ = C["lab"]; S(add(nrm(I.pizz(72, r_(), .4)), .8 * nrm(I.pizz(77, r_(), .4)), .5 * nrm(ting(93, .5)), .5 * knock(3)), SH[10], .38, 0, "the laboratory: ping, neat and dry"); S(add(nrm(I.xylo(79, r_())), .7 * tuck(67)), BT["people"], .28, 0, "two people: tock")
 S(add(nrm(I.pizz(65, r_(), .25)), .6 * knock(1), .4 * WOOD(77)), SH[11], .30, 0, "a shelf in a head: tock"); f = D_["goldFliesIn"][0]; S(add(nrm(slide(77, 89, F(BETTER - f) * .9, .05, .9)) * np.linspace(.4, 1, ns(F(BETTER - f) * .9)), .3 * nrm(bells((89, 93, 96), .05, .25))), f if not taken(f) else f + .6, .22, 0, "one word comes flying, golden: fiii", "start")
@@ -211,7 +211,7 @@ S(add(nrm(G.creak(r_(), .10, 1.1, (26, 40))), .7 * WOOD(81)), D_["gooseFootUp"],
 S(add(nrm(I.marimba(79, r_(), .3)), .6 * nrm(G.tok(r_(), 7)), .5 * nrm(I.mando(72, r_(), .3))), TELL, .32, 0, "TELL ME pops up: tock"); S(add(nrm(I.pizz(67, r_(), .25)), .7 * nrm(I.hand(64, r_(), .1, .5)), .5 * flp()), D_["drawsHimselfUp"][0], .28, 0, "he draws himself up: tup"); S(add(nrm(bells((76, 79, 82, 84), .07, .5)), .5 * nrm(I.gbell(79, r_(), .8))), GLOW, .24, .3, "a glow gathers round him: li-li-li-ling", "start"); S(add(nrm(I.celesta(88, r_(), .4)), .5 * nrm(I.hand(67, r_(), .1, .5))), D_["glowGathers"][1], .28, 0, "it shines: ling")
 S(add(nrm(I.hand(55, r_(), .2, .4)), .7 * nrm(I.pizz(60, r_(), .3)), .5 * flp(.1, 400, 2000)), LEANALL, .34, -.3, "everybody leans forward: fwup"); S(add(knock(6), .7 * WOOD(84)), D_["gooseLeansIn"], .30, px("goose", D_["gooseLeansIn"]) - .15, "the goose too: tk"); S(add(flp(.08, 500, 2600), .5 * nrm(G.tok(r_(), -2))), OFF, .22, 0, "the labels leave")
 for f in MV["bob"]:
-    if not taken(f): S(add(nrm(G.tok(r_(), 14)), 1.5 * nrm(G.tick(r_(), 4800, .003))), f, .24, 0, "the chevron bounces")
+    if not taken(f): S(add(nrm(G.tok(r_(), 14)), 1.5 * nrm(G.tick(r_(), 4800, .003))), f, .38, 0, "the chevron bounces")
 # ---- THE LAST LAUGH
 S(add(nrm(G.tok(r_(), 3)), .5 * nrm(I.mutepluck(72, r_(), .1))), SH[21], .06, 0, "nobody moves any more: tk"); D_ = C["laugh"]; S(add(nrm(I.mutepluck(67, r_(), .16)), .5 * nrm(I.sagpluck(67, r_(), .2, 5, 0)), .4 * pip(1000)), FORGET, .15, 0, "... it is gone: tup"); S(add(nrm(I.pizz(77, r_(), .18)), .6 * nrm(slide(80, 92, .08, .08)), .4 * nrm(G.puff(r_(), 1.3, .08))), TINYOUT, .13, px("tiny", TINYOUT), "something very small hops out instead: pip")
 S(add(pip(1500), .5 * nrm(I.mutepluck(72, r_(), .1))), D_["looksUp"], .10, 0, "UMM looks up at it: tk"); S(add(nrm(I.pizz(65, r_(), .2)), .6 * WOOD(72)), D_["sheepish"], .12, 0, "well ...: tock"); S(add(pip(1400), .7 * pip(1900), .5 * nrm(I.mutepluck(77, r_(), .1))), D_["bothBlink"], .09, 0, "both of them blink: tk-tk"); S(add(nrm(G.creak(r_(), .08, 1.0, (28, 40))), .7 * nrm(I.pizz(53, r_(), .2))), D_["crouch"], .15, 0, "they crouch: krk")
@@ -220,7 +220,7 @@ f = (D_["firstWordLeaves"] - 1) % TOTAL; S(add(nrm(slide(76, 84, .07, .1)), .5 *
 for h in sorted(C["hops"], key=lambda q: q["f"]):
     f, z, w = h["f"] % TOTAL, h["f"] + h["n"], h["w"]
     if not taken(f, 1.0): S(add(nrm(I.pizz(69, r_(), .2)), .5 * nrm(G.flap(r_(), .08, 600, 3000))), f, .24, px(w, f), f"{w} hops")
-    if z < TOTAL and cut_(f) == cut_(z) and not taken(z): S(add(THUMP(170, 75, .2, .04), .6 * nrm(G.tock(r_(), 380)), .5 * WOOD(74)), z, .28 + .8 * h["h"], px(w, z), f"{w} lands")
+    if z < TOTAL and cut_(f) == cut_(z) and not taken(z): S(add(THUMP(170, 75, .2, .04), .6 * nrm(G.tock(r_(), 380)), .5 * WOOD(74)), z, .28 + .8 * h["h"] if f > STAMP + 3 or f < STAMP - 3 else .20, px(w, z), f"{w} lands")
 hush_ = lambda f: .3 if place_(f) == "void" and f < PANIC1 else 1      # (in the white emptiness everything is small)
 HEADS = [q for q in MV["heads"] if not QUIET[0] <= q["f"] < QUIET[1]]
 for q in HEADS:
@@ -228,7 +228,7 @@ for q in HEADS:
     if not taken(f, 1.01): S(add(nrm(G.flap(r_(), .07, 500, 2200)), .4 * nrm(lp(G.tock(r_(), 300, .06), 900)), .6 * nrm(G.tok(r_(), 5)), .5 * nrm(G.tick(r_(), 4600, .002))), f, .30 * hush_(f), float(np.clip(px(w, f) + .3 * q["to"], -.8, .8)), f"{w} looks " + ("left" if q["to"] < 0 else "right"))
 for q in MV["blinks"]:                                # ordinary blinks are heard only when nothing else is
     f = q["f"]
-    if not taken(f, 5.5) and not any(0 <= f - c <= 4 for c in CUTS) and not QUIET[0] <= f < QUIET[1] and not OFF <= f < FORGET: S(add(pip(1500), .6 * nrm(G.tick(r_(), 4800, .002))), f, .15 * hush_(f), px(q["who"], f), f"{q['who']} blinks: tk")
+    if not taken(f, 5.5) and not any(0 <= f - c <= 4 for c in CUTS) and not QUIET[0] <= f < QUIET[1] and not OFF <= f < FORGET: S(add(pip(1500), .6 * nrm(G.tick(r_(), 4800, .002))), f, .22 * hush_(f), px(q["who"], f), f"{q['who']} blinks: tk")
 # ---- soft air on the cuts that have no sound of their own
 own_ = [s_[0] for s_ in SY if s_[1]]; nc = 0
 for a in CUTS:
@@ -294,7 +294,8 @@ def render():
     for f, nm, y, gg, p, how in SY: P(x, y, F(how[1] if isinstance(how, tuple) else f), gg * gS, p)
     return x, x + .055 * DRYK * circ(lambda z: convolve_st(z, WET), x * DRYK)
 HK = np.zeros(N)                                     # under a big word its hit keeps its first blow (85 ms), the ringing after it makes room
-for f in HITS: HK = np.maximum(HK, np.interp(TIME - F(f), [-.03, -.008, .085, .16] if f != LAND else [-.03, -.008, .10, .145], [0, 7, 7, 0] if f != LAND else [0, 8, 8, 0]))
+RINGS = (SIGNAL, ATT, BETTER)                       # (these three must keep SOUNDING under their word: a deep hit, less extra for its first blow, so that the word leaves more room to the chord)
+for f in HITS: HK = np.maximum(HK, np.interp(TIME - F(f), [-.03, -.008, .085, .16] if f != LAND else [-.03, -.008, .10, .145], [0, 8, 8, 0] if f == LAND else [0, 1.5, 1.5, 0] if f in RINGS else [0, 7, 7, 0]))
 FRW = set()
 SOS = signal.butter(2, 180, "lowpass", fs=SR, output="sos"); SO15 = signal.butter(4, 15500, "lowpass", fs=SR, output="sos"); SOX = signal.butter(3, 6000, "highpass", fs=SR, output="sos")
 IW = [(ns(w["s"]), ns(w["e"])) for w in words]
