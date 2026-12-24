@@ -85,9 +85,9 @@ def woosh(peak_f, f0, f1, g, lo, hi, p=0.0, name=""):      # a soft air sweep wh
     S(fades(x, 0.01, 0.04), peak_f, g, p, name, ("peak", f0))
 SAY, UP, BLINK, TIP, FREEZE, RESUME, APART, STARE, DARK, LID, LAMPS, DIVE, CRACK, LOOK, TIRED, SAG, STOP, SHUT, CLOSED, PEEL, LOOSE, FALLS, OFF, CLOUD, PLOP, WAKE, AWAKE, LIDOFF, SLAP, OPEN, BUBBLE, TELL, LABOFF, TURNH, GLANCE, CARD, OH, SHADOW, UPLOOK, DROP = (BT.get(k) for k in
     ("say", "up", "blink", "tip", "freeze", "resume", "apart", "stare", "dark", "lid", "lamps", "dive", "crack", "look", "tired", "sag", "stop", "shut", "closed", "peel", "loose", "falls", "off", "cloud", "plop", "wake", "awake", "lidOff", "slap", "open", "bubble", "tell", "labelsOff", "turnHead", "glance", "card", "oh", "shadow", "upLook", "drop"))
-EV, CUTS, XS = C["events"], C["cuts"], MV["xs"]; SH = {q["id"]: q["a"] for q in C["shots"]}; WAF = C["waffles"]; L1, L2, L3, L4, GIANT = (q["lands"] for q in WAF); FLAT = C["ending"]["firstWaffleFallsOpen"][1]; JP = C["jumps"]; LJ = C["noise"]["lettersJump"]; TURNS = C["card"]["turns"]; TN = C["card"]["turnN"] / 2; EYES = MV["eyes"]
+EV, CUTS, XS = C["events"], C["cuts"], MV["xs"]; SH = {q["id"]: q["a"] for q in C["shots"]}; WAF = C["waffles"]; L1, L2, L3, L4, GIANT = (q["lands"] for q in WAF); OPENS = any(q["id"] == "OPEN" for q in EV); FLAT = OPEN + 9; JP = C["jumps"]; LJ = C["noise"]["lettersJump"]; TURNS = C["card"]["turns"]; TN = C["card"]["turnN"] / 2; EYES = MV["eyes"]
 BLOWS = {L1: 9.6, L2: 9.4, L3: 9.4, L4: 9.4, GIANT: 11.6, SLAP: 9.8}      # the big blows: so many dB over the median of the bed; the giant is the biggest
-BIG = [*BLOWS, FLAT]; LAST_ = {}                      # ... and what else may be loud: the first waffle falls open
+BIG = [*BLOWS, *([FLAT] if OPENS else [])]; LAST_ = {}                      # ... and what else may be loud: if the picture has it: the first waffle falls open
 isbig = lambda t_: any(-3 <= cd(t_, q) <= LAST_.get(q, 14) for q in BIG)
 def px(who, f): return 0.0 if f is None else scr(next((XS[who][int(round(f + k)) % TOTAL] for k in (0, 1, -1, 2, -2) if XS[who][int(round(f + k)) % TOTAL] is not None), 0))      # where on the screen somebody is = where it sounds
 HUSH = [FREEZE + 2]                                 # "Wait...": time stands still: nothing rings on into it: only the room, and his eyes
@@ -122,6 +122,7 @@ for q in EV:
     elif i == "CLOSED": S(G.signclack(r_()), f, .55, px("wc", f), "CLOSED: the small wooden sign stands: clack")
     elif i == "SLAP": S(add(nrm(G.whump(r_(), .8, 46)), .7 * nrm(G.flap(r_(), .12, 500, 3000)), .3 * nrm(bells((72, 76, 79, 84, 88), .012, .6))), f, 1.0, 0, "BACK!: the meaning slaps on: FLAPP-BOMM"); echo(nrm(I.vibes(84, r_(), .8)), f, .08, 1.0)
     elif i == "OPEN": S(add(nrm(G.whump(r_(), .7, 48)), .5 * nrm(G.puff(r_(), .6, .3))), f, .70, .5 * px("slab1", f), "the first waffle falls flat on its back: wummp")
+    elif i == "LIFTOFF": S(add(1.2 * THUMP(150, 62, .25, .06), .8 * nrm(slide(60, 91, F(9) * .95, .2, .7)), .7 * nrm(G.rush(r_(), F(9), 600, 2600)), .5 * nrm(G.puff(r_(), .7, .25)), .3 * nrm(G.crumbs(r_(), .12))), f, .46, .5 * px("slab1", f), "the first waffle shoots up and away: PFFIUU")
     else: MISS.append(i); S(add(THUMP(170, 72, .25, .05), .4 * nrm(G.tock(r_(), 600))), f, .12 + .2 * kick, 0, "event " + i)      # (a new one from the picture)
 # ---- the giant waffles come down
 for k, q in enumerate(WAF): a_, d_ = q["fallsFrom"], (q["lands"] - q["fallsFrom"]) % TOTAL; S(G.rush(r_(), F(d_) * .97, 1500 - 200 * (k == 4), 420 - 90 * (k == 4)), a_, .30 + .06 * (k == 4), .5 * px(f"slab{k + 1}", q["lands"]), ("the next first waffle comes down (it lands on frame 0): fffuuu" if k == 0 else f"waffle {k + 1} comes down: fffuuu"), "start")
@@ -164,7 +165,7 @@ S(add(nrm(G.signclack(r_())), .5 * nrm(G.gear(r_(), 1.0))), WAKE, .34, px("wc", 
 S(nrm(G.rub(r_(), F(C["back"]["lidSlidesOff"][1] - LIDOFF) * .95, 420, 2200)), LIDOFF, .30, px("lid", LIDOFF), "the lid slides off the sun: rrrsch", "start"); a_, b_ = C["back"]["stickerShootsUp"]; S(nrm(slide(60, 84, F(b_ - a_) * .95, .2, .8)) + .7 * nrm(G.rush(r_(), F(b_ - a_) * .95, 500, 2200)), a_, .30, px("meaning", a_ + 1), "the meaning shoots up again: fuiii", "start")
 z = C["back"]["lettersHopHome"][1]; S(add(nrm(bells((79, 84, 91), .03, .5)), .8 * nrm(G.tok(r_(), 5))), z, .30, 0, "the letters are home again: tk-li-ling")
 # ---- HAS THIS HAPPENED TO YOU?
-S(add(nrm(I.marimba(76, r_(), .35)), .6 * nrm(I.glock(88, r_(), .4))), SH[21], .28, 0, "everything is fine: ding"); S(add(nrm(G.tunedcreak(r_(), 60, F(FLAT - OPEN) * .7, (16, 30))), .5 * nrm(G.puff(r_(), .7, .2))), OPEN, .34, .5 * px("slab1", OPEN), "the first waffle leans back: krrk", "start")
+S(add(nrm(I.marimba(76, r_(), .35)), .6 * nrm(I.glock(88, r_(), .4))), SH[21], .28, 0, "everything is fine: ding"); (None if not OPENS else S(add(nrm(G.tunedcreak(r_(), 60, F(FLAT - OPEN) * .7, (16, 30))), .5 * nrm(G.puff(r_(), .7, .2))), OPEN, .34, .5 * px("slab1", OPEN), "the first waffle leans back: krrk", "start"))
 f = C["bubWin"][0]; S(add(nrm(I.woodblock(74, r_())), .6 * nrm(I.pizz(79, r_(), .25))), f, .28, 0, "the bubble opens: plip"); f = C["tellWin"][0]; S(add(nrm(I.marimba(79, r_(), .3)), .5 * nrm(G.tok(r_(), 9))), f, .28, 0, "TELL ME pops up")
 if not taken(BUBBLE, .5): S(add(nrm(I.marimba(84, r_(), .25)), .5 * nrm(G.tok(r_(), 6))), BUBBLE, .22, 0, "it nods: tik")
 S(add(flp(.08, 500, 2600), .5 * nrm(G.tok(r_(), -2))), LABOFF, .22, 0, "the labels leave")
@@ -412,7 +413,7 @@ def cenf(x, a_, b_e): s_ = x[:, ns(F(a_)):ns(F(b_e))].mean(0); z = np.abs(np.fft
 # --- the story in the sound
 tot = mus * g_; L3_ = lambda x: np.array([rms(x[:, ns(F(f)):ns(F(f + 3))]) for f in range(TOTAL - 2)]); m3, b3, dry3 = L3_(mx), L3_(b1), L3_(DRYSFX); top = lambda x, f: float(x[max(0, int(f) - 1):int(f) + 3].max())
 med = float(np.median(b3)); bl = {n_: top(b3, f) for n_, f in (("waffle 1", L1), ("waffle 2", L2), ("waffle 3", L3), ("waffle 4", L4), ("the giant", GIANT), ("the slap", SLAP))}
-chk("big moments clearly bigger: every big blow >= 9 dB over the median of the bed", min(bl.values()) >= med + 9, f"median {med:.1f} dB; " + ", ".join(f"{k_} {q:.1f}" for k_, q in bl.items()) + f"; (falls open {top(b3, FLAT):.1f}, the stop {top(b3, FREEZE):.1f}, the lid {top(b3, LID):.1f}, CLOSED {top(b3, CLOSED):.1f}, falls {top(b3, FALLS):.1f})")
+chk("big moments clearly bigger: every big blow >= 9 dB over the median of the bed", min(bl.values()) >= med + 9, f"median {med:.1f} dB; " + ", ".join(f"{k_} {q:.1f}" for k_, q in bl.items()) + f"; ({"falls open" if OPENS else "shoots away"} {top(b3, FLAT if OPENS else OPEN):.1f}, the stop {top(b3, FREEZE):.1f}, the lid {top(b3, LID):.1f}, CLOSED {top(b3, CLOSED):.1f}, falls {top(b3, FALLS):.1f})")
 t3 = np.argsort(-b3)[:12]; chk("the loudest places of the bed are big moments (nothing small sticks out)", all(isbig(t_) for t_ in t3), f"frames {sorted(t3.tolist())}")
 chk("the GIANT is the biggest blow of the film (bed, >= .8 dB over all others)", bl["the giant"] >= max(q for k_, q in bl.items() if k_ != "the giant") + .8 and int(np.argmax(b3)) in range(GIANT - 2, GIANT + 5), f"{bl['the giant']:.1f} dB, loudest place of the bed: frame {int(np.argmax(b3))}")
 def domf(x, a_, L, lo=60, hi=6000): s_ = x[ns(F(a_)):ns(F(a_)) + ns(L)]; z = np.abs(np.fft.rfft(s_ * np.hanning(len(s_)), 1 << 16)); f_ = np.fft.rfftfreq(1 << 16, 1 / SR); z[(f_ < lo) | (f_ > hi)] = 0; return float(f_[int(z.argmax())])

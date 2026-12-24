@@ -35,7 +35,7 @@ def beat(C):
     for a, b in zip(ld, ld[1:]): q += 4 * max(1, round((b - a) / C["beatP"])); Q.append(q)
     e = C["beatP"] / 4; return (lambda x: float(np.interp(x, Q, ld)) if x <= Q[-1] else ld[-1] + (x - Q[-1]) * e), Q
 def back(C):
-    """... and of the end: the sticker slaps on = 0, the first waffle falls open = 8, the band stops at the bison's glance"""
+    """... and of the end: the sticker slaps on = 0, nine frames after the first waffle starts to move again = 8, the band stops at the bison's glance"""
     B = C["beats"]; o = B["open"] + 9; n = 8 + 4 * max(1, round((B["glance"] - o) / C["beatP"])); return (lambda x: float(np.interp(x, [0, 8, n], [B["slap"], o, B["glance"]]))), n
 def newword(C): B = C["beats"]; a = C["laugh"]["newPicture"]; return lambda x: a + (C["total"] - a) * x / NEWDUE
 def fallpath(C):
