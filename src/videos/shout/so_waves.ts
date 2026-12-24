@@ -24,7 +24,8 @@ export const platesAt = (id: number, f: number): Pl[] => {
     const b = boatAt(f), n = smooth((f - 604) / 8) * (1 - smooth((f - BEAT.shove - 1) / 4)); // the ship's noise rains down on it
     for (let i = 0; i < 26; i++) { const h = (q: number) => hash2(i, q), L = 22 + 8 * h(1), g = (f + h(2) * L) % L, u = g / L; const s = (0.2 + 0.16 * h(3)) * env(g, L, 4) * n; if (s > 0.02) o.push({ p: at(SEA, b.x + (h(4) - 0.5) * 3.3 - 0.25 * u, 3.55 - 1.0 * u, 0.25 + 0.3 * h(5)), s, c: NOISE[i % 4], r: 0.4 * Math.sin(f * 0.35 + i) }); }
     const O = orcaAt(f), H: V3 = [O.p[0] + 0.2, O.p[1] + 2.0, 0.3]; // its call: whole square walls, one behind the other, up against the ship's side
-    for (let k = 0; k < 4; k++) { const g = f - BEAT.call - k * 4, L = 12; if (g < 0 || g >= L) continue; const u = g / L, W = 0.5 + 0.85 * u, m = 12; for (let i = 0; i < m; i++) { const v = (i / m) * 4, e = Math.floor(v), q = (v - e) * 2 - 1, x = e === 0 ? q : e === 1 ? 1 : e === 2 ? -q : -1, y = e === 0 ? 1 : e === 1 ? -q : e === 2 ? -1 : q; o.push({ p: [H[0] - 0.15 + 2.5 * u + x * W, H[1] + 0.62 + 0.85 * u + y * W * 0.8, 0.85 - 0.002 * k], s: (0.3 + 0.2 * u) * env(g, L, 2), c: k % 2 ? "#ffffff" : "#5af0e0", r: 0 }); } }
+    // (they open like doors above its head: every wall is bigger than the one behind it by more than a plate, so no two plates ever overlap)
+    for (let k = 0; k < 4; k++) { const g = f - BEAT.call - k * 4, L = 15; if (g < 0 || g >= L) continue; const W = 0.5 + 0.2 * g, s = Math.min(0.46, 0.46 * W) * env(g, L, 2); for (let i = 0; i < 9; i++) { const x = i < 2 ? -1 : i > 6 ? 1 : (i - 4) / 2, y = i === 0 || i === 8 ? 0 : i === 1 || i === 7 ? 0.5 : 1; o.push({ p: [H[0] + x * W, H[1] + 0.3 + y * W, 0.85 - 0.002 * k], s, c: k % 2 ? "#ffffff" : "#5af0e0", r: 0 }); } }
   }
   return o;
 };
