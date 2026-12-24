@@ -304,7 +304,7 @@ export const EVENTS: Ev[] = [
 /** the pools of light (contract of the material kit): none */
 export const spotsAt = (_f: number): { s: [number, number, number, number][]; dim: V3 } => ({ s: [], dim: [1, 1, 1] });
 /** how dark a figure stands (0 = in the light .. 1) */
-export const shadeOf = (_w: Who, f: number): number => { const id = shotAt(f).id; if (id === 7) return 0.22 * smooth((f - BEAT.dark - 4) / 14); if (id === 8) return 0.2; if (id === 15) return 0.2 - 0.08 * smooth((f - BEAT.peel) / 28); if (id === 17) return 0.12; if (id === 19) return 0.12 * (1 - smooth((f - 654) / 6)); return 0; };
+export const shadeOf = (_w: Who, f: number): number => { const id = shotAt(f).id; if (id === 7) return 0.22 * smooth((f - BEAT.dark - 4) / 14); if (id === 8) return 0.2 * (1 - smooth((f - BEAT.dive) / 4)); if (id === 15) return 0.2 - 0.08 * smooth((f - BEAT.peel) / 28); if (id === 17) return 0.12; if (id === 19) return 0.12 * (1 - smooth((f - 654) / 6)); return 0; };
 /** the slow clock 0..1 over the loop */
 export const loopT = (f: number) => loopF(f) / TOTAL;
 
