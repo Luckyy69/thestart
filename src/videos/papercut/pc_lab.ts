@@ -9,7 +9,7 @@ import { sign } from "./pc_geo";
 import { outline } from "./pc_line";
 import { NOINK } from "../bridge/ink";
 import { Sheet3 } from "./pc_sheet";
-import { LAB, WIN_Z, STAGE, JEL, WANTED, thinAt, thickAt, journalAt, jellyAt, drumAt, clamp01, smooth, k1, pop, BEAT } from "./story";
+import { LAB, WIN_Z, STAGE, JEL, WANTED, thinAt, thickAt, journalAt, jellyAt, drumAt, clamp01, smooth, k1, pop, swing, BEAT } from "./story";
 const COB = "#2548e0", COBD = "#152a9a", LEM = "#ffd92a", LEMD = "#f0a81c", WHT = "#ffffff", GRY = "#c4d4f4";
 /** the plain cover: one word, a simple pattern of squares */
 const coverTex = () => canvasTex("pcCover", 720, 800, (g) => { g.fillStyle = COB; g.fillRect(0, 0, 720, 800); g.fillStyle = "#1c38b8"; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) g.fillRect(i * 180, 300 + j * 180, 180, 180); g.fillStyle = LEM; g.fillRect(0, 262, 720, 26); g.fillRect(270, 480, 180, 180); g.fillStyle = "#ffffff"; g.fillRect(315, 525, 90, 90); sign(g, "SCIENCE", 360, 146, 158, "#ffffff", "#140a34", 0.16, 640); g.strokeStyle = "#ffffff"; g.lineWidth = 14; g.strokeRect(22, 22, 676, 756); });
@@ -43,7 +43,7 @@ export class Lab {
   }
   update(id: number, f: number) {
     const front = id === 15 || id === 21; this.board.visible = front || id === 19; this.desk.visible = front; this.wall.visible = !front; this.stage.visible = !front && id !== 19;
-    this.wanted.forEach((g, i) => { const k = 1 + 0.12 * Math.max(0, pop(f, WANTED[i] - 1, 7) - 1) * 2; g.scale.setScalar(k); }); const dr = drumAt(f); this.lamps.forEach((m, i) => m.color.set(dr === 0 ? "#ff5a4a" : (i ? 1 : -1) === dr ? "#ffe25a" : "#8a2a4a").multiplyScalar(dr && (i ? 1 : -1) === dr ? 1.5 : 1));
+    this.wanted.forEach((g, i) => { const k = 1 + 0.12 * Math.max(0, pop(f, WANTED[i] - 1, 7) - 1) * 2; g.scale.setScalar(k); g.rotation.z = swing(f, WANTED[i], 0.2, 5, 0.75); }); const dr = drumAt(f); this.lamps.forEach((m, i) => m.color.set(dr === 0 ? "#ff5a4a" : (i ? 1 : -1) === dr ? "#ffe25a" : "#8a2a4a").multiplyScalar(dr && (i ? 1 : -1) === dr ? 1.5 : 1));
     // the jelly
     const j = jellyAt(f), jo = journalAt(f), cut = id === 20 && f >= BEAT.sliced - 3; this.jel.visible = j.on && id !== 19; const jx = id === 20 ? 0.215 : 0; { const sy = 1 + j.sq, sx = 1 - 0.55 * j.sq, m = this.jel.matrix; m.set(sx, j.sh / JEL.s, 0, jx, 0, sy, 0, STAGE.y + j.y, 0, 0, sx, STAGE.z, 0, 0, 0, 1); this.jel.matrixWorldNeedsUpdate = true; } this.whole.visible = !cut; this.top.visible = this.bot.visible = cut; this.top.position.set(jo.apart, jo.apart * 0.3, 0);
     // the press
@@ -51,6 +51,6 @@ export class Lab {
     if (id === 17) { const t = thinAt(f), H = 0.3 + t.y; this.press.position.set(0, T + H, STAGE.z); const L = 0.3, v1 = clamp01((H - 0.035) / L), u = t.fold, dr2 = t.flop; this.thin.g.position.set(0, 0.01, 0); this.thin.g.rotation.y = 1.0; this.thin.s.pose((v) => { const b = smooth((v - v1 + 0.12) / 0.24) * smooth(u * 1.8), e = smooth((v - 0.84) / 0.14) * dr2; return -(1.55 * b - 1.35 * e * b) + 0.35 * Math.sin(v * 9) * u * (1 - u) * 1.2 + (u < 0.02 ? 0.05 * Math.sin(f * 0.5 + v * 3) * (f < BEAT.thinTouch ? 1 : 0) : 0); }, true); }
     if (id === 18) this.press.position.set(0, T + 0.3 + Math.max(-0.05, thickAt(f)), STAGE.z);
     // the journal + the one page
-    this.jour.visible = id === 20; this.page.g.visible = id === 20 && f >= BEAT.slice - 3; if (id === 20) { this.jour.position.set(-0.225, STAGE.y + jo.h, STAGE.z + 0.02); this.cover.rotation.y = -2.05 * jo.open; const u = jo.page; this.page.g.position.set(k1(u, [[0, -0.24], [1, 0.62]]), STAGE.y + JEL.s * 0.5, STAGE.z + 0.17); this.page.g.rotation.set(0, 0, 0); this.page.s.pose(() => Math.PI / 2); }
+    this.jour.visible = id === 20; this.page.g.visible = id === 20 && f >= BEAT.slice - 3; if (id === 20) { this.jour.rotation.z = jo.tip; this.jour.position.set(-0.225 + jo.x, STAGE.y + 0.18 * Math.abs(Math.sin(jo.tip)), STAGE.z + 0.02); this.cover.rotation.y = -2.05 * jo.open; const u = jo.page; this.page.g.position.set(k1(u, [[0, -0.24], [1, 0.31]]), STAGE.y + JEL.s * 0.5, STAGE.z + 0.17); this.page.g.rotation.set(0, 0, 0); this.page.s.pose(() => Math.PI / 2); }
   }
 }

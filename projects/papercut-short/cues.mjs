@@ -22,11 +22,11 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   thin: { pressComesDown: [512, B.thinTouch], touches: B.thinTouch, buckles: B.thinFold, flopsOver: B.thinFlop },
   thick: { firstPush: [568, B.bump1], bump: B.bump1, liftsOff: [B.bump1 + 5, 595], secondPush: [595, B.bump2], bigBump: B.bump2, jellyRests: B.thickRest },
   drum: { from: cut(19), lampSwitches: F.filter((f) => f > 0 && S.drumAt(f) !== S.drumAt(f - 1) && S.drumAt(f) !== 0), lookAtEachOther: B.lookOver, lookBack: B.lookBack },
-  journal: { falls: [B.jLand - 6, B.jLand], lands: B.jLand, opensItself: B.open, pageSlidesThrough: [B.slice - 2, B.sliced + 1], topHalfSlips: B.sliced },
+  journal: { slidesIn: [cut(20), B.jLand], stops: B.jLand, opensItself: B.open, pageSlidesThrough: [B.slice - 2, B.sliced + 1], topHalfSlips: B.sliced },
   desk: { shown: cut(21), lookDown: B.down, stepAway: [B.step, B.step + 2] },
   ending: { bubble: S.BUB_WIN[0], tell: S.TELL_WIN[0], windInSheet: B.wind2, sheetBends: B.bend, sheetLiesDown: B.lies, beanProud: B.proud, labelsOff: B.labelsOff },
   // THE LAST LAUGH: it grows dark behind him, he turns round, he sees them, the whole street full leans forward, takes off = the landing of frame 0
-  laugh: { darkens: B.dark, creepyFeeling: B.creep, turnsRound: B.turn, reverse: B.reveal, seesThem: B.shock, pullOut: [B.pull, B.full], theyLean: B.lean, takeOff: B.leap, end: B.endF },
+  laugh: { darkens: B.dark, creepyFeeling: B.creep, turnsRound: B.turn, reverse: B.reveal, seesThem: B.shock, pullOut: [B.pull, B.full], theyLean: B.lean, stepForwardLands: B.lean + 4, takeOff: B.leap, end: B.endF },
   bubWin: S.BUB_WIN, tellWin: S.TELL_WIN,
   frames: { place: F.map((f) => S.shotAt(f).place), look: F.map((f) => S.shotAt(f).look), shot: F.map(id), quake: per(S.quakeAt), giantShadow: per((f) => (S.paperAt(f).on ? S.glowAt(f).k : 0)), zoom: per((f) => S.magAt(f).z), hatch: per((f) => (id(f) === 13 ? S.hatchAt(f) : 0)), lampsFront: per((f) => (S.shotAt(f).place === "city" ? S.lampAt(f, 0) : 0)), lampsBack: per((f) => (S.shotAt(f).place === "city" ? S.lampAt(f, 20) : 0)), jellyWobble: per((f) => S.jellyAt(f).sh), armyLean: per((f) => (id(f) === 24 ? S.armyAt(f).lean : 0)),
     beanHop: per((f) => { const p = pose("bean", f); return p.on ? p.hop : 0; }), hatUp: per((f) => { const p = pose("bean", f); return p.on ? p.hatY : 0; }), on: Object.fromEntries(S.ALL.map((w) => [w, F.map((f) => (S.placeOf(w, f) ? 1 : 0))])) } };

@@ -18,7 +18,7 @@ export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 -
 
 /** the hook text: [line as parts [text, key word], size px at 1080]; it stands in the calm evening sky over his hat */
 export const HOOK_LINES: [[string, boolean][], number][] = [[[["PAPER", false]], 134], [[["BEATS ", false], ["YOU", true]], 134]];
-export const HOOK_OUT = 62, HOOK_TOP = 0.118, HOOK_X = 0.5;
+export const HOOK_OUT = 58, HOOK_TOP = 0.118, HOOK_X = 0.5;
 export const HOOK_PULSE = [13];
 export const CAP_OFF: [number, number] = [0, 27];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
@@ -193,8 +193,8 @@ export const SCI_Z = -1.35, WIN_Z = -0.72, STAGE = { y: 0.78, z: 0.05 }, JEL = {
 const press = (f: number, K: number[][]) => k1(f, K);
 export const thinAt = (f: number) => { const y = press(f, [[507, 0.75], [512, 0.75], [BEAT.thinTouch, 0.0], [BEAT.thinFold, -0.015], [BEAT.thinFlop, -0.2], [564, -0.2]]), u = clamp01((f - BEAT.thinTouch) / (BEAT.thinFlop - BEAT.thinTouch)); return { y, fold: f < BEAT.thinTouch ? 0.03 * Math.sin(f * 0.6) : smooth(u), flop: smooth((f - BEAT.thinFold) / 12) + ring(f, BEAT.thinFlop, 0.05, 3, 0.8) }; };
 export const thickAt = (f: number) => press(f, [[564, 0.62], [568, 0.62], [BEAT.bump1 - 0.5, 0], [BEAT.bump1 + 2, -0.035], [BEAT.bump1 + 5, 0.02], [588, 0.34], [595, 0.42], [BEAT.bump2 - 0.5, 0], [BEAT.bump2 + 2, -0.06], [BEAT.bump2 + 6, 0.015], [BEAT.thickRest, 0], [624, 0]]);
-/** the journal: h = how high it still is over the stage, open 0..1 (its cover swings round), page 0..1 = the one page on its way through the jelly, apart = the two halves (m) */
-export const journalAt = (f: number) => ({ h: dropY(f, BEAT.jLand, 1.3, 6, 0.03), open: whip(f, BEAT.open - 2, 7, 0.02, 0.05), page: smooth((f - BEAT.slice + 2) / (BEAT.sliced - BEAT.slice + 3)), apart: 0.03 * whip(f, BEAT.sliced, 4, 0, 0.25) });
+/** the journal: x = how far it still has to slide along the stage (m), tip = its rock when it stops (rad), open 0..1 (its cover swings round), page 0..1 = the one page on its way through the jelly, apart = the two halves (m) */
+export const journalAt = (f: number) => ({ x: -1.05 * Math.pow(1 - clamp01((f - 654) / (BEAT.jLand - 654)), 1.4), tip: swing(f, BEAT.jLand, -0.13, 4, 0.7), open: whip(f, BEAT.open - 2, 7, 0.02, 0.05), page: smooth((f - BEAT.slice + 2) / (BEAT.sliced - BEAT.slice + 3)), apart: 0.03 * whip(f, BEAT.sliced, 4, 0, 0.25) });
 /** the jelly: squash (< 0 = pressed), shear (m at the top), y of its foot over the stage */
 export const jellyAt = (f: number): { sq: number; sh: number; y: number; on: boolean } => {
   const id = shotAt(f).id, o = { sq: 0, sh: 0, y: 0, on: id >= 16 && id <= 20 };
@@ -212,7 +212,7 @@ export const WANTED: number[] = [BEAT.board, 440, WF.hunted];
 // ================================================================ THE WHOLE STREET FULL ================================================================
 /** rows of sheets behind him: z of row r, x of column c */
 export const ARMY = { rows: 12, cols: 11, z: (r: number) => -0.95 - r * 0.66, x: (r: number, c: number) => (c - 5 + (r % 2 ? 0.25 : -0.25)) * 0.6, s: 1.45 };
-export const armyAt = (f: number) => ({ on: f >= BEAT.dark && f < TOTAL, lean: 0.46 * whip(f, BEAT.lean, 5, 0.22, 0.07), bend: 0.3 * whip(f, BEAT.lean + 1, 5, 0.3, 0.1) + 0.03 * Math.sin(f * 0.5), hop: f < BEAT.leap ? 0 : 0.07 * (f - BEAT.leap + 1) });
+export const armyAt = (f: number) => ({ on: f >= BEAT.dark && f < TOTAL, lean: 0.72 * whip(f, BEAT.lean, 5, 0.16, 0.07), step: 0.34 * smooth((f - BEAT.lean) / 4), up: 0.09 * Math.max(0, Math.sin(clamp01((f - BEAT.lean) / 4) * Math.PI)), bend: 0.3 * whip(f, BEAT.lean + 1, 5, 0.3, 0.1) + 0.03 * Math.sin(f * 0.5), hop: f < BEAT.leap ? 0 : 0.07 * (f - BEAT.leap + 1) });
 
 // ================================================================ THE CAST ================================================================
 export type Folk = "bean" | "doc" | "s1" | "s2";
@@ -229,11 +229,11 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
   if (w === "bean") {
     if (id === 1) return [-0.13, 0, 0]; if (id === 3) return [-0.1, 0, 0]; if (id === 4) return reel(f);
     if (id === 5) return [-2.85, 0, l1(f, [[90, PZ + 0.3], [BEAT.wall, PZ + 0.06], [115, PZ + 0.03]])];
-    if (id === 6 || id === 7 || id === 9) return [MX, 0, MZ + 0.36];
+    if (id === 6 || id === 7 || id === 9) return [MX, 0, MZ + 0.37];
     if (id === 22) return [0, 0, 0.54]; return [0, 0, 0];
   }
-  if (w === "doc") return [MX, CAB.step, MZ - 0.4 - (id === 6 ? rollCab(f).d : 0)];
-  const sd = w === "s1" ? -1 : 1, st = id === 21 ? 0.15 * whip(f, BEAT.step + (w === "s1" ? 0 : 2), 6, 0.05, 0.08) : 0; return at(LAB, sd * ((id === 19 ? 0.34 : id >= 16 && id <= 20 ? 0.45 : 0.37) + st), 0, SCI_Z);
+  if (w === "doc") return [MX, CAB.step, MZ - 0.42 - (id === 6 ? rollCab(f).d : 0)];
+  const sd = w === "s1" ? -1 : 1, st = id === 21 ? 0.11 * whip(f, BEAT.step + (w === "s1" ? 0 : 2), 6, 0.05, 0.08) : 0; return at(LAB, sd * ((id === 19 ? 0.34 : id >= 16 && id <= 20 ? 0.45 : 0.37) + st), 0, SCI_Z);
 };
 /** the cabinet: its step (m) he rides on, its size */
 export const CAB = { step: 0.1, w: 1.25, h: 2.25 };
@@ -308,7 +308,7 @@ const beanAct = (f: number): Pose => {
   }
   if (id === 23) { const c = smooth((f - BEAT.creep) / 2); o.mouth = f < BEAT.creep ? "grin" : "flat"; o.mk = 1; o.brow = 7; o.happy = f < BEAT.creep - 1 ? 1 : 0; o.pitch = -0.14 * (1 - c); o.sq += 0.05 * (1 - c); o.eyeK = 0.2; o.look = [0.9 * c, 0]; o.turn = 0.2 * c; o.spin = Math.PI * Math.pow(clamp01((f - BEAT.turn) / 5), 1.3); o.lidL = 0; o.bL = 10 * c; o.aR = o.aL = [0.02 * (1 - c), 0.01]; return o; }
   // 24: he sees them
-  const k = clamp01((f - BEAT.shock) / 3); o.spin = -Math.PI * 0.5 * (1 - smooth((f - 790) / 4)); o.eyeK = 0.3 + 0.95 * k; o.pupil = 1 - 0.55 * k; o.brow = 20 * k; o.worry = 8 * k; o.mouth = k > 0.3 ? "o" : "flat"; o.mk = 0.4 + 0.4 * k; o.hatY = 0.22 * Math.max(0, Math.sin(clamp01((f - BEAT.shock) / 8) * Math.PI)); o.sq = 0.06 * k + 0.012 * Math.sin(f * 2.2); o.aR = o.aL = [0.03 * k, 0.03 * k]; if (f > BEAT.lean + 2) { o.lean = 0; o.pitch = -0.12; o.sq = -0.05; } return o;
+  const k = clamp01((f - BEAT.shock) / 3); o.spin = -Math.PI * 0.5 * (1 - smooth((f - 790) / 4)); o.eyeK = 0.3 + 0.95 * k; o.pupil = 1 - 0.55 * k; o.brow = 20 * k; o.worry = 8 * k; o.mouth = k > 0.3 ? "o" : "flat"; o.mk = 0.4 + 0.4 * k; o.hatY = 0.22 * Math.max(0, Math.sin(clamp01((f - BEAT.shock) / 8) * Math.PI)); o.sq = 0.06 * k + 0.012 * Math.sin(f * 2.2); o.aR = o.aL = [0.03 * k, 0.03 * k]; if (f > BEAT.lean + 2) { o.pitch = -0.12; o.sq = -0.06 + ring(f, BEAT.lean + 3, -0.05, 4, 0.9); o.neck = -0.01; o.tilt = 0.04 * Math.sin(f * 2); } return o;
 };
 /** the doctor: nothing in the world can move his face */
 const docAct = (f: number): Pose => {
@@ -371,7 +371,7 @@ export const CAMS: Record<number, CK[]> = {
   6: [FR(115, MM, 1.6, 0.53, 40, 90, { cy: 1.15 }), FR(143, MM, 1.52, 0.53, 40, 90, { cy: 1.15, ease: "push" })],
   7: [FR(143, MM, 1.52, 0.32, 40, 90, { cy: 1.25 }), FR(175, MM, 1.46, 0.32, 40, 90, { cy: 1.25, ease: "push" })],
   8: [FR(175, [0, DECK.y, 1.15], 3.3, 0.66, 44, 0, { hy: 0.14, cy: 1.35 }), FR(207, [0, DECK.y, 1.15], 2.7, 0.66, 44, 0, { hy: 0.14, cy: 1.25, ease: "push" })],
-  9: [FR(207, MM, 1.52, 0.32, 40, 90, { cy: 1.25 }), FR(259, MM, 1.42, 0.32, 40, 90, { cy: 1.25, ease: "push" })],
+  9: [FR(207, MM, 1.52, 0.32, 40, 90, { cy: 1.25 }), FR(259, MM, 1.47, 0.32, 40, 90, { cy: 1.25, ease: "push" })],
   10: [FR(259, CT(0, 0, 3.4), 4.3, 0.33, 44, 0, { hy: 3.0, cy: 1.5 }), FR(282, CT(0, 0, 3.4), 3.9, 0.33, 44, 0, { hy: 3.0, cy: 1.5, ease: "push" })],
   11: [FR(282, CT(0, 0, 0.18), 0.95, 0.6, 40, 0, { hy: 0.2, cy: 0.5 }), FR(287, CT(0, 0, 0.18), 1.0, 0.6, 40, 0, { hy: 0.2, cy: 0.5, ease: "lin" }), FR(304, CT(0, 0, 0.18), 3.3, 0.7, 40, 0, { hy: 0.2, cy: 2.6 }), FR(328, CT(0, 0, 0.18), 3.7, 0.7, 40, 0, { hy: 0.2, cy: 2.9, ease: "push" })],
   12: [FR(328, at(LAYERS, 0, 0, 0), 2.4, 0.3, 36, 0, { hy: 1.76, cy: 2.3 }), FR(375, at(LAYERS, 0, 0, 0), 2.2, 0.3, 36, 0, { hy: 1.76, cy: 2.3, ease: "push" })],
@@ -383,7 +383,7 @@ export const CAMS: Record<number, CK[]> = {
   18: [FR(564, LB(0, SCI_Z), 1.58, 0.33, 40, 0, { cy: 1.55 }), FR(624, LB(0, SCI_Z), 1.54, 0.33, 40, 0, { cy: 1.55, ease: "push" })],
   19: [FR(624, LB(0, SCI_Z), 1.32, 0.45, 40, 0, { cy: 1.35 }), FR(655, LB(0, SCI_Z), 1.24, 0.45, 40, 0, { cy: 1.35, ease: "push" })],
   20: [FR(655, LB(0, SCI_Z), 1.6, 0.31, 40, 0, { cy: 1.7 }), FR(705, LB(0, SCI_Z), 1.55, 0.31, 40, 0, { cy: 1.7, ease: "push" })],
-  21: [FR(705, LB(0, SCI_Z), 1.5, 0.49, 40, 0, { cy: 1.45 }), FR(721, LB(0, SCI_Z), 1.56, 0.49, 40, 0, { cy: 1.45, ease: "push" })],
+  21: [FR(705, LB(0, SCI_Z), 1.5, 0.49, 40, 0, { cy: 1.45 }), FR(721, LB(0, SCI_Z), 1.6, 0.49, 40, 0, { cy: 1.45, ease: "push" })],
   22: [FR(721, [0, 0, 0.95], 1.66, 0.51, 44, -90, { cy: 1.85 }), FR(779, [0, 0, 0.95], 1.62, 0.51, 44, -90, { cy: 1.85, ease: "push" })],
   23: [FR(779, X(0), 1.2, 0.5, 40, 0, { cy: 1.0 }), FR(791, X(0), 1.16, 0.5, 40, 0, { cy: 1.0, ease: "push" })],
   24: [FR(791, X(0), 1.2, 0.5, 44, 180, { cy: 1.15 }), FR(BEAT.pull, X(0), 1.16, 0.5, 44, 180, { cy: 1.15, ease: "lin" }), FR(BEAT.full, X(0, 0), 2.5, 0.33, 44, 180, { cy: 2.1 }), FR(TOTAL, X(0, 0), 2.4, 0.33, 44, 180, { cy: 2.1, ease: "push" })],

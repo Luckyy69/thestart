@@ -50,7 +50,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 4) for (let j = 0; j < 4; j++) { const p = 5, s0 = Math.floor(f / p) * p - j * p, g = f - s0, k = g / 17, P = placeOf("bean", s0); if (k >= 1 || s0 < 69 || !P) continue; pf([P[0] + 0.08, 0.1 + 0.12 * k, P[2] + 0.12], 0.3 * (0.6 + 0.9 * k), (s0 / p) & 3, 0.9 * (1 - k), 0.8, "dust"); }
   // ---- he meets the wall; the cabinet stops
   if (id === 5) { const P = placeOf("bean", BEAT.wall + 4)!; roll([P[0] - 0.3, 0.06, P[2]], 0.5, 0.2, f - BEAT.wall, 23, 4, 0.03, 1.4, "dust"); }
-  if (id === 6) for (const z of [-0.45, 0.45]) roll([MX + 0.4, 0.05, MZ - 0.4 + z], 0.25, 0.17, f - BEAT.cabStop, 31 + Math.round(z * 4), 3, 0.03, 1, "dust");
+  if (id === 6) for (const z of [-0.45, 0.45]) roll([MX + 0.4, 0.05, MZ - 0.42 + z], 0.25, 0.17, f - BEAT.cabStop, 31 + Math.round(z * 4), 3, 0.03, 1, "dust");
   // ---- the stage of the laboratory
   if (id === 16) roll(at(LAB, 0, STAGE.y + 0.01, STAGE.z + 0.16), 0.46, 0.12, f - BEAT.jelly, 43, 3, 0.03, 1, "white");
   if (id === 20) roll(at(LAB, -0.225, STAGE.y + 0.01, STAGE.z + 0.1), 0.42, 0.13, f - BEAT.jLand, 47, 3, 0.03, 1, "white");

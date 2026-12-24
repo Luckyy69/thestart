@@ -11,7 +11,7 @@ import { outline } from "./pc_line";
 import { NOINK } from "../bridge/ink";
 import { Sheet3 } from "./pc_sheet";
 import { CITY, LAYERS, BEAT, hash2, wakeAt, lampAt, hatchAt, layerAt, smooth, k1, win } from "./story";
-const BOX_VS = `attribute vec3 iCol; attribute vec3 iK; varying vec3 vCol; varying vec3 vK; varying vec2 vU; varying vec3 vN; varying float vD; void main(){ vCol = iCol; vK = iK; vU = uv; vN = normal; vec4 mv = modelViewMatrix * instanceMatrix * vec4( position, 1.0 ); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+const BOX_VS = `attribute vec3 iCol; attribute vec3 iK; varying vec3 vCol; varying vec3 vK; varying vec2 vU; varying vec3 vN; varying float vD; uniform float uT; uniform float uS; uniform float uUp; void main(){ vCol = iCol; vK = iK; vU = uv; vN = normal; vec3 P = position; float br = 0.03 * sin( uT * 0.115 + instanceMatrix[3].x * 1.9 + instanceMatrix[3].z * 1.3 ); P.y += uS * br * ( uUp > 0.5 ? 1.0 : ( position.y / uS + 0.5 ) ); vec4 mv = modelViewMatrix * instanceMatrix * vec4( P, 1.0 );    vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
 const BOX_FS = `uniform vec3 uTint; uniform vec3 uFog; uniform vec2 uFr; uniform float uFace; uniform float uHot; varying vec3 vCol; varying vec3 vK; varying vec2 vU; varying vec3 vN; varying float vD;
 float aa( float d, float w ){ return smoothstep( -w, w, d ); }
 void main(){ vec3 ink = vec3( 0.004, 0.002, 0.012 ); float px = max( fwidth( vU.x ), fwidth( vU.y ) ) * 0.75 + 1e-5; float sh = vN.y > 0.5 ? 1.22 : vN.z > 0.5 ? mix( 0.72, 1.06, vU.y ) : 0.5; vec3 c = vCol * sh * uTint;
@@ -31,14 +31,14 @@ type Cell = { p: [number, number, number]; r: number; h: number };
 class Boxes {
   b: THREE.InstancedMesh; l: THREE.InstancedMesh; private kb: THREE.InstancedBufferAttribute; private kl: THREE.InstancedBufferAttribute; private cl: THREE.InstancedBufferAttribute; mb: THREE.ShaderMaterial; ml: THREE.ShaderMaterial;
   constructor(parent: THREE.Object3D, public cells: Cell[], s: number) {
-    const n = cells.length, mk = (face: number) => new THREE.ShaderMaterial({ vertexShader: BOX_VS, fragmentShader: BOX_FS, uniforms: { uTint: { value: new THREE.Vector3(1, 1, 1) }, uFog: { value: new THREE.Color("#2a1766") }, uFr: { value: new THREE.Vector2(20, 60) }, uFace: { value: face }, uHot: { value: 1.2 } } }), M = new THREE.Matrix4(), c = new THREE.Color();
+    const n = cells.length, mk = (face: number) => new THREE.ShaderMaterial({ vertexShader: BOX_VS, fragmentShader: BOX_FS, uniforms: { uTint: { value: new THREE.Vector3(1, 1, 1) }, uFog: { value: new THREE.Color("#2a1766") }, uFr: { value: new THREE.Vector2(20, 60) }, uFace: { value: face }, uHot: { value: 1.2 }, uT: { value: 0 }, uS: { value: s }, uUp: { value: face > 0.5 ? 0 : 1 } } }), M = new THREE.Matrix4(), c = new THREE.Color();
     const mesh = (g: THREE.BufferGeometry, m: THREE.Material, dy: number) => { const o = new THREE.InstancedMesh(g, m, n), col = new Float32Array(n * 3); cells.forEach((q, i) => { M.makeTranslation(q.p[0], q.p[1] + dy, q.p[2]); o.setMatrixAt(i, M); c.set(HUE[q.h % 4]); col.set([c.r, c.g, c.b], i * 3); }); const ic = new THREE.InstancedBufferAttribute(col, 3), ik = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); g.setAttribute("iCol", ic); g.setAttribute("iK", ik); o.frustumCulled = false; o.layers.set(NOINK); parent.add(o); return { o, ic, ik }; };
     this.mb = mk(1); this.ml = mk(0); const a = mesh(new THREE.BoxGeometry(s, s, s), this.mb, s / 2), d = mesh(new THREE.BoxGeometry(s * 0.46, s * 0.24, s * 0.46), this.ml, s * 1.12); this.b = a.o; this.l = d.o; this.kb = a.ik; this.kl = d.ik; this.cl = d.ic;
   }
   /** wake(cell, i) 0..1, look, lamp 0..1 */
-  set(wake: (q: Cell, i: number) => number, look: (q: Cell, i: number) => [number, number], lamp: (q: Cell, i: number) => number, tint: [number, number, number], fog: string, fr: [number, number]) {
+  set(wake: (q: Cell, i: number) => number, look: (q: Cell, i: number) => [number, number], lamp: (q: Cell, i: number) => number, tint: [number, number, number], fog: string, fr: [number, number], f: number) {
     const off = new THREE.Color("#7a2440"), on = new THREE.Color("#ff4a2a"), hot = new THREE.Color("#ffe25a"), c = new THREE.Color(); this.cells.forEach((q, i) => { const [x, y] = look(q, i), k = lamp(q, i); this.kb.setXYZ(i, wake(q, i), x, y); this.kl.setXYZ(i, k, 0, 0); if (k < 0.5) c.lerpColors(off, on, k * 2); else c.lerpColors(on, hot, (k - 0.5) * 2); this.cl.setXYZ(i, c.r, c.g, c.b); }); this.kb.needsUpdate = this.kl.needsUpdate = this.cl.needsUpdate = true;
-    for (const m of [this.mb, this.ml]) { (m.uniforms.uTint.value as THREE.Vector3).set(...tint); (m.uniforms.uFog.value as THREE.Color).set(fog); (m.uniforms.uFr.value as THREE.Vector2).set(...fr); }
+    for (const m of [this.mb, this.ml]) { (m.uniforms.uTint.value as THREE.Vector3).set(...tint); (m.uniforms.uFog.value as THREE.Color).set(fog); (m.uniforms.uFr.value as THREE.Vector2).set(...fr); m.uniforms.uT.value = f; }
   }
 }
 export const ROWS = 24, COLS = 33, STEP = { x: 0.43, y: 0.3, z: 0.46 };
@@ -59,8 +59,8 @@ export class City {
   update(id: number, f: number) {
     const o = hatchAt(f); this.gate.visible = id === 10; this.halfL.position.x = -o; this.halfR.position.x = o; this.halfL.visible = this.halfR.visible = id !== 10;
     this.sheet.g.visible = id === 13 && f < 389; if (this.sheet.g.visible) { const u = smooth((f - BEAT.sheetOff) / 11); this.sheet.g.position.set(0.9 * u * u, 8.96 + 2.6 * u * u, 0.7 - 2.6 * u); this.sheet.g.rotation.set(0, Math.PI / 2 - 0.35 - 0.7 * u, 0.4 * u); this.sheet.s.pose((v) => 0.5 * u * v); }
-    const op = id === 14 ? 1 : id === 13 ? smooth((f - BEAT.open0) / 14) : 0, tint: [number, number, number] = [0.72 + 0.6 * op, 0.62 + 0.66 * op, 0.95 + 0.25 * op], fog = "#" + (id === 14 ? "ffd890" : "2a1766");
-    this.bx.set((q, i) => { const w = wakeAt(f, q.r); if (w > 0.02) return w; const h = hash2(i, 3); if (id === 11 && q.r === 0 && Math.abs(q.p[0] - 0.43) < 0.1) return 0.42 * win(f, 283, 298, 2, 4); return h > 0.8 ? 0.0 : h > 0.6 ? 0.22 * win(f, BEAT.peek + 10 * hash2(i, 5), 328, 3, 3) : 0; }, (q, i) => (id === 14 ? [0.0, k1(f, [[400, 0.5], [405, 0.1]])] : [id === 13 ? 0 : 0.6 * (hash2(i, 7) - 0.5) * 2, id === 13 ? 0.6 : 0]), (q) => lampAt(f, q.r), tint, fog, id === 14 ? [14, 60] : [12, 34]);
+    const op = id === 14 ? 1 : id === 13 ? smooth((f - BEAT.open0) / 14) : 0, tint: [number, number, number] = [0.92 + 0.4 * op, 0.8 + 0.48 * op, 1.08 + 0.12 * op], fog = "#" + (id === 14 ? "ffd890" : "2a1766");
+    this.bx.set((q, i) => { const w = wakeAt(f, q.r); if (w > 0.02) return w; const h = hash2(i, 3); if (id === 11 && q.r === 0 && Math.abs(q.p[0] - 0.43) < 0.1) return 0.42 * win(f, 283, 298, 2, 4); return h > 0.8 ? 0.0 : h > 0.6 ? 0.22 * win(f, BEAT.peek + 10 * hash2(i, 5), 328, 3, 3) : 0; }, (q, i) => (id === 14 ? [0.0, k1(f, [[400, 0.5], [405, 0.1]])] : [id === 13 ? 0 : 0.6 * (hash2(i, 7) - 0.5) * 2, id === 13 ? 0.6 : 0]), (q) => lampAt(f, q.r), tint, fog, id === 14 ? [14, 60] : id === 11 ? [9, 30] : [12, 34], f);
   }
 }
 /** THE CUT FROM THE SIDE: broad clean layers, the city far below, one thin sheet a hair's breadth deep */
@@ -71,5 +71,5 @@ export class Layers {
     const cells: Cell[] = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 21; c++) cells.push({ p: [(c - 10) * 0.35 + (r % 2 ? 0.0 : 0.0), 0.2 * r, -0.24 - 0.4 * r], r, h: (r * 3 + c * (r % 2 ? 1 : 3)) % 4 }); this.bx = new Boxes(R, cells, 0.3);
     this.sheet = new Sheet3(R, 0.72, 0.62, 0.16); void mixH; void ROWS;
   }
-  update(f: number) { const l = layerAt(f); this.sheet.g.position.set(0.3, 1.76 + l.y, -0.32); this.sheet.g.rotation.set(0, 0.42, 0); this.sheet.s.pose((v) => l.bend * v * v); this.bx.set((q, i) => (hash2(i, 9) > 0.86 ? 0.2 * win(f, 344 + 6 * hash2(i, 2), 372, 3, 4) : 0), () => [0, 0.6], () => 0, [0.95, 0.85, 1.05], "#2a1766", [20, 60]); }
+  update(f: number) { const l = layerAt(f); this.sheet.g.position.set(0.3, 1.76 + l.y, -0.32); this.sheet.g.rotation.set(0, 0.42, 0); this.sheet.s.pose((v) => l.bend * v * v); this.bx.set((q, i) => (hash2(i, 9) > 0.86 ? 0.2 * win(f, 344 + 6 * hash2(i, 2), 372, 3, 4) : 0), () => [0, 0.6], () => 0, [0.95, 0.85, 1.05], "#2a1766", [20, 60], f); }
 }
