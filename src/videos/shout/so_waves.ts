@@ -9,7 +9,7 @@ export const platesAt = (id: number, f: number): Pl[] => {
   const o: Pl[] = [], pl = shotAt(f).place, env = (g: number, L: number, i = 3) => smooth(g / i) * (1 - smooth((g - L * 0.62) / (L * 0.38)));
   for (const w of WAVES) if (w.shot === id) {
     const g = f - w.f0; if (g < 0 || g >= w.life) continue; const e = env(g, w.life), R = w.r0 + w.v * g * (1 - 0.18 * (g / w.life)), z = w.dz * g, m = w.n * 4, s = w.s * (0.7 + 0.5 * (g / w.life)) * e; if (s < 0.01) continue;
-    for (let i = 0; i < m; i++) { const u = (i / m) * 4, k = Math.floor(u), q = (u - k) * 2 - 1, x = k === 0 ? q : k === 1 ? 1 : k === 2 ? -q : -1, y = k === 0 ? 1 : k === 1 ? -q : k === 2 ? -1 : q; const Y = w.src[1] + y * R; if (pl === "garden" && Y < 0.1) continue; o.push({ p: [w.src[0] + x * R, Y, w.src[2] + z], s, c: w.c[(i + Math.floor(w.f0)) % w.c.length], r: 0.06 * Math.sin(g * 0.8 + i) }); }
+    for (let i = 0; i < m; i++) { const u = (i / m) * 4, k = Math.floor(u), q = (u - k) * 2 - 1, x = k === 0 ? q : k === 1 ? 1 : k === 2 ? -q : -1, y = k === 0 ? 1 : k === 1 ? -q : k === 2 ? -1 : q; const Y = w.src[1] + y * R; if (pl === "garden" && Y < 0.1) continue; const hk = id === 1 || f > 823 ? 1 - smooth((Y - 3.3) / 0.6) : id === 10 ? 1 - smooth((Y - 1.5) / 0.25) : 1; if (hk < 0.05) continue; o.push({ p: [w.src[0] + x * R, Y, w.src[2] + z], s: s * hk, c: w.c[(i + Math.floor(w.f0)) % w.c.length], r: 0.06 * Math.sin(g * 0.8 + i) }); }
   }
   // the noise outside the two windows: broad rows driving past; then it bursts into the room, over him and past both sides
   if (id === 6) {
@@ -24,7 +24,7 @@ export const platesAt = (id: number, f: number): Pl[] => {
     const b = boatAt(f), n = smooth((f - 604) / 8) * (1 - smooth((f - BEAT.shove - 1) / 4)); // the ship's noise rains down on it
     for (let i = 0; i < 26; i++) { const h = (q: number) => hash2(i, q), L = 22 + 8 * h(1), g = (f + h(2) * L) % L, u = g / L; const s = (0.2 + 0.16 * h(3)) * env(g, L, 4) * n; if (s > 0.02) o.push({ p: at(SEA, b.x + (h(4) - 0.5) * 3.3 - 0.25 * u, 3.55 - 1.0 * u, 0.25 + 0.3 * h(5)), s, c: NOISE[i % 4], r: 0.4 * Math.sin(f * 0.35 + i) }); }
     const O = orcaAt(f), H: V3 = [O.p[0] + 0.2, O.p[1] + 2.0, 0.3]; // its call: whole square walls, one behind the other, up against the ship's side
-    for (let k = 0; k < 8; k++) { const g = f - BEAT.call - k * 2.4, L = 17; if (g < 0 || g >= L) continue; const u = g / L, W = 0.55 + 1.9 * u; for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { if (i > 0 && i < 4 && j > 0 && j < 3) continue; const q = (i / 4 - 0.5) * W, r = (j / 3 - 0.5) * W * 0.8; o.push({ p: [H[0] + 0.75 + (0.3 + 3.2 * u) * 0.82 + q * 0.62, H[1] + 0.1 + (0.2 + 2.1 * u) * 0.75 - q * 0.75 + r * 0.45, 0.35 + r * 0.25], s: (0.2 + 0.24 * u) * env(g, L, 2), c: k % 2 ? "#ffffff" : "#5af0e0", r: 0 }); } }
+    for (let k = 0; k < 5; k++) { const g = f - BEAT.call - k * 4.5, L = 15; if (g < 0 || g >= L) continue; const u = g / L, W = 0.42 + 0.62 * u, m = 12; for (let i = 0; i < m; i++) { const v = (i / m) * 4, e = Math.floor(v), q = (v - e) * 2 - 1, x = e === 0 ? q : e === 1 ? 1 : e === 2 ? -q : -1, y = e === 0 ? 1 : e === 1 ? -q : e === 2 ? -1 : q; o.push({ p: [H[0] - 0.15 + 2.5 * u + x * W, H[1] + 0.62 + 0.85 * u + y * W * 0.8, 0.85 - 0.002 * k], s: (0.26 + 0.12 * u) * env(g, L, 2), c: k % 2 ? "#ffffff" : "#5af0e0", r: 0 }); } }
   }
   return o;
 };

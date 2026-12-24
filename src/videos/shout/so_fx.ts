@@ -47,7 +47,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- a hat lands on the warden
   if (id === 3) roll([WARD.x, WARD.y + 0.02, WARD.z + 0.2], 0.5, 0.08, f - BEAT.hatLands, 11, 2, 0.03, 1, "dust");
   // ---- the slider: every notch
-  if (id === 7) for (const e of [BEAT.up1, BEAT.up2, BEAT.up3, BEAT.up4]) roll(at(BRAIN, 0, slideAt(f) + 0.04, SL.z + 0.06), SL.w * 2.1, 0.13, f - e, e, 2, 0.03, 0.6, "pink");
+  if (id === 7) for (const e of [BEAT.up1, BEAT.up2, BEAT.up3]) roll(at(BRAIN, 0, slideAt(f) + 0.04, SL.z + 0.06), SL.w * 2.1, 0.13, f - e, e, 2, 0.03, 0.6, "pink");
   if (id === 8) roll(at(BRAIN, 0, SL.top + 0.9, SL.z + 0.06), SL.w * 2.2, 0.2, f - BEAT.top, 23, 4, 0.05, 1.6, "gold");
   // ---- the bird sings
   if (id === 12) roll(at(CITY, 0, 0.01, 0.12), 0.6, 0.15, f - BEAT.sing, 31, 4, 0.03, 1, "gold");
