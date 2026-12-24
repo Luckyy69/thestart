@@ -23,17 +23,17 @@ const quad = (a: number[], b: number[], c: number[], d: number[], n = 6) => { //
   const g = new THREE.PlaneGeometry(1, 1, n, n), p = g.getAttribute("position"); for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5, q = [0, 1, 2].map((j) => (a[j] * (1 - u) + b[j] * u) * (1 - v) + (d[j] * (1 - u) + c[j] * u) * v); p.setXYZ(i, q[0], q[1], q[2]); } g.computeVertexNormals(); return g; };
 const LAMP_OFF = new THREE.Color("#c86a3a"), LAMP_ON = new THREE.Color("#ffe89a");
 export class Circus {
-  root = new THREE.Group(); private bird: Bird; private crowd: Crowd; private tower = new Tower(); private lid = new THREE.Group(); private curtain = new THREE.Group(); private seat: THREE.MeshBasicMaterial; private lamps: { m: THREE.MeshBasicMaterial; u: number }[] = []; private sun: THREE.Mesh;
+  root = new THREE.Group(); private front = new THREE.Group(); private bird: Bird; private crowd: Crowd; private tower = new Tower(); private lid = new THREE.Group(); private curtain = new THREE.Group(); private seat: THREE.MeshBasicMaterial; private lamps: { m: THREE.MeshBasicMaterial; u: number }[] = []; private sun: THREE.Mesh;
   constructor() {
-    const C = cleanMat(), b = new Bat(), R = RING, ring = new Bat();
+    const C = cleanMat(), b = new Bat(), R = RING, ringB = new Bat(), ringF = new Bat();
     // the floor: deep teal, big calm squares
-    const ft = canvasTex("waFloor", 512, 512, (g) => { g.fillStyle = "#0d8f98"; g.fillRect(0, 0, 512, 512); g.fillStyle = "#12a0a4"; g.fillRect(0, 0, 256, 256); g.fillRect(256, 256, 256, 256); }, true), fl = new THREE.PlaneGeometry(6.4, 6.4, 8, 8), uv = fl.getAttribute("uv"); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.9 + 0.05, uv.getY(i) * 2.9 + 0.3); fl.rotateX(-Math.PI / 2); const fm = new THREE.Mesh(fl, texMat(ft)); fm.receiveShadow = true; this.root.add(fm);
+    const ft = canvasTex("waFloor", 512, 512, (g) => { g.fillStyle = "#12a89c"; g.fillRect(0, 0, 512, 512); g.fillStyle = "#17b3a4"; g.fillRect(0, 0, 256, 256); g.fillRect(256, 256, 256, 256); }, true), fl = new THREE.PlaneGeometry(6.4, 6.4, 8, 8), uv = fl.getAttribute("uv"); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.9 + 0.05, uv.getY(i) * 2.9 + 0.3); fl.rotateX(-Math.PI / 2); const fm = new THREE.Mesh(fl, texMat(ft)); fm.receiveShadow = true; this.root.add(fm);
     // the barrier: one padded block per side
     for (let k = 0; k < 8; k++) {
-      ring.add(ramp(sideBlock(k, R.r0 + 0.03, R.r1 - 0.03, 0, R.top - 0.17), new THREE.Matrix4(), "#e8b878", P.cream), C); ring.add(sideBlock(k, R.r0 - 0.03, R.r1 + 0.03, R.top - 0.19, R.top), C, undefined, k % 2 ? "#e8283f" : "#f03248"); const t = (-k * Math.PI) / 4;
-      for (const [r, s] of [[R.r0 + 0.02, -1], [R.r1 - 0.02, 1]] as [number, number][]) for (let j = -1; j <= 1; j++) { const [x, y, z] = onSide(k, j * 0.56, r, 0.31); ring.add(rbox(0.36, 0.36, 0.05, 0.03, 3), C, TRS(x, y, z, t), P.gold); if (j || true) { const [x1, y1, z1] = onSide(k, j * 0.56, r + s * 0.02, 0.31), m = new THREE.MeshBasicMaterial({ fog: false }), o = new THREE.Mesh(rbox(0.25, 0.25, 0.05, 0.03, 3), m); o.position.set(x1, y1, z1); o.rotation.y = t; this.root.add(o); this.lamps.push({ m, u: (((k + 4) % 8) + (j + 1) / 3) / 8 }); } }
+      const F = k >= 3 && k <= 5, to = F ? this.front : this.root, ring = F ? ringF : ringB; ring.add(ramp(sideBlock(k, R.r0 + 0.03, R.r1 - 0.03, 0, R.top - 0.17), new THREE.Matrix4(), "#e8b878", P.cream), C); ring.add(sideBlock(k, R.r0 - 0.03, R.r1 + 0.03, R.top - 0.19, R.top), C, undefined, k % 2 ? "#e8283f" : "#f03248"); const t = (-k * Math.PI) / 4;
+      for (const [r, s] of [[R.r0 + 0.02, -1], [R.r1 - 0.02, 1]] as [number, number][]) for (let j = -1; j <= 1; j++) { const [x, y, z] = onSide(k, j * 0.56, r, 0.31); ring.add(rbox(0.36, 0.36, 0.05, 0.03, 3), C, TRS(x, y, z, t), P.gold); if (j || true) { const [x1, y1, z1] = onSide(k, j * 0.56, r + s * 0.02, 0.31), m = new THREE.MeshBasicMaterial({ fog: false }), o = new THREE.Mesh(rbox(0.25, 0.25, 0.05, 0.03, 3), m); o.position.set(x1, y1, z1); o.rotation.y = t; to.add(o); this.lamps.push({ m, u: (((k + 4) % 8) + (j + 1) / 3) / 8 }); } }
     }
-    ring.build(this.root, false);
+    ringB.build(this.root, false); ringF.build(this.front, false); this.root.add(this.front);
     // the benches
     for (let i = 0; i < R.rows; i++) for (let k = -3; k <= 3; k++) { const y = R.y0 + i * R.bh, r = R.b0 + i * R.bd; b.add(ramp(sideBlock(k, r, r + R.bd + 0.02, y - 0.95, y - 0.07), new THREE.Matrix4(), "#2f1a7c", "#5a34b8"), C); b.add(sideBlock(k, r - 0.05, r + R.bd + 0.02, y - 0.09, y), C, undefined, i % 2 ? "#7a48dc" : "#8a56ea"); }
     b.build(this.root, false);
@@ -48,7 +48,7 @@ export class Circus {
     this.bird = new Bird(this.root); this.crowd = new Crowd(this.root); this.root.add(this.tower.root);
   }
   update(id: number, f: number) {
-    const k = lidOf(f), up = lidUp(f); this.lid.position.set(-(1 - k) * 8.4, RING.holeY + 0.12 + 1.5 * up, 0); this.lid.rotation.z = 0.32 * up * (up > 0 ? 1 : 0); this.lid.visible = k > 0; this.curtain.scale.y = Math.max(0.001, clamp01(k)); this.curtain.visible = k > 0.001; this.sun.visible = k < 0.999 && f < 290 || hookSide(f);
+    this.front.visible = hookSide(f) || (id !== 2 && id !== 6); /* (there the lens stands inside the ring) */ const k = lidOf(f), up = lidUp(f); this.lid.position.set(-(1 - k) * 8.4, RING.holeY + 0.12 + 1.5 * up, 0); this.lid.rotation.z = 0.32 * up * (up > 0 ? 1 : 0); this.lid.visible = k > 0; this.curtain.scale.y = Math.max(0.001, clamp01(k)); this.curtain.visible = k > 0.001; this.sun.visible = k < 0.999 && f < 290 || hookSide(f);
     for (const q of this.lamps) { const v = lampAt(f, q.u); q.m.color.copy(LAMP_OFF).lerp(LAMP_ON, Math.min(1, v)).multiplyScalar(v > 0 ? 0.9 + 0.4 * v : 0.95); } this.seat.opacity = 0.85 * seatK2(f); this.bird.update(pigeonAt(f)); this.crowd.update(f); this.tower.update(id, f);
   }
 }

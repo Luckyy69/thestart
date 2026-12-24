@@ -54,11 +54,11 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 12) { for (const [k, L] of CONEF) roll([STUDY[0] + PITCH.laneX + k * PITCH.gap, 0.04, PITCH.laneZ + 0.2], 0.4, 0.12, f - L - 6, k, 2, 0.02, 1, "white"); const p = placeOf("p0", f)!; roll([p[0], 0.04, p[2] + 0.12], 0.34, 0.14, f - BEAT.worse - 6, 61, 2, 0.02, 1, "white"); }
   if (id === 10 || id === 13 || id === 14) for (const w of ["p0", "p1"] as const) for (let j = 0; j < 4; j++) { const s0 = Math.floor(f / 5) * 5 - j * 5; if (s0 < shotAt(f).a) continue; const p = placeOf(w, s0)!; const g = f - s0, k = g / 14; if (k >= 1) continue; pf([p[0] - 0.12, 0.06 + 0.05 * k, p[2] - 0.05], 0.2 * (0.6 + 0.6 * k), j, 0.9 - 0.9 * k, 0.8, "white"); }
   // ---- the wheel lands on the desk
-  if (id === 16) roll([COCK[0], DESK.top + 0.03, DESK.z1 + 0.1], 0.95, 0.15, f - BEAT.wheel, 71, 3, 0.02, 1.2, "white");
+  if (id === 16) roll([COCK[0], DESK.top + 0.03, 0.62], 0.6, 0.15, f - BEAT.wheel, 71, 3, 0.02, 1.2, "white");
   // ---- a thought leaves the head
   if (id === 18) for (const c of CUBES) burst([0, 1.62, -0.45], f - c.land + 6, 2, 0.36, 0.2, 0.14, 9, Math.round(c.land), "violet");
   // ---- EVERYTHING comes down: the thought cubes burst, dust all round
-  if (id === 19) { CFALL.forEach((c, i) => { if (i < CFALL.length - 1) burst([c[0], c[1], c[2]], f - c[3], 5, 0.4, 0.35, 0.34, 15, 80 + i, "violet"); }); FALLS.forEach((r, i) => roll([r.p[0], r.p[1] + 0.04, r.p[2] + 0.2], 0.4, r.p[2] > 0 ? 0.1 : 0.2, f - r.L, 90 + i, 2, 0.03, 1.1, "white")); for (const sd of [-1, 1]) roll([sd * 0.7, 0.9, 0.9], 0.5, 0.34, f - BEAT.boom, 110 + sd, 4, 0.1, 1.6, "white"); }
+  if (id === 19) { CFALL.forEach((c, i) => { if (i < CFALL.length - 1) burst([c[0], c[1], c[2]], f - c[3], 3, 0.62, 0.2, 0.22, 12, 80 + i, "violet"); }); FALLS.forEach((r, i) => roll([r.p[0], r.p[1] + 0.04, r.p[2] + 0.2], 0.4, r.p[2] > 0 ? 0.1 : 0.2, f - r.L, 90 + i, 2, 0.03, 1.1, "white")); for (const sd of [-1, 1]) roll([sd * 0.7, 0.9, 0.9], 0.5, 0.34, f - BEAT.boom, 110 + sd, 4, 0.1, 1.6, "white"); }
   if (id === 20) FALLS.forEach((r, i) => { if (i > 8) roll([r.p[0], r.p[1] + 0.04, r.p[2] + 0.2], 0.4, 0.12, f - r.L, 90 + i, 2, 0.03, 1.1, "white"); });
   return out;
 };

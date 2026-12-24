@@ -7,13 +7,13 @@ import { Pigeon, crowdAt, headsAt, hash2, RING, pigeonAt } from "./story";
 import { twoTone } from "../bridge/shade";
 import { NOINK } from "../bridge/ink";
 /** [body, wings, neck band, second neck band, belly] */
-export const COLS: [string, string, string, string][] = [["#93a4d6", "#6274b8", "#22b07e", "#9a4ae0"], ["#c0b4e0", "#8c7cc4", "#3ab0c8", "#e0569a"], ["#e6dcea", "#b4a4d0", "#ff9a5a", "#c85ae0"]];
+export const COLS: [string, string, string, string][] = [["#a9bef2", "#7389d2", "#22b07e", "#9a4ae0"], ["#c0b4e0", "#8c7cc4", "#3ab0c8", "#e0569a"], ["#e6dcea", "#b4a4d0", "#ff9a5a", "#c85ae0"]];
 const HEAD: [number, number, number] = [0, 0.42, 0.05];
 const bodyOf = (b: Bat, m: THREE.Material, c: [string, string, string, string]) => {
   for (const s of [-1, 1]) b.rbox(m, 0.17, 0.05, 0.16, 0.02, TRS(s * 0.13, 0.025, 0.24), "#ff6a5a", 2);
   b.rbox(m, 0.52, 0.4, 0.5, 0.075, TRS(0, 0.24, 0), c[0], 4); for (const s of [-1, 1]) b.rbox(m, 0.09, 0.26, 0.42, 0.04, TRS(s * 0.26, 0.25, -0.04), c[1], 3); b.rbox(m, 0.3, 0.1, 0.24, 0.03, TRS(0, 0.16, -0.32), c[1], 3);
 };
-const headOf = (b: Bat, m: THREE.Material, c: [string, string, string, string]) => { b.rbox(m, 0.44, 0.075, 0.4, 0.035, TRS(0, -0.005, 0.02), c[3], 3); b.rbox(m, 0.435, 0.075, 0.395, 0.035, TRS(0, 0.06, 0.02), c[2], 3); b.rbox(m, 0.42, 0.33, 0.37, 0.07, TRS(0, 0.21, 0.02), c[0], 4); b.rbox(m, 0.115, 0.05, 0.05, 0.02, TRS(0, 0.155, 0.215), "#fff4e4", 3); b.rbox(m, 0.105, 0.065, 0.11, 0.022, TRS(0, 0.112, 0.235), "#4a3f6a", 3); };
+const headOf = (b: Bat, m: THREE.Material, c: [string, string, string, string]) => { b.rbox(m, 0.44, 0.075, 0.4, 0.035, TRS(0, -0.005, 0.02), c[3], 3); b.rbox(m, 0.435, 0.075, 0.395, 0.035, TRS(0, 0.06, 0.02), c[2], 3); b.rbox(m, 0.42, 0.33, 0.37, 0.07, TRS(0, 0.21, 0.02), c[0], 4); b.rbox(m, 0.085, 0.06, 0.12, 0.018, TRS(0, 0.13, 0.225), "#ffb02e", 3); };
 /** the face: two big calm eyes, half shut (512 x 400 = 0.4 x 0.3125 m) */
 const face = (g: CanvasRenderingContext2D, w: number, lid: number, look: [number, number], pupil: number, c: string) => {
   const k = w / 512; g.save(); g.scale(k, k); g.lineJoin = g.lineCap = "round";
