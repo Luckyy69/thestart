@@ -399,7 +399,7 @@ const camKey = (ks: CK[], f: number): Cam => {
 /** the roll of the picture (rad) */
 export const rollAt = (f: number): number => { const id = shotAt(f).id; if (id === 2 || id === 14) return 0.022 * Math.sin((f - (id === 2 ? 26 : 502)) * 0.32); return 0; };
 /** the camera without bumps (before the cliff it stands still beside the TRACK: the raft shoots into the picture) */
-export const camPlain = (id: number, f: number): Cam => { const c = camKey(CAMS[id], f); if (id === 15) { const d = -0.75 * (1 - smooth((f - 526) / (BEAT.edge - 526))); c.pos = at(c.pos, d, 0, 0); c.look = at(c.look, d, 0, 0); } if (id === 16) { let d = 0; for (let i = -3; i <= 3; i++) d += mapAt(f + i).x / 7; c.pos = at(c.pos, d, 0, 0); c.look = at(c.look, d, 0, 0); } return { ...c, roll: rollAt(f) }; };
+export const camPlain = (id: number, f: number): Cam => { const c = camKey(CAMS[id], f); if (id === 15) { const d = -0.5 * (1 - smooth((f - BEAT.edge + 4) / 6)); c.pos = at(c.pos, d, 0, 0); c.look = at(c.look, d, 0, 0); } if (id === 16) { let d = 0; for (let i = -3; i <= 3; i++) d += mapAt(f + i).x / 7; c.pos = at(c.pos, d, 0, 0); c.look = at(c.look, d, 0, 0); } return { ...c, roll: rollAt(f) }; };
 export const camAt = (id: number, f: number): Cam => {
   let c = camPlain(id, f); const dist = len(sub(c.look, c.pos)); let s = 0;
   for (const e of EVENTS) { const d = f - e.f; if (e.in.includes(id) && d >= 0 && d < 10) s -= 0.0085 * e.kick * Math.exp(-d / 2.6) * Math.cos(d * 1.25); }   // CAMERA BUMPS: straight from EVENTS
