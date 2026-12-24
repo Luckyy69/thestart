@@ -16,7 +16,7 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   exactly: { shown: cut(4), beanHops: B.exactly + 1, partnerBlinks: B.partnerBlink },
   dusk: { shown: cut(5), sunSinks: [B.sunGo, B.sunGone], windowRowsLight: B.rows, lampOn: B.lamp },
   hiding: { shown: cut(6), cameraTravelsUp: [B.up, B.top], babiesFreeze: B.freeze, babiesClose: cut(7), lookAtEachOther: B.lookEach, sink: B.sink, peekUpAgain: B.peekUp },
-  month: { shown: cut(8), calendarDrops: 306, leafFlips: S.DAYS, days: S.DAYS.map((_, i) => i + 2), pulse: B.monthPulse },
+  month: { shown: cut(8), calendarDrops: 306, leafFlips: S.FLIPS, days: S.FLIPS.map((_, i) => i + 2), pulse: B.monthPulse },
   songbirds: { shown: cut(9), pack: B.pack, leave: B.go, hopLandings: [...new Set(songs(cut(9)).flatMap((s) => landings((f) => songs(f).find((q) => q.key === s.key)?.hop ?? 0, B.go, 404)))].sort((a, b) => a - b), gone: first((f) => !songs(f).length, B.go), cameraToPigeons: [383, 396] },
   fullNest: { shown: cut(10), motherOut: B.momOut, day28: B.full28 },
   door: { shown: cut(11), jerks: B.doorJerk, rises: [B.doorUp, B.doorTop], atTheTop: B.doorTop, stepOut: cut(12), step1: B.step1, ledgeSags: [B.step1, B.full, B.size], full: B.full, size: B.size },
