@@ -20,7 +20,7 @@ export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
 
 export const HOOK_LINES = ["A SOUND YOU", "CAN'T HEAR", "*MOVES YOU*"];
-export const HOOK_OUT = 66, HOOK_TOP = 0.118, HOOK_BOTTOM = 0.3, HOOK_SIZE = 116, HOOK_WORD_GAP = 0.14;
+export const HOOK_OUT = 66, HOOK_TOP = 0.118, HOOK_BOTTOM = 0.3, HOOK_SIZE = 112, HOOK_WORD_GAP = 0.14;
 export const HOOK_PULSE = [30];
 export const CAP_OFF: [number, number] = [0, 66];
 /** THE CAPTION HEIGHT per picture [from, to, y] (allowed .74 - .81; changes only on cuts) */
@@ -240,9 +240,9 @@ const FWD = 0.2;   // (they stand near the front edge of their raft)
 const spot = (w: Who, f: number): { r: string; x: number; y?: number; z?: number } | undefined => {
   const id = idOf(f); if (w === "hippo" || w === "mini") return undefined;
   if (w === "bean") return id === 12 ? { r: "test", x: -0.68, z: FWD } : id === 11 || id === 18 || id === 23 ? { r: "lab", x: 0 } : id === 1 || id === 3 || id === 4 || id === 5 || id === 7 || id === 22 ? { r: "bean", x: 0, z: FWD } : id === 17 || id === 21 ? { r: "post", x: 0 } : undefined;
-  if (w === "res1" || w === "res2") { const s = w === "res1" ? -1 : 1; return id === 9 ? { r: "lab", x: 0.36 * s } : id === 11 || id === 18 || id === 23 ? { r: "lab", x: 0.56 * s, z: -0.2 } : undefined; }
+  if (w === "res1" || w === "res2") { const s = w === "res1" ? -1 : 1; return id === 9 ? { r: "lab", x: 0.36 * s } : id === 11 || id === 18 || id === 23 ? { r: "lab", x: 0.59 * s, z: -0.2 } : undefined; }
   if (id === 13) return w === "teen" ? { r: "test", x: 0.93, z: FWD } : undefined;
-  if (id === 15) return w === "biz" ? { r: "sc0", x: 0 } : w === "curl" ? { r: "sc1", x: 0 } : undefined;
+  if (id === 15) return w === "biz" ? { r: "sc0", x: 0.04 } : w === "curl" ? { r: "sc1", x: -0.05 } : undefined;
   if (id === 16) { const Q: Partial<Record<Folk, [number, number]>> = { biz: [-0.76, 1], giant: [0.0, 1], curl: [0.78, 1], lady: [-0.4, 0], teen: [0.4, 0] }, q = Q[w as Folk]!; return { r: "group", x: q[0], y: q[1] ? TIER.y - (w === "giant" ? 0.42 : 0) : 0, z: q[1] ? TIER.z : 0.2 }; }
   if ([1, 2, 3, 4, 7, 8, 17, 21, 22].includes(id)) return { r: w, x: 0, z: FWD }; return id === 5 || id === 6 || id === 14 ? { r: w, x: 0, z: FWD } : undefined;
 };
@@ -358,7 +358,7 @@ const beanAct = (f0: number): Pose => {
   if (id === 17) { put(o, danceAt("guard", b, 0.8)); o.mouth = "wobble"; o.mk = 1; o.brow = 11; o.worry = 9; o.eyeK = 0.55; o.look = [T(f, [[545, 0], [551, 0.8], [555, 0.8], [558, 0]]), T(f, [[545, 0.85], [549, 0.03]])]; o.shrug += 0.04; return o; }
   if (id === 18) { put(o, danceAt("guard", b, 0.75)); strict(o, 0.8); o.look = [T(f, [[564, 0], [570, -0.9], [576, -0.9], [579, 0.9], [586, 0.9], [589, 0]]), 0]; return o; }
   if (id === 21) {                     // he fights it: strict ... the shoulders ... he looks down at himself ... all right then
-    const G = BEAT.givein, k = T(f, [[665, 0.22], [684, 0.45], [G, 0.8], [712, 1]]), z = smooth((f - G) / 4), l = win(f, 681, 696, 3, 3); put(o, danceAt("guard", b, k)); strict(o); o.look = [T(f, [[665, 0], [672, 0], [676, -0.8], [680, 0]]), 0.9 * l]; o.pitch = 0.35 * l; o.sq += 0.008 * Math.sin(f * 2.1) * (1 - z) * win(f, 667, G, 4, 4); o.worry = 5 * l; o.brow = T(f, [[665, -10], [682, -12], [688, -3], [G - 2, -8], [G + 4, 10]]);
+    const G = BEAT.givein, k = T(f, [[665, 0.6], [684, 1.05], [G, 1.4], [712, 1.5]]), z = smooth((f - G) / 4), l = win(f, 681, 696, 3, 3); put(o, danceAt("guard", b, k)); strict(o); o.look = [T(f, [[665, 0], [672, 0], [676, -0.8], [680, 0]]), 0.9 * l]; o.pitch = 0.35 * l; o.sq += 0.008 * Math.sin(f * 2.1) * (1 - z) * win(f, 667, G, 4, 4); o.worry = 5 * l; o.brow = T(f, [[665, -10], [682, -12], [688, -3], [G - 2, -8], [G + 4, 10]]);
     if (f > G) { o.mouth = "grin"; o.mk = 0.4 + 0.6 * z; o.lidL = o.lidR = 0.2 * (1 - z); o.eyeK = 0.35 * z; o.blush = 0.5 + 0.7 * z; } return o;
   }
   if (id === 22) { put(o, danceAt("big", b, 1)); const S1 = BEAT.spin; o.spin = 2 * PI * smooth((f - S1) / 13); if (o.spin > 0.02 && o.spin < 6.27) { o.turn = 0; o.tilt = 0; o.lean *= 0.4; o.bend = 0; } o.mouth = "grin"; o.mk = 1; o.brow = 10; o.blush = 1.2; o.happy = f > 743 || (f > 716 && f < 727) ? 1 : 0; o.eyeK = 0.2; return o; }
@@ -394,7 +394,7 @@ const crowdAct = (w: Folk, f: number): Pose => {
   if (id === 4 && f >= BEAT.lightsOff) { frozen(BEAT.lightsOff, { lady: 7.48, giant: 7.5, teen: 8.0, biz: 7.0, curl: 7.1 }[w as "lady"]); } if (id === 5 || id === 6) { b = 7.0; o.brow = 8; o.mouth = "o"; }
   if (id === 13 && f >= BEAT.off2) frozen(BEAT.off2, 28.45); if (id === 14) k = smooth((f - BEAT.press2 - 12) / 8); if (id === 15) { if (w === "biz") k = 0.55; else k = f < BEAT.twelve - 8 ? 0.55 : 1.15; o.look = w === "biz" && f > BEAT.twelve + 4 ? [0.9, -0.2] : [0, 0.03]; if (w === "curl" && f > BEAT.twelve) { o.mouth = "grin"; o.brow = 10; if (f > 506) o.happy = 1; } if (w === "biz" && f > BEAT.twelve + 4) o.brow = 9; }
   if (id === 16) { k = 0.7; wonder(smooth((f - 526) / 3)); }
-  const m = danceAt(st, b, k); if (id === 4 && f >= BEAT.lightsOff) { m.hop = 0; m.sq = w === "giant" ? -0.12 : w === "teen" ? -0.11 : 0.04; if (w === "lady") { m.lean = 0.2; m.turn = 0.4; } } put(o, m); if (id === 16) o.turn *= 0.3;
+  const m = danceAt(st, b, k); if (id === 4 && f >= BEAT.lightsOff) { m.hop = 0; m.sq = w === "giant" ? -0.12 : w === "teen" ? -0.11 : 0.04; if (w === "lady") { m.lean = 0.2; m.turn = 0.4; } } if (id === 15) m.lean *= w === "curl" ? 0.3 : 0.75; put(o, m); if (id === 16) o.turn *= 0.3;
   o.sq += w === "giant" && id === 16 ? 0 : 0; return o;
 };
 /** ordinary blinks (hook = hook clock) */
@@ -436,12 +436,12 @@ const PT = (f: number, pos: V3, look: V3, fov = 40, ease?: CK["ease"]): CK => ({
 const RX = (id: string, x = 0): V3 => { const r = raftOf(id); return [r.x + x, 0, r.z]; }, RB = (id: string, x = 0): V3 => at(RX(id, x), 0, 0, FWD), HP: V3 = [HIP.x, 0, HIP.z];
 /** THE HOOK camera (the hook clock): stands still through the last laugh and the seam */
 const HK = (f: number, w: number, fy: number, ease?: CK["ease"]) => FR(f, [0, 0, FWD], w, fy, { cy: 1.52, ease });
-const HOOK_K: CK[] = [HK(C0, 1.158, 0.53), HK(-20, 1.158, 0.53, "lin"), HK(0, 1.158, 0.53, "lin"), HK(HOOK_END, 1.12, 0.53, "push")];
+const HOOK_K: CK[] = [HK(C0, 1.158, 0.565), HK(-20, 1.158, 0.565, "lin"), HK(0, 1.158, 0.565, "lin"), HK(HOOK_END, 1.12, 0.565, "push")];
 const D3 = (x: number, y: number, z: number): V3 => at(DEEP, x, y, z);
 export const CAMS: Record<number, CK[]> = {
   2: [FR(48, HP, 3.3, 0.6, { hy: 0, cy: 0.95 }), FR(79, HP, 3.0, 0.6, { hy: 0, cy: 1.0, ease: "push" })],
   3: [PT(79, [0.2, 4.6, 11.5], [0, -0.6, -8]), PT(104, [0, 5.4, 12.5], [0, -0.4, -8], 40, "push")],
-  4: [PT(104, [-3.5, 2.0, -3.4], [-3.72, 0.8, -15]), PT(131, [-3.5, 1.95, -4.0], [-3.72, 0.82, -15], 40, "push")],
+  4: [PT(104, [-3.95, 2.0, -3.4], [-4.0, 0.8, -15]), PT(131, [-3.95, 1.95, -4.0], [-4.0, 0.82, -15], 40, "push")],
   5: [FR(131, RB("bean"), 1.62, 0.295, { cy: 1.5 }), FR(168, RB("bean"), 1.57, 0.295, { cy: 1.5, ease: "push" })],
   6: [FR(168, HP, 3.3, 0.6, { hy: 0, cy: 1.5, yaw: -36 }), FR(203, HP, 2.4, 0.6, { hy: 0.02, cy: 0.42, yaw: -36, ease: "in" })],
   7: [PT(203, [0, 6.2, 9.5], [0, -1.4, -8]), PT(218, [0, 5.2, 8.5], [0, -1.2, -8], 40, "push")],
@@ -449,7 +449,7 @@ export const CAMS: Record<number, CK[]> = {
   9: [FR(242, RX("lab"), 1.6, 0.42, { cy: 1.45 }), FR(270, RX("lab"), 1.52, 0.42, { cy: 1.35, ease: "push" })],
   10: [PT(270, D3(0, -1.5, 8), D3(-0.6, -7, -8), 50), PT(BEAT.bottom, D3(0, -44, 64), D3(0, -92, -9), 50, "in"), PT(312, D3(0, -47, 58), D3(0, -92, -9), 50, "push")],
   11: [FR(312, RX("lab"), 1.72, 0.42, { cy: 1.6 }), FR(345, RX("lab"), 1.62, 0.42, { cy: 1.6, ease: "push" })],
-  12: [FR(345, RB("test", -0.32), 1.62, 0.3, { cy: 1.0 }), FR(384, RB("test", -0.32), 1.6, 0.3, { cy: 1.0, ease: "push" })],
+  12: [FR(345, RB("test", -0.32), 1.62, 0.312, { cy: 1.0 }), FR(384, RB("test", -0.32), 1.6, 0.312, { cy: 1.0, ease: "push" })],
   13: [FR(384, RB("test", 0.62), 1.62, 0.3, { cy: 1.0 }), FR(424, RB("test", 0.62), 1.6, 0.3, { cy: 1.0, ease: "push" })],
   14: [FR(424, HP, 2.5, 0.6, { hy: 0, cy: 0.7 }), FR(463, HP, 2.25, 0.6, { hy: 0, cy: 0.75, ease: "push" })],
   15: [FR(463, [22, 0, 0], 1.72, 0.45, { cy: 1.3 }), FR(526, [22, 0, 0], 1.66, 0.45, { cy: 1.3, ease: "push" })],
@@ -459,7 +459,7 @@ export const CAMS: Record<number, CK[]> = {
   19: [FR(590, ROOM, 1.86, 0.36, { cy: 1.0 }), FR(619, ROOM, 1.82, 0.36, { cy: 1.0, ease: "push" })],
   20: [FR(619, ROOM, 1.82, 0.36, { cy: 1.0 }), FR(665, ROOM, 1.8, 0.36, { cy: 1.0, ease: "push" })],
   21: [FR(665, RX("post"), 1.158, 0.42, { cy: 1.7 }), FR(712, RX("post"), 1.12, 0.42, { cy: 1.7, ease: "push" })],
-  22: [FR(712, RB("bean"), 1.66, 0.315, { cy: 1.3 }), FR(753, RB("bean"), 1.64, 0.315, { cy: 2.7, ease: "push" })],
+  22: [FR(712, RB("bean"), 1.68, 0.325, { cy: 1.3 }), FR(753, RB("bean"), 1.66, 0.325, { cy: 2.7, ease: "push" })],
   23: [FR(753, RX("lab"), 1.74, 0.505, { cy: 1.45 }), FR(805, RX("lab"), 1.66, 0.505, { cy: 1.35, ease: "push" })],
 };
 const mix3 = mix;
@@ -476,7 +476,7 @@ const camKey = (ks: CK[], f: number): Cam => {
   return { pos: [look[0] + (dir[0] / dl) * d, look[1] + (dir[1] / dl) * d, look[2] + (dir[2] / dl) * d], look, fov: a.fov + (Z.fov - a.fov) * g, roll: 0 };
 };
 /** the camera without bumps (it rides the great wave with him) */
-export const camPlain = (id: number, f: number): Cam => { if (hookSide(f)) return camKey(HOOK_K, clockOf(f)); const c = camKey(CAMS[id], f); if (id !== 22) return c; const y = LIFT * smooth((f - BEAT.lift - 0.5) / (BEAT.liftTop - BEAT.lift)); return { ...c, pos: at(c.pos, 0, y, 0), look: at(c.look, 0, y, 0) }; };
+export const camPlain = (id: number, f: number): Cam => { if (hookSide(f)) return camKey(HOOK_K, clockOf(f)); const c = camKey(CAMS[id], f); if (id !== 22) return c; const y = LIFT * smooth((f - BEAT.lift - 0.5) / (BEAT.liftTop - BEAT.lift)) + 0.15 * win(f, 719, 731, 4, 4); return { ...c, pos: at(c.pos, 0, y, 0), look: at(c.look, 0, y, 0) }; };
 export const camAt = (id: number, f0: number): Cam => {
   let c = camPlain(id, f0); const hk = hookSide(f0), f = clockOf(f0), dist = Math.min(8, len(sub(c.look, c.pos))); let s = 0;
   for (const e of EVENTS) { const d = f - e.f; if (e.in.includes(hk ? 1 : id) && d >= 0 && d < 10) s -= 0.0085 * e.kick * Math.exp(-d / 2.6) * Math.cos(d * 1.25); }   // CAMERA BUMPS: straight from EVENTS
