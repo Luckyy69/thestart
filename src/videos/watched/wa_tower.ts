@@ -1,7 +1,7 @@
 // OWNER: lead (sets). THE TOWER on his cap: twelve square gift boxes with flat ribbons, the thought cubes, their whole life: they rain down in a stack (hook), follow him a moment later, wave like a snake, come down round him, hop back, tip over at the end.
 // towerAt(id, f) is a pure function: every box = position of the middle of its BOTTOM, turns [x, y, z], size. The cap is read late (story lagOf): the higher, the later.
 import * as THREE from "three";
-import { V3, BOXES, BN, BASE_Y, TOWER_H, CUBES, CUBE_Y, FALLS, CFALL, BACK, BEAT, SHOTS, C0, TOTAL, hookSide, clockOf, frameOf, lagOf, landOf, dropY, swayAt, tipAt, nerveAt, ring, clamp01, smooth, pigeonAt, inShot, shotAt } from "./story";
+import { tossL, tossY, TURNS, SHY, shyAt, V3, BOXES, BN, BASE_Y, TOWER_H, CUBES, CUBE_Y, FALLS, CFALL, BACK, BEAT, SHOTS, C0, TOTAL, hookSide, clockOf, frameOf, lagOf, landOf, dropY, swayAt, tipAt, nerveAt, ring, clamp01, smooth, pigeonAt, inShot, shotAt } from "./story";
 import { capAt } from "./wa_cast";
 import { canvasTex, rbox } from "./wa_pkit";
 import { texMat } from "./wa_mat";
@@ -14,10 +14,14 @@ const stack = (id: number, f: number): BoxAt[] => {
   const hk = hookSide(f), g = clockOf(f), g0 = hk ? C0 : SHOTS[id - 1].a, cap = (q: number) => { const h = Math.max(g0, q); return capAt(hk ? 1 : id, hk ? frameOf(h) : h); }, out: BoxAt[] = []; let top = -1e9; const tp = tipAt(f);
   const N = [...BOXES.map((b, i) => ({ y: BASE_Y[i], h: b.h, ry: b.ry, ox: b.ox })), ...(id === 18 || id === 19 ? CUBES.map((c, i) => ({ y: CUBE_Y[i], h: c.s, ry: c.ry, ox: c.ox })) : [])];
   N.forEach((b, i) => {
-    const L = Math.min(12, lagOf(Math.min(i, BN + 3))), c = cap(g - L), sm = b.y + b.h / 2, x0 = swayAt(f, sm), sl = (swayAt(f, sm + 0.12) - swayAt(f, sm - 0.12)) / 0.24, tl = 0.16 * c.tilt;
+    const L = Math.min(12, lagOf(Math.min(i, BN + 3))) * (hk ? 1 - smooth((g - 8) / 5) : 1), c = cap(g - L), sm = b.y + b.h / 2, x0 = swayAt(f, sm), sl = (swayAt(f, sm + 0.12) - swayAt(f, sm - 0.12)) / 0.24, tl = 0.16 * c.tilt;
     let y = Math.max(top, c.p[1] + b.y + (i ? 0 : 0)); if (i === 0) y = cap(g).p[1]; top = y + b.h;
     let x = c.p[0] + b.ox * (i ? 1 : 0) + x0 + tl * sm, z = c.p[2], rz = -Math.atan(sl + tl) * 0.95, rx = 0, sq = 0, ry = b.ry + 0.5 * nerveAt(f) * 0.3 * Math.sin(f * 0.23 - i * 0.7); const sp = cap(g - 1.5 * L).spin; if (sp) ry += sp;
     if (hk && i < BN) { const l = landOf(i); if (g < l) { const h = dropY(g, l, 3.2, 9, 0); y += h; x += 0.05 * h * Math.sin(i * 2.1); rz += 0.22 * Math.min(1, h) * Math.sin(i * 3.7); ry += 0.5 * h * Math.sin(i * 1.3 + 1); top = c.p[1] + b.y + b.h; } else { const w = BEAT.last + 0.35 * (BN - 1 - i); y += g > w ? 0.02 * (i + 1) / BN * Math.abs(Math.sin((g - w) * 0.75)) * Math.exp(-(g - w) / 3.5) : 0; sq = ring(g, l, -0.12, 2.4, 1); } }
+    if (hk && i < BN && g > BEAT.toss) {   // THE TOSS: from where it stood at the take-off to where the cap will be when it lands
+      const E1 = tossL(i); if (g < E1) { const u = (g - BEAT.toss) / (E1 - BEAT.toss), A = cap(BEAT.toss), Z = cap(E1), P = (q: { p: V3; tilt: number }, j: 0 | 2) => q.p[j] + (j ? 0 : 0.16 * q.tilt * sm + b.ox * (i ? 1 : 0)); x = lp(P(A, 0), P(Z, 0), u) + (0.05 + 0.03 * Math.sin(i * 2.6)) * Math.sin(Math.PI * u); z = lp(A.p[2], Z.p[2], u); y = lp(A.p[1], Z.p[1], u) + b.y + tossY(i, g); ry = b.ry + TURNS[i] * Math.PI * smooth(u); rz = lp(-Math.atan(0.16 * A.tilt), -Math.atan(0.16 * Z.tilt), u) + 0.16 * Math.sin(Math.PI * u) * Math.sin(i * 2.3 + 1); } else { ry = b.ry; sq = ring(g, E1, -0.11, 2.2, 1.1); } top = y + b.h;
+    }
+    if (id === 17 && !hk && i === SHY) x += shyAt(f);
     if (tp > 0) { const a = tp * (0.5 + 0.5 * (sm / TOWER_H)) * 1.5, R = sm + 0.25 * tp * sm; x += 0.28 * tp * Math.sin(i * 2.4 + 0.7) * (1 + sm); z += Math.sin(a) * R; y = c.p[1] + Math.cos(a) * R - b.h / 2 + 0.12 * tp; rx = a * 1.1; rz += tp * 0.5 * Math.sin(i * 3.1); }
     out.push({ on: true, p: [x, y, z], r: [rx, ry, rz], s: 1, sq });
   });

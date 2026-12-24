@@ -51,7 +51,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- the lid shuts: a soft breath of dust from the rim
   if (id === 8) for (let j = 0; j < 7; j++) burst([-1.5 + 0.5 * j, RING.holeY - 0.3, -1.9], f - BEAT.lidShut, 2, 0.5, -0.5, 0.55, 20, 41 + j, "dust");
   // ---- the pitch: a puff under every falling block, the stumble
-  if (id === 12) { for (const [k, L] of CONEF) roll([STUDY[0] + PITCH.laneX + k * PITCH.gap, 0.04, PITCH.laneZ + 0.2], 0.4, 0.12, f - L - 6, k, 2, 0.02, 1, "white"); const p = placeOf("p0", f)!; roll([p[0], 0.04, p[2] + 0.12], 0.34, 0.14, f - BEAT.worse - 6, 61, 2, 0.02, 1, "white"); }
+  if (id === 12) { for (const [k, L] of CONEF) roll([STUDY[0] + PITCH.laneX + k * PITCH.blk, 0.03, PITCH.blkZ - 0.05], 0.3, 0.05, f - L - 9, k, 2, 0.02, 1, "white"); const p = placeOf("p0", f)!; roll([p[0], 0.04, p[2] + 0.12], 0.34, 0.14, f - BEAT.worse - 6, 61, 2, 0.02, 1, "white"); }
   if (id === 10 || id === 13 || id === 14) for (const w of ["p0", "p1"] as const) for (let j = 0; j < 4; j++) { const s0 = Math.floor(f / 5) * 5 - j * 5; if (s0 < shotAt(f).a) continue; const p = placeOf(w, s0)!; const g = f - s0, k = g / 14; if (k >= 1) continue; pf([p[0] - 0.12, 0.06 + 0.05 * k, p[2] - 0.05], 0.2 * (0.6 + 0.6 * k), j, 0.9 - 0.9 * k, 0.8, "white"); }
   // ---- the wheel lands on the desk
   if (id === 16) roll([COCK[0], DESK.top + 0.03, 0.62], 0.6, 0.15, f - BEAT.wheel, 71, 3, 0.02, 1.2, "white");
