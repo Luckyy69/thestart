@@ -21,16 +21,18 @@ const rsq = (s: THREE.Path, x0: number, y0: number, x1: number, y1: number, r: n
 /** the ridges of a waffle: a plate q x q (x -q/2 .. q/2, y 0 .. q) with n x n soft square windows, d thick; its front lies at z = 0 */
 export const lattice = (q: number, n: number, m: number, g: number, d: number, r: number, b: number) => {
   const s = rsq(new THREE.Shape(), -q / 2, 0, q / 2, q, r) as THREE.Shape, a = (q - 2 * m - (n - 1) * g) / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = -q / 2 + m + i * (a + g), y = m + j * (a + g); s.holes.push(rsq(new THREE.Path(), x, y, x + a, y + a, Math.min(a * 0.14, 0.25))); }
-  const G = new THREE.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 4 }); G.translate(0, 0, -d + b); return G;
+  const G = new THREE.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 9 }); G.translate(0, 0, -d + b); return G;
 };
+/** the same ridges once more as plain strips just under the surface: where the rasteriser leaves a hairline between two long triangles there is gold behind it, never ink */
+const strips = (b: Bat, q: number, n: number, m: number, g: number, z: number, M: THREE.Material, T: THREE.Matrix4, c: string) => { const a = (q - 2 * m - (n - 1) * g) / n, e = 0.03; for (let i = 0; i <= n; i++) { const w = i === 0 || i === n ? m : g, x = i === 0 ? m / 2 : i === n ? q - m / 2 : m + i * a + (i - 0.5) * g, u = w - 2 * e; b.add(new THREE.PlaneGeometry(u, q - 0.2, 1, n * 2), M, T.clone().multiply(TRS(x - q / 2, q / 2, z)), c); b.add(new THREE.PlaneGeometry(q - 0.2, u, n * 2, 1), M, T.clone().multiply(TRS(0, x, z)), c); } };
 const GOLD: [string, string] = [P.gold, P.goldHi], CORE: [string, string] = ["#c8600f", "#ec9420"];
 /** the fields: their light comes on when the sun is gone (one material for every waffle) */
 const FIELD = dynMat(P.field), FIELD_F = dynMat(P.field);
 /** one giant waffle; origin = the middle of its lower edge, its face towards +z */
 const waffle = (parent: THREE.Object3D, s: Slab) => {
-  const q = s.q, t = TH * q, b = new Bat(), M = cleanMat(), m = 0.085 * q * (3 / s.n), g = 0.075 * q * (3 / s.n), d = 0.3 * t; b.add(ramp(lattice(q, s.n, m, g, d, 0.05 * q, 0.014 * q), TRS(0, 0, 0), ...GOLD), M);
+  const q = s.q, t = TH * q, b = new Bat(), M = cleanMat(), m = 0.085 * q * (3 / s.n), g = 0.075 * q * (3 / s.n), d = 0.3 * t; b.add(ramp(lattice(q, s.n, m, g, d, 0.05 * q, Math.min(0.045, 0.014 * q)), TRS(0, 0, 0), ...GOLD), M);
   const core = rbox(q * 1.02, q * 1.01, 0.46 * t, 0.1 * t, 3); b.add(ramp(core, TRS(0, q / 2, -d - 0.23 * t + 0.001), ...CORE), M); b.add(ramp(rbox(q, q, 0.3 * t, 0.04 * q, 3), TRS(0, q / 2, -0.88 * t), ...GOLD), M);
-  outline(b.build(parent, true), 0.004); const f = new THREE.Mesh(new THREE.PlaneGeometry(q * 0.95, q * 0.95), FIELD); f.position.set(0, q / 2, -d + 0.006); f.receiveShadow = true; f.layers.set(NOINK); parent.add(f);
+  outline(b.build(parent, true), 0.004, 1, [0, 0, 1]); { const s2 = new Bat(); strips(s2, q, s.n, m, g, -0.006, M, new THREE.Matrix4(), "#ffc940"); s2.build(parent, false, NOINK); } const f = new THREE.Mesh(new THREE.PlaneGeometry(q * 0.95, q * 0.95), FIELD); f.position.set(0, q / 2, -d + 0.006); f.receiveShadow = true; f.layers.set(NOINK); parent.add(f);
 };
 /** a letter tile: three drawings (crisp, pale, grey) are mixed on one canvas; eyes only in the close-up */
 const TPX = 300;
@@ -80,7 +82,7 @@ export class Isle {
   constructor() {
     const R = this.root, F = FLOOR, M = cleanMat();
     // ---- the floor
-    { const b = new Bat(), g = new THREE.Group(), L = lattice(F.q, F.n, F.m, F.g, F.d + 0.03, 0.5, 0.035); L.translate(0, -F.q / 2, 0); L.rotateX(-Math.PI / 2); b.add(ramp(L, new THREE.Matrix4(), P.gold, P.gold), M); outline(b.build(g, true), 0.004); const c = new Bat(); blk(c, -F.q / 2 - 0.12, F.q / 2 + 0.12, -F.th * 0.62, -F.d - 0.028, -F.q / 2 - 0.12, F.q / 2 + 0.12, CORE, 0.4, M, 4); blk(c, -F.q / 2, F.q / 2, -F.th, -F.th * 0.5, -F.q / 2, F.q / 2, [P.goldDk, P.gold], 0.5, M, 4); outline(c.build(g, false), 0.01); const f = new THREE.Mesh(new THREE.PlaneGeometry(F.q * 0.985, F.q * 0.985, 24, 24), FIELD_F); f.rotation.x = -Math.PI / 2; f.position.y = -F.d - 0.012; f.receiveShadow = true; f.layers.set(NOINK); g.add(f); R.add(g); }
+    { const b = new Bat(), g = new THREE.Group(), L = lattice(F.q, F.n, F.m, F.g, F.d + 0.03, 0.5, 0.035); L.translate(0, -F.q / 2, 0); L.rotateX(-Math.PI / 2); b.add(ramp(L, new THREE.Matrix4(), P.gold, P.gold), M); outline(b.build(g, true), 0.004, 1, [0, 1, 0]); { const s2 = new Bat(); strips(s2, F.q, F.n, F.m, F.g, -0.006, M, new THREE.Matrix4().makeRotationX(-Math.PI / 2).multiply(TRS(0, -F.q / 2, 0)), P.gold); s2.build(g, false, NOINK); } const c = new Bat(); blk(c, -F.q / 2 - 0.12, F.q / 2 + 0.12, -F.th * 0.62, -F.d - 0.028, -F.q / 2 - 0.12, F.q / 2 + 0.12, CORE, 0.4, M, 4); blk(c, -F.q / 2, F.q / 2, -F.th, -F.th * 0.5, -F.q / 2, F.q / 2, [P.goldDk, P.gold], 0.5, M, 4); outline(c.build(g, false), 0.01); const f = new THREE.Mesh(new THREE.PlaneGeometry(F.q * 0.985, F.q * 0.985, 24, 24), FIELD_F); f.rotation.x = -Math.PI / 2; f.position.y = -F.d - 0.012; f.receiveShadow = true; f.layers.set(NOINK); g.add(f); R.add(g); }
     this.w = SLABS.map((s, i) => new WaffleM(R, s, i)); this.low = new WaffleM(R, SLABS[0], 0);
     // ---- the podium: broad square steps in mint and coral
     { const b = new Bat(), p = POD, g = this.pod; blk(b, -p.w - 0.1, p.w + 0.1, -0.2, 0.2, -p.d - 0.1, p.d + 0.1, ["#d8483c", P.coral], 0.05, M, 4); blk(b, -p.w, p.w, 0.12, p.h - 0.08, -p.d, p.d, ["#1f9c96", P.mint], 0.05, M, 4); blk(b, -p.w - 0.06, p.w + 0.06, p.h - 0.12, p.h, -p.d - 0.06, p.d + 0.06, "#fff2cc", 0.04, M, 4); outline(b.build(g, true), 0.004); g.position.set(p.x, 0, p.z); R.add(g); }

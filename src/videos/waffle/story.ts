@@ -224,6 +224,8 @@ export const lidAt = (f: number): { on: boolean; x: number; y: number; r: number
 export const SUN = { az: -60, el: 15, r: 5.2 };
 export const sunAt = (f: number): { az: number; el: number; r: number; k: number } => { const p = shotAt(f).place, id = shotAt(f).id; return p === "isle" ? { ...SUN, k: id === 8 || id === 15 || id === 17 ? 0 : 1 } : { ...SUN, k: 0 }; };
 
+/** the light comes a little more from the lens side where a shot looks straight into the shade (deg, world bearing of the key light; undefined = the look decides) */
+export const keyAz = (id: number): number | undefined => (id === 3 ? 100 : id === 5 ? 112 : undefined);
 /** THE CARD over the bison: what it shows, its turn (rad; 0 = flat to us) */
 export type Face = "1" | "2" | "3" | "4" | "?" | "pillow";
 const FLIPS: [number, Face][] = [[BEAT.one, "1"], [50, "2"], [BEAT.three, "3"], [97, "4"], [126, "?"], [BEAT.card, "pillow"]];
@@ -322,7 +324,7 @@ const beanAct = (f: number): Pose => {
   const p = placeOf("bean", f); if (!p) return OFF; const o = P0(p), id = shotAt(f).id; o.sq = 0.008 * Math.sin(f * 0.3);
   if (id === 1) { // BOOM: thrown up; what was THAT?; the show goes on: WAFFLE!
     const g = smooth((f - 13) / 4), u = win(f, 32, 44, 4, 1); o.eyeK = T(f, [[0, 1.0], [8, 1.05], [13, 0.6], [17, 0.35], [32, 0.3], [38, 0.55]]); o.pupil = T(f, [[0, 0.62], [10, 0.7], [16, 1]]); o.brow = T(f, [[0, 17], [10, 14], [17, 11], [28, 8], [36, 13]]); o.mouth = f < 13 ? "o" : f < 34 ? "grin" : "half"; o.mk = 1; o.worry = 5 * (1 - g);
-    o.turn = T(f, [[0, 0.05], [3, 0.05], [7, -0.28], [11, -0.26], [16, 0], [32, 0], [38, -0.1]]); o.look = [T(f, [[0, 0], [3, 0], [7, -0.8], [11, -0.75], [15, 0], [33, 0], [38, -0.2]]), T(f, [[0, -0.15], [6, -0.7], [11, -0.7], [15, 0], [33, 0], [38, -0.75]])]; o.fly = win(f, -4, 11, 1, 6); o.shrug = 0.03 * win(f, -4, 12, 1, 6); o.aR = o.aL = [0.05 * win(f, -4, 12, 1, 6), 0.05 * win(f, -4, 12, 1, 6)];
+    o.turn = T(f, [[0, 0.05], [3, 0.05], [7, -0.28], [11, -0.26], [16, 0], [32, 0], [38, -0.1]]); o.look = [T(f, [[0, 0], [3, 0], [7, -0.8], [11, -0.75], [15, 0], [33, 0], [38, -0.2]]), T(f, [[0, -0.15], [6, -0.7], [11, -0.7], [15, 0], [33, 0], [38, -0.75]])]; o.fly = win(f, -4, 11, 1, 6); o.shrug = 0.03 * win(f, -4, 12, 1, 6); o.aR = o.aL = [0.02 * win(f, -4, 12, 1, 6), 0.05 * win(f, -4, 12, 1, 6)];
     o.lean = T(f, [[0, 0.02], [6, 0.05], [13, 0], [17, -0.03], [23, 0.03], [30, 0]]); o.tilt = 0.05 * Math.sin((f - 15) * 0.4) * win(f, 16, 34, 3, 5); o.blush = 1; o.pitch = -0.1 * u; o.sq += 0.02 * u; return o;
   }
   if (id === 2) { // Waffle. (louder than he thought)
@@ -381,7 +383,7 @@ const wcAct = (f: number): Pose => {
 };
 /** the four others watch, bored, and follow every jump */
 const cellAct = (w: Who, f: number): Pose => {
-  const p = placeOf(w, f); if (!p) return OFF; const o = P0(p), id = shotAt(f).id, i = CELLS.indexOf(w), ph = i * 1.9; o.sq = 0.01 * Math.sin(f * 0.22 + ph); o.mouth = "flat"; o.mk = 1; lids(o, 0.36);
+  const p = placeOf(w, f); if (!p) return OFF; const o = P0(p), id = shotAt(f).id, i = CELLS.indexOf(w), ph = i * 1.9; o.sq = 0.01 * Math.sin(f * 0.22 + ph); o.mouth = "flat"; o.mk = 1; o.press = 1; lids(o, 0.36);
   if (id === 9) { o.press = 1; const k = smooth((f - BEAT.look - Math.abs(i - 2) * 0.8) / 4), cx = (2 - i) * 0.22; o.look = [cx * 1.6 * (1 - k) * smooth((f - 250) / 2), T(f, [[249, 0], [252, -0.95], [261, -0.95], [265, 0.05]])]; o.eyeK = 0.45 - 0.35 * k; lids(o, 0.34 * k); o.mouth = f < 251 ? "smile" : k > 0.5 ? (i % 2 ? "flat" : "frown") : "o"; o.brow = 8 * (1 - k); o.sq += ring(f, BEAT.crack, 0.05, 3, 1); return o; }
   let y = 0; for (const [F, h, n] of JUMPS) if (f >= F && f < F + n) { const u = (f - F) / n; y = (4 * u * (1 - u) * h) / 0.5; }
   o.look = [-Math.sign(p[0] - HALL[0]) * (0.35 + 0.35 * Math.min(1, Math.abs(p[0] - HALL[0]))) * (1 - 0.3 * y), 0.9 - 0.75 * y]; o.pitch = 0; o.mouth = i === 3 ? "purse" : i === 0 ? "frown" : "flat"; if (w === "c3") lids(o, 0.36 + 0.3 * win(f, 310, 318, 3, 3)); if (id === 12) lids(o, 0.46); o.tilt = 0.03 * Math.sin(f * 0.1 + ph); return o;
@@ -426,12 +428,12 @@ const off = (p: V3, a: number, w: number, u: number): V3 => { const l = (0.5 - u
 const FU = (f: number, p: V3, w: number, u: number, fy: number, fov = 40, yaw = 0, o: { cy?: number; hy?: number; ease?: CK["ease"] } = {}): CK => FR(f, off(p, yaw, w, u), w, fy, fov, yaw, o);
 const B0: V3 = [0, 0, 0], H0 = (x: number, y: number, z: number): V3 => at(HALL, x, y, z), C0L = (x: number, y: number, z: number): V3 => at(CTRL, x, y, z);
 /** the picture of frame 775 = the picture of frame 0 */
-const HOOK_CAM = (f: number, ease?: CK["ease"]): CK => FU(f, B0, 1.32, 0.675, 0.575, 40, 0, { cy: 1.2, ease });
+const HOOK_CAM = (f: number, ease?: CK["ease"]): CK => FU(f, B0, 1.32, 0.668, 0.575, 40, 0, { cy: 1.2, ease });
 const P15 = onSlab(BOARD, -0.62, 0, 4), P17 = onSlab(BOARD, 0.5, 0, 4.6), P20 = P15, YB = SLABS[BOARD].yaw;
 export const CAMS: Record<number, CK[]> = {
   1: [HOOK_CAM(0), HOOK_CAM(6, "lin"), FU(42, B0, 1.26, 0.675, 0.575, 40, 0, { cy: 1.2, ease: "push" })],
   2: [FU(42, B0, 1.2, 0.36, 0.575, 40, -38, { cy: 1.2 }), FU(65, B0, 1.15, 0.36, 0.58, 40, -38, { cy: 1.2, ease: "push" })],
-  3: [FR(65, [POD.x, POD.h, POD.z], 1.42, 0.61, 40, 38, { hy: 0.42, cy: 0.42 }), FR(89, [POD.x, POD.h, POD.z], 1.34, 0.61, 40, 38, { hy: 0.42, cy: 0.42, ease: "push" })],
+  3: [FR(65, [POD.x, POD.h, POD.z], 1.42, 0.585, 40, 38, { hy: 0.42, cy: 0.42 }), FR(89, [POD.x, POD.h, POD.z], 1.34, 0.585, 40, 38, { hy: 0.42, cy: 0.42, ease: "push" })],
   4: [FU(89, B0, 1.06, 0.56, 0.53, 40, -76, { cy: 1.25 }), FU(114, B0, 0.99, 0.56, 0.535, 40, -76, { cy: 1.25, ease: "push" })],
   5: [FU(114, B0, 2.45, 0.33, 0.6, 60, 45, { cy: 0.85 }), FU(BEAT.freeze, B0, 2.3, 0.33, 0.6, 60, 45, { cy: 0.85, ease: "lin" }), FU(164, B0, 2.2, 0.33, 0.6, 60, 45, { cy: 0.85, ease: "push" })],
   6: [FU(164, B0, 1.18, 0.5, 0.58, 40, 0, { cy: 1.25 }), FU(204, B0, 1.15, 0.5, 0.58, 40, 0, { cy: 1.25, ease: "push" })],

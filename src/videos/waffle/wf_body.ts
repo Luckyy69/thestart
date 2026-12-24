@@ -123,7 +123,7 @@ const torso = (p: Pen, s: Sit) => {
       glow(p, Math.cos(s.lt) * RX * 0.5, -RY * 0.42, RX * 0.85, "#fff2d8", 0.4); glow(p, -Math.cos(s.lt) * RX * 0.9, RY * 0.7, RX * 0.9, s.rimC, 0.3);
       // the white sweater keeps one straight knitted hem; the shirt-jacket lies open over it: two broad straight panels with a square pocket each (no V, no button line)
       const K = cosOf(s.who, s.cos), q = tx * 0.7, e = M(0.112), y0 = -RY - 8, y1 = RY + 8;
-      p.poly([[-RX * 3, RY - M(0.05)], [RX * 3, RY - M(0.05)], [RX * 3, RY + 9], [-RX * 3, RY + 9]], mul(c0, [0.86, 0.88, 0.97]), 4.4); glow(p, q, -RY * 0.5, M(0.12), "#8a94c8", 0.5);
+      p.poly([[-RX * 3, RY - M(0.05)], [RX * 3, RY - M(0.05)], [RX * 3, RY + 9], [-RX * 3, RY + 9]], mul(c0, [0.86, 0.88, 0.97]), 4.4); glow(p, q, -RY * 0.95, M(0.13), "#8a94c8", 0.5);
       for (const sd of [-1, 1]) { const P: P2[] = [[q + sd * e, y0], [sd * RX * 3, y0], [sd * RX * 3, y1], [q + sd * e, y1]]; p.shadedFill(P, K.c2, K.slDk, s.lt, RX, 0.2); glow(p, sd * RX * 0.75, -RY * 0.45, RX * 0.55, sd < 0 ? "#7aa8ff" : "#4a86ff", 0.55); p.poly([[q + sd * e, y0], [q + sd * (e + M(0.026)), y0], [q + sd * (e + M(0.026)), y1], [q + sd * e, y1]], mul(K.c2, [1.12, 1.12, 1.0]), 0); p.stroke([[q + sd * e, y0], [q + sd * e, y1]], 5); }
     });
     p.clip(pts, () => { const g = p.g; g.save(); g.scale(1, 0.55); glow(p, tx * 0.6, -RY / 0.55, RX * 0.95, "#3a1450", 0.42); g.restore(); });

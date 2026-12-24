@@ -25,7 +25,7 @@ export class Hall {
   constructor() {
     const R = this.root, M = cleanMat(); R.position.set(...HALL);
     this.wall = panels(9.6, 7.2, 0.8, "#1a7a8c", "#2fb8b4", "#ffd35a"); const W = flat(9.6, 7.2, this.wall); W.position.set(0, 3.6, WALLZ); R.add(W); for (const s of [-1, 1]) { const m = flat(9.6, 7.2, this.wall); m.position.set(s * 3.4, 3.6, WALLZ + 4.8); m.rotation.y = (-s * Math.PI) / 2; R.add(m); }
-    this.flo = panels(14, 14, 1.4, "#0f5a70", "#17798a", "#ffb840"); const F = flat(14, 14, this.flo); F.rotation.x = -Math.PI / 2; F.position.set(0, -0.16, 1.2); R.add(F); const sh = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.42, color: "#04202c" })); sh.rotation.x = -Math.PI / 2; sh.position.set(0, -0.155, 1.2); sh.receiveShadow = true; sh.layers.set(NOINK); R.add(sh);
+    this.flo = panels(14, 14, 1.4, "#0f5a70", "#17798a", "#45d2c6"); const F = flat(14, 14, this.flo); F.rotation.x = -Math.PI / 2; F.position.set(0, -0.16, 1.2); R.add(F); const sh = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.42, color: "#04202c" })); sh.rotation.x = -Math.PI / 2; sh.position.set(0, -0.155, 1.2); sh.receiveShadow = true; sh.layers.set(NOINK); R.add(sh);
     // the balcony
     { const b = new Bat(), w = HB.w / 2; blk(b, -w, w, -0.2, HB.y - 0.1, WALLZ - 0.1, HB.z, ["#e85a4c", "#ff8a74"], 0.04, M, 4); blk(b, -w - 0.08, w + 0.08, HB.y - 0.16, HB.y, WALLZ - 0.1, HB.z + 0.08, "#fff0c8", 0.04, M, 4); blk(b, -w - 0.08, w + 0.08, -0.2, 0.16, WALLZ, HB.z + 0.12, "#fff0c8", 0.04, M, 4); outline(b.build(R, true), 0.004); }
     // the stage

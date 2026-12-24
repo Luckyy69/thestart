@@ -7,7 +7,7 @@ import { TONE, CHAR, untone } from "../bridge/shade";
 import { NOINK } from "../bridge/ink";
 import { CARD_K } from "../bridge/cardshade";
 import { Pool, Actor, Fx, Stage } from "../bridge/cast";
-import { FPS, hookSide, clockOf, SHOTS, LOOK_RAMPS, camAt, sunAt, rollAt } from "./story";
+import { FPS, hookSide, clockOf, SHOTS, LOOK_RAMPS, camAt, keyAz, sunAt, rollAt } from "./story";
 import { Glows } from "./wf_glow";
 import { LOOKS, LookDef, keyDir } from "./wf_looks";
 import { Sets } from "./wf_sets";
@@ -73,7 +73,7 @@ export class World {
     this.lightfx = new LightFx(); R.add(this.lightfx.root);
   }
 
-  private shotSun(L: LookDef, _id: number): THREE.Vector3 { return keyDir(L); }
+  private shotSun(L: LookDef, id: number): THREE.Vector3 { return keyDir({ ...L, sunAz: keyAz(id) ?? L.sunAz }); }
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
@@ -90,7 +90,7 @@ export class World {
     const sunDir = this.shotSun(LK, id);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
-    const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, LK.shadowMin, 220);
+    const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, id === 5 ? 26 : LK.shadowMin, 220);
     this.sun.position.copy(focus).addScaledVector(sunDir, 500); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 460 - Rr; sc.far = 540 + Rr; /* (a short range: the shadow starts right at the feet) */ sc.updateProjectionMatrix();
