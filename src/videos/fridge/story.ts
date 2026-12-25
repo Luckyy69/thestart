@@ -75,7 +75,7 @@ export const shotAt = (f: number) => SHOTS[viewsAt(f)[0].id - 1];
 /** THE CAPTION HEIGHT per shot (allowed .74 - .81) and the caption's middle */
 const CY: Record<number, number> = { 1: 0.81, 2: 0.79, 3: 0.8, 4: 0.79, 5: 0.81, 6: 0.79, 7: 0.79, 8: 0.8, 9: 0.79, 10: 0.805, 11: 0.79, 12: 0.805, 13: 0.8, 14: 0.805, 15: 0.805, 16: 0.79, 17: 0.79, 18: 0.8, 19: 0.8, 20: 0.79 };
 export const CAP_Y: [number, number, number][] = SHOTS.map((s) => [s.a, s.b + (s.b === TOTAL ? 1 : 0), CY[s.id]]);
-export const CAP_X: [number, number, number][] = [[40, 62, 0.67], [469, 498, 0.565]];
+export const CAP_X: [number, number, number][] = [[40, 62, 0.67], [469, 498, 0.6]];
 
 // ---------------- helpers ----------------
 /** eased piecewise keys [frame, ...values] */

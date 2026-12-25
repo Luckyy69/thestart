@@ -108,7 +108,7 @@ const CAP_WORDS = WORDS.filter((w) => w.s * 30 < TELL_WIN[0]).map((w) => {
 });
 export const CAP_ISSUES = CAP_WORDS.filter((w) => BOUNDS.some((B) => w.s < B / 30 - 0.005 && w.e > B / 30)).map((w) => `${w.w}@${Math.round(w.s * 30)}`);
 if (CAP_ISSUES.length) console.warn("fridge captions straddle a boundary:", CAP_ISSUES.join(" "));
-const capY = (f: number) => { for (const [a, b, y] of CAP_Y) if (f >= a && f < b) return y; return 0.78; };
+const capY = (f: number) => { if (f >= 469 && f < 498) return 0.808; for (const [a, b, y] of CAP_Y) if (f >= a && f < b) return y; return 0.78; };
 const capX = (f: number) => { for (const [a, b, x] of CAP_X) if (f >= a && f < b) return x; return 0.5; };
 /** the caption's soft dark halo everywhere (busy sets) */
 const capStrong = (_f: number) => true;
