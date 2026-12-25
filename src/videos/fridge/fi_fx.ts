@@ -1,7 +1,7 @@
 // OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story): round soft puffs only.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, BEAT, FORM, STG, FR0, ISL, IN, ARCH, SHOW, DREAM, DESK_Y, doorX, inFr, inShot, hash2, smooth, at, runX } from "./story";
+import { V3, FPS, BEAT, FORM, STG, ISL, IN, ARCH, SHOW, DREAM, DESK_Y, doorX, inFr, inShot, hash2, smooth, at, runX } from "./story";
 import { F, rgba } from "./fi_kit";
 import { camB, ndc, visH } from "./fi_cam";
 import { castOn, headAt, headScr } from "./fi_cast";
