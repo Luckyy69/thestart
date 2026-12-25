@@ -192,7 +192,7 @@ const crowdAct = (f: number, i: number): PigS => {
 const BLP = [4, 27, 66, 104, 182, 206, 216, 226, 559, 577, 634, 672, 690, 716, 750, 778];
 const partnerAct = (f: number): PigS | null => {
   const id = shotAt(f).id; if (![1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16, 17, 18].includes(id)) return null;
-  const P: V3 = id === 5 ? at(ROOF, PART[0], WALL.y, PART[2]) : id === 6 ? at(HOME, 1.41, -2 * FLOOR + 0.02, -0.42) : id === 11 || id === 12 ? at(DOOR, LOOK.x1 - 0.37, LOOK.y, -0.4) : id === 4 || id === 13 ? [PART[0] + 0.12, PART[1], PART[2]] : [...PART]; const o = PG("partner", "partner", P, { hat: [0, 0, 0], lid: 0.36 }); o.sq = 0.01 * Math.sin((f * 2 * Math.PI) / 24.6);
+  const P: V3 = id === 5 ? at(ROOF, PART[0], WALL.y, PART[2]) : id === 6 ? at(HOME, 1.41, -2 * FLOOR + 0.02, -0.42) : id === 11 || id === 12 ? at(DOOR, LOOK.x1 - 0.36, LOOK.y, -0.4) : id === 4 || id === 13 ? [PART[0] + 0.12, PART[1], PART[2]] : [...PART]; const o = PG("partner", "partner", P, { hat: [0, 0, 0], lid: 0.36 }); o.sq = 0.01 * Math.sin((f * 2 * Math.PI) / 24.6);
   if (id === 1 || id === 18) { const g = id === 18 ? f - TOTAL : f, L = BEAT.hatLand - TOTAL, F0 = BEAT.hatFall - TOTAL;
     o.yaw = seq(g, 0.6, [[L - 3, 0], [BEAT.turn1 + 4, 0], [14, 0.55], [24, 0], [48, -0.5]], 7, 0.05); o.look = [0.8 * o.yaw, 0];
     if (id === 18) { const k = smooth((g - L) / 4); o.lid = 0.12 + 0.24 * k; o.tuft = g < L - 1 ? 1 : 1 - smooth((g - L + 1) / 1.5); if (g < F0) o.hat = null; else { const u = clamp01((g - F0) / (L - F0)); o.hat = u < 1 ? [0.2 * Math.sin((1 - u) * 4.2) * (1 - u), 1.35 * (1 - u * u), 0.55 * Math.sin((1 - u) * 5) * (1 - u)] : [0, Math.max(0, 0.05 * Math.sin((g - L) * 0.7) * Math.exp(-(g - L) / 3)), ring(g, L, 0.07, 4, 0.9)]; } o.sq += ring(g, L, -0.12, 3.5, 0.8); o.look = [0.8 * o.yaw, g < L ? -0.7 * smooth((g - F0) / 3) : 0]; if (g < F0) o.yaw = 0.6; }
@@ -266,7 +266,7 @@ export const inShot = (id: number): Who[] => { if (id === 5) return ["bean"]; if
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
   if (id === 6) return w === "bean" ? at(HOME, 0.72, -2 * FLOOR - 0.7, -0.72) : at(HOME, 0.56, -FLOOR - 0.7, -0.72); if (w !== "bean") return [w === "pa" ? 2.45 : 3.2, STEPS[3][0], -6.3];
-  if (id === 11 || id === 12) return at(DOOR, LOOK.x0 + 0.33, LOOK.y - 0.72, -0.62);
+  if (id === 11 || id === 12) return at(DOOR, LOOK.x0 + 0.36, LOOK.y - 0.72, -0.62);
   return id === 5 ? at(ROOF, BEAN0[0], 0, 0) : [...BEAN0];
 };
 export const growOf = (_w: Who, _f: number) => 1;

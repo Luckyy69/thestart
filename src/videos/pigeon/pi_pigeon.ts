@@ -41,6 +41,8 @@ export const drawPigeon = (p: Pen, s: PigS, lt: number) => {
     else if (s.clue[0] > 0.02) glow(p, 0, -M(0.33), M(0.24), "#fff3c0", 0.75 * s.clue[0]);
   }); p.inkRing(body, 6, 6, 0.3);
   if (!(s.wR > 0.3 || s.wL > 0.3)) { if (s.reach < 0.02) wing(-1, s.wR); wing(1, s.wL); }
+  if (mom && s.reach > 0.02) { // her wing, broad and flat, over her child's head
+    const r = s.reach, an = lerp(0.07, 1.86, r) - 0.2 * s.pat; local(p, -M(0.16), -M(0.385), an, () => { const W0 = M(lerp(0.085, 0.118, r)), Wr = M(0.07), L = M(lerp(0.31, 0.45, r)), k = W0 * 0.6667, st = M(0.045) * r, Q: P2[] = [[-Wr, -M(0.03)], [Wr, -M(0.03)], [W0, L * 0.45], ...thru([W0, L - st - M(0.02)], [W0 - M(0.006), L - st - M(0.004)], [W0 - M(0.02), L - st], 4), [W0 - k, L - st], [W0 - k, L - M(0.012)], [W0 - k - M(0.014), L], [-W0 + k + M(0.014), L], [-W0 + k, L - M(0.012)], [-W0 + k, L - st * 0.7], ...thru([-W0 + M(0.02), L - st * 0.7], [-W0 + M(0.006), L - st * 0.7 - M(0.004)], [-W0, L - st * 0.7 - M(0.02)], 4), [-W0, L * 0.45]]; p.shadedFill(Q, mix(c0, c1, 0.1), c1, lt, L * 0.8, 0.35); p.clip(Q, () => { for (const y of [0.5, 0.68]) p.poly([[-W0 * 1.3, L * y], [W0 * 1.3, L * y], [W0 * 1.3, L * y + M(0.034)], [-W0 * 1.3, L * y + M(0.034)]], bar, 0); }); p.poly(Q, null, 5); }); }
   // THE HEAD: a broad soft block, no neck
   local(p, 0, -M(0.505), s.tilt, () => {
     const a = M(0.218), b = M(0.146), px = s.yaw * M(0.075), H = fluffy(sq(0, 0, a, b, 4.4), 0, 0, T); p.shadedFill(H, c0, c1, lt, a, 0.36); p.clip(H, () => { glow(p, Math.cos(lt) * a * 0.45, -b * 0.6, a * 0.8, mix(c0, WHITE, 0.45), 0.5); }); p.inkRing(H, 6, 6, 0.3);
@@ -57,8 +59,6 @@ export const drawPigeon = (p: Pen, s: PigS, lt: number) => {
       else if (s.tuft < 0.3) local(p, 0, -b * 0.98, 1.35, () => tuft(p, 0.5 + s.tuft, 1.1)); else local(p, hx * 0.2, -b * 0.99, 0.05, () => tuft(p, s.tuft * 1.25, 1.5)); }
     if (s.hat) local(p, M(s.hat[0]) + px * 0.35, -b * 0.8 - M(s.hat[1]), s.hat[2] - 0.03, () => detHat(p, M(0.215), lt, s.yaw));
   });
-  if (mom && s.reach > 0.02) { // her wing, broad and flat, over her child's head
-    const r = s.reach, an = lerp(0.07, 1.74, r) - 0.2 * s.pat; local(p, -M(0.2), -M(0.42), an, () => { const W0 = M(lerp(0.085, 0.118, r)), Wr = M(0.07), L = M(lerp(0.31, 0.42, r)), k = W0 * 0.6667, st = M(0.045) * r, Q: P2[] = [[-Wr, -M(0.03)], [Wr, -M(0.03)], [W0, L * 0.45], ...thru([W0, L - st - M(0.02)], [W0 - M(0.006), L - st - M(0.004)], [W0 - M(0.02), L - st], 4), [W0 - k, L - st], [W0 - k, L - M(0.012)], [W0 - k - M(0.014), L], [-W0 + k + M(0.014), L], [-W0 + k, L - M(0.012)], [-W0 + k, L - st * 0.7], ...thru([-W0 + M(0.02), L - st * 0.7], [-W0 + M(0.006), L - st * 0.7 - M(0.004)], [-W0, L - st * 0.7 - M(0.02)], 4), [-W0, L * 0.45]]; p.shadedFill(Q, mix(c0, c1, 0.1), c1, lt, L * 0.8, 0.35); p.clip(Q, () => { for (const y of [0.5, 0.68]) p.poly([[-W0 * 1.3, L * y], [W0 * 1.3, L * y], [W0 * 1.3, L * y + M(0.034)], [-W0 * 1.3, L * y + M(0.034)]], bar, 0); }); p.poly(Q, null, 5); }); }
   g.restore();
 };
 /** her satchel: a square bag that stands beside her on its own */
