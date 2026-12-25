@@ -77,15 +77,15 @@ const drawCake = (p: Pen, s: FS) => {
   rim(p, Q, lt, "rgba(255,248,214,0.7)"); face(p, s, 0.49, 0.088, 0.16, "#ffb060", "#9a3a3a", true);
 };
 // ---------------------------------------------------------------- THE MOLE (his feet = 0, 0; 0.96 wide, 1.0 high)
-type MS = Omit<Mole, "p" | "s" | "hop" | "roll"> & { lt: number };
+type MS = Omit<Mole, "p" | "s" | "hop" | "roll"> & { lt: number } & { fr: number };
 const drawMole = (p: Pen, s: MS) => {
   const lt = s.lt, C = s.chief ? "#6a5c9c" : "#8474b4", CD = s.chief ? "#382c68" : "#4a3c80", W = s.chief ? "#8e2f7e" : "#1a9a98", WD = s.chief ? "#54175a" : "#0c5a72", tx = 0.05 * s.turn;
   for (const sd of [-1, 1]) box(p, R(sd * 0.23 - 0.15, 0, sd * 0.23 + 0.15, 0.09, 0.03), "#ff9a8a", "#c85a6e", lt, 0.2);
   for (const sd of [-1, 1]) box(p, R(sd > 0 ? 0.41 : -0.56, 0.17, sd > 0 ? 0.56 : -0.41, 0.35, 0.05), "#ff9a8a", "#c85a6e", lt, 0.2);   // two broad flat square paws at the outer edge
   const Q = R(-0.46, 0.05, 0.46, 0.98, 0.2, 12); p.shadedFill(Q, C, CD, lt, M(0.62), 0.34);
   p.clip(Q, () => { p.poly(R(-0.6, 0.0, 0.6, 0.37, 0.001), W, I); p.poly(R(-0.6, 0.0, 0.6, 0.13, 0.001), "#ffd23a", I); glow(p, Math.cos(lt + Math.PI) * M(0.4), -M(0.2), M(0.4), WD, 0.6); const f = R(-0.31 + tx, 0.425, 0.31 + tx, 0.63, 0.1, 10); p.shadedFill(f, "#d8c8ec", "#a48cc8", lt, M(0.4), 0.3); }); rim(p, Q, lt, "rgba(230,220,255,0.6)"); p.poly(Q, null, I);
-  for (const sd of [-1, 1]) { const x = M(sd * 0.175 + tx), y = -M(0.71), q = rrect(x - M(0.135), y - M(0.105), x + M(0.135), y + M(0.105), M(0.03)); p.poly(q, "#f4f8ff", 0); p.clip(q, () => eye(p, x, y, M(0.088), M(0.088), s.look, s.lid, "#a898d0", 6, 0.56, s.happy)); p.poly(q, null, 21); p.poly(q, null, 9 * 1.0); p.g.lineWidth = 8; p.poly(q, null, 0); }
-  p.stroke([[M(tx - 0.045), -M(0.73)], [M(tx + 0.045), -M(0.73)]], 18);
+  for (const sd of [-1, 1]) { const x = M(sd * 0.175 + tx), y = -M(0.71), q = rrect(x - M(0.135), y - M(0.105), x + M(0.135), y + M(0.105), M(0.03)); p.poly(q, "#f4f8ff", 0); p.clip(q, () => eye(p, x, y, M(0.088), M(0.088), s.look, s.lid, "#a898d0", 6, 0.56, s.happy)); p.poly(q, null, 21 * s.fr); p.g.lineWidth = 8; p.poly(q, null, 0); }
+  p.stroke([[M(tx - 0.045), -M(0.73)], [M(tx + 0.045), -M(0.73)]], 18 * s.fr);
   for (const sd of [-1, 1]) { const x = M(sd * 0.175 + tx), by = -M(0.855 + 0.03 * s.brow); p.stroke(thru([x - M(0.07), by + M(0.006)], [x, by - M(0.01)], [x + M(0.07), by + M(0.006)], 10), 14, CD); }
   const nx = M(tx * 1.5), n = rrect(nx - M(0.085), -M(0.61), nx + M(0.085), -M(0.525), M(0.03), 8); box(p, n, "#ff7a94", "#c83a68", lt, 0.2); p.ell(nx - M(0.03), -M(0.588), M(0.024), M(0.009), rgba(WHITE, 0.8), 0);
   const my = -M(0.465); if (s.mouth === "grin") p.stroke(thru([nx - M(0.17), my - M(0.022)], [nx, my + M(0.04)], [nx + M(0.17), my - M(0.022)], 18), 12); else if (s.mouth === "o") p.poly(rrect(nx - M(0.034), my - M(0.016), nx + M(0.034), my + M(0.022), M(0.016), 8), FI_PAL.oMouth, 7); else if (s.mouth === "smile") p.stroke(thru([nx - M(0.08), my - M(0.01)], [nx, my + M(0.02)], [nx + M(0.08), my - M(0.01)], 14), 11); else p.stroke([[nx - M(0.07), my], [nx + M(0.07), my]], 11);
@@ -100,6 +100,6 @@ export const foodCards = (id: number, t: number, cam: CamInfo): Big[] => {
   const out: Big[] = [], f = F(t), B = camOf(id, f, cam), lt = lightOf(cam), q = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? rk(v, 150) : v));
   for (const o of folkAt(f)) { const { p: P, s: S, hop, roll, glow: _g, ...r } = o, s: FS = { ...r, lt }, lift = 0.36 * Math.abs(Math.sin(roll)); void _g;
     card(out, B, "food|" + q(s), [P[0], P[1] + (hop + lift) * S, P[2]], [-0.72, -0.05, 0.72, 1.3], roll, S, (p) => { const g = p.g; g.save(); g.scale(1 - 0.75 * s.sq, 1 + s.sq); DRAW[s.w](p, s); veil(p, s.dk); if (s.dk > 0.3) eyesOver(p, s); g.restore(); }); }
-  for (const o of molesAt(f)) { const { p: P, s: S, hop, roll, ...r } = o, s: MS = { ...r, lt }; card(out, B, "mole|" + q(s), [P[0], P[1] + (hop + 0.36 * Math.abs(Math.sin(roll))) * S, P[2]], [-0.74, -0.05, 0.74, 1.2], roll, S, (p) => { const g = p.g; g.save(); g.scale(1 - 0.75 * s.sq, 1 + s.sq); drawMole(p, s); g.restore(); }); }
+  for (const o of molesAt(f)) { const { p: P, s: S, hop, roll, ...r } = o, s: MS = { ...r, lt, fr: S > 0.8 ? 1 : S > 0.5 ? 0.75 : 0.42 }; card(out, B, "mole|" + q(s), [P[0], P[1] + (hop + 0.36 * Math.abs(Math.sin(roll))) * S, P[2]], [-0.74, -0.05, 0.74, 1.2], roll, S, (p) => { const g = p.g; g.save(); g.scale(1 - 0.75 * s.sq, 1 + s.sq); drawMole(p, s); g.restore(); }); }
   void cl; void local; void duskAt; return out;
 };

@@ -20,7 +20,7 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   weird: { shown: cut(8), mustardSeesItsHat: 238, lightFlickers: B.dim1, LIGHTOUT: B.dim2, clockShines: B.clock, folkLookAtEachOther: B.eyes, dive: [B.dive, end(8)] },
   archive: { shown: cut(9), counts: B.count.map((f, i) => ({ f, n: S.COUNT[i] })), FORTYSEVEN: B.empty, moleSighs: B.moleSigh },
   golden: { shown: cut(10), moleLooksUp: 334, sheetFloatsDown: [B.goldIn, B.goldRest], sheetTurns: [B.turn, B.cake], CAKE: B.cake, light: B.cake, drawersFlyOut: [B.cake + 1, B.cake + 12], molesJump: [B.jump, B.jump + 2, B.jump + 4], jumpPeriod: 13 },
-  show: { shown: cut(12), doors: [B.d1, B.d2, B.d3].map((f, i) => ({ up: f - 2, NOTHING: f, colour: S.DCOL[i] })), runs: [[B.run1, B.run1 + 8], [B.run2, B.run2 + 8]], close: cut(13), doorTrembles: [471, B.d4 - 2], goldDoorUp: B.d4, CAKE: B.cake4, beanHops: S.HOPS.map((h) => [h.f, h.f + h.n]) },
+  show: { shown: cut(12), doors: [B.d1, B.d2, B.d3].map((f, i) => ({ up: f - 2, NOTHING: f, boardSettles: f + 5, colour: S.DCOL[i] })), runs: [[B.run1, B.run1 + 8], [B.run2, B.run2 + 8]], close: cut(13), doorTrembles: [471, B.d4 - 2], goldDoorUp: B.d4, CAKE: B.cake4, beanHops: S.HOPS.map((h) => [h.f, h.f + h.n]) },
   runs: { shown: cut(14), doorsPassed: passed, STOP: B.stop, beanProud: [B.proud, B.proud + 6], tempted: B.tempt, givesIn: B.gives, lastDoorNOTHING: B.d6, sags: B.sag },
   phone: { shown: cut(16), lightsUp: B.phoneOn, beanSees: B.beanSees, hopsAgain: B.keep, close: cut(17), doorOpens: [B.door1, B.door2], NOTHING: [B.phone1, B.phone2], doorShuts: B.close1, beanSags: 641 },
   hungry: { shown: cut(18), folkPant: [cut(18), end(18)], pantPerFrame: 0.6, beanShakesHead: [B.shake, 684], leftoversYawns: 675 },
