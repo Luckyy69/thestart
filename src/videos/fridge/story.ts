@@ -17,8 +17,8 @@ export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
 
 /** the hook text: [line as parts [text, key word], size px at 1080] on the plain mint head of the fridge */
-export const HOOK_LINES: [[string, boolean][], number][] = [[[["YOU OPEN IT", false]], 100], [[["AGAIN?!", true]], 160]];
-export const HOOK_OUT = 60, HOOK_TOP = 0.128, HOOK_X = 0.52;
+export const HOOK_LINES: [[string, boolean][], number][] = [[[["YOU OPEN IT", false]], 100], [[["AGAIN?!", true]], 150]];
+export const HOOK_OUT = 60, HOOK_TOP = 0.117, HOOK_X = 0.6;
 export const HOOK_PULSE = [14];
 export const CAP_OFF: [number, number] = [0, 0];
 /** THE LOOP grid: 828 frames = 72 beats = 18 bars of 4/4 at 156.52 BPM; beat k starts at frame k * 11.5 = sample k * 18400. The fridge folk dance on it. */
@@ -75,7 +75,7 @@ export const shotAt = (f: number) => SHOTS[viewsAt(f)[0].id - 1];
 /** THE CAPTION HEIGHT per shot (allowed .74 - .81) and the caption's middle */
 const CY: Record<number, number> = { 1: 0.81, 2: 0.79, 3: 0.8, 4: 0.79, 5: 0.8, 6: 0.79, 7: 0.79, 8: 0.8, 9: 0.79, 10: 0.79, 11: 0.79, 12: 0.79, 13: 0.79, 14: 0.79, 15: 0.79, 16: 0.79, 17: 0.79, 18: 0.8, 19: 0.8, 20: 0.79 };
 export const CAP_Y: [number, number, number][] = SHOTS.map((s) => [s.a, s.b + (s.b === TOTAL ? 1 : 0), CY[s.id]]);
-export const CAP_X: [number, number, number][] = [[40, 62, 0.62], [469, 498, 0.6]];
+export const CAP_X: [number, number, number][] = [[40, 62, 0.67], [469, 498, 0.66]];
 
 // ---------------- helpers ----------------
 /** eased piecewise keys [frame, ...values] */
@@ -210,7 +210,7 @@ export const folkAt = (f: number): Food[] => {
   if (id === 6) { const o = innocent(F0("cheese", inn([0, 0, 0.3]), 1), f); o.lid = lidEnv(f, 156, 1, 1, 1); o.look = [k1(f, [[164, 0], [165.5, 0.95], [168, 0.95], [169.5, 0]]), k1(f, [[164, 0], [165.5, 0.7], [168, 0.7], [169.5, 0]])]; o.cheek = 0.8 + 0.2 * Math.sin(f * 0.6); o.sq = 0.02 * Math.sin(f * 0.6) + ring(f, 153, -0.05, 3, 1); o.mk = 1; o.eyeK = 0.4 + 0.4 * win(f, 162, 172, 1, 3); o.sweat = 0; return [o]; }
   if (id === 7) { const g = growAt(f), o = F0("cheese", at(DREAM, 0.42, g.y, -1.5), g.s, {}); o.mouth = f < BEAT.food ? "smile" : g.k > 0.5 ? "smile" : "tight"; o.mk = 1; o.brow = g.k > 0.5 ? 0.6 : 0.8; o.lid = g.k > 0.8 ? 0.28 : lidEnv(f, 184, 1, 1, 1); o.look = g.k > 0.5 ? [-0.55, 0.75] : [k1(f, [[173, 0], [188, 0], [190, -0.8], [198, -0.8], [201, 0]]), 0]; o.sq = g.sq; o.crown = g.crown; o.eyeK = f > 202 && g.k < 0.5 ? 0.6 : 0.1; return [o]; }
   if (id === 8 || id === 18) {
-    const dk = id === 8 ? 0.62 * (1 - lampAt(f)) : 0, e = smooth((f - BEAT.eyes) / 2) * (1 - smooth((f - 268) / 2)), c = innocent(F0("cheese", inFr([id === 18 ? -0.12 : 0.02, 0, 0.32]), STG.k), f), m = innocent(F0("mustard", inFr([0.92, 0, 0.2]), STG.k, { hat: 1 }), f); c.dk = m.dk = dk; c.lid = m.lid = 0;
+    const dk = id === 8 ? 0.34 * (1 - lampAt(f)) : 0, e = smooth((f - BEAT.eyes) / 2) * (1 - smooth((f - 268) / 2)), c = innocent(F0("cheese", inFr([id === 18 ? -0.12 : 0.02, 0, 0.32]), STG.k), f), m = innocent(F0("mustard", inFr([0.92, 0, 0.2]), STG.k, { hat: 1 }), f); c.dk = m.dk = dk; c.lid = m.lid = 0;
     if (id === 8) { c.lid = lidEnv(f, 240, 1, 1, 1); c.sq = 0.015 * Math.sin(f * 0.7); c.cheek = 0.7; c.look = [0.95 * e, 0]; m.look = [-0.95 * e, 0]; m.eyeK = 0.5; if (f > 246) { c.eyeK = m.eyeK = 0.8; } if (f < 246) m.look = [k1(f, [[232, 0], [238, 0], [239.5, 0], [240, 0]]), k1(f, [[236, 0], [238, -0.9], [243, -0.9], [245, 0]])]; return [m, c]; }
     pant(c, f); c.look = [k1(f, [[653, -0.6], [668, -0.6], [671, 0.9], [676, 0.9], [679, -0.6]]), 0]; pant(m, f + 3); m.mouth = "tight"; m.look = [k1(f, [[653, -0.6], [672, -0.6], [674, -0.9]]), 0]; const l = innocent(F0("leftovers", inFr([1.0, STAGE.h, -0.68]), STG.k), f); l.lid = 0.55 + 0.4 * lidEnv(f, 675, 2, 5, 3); l.sq = 0.03 * Math.sin(f * 0.3); l.look = [-0.6, 0]; l.mouth = "flat"; return [l, m, c];
   }
@@ -259,8 +259,8 @@ export const COUNT = [12, 23, 34, 41, 46, 47];
 export const sheetAt = (f: number): { n: number; hit: number; k: number } => { let i = -1; BEAT.count.forEach((c, j) => { if (f >= c) i = j; }); const e = i < 0 ? 0 : BEAT.count[i]; return { n: i < 0 ? 0 : COUNT[i], hit: i < 0 ? 0 : (i === 5 ? 1.5 : 1) * ring(f, e, 1, 3, 1.1), k: i < 0 ? 0 : 1 + (i === 5 ? 0.14 : 0.08) * Math.exp(-(f - e) / 2.5) }; };
 /** THE GOLDEN SHEET: x, y of its middle (archive metres), rz (sway), ry = turned round (pi = its plain back), k = its light */
 export const goldSheetAt = (f: number): { on: boolean; x: number; y: number; rz: number; ry: number; k: number } => {
-  const id = shotAt(f).id; if (id === 10) { const u = clamp01((f - 333) / (BEAT.goldRest - 333)), v = 1 - Math.pow(1 - u, 1.6), a = (f - 337) * 0.2, d = 1 - 0.7 * smooth((f - 345) / 18); return { on: true, x: 0.34 * Math.sin(a) * d, y: 4.0 - 1.62 * v + 0.05 * Math.abs(Math.cos(a)), rz: -0.2 * Math.cos(a) * d, ry: Math.PI, k: 0.5 }; }
-  if (id === 11) { const t = smooth((f - BEAT.turn) / (BEAT.cake - BEAT.turn)); return { on: true, x: 0.03 * Math.sin((f - 367) * 0.2) * (1 - t), y: 2.52 + 0.03 * Math.sin((f - 367) * 0.16) + 0.06 * Math.exp(-Math.max(0, f - BEAT.cake) / 4) * (f >= BEAT.cake ? 1 : 0), rz: 0.05 * Math.sin((f - 367) * 0.2) * (1 - t), ry: Math.PI * (1 - t), k: 0.5 + 0.5 * smooth((f - BEAT.cake + 1) / 2) }; }
+  const id = shotAt(f).id; if (id === 10) { const u = clamp01((f - 333) / (BEAT.goldRest - 333)), v = 1 - Math.pow(1 - u, 1.6), a = (f - 337) * 0.2, d = 1 - 0.7 * smooth((f - 345) / 18); return { on: true, x: 0.16 * Math.sin(a) * d, y: 4.0 - 1.5 * v + 0.05 * Math.abs(Math.cos(a)), rz: -0.2 * Math.cos(a) * d, ry: Math.PI, k: 0.5 }; }
+  if (id === 11) { const t = smooth((f - BEAT.turn) / (BEAT.cake - BEAT.turn)); return { on: true, x: 0.03 * Math.sin((f - 367) * 0.2) * (1 - t), y: 2.86 + 0.03 * Math.sin((f - 367) * 0.16) + 0.06 * Math.exp(-Math.max(0, f - BEAT.cake) / 4) * (f >= BEAT.cake ? 1 : 0), rz: 0.05 * Math.sin((f - 367) * 0.2) * (1 - t), ry: Math.PI * (1 - t), k: 0.5 + 0.5 * smooth((f - BEAT.cake + 1) / 2) }; }
   return { on: false, x: 0, y: 0, rz: 0, ry: 0, k: 0 };
 };
 /** the drawers of the archive wall slide out in a wave (m) (column i, row r) */
@@ -284,7 +284,7 @@ export const showGoldAt = (f: number, i: number): number => (shotAt(f).id === 13
 export const phoneAt = (f: number): { on: number; door: number; label: number; hop: number } => { const id = shotAt(f).id, D = (e: number, c: number) => clamp01(whip(f, e, 5, 0, 0)) * (1 - smooth((f - c) / 5)); if (id === 16) return { on: smooth((f - BEAT.phoneOn) / 3), door: 0, label: 0, hop: 0.05 * Math.abs(Math.sin(clamp01((f - BEAT.phoneOn) / 6) * Math.PI)) + 0.035 * Math.abs(Math.sin(clamp01((f - BEAT.keep + 1) / 5) * Math.PI)) }; if (id !== 17) return { on: 0, door: 0, label: 0, hop: 0 };
   const l = f < BEAT.close1 ? pop(f, BEAT.phone1, 4) * (1 - smooth((f - BEAT.close1 + 3) / 3)) : pop(f, BEAT.phone2, 4); return { on: 1, door: D(BEAT.door1, BEAT.close1) + D(BEAT.door2, 999), label: l, hop: 0.03 * Math.abs(Math.sin(clamp01((f - BEAT.phone1) / 5) * Math.PI)) + 0.03 * Math.abs(Math.sin(clamp01((f - BEAT.phone2) / 5) * Math.PI)) }; };
 /** the studio: 0..1 the rows slide in; the sign's pop; the lamps */
-export const studioAt = (f: number): { on: boolean; rows: number; sign: number; hot: number } => ({ on: shotAt(f).id === 19, rows: whip(f, 689, 9, 0.03, 0.06), sign: pop(f, BEAT.sign, 6), hot: 0.25 + 0.75 * smooth((f - BEAT.flash) / 2) });
+export const studioAt = (f: number): { on: boolean; rows: number; sign: number; hot: number } => ({ on: shotAt(f).id === 19, rows: whip(f, 689, 9, 0.03, 0.06), sign: shotAt(f).id === 19 ? pop(f, BEAT.sign, 6) : 0, hot: 0.25 + 0.75 * smooth((f - BEAT.flash) / 2) });
 
 // ================================================================ THE CAST ================================================================
 export type Folk = "bean";
@@ -402,16 +402,16 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 };
 const K = (x: number, y = 0, z = 0): V3 => [x, y, z], I = (x: number, y = 0, z = 0): V3 => at(IN, x, y, z), A = (x: number, y = 0, z = 0): V3 => at(ARCH, x, y, z);
 /** the camera of the hook = the end of the film: BEAN left, the open fridge right */
-const CAM1 = (f: number, w: number, ease?: CK["ease"]) => FR(f, K(0), w, 0.475, 40, 0, { cy: 1.08, sx: -0.232, ease });
+const CAM1 = (f: number, w: number, ease?: CK["ease"]) => FR(f, K(0), w, 0.485, 40, 0, { cy: 1.08, sx: -0.232, ease });
 const track = (a: number, b: number, w: number, fy: number, o: { yaw?: number; cy?: number; sx?: number }, lead = 0): CK[] => { const out: CK[] = []; for (let f = a; f <= b; f += 1) { const q = Math.min(f, b - 0.001); let x = 0; for (let i = 0; i < 4; i++) x += runX(Math.max(a, q - i)) / 4; out.push(FR(f, at(SHOW, x + lead, 0, 0), w, fy, 40, o.yaw ?? 0, { cy: o.cy, sx: o.sx, ease: "lin" })); } return out; };
 export const CAMS: Record<number, CK[]> = {
   1: [CAM1(0, 1.2), CAM1(40, 1.16, "push")],
   2: [FR(40, FRONT, 1.04, 0.52, 40, 0, { cy: 1.3, sx: -0.42 }), FR(62, FRONT, 0.98, 0.52, 40, 0, { cy: 1.3, sx: -0.44, ease: "push" })],
-  3: [FR(62, K(0), 1.56, 0.46, 40, -13, { cy: 1.0, sx: -0.24 }), FR(91, K(0), 1.5, 0.46, 40, -13, { cy: 1.0, sx: -0.24, ease: "push" })],
+  3: [FR(62, K(0), 1.5, 0.46, 40, -7, { cy: 1.0, sx: -0.26 }), FR(91, K(0), 1.44, 0.46, 40, -7, { cy: 1.0, sx: -0.26, ease: "push" })],
   4: [FR(91, I(0), 2.5, 0.6, 40, 0, { hy: 0.4, cy: 0.75 }), FR(98, I(0), 2.45, 0.6, 40, 0, { hy: 0.4, cy: 0.75, ease: "lin" }), FR(106, I(0), 2.98, 0.6, 40, 0, { hy: 0.4, cy: 0.75 }), FR(136, I(0), 2.86, 0.6, 40, 0, { hy: 0.4, cy: 0.75, ease: "lin" })],
-  5: [FR(136, at(POV, 0, 0, -1.05), 1.1, 0.46, 40, 0, { cy: 1.15 }), FR(153, at(POV, 0, 0, -1.05), 1.02, 0.46, 40, 0, { cy: 1.15, ease: "push" })],
-  6: [FR(153, I(0.1), 1.9, 0.55, 40, -10, { hy: 0.38, cy: 0.6 }), FR(173, I(0.1), 1.8, 0.55, 40, -10, { hy: 0.38, cy: 0.6, ease: "push" })],
-  7: [FR(173, at(DREAM, 0, 0, 0), 1.56, 0.47, 40, 0, { cy: 1.1 }), FR(207, at(DREAM, 0, 0, 0), 1.5, 0.47, 40, 0, { cy: 1.1, ease: "push" }), FR(215, at(DREAM, 0.12, 0, 0), 2.35, 0.6, 40, 0, { cy: 1.5, ease: "hit" }), FR(226, at(DREAM, 0.12, 0, 0), 2.3, 0.6, 40, 0, { cy: 1.5, ease: "lin" }), FR(232, at(DREAM, 0, 0, 0), 1.6, 0.47, 40, 0, { cy: 1.1 })],
+  5: [FR(136, at(POV, 0, 0, -1.05), 1.1, 0.44, 40, 0, { cy: 1.15 }), FR(153, at(POV, 0, 0, -1.05), 1.02, 0.44, 40, 0, { cy: 1.15, ease: "push" })],
+  6: [FR(153, I(0.1), 1.86, 0.465, 40, -6, { hy: 0.38, cy: 0.6 }), FR(173, I(0.1), 1.78, 0.465, 40, -6, { hy: 0.38, cy: 0.6, ease: "push" })],
+  7: [FR(173, at(DREAM, -0.07, 0, 0), 1.5, 0.46, 40, 0, { cy: 1.1 }), FR(207, at(DREAM, -0.07, 0, 0), 1.44, 0.46, 40, 0, { cy: 1.1, ease: "push" }), FR(215, at(DREAM, 0.17, 0, 0), 2.45, 0.59, 40, 0, { cy: 1.0, ease: "hit" }), FR(226, at(DREAM, 0.17, 0, 0), 2.4, 0.59, 40, 0, { cy: 1.0, ease: "lin" }), FR(232, at(DREAM, -0.07, 0, 0), 1.55, 0.46, 40, 0, { cy: 1.1 })],
   8: [FR(232, K(0), 1.5, 0.49, 40, 11, { cy: 1.2, sx: -0.22 }), FR(269, K(0), 1.42, 0.49, 40, 11, { cy: 1.2, sx: -0.22, ease: "push" }), FR(275, K(0), 0.7, 0.55, 40, 5, { cy: 1.35, hy: 1.42, sx: 0.02, ease: "dive" })],
   9: [FR(275, A(0, DESK_Y), 2.2, 0.57, 40, 0, { hy: 0.5, cy: 0.75 }), FR(331, A(0, DESK_Y), 2.04, 0.57, 40, 0, { hy: 0.5, cy: 0.75, ease: "push" })],
   10: [FR(331, A(0, DESK_Y), 2.0, 0.6, 40, 14, { hy: 0.5, cy: 0.3 }), FR(367, A(0, DESK_Y), 1.94, 0.6, 40, 14, { hy: 0.5, cy: 0.3, ease: "push" })],
@@ -420,10 +420,10 @@ export const CAMS: Record<number, CK[]> = {
   13: [FR(469, at(SHOW, 3 * DR.p - 0.5, 0, 0), 1.14, 0.56, 40, 0, { cy: 1.35, sx: -0.44 }), FR(498, at(SHOW, 3 * DR.p - 0.5, 0, 0), 1.08, 0.56, 40, 0, { cy: 1.35, sx: -0.46, ease: "push" })],
   14: track(498, 528, 2.35, 0.43, { yaw: 17, cy: 1.15, sx: -0.1 }),
   15: track(528, 566, 2.0, 0.375, { yaw: -9, cy: 1.0 }),
-  16: [FR(566, at(BED, 0, 0, 0), 1.56, 0.47, 40, 0, { cy: 1.15 }), FR(610, at(BED, 0, 0, 0), 1.48, 0.47, 40, 0, { cy: 1.15, ease: "push" })],
-  17: [FR(610, at(BED, 0.06, 0, 0), 1.22, 0.45, 40, -13, { cy: 1.2 }), FR(653, at(BED, 0.06, 0, 0), 1.16, 0.45, 40, -13, { cy: 1.2, ease: "push" })],
-  18: [FR(653, K(0), 1.34, 0.47, 40, -11, { cy: 1.3, sx: 0.23 }), FR(689, K(0), 1.28, 0.47, 40, -11, { cy: 1.3, sx: -0.23, ease: "push" })],
-  19: [FR(689, K(STG.x, 0, 0.12), 2.3, 0.55, 40, 0, { cy: 1.1 }), FR(728, K(STG.x, 0, 0.12), 2.16, 0.55, 40, 0, { cy: 1.1, ease: "push" })],
+  16: [FR(566, at(BED, 0.02, 0, 0), 1.48, 0.46, 40, 0, { cy: 1.15 }), FR(610, at(BED, 0.02, 0, 0), 1.42, 0.46, 40, 0, { cy: 1.15, ease: "push" })],
+  17: [FR(610, at(BED, 0.07, 0, 0), 1.34, 0.45, 40, -7, { cy: 1.2 }), FR(653, at(BED, 0.07, 0, 0), 1.28, 0.45, 40, -7, { cy: 1.2, ease: "push" })],
+  18: [FR(653, K(0), 1.34, 0.45, 40, -7, { cy: 1.1, sx: -0.24 }), FR(689, K(0), 1.28, 0.45, 40, -7, { cy: 1.1, sx: -0.24, ease: "push" })],
+  19: [FR(689, K(STG.x, 0, 0.12), 2.24, 0.55, 40, 0, { cy: 1.1 }), FR(728, K(STG.x, 0, 0.12), 2.12, 0.55, 40, 0, { cy: 1.1, ease: "push" })],
   20: [CAM1(728, 1.56), CAM1(812, 1.5, "push"), CAM1(828, 1.2, "in")],
 };
 const mix3 = mix;

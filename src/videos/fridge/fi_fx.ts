@@ -53,8 +53,6 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 13) roll(at(SHOW, doorX(3), 0.95, -1.3), 0.8, 0.3, f - BEAT.d4 - 3, 21, 4, 0.03, 1, "gold");
   if (id === 14) for (let i = 0; i < 5; i++) { const n = 10, a = (f + i * 2) % n, k = a / n; pf(at(SHOW, runX(f - a) - 0.12 - 0.05 * i, 0.07 + 0.06 * k, 0.06), 0.2 * (0.6 + 0.7 * k), i, smooth(k * 4) * (1 - smooth((k - 0.4) / 0.6)), 0.75, "white"); }
   if (id === 15) { roll(at(SHOW, doorX(14) + 0.1, 0.03, 0.12), 0.5, 0.24, f - BEAT.stop, 23, 4, 0.03, 1, "white"); roll(at(SHOW, doorX(15), 0.04, -0.98), 0.7, 0.2, f - BEAT.d6 + 1, 25, 2, 0.03, 1, "white"); }
-  // ---- the fridge shuts
-  if (id === 3 || id === 20) for (const e of id === 3 ? [BEAT.shut] : [BEAT.shut2, BEAT.slam]) roll([FR0.x0 + 0.34, 1.0, FR0.z + 0.2], 0.5, 0.18, f - e, e, 3, 0.03, 1, "night");
   if (id === 20) { const c = inFr([0.32, 0.85, -0.4]); roll(c, 0.42, 0.13, f - BEAT.cakeOut - 6, 27, 3, 0.02, 1, "gold"); }
   void STG; void ISL;
   return out;

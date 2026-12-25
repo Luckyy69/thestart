@@ -20,9 +20,11 @@ const pxMat = (pull: number, k: number) => { const key = `${pull}|${k}`; let m =
   void main() { vec4 v = modelViewMatrix * vec4( position, 1.0 ); vec3 n = normalize( normalMatrix * hn ); float d = max( 0.05, -v.z ); vec2 e = ( n.xy + v.xy / d * n.z ) * vec2( projectionMatrix[0][0] * 1080.0, projectionMatrix[1][1] * 1920.0 ); float l = length( e );
     vec4 c = projectionMatrix * v; float w = k * mix( 5.0, 2.5, clamp( log( d / 6.0 ) / log( 105.0 / 6.0 ), 0.0, 1.0 ) ); if ( l > 1e-5 ) c.xy += e / l * w * 2.0 / vec2( 1080.0, 1920.0 ) * c.w;
     float z1 = -max( 0.05, d - pull ); c.z = ( projectionMatrix[2][2] * z1 + projectionMatrix[3][2] ) / -z1 * c.w; gl_Position = c; }`, fragmentShader: `void main() { gl_FragColor = vec4( 0.0016, 0.0012, 0.0026, 1.0 ); }` }); PXL.set(key, m); } return m; };
-export const outline = (ms: THREE.Mesh[], pull = 0, k = 1) => { for (const m of ms) {
+export const outline = (ms: THREE.Mesh[], pull = 0, k = 1, flatFront = false) => { for (const m of ms) {
   const g = m.geometry, p = g.getAttribute("position"), n = g.getAttribute("normal"), S = new Map<string, [number, number, number]>(), key = (i: number) => `${Math.round(p.getX(i) * 2e3)},${Math.round(p.getY(i) * 2e3)},${Math.round(p.getZ(i) * 2e3)}`, hn = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) { const q = key(i), s = S.get(q) ?? [0, 0, 0]; s[0] += n.getX(i); s[1] += n.getY(i); s[2] += n.getZ(i); S.set(q, s); }
   for (let i = 0; i < p.count; i++) { const s = S.get(key(i))!, l = Math.hypot(...s) || 1; hn[3 * i] = s[0] / l; hn[3 * i + 1] = s[1] / l; hn[3 * i + 2] = s[2] / l; }
-  g.setAttribute("hn", new THREE.BufferAttribute(hn, 3)); m.layers.set(NOINK); const h = new THREE.Mesh(g, pxMat(pull, k)); h.frustumCulled = false; h.matrixAutoUpdate = false; h.layers.set(NOINK); m.add(h);
+  g.setAttribute("hn", new THREE.BufferAttribute(hn, 3)); m.layers.set(NOINK); let hg = g; if (flatFront) { // a wide flat front with a hole has needle-thin triangles: they turn over when pushed out, so the front never belongs to the contour
+    hg = g.clone(); const ix = g.index, N = ix ? ix.count : p.count, at = (i: number) => (ix ? ix.getX(i) : i), keep: number[] = []; for (let i = 0; i < N; i += 3) { const t = [at(i), at(i + 1), at(i + 2)]; if (!t.every((v) => n.getZ(v) > 0.995)) keep.push(...t); } hg.setIndex(keep); }
+  const h = new THREE.Mesh(hg, pxMat(pull, k)); h.frustumCulled = false; h.matrixAutoUpdate = false; h.layers.set(NOINK); m.add(h);
 } };
