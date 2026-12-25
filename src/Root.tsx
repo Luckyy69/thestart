@@ -110,6 +110,7 @@ import { PapercutShort, PAPERCUT_FRAMES } from "./videos/papercut/Papercut";
 import { WaffleShort, WAFFLE_FRAMES } from "./videos/waffle/Waffle";
 import { ShoutShort, SHOUT_FRAMES } from "./videos/shout/Shout";
 import { YoutooShort, YOUTOO_FRAMES } from "./videos/youtoo/Youtoo";
+import { FridgeShort, FRIDGE_FRAMES } from "./videos/fridge/Fridge";
 import { UmmShort, UMM_FRAMES } from "./videos/umm/Umm";
 import { CliffShort, CLIFF_FRAMES } from "./videos/cliff/Cliff";
 import { ClockShort, CLOCK_FRAMES } from "./videos/clock/Clock";
@@ -279,6 +280,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="PapercutShort" component={PapercutShort} durationInFrames={PAPERCUT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="WaffleShort" component={WaffleShort} durationInFrames={WAFFLE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShoutShort" component={ShoutShort} durationInFrames={SHOUT_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="FridgeShort" component={FridgeShort} durationInFrames={FRIDGE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="YoutooShort" component={YoutooShort} durationInFrames={YOUTOO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="UmmShort" component={UmmShort} durationInFrames={UMM_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CliffShort" component={CliffShort} durationInFrames={CLIFF_FRAMES} fps={30} width={1080} height={1920} />
