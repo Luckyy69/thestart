@@ -99,7 +99,7 @@ const buns = (p: Pen, s: HeadS, band: string) => { for (const sd of [-1, 1]) { c
 const backHead = (p: Pen, s: HeadS, hp: P2[]) => { const c = FOLK[s.who][3], g = p.g; p.gradFill(hp, c, mul(c, SH_HAIR), s.lt, 0.35); p.clip(hp, () => { g.lineCap = "round"; p.stroke(thru([-0.82 * a, -0.1 * a], [-0.72 * a, -0.6 * a], [-0.24 * a, -0.86 * a], 10), 0.1 * a, rgba(FOLK[s.who][4], 0.7)); }); p.inkRing(hp, 6, thickAngle(s.lt), 0.4);
   // slept on: the crown pressed flat on the right, one broad wave sticks up on the left
   const c2 = mul(c, SH_HAIR), sw = s.hl, U = (x: number, y: number): P2 => [(x + sw * 0.5 * Math.max(0, -y - 0.9)) * a, y * a], T0: P2[] = [...thru(U(0.36, -0.94), U(0.1, -1.42), U(-0.42, -1.46), 12), ...thru(U(-0.42, -1.46), U(-0.9, -1.46), U(-1.12, -1.02), 12).slice(1), ...thru(U(-1.12, -1.02), U(-0.8, -1.1), U(-0.52, -0.82), 10).slice(1)]; p.gradFill([...T0, U(0, -0.8)], c, c2, s.lt, 0.3); p.stroke(T0, 5.5); p.stroke(thru(U(0.12, -1.06), U(-0.2, -1.26), U(-0.68, -1.24), 12), 0.08 * a, rgba("#c07a48", 0.9));
-  for (const [x, y] of [[-0.42, 0.3], [0.06, 0.42], [0.46, 0.26]]) p.stroke(thru([(x - 0.16) * a, (y - 0.1) * a], [x * a, (y + 0.03) * a], [(x + 0.16) * a, (y - 0.02) * a], 8), 5, rgba("#3f2014", 0.6)); };
+};
 const hairFront = (p: Pen, s: HeadS) => {
   const P0 = SPEC[s.who], st = P0.style, sw = s.hl * a * 0.5;
   if (st === "bean") { beanHair(p, s, s.tuft); return; }
