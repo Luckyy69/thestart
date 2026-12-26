@@ -45,7 +45,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 7) roll(at(SORT, 0, BELT.y + 0.02, 0.72), 0.86, 0.22, f - BEAT.bubLand, 5, 3, 0.03, 1, "white");
   if (id === 9) { roll(at(SORT, 0, BELT.y + 0.02, 0.72), 0.94, 0.28, f - BEAT.recorded, 7, 4, 0.03, 1, "white"); }
   if (id === 10) roll(at(SHELF, 0.52, 1.54, 0.12), 0.8, 0.16, f - BEAT.bubShelf, 9, 2, 0.02, 1, "white");
-  if (id === 13) { roll(at(BTN, 0, BT.y0 + 0.02, -0.3), 1.24, 0.16, f - BEAT.replay, 11, 3, 0.03, 1, "gold"); for (let i = 0; i < 4; i++) { const n = 9, q = f - BEAT.bubGo - i * 2; if (q >= 0 && q < n) pf(at(BTN, 0.85 + 0.07 * (i % 2 ? 1 : -1), BELT.y + 0.1 + 0.03 * q, 0.42), 0.34 * (0.6 + 0.8 * (q / n)), i, 1 - smooth((q / n - 0.3) / 0.7), 0.75, "white"); } }
+  if (id === 13) { roll(at(BTN, 0, BT.y0 + 0.02, -0.3), 1.24, 0.16, f - BEAT.replay, 11, 3, 0.03, 1, "gold"); for (let i = 0; i < 4; i++) { const n = 9, q = f - BEAT.bubGo - 3 - i * 2; if (q >= 0 && q < n) pf(at(BTN, 0.85 + 0.07 * (i % 2 ? 1 : -1), BELT.y + 0.1 + 0.03 * q, 0.42), 0.34 * (0.6 + 0.8 * (q / n)), i, 1 - smooth((q / n - 0.3) / 0.7), 0.75, "white"); } }
   if (id === 16) { roll(at(CAMP, 0.1, CNT.y + 0.02, 0.8), 0.3, 0.1, f - BEAT.boxLands, 15, 3, 0.02, 1, "white"); }
   return out;
 };
