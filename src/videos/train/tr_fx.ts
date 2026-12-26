@@ -42,8 +42,8 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
       pf([c[0] + sd * (w * (0.5 - 0.1 * h(7)) + run * e), c[1] + r * 0.62 + up * e, c[2] + dz * (0.4 + 0.9 * h(8))], r * 2.3, seed + j + (sd > 0 ? 2 : 0) + (big ? 0 : 1), Math.min(1, (g + 1) / 2) * (1 - smooth((k - 0.35) / 0.65)), big ? 0.74 : 0.86, tn);
     }
   };
-  if (id === 9) roll(at(DESK, 0.34, TABLE.y + 0.01, 0.5), 0.5, 0.26, f - BEAT.thump, 5, 4, 0.03, 1, "white");
-  if (id === 10) roll(at(STAGE, 0.88, POD.y + 0.11, 0.12), 0.4, 0.2, f - BEAT.win, 9, 3, 0.02, 1, "gold");
+  if (id === 9) roll(at(DESK, 0.36, TABLE.y + 0.01, 0.5), 0.5, 0.26, f - BEAT.thump, 5, 4, 0.03, 1, "white");
+  if (id === 10) roll(at(STAGE, 0.84, POD.y + 0.11, 0.12), 0.4, 0.2, f - BEAT.win, 9, 3, 0.02, 1, "gold");
   if (id === 13) for (let i = 0; i < 7; i++) { const n = 9, q = f - BEAT.launch - Math.floor(i / 2); if (q >= 0 && q < n + 4) pf(at(PLAT, -0.36 + 0.09 * (i - 3) + (i - 3) * 0.02 * q, 1.86 + 0.05 * q + 0.03 * (i % 2), -0.08), 0.26 * (0.6 + 0.8 * (q / n)), i, 1 - smooth((q / n - 0.4) / 0.8), 0.75, "white"); }
   if (id === 14) for (let i = 0; i < 5; i++) { const n = 14, q = (f * 1.0 + i * 2.8) % n; pf(at(LAND, -1.02 - 0.05 * q, RAIL + 0.1 + 0.012 * q, 0.1), 0.3 * (0.5 + 0.7 * (q / n)), i, Math.min(1, q / 2) * (1 - smooth((q / n - 0.4) / 0.6)), 0.7, "gold"); }
   return out;

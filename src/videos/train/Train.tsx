@@ -114,7 +114,7 @@ const capX = (f: number) => { for (const [a, b, x] of CAP_X) if (f >= a && f < b
 const capStrong = (_f: number) => true;
 
 /** off: in the dive, and as soon as the comment bubble comes */
-const capsOn = (f: number) => !(f >= CAP_OFF[0] && f < CAP_OFF[1]) && !(f >= 157 && f < 161) && f < BEAT.bubble - 3;   // (157-161: the dive into the hat)
+const capsOn = (f: number) => !(f >= CAP_OFF[0] && f < CAP_OFF[1]) && !(f >= 155 && f < 161) && f < BEAT.bubble - 3;   // (155-161: the dive into the hat)
 
 export const TrainShort: React.FC = () => {
   const f = useStoryFrame();
