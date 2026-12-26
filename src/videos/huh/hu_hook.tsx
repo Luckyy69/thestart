@@ -2,9 +2,9 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { hookTextState } from "../common/HookText";
-import { HOOK_LINES, HOOK_OUT, HOOK_TOP, HOOK_X, HOOK_PULSE, smooth } from "./story";
+import { HOOK_LINES, HOOK_OUT, HOOK_TOP, HOOK_X, HOOK_PULSE, BEAT, smooth } from "./story";
 export const Hook: React.FC = () => {
-  const f = useCurrentFrame(), { width } = useVideoConfig(), k = width / 1080, S = hookTextState(f, HOOK_OUT, 8, 7); if (!S.visible) return null;
+  const f0 = useCurrentFrame(), f = f0 >= BEAT.swap ? 0 : f0, { width } = useVideoConfig(), k = width / 1080, S = hookTextState(f, HOOK_OUT, 8, 7); if (!S.visible) return null;
   const d = f - HOOK_PULSE[0], KEY = [[0, 1], [2, 1.06], [5, 0.98], [8, 1.02], [12, 1]]; let q = 1; if (d >= 0 && d < 12) { let i = 0; while (i < 3 && d >= KEY[i + 1][0]) i++; q = KEY[i][1] + (KEY[i + 1][1] - KEY[i][1]) * smooth((d - KEY[i][0]) / (KEY[i + 1][0] - KEY[i][0])); }
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>

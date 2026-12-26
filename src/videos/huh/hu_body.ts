@@ -117,10 +117,10 @@ const torso = (p: Pen, s: Sit) => {
   const [c0, c1] = shirt(s);
   local(p, c[0], c[1], -s.phi, () => {
     const pts = T0.pts;
-    p.shadedFill(pts, c0, c1, s.lt, RX, 0.25);
+    p.gradFill(pts, c0, c1, s.lt, 0.35);
     p.clip(pts, () => {
       // soft wool light: a lit shoulder, a warm bounce low on the far side, the chin's shadow
-      glow(p, Math.cos(s.lt) * RX * 0.5, -RY * 0.42, RX * 0.85, "#fff2d8", 0.4); glow(p, -Math.cos(s.lt) * RX * 0.9, RY * 0.7, RX * 0.9, s.rimC, 0.3);
+      glow(p, Math.cos(s.lt) * RX * 0.5, -RY * 0.42, RX * 0.85, "#fff2d8", 0.16); glow(p, -Math.cos(s.lt) * RX * 0.9, RY * 0.7, RX * 0.9, s.rimC, 0.3);
       // broad horizontal pyjama stripes straight across, the last one along the hem is cream
       const K = cosOf(s.who, s.cos), y1 = RY + M(LONG), n = 7, h = (y1 + RY) / n; for (let i = 0; K.f === "vest" ? i < 4 : i < n; i += K.f === "vest" ? 3 : 2) { const y = y1 - (i + 1) * h; p.poly([[-RX * 2, y], [RX * 2, y], [RX * 2, y + h + (i ? 0 : 9)], [-RX * 2, y + h + (i ? 0 : 9)]], K.c2, 0); p.poly([[-RX * 2, y + h * 0.8], [RX * 2, y + h * 0.8], [RX * 2, y + h + (i ? 0 : 9)], [-RX * 2, y + h + (i ? 0 : 9)]], K.c2Dk, 0); }
       glow(p, -Math.cos(s.lt) * RX * 0.95, 0, RX * 0.7, "#5a1a5a", 0.3);
@@ -204,7 +204,7 @@ const legs = (p: Pen, s: Sit) => {
   const paint = (pts: P2[]) => p.clip(pts, () => { const a0 = Q(0, hemY); p.g.fillStyle = K.trDk; p.g.fillRect(a0[0] - 900, a0[1] - 900, 1800, 900 + M(0.03)); });   // (one flat colour, one flat shadow under the hem)
   // the shoes: long, low and flat, turned a little outwards
   const foot = (q: { sd: number; f: P2 }) => { const air = Math.max(sm(s.floor / 0.1), sm(q.f[1] / 0.12)), c = Q(q.sd * FX + q.f[0], q.f[1] + 0.004), X = (x: number) => q.sd * M(x), S: P2[] = [[X(-0.085), 0], [X(-0.085), -M(0.05)], [X(0.13), -M(0.052)], [X(0.158), -M(0.044)], [X(0.168), -M(0.026)], [X(0.17), 0]]; local(p, c[0], c[1], s.lean * air + q.sd * 0.12 * air, () => { p.poly(S, K.sh, 5); p.clip(S, () => p.poly([[-M(0.3), -M(0.016)], [M(0.3), -M(0.016)], [M(0.3), M(0.02)], [-M(0.3), M(0.02)]], K.shDk, 0)); p.poly(S, null, 5); }); };
-  for (const i of order) { foot(L[i]); p.poly(L[i].pts, K.tr, 5); paint(L[i].pts); p.poly(L[i].cuff, K.cuff, 5); }
+  for (const i of order) { foot(L[i]); p.poly(L[i].pts, K.tr, 5); paint(L[i].pts); p.poly(L[i].cuff, s.who === "bean" ? "#ffeccb" : K.cuff, 5); }
   const mid: P2[] = [Q(-W * 0.8, top), Q(W * 0.8, top), Q(W * 0.8, HIP_Y - 0.1), Q(0.03, split + 0.016), Q(0, split + 0.006), Q(-0.03, split + 0.016), Q(-W * 0.8, HIP_Y - 0.1)]; p.poly(mid, K.tr, 0); paint(mid);
 };
 /** the legs layer: everything OUTSIDE the top's own outline (the hem of the BODY layer shows through: the two layers meet on its ink line, no seam across the belly) */

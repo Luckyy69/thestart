@@ -14,8 +14,8 @@ const C = new THREE.Color(), COR: Rmp = ["#e8604e", "#ff9474"], COR2: Rmp = ["#f
 /** the belt: moving tiles on top, a calm front, a mint rail, a low row of broad drawers */
 class Belt {
   g: THREE.Group; private t: THREE.Group;
-  constructor(p: THREE.Object3D, private speed = 0) {
-    const g = (this.g = grp(p)), B = new Bat(), m = freshMat(0.06), { y, z0, z1 } = BELT; blk(B, -2.4, 2.4, y - 0.1, y - 0.03, z0 - 0.02, z1 + 0.01, MINT, 0.015, m); blk(B, -2.4, 2.4, y - 0.52, y - 0.09, z0, z1 - 0.03, BERRY, 0.012, m); blk(B, -2.4, 2.4, y - 0.6, y - 0.5, z0, z1 + 0.02, MINT, 0.018, m); for (let i = -4; i <= 4; i++) blk(B, i * 0.58 - 0.275, i * 0.58 + 0.275, y - 1.15, y - 0.62, z0, z1 - 0.02, i % 2 ? PLUM : ["#5a2668", "#84387e"], 0.02, m); blk(B, -2.4, 2.4, -2.2, y - 1.14, z0 - 0.1, z1 + 0.1, ["#331448", "#4a1e5a"], 0.01, m); outline(B.build(g, true), 0.004);
+  constructor(p: THREE.Object3D, private speed = 0, zf = BELT.z1) {
+    const g = (this.g = grp(p)), B = new Bat(), m = freshMat(0.06), { y, z0 } = BELT, z1 = zf; blk(B, -2.4, 2.4, y - 0.1, y - 0.03, z0 - 0.02, z1 + 0.01, MINT, 0.015, m); blk(B, -2.4, 2.4, y - 0.52, y - 0.09, z0, z1 - 0.03, BERRY, 0.012, m); blk(B, -2.4, 2.4, y - 0.6, y - 0.5, z0, z1 + 0.02, MINT, 0.018, m); for (let i = -4; i <= 4; i++) blk(B, i * 0.58 - 0.275, i * 0.58 + 0.275, y - 1.15, y - 0.62, z0, z1 - 0.02, i % 2 ? PLUM : ["#5a2668", "#84387e"], 0.02, m); blk(B, -2.4, 2.4, -2.2, y - 1.14, z0 - 0.1, z1 + 0.1, ["#331448", "#4a1e5a"], 0.01, m); outline(B.build(g, true), 0.004);
     this.t = grp(g); const Q = new Bat(); for (let i = -9; i <= 9; i++) blk(Q, i * 0.27 - 0.12, i * 0.27 + 0.12, y - 0.05, y, z0 + 0.02, z1 - 0.02, ["#5a2668", "#7a3a80"], 0.008, m); outline(Q.build(this.t, true), 0.004);
   }
   update(f: number) { this.t.position.x = ((f * this.speed) % 0.27 + 0.27) % 0.27; }
@@ -47,7 +47,7 @@ export class Nook {
   constructor() {
     const R = this.root, z = -1.0, W: [number, number, number, number, number] = [0.04, 1.0, 1.52, 2.62, 0.05]; const m = freshMat(0.08), B = new Bat(); plate(B, -4, 4, 0.7, 5, z - 0.16, z, 0.02, W, COR2, m); blk(B, -4, 4, -0.2, 0.72, z - 0.1, z + 0.06, ["#b83a58", "#d8545e"], 0.015, m); blk(B, -4, 4, 0.66, 0.76, z - 0.1, z + 0.1, MINT, 0.02, m); blk(B, -4, 4, -0.4, -0.1, z, 0.4, PLUM, 0.01, m); outline(B.build(R, true), 0.004, 1, true);
     { const Q = new Bat(), n = freshMat(0.25); plate(Q, W[0] - 0.12, W[1] + 0.12, W[2] - 0.12, W[3] + 0.12, z - 0.04, z + 0.08, 0.06, W, CREAM, n); blk(Q, W[0] - 0.2, W[1] + 0.2, W[2] - 0.2, W[2] - 0.09, z, z + 0.24, MINT, 0.02, n); outline(Q.build(R, true), 0.004, 1, true); }
-    const sky = new THREE.MeshBasicMaterial({ vertexColors: true }); layer(R, -1.5, 3, 0.8, () => 3.4, z - 1.4, ["#ffe6b8", "#58c8e8"], sky); layer(R, -1.5, 3, 0.8, (x) => 1.7 + 0.05 * Math.sin(x * 3), z - 1.3, ["#ffd0b0", "#ffc0b4"], sky); this.duck = duck(R); this.duck.scale.setScalar(0.92); this.duck.position.set(0.5, 2.12, z - 0.7);
+    const sky = new THREE.MeshBasicMaterial({ vertexColors: true }); layer(R, -1.5, 3, 0.8, () => 3.4, z - 1.4, ["#ffe6b8", "#58c8e8"], sky); layer(R, -1.5, 3, 0.8, (x) => 1.7 + 0.05 * Math.sin(x * 3), z - 1.3, ["#ffd0b0", "#ffc0b4"], sky); this.duck = duck(R); this.duck.scale.setScalar(0.78); this.duck.position.set(0.5, 2.12, z - 0.7);
     // the armchair: one broad square block with two square arms
     { const Q = new Bat(), n = freshMat(0.1); blk(Q, -1.08, 0.16, 0.5, 1.95, -0.62, -0.32, ["#1a8a80", "#4ad8b4"], 0.12, n); blk(Q, -1.0, 0.08, 0.4, 0.95, -0.5, 0.24, ["#1a8a80", "#4ad8b4"], 0.06, n); for (const x of [-1.16, 0.06]) blk(Q, x, x + 0.18, 0.4, 1.16, -0.5, 0.26, ["#14707a", "#2ab8a4"], 0.05, n); outline(Q.build(R, true), 0.004); }
   }
@@ -78,7 +78,7 @@ export class Lamps {
   update(f: number) { this.belt.update(0); this.row.update(f); void this.m; }
 }
 export class Split {
-  root = grp(new THREE.Group(), ...SPLIT); private belt = new Belt(this.root, 0); private row: LampRow;
+  root = grp(new THREE.Group(), ...SPLIT); private belt = new Belt(this.root, 0, 0.5); private row: LampRow;
   constructor() {
     const R = this.root, B = new Bat(), m = freshMat(0.08), { x0, x1, y0, y1, z } = WIN; plate(B, -3, 3, 0.7, 5.5, z - 0.12, z, 0.02, [x0, x1, y0, y1 + 0.5, 0.04], COR2, m); blk(B, -3, 3, -0.3, 0.72, z - 0.1, z + 0.05, ["#b83a58", "#d8545e"], 0.012, m); blk(B, -3, 3, 0.66, 0.75, z - 0.08, z + 0.08, MINT, 0.02, m); outline(B.build(R, true), 0.004, 1, true); { const Q = new Bat(); blk(Q, -3, 3, y0 - 0.13, y0 + 0.02, z - 0.06, z + 0.18, MINT, 0.025, m); outline(Q.build(R, true), 0.004); }
     const q = () => new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), G = grp(R, 0, 0, 0); layer(G, -6, 6, 0.5, () => 6, -8, ["#ffd88a", "#ff9a7a"], q()); layer(G, -7, 7, 0.5, (x) => 3.0 + 0.95 * Math.max(0, 1 - Math.abs(x + 1.4) / 2.6) + 0.02 * Math.sin(x), -7.6, ["#f08a90", "#c8649a"], q()); layer(G, -7, 7, 0.5, (x) => 2.72 + 0.6 * Math.max(0, 1 - Math.abs(x - 2.0) / 2.8), -7.2, ["#a8508c", "#7a3f8a"], q()); layer(G, -7, 7, 0.5, () => 2.46, -6.6, ["#1a8a9c", "#6ac4b0"], q());
@@ -87,11 +87,11 @@ export class Split {
   update(f: number) { this.belt.update(0); this.row.update(f); }
 }
 export class Btn {
-  root = grp(new THREE.Group(), ...BTN); private belt = new Belt(this.root, 0); private cap: THREE.Group; private capM = freshMat(0.2); private glow: Glows; private mail: THREE.Group[] = []; private bulbs: THREE.MeshBasicMaterial;
+  root = grp(new THREE.Group(), ...BTN); private belt = new Belt(this.root, 0, 0.5); private cap: THREE.Group; private capM = freshMat(0.2); private glow: Glows; private mail: THREE.Group[] = []; private bulbs: THREE.MeshBasicMaterial;
   constructor() {
     const R = this.root, { w, y0, y1, z0, z1 } = BT; wall(R); const B = new Bat(), m = freshMat(0.1); blk(B, -w - 0.1, w + 0.1, y0 - 0.02, y0 + 0.16, z0 - 0.06, z1 - 0.12, GOLD, 0.03, m); for (const sd of [-1, 1]) blk(B, sd * 1.52 - 0.3, sd * 1.52 + 0.3, 0.7, 3.4, -0.98, -0.6, MINT, 0.05, m); blk(B, -2.2, 2.2, 3.06, 3.24, -0.98, -0.4, MINT, 0.04, m); for (let i = -3; i <= 3; i++) blk(B, i * 0.7 - 0.33, i * 0.7 + 0.33, 3.24, 3.9, -0.98, -0.5, i % 2 ? GOLD : CREAM, 0.03, m); blk(B, -1.0, 1.0, 1.36, 2.86, -0.99, -0.9, ["#c84458", "#e86660"], 0.05, m); outline(B.build(R, true), 0.004);
     this.bulbs = hotMat("#ffe08a", 1); { const P = new Bat(); for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) blk(P, sd * 1.06 - 0.055 + (sd < 0 ? 0 : 0), sd * 1.06 + 0.055, 1.46 + i * 0.36, 1.7 + i * 0.36, -0.98, -0.88, "#ffffff", 0.02, this.bulbs); outline(P.build(R, false), 0.004); }
-    const g = (this.cap = grp(R)), Q = new Bat(); blk(Q, -w, w, y0 + 0.02, y1, z0, z1, ["#d8283e", "#ff6a52"], 0.07, this.capM); outline(Q.build(g, true), 0.004); const t = canvasTex("huReplay", 1536, 400, (c) => sign(c, "REPLAY", 768, 214, 330, "#ffffff", "#5a0c34", 0.12, 1430)); flat(g, 1.08, 0.281, new THREE.MeshBasicMaterial({ map: t, transparent: true }), 0, (y0 + y1) / 2 + 0.06, z1 + 0.006, 5);
+    const g = (this.cap = grp(R)), Q = new Bat(); blk(Q, -w, w, y0 + 0.02, y1, z0, z1, ["#d8283e", "#ff6a52"], 0.07, this.capM); outline(Q.build(g, true), 0.004); const t = canvasTex("huReplay", 1536, 400, (c) => sign(c, "REPLAY", 768, 214, 330, "#ffffff", "#5a0c34", 0.12, 1430)); flat(g, 1.0, 0.26, new THREE.MeshBasicMaterial({ map: t, transparent: true }), 0, (y0 + y1) / 2 + 0.06, z1 + 0.006, 5);
     this.glow = new Glows(R, [{ p: new THREE.Vector3(BTN[0], 1.7, -0.7), s: 5 }], 0.05, true);
     const cols: Rmp[] = [MINT, CREAM, GOLD, ["#8a68e8", "#c0a4ff"]]; for (let i = 0; i < 14; i++) { const q = grp(R), K = new Bat(); blk(K, -0.13, 0.13, -0.085, 0.085, -0.012, 0.012, cols[i % 4], 0.012, freshMat(0.25)); outline(K.build(q, false), 0.004); this.mail.push(q); }
   }

@@ -71,7 +71,7 @@ export type View = { id: number; clip: "full" };
 export const viewsAt = (f: number): View[] => { const s = SHOTS.find((q) => f >= q.a && f < q.b); return [{ id: s ? s.id : 1, clip: "full" }]; };
 export const shotAt = (f: number) => SHOTS[viewsAt(f)[0].id - 1];
 /** THE CAPTION HEIGHT per shot (allowed .74 - .81) */
-const CY: Record<number, number> = { 1: 0.81, 2: 0.81, 3: 0.81, 4: 0.81, 5: 0.8, 6: 0.81, 7: 0.78, 8: 0.79, 9: 0.79, 10: 0.79, 11: 0.79, 12: 0.79, 13: 0.79, 14: 0.8, 15: 0.81, 16: 0.81 };
+const CY: Record<number, number> = { 1: 0.81, 2: 0.81, 3: 0.81, 4: 0.81, 5: 0.81, 6: 0.81, 7: 0.78, 8: 0.79, 9: 0.79, 10: 0.79, 11: 0.79, 12: 0.81, 13: 0.8, 14: 0.81, 15: 0.81, 16: 0.81 };
 export const CAP_Y: [number, number, number][] = SHOTS.map((s) => [s.a, s.b + (s.b === TOTAL ? 1 : 0), CY[s.id]]);
 export const CAP_X: [number, number, number][] = [];
 
@@ -136,7 +136,7 @@ export const EARR = 0.125;
 /** the split wall: the opening */
 export const WIN = { x0: -1.0, x1: 1.0, y0: 1.84, y1: 3.5, z: -0.3 };
 /** the button: half width, rest height of its top */
-export const BT = { w: 0.64, y0: 0.62, y1: 1.12, z0: -0.45, z1: 0.32 };
+export const BT = { w: 0.58, y0: 0.62, y1: 1.12, z0: -0.45, z1: 0.32 };
 
 // ================================================================ LIGHT ================================================================
 /** the evening falls 0..1 (the weird part) */
@@ -169,7 +169,7 @@ const bye = (f: number, f0: number, n = 4) => (f < f0 ? 1 : k1(f, [[f0, 1], [f0 
 const wantK = (g: number) => k1(g, [[-4, 0.02], [-1, 0.72], [2, 1.12], [4.5, 0.96], [7, 1]]);
 export const boardsAt = (f: number): Board[] => {
   const id = shotAt(f).id, out: Board[] = [];
-  if (id === 1) out.push(Bd("want", 0.655, 0.305, 0.46, wantK(f) * (1 + 0.018 * Math.max(0, ...BEAT.nods.map((n) => ring(f, n + 2, 1, 3, 0.9)))), { tail: 0.16, rot: 0.02 * Math.sin(f * 0.13) }));
+  if (id === 1) out.push(Bd("want", 0.66, 0.292, 0.42, wantK(f) * (1 + 0.018 * Math.max(0, ...BEAT.nods.map((n) => ring(f, n + 2, 1, 3, 0.9)))), { tail: 0.16, rot: 0.02 * Math.sin(f * 0.13) }));
   if (id === 3) out.push(Bd("what", 0.5, 0.215, 0.8, slam(f, BEAT.what), { tail: -0.24, rot: -0.045 + 0.05 * Math.exp(-Math.max(0, f - BEAT.what) / 3) * Math.cos((f - BEAT.what) * 0.9) }));
   if (id === 4) { const n = BEAT.dots1.filter((e) => f >= e).length - 1, sh = f >= BEAT.yes1 ? smooth((f - BEAT.yes1) / 4) : 0; if (f >= BEAT.dots1[0] && f < BEAT.yes1 + 5) out.push(Bd("dots", 0.69 + 0.1 * sh, 0.285 - 0.02 * sh, 0.4, pop(f, BEAT.dots1[0], 4) * (1 + 0.012 * n) * (1 - 0.98 * sh), { tail: 0.1, n: Math.max(0, n), rot: 0.35 * sh })); if (f >= BEAT.yes1 - 2) out.push(Bd("yes", 0.43, 0.25, 0.6, slam(f, BEAT.yes1), { tail: -0.16, rot: -0.05 })); }
   if (id === 5 && f >= BEAT.dots2 && f < BEAT.dotsGone2 + 4) out.push(Bd("dots", 0.665, 0.262, 0.27, pop(f, BEAT.dots2, 4) * bye(f, BEAT.dotsGone2), { tail: 0.05, n: 1 }));
@@ -178,7 +178,7 @@ export const boardsAt = (f: number): Board[] => {
   if (id === 16) {
     if (f >= BEAT.share && f < BEAT.whatL + 2) out.push(Bd("share", 0.36, 0.3, 0.5, pop(f, BEAT.share, 4) * bye(f, BEAT.whatL - 2, 4), { tail: -0.1 }));
     if (f >= BEAT.whatL - 2 && f < BEAT.swap) out.push(Bd("what", 0.56, 0.195, 0.62, slam(f, BEAT.whatL), { tail: 0.25, rot: 0.03 }));
-    if (f >= BEAT.swap) out.push(Bd("want", 0.655, 0.305, 0.46, wantK(f - TOTAL), { tail: 0.16, rot: 0.02 * Math.sin((f - TOTAL) * 0.13) }));
+    if (f >= BEAT.swap) out.push(Bd("want", 0.66, 0.292, 0.42, wantK(f - TOTAL), { tail: 0.16, rot: 0.02 * Math.sin((f - TOTAL) * 0.13) }));
   }
   return out.filter((b) => b.k > 0.03);
 };
@@ -235,7 +235,7 @@ export const bubAt = (f: number): { p: V3; s: number; sq: number; roll: number; 
   if (id === 9) return { ...o, p: at(SORT, 0, BELT.y, 0.6), sq: ring(f, BEAT.recorded, -0.13, 4, 0.8) + ring(f, 304, 0.03, 4, 0.9), tag: f < BEAT.recorded - 2 ? 0 : slam(f, BEAT.recorded) };
   if (id === 10) { const u = smooth((f - BEAT.bubUp) / (BEAT.bubShelf - BEAT.bubUp - 1)); return { ...o, s: 0.76, p: at(SHELF, 0.52, BELT.y + 0.05 + (1.52 - BELT.y - 0.05) * u + 0.07 * Math.sin(clamp01((f - 362) / 8) * Math.PI), 0.36 - 0.36 * smooth((f - 362) / 7)), tag: 1, sq: ring(f, BEAT.bubShelf, -0.08, 3, 0.9) }; }
   if (id === 11) { const n = BEAT.out.filter((e) => f >= e).length; return { ...o, s: 0.86, p: at(LAMPS, 0, 2.28, 0.05), tag: 1, sq: 0.008 * n * Math.sin(f * 1.6) + BEAT.out.reduce((a, e) => a + ring(f, e, -0.05, 3, 1), 0), roll: 0.006 * n * Math.sin(f * 1.3), dim: 0.13 * n }; }
-  if (id === 12) return { ...o, s: 0.58, p: at(SPLIT, 0.58, BELT.y, 0.35), tag: 1, sq: 0.012 * Math.sin(f * 1.6), dim: 0.25 };
+  if (id === 12) return { ...o, s: 0.58, p: at(SPLIT, 0.58, BELT.y, 0.2), tag: 1, sq: 0.012 * Math.sin(f * 1.6), dim: 0.25 };
   if (id === 13) { const g = f - BEAT.bubGo, w = -0.2 * win(f, BEAT.replay, BEAT.bubGo, 3, 1); return { ...o, s: 0.44, p: at(BTN, 0.8, BELT.y + (g > 0 ? 0.035 * g * g + 0.06 * g : 0), 0.3), tag: 1, sq: g > 0 ? 0.14 * Math.exp(-g / 6) : w, roll: 0 }; }
   return null;
 };
@@ -247,7 +247,7 @@ export const lampsAt = (f: number): number[] => {
 /** how far the button is pressed (m) */
 export const btnAt = (f: number): number => (shotAt(f).id !== 13 || f < BEAT.replay ? 0 : 0.13 * k1(f, [[526, 0.9], [527, 1.12], [530, 0.92], [533, 1], [540, 1], [546, 0.85]]));
 /** the duck-shaped cloud: x in the window (m) */
-export const duckAt = (f: number): number => (shotAt(f).id === 8 ? 0.1 - 0.006 * (f - 269) : 0);
+export const duckAt = (f: number): number => (shotAt(f).id === 8 ? 0.14 - 0.0027 * (f - 269) : 0);
 /** the hatch beside his ear: its size 0..1, its shutter 0..1 */
 export const earAt = (f: number): { k: number; up: number } => (shotAt(f).id === 6 ? { k: pop(f, BEAT.hatch, 6), up: smooth((f - BEAT.shutter) / 6) } : { k: 0, up: 0 });
 
@@ -370,24 +370,24 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 };
 const C = (x: number, y = 0, z = 0): V3 => [x, y, z];
 /** the camera of the hook = the end of the film: BEAN left, the lion right */
-const CAM1 = (f: number, w: number, ease?: CK["ease"]) => FR(f, C(0), w, 0.578, 40, 0, { hy: 1.3, cy: 1.12, ease });
+const CAM1 = (f: number, w: number, ease?: CK["ease"]) => FR(f, C(-0.04), w, 0.566, 40, 0, { hy: 1.3, cy: 1.12, ease });
 const Q2 = (a: number, b: number, o: V3, w0: number, w1: number, fy: number, yaw: number, r: { cy?: number; hy?: number; sx?: number }, x = 0): CK[] => [FR(a, at(o, x, 0, 0), w0, fy, 40, yaw, r), FR(b, at(o, x, 0, 0), w1, fy, 40, yaw, { ...r, ease: "push" })];
 export const CAMS: Record<number, CK[]> = {
   1: [CAM1(0, 1.34), CAM1(43, 1.29, "push")],
   2: [FR(43, PB, 1.22, 0.47, 40, 24, { cy: 1.24 }), FR(74, PB, 1.1, 0.47, 40, 24, { cy: 1.24, ease: "push" })],
-  3: [FR(74, C(0), 2.3, 0.54, 40, 5, { hy: 1.3, cy: 1.02 }), FR(77, C(0), 1.36, 0.585, 40, 5, { hy: 1.3, cy: 1.02, ease: "hit" }), FR(97, C(0), 1.4, 0.585, 40, 5, { hy: 1.3, cy: 1.02, ease: "lin" })],
-  4: [FR(97, C(0.03), 1.46, 0.575, 40, 13, { hy: 1.3, cy: 1.12 }), FR(123, C(0.03), 1.42, 0.575, 40, 13, { hy: 1.3, cy: 1.12, ease: "push" }), FR(146, C(0.03), 1.42, 0.575, 40, 13, { hy: 1.3, cy: 1.12, ease: "lin" })],
-  5: [FR(146, C(0.02), 2.2, 0.4, 40, 0, { hy: 1.3, cy: 0.9 }), FR(179, C(0.02), 2.1, 0.395, 40, 0, { hy: 1.3, cy: 0.9, ease: "push" }), FR(201, C(0.02), 2.08, 0.395, 40, 0, { hy: 1.3, cy: 0.9, ease: "lin" })],
+  3: [FR(74, C(0), 2.3, 0.54, 40, 5, { hy: 1.3, cy: 1.02 }), FR(77, C(0.045), 1.48, 0.57, 40, 5, { hy: 1.3, cy: 1.02, ease: "hit" }), FR(97, C(0.045), 1.5, 0.57, 40, 5, { hy: 1.3, cy: 1.02, ease: "lin" })],
+  4: [FR(97, C(0.03), 1.55, 0.56, 40, 13, { hy: 1.3, cy: 1.12 }), FR(123, C(0.03), 1.51, 0.56, 40, 13, { hy: 1.3, cy: 1.12, ease: "push" }), FR(146, C(0.03), 1.51, 0.56, 40, 13, { hy: 1.3, cy: 1.12, ease: "lin" })],
+  5: [FR(146, C(0.02), 2.2, 0.372, 40, 0, { hy: 1.3, cy: 0.9 }), FR(179, C(0.02), 2.1, 0.367, 40, 0, { hy: 1.3, cy: 0.9, ease: "push" }), FR(201, C(0.02), 2.08, 0.367, 40, 0, { hy: 1.3, cy: 0.9, ease: "lin" })],
   6: [FR(201, PB, 1.42, 0.5, 40, 9, { cy: 1.2, sx: -0.16 }), FR(BEAT.dive, PB, 1.32, 0.5, 40, 9, { cy: 1.2, sx: -0.16, ease: "push" }), FR(234, EARH, 0.19, 0.5, 40, 0, { hy: 0, cy: 0, ease: "dive" })],
-  7: Q2(234, 269, SORT, 2.44, 2.34, 0.47, 0, { hy: 1.3, cy: 1.3 }),
+  7: Q2(234, 269, SORT, 2.64, 2.54, 0.47, 0, { hy: 1.3, cy: 1.3 }),
   8: Q2(269, 302, NOOK, 2.2, 2.1, 0.44, 0, { hy: 1.55, cy: 1.4 }),
-  9: Q2(302, 350, SORT, 2.5, 2.34, 0.5, -5, { hy: 1.1, cy: 1.55 }),
+  9: Q2(302, 350, SORT, 2.66, 2.52, 0.5, -5, { hy: 1.1, cy: 1.55 }),
   10: Q2(350, 395, SHELF, 2.2, 2.08, 0.46, 0, { hy: 1.5, cy: 1.25 }),
-  11: Q2(395, 437, LAMPS, 2.3, 2.12, 0.45, 0, { hy: 1.62, cy: 1.2 }),
-  12: Q2(437, 495, SPLIT, 2.04, 1.96, 0.445, 0, { hy: 1.78, cy: 1.75 }),
-  13: [FR(495, BTN, 2.3, 0.5, 40, 0, { hy: 1.62, cy: 1.35 }), FR(525, BTN, 2.2, 0.5, 40, 0, { hy: 1.62, cy: 1.35, ease: "push" }), FR(554, BTN, 2.24, 0.5, 40, 0, { hy: 1.62, cy: 1.35, ease: "lin" })],
-  14: [FR(554, C(-0.02), 2.24, 0.42, 40, 7, { hy: 1.3, cy: 1.0 }), FR(566, C(-0.02), 2.2, 0.42, 40, 7, { hy: 1.3, cy: 1.0, ease: "lin" }), FR(597, C(0.0), 2.1, 0.41, 40, 7, { hy: 1.3, cy: 1.0, ease: "push" })],
-  15: [FR(597, C(-0.02), 1.52, 0.565, 40, 4, { hy: 1.3, cy: 1.12 }), FR(BEAT.buffering, C(-0.02), 1.46, 0.565, 40, 4, { hy: 1.3, cy: 1.12, ease: "push" }), FR(643, C(-0.02), 1.46, 0.565, 40, 4, { hy: 1.3, cy: 1.12, ease: "lin" })],
+  11: Q2(395, 437, LAMPS, 2.42, 2.26, 0.45, 0, { hy: 1.62, cy: 1.2 }),
+  12: Q2(437, 495, SPLIT, 2.04, 1.96, 0.39, 0, { hy: 1.78, cy: 1.75 }),
+  13: [FR(495, BTN, 2.3, 0.465, 40, 0, { hy: 1.62, cy: 1.35 }), FR(525, BTN, 2.2, 0.465, 40, 0, { hy: 1.62, cy: 1.35, ease: "push" }), FR(554, BTN, 2.24, 0.465, 40, 0, { hy: 1.62, cy: 1.35, ease: "lin" })],
+  14: [FR(554, C(-0.02), 2.24, 0.388, 40, 7, { hy: 1.3, cy: 1.0 }), FR(566, C(-0.02), 2.2, 0.388, 40, 7, { hy: 1.3, cy: 1.0, ease: "lin" }), FR(597, C(0.0), 2.1, 0.378, 40, 7, { hy: 1.3, cy: 1.0, ease: "push" })],
+  15: [FR(597, C(-0.02), 1.54, 0.555, 40, 4, { hy: 1.3, cy: 1.12 }), FR(BEAT.buffering, C(-0.02), 1.49, 0.555, 40, 4, { hy: 1.3, cy: 1.12, ease: "push" }), FR(643, C(-0.02), 1.49, 0.555, 40, 4, { hy: 1.3, cy: 1.12, ease: "lin" })],
   16: [CAM1(643, 1.5), CAM1(706, 1.42, "push"), CAM1(BEAT.whatL, 1.38, "push"), CAM1(TOTAL, 1.34, "lin")],
 };
 const mix3 = mix;

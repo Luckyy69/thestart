@@ -83,8 +83,8 @@ const bub = (p: Pen, w: number, h: number, tail: number, fill: string, under: st
 const drawBoard = (p: Pen, b: Board) => {
   if (b.w === "want") { bub(p, 0.48, 0.275, b.tail, "#ffffff", HU_PAL.mint); txt(p, "WANT", -0.105, 0.125, 0.225, INK, 0.64); slice(p, 0.335, 0.125, 0.085); txt(p, "PIZZA?", 0, -0.115, 0.255, "#e0402e", 0.86); }
   else if (b.w === "share") { bub(p, 0.48, 0.17, b.tail, "#ffffff", HU_PAL.mustard); txt(p, "SHARE?", 0, 0.005, 0.265, INK, 0.84); }
-  else if (b.w === "what") { bub(p, 0.48, 0.15, b.tail, "#ffd23a", "#ff6f5a", 0.05); txt(p, "WHAT?!", 0, 0.002, 0.272, "#ffffff", 0.88, 0.17); }
-  else if (b.w === "yes") { bub(p, 0.48, 0.21, b.tail, "#4fe0a4", "#17808a", 0.05); txt(p, "YES!", 0, 0.002, 0.4, "#ffffff", 0.88, 0.16); }
+  else if (b.w === "what") { bub(p, 0.48, 0.15, b.tail, "#ffd23a", "#ff6f5a", 0.05); txt(p, "WHAT?!", 0, 0.002, 0.265, "#ffffff", 0.86, 0.12); }
+  else if (b.w === "yes") { bub(p, 0.48, 0.21, b.tail, "#4fe0a4", "#17808a", 0.05); txt(p, "YES!", 0, 0.002, 0.37, "#ffffff", 0.8, 0.1); }
   else { bub(p, 0.48, 0.23, b.tail, "#ffffff", "#c79bf5"); for (let i = 0; i < 3; i++) p.poly(R(-0.32 + i * 0.25, -0.075, -0.18 + i * 0.25, 0.065, 0.02), i < b.n ? "#4a2a7e" : "#e4dcf4", 0); }
 };
 /** the bubble inside: the same card, standing in a mint tray with a broad plate; tag = RECORDED on the plate */

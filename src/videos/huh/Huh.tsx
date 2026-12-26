@@ -118,7 +118,7 @@ const capX = (f: number) => { for (const [a, b, x] of CAP_X) if (f >= a && f < b
 const capStrong = (_f: number) => true;
 
 /** off: under the hook text and while TELL ME says the words itself */
-const capsOn = (f: number) => !(f >= CAP_OFF[0] && f < CAP_OFF[1]) && f < TELL_WIN[0];
+const capsOn = (f: number) => !(f >= CAP_OFF[0] && f < CAP_OFF[1]) && !(f >= 226 && f < 234) && f < TELL_WIN[0];   // (226-234: the dive into the ear, the picture rushes past)
 
 export const HuhShort: React.FC = () => {
   const f = useStoryFrame();
