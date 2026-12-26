@@ -127,7 +127,7 @@ export class Dorm {
   constructor() {
     const R = this.root, B = new Bat(), z = -3.2, wood = freshMat(0.05), wall = freshMat(0.05), linen = freshMat(0.08); wood.color.set("#eef0ff"); for (let i = -5; i <= 5; i++) blk(B, i * 1.06 - 0.522, i * 1.06 + 0.522, 0, 6, z - 0.2, z, i % 2 ? ["#8a96dc", "#a8b4f0"] : ["#96a2e6", "#b6c2f8"], 0.02, wall);
     for (let i = -5; i <= 5; i++) blk(B, i * 0.96 - 0.475, i * 0.96 + 0.475, 0, 1.08, -1.05, -0.9, i % 2 ? ["#9a86cc", "#c0aee6"] : ["#a48ed4", "#cab8ee"], 0.03, wood); blk(B, -5, 5, 1.04, 1.14, -3.2, -0.85, ["#c8a8c8", "#f0d8f0"], 0.02, wood); for (let i = -6; i <= 6; i++) blk(B, i * 0.8 - 0.394, i * 0.8 + 0.394, -0.2, 0, z, 3.4, i % 2 ? ["#c89078", "#e0ae90"] : ["#d09a80", "#eabc9e"], 0.01, wood); outline(B.build(R, true), 0.004);
-    DORMS.forEach((d, i) => { const g = grp(R, ...d.p); g.scale.setScalar(d.s); bedBase(g, wood, linen, i ? ["#a884c4", "#e4ccf4"] : ["#d8a888", "#fff0de"]); this.q.push(new Quilt(g, ["bean", "mia", "otto"][i], ["#6d349a", "#c8642a", "#2f7ad0"][i], ["#17898f", "#e8a43a", "#3aa8b0"][i])); });
+    DORMS.forEach((d, i) => { const g = grp(R, ...d.p); g.scale.setScalar(d.s); bedBase(g, wood, linen, i ? ["#a884c4", "#e4ccf4"] : ["#d8a888", "#fff0de"]); const Z = new Quilt(g, ["bean", "mia", "otto"][i], ["#6d349a", "#c8642a", "#2f7ad0"][i], ["#17898f", "#e8a43a", "#3aa8b0"][i]); Z.g.visible = i === 0; /* (the two behind lie hidden behind their foot boards) */ this.q.push(Z); });
   }
   update(f: number) { this.q.forEach((q, i) => { const t = [BEAT.flipB, BEAT.flipA, BEAT.flipC][i]; q.set(f, 0.45 * Math.sin(clamp01((f - t) / 9) * Math.PI)); }); }
 }

@@ -181,7 +181,7 @@ const puffy = (o: Face, f: number, k = 1) => { const p = 0.5 + 0.5 * Math.sin(f 
 export const pillowsAt = (f: number): Pil[] => {
   const id = shotAt(f).id, F0 = flipAt(f), P = shotAt(f).place, base = (o: Partial<Pil> = {}): Pil => { const back = 0.66 * Math.abs(Math.sin(F0.a * Math.PI)); return { p: [0, PIL.y + F0.U, PIL.z - back], s: 1, a: F0.a, tilt: 0.1, ry: 0, rz: 0, sq: 0, hot: FH(), cold: FC(), ...o }; };
   if (id === 1 || id === 22) {
-    const c = clockOf(f), q = base({ rz: 0.05 * Math.sin((c + 4) * 0.13) * F0.air }), hot = q.hot, cold = q.cold; puffy(hot, c);
+    const c = clockOf(f), q = base({ rz: 0.05 * Math.sin((c + 4) * 0.13) * F0.air }), hot = q.hot, cold = q.cold; hot.cy = 0.42; puffy(hot, c);
     hot.look = [k1(c, [[-12, 0], [-6, 0], [0, -0.5], [8, -0.5], [11, 0.6], [30, 0.6]]), k1(c, [[-12, 0], [-9, 0], [-4, 0.8], [30, 0.8]])]; hot.eyeK = 0.7 * smooth((c + 9) / 3); hot.lid = c < -9 ? 0.45 : 0.12; hot.mouth = c < -9 ? "flat" : "wobble"; hot.brow = 0.8 * smooth((c + 9) / 3); if (c > 6) { hot.mouth = "grin"; hot.worry = 0; }
     cold.brow = c > 45 ? 0.6 * smooth((c - 50) / 4) : 0.2; cold.mouth = c > 45 && c < 49 ? "tight" : "half"; q.sq = ring(c, 45, -0.1, 4, 0.9); return [q];
   }
@@ -259,7 +259,7 @@ export const yakAt = (f: number): Beast | null => {
   const id = shotAt(f).id, P = shotAt(f).place, chew = f * 0.36;
   if (id === 3) return BS(at(SNOW, 0.62, 0, -0.75), 0.98, { chew, lid: 0.45, look: [k1(f, [[83, 0], [88, 0], [91, -0.9]]), 0.2], hop: 0.1 * Math.sin(clamp01((f - BEAT.hotLands) / 6) * Math.PI), sq: ring(f, 95, -0.05, 3, 1), brow: 0.5 * win(f, 88, 96, 1, 3), mouth: "smile" });
   if (id === 14) { const n = smooth((f - 522) / 4); return BS(at(SNOW, 0.42, 0, -0.55), 1.0, { chew: chew * (1 - n), lid: 0.5 + 0.5 * smooth((f - 521) / 3), nod: 0.9 * n - 0.25 * ring(f, 527, 1, 3, 0.9), mouth: "smile", sq: 0.02 * Math.sin(f * 0.3) }); }
-  if (id === 21) return BS(at(SNOW, 0.72, 0, -0.55), 0.94, { chew, lid: 0.4, look: [k1(f, [[772, 0], [775, 0], [777, 0], [783, -0.9], [787, -0.9], [790, 0], [798, 0]]), k1(f, [[772, 0], [774, -0.9], [781, -0.9], [784, 0.2], [788, 0.2], [791, -0.9], [798, -0.9]])], mouth: "smile", brow: 0.4 });
+  if (id === 21) return BS(at(SNOW, 0.7, 0, -0.55), 0.87, { chew, lid: 0.4, look: [k1(f, [[772, 0], [775, 0], [777, 0], [783, -0.9], [787, -0.9], [790, 0], [798, 0]]), k1(f, [[772, 0], [774, -0.9], [781, -0.9], [784, 0.2], [788, 0.2], [791, -0.9], [798, -0.9]])], mouth: "smile", brow: 0.4 });
   if (P === "raft" && id === 15) { const g = f - 534, h = Math.abs(Math.sin(clamp01((f - BEAT.wave) / 9) * Math.PI)); return BS(at(RAFT, 0.98 - 0.0015 * g, 0.42, -2.1), 0.94, { chew, lid: 0.4, look: [-0.8, 0], mouth: "grin", mk: 0.8, happy: f > 550 && f < 572 ? 1 : 0, hop: 0.08 * h, turn: -0.3 }); }
   return null;
 };
