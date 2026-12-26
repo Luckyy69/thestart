@@ -10,7 +10,7 @@ export REMOTION_TMP=/home/user/remotion-tmp TMPDIR=/home/user/remotion-tmp
 B=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
 # CHUNKS: seams on the hard cuts
 dir=out/chunks_pillow; total=810; P=4; mkdir -p $dir; : > $dir/list.txt
-STARTS=(0 $total) # TODO picture agent: exact hard cuts
+STARTS=(0 67 83 101 152 186 221 273 324 353 404 447 480 520 534 588 633 668 706 743 772 798 $total)
 for ((i=0; i<${#STARTS[@]}-1; i++)); do
   a=${STARTS[$i]}; b=$((${STARTS[$((i+1))]}-1))
   c=$dir/c_$(printf %05d $a).mp4; echo "file '$(basename $c)'" >> $dir/list.txt

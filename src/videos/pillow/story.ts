@@ -203,7 +203,7 @@ export const pillowsAt = (f: number): Pil[] => {
   if (id === 3) { const y = f < BEAT.hotLands ? 0.6 + 0.62 * (BEAT.hotLands - f) : 0.6, o = FH(SOLO), e = f - BEAT.hotLands, bl = smooth((f - BEAT.hotSighs) / 3); o.eyeK = 0.8 * (1 - bl); o.lid = 0.05; o.happy = bl > 0.5 ? 1 : 0; o.mouth = bl > 0.5 ? "grin" : "wobble"; o.worry = 1 - bl; o.brow = 0.8; o.sweat = bl > 0.5 ? 0 : 1; o.heat = 1 - 0.12 * bl; return [{ p: at(SNOW, -0.42, y + 0.06 * Math.abs(Math.sin(clamp01(e / 7) * Math.PI)) * (e > 0 ? 1 : 0), 0.1), s: 0.96, a: -1, tilt: 0.16, ry: 0.12, rz: 0.12 * (1 - smooth((f - 86) / 4)) - 0.04, sq: e < 0 ? 0.06 : ring(f, BEAT.hotLands, -0.17, 3.5, 0.85), hot: o, cold: FC() }]; }
   if (id === 14) { const o = FH({ ...SOLO, heat: 0.86, sweat: 0, lid: 1, happy: 0, mouth: "smile", mk: 1, worry: 0 }); return [{ p: at(SNOW, -0.62, 0.55, 0.15), s: 0.84, a: -1, tilt: 0.2, ry: 0.2, rz: -0.05, sq: 0.02 * Math.sin(f * 0.3), hot: o, cold: FC() }]; }
   if (id === 17) { const o = FH({ ...SOLO, heat: 0.84, sweat: 0, worry: 0 }), pk = smooth((f - BEAT.peek) / 2), up = Math.max(0, f - BEAT.sucked); o.happy = pk < 0.5 ? 1 : 0; o.lid = pk < 0.5 ? 0 : 0.0; o.mouth = pk < 0.5 ? "grin" : "wobble"; o.eyeK = pk; o.pupil = 1 - 0.3 * pk; o.look = [0, k1(f, [[655, 0], [658, 0], [660, -0.9]])]; o.brow = 0.3 + 0.7 * pk; o.worry = pk; o.turn = 0.35 * Math.sin((f - 633) * 0.2) * (1 - pk);
-    return [{ p: at(SNOW, -0.5, 0.59 - 0.05 * win(f, 659, 664, 3, 1) + 0.16 * up * up, 0.15), s: 0.96, a: -1, tilt: 0.22 * (1 - pk), ry: 0.12, rz: -0.06 + 0.04 * Math.sin((f - 633) * 0.2) * (1 - pk), sq: 0.025 * Math.sin((f - 633) * 0.4) * (1 - pk) + 0.12 * smooth(up / 2), hot: o, cold: FC() }]; }
+    return [{ p: at(SNOW, 0.02, 0.59 - 0.05 * win(f, 659, 664, 3, 1) + 0.16 * up * up, 0.15), s: 0.96, a: -1, tilt: 0.22 * (1 - pk), ry: 0.12, rz: -0.06 + 0.04 * Math.sin((f - 633) * 0.2) * (1 - pk), sq: 0.025 * Math.sin((f - 633) * 0.4) * (1 - pk) + 0.12 * smooth(up / 2), hot: o, cold: FC() }]; }
   if (id === 21) {
     const o = FH({ ...SOLO, heat: 0.84, sweat: 0, worry: 0, happy: 0 }), n = smooth((f - 787) / 2), rb = smooth((f - BEAT.rumble) / 1.5); o.lid = f < 780 ? 0.05 : rb > 0.5 ? 0 : 0.55; o.eyeK = f < 779 ? 0.6 : 0.6 * rb; o.look = [k1(f, [[772, 0.6], [780, 0.6], [783, 0], [789, 0]]), k1(f, [[772, -0.8], [780, -0.8], [783, 0], [795, 0], [797, -0.9]])]; o.mouth = f < 780 ? "tight" : rb > 0.5 ? "o" : "half"; o.mk = 1.1; o.brow = 0.6; o.turn = 0.8 * Math.sin((f - 787) * 0.75) * n * (1 - rb);
     const c = FC({ ...SOLO, heat: 0.96, mist: 0.9, sweat: 1, gy: -0.17, look: [-0.5, 0.75], lid: 0.05, eyeK: 0.55, brow: -0.7, worry: 0, mouth: "tight" }), u = whip(f, 771, 7, 0, 0.1); c.cheek = f > 783 ? 0.9 : 0.3; c.brow = f > 783 ? 0.9 : -0.7; c.mouth = f > 783 && f < 788 ? "o" : "frown"; c.mk = 1; c.look = [k1(f, [[772, -0.6], [782, -0.5], [784, -0.7], [798, -0.7]]), 0.75]; c.turn = 0.35 * Math.sin((f - 789) * 0.9) * smooth((f - 789) / 2);
@@ -217,7 +217,7 @@ export const DORMS: { p: V3; s: number; w: Folk }[] = [{ p: [0, 0, 0], s: 1, w: 
 /** the pillow raft: x, y of its middle, roll, how far it has slid (m) */
 export const raftAt = (f: number): { x: number; y: number; rz: number; ry: number; sq: number; run: number; hop: number } => {
   if (shotAt(f).id === 15) { const g = f - 534; return { x: -0.42 + 0.05 * Math.sin(g * 0.12), y: 0.34 + 0.05 * Math.sin(g * 0.24), rz: 0.05 * Math.sin(g * 0.24 + 1), ry: 0.22, sq: 0, run: 0.1 * g + 0.0004 * g * g, hop: 0 }; }
-  const g = f - 588, u = clamp01((f - BEAT.jump) / (BEAT.splash - BEAT.jump)), h = 0.22 * 4 * u * (1 - u); return { x: 0.05 * Math.sin(g * 0.15), y: 0.34 + 0.03 * Math.sin(g * 0.3) * (1 - clamp01(h * 9)) + h, rz: 0.045 * Math.sin(g * 0.15 + 0.6), ry: 0, sq: ring(f, BEAT.splash, -0.08, 4, 0.9), run: 0.12 * g, hop: h };
+  const g = f - 588, u = clamp01((f - BEAT.jump) / (BEAT.splash - BEAT.jump)), h = 0.18 * 4 * u * (1 - u); return { x: 0.05 * Math.sin(g * 0.15), y: 0.34 + 0.03 * Math.sin(g * 0.3) * (1 - clamp01(h * 9)) + h, rz: 0.045 * Math.sin(g * 0.15 + 0.6), ry: 0, sq: ring(f, BEAT.splash, -0.08, 4, 0.9), run: 0.12 * g, hop: h };
 };
 
 // ================================================================ THE QUILT, THE HEATER, THE SIGNS ================================================================
@@ -373,22 +373,22 @@ const FR = (f: number, p: V3, w: number, fy: number, yaw = 0, o: { cy?: number; 
 const B: V3 = BED, N = (x: number, y = 0, z = 0): V3 => at(SNOW, x, y, z), R = (x: number, y = 0, z = 0): V3 => at(RAFT, x, y, z), Q = (x: number, y = 0, z = 0): V3 => at(CTRL, x, y, z);
 export const CAMS: Record<number, CK[]> = {
   1: [FR(-12, B, 1.38, 0.6, 0, { cy: 1.45 }), FR(0, B, 1.3, 0.6, 0, { cy: 1.45, ease: "lin" }), FR(30, B, 1.26, 0.6, 0, { cy: 1.45, ease: "push" }), FR(45, B, 1.34, 0.6, 0, { cy: 1.45 }), FR(67, B, 1.27, 0.6, 0, { cy: 1.45, ease: "push" })],
-  2: [FR(67, B, 1.2, 0.63, 12, { cy: 1.55 }), FR(83, B, 1.14, 0.635, 12, { cy: 1.55, ease: "push" })],
+  2: [FR(67, B, 1.2, 0.612, 12, { cy: 1.55 }), FR(83, B, 1.14, 0.615, 12, { cy: 1.55, ease: "push" })],
   3: [FR(83, N(0.05), 2.56, 0.63, 0, { hy: 0.45, cy: 1.15 }), FR(101, N(0.05), 2.44, 0.63, 0, { hy: 0.45, cy: 1.15, ease: "push" })],
   4: [FR(101, B, 1.66, 0.585, -21, { cy: 1.5 }), FR(152, B, 1.46, 0.585, -14, { cy: 1.55, ease: "push" })],
   5: [FR(152, B, 1.64, 0.58, 14, { cy: 1.6, sx: -0.1 }), FR(174, B, 1.58, 0.58, 14, { cy: 1.6, sx: -0.1, ease: "push" }), FR(186, B, 1.6, 0.43, 14, { cy: 1.75, sx: -0.13, ease: "dive" })],
-  6: [FR(186, Q(0), 2.2, 0.8, 0, { hy: 0, cy: 1.7 }), FR(193, Q(0), 2.72, 0.722, 0, { hy: 0, cy: 1.5 }), FR(221, Q(0), 2.62, 0.722, 0, { hy: 0, cy: 1.5, ease: "push" })],
-  7: [FR(221, Q(0.02), 2.5, 0.735, 5, { hy: 0, cy: 1.1 }), FR(273, Q(0.02), 2.4, 0.735, 5, { hy: 0, cy: 1.1, ease: "push" })],
+  6: [FR(186, Q(0), 2.2, 0.8, 0, { hy: 0, cy: 1.7 }), FR(193, Q(0), 2.72, 0.71, 0, { hy: 0, cy: 1.5 }), FR(221, Q(0), 2.62, 0.71, 0, { hy: 0, cy: 1.5, ease: "push" })],
+  7: [FR(221, Q(0.02), 2.5, 0.72, 5, { hy: 0, cy: 1.1 }), FR(273, Q(0.02), 2.4, 0.72, 5, { hy: 0, cy: 1.1, ease: "push" })],
   8: [FR(273, B, 1.42, 0.59, 9, { cy: 1.4 }), FR(297, B, 1.34, 0.595, 9, { cy: 1.4, ease: "push" }), FR(306, B, 1.27, 0.6, 6, { cy: 1.4 }), FR(324, B, 1.22, 0.605, 6, { cy: 1.4, ease: "push" })],
   9: [FR(324, B, 1.96, 0.61, -9, { cy: 1.7, sx: 0.07 }), FR(353, B, 1.86, 0.61, -9, { cy: 1.7, sx: 0.07, ease: "push" })],
   10: [FR(353, B, 1.28, 0.63, 12, { cy: 1.5 }), FR(381, B, 1.2, 0.635, 6, { cy: 1.5, ease: "push" }), FR(404, B, 1.17, 0.64, 2, { cy: 1.5, ease: "push" })],
-  11: [FR(404, B, 1.45, 0.585, 0, { cy: 1.4 }), FR(414, B, 1.4, 0.585, 0, { cy: 1.4, ease: "push" }), FR(424, B, 2.3, 0.52, 0, { cy: 1.3 }), FR(435, B, 2.2, 0.52, 0, { cy: 1.3, ease: "lin" }), FR(443, B, 1.36, 0.6, 0, { cy: 1.4, ease: "in" }), FR(447, B, 1.32, 0.6, 0, { cy: 1.4, ease: "push" })],
+  11: [FR(404, B, 1.45, 0.585, 0, { cy: 1.4 }), FR(414, B, 1.4, 0.585, 0, { cy: 1.4, ease: "push" }), FR(424, B, 2.3, 0.46, 0, { cy: 1.3 }), FR(435, B, 2.2, 0.455, 0, { cy: 1.3, ease: "lin" }), FR(443, B, 1.36, 0.6, 0, { cy: 1.4, ease: "in" }), FR(447, B, 1.32, 0.6, 0, { cy: 1.4, ease: "push" })],
   12: [FR(447, Q(0), 1.86, 0.68, -6, { hy: 0, cy: 0.85 }), FR(480, Q(0), 1.74, 0.68, -6, { hy: 0, cy: 0.85, ease: "push" })],
   13: [FR(480, Q(BTN[0]), 2.3, 0.7, 0, { hy: 0, cy: 1.2 }), FR(520, Q(BTN[0]), 2.22, 0.7, 0, { hy: 0, cy: 1.2, ease: "push" })],
-  14: [FR(520, N(0.02), 2.7, 0.66, 24, { hy: 0.45, cy: 1.25 }), FR(534, N(0.02), 2.6, 0.66, 24, { hy: 0.45, cy: 1.25, ease: "push" })],
+  14: [FR(520, N(0.02), 2.7, 0.64, 24, { hy: 0.45, cy: 1.25 }), FR(534, N(0.02), 2.6, 0.64, 24, { hy: 0.45, cy: 1.25, ease: "push" })],
   15: [FR(534, R(0.04), 2.5, 0.32, 0, { hy: 1.75, cy: 1.6 }), FR(588, R(0.04), 2.36, 0.32, 0, { hy: 1.75, cy: 1.6, ease: "push" })],
-  16: [FR(588, R(0), 2.12, 0.215, 0, { hy: 1.8, cy: 2.0 }), FR(633, R(0), 2.0, 0.215, 0, { hy: 1.8, cy: 2.0, ease: "push" })],
-  17: [FR(633, N(-0.5), 2.0, 0.63, -18, { hy: 0.5, cy: 0.8 }), FR(668, N(-0.5), 1.9, 0.63, -18, { hy: 0.5, cy: 0.8, ease: "push" })],
+  16: [FR(588, R(0), 2.2, 0.24, 0, { hy: 1.8, cy: 2.0 }), FR(633, R(0), 2.1, 0.24, 0, { hy: 1.8, cy: 2.0, ease: "push" })],
+  17: [FR(633, N(-0.35), 2.3, 0.585, -18, { hy: 0.5, cy: 0.8 }), FR(668, N(-0.35), 2.22, 0.585, -18, { hy: 0.5, cy: 0.8, ease: "push" })],
   18: [FR(668, B, 1.58, 0.63, 0, { cy: 1.5 }), FR(706, B, 1.52, 0.63, 0, { cy: 1.5, ease: "push" })],
   19: [FR(706, DORM, 2.1, 0.675, 0, { cy: 1.75 }), FR(743, DORM, 2.0, 0.675, 0, { cy: 1.75, ease: "push" })],
   20: [FR(743, B, 1.32, 0.59, -9, { cy: 1.5 }), FR(772, B, 1.2, 0.595, -9, { cy: 1.5, ease: "push" })],

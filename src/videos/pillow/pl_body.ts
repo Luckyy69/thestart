@@ -120,8 +120,8 @@ const torso = (p: Pen, s: Sit) => {
       // soft wool light: a lit shoulder, a warm bounce low on the far side, the chin's shadow
       glow(p, Math.cos(s.lt) * RX * 0.5, -RY * 0.42, RX * 0.85, "#fff2d8", 0.4); glow(p, -Math.cos(s.lt) * RX * 0.9, RY * 0.7, RX * 0.9, s.rimC, 0.3);
       // broad horizontal pyjama stripes straight across, the last one along the hem is cream
-      const K = cosOf(s.who, s.cos), y1 = RY + M(LONG), n = 7, h = (y1 + RY) / n; for (let i = 0; i < n; i += 2) { const y = y1 - (i + 1) * h; p.poly([[-RX * 2, y], [RX * 2, y], [RX * 2, y + h + (i ? 0 : 9)], [-RX * 2, y + h + (i ? 0 : 9)]], K.c2, 0); p.poly([[-RX * 2, y + h * 0.78], [RX * 2, y + h * 0.78], [RX * 2, y + h], [-RX * 2, y + h]], rgba("#7ab8c8", 0.4), 0); }
-      glow(p, -Math.cos(s.lt) * RX * 0.95, 0, RX * 0.7, "#5a1a5a", 0.3);
+      const K = cosOf(s.who, s.cos), y1 = RY + M(LONG), n = 6, h = (y1 + RY) / n; for (let i = 0; i < n; i += 2) { const y = y1 - (i + 1) * h; p.poly([[-RX * 2, y], [RX * 2, y], [RX * 2, y + h + (i ? 0 : 9)], [-RX * 2, y + h + (i ? 0 : 9)]], K.c2, 0); p.poly([[-RX * 2, y + h * 0.78], [RX * 2, y + h * 0.78], [RX * 2, y + h], [-RX * 2, y + h]], rgba("#7ab8c8", 0.4), 0); }
+      glow(p, -Math.cos(s.lt) * RX * 0.95, 0, RX * 0.7, "#5a1a5a", 0.1);
     });
     p.clip(pts, () => { const g = p.g; g.save(); g.scale(1, 0.55); glow(p, tx * 0.6, -RY / 0.55, RX * 0.95, "#3a1450", 0.42); g.restore(); });
     rim(p, pts, s.lt, 9, 0.5, s.rim2); rim(p, pts, s.lt + Math.PI, 11, 0.85, s.rimC); p.inkRing(pts, 5.6, 6, 0.25);
@@ -184,7 +184,7 @@ export const drawSitBody = (p: Pen, s: Sit) => { sqWrap(p, s, () => { const olS 
 /** only the head (in bed: the quilt has the rest) */
 export const drawHeadOnly = (p: Pen, s: Sit) => { sqWrap(p, s, () => { const olS = p.ol; p.ol = 5; drawHead(p, s.h, s.hc, s.hs); p.ol = olS; }); dimmed(p, s); };
 /** outside the pool of light: a cool violet veil on what is already drawn */
-export const dimmed = (p: Pen, s: { dim: number; warm: number; flush: number }) => { const g = p.g; if (s.flush > 0.02) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = rgba("#ff4a36", s.flush); g.fillRect(0, 0, 5000, 5000); g.restore(); } if (s.dim > 0.02) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = rgba("#1a2478", s.dim); g.fillRect(0, 0, 5000, 5000); g.restore(); }
+export const dimmed = (p: Pen, s: { dim: number; warm: number; flush: number }) => { const g = p.g; if (s.flush > 0.02) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = rgba("#ff4a36", 0.5 * s.flush); g.fillRect(0, 0, 5000, 5000); g.restore(); } if (s.dim > 0.02) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = rgba("#1a2478", s.dim); g.fillRect(0, 0, 5000, 5000); g.restore(); }
   // THE GOLD OF THE FRIDGE: one soft wash from the right, a cooler left edge
   if (s.warm > 0.02) { g.save(); g.globalCompositeOperation = "source-atop"; const q = g.createLinearGradient(300 - M(0.3), 0, 300 + M(0.3), 0); q.addColorStop(0, rgba("#5a3a9a", 0.2 * s.warm)); q.addColorStop(0.35, rgba("#ffb84a", 0.0)); q.addColorStop(1, rgba("#ffd45a", 0.42 * s.warm)); g.fillStyle = q; g.fillRect(-3000, -3000, 7000, 7000); g.restore(); } };
 /** THE FEET STAY PLANTED: below the hip the lean fades to nothing (the trousers bend like one soft block, the shoes never tilt off the floor); in the air the whole figure turns. (x, h) = metres from the foot point */

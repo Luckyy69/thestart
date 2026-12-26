@@ -19,7 +19,7 @@ export class SnowSet {
   constructor() {
     const R = this.root, B = new Bat(), m = hedgeMat(), I = freshMat(0.1); step(B, 0, 9, -0.55, 0, -1.7, 0.95, 0.4, SN(0), m); step(B, 0, 9, -1.1, -0.42, -1, 1.7, 2.2, SN(1), m); step(B, 0, 9, -1.7, -0.9, -1, 2.5, 4.0, SN(2), m);
     sheet(B, 0, 12, -0.5, 0.62, -2.3, 0.6, SN(1), m); sheet(B, 0, 13, -0.5, 1.2, -3.4, 2.4, SN(2), m); sheet(B, 0, 14, -0.5, 1.75, -4.6, 4.4, SN(3), m); outline(B.build(R, true), 0.004); const Q = new Bat(); for (const [x, y, z, s] of [[1.95, 0.0, -1.95, 0.62], [-2.1, 0.0, -1.95, 0.7], [-2.5, 1.0, -3.9, 0.8], [2.4, 1.0, -3.9, 0.95], [1.5, 1.05, -3.9, 0.6]]) ice(Q, x, y, z, s, I); outline(Q.build(R, true), 0.004);
-    this.aur = new Aurora(R, [[0, 3.5, -7.5, 13, 1.0], [0.4, 2.75, -7.2, 13, 0.6], [-0.3, 4.6, -7.8, 13, 0.8]]);
+    this.aur = new Aurora(R, [[0, 3.5, -7.5, 24, 1.0], [0.4, 2.75, -7.2, 24, 0.6], [-0.3, 4.6, -7.8, 24, 0.8]]);
     // the board on a broad square block of ice
     const S = grp(R, -0.62, 1.7, -1.35), q = new Bat(); blk(q, -0.42, 0.42, -1.7, -0.36, -0.2, 0.2, ICE, 0.04, I); outline(q.build(S, true), 0.004); const T = (this.board = grp(S, 0, 0.02, 0.06)), w = freshMat(0.12), b = new Bat(); blk(b, -0.6, 0.6, -0.34, 0.34, 0, 0.04, ["#ffd23a", "#fff0a8"], 0.04, w); blk(b, -0.6, 0.6, -0.34, 0.34, -0.04, 0, ["#d8304e", "#ff6a6a"], 0.04, w); outline(b.build(T, true), 0.004);
     for (const [t, s] of [[label("plBreak", [["BREAK", 178, 262, "#ffffff"], ["5 SEC", 408, 214, "#ffffff"]], "#8e2a4a"), 1], [label("plClosed", [["CLOSED", 292, 262, "#ffffff"]], "#6a0e34"), -1]] as [THREE.Texture, number][]) { const o = flat(T, 1.12, 0.6125, new THREE.MeshBasicMaterial({ map: t, transparent: true }), 0, 0, s * 0.046, 5); if (s < 0) o.rotation.x = Math.PI; this.lab.push(o); }
@@ -28,7 +28,7 @@ export class SnowSet {
     // the bed boards above with one square hatch
     { const H = (this.hatch = grp(R, 0, 0, 0)), h = new Bat(), l = freshMat(0.08); for (let i = -3; i <= 3; i++) blk(h, i * 0.9 - 0.445, i * 0.9 + 0.445, 3.16, 4.2, -0.9, -0.6, i % 2 ? ["#a8705e", "#c88c74"] : ["#b27a66", "#d2987e"], 0.02, l); blk(h, -3, 3, 3.02, 3.18, -0.95, -0.5, ["#c48a70", "#f0c0a0"], 0.03, l); outline(h.build(H, false), 0.004); }
   }
-  update(f: number) { const id = shotAt(f).id, a = signAt(f); this.aur.update(f, 1); this.board.rotation.x = a * Math.PI + (id === 3 ? 0.06 * Math.sin((f - 89) * 0.9) * Math.exp(-Math.max(0, f - 89) / 4) * (f > 89 ? 1 : 0) : 0) + ring(f, BEAT.closedOn, 0.12, 3, 1) * (id === 21 ? 1 : 0); this.lab[0].visible = a < 0.5; this.lab[1].visible = a > 0.5; this.towel.visible = id !== 3; this.hatch.visible = id === 21; void smooth; }
+  update(f: number) { const id = shotAt(f).id, a = signAt(f); this.aur.update(f, 1); this.board.rotation.x = a * Math.PI + (id === 3 ? 0.06 * Math.sin((f - 89) * 0.9) * Math.exp(-Math.max(0, f - 89) / 4) * (f > 89 ? 1 : 0) : 0) + ring(f, BEAT.closedOn, 0.12, 3, 1) * (id === 21 ? 1 : 0); this.lab[0].visible = a < 0.5; this.lab[1].visible = a > 0.5; this.towel.visible = id !== 3; this.towel.position.x = id === 17 ? 0.02 : -0.5; this.hatch.visible = id === 21; void smooth; }
 }
 /** the land rushing past the raft */
 export class RaftSet {
@@ -42,7 +42,7 @@ export class RaftSet {
     // the flag on its own broad block
     { const g = (this.flag = grp(A)), q = new Bat(); blk(q, -0.62, 0.62, -1.2, -0.02, -0.2, 0.2, ICE, 0.04, I); blk(q, -0.56, 0.56, -0.04, 0.06, -0.08, 0.08, ["#7a3a9e", "#a864cc"], 0.02, I); outline(q.build(g, true), 0.004); const P = new THREE.PlaneGeometry(1.0, 0.62, 24, 6); P.translate(0, 0.36, 0); this.fg = P; this.fp = new Float32Array(P.getAttribute("position").array); const t = canvasTex("plFlag", 640, 400, (c) => { c.fillStyle = "#241736"; c.fillRect(0, 0, 640, 400); const W = ["#ff6f52", "#fff2d8", "#1fb5b2"]; W.forEach((k, i) => { c.fillStyle = k; c.fillRect(10, 10 + i * 128, 620, 126); }); c.fillStyle = "#ffd23a"; c.beginPath(); c.roundRect(245, 125, 150, 150, 26); c.fill(); c.lineWidth = 10; c.strokeStyle = "#241736"; c.stroke(); }); const o = new THREE.Mesh(P, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); o.layers.set(2); o.layers.enable(0); o.frustumCulled = false; g.add(o); }
     // from the front: broad steps of snow that sink away behind him
-    const b0 = new Bat(); sheet(b0, 0, 26, -3, 2.0, -11.5, 4.4, SN(3), m, 0.14, 1.6); sheet(b0, 0, 26, -3, 1.3, -10.4, 1.4, SN(2), m, 0.14, 1.3); outline(b0.build(F, false), 0.004); this.aur2 = new Aurora(F, [[0, 4.6, -13, 20, 1.5], [0.4, 3.5, -12.7, 20, 0.9], [-0.3, 6.2, -13.2, 20, 1.2]]);
+    const b0 = new Bat(); sheet(b0, 0, 26, -3, 2.0, -11.5, 4.4, SN(3), m, 0.14, 1.6); sheet(b0, 0, 26, -3, 1.3, -10.4, 1.4, SN(2), m, 0.14, 1.3); step(b0, 0, 12, -2, -0.52, -1, 1.75, 0.9, SN(1), m); step(b0, 0, 12, -3, -0.95, -1, 2.3, 3.1, SN(2), m); outline(b0.build(F, false), 0.004); this.aur2 = new Aurora(F, [[0, 4.6, -13, 20, 1.5], [0.4, 3.5, -12.7, 20, 0.9], [-0.3, 6.2, -13.2, 20, 1.2]]);
     for (let i = 0; i < 9; i++) { const g = grp(F), b = new Bat(); step(b, 0, 16, -0.9, -0.012 * (i % 2), -0.8, 0.86, i * 1.7, i % 2 ? SN(0) : SN(1), m); for (const s of [-1, 1]) ice(b, s * (1.42 + 0.5 * ((i * 3 + (s > 0 ? 1 : 0)) % 3)), 0, 0.1, 0.42 + 0.14 * ((i + (s > 0 ? 1 : 0)) % 3), I); outline(b.build(g, true), 0.004); this.front.push({ g, z0: i }); }
   }
   update(f: number) {
