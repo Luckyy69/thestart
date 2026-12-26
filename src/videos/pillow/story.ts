@@ -181,7 +181,7 @@ const puffy = (o: Face, f: number, k = 1) => { const p = 0.5 + 0.5 * Math.sin(f 
 export const pillowsAt = (f: number): Pil[] => {
   const id = shotAt(f).id, F0 = flipAt(f), P = shotAt(f).place, base = (o: Partial<Pil> = {}): Pil => { const back = 0.66 * Math.abs(Math.sin(F0.a * Math.PI)); return { p: [0, PIL.y + F0.U, PIL.z - back], s: 1, a: F0.a, tilt: 0.1, ry: 0, rz: 0, sq: 0, hot: FH(), cold: FC(), ...o }; };
   if (id === 1 || id === 22) {
-    const c = clockOf(f), q = base({ rz: 0.05 * Math.sin((c + 4) * 0.13) * F0.air }), hot = q.hot, cold = q.cold; hot.cy = 0.42; puffy(hot, c);
+    const c = clockOf(f), q = base({ rz: 0.05 * Math.sin((c + 4) * 0.13) * F0.air }), hot = q.hot, cold = q.cold; hot.cy = 0.38; puffy(hot, c);
     hot.look = [k1(c, [[-12, 0], [-6, 0], [0, -0.5], [8, -0.5], [11, 0.6], [30, 0.6]]), k1(c, [[-12, 0], [-9, 0], [-4, 0.8], [30, 0.8]])]; hot.eyeK = 0.7 * smooth((c + 9) / 3); hot.lid = c < -9 ? 0.45 : 0.12; hot.mouth = c < -9 ? "flat" : "wobble"; hot.brow = 0.8 * smooth((c + 9) / 3); if (c > 6) { hot.mouth = "grin"; hot.worry = 0; }
     cold.brow = c > 45 ? 0.6 * smooth((c - 50) / 4) : 0.2; cold.mouth = c > 45 && c < 49 ? "tight" : "half"; q.sq = ring(c, 45, -0.1, 4, 0.9); return [q];
   }
