@@ -71,7 +71,7 @@ export type View = { id: number; clip: "full" };
 export const viewsAt = (f: number): View[] => { const s = SHOTS.find((q) => f >= q.a && f < q.b); return [{ id: s ? s.id : 1, clip: "full" }]; };
 export const shotAt = (f: number) => SHOTS[viewsAt(f)[0].id - 1];
 /** THE CAPTION HEIGHT per shot (allowed .74 - .81) */
-const CY: Record<number, number> = { 1: 0.81, 2: 0.81, 3: 0.81, 4: 0.81, 5: 0.81, 6: 0.81, 7: 0.78, 8: 0.79, 9: 0.79, 10: 0.79, 11: 0.79, 12: 0.81, 13: 0.8, 14: 0.81, 15: 0.81, 16: 0.81 };
+const CY: Record<number, number> = { 1: 0.81, 2: 0.81, 3: 0.81, 4: 0.81, 5: 0.81, 6: 0.81, 7: 0.755, 8: 0.79, 9: 0.755, 10: 0.79, 11: 0.79, 12: 0.81, 13: 0.8, 14: 0.81, 15: 0.81, 16: 0.81 };
 export const CAP_Y: [number, number, number][] = SHOTS.map((s) => [s.a, s.b + (s.b === TOTAL ? 1 : 0), CY[s.id]]);
 export const CAP_X: [number, number, number][] = [];
 
@@ -172,9 +172,9 @@ export const boardsAt = (f: number): Board[] => {
   if (id === 1) out.push(Bd("want", 0.66, 0.292, 0.42, wantK(f) * (1 + 0.018 * Math.max(0, ...BEAT.nods.map((n) => ring(f, n + 2, 1, 3, 0.9)))), { tail: 0.16, rot: 0.02 * Math.sin(f * 0.13) }));
   if (id === 3) out.push(Bd("what", 0.5, 0.215, 0.8, slam(f, BEAT.what), { tail: -0.24, rot: -0.045 + 0.05 * Math.exp(-Math.max(0, f - BEAT.what) / 3) * Math.cos((f - BEAT.what) * 0.9) }));
   if (id === 4) { const n = BEAT.dots1.filter((e) => f >= e).length - 1, sh = f >= BEAT.yes1 ? smooth((f - BEAT.yes1) / 4) : 0; if (f >= BEAT.dots1[0] && f < BEAT.yes1 + 5) out.push(Bd("dots", 0.69 + 0.1 * sh, 0.285 - 0.02 * sh, 0.4, pop(f, BEAT.dots1[0], 4) * (1 + 0.012 * n) * (1 - 0.98 * sh), { tail: 0.1, n: Math.max(0, n), rot: 0.35 * sh })); if (f >= BEAT.yes1 - 2) out.push(Bd("yes", 0.43, 0.25, 0.6, slam(f, BEAT.yes1), { tail: -0.16, rot: -0.05 })); }
-  if (id === 5 && f >= BEAT.dots2 && f < BEAT.dotsGone2 + 4) out.push(Bd("dots", 0.665, 0.262, 0.27, pop(f, BEAT.dots2, 4) * bye(f, BEAT.dotsGone2), { tail: 0.05, n: 1 }));
+  if (id === 5 && f >= BEAT.dots2 && f < BEAT.dotsGone2 + 4) out.push(Bd("dots", 0.66, 0.165, 0.27, pop(f, BEAT.dots2, 4) * bye(f, BEAT.dotsGone2), { tail: 0.05, n: 1 }));
   if (id === 12) { const g = BEAT.dots3; out.push(Bd("dots", 0.52, 0.105, 0.32, k1(f, [[440, 0.02], [447, 0.55], [457, 0.72], [468, 0.88], [490, 1]]), { tail: 0.24, n: g.filter((e) => f >= e).length })); }
-  if (id === 14) { const sh = f >= BEAT.yes2 ? smooth((f - BEAT.yes2) / 4) : 0; if (f < BEAT.yes2 + 5) out.push(Bd("dots", 0.72 + 0.06 * sh, 0.215, 0.32, k1(f, [[554, 0.8], [556, 1]]) * (1 - 0.98 * sh), { tail: 0.06, n: 2, rot: 0.3 * sh })); if (f >= BEAT.yes2 - 2 && f < 580) out.push(Bd("yes", 0.34, 0.205, 0.48, slam(f, BEAT.yes2) * bye(f, 575, 5), { tail: -0.12, rot: -0.05 })); }
+  if (id === 14) { const sh = f >= BEAT.yes2 ? smooth((f - BEAT.yes2) / 4) : 0; if (f < BEAT.yes2 + 5) out.push(Bd("dots", 0.72 + 0.06 * sh, 0.215, 0.32, k1(f, [[554, 0.8], [556, 1]]) * (1 - 0.98 * sh), { tail: 0.06, n: 2, rot: 0.3 * sh })); if (f >= BEAT.yes2 - 2 && f < 580) out.push(Bd("yes", 0.33, 0.192, 0.45, slam(f, BEAT.yes2) * bye(f, 575, 5), { tail: -0.12, rot: -0.05 })); }
   if (id === 16) {
     if (f >= BEAT.share && f < BEAT.whatL + 2) out.push(Bd("share", 0.36, 0.3, 0.5, pop(f, BEAT.share, 4) * bye(f, BEAT.whatL - 2, 4), { tail: -0.1 }));
     if (f >= BEAT.whatL - 2 && f < BEAT.swap) out.push(Bd("what", 0.56, 0.195, 0.62, slam(f, BEAT.whatL), { tail: 0.25, rot: 0.03 }));
@@ -191,8 +191,8 @@ export const barAt = (f: number): { on: number; p: number; pct: string; big: boo
 // ================================================================ THE PIZZA BOX ================================================================
 /** p = the middle of its base, open 0..1, sq, rot */
 export const boxAt = (f: number): { p: V3; open: number; sq: number; rot: number; glow: number } | null => {
-  if (shotAt(f).id !== 16 || f < BEAT.boxIn || f >= BEAT.swap) return null; const u = clamp01((f - BEAT.boxIn) / (BEAT.boxLands - BEAT.boxIn)), T: V3 = [0.0, CNT.y, 0.68], A: V3 = [1.9, 1.5, 0.5], open = f >= BEAT.full ? 1 - smooth((f - BEAT.full) / 3) : Math.max(0, whip(f, BEAT.boxOpens, 9, 0.02, 0.12));
-  return { p: [A[0] + (T[0] - A[0]) * smooth(u), A[1] + (T[1] - A[1]) * u * u + 0.12 * Math.sin(u * Math.PI), A[2] + (T[2] - A[2]) * u], open, sq: ring(f, BEAT.boxLands, -0.2, 3, 0.9), rot: -0.16 * Math.sin(u * Math.PI), glow: smooth((f - BEAT.boxOpens - 2) / 4) * open };
+  if (shotAt(f).id !== 16 || f < BEAT.boxIn || f >= BEAT.swap) return null; const u = clamp01((f - BEAT.boxIn) / (BEAT.boxLands - BEAT.boxIn)), T: V3 = [0.0, CNT.y, 0.68], A: V3 = [1.15, CNT.y, 0.68], open = f >= BEAT.full ? 1 - smooth((f - BEAT.full) / 3) : Math.max(0, whip(f, BEAT.boxOpens, 9, 0.02, 0.12));
+  return { p: [A[0] + (T[0] - A[0]) * (1 - (1 - u) ** 2.2), A[1] + (T[1] - A[1]) * u * u + 0.045 * Math.sin(u * Math.PI), A[2] + (T[2] - A[2]) * u], open, sq: ring(f, BEAT.boxLands, -0.2, 3, 0.9), rot: -0.05 * Math.sin(u * Math.PI), glow: smooth((f - BEAT.boxOpens - 2) / 4) * open };
 };
 
 // ================================================================ INSIDE ================================================================
@@ -338,7 +338,7 @@ const lionAct = (f: number, p: V3): Pose => {
   if (id === 16) {
     if (f >= BEAT.swap) { hookLion(o, f - TOTAL); return o; }
     const sees = smooth((f - 647) / 3), b = win(f, BEAT.bliss, 709, 6, 3), n = f >= 709, d = smooth((f - 712) / 8), q = f >= BEAT.whatL, h = 1 - smooth((f - 646) / 6); o.hatR = 0.26 * h; o.hatX = 0.05 * h; o.turn = -0.16 * sees * (1 - d) - 0.12 * d; o.look = [T(f, [[643, -0.6], [647, 0.9], [657, -0.65], [709, -0.65], [713, 0]]), T(f, [[646, -0.7], [657, 0.8], [709, 0.8], [712, -0.05]])]; o.mouth = f < 646 ? "purse" : f < 658 ? "o" : q ? "o" : f < BEAT.bliss || n ? "grin" : "smile"; o.mk = q ? 0.95 : f < 658 ? 0.6 : 1.15; o.eyeK = 0.55 * win(f, 648, 676, 3, 6) + (n ? 0.5 + 0.4 * (q ? 1 : 0) : 0); o.brow = 6 + 5 * win(f, 648, 676, 3, 5) + (n ? 6 : 0) + (q ? 3 : 0); o.wet = win(f, 662, 709, 4, 2); lids(o, 0.45 * b); o.pupil = n ? 0.68 : 1.1; o.cross = n && !q ? -0.36 * d : 0;
-    o.sq += cr(f, 644, 0.05) + cr(f, BEAT.boxLands, 0.07) + 0.03 * Math.sin((f - BEAT.bliss) * 0.253) * b + cr(f, BEAT.whatL, 0.12) + (q ? 0.02 : 0); o.tilt = 0.06 * Math.sin((f - BEAT.bliss) * 0.1267) * b; o.pitch = n && !q ? 0.8 * Math.sin(clamp01((f - 710) / 6) * Math.PI) : 0; o.hatY = 0.2 * Math.sin(clamp01((f - 648) / 9) * Math.PI) * 0.6 + 0.24 * Math.sin(clamp01((f - BEAT.whatL) / 9) * Math.PI) * 0.6; o.shrug = q ? 0.03 : 0; o.bL = q ? 5 : 0; return o; }
+    o.sq += cr(f, 644, 0.05) + cr(f, BEAT.boxLands, 0.07) + 0.03 * Math.sin((f - BEAT.bliss) * 0.253) * b + cr(f, BEAT.whatL, 0.12) + (q ? 0.02 : 0); o.tilt = 0.06 * Math.sin((f - BEAT.bliss) * 0.1267) * b; o.pitch = n && !q ? 0.8 * Math.sin(clamp01((f - 710) / 6) * Math.PI) : 0; o.hatY = 0.2 * Math.sin(clamp01((f - 648) / 9) * Math.PI) * 0.6 + 0.07 * Math.sin(clamp01((f - BEAT.whatL) / 9) * Math.PI); o.shrug = q ? 0.03 : 0; o.bL = q ? 5 : 0; return o; }
   return o;
 };
 /** (contract) the pose at t seconds */
@@ -379,9 +379,9 @@ export const CAMS: Record<number, CK[]> = {
   4: [FR(97, C(0.03), 1.55, 0.56, 40, 13, { hy: 1.3, cy: 1.12 }), FR(123, C(0.03), 1.51, 0.56, 40, 13, { hy: 1.3, cy: 1.12, ease: "push" }), FR(146, C(0.03), 1.51, 0.56, 40, 13, { hy: 1.3, cy: 1.12, ease: "lin" })],
   5: [FR(146, C(0.02), 2.2, 0.372, 40, 0, { hy: 1.3, cy: 0.9 }), FR(179, C(0.02), 2.1, 0.367, 40, 0, { hy: 1.3, cy: 0.9, ease: "push" }), FR(201, C(0.02), 2.08, 0.367, 40, 0, { hy: 1.3, cy: 0.9, ease: "lin" })],
   6: [FR(201, PB, 1.42, 0.5, 40, 9, { cy: 1.2, sx: -0.16 }), FR(BEAT.dive, PB, 1.32, 0.5, 40, 9, { cy: 1.2, sx: -0.16, ease: "push" }), FR(234, EARH, 0.19, 0.5, 40, 0, { hy: 0, cy: 0, ease: "dive" })],
-  7: Q2(234, 269, SORT, 2.64, 2.54, 0.47, 0, { hy: 1.3, cy: 1.3 }),
+  7: Q2(234, 269, SORT, 2.64, 2.54, 0.52, 0, { hy: 1.3, cy: 1.3 }),
   8: Q2(269, 302, NOOK, 2.2, 2.1, 0.44, 0, { hy: 1.55, cy: 1.4 }),
-  9: Q2(302, 350, SORT, 2.66, 2.52, 0.5, -5, { hy: 1.1, cy: 1.55 }),
+  9: Q2(302, 350, SORT, 2.66, 2.52, 0.53, -5, { hy: 1.1, cy: 1.55 }),
   10: Q2(350, 395, SHELF, 2.2, 2.08, 0.46, 0, { hy: 1.5, cy: 1.25 }),
   11: Q2(395, 437, LAMPS, 2.42, 2.26, 0.45, 0, { hy: 1.62, cy: 1.2 }),
   12: Q2(437, 495, SPLIT, 2.04, 1.96, 0.39, 0, { hy: 1.78, cy: 1.75 }),

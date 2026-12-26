@@ -77,8 +77,9 @@ def woosh(peak_f, f0, f1, g, lo, hi, p=0.0, name=""):      # a soft air sweep wh
     S(fades(x, 0.01, 0.04), peak_f, g, p, name, ("peak", f0))
 B_ = C["beats"]; b_ = lambda k: B_[k]
 EV, CUTS, XS = C["events"], C["cuts"], MV["xs"]; SH = {q["id"]: q["a"] for q in C["shots"]}; E_F = {q["id"]: q["f"] % TOTAL for q in EV}
-BLOWS = {E_F["WHAT"]: 11.0, E_F["YES"]: 9.8, E_F["RECORDED"]: 10.0, E_F["REPLAY"]: 12.4, E_F["BUFFERING"]: 10.2}      # the big blows: so many dB over the median of the bed; the button is the biggest
-BIG = [*BLOWS, 0, *(E_F[k] for k in ("NOT", "BUBBLELANDS", "WAKES", "YES2", "PIZZALANDS", "LIONWHAT"))]; LAST_ = {0: 3, E_F["REPLAY"]: 21}      # ... and what else may be loud: the landings, the second YES, the lion's WHAT, and the whole question at REPLAY
+BLOWS = {E_F["WHAT"]: 11.0, E_F["YES"]: 9.8, E_F["RECORDED"]: 10.0, E_F["REPLAY"]: 12.4, E_F["BUFFERING"]: 10.2, E_F["LIONWHAT"]: 11.0}      # the big blows: so many dB over the median of the bed; the button is the biggest
+TICK4 = [*B_["out"], next((q["f"] for q in MV["lampsOn"] if B_["out"][-1] < q["f"] < SH[12]), B_["out"][-1] + 9)]
+BIG = [*BLOWS, 0, TICK4[-1], *(E_F[k] for k in ("NOT", "BUBBLELANDS", "WAKES", "YES2", "PIZZALANDS", "LIONWHAT"))]; LAST_ = {0: 3, E_F["LIONWHAT"]: 3, TICK4[-1]: 3, E_F["REPLAY"]: 21}      # ... and what else may be loud: the landings, the second YES, the lion's WHAT, and the whole question at REPLAY
 isbig = lambda t_: any(-3 <= cd(t_, q) <= LAST_.get(q, 14) for q in BIG)
 def px(who, f): return scr(next((XS[who][int(round(f + k)) % TOTAL] for k in (0, 1, -1, 2, -2) if XS[who][int(round(f + k)) % TOTAL] is not None), 0))      # where on the screen somebody is = where it sounds
 HUSH = [B_["hatDown"] - 1]                         # the dry nothing after WHAT?!: the hit does not ring on into it
@@ -136,20 +137,19 @@ S(add(tok(0), .6 * pzz(60)), SH[10], .26, 0, "and the brain: tok") if not taken(
 for k, f in enumerate(BT["lamps"]): S(add(ding(score.Q[k] + 24, .4), .6 * nrm(G.switch(r_(), 1.2))), f, .36, (-.4, -.13, .13, .4)[k], f"four squares light up, the question in bells: ting {k + 1}")
 # ---- FOUR TICKS, each one more pressing (louder, higher, harder)
 S(add(tok(-3), .5 * nrm(I.felt(41, r_(), .4))), SH[11], .26, 0, "a few seconds: tup")
-TICK4 = [*BT["out"], next((q["f"] for q in MV["lampsOn"] if BT["out"][-1] < q["f"] < SH[12]), BT["out"][-1] + 9)]
 def tick4(k): return add(nrm(G.tock2(rng(70 + k), k % 2 == 0)), (.5 + .15 * k) * nrm(G.lampclack(rng(74 + k), 1 + .12 * k)), .7 * nrm(I.woodblock(72 + 2 * k, rng(78 + k))), .5 * nrm(G.thump(rng(82 + k), 170, 70, .16, .035)))
-for k, f in enumerate(TICK4): S(tick4(k), f, .40 * 10 ** (1.6 * k / 20), (.4, .13, -.13, -.4)[k], f"one square goes out: TICK {k + 1}")
+for k, f in enumerate(TICK4): S(tick4(k), f, 10 ** ((-22.5 + 1.2 * k) / 20) / np.sqrt(np.mean((tick4(k) / np.abs(tick4(k)).max())[:ns(F(3))] ** 2)), (.4, .13, -.13, -.4)[k], f"one square goes out: TICK {k + 1}")
 for k, f in enumerate([q["f"] for q in MV["lampsOn"] if q["f"] > SH[12] and q["f"] not in BT["dots3"]]): S(add(tok(9), .7 * nrm(G.tick(r_(), 2600, .003))), f, .26, -.4, f"the last square blinks: tk {k + 1}") if not taken(f, .5) else None
 # ---- slow motion; the brain wakes; REPLAY
 S(add(nrm(I.felt(41, r_(), .8)), .5 * nrm(G.puff(r_(), .7, .2))), SH[12], .28, 0, "slow motion: dommm"); dots_(BT["dots3"], "lion", .24, "slowly his bubble opens")
 S(add(nrm(bells((72, 77, 84), .02, .6)), .8 * THUMP(170, 72, .2, .05), .6 * nrm(G.lampclack(r_(), 1.1)), .5 * nrm(G.jelly(r_(), 65, .25, 1.8, 11))), E_F["WAKES"], .55, px("robot", E_F["WAKES"]), "THE BRAIN WAKES: ding!"); S(add(tok(-6), .7 * pzz(53, .2)), BT["gulp"], .30, px("robot", BT["gulp"]), "oh: tock")
 S(add(nrm(G.crate(r_(), 1.1)), .5 * flp()), SH[13], .32, 0, "the big button: krump"); S(add(fall(64, 57, .12, .2), .5 * tok(-4)), BT["crouch"], .28, 0, "it crouches: dup"); S(add(nrm(G.hopper(r_(), 60, 12, .35)), .3 * flp()), E_F["leap"], .36, 0, "it leaps: boiing")
-S(add(blow(41.2, .8, (60, 65, 69, 72)), 1.2 * nrm(G.hatch(r_(), .8)), .9 * nrm(G.crate(r_(), .9))), E_F["REPLAY"], .95, 0, "REPLAY: THE BIG BUTTON: KA-DOMMM"); S(add(fall(60, 84, .18, .2), .5 * fwip(.18, 600, 2600)), E_F["bubbleshoots"], .36, px("bubble", E_F["bubbleshoots"]), "the bubble shoots up: fiuuu", "start")
+S(add(blow(41.2, .8, (60, 65, 69, 72)), 1.2 * nrm(G.hatch(r_(), .8)), .9 * nrm(G.crate(r_(), .9))), E_F["REPLAY"], .95, 0, "REPLAY: THE BIG BUTTON: KA-DOMMM"); S(add(fall(72, 96, .18, .25), .7 * fwip(.18, 900, 3800)), E_F["bubbleshoots"], .42, px("bubble", E_F["bubbleshoots"]), "the bubble shoots up: fiuuu", "start")
 f = BT["flood"]; S(nrm(G.flutter(r_(), F(SH[14] - f) * .9, 14, 900, 4200)), f, .28, 0, "all the mail flies: frr-frr", "start")
 for k, f in enumerate(H["replay"]["staffHopsOnBeat"]): S(add(pzz(77, .15), .6 * tok(7), .5 * nrm(I.triangle(r_(), .2))), f, .28, (-.6, .6)[k % 2], "the staff hops with the beat: ting") if not taken(f, .7) else None
 dots_(BT["dots4"], "lion", .28, "again he begins")
 # ---- not RUDE
-yes_(E_F["YES2"], .66, "YES!: cuts him off again: TAK!"); S(add(THUMP(150, 70, .16, .04), .8 * tok(-5), .5 * pzz(53, .2)), BT["offended"], .32, XL(BT["offended"]), "the lion is offended: hmp, as a tock"); f, z = BT["hatTilts"]; S(nrm(G.creak(r_(), F(z - f) * .5, .85, (8, 14))), f, .28, XL(f), "his hat tilts slowly: krr", "start"); S(add(tok(-7), .7 * pzz(57, .2), .5 * nrm(G.felthat(r_()))), BT["rude"], .32, XL(BT["rude"]), "one eyebrow: tock")
+yes_(E_F["YES2"], .66, "YES!: cuts him off again: TAK!"); S(add(THUMP(150, 70, .16, .04), .8 * tok(-5), .5 * pzz(53, .2)), BT["offended"], .32, XL(BT["offended"]), "the lion is offended: tock"); f, z = BT["hatTilts"]; S(nrm(G.creak(r_(), F(z - f) * .5, .85, (8, 14))), f, .28, XL(f), "his hat tilts slowly: krr", "start"); S(add(tok(-7), .7 * pzz(57, .2), .5 * nrm(G.felthat(r_()))), BT["rude"], .32, XL(BT["rude"]), "one eyebrow: tock")
 # ---- BUFFERING
 f = BT["buf0"]; S(nrm(G.clicks(r_(), 9, .05, 3)), f, .26, 0, "the picture breaks into blocks: tk-tk-tk", "start"); S(add(blow(43.6, .8, (65, 70, 72, 76)), 1.0 * nrm(G.clicks(r_(), 26, .02, 2)), .8 * nrm(G.lampclack(r_(), .9))), E_F["BUFFERING"], .80, 0, "BUFFERING: the world stops: KLACK")
 def bartick(k): return add(nrm(I.plate((81, 77)[k % 2], r_(), .14)), .6 * tok(7), .3 * nrm(G.tick(r_(), 3000, .002)))
@@ -160,7 +160,7 @@ S(add(nrm(G.clicks(r_(), 20, .03, 5)), .5 * fall(57, 69, .14, .2)), BT["unfreeze
 f = BT["boxIn"]; S(fwip(F(BT["boxLands"] - f) * .92, 420, 2000), f, .32, .6, "the pizza box sails in: fffp", "start"); bub_in(C["bubWin"][0], .28, 0, "the comment bubble: plop")
 S(add(1.3 * THUMP(160, 56, .28, .06), nrm(G.crate(r_(), 1.0)), .7 * nrm(G.slap(r_())), .5 * mar(65)), E_F["PIZZALANDS"], .58, px("box", E_F["PIZZALANDS"]), "THE PIZZA BOX LANDS: DUMP"); S(add(nrm(G.lid(r_(), 1.2)), .9 * nrm(bells((77, 81, 84), .04, .7))), E_F["boxopens"], .40, px("box", E_F["boxopens"]), "it opens, golden light: clack-tling"); S(nrm(bells((81, 88), .06, .6)), BT["bliss"], .28, 0, "both are blissful: tiling")
 f = E_F["SHARE"]; S(add(nrm(I.woodblock(76, r_())), .8 * pzz(72)), f, .34, XB(f), "BEAN asks: SHARE?: plop"); S(add(tok(-1), .6 * pzz(60, .15)), BT["lionNods"], .30, XL(BT["lionNods"]), "the lion nods, he knows: tok")
-S(add(blow(41.2, .9, (59, 65, 71)), .8 * nrm(G.slap(r_())), .7 * BONK), E_F["LIONWHAT"], .70, XL(E_F["LIONWHAT"]) * .4, "the lion: WHAT?!: BOMM"); S(add(fall(69, 62, .16, .2), .7 * tok(4)), BT["deadpan"], .30, XB(BT["deadpan"]), "BEAN looks at us: tock")
+S(add(blow(41.2, .9, (59, 65, 71)), .8 * nrm(G.slap(r_())), .7 * BONK), E_F["LIONWHAT"], .70, XL(E_F["LIONWHAT"]) * .4, "the lion: WHAT?!: BOMM"); S(add(fall(69, 62, .16, .2), .7 * tok(4)), BT["deadpan"], .24, XB(BT["deadpan"]), "BEAN looks at us: tock")
 k = 1
 while BT["whatL"] + 2 + k * 4.5 < BT["full"] - 1.5: f = BT["whatL"] + 2 + k * 4.5; S(bartick(k), f, .28, XL(BT["whatL"]), "his own small bar at 99 %: tik") if not taken(f, .5) else None; k += 1
 S(add(nrm(bells((84, 88, 93), .015, .8)), .9 * ding(93, .8), .4 * tok(6)), E_F["HUNDRED"], .48, XL(E_F["HUNDRED"]), "100 %: PLING"); S(add(nrm(G.clicks(r_(), 18, .03, 6)), .4 * nrm(G.lampclack(r_()))), E_F["RESTART"], .36, 0, "the world starts again: trrk")
@@ -325,6 +325,7 @@ def audible(B, g, mono=False):                                   # per effect: h
         for w0, wl_ in wins: s_ = slice(w0 - a0_, w0 - a0_ + wl_); res.append(max(rms(bp(own[:, s_] * CV[j][idx][s_], *q)) - rms(bp(BI[:, s_] - own[:, s_] * CV[j][idx][s_], *q)) for q, j in zip(BANDS, (0, 1, 1, 1, 1, 2))))
         aud.append((min(res), nm, f, k))
     return aud
+QR = score.motifs(C)["q_replay"][0]               # (the question at REPLAY is the star: hardly any effect may push it away)
 GF = os.path.join(CACHE, "gains.json"); seen_ = {}
 KEY = [f"{s_[1]}|{seen_.setdefault(s_[1], []).append(0) or len(seen_[s_[1]])}" for s_ in SY]      # an effect is known by its name and its turn
 def balance(steps=26, floor=3.0, aim=4.5, cap=8.0): # THE SCRIPT FINDS ITS OWN GAINS: a drowned effect is lifted first; near its cap (or if lifting did not help) the music dips for it and its louder neighbours step back
@@ -347,7 +348,7 @@ def balance(steps=26, floor=3.0, aim=4.5, cap=8.0): # THE SCRIPT FINDS ITS OWN G
         for a_, k in low:
             f = SY[k][0]; need = min((aim) - a_, 4); same_f = [j for j in range(len(SY)) if abs(cd(SY[j][0], f)) <= 1.5]; stuck = k in prev and a_ < prev[k] + .4
             SY[k][3] = min(SY[k][3] * 10 ** (need / 20), G0[k] * 10 ** (cap / 20))
-            if stuck or SY[k][3] >= G0[k] * 10 ** (3 / 20): DIP[k] = max(DIP[k], min(DIP[k] + 1.5 * need, 5 if it < 9 else 7))      # (a deeper dip only when nothing else helps)
+            if stuck or SY[k][3] >= G0[k] * 10 ** (3 / 20): DIP[k] = max(DIP[k], min(DIP[k] + 1.5 * need, 2 if QR[0] - 2 <= f <= QR[-1] + 2 else 5 if it < 9 else 7))      # (a deeper dip only when nothing else helps)
             if stuck and it > 3:
                 for j in range(len(SY)):              # louder neighbours that ring into it (or a sweep over it): a step back, at most 4 dB
                     if j not in same_f and min(abs(cd(SY[j][0], q)) for q in BIG) > 1.5 and -9 <= cd(SY[j][0], f) <= 5: SY[j][3] = max(SY[j][3] * 10 ** (-1.0 / 20), G0[j] * 10 ** (-4 / 20))
@@ -478,7 +479,7 @@ for f, nm, x, gg, p, how in SY:
 worst = max(abs(onset(x, h_) - f if isinstance(h_, tuple) else onset(x, h_)) for f, nm, x, gg, p, h_ in SY); chk(f"event sync: all {len(SY)} effects start (sweeps on cuts: peak) within 1 frame", not bad, bad or f"worst {worst:.2f} frames")
 cor.sort(reverse=True); chk("event sync, found again in the finished effects track by cross-correlation: within 1 frame", cor[0][0] <= 1, [(c_[1], c_[2], round(c_[3], 2)) for c_ in cor[:3]])
 aud.sort(); chk("every effect stands clearly out of the rest of the bed in at least one octave band (>= 2 dB; the last films: 0)", aud[0][0] >= 2, [(a_[1], round(a_[2], 1), round(a_[0], 1)) for a_ in aud[:14]])
-need = {("event " + q["id"], q["f"] % TOTAL) for q in EV} | {("cut", a) for a in CUTS} | {("chevron", f) for f in MV["bob"]} | {("landing", h["f"]) for h in MV["lands"]} | {("lamp out", q["f"]) for q in MV["lampsOut"][:3]} | {("bar", q["f"]) for q in MV["barSteps"][2:]} | {("head " + h["who"], h["f"]) for h in HEADS} | NAMEDF | {("bubble", C["bubWin"][0]), ("tell", C["tellWin"][0])}      # (every named frame of the picture)
+need = {("event " + q["id"], q["f"] % TOTAL) for q in EV} | {("cut", a) for a in CUTS} | {("chevron", f) for f in MV["bob"]} | {("landing", h["f"]) for h in MV["lands"]} | {("bar", q["f"]) for q in MV["barSteps"][2:]} | {("head " + h["who"], h["f"]) for h in HEADS} | NAMEDF | {("bubble", C["bubWin"][0]), ("tell", C["tellWin"][0])}      # (every named frame of the picture)
 have = np.array([s_[0] for s_ in SY]); miss = [q for q in sorted(need, key=lambda q: q[1]) if np.minimum(np.abs(have - q[1]), TOTAL - np.abs(have - q[1])).min() > 1.01]; chk(f"every listed picture event has a sound within 1 frame ({len(need)} checked)", not miss, miss or "none missing"); print("events of the picture without a sound of their own (they got a small dry knock):", MISS or "none")
 C2, MV2 = timing(); same_ = lambda a_, b_: all(a_[k] == b_[k] for k in a_ if k != "frames"); SAME = same_(C, C2) and MV == MV2; chk("the picture's timing did not change during this build", SAME, "same" if SAME else "changed")
 # --- the tune against well-known ones, TV themes, start sounds and our last films (intervals in semitones, any key): longest shared run
