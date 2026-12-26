@@ -24,13 +24,13 @@ CH = [(41, (57, 60, 65)), (38, (57, 62, 65)), (46, (58, 62, 65)), (48, (58, 60, 
 def motifs(C):
     """-> {name: ([frames], end frame, transpose)}: every place where the question is asked"""
     B, P = C["beats"], C["beatP"]; k4 = lambda a, g: [a + k * g for k in range(4)]; r0 = B["replay"] + 5
-    return {"q_hook": (k4(0, P / 2), 2.7 * P, 0), "q_yes1": ([B["yes1"] - 10, B["yes1"] - 5], B["yes1"], 0), "q_again": ([B["dots2"], B["dots2"] + 4], B["dotsGone2"], 0), "q_sail": (k4(B["bubLand"] - 15, 5), B["brain"] - 4, 0), "q_far": (k4(B["brain"] + 5, 6.8), B["but"], 0),
+    return {"q_hook": (k4(0, P / 2), 2.7 * P, 0), "q_yes1": ([B["yes1"] - 10, B["yes1"] - 5], B["yes1"], 0), "q_again": ([B["dots2"], (B["dots2"] + B["dotsGone2"]) / 2], B["dotsGone2"], 0), "q_sail": (k4(B["bubLand"] - 15, 5), B["brain"] - 4, 0), "q_far": (k4(B["brain"] + 5, 6.8), B["but"], 0),
             "q_stamp": (k4(B["recorded"] + 3.5, 3.5), B["and"] - 1, 0), "q_slow": (B["dots3"], B["wake"], 0), "q_replay": (k4(r0, 3.6), B["yes2"] - 10.5, 0), "q_yes2": ([B["yes2"] - 10, B["yes2"] - 5], B["yes2"], 0), "q_share": (k4(B["share"], 2.6), B["whatL"], 12)}
 def slices(C):      # BUFFERING: where every slice of the stutter starts, and where it hangs
     B, P = C["beats"], C["beatP"]; a = B["buffering"]; return [a + k * P / 4 for k in range(6)], a + 1.5 * P
 
 # how loud every scene is on its own, before anything ducks it (LUFS, momentary maximum)
-LEVEL = dict(q_hook=-15.5, q_yes1=-16, q_again=-18, q_sail=-15.5, q_far=-25, q_stamp=-15.5, q_slow=-19, q_replay=-10.6, q_yes2=-15, q_share=-17.5,
+LEVEL = dict(q_hook=-15.5, q_yes1=-16, q_again=-18, q_sail=-15.5, q_far=-25, q_stamp=-15.5, q_slow=-19, q_replay=-10.1, q_yes2=-15, q_share=-17.5,
              hook=-18.5, windup=-20, walk=-19.5, ornot=-19, dusk=-19.5, dive=-21, room7=-19, belt8=-28, dream=-19.5, room9=-18.5, shelf=-18.5, lamps=-18, slow=-22, wakes=-18.5, runup=-16.5, spin=-16, big=-13, offended=-21, rude=-17.5, just=-17, stutter=-16, laugh=-17, sharebed=-22, stutter2=-21.5, pickup=-19)
 
 def play(C, N, cache):

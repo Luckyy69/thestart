@@ -79,7 +79,7 @@ B_ = C["beats"]; b_ = lambda k: B_[k]
 EV, CUTS, XS = C["events"], C["cuts"], MV["xs"]; SH = {q["id"]: q["a"] for q in C["shots"]}; E_F = {q["id"]: q["f"] % TOTAL for q in EV}
 BLOWS = {E_F["WHAT"]: 11.0, E_F["YES"]: 9.8, E_F["RECORDED"]: 10.0, E_F["REPLAY"]: 12.4, E_F["BUFFERING"]: 10.2, E_F["LIONWHAT"]: 11.0}      # the big blows: so many dB over the median of the bed; the button is the biggest
 TICK4 = [*B_["out"], next((q["f"] for q in MV["lampsOn"] if B_["out"][-1] < q["f"] < SH[12]), B_["out"][-1] + 9)]
-BIG = [*BLOWS, 0, TICK4[-1], *(E_F[k] for k in ("NOT", "BUBBLELANDS", "WAKES", "YES2", "PIZZALANDS", "LIONWHAT"))]; LAST_ = {0: 3, E_F["LIONWHAT"]: 3, TICK4[-1]: 3, E_F["REPLAY"]: 21}      # ... and what else may be loud: the landings, the second YES, the lion's WHAT, and the whole question at REPLAY
+BIG = [*BLOWS, 0, TICK4[-1], SH[7] - 4, *(E_F[k] for k in ("NOT", "BUBBLELANDS", "WAKES", "YES2", "PIZZALANDS", "LIONWHAT"))]; LAST_ = {0: 3, E_F["LIONWHAT"]: 3, TICK4[-1]: 3, SH[7] - 4: 4, E_F["REPLAY"]: 21}      # ... and what else may be loud: the landings, the last tick, the end of the travel, the second YES, the lion's WHAT, and the whole question at REPLAY
 isbig = lambda t_: any(-3 <= cd(t_, q) <= LAST_.get(q, 14) for q in BIG)
 def px(who, f): return scr(next((XS[who][int(round(f + k)) % TOTAL] for k in (0, 1, -1, 2, -2) if XS[who][int(round(f + k)) % TOTAL] is not None), 0))      # where on the screen somebody is = where it sounds
 HUSH = [B_["hatDown"] - 1]                         # the dry nothing after WHAT?!: the hit does not ring on into it
@@ -163,7 +163,7 @@ f = E_F["SHARE"]; S(add(nrm(I.woodblock(76, r_())), .8 * pzz(72)), f, .34, XB(f)
 S(add(blow(41.2, .9, (59, 65, 71)), .8 * nrm(G.slap(r_())), .7 * BONK), E_F["LIONWHAT"], .70, XL(E_F["LIONWHAT"]) * .4, "the lion: WHAT?!: BOMM"); S(add(fall(69, 62, .16, .2), .7 * tok(4)), BT["deadpan"], .24, XB(BT["deadpan"]), "BEAN looks at us: tock")
 k = 1
 while BT["whatL"] + 2 + k * 4.5 < BT["full"] - 1.5: f = BT["whatL"] + 2 + k * 4.5; S(bartick(k), f, .28, XL(BT["whatL"]), "his own small bar at 99 %: tik") if not taken(f, .5) else None; k += 1
-S(add(nrm(bells((84, 88, 93), .015, .8)), .9 * ding(93, .8), .4 * tok(6)), E_F["HUNDRED"], .48, XL(E_F["HUNDRED"]), "100 %: PLING"); S(add(nrm(G.clicks(r_(), 18, .03, 6)), .4 * nrm(G.lampclack(r_()))), E_F["RESTART"], .36, 0, "the world starts again: trrk")
+S(add(nrm(bells((84, 88, 93), .015, .8)), .9 * ding(93, .8), .4 * tok(6)), E_F["HUNDRED"], .48, XL(E_F["HUNDRED"]), "100 %: PLING"); S(add(nrm(G.clicks(r_(), 18, .03, 6)), .4 * nrm(G.lampclack(r_()))), E_F["RESTART"], .30, 0, "the world starts again: trrk")
 f = C["tellWin"][0]; S(add(mar(77), .5 * tok(9)), f, .28, 0, "TELL ME pops up: tik") if not taken(f, .5) else None
 f = H["hook"]["textPulse"]; S(add(flp(.09, 500, 2300), .6 * pzz(62)), f, .22, 0, "the big words jump: fup"); f = H["hook"]["textOut"]; S(add(flp(.09, 500, 2600), .5 * pzz(65)), f, .22, 0, "the big words leave: fft") if not taken(f, .5) else None
 for f in MV["bob"]:
@@ -440,8 +440,8 @@ MO = score.motifs(C); TW = 1 << 17
 def pc_db(x, m, w=.4): z = np.abs(np.fft.rfft(x * np.hanning(len(x)), TW)) ** 2; f_ = np.fft.rfftfreq(TW, 1 / SR); q = (f_ > I.m2f(m - w)) & (f_ < I.m2f(m + w)); return float(10 * np.log10(z[q].max() + EPS))
 def over(x, m): return max(pc_db(x, m + o) - max(pc_db(x, q, .3) for q in (m + o - 1, m + o + 1)) for o in (0, 12))
 pit = {}                                              # its notes, measured on its own stem
-for n_, (fs, z_, tr) in MO.items(): pit[n_] = [round(1200 * np.log2(domf(SC[n_].mean(0), (f + .4) % TOTAL, max(.05, F((fs[k + 1] if k + 1 < len(fs) else f + 4) - f - .5)), I.m2f(score.Q[k] + tr) * .85, I.m2f(score.Q[k] + tr) * 1.18) / I.m2f(score.Q[k] + tr))) for k, f in enumerate(fs)]
-chk("THE QUESTION: everywhere the same notes, measured (within 40 cents of their pitch)", all(abs(q) < 40 for v_ in pit.values() for q in v_), pit)
+for n_, (fs, z_, tr) in MO.items(): pit[n_] = [round(1200 * np.log2(domf(SC[n_].mean(0), (f + .4) % TOTAL, max(.05, F((fs[k + 1] if k + 1 < len(fs) else min(f + 4, z_)) - f - .5)), I.m2f(score.Q[k] + tr) * .85, I.m2f(score.Q[k] + tr) * 1.18) / I.m2f(score.Q[k] + tr))) for k, f in enumerate(fs)]
+chk("THE QUESTION: everywhere the same notes, measured (within 40 cents of their pitch; notes shorter than 3.5 frames: 80, the window is too short for more)", all(abs(q) < (40 if k + 1 >= len(MO[n_][0]) or MO[n_][0][k + 1] - MO[n_][0][k] >= 3.5 else 80) for n_, v_ in pit.items() for k, q in enumerate(v_)), pit)
 SPK = lambda n_, x: [round(over(x[:, ns(F(f)):ns(F(f + max(3.4, min(5, (fs[k + 1] - f) if k + 1 < len(fs) else 5))))].mean(0), score.Q[k] + tr), 1) for fs, _, tr in (MO[n_],) for k, f in enumerate(fs)]
 hq_ = {n_: SPK(n_, B) for n_ in ("q_hook", "q_sail", "q_stamp", "q_replay")}; chk("... and its four notes are really heard in the finished bed: at the lion, at the hatch, at the stamp, at REPLAY (each >= 3 dB over the semitones beside it)", min(min(q) for q in hq_.values()) >= 3, hq_)
 ql = {n_: max(fine_(SC[n_] * musk() * g_, f, f + 3) for f in q[0]) for n_, q in MO.items()}; chk("not listening: it comes back muffled and far away (>= 8 dB under the lion's, over 1 kHz < -20 dB)", ql["q_far"] <= ql["q_hook"] - 8 and share_db(SC["q_far"].mean(0), 1000, 20000) < -20, f"{ql['q_hook']:.1f} -> {ql['q_far']:.1f} dB, over 1 kHz {share_db(SC['q_far'].mean(0), 1000, 20000):.0f} dB")
