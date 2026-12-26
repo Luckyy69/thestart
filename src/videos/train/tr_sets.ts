@@ -40,11 +40,11 @@ class Comp {
   constructor() {
     const R = this.root, m = mt(), h: Hole = [CWIN.x0, CWIN.x1, CWIN.y0, CWIN.y1];
     // outside: the hall, the bear's platform, the clock over him
-    pic(R, hallTex(), 12, 8, -5.2, -1.4, -5.6); { const B = new Bat(); blk(B, -7, 7, -0.6, 0, -5.4, -2.35, ["#8a4a7a", "#e8a888"], 0.02, m); blk(B, -7, 7, -0.05, 0.012, -2.62, -2.33, MUST, 0.01, m); done(B, R); pic(R, clockTex(), 0.46, 0.46, BEARC[0] - 0.75, 1.88, -3.2, { clear: true, order: 1 }); }
+    pic(R, hallTex(), 12, 8, -5.2, -1.4, -5.6, { gain: 1.25 }); { const B = new Bat(); blk(B, -7, 7, -0.6, 0, -5.4, -2.35, ["#8a4a7a", "#e8a888"], 0.02, m); blk(B, -7, 7, -0.05, 0.012, -2.62, -2.33, MUST, 0.01, m); done(B, R); pic(R, clockTex(), 0.46, 0.46, BEARC[0] - 0.23, 2.02, -3.2, { clear: true, order: 1 }); }
     this.blue = new Blue(R); this.blue.g.position.z = BLUEZ;
     // the wall of the carriage: warm cream over the window, a cherry base, a broad wooden frame
     { const B = new Bat(); plate(B, -2.4, 2.4, -0.05, 3.5, -0.62, -0.5, [h], PEACH, m); plate(B, CWIN.x0 - 0.12, CWIN.x1 + 0.12, CWIN.y0 - 0.12, CWIN.y1 + 0.12, -0.52, -0.44, [h], MUST, m, 0.05); done(B, R, true, true); }
-    { const B = new Bat(); blk(B, -2.4, 2.4, 0, 0.8, -0.5, -0.465, CORAL, 0.01, m); blk(B, -2.4, 2.4, 0.7, 0.8, -0.5, -0.45, CREAM, 0.012, m); blk(B, -2.4, 2.4, -0.02, 0.12, -0.5, -0.44, PLUM, 0.01, m); blk(B, -2.4, 2.4, 2.62, 2.74, -0.5, -0.4, TEAL, 0.012, m); blk(B, -2.4, 2.4, 2.74, 3.4, -0.5, -0.3, ["#ffc08a", "#ffe2b8"], 0.01, m); blk(B, -1.4, 1.4, CWIN.y0 - 0.16, CWIN.y0 - 0.09, -0.5, -0.34, CREAM, 0.014, m); done(B, R); }
+    { const B = new Bat(); blk(B, -2.4, 2.4, 0, 0.8, -0.5, -0.465, CORAL, 0.01, m); blk(B, -2.4, 2.4, 0.7, 0.8, -0.5, -0.45, CREAM, 0.012, m); blk(B, -2.4, 2.4, -0.02, 0.12, -0.5, -0.44, PLUM, 0.01, m); blk(B, -2.4, 2.4, 2.62, 2.74, -0.5, -0.4, TEAL, 0.012, m); blk(B, -2.4, 2.4, 2.2, 2.27, -0.5, -0.46, CREAM, 0.01, m); blk(B, -2.4, 2.4, 2.74, 3.4, -0.5, -0.3, ["#ffc08a", "#ffe2b8"], 0.01, m); blk(B, -1.4, 1.4, CWIN.y0 - 0.16, CWIN.y0 - 0.09, -0.5, -0.34, CREAM, 0.014, m); done(B, R); }
     // the seats at both sides, the floor
     this.low = grp(R); { const B = new Bat(); for (const sd of [-1, 1]) { const x = sd * 1.42; blk(B, x - 0.46, x + 0.46, 0, 0.46, -0.42, 0.16, PLUM, 0.03, m); blk(B, x - 0.46, x + 0.46, 0.4, 0.54, -0.42, 0.2, TEAL, 0.03, m); blk(B, x - 0.46, x + 0.46, 0.52, 1.36, -0.44, -0.24, TEAL, 0.04, m); blk(B, x - 0.46, x + 0.46, 1.16, 1.3, -0.43, -0.215, CREAM, 0.02, m); } done(B, this.low); }
     { const B = new Bat(), C: Rmp[] = [["#6a2f72", "#8a4288"], ["#6a2f72", "#8a4288"], ["#ffb83a", "#ffd468"], ["#157a88", "#23a0a4"], ["#157a88", "#23a0a4"], ["#ffb83a", "#ffd468"], ["#6a2f72", "#8a4288"]], Z = [-0.6, -0.1, 0.3, 0.38, 0.74, 1.1, 1.18, 2.2]; for (let i = 0; i < 7; i++) blk(B, -2.4, 2.4, -0.1, 0, Z[i], Z[i + 1], C[i], 0.006, m); done(B, this.low); }
@@ -67,10 +67,10 @@ class Side {
   root = new THREE.Group(); private blue: Blue;
   constructor() {
     const R = grp(this.root, SIDE), m = mt(), H: Hole[] = [RW.x[0], RW.x[1], RW.x[0] - 1.3, RW.x[1] + 1.3].map((x) => [x - RW.w, x + RW.w, RW.y0, RW.y1]);
-    pic(R, hallTex(), 12, 8, -5.4, -1.4, -6.2); { const B = new Bat(); blk(B, -8, 8, -0.8, 0, -6, -2.75, ["#8a4a7a", "#e8a888"], 0.02, m); done(B, R); }
+    pic(R, hallTex(), 12, 8, -5.4, -1.4, -6.2, { gain: 1.25 }); { const B = new Bat(); blk(B, -8, 8, -0.8, 0, -6, -2.75, ["#8a4a7a", "#e8a888"], 0.02, m); done(B, R); }
     this.blue = new Blue(R); this.blue.g.position.z = -1.9;
     { const B = new Bat(); plate(B, -3, 3, 0.82, RW.roof, -0.06, 0.02, H, CREAM, m, 0.02, 0.05); done(B, R, true, true); const Q = new Bat(); for (const h of H) plate(Q, h[0] - 0.07, h[1] + 0.07, h[2] - 0.07, h[3] + 0.07, 0.0, 0.05, [h], CHERRY, m, 0.06, 0.05); done(Q, R, false, true); }
-    { const B = new Bat(); blk(B, -3, 3, RW.roof - 0.04, RW.roof + 0.2, -1.0, 0.09, CHERRY, 0.05, m); blk(B, -3, 3, RW.ledge, 0.86, -0.1, 0.04, CHERRY, 0.012, m); blk(B, -3, 3, 0.5, 0.62, -0.1, 0.055, CREAM, 0.01, m); blk(B, -3, 3, RW.ledge - 0.07, RW.ledge, -0.1, 0.16, MUST, 0.014, m); blk(B, -3, 3, -0.74, RW.ledge - 0.06, -0.1, 0.02, ["#7a1830", "#c42c3a"], 0.012, m); blk(B, -3, 3, -0.72, -0.6, -0.1, 0.04, PLUM, 0.01, m);
+    { const B = new Bat(); blk(B, -3, 3, RW.roof - 0.04, RW.roof + 0.2, -1.0, 0.09, CHERRY, 0.05, m); blk(B, -3, 3, RW.ledge, 0.86, -0.1, 0.04, CHERRY, 0.012, m); blk(B, -3, 3, RW.ledge, 0.62, -0.1, 0.05, ["#ffe0a8", "#fff6dc"], 0.01, m); blk(B, -3, 3, RW.ledge - 0.07, RW.ledge, -0.1, 0.16, MUST, 0.014, m); blk(B, -3, 3, -0.74, RW.ledge - 0.06, -0.1, 0.02, ["#7a1830", "#c42c3a"], 0.012, m); blk(B, -3, 3, -0.72, -0.6, -0.1, 0.04, PLUM, 0.01, m);
       blk(B, -3, 3, -1.0, -0.7, -0.6, -0.12, ["#2a1440", "#43205e"], 0.01, m); done(B, R); }
     // the wheels: they do not turn; two square wedges sit in front of them
     { const B = new Bat(); for (const x of [-1.55, -0.72, 0.98, 1.8]) { const c = new THREE.CylinderGeometry(0.31, 0.31, 0.12, 44); B.add(ramp(c, new THREE.Matrix4().makeTranslation(x, -0.98, -0.02).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)), "#5a3a7a", "#8a62b0"), m); blk(B, x - 0.13, x + 0.13, -1.11, -0.85, 0.0, 0.08, MUST, 0.02, m); } for (const x of [-0.2, 0.44]) blk(B, x - 0.13, x + 0.13, -1.28, -1.02, -0.04, 0.12, ["#ffb42a", "#ffe06a"], 0.02, m); blk(B, -3, 3, -1.36, -1.28, -0.2, 0.2, ["#c88a9a", "#ffe0c0"], 0.01, m); blk(B, -3, 3, -2.2, -1.35, -0.9, 0.6, ["#5a2a5e", "#8a4678"], 0.01, m); done(B, R); }
@@ -83,7 +83,7 @@ class Plat {
   root = new THREE.Group(); private clock: THREE.Group; private bag: THREE.Group; private trunk: THREE.Group; private patch: THREE.Mesh[] = [];
   constructor() {
     const R = grp(this.root, PLAT), m = mt(), z = DOOR.z, D: Hole = [DOOR.x - DOOR.w, DOOR.x + DOOR.w, 0.02, DOOR.h], W: Hole[] = [[0.3, 1.5, 1.0, 1.94], [-2.75, -1.5, 1.0, 1.94]];
-    pic(R, hallTex(), 12, 8, -5.0, -1.0, -5.4);
+    pic(R, hallTex(), 12, 8, -5.0, -1.0, -5.4, { gain: 1.25 });
     // the red train again, its door wide open; warm light and a seat inside
     { const B = new Bat(); plate(B, -3.4, 3.4, -0.4, 2.36, z - 0.08, z, [D, ...W], CHERRY, m, 0.02, 0.05); done(B, R, true, true); const Q = new Bat(); for (const h of W) plate(Q, h[0] - 0.08, h[1] + 0.08, h[2] - 0.08, h[3] + 0.08, z - 0.02, z + 0.04, [h], CREAM, m, 0.06, 0.05); plate(Q, D[0] - 0.09, D[1] + 0.09, -0.3, D[3] + 0.09, z - 0.02, z + 0.04, [D], MUST, m, 0.03, 0.05); done(Q, R, true, true); }
     { const B = new Bat(); blk(B, -3.4, 3.4, 2.3, 2.56, z - 1.2, z + 0.1, ["#8a1830", "#d8383a"], 0.04, m); for (const [a, b] of [[-3.4, D[0] - 0.09], [D[1] + 0.09, 3.4]]) { blk(B, a, b, 0.5, 0.64, z - 0.02, z + 0.03, CREAM, 0.01, m); blk(B, a, b, -0.1, 0.18, z - 0.02, z + 0.03, PLUM, 0.01, m); } blk(B, -3.4, 3.4, -0.2, 2.5, z - 1.3, z - 1.16, ["#ff9a5a", "#ffd8a0"], 0.01, lit()); blk(B, -3.4, 3.4, -0.2, 0.02, z - 1.2, z - 0.05, PLUM, 0.01, m); for (const x of [-0.2, 1.0, 2.1, -2.1]) { blk(B, x - 0.36, x + 0.36, 0, 1.3, z - 1.1, z - 0.8, TEAL, 0.04, m); blk(B, x - 0.36, x + 0.36, 1.1, 1.24, z - 1.12, z - 0.78, CREAM, 0.02, m); } done(B, R); }
@@ -95,7 +95,7 @@ class Plat {
     this.trunk = grp(R); { const B = new Bat(); blk(B, -1.5, 0.75, -0.2, 0.86, 0.4, 0.8, TEAL, 0.03, m); blk(B, -1.52, 0.77, 0.82, 0.93, 0.38, 0.83, MUST, 0.03, m); blk(B, -1.52, 0.77, 0.3, 0.38, 0.78, 0.83, MUST, 0.014, m); for (const x of [-1.05, 0.25]) blk(B, x - 0.13, x + 0.13, -0.2, 0.3, 0.78, 0.825, CREAM, 0.014, m); done(B, this.trunk); }
     for (let i = 0; i < 2; i++) { const q = lightQuad(R, patchTex(), "#ffb050"); q.rotation.x = -Math.PI / 2; q.rotation.z = 0.3; q.scale.set(1.5, 0.8, 1); q.position.set(-0.9 + i * 1.7, 0.005, -0.35 + 0.25 * i); (q.material as THREE.MeshBasicMaterial).opacity = 0.3; this.patch.push(q); }
   }
-  update(f: number) { const id = shotAt(f).id; this.clock.visible = id === 12 || id === 11; this.bag.visible = id === 11; this.trunk.visible = id === 13; }
+  update(f: number) { const id = shotAt(f).id; this.clock.visible = id === 12; this.bag.visible = id === 11; this.trunk.visible = id === 13; }
 }
 class Cab {
   root = new THREE.Group(); private roll: Roll; private dash: THREE.Group; private lamps: THREE.MeshLambertMaterial[] = [];
@@ -134,7 +134,7 @@ class Desk {
     this.lampM = freshMat(0.7); { const B = new Bat(); blk(B, -0.9, -0.62, TABLE.y, TABLE.y + 0.05, 0.42, 0.66, PLUM, 0.014, m); blk(B, -0.8, -0.72, TABLE.y + 0.03, TABLE.y + 0.3, 0.5, 0.58, PLUM, 0.014, m); done(B, R); const Q = new Bat(); blk(Q, -0.98, -0.54, TABLE.y + 0.28, TABLE.y + 0.5, 0.42, 0.66, ["#ffb84a", "#ffe8a0"], 0.04, this.lampM); done(Q, R, false); }
     this.glow = new Glows(R, [{ p: new THREE.Vector3(-0.76, TABLE.y + 0.36, 0.7), s: 1.9 }], 0.05, true);
     // THE SPIRIT LEVEL, flat on the desk: a broad low frame, mint water, a square bubble between two marks
-    this.lv = grp(R, [-0.1, TABLE.y, 0.74]); { const B = new Bat(), q = lit(); blk(B, -0.42, 0.42, 0, 0.2, -0.09, 0.09, ["#f0982a", "#ffd86a"], 0.03, m); blk(B, -0.3, 0.3, 0.045, 0.165, 0.05, 0.1, ["#4fd8b0", "#c0ffe0"], 0.012, q); for (const x of [-0.115, 0.115]) blk(B, x - 0.008, x + 0.008, 0.045, 0.165, 0.09, 0.106, INKC, 0.002, m); done(B, this.lv); this.bub = grp(this.lv); const K = new Bat(); blk(K, -0.075, 0.075, 0.065, 0.145, 0.09, 0.112, ["#f4fff8", "#ffffff"], 0.02, freshMat(0.5)); done(K, this.bub, false); }
+    this.lv = grp(R, [-0.2, TABLE.y, 0.84]); { const B = new Bat(), q = lit(); blk(B, -0.42, 0.42, 0, 0.2, -0.09, 0.09, ["#f0982a", "#ffd86a"], 0.03, m); blk(B, -0.3, 0.3, 0.045, 0.165, 0.05, 0.1, ["#4fd8b0", "#c0ffe0"], 0.012, q); for (const x of [-0.115, 0.115]) blk(B, x - 0.008, x + 0.008, 0.045, 0.165, 0.09, 0.106, INKC, 0.002, m); done(B, this.lv); this.bub = grp(this.lv); const K = new Bat(); blk(K, -0.075, 0.075, 0.065, 0.145, 0.09, 0.112, ["#f4fff8", "#ffffff"], 0.02, freshMat(0.5)); done(K, this.bub, false); }
   }
   update(f: number) { this.roll.update(f); const l = levelAt(f); this.lv.position.y = TABLE.y + l.jolt; this.lv.rotation.z = l.jolt * 0.6; this.bub.position.x = 0.2 * l.b; this.glow.col(0, new THREE.Color("#ffb04a"), 0.34 + 0.03 * Math.sin(f * 0.2)); this.glow.commit(true); }
 }
@@ -146,7 +146,7 @@ class Stage {
     for (let i = -4; i <= 4; i++) blk(B, i * 0.62 - 0.31, i * 0.62 + 0.31, 0, 4.4, -1.3, -1.12 + (i % 2 ? 0 : 0.07), i % 2 ? ["#e85a30", "#ff8a44"] : ["#ff7238", "#ffa858"], 0.03, m); for (let i = -2; i <= 2; i++) blk(B, i * 0.98 - 0.47, i * 0.98 + 0.47, 3.0, 3.6, -1.0, -0.86, i % 2 ? VIO : ["#5a30b0", "#a07af0"], 0.05, m); blk(B, -2.6, 2.6, 2.92, 3.03, -1.0, -0.82, MUST, 0.014, m); blk(B, -2.6, 2.6, 3.5, 4.4, -1.0, -0.8, VIO, 0.02, m);
     blk(B, -2.6, 2.6, -0.3, 0.34, -1.1, 0.5, PLUM, 0.01, m);
     // the podium: three broad flat steps; the trophy has its own plinth
-    blk(B, -0.86, 0.5, 0, POD.y, -0.4, 0.4, ["#4a2590", "#8a5ce8"], 0.02, m); blk(B, -0.9, 0.54, POD.y - 0.1, POD.y, -0.42, 0.43, MUST, 0.02, m); blk(B, 0.5, 1.1, 0, POD.y + 0.1, -0.36, 0.38, TEAL, 0.02, m); blk(B, 0.47, 1.13, POD.y, POD.y + 0.1, -0.38, 0.41, CREAM, 0.02, m); blk(B, -1.4, -0.86, 0, 0.6, -0.3, 0.6, CORAL, 0.02, m); blk(B, -1.44, -0.83, 0.5, 0.6, -0.32, 0.63, CREAM, 0.02, m);
+    blk(B, -0.66, 0.62, 0, POD.y, -0.4, 0.4, ["#4a2590", "#8a5ce8"], 0.02, m); blk(B, -0.7, 0.64, POD.y - 0.1, POD.y, -0.42, 0.43, MUST, 0.02, m); blk(B, 0.62, 1.16, 0, POD.y + 0.1, -0.36, 0.38, TEAL, 0.02, m); blk(B, 0.59, 1.19, POD.y, POD.y + 0.1, -0.38, 0.41, CREAM, 0.02, m); blk(B, -1.16, -0.56, 0, 0.6, 0.1, 0.6, CORAL, 0.02, m); blk(B, -1.19, -0.53, 0.5, 0.6, -0.32, 0.63, CREAM, 0.02, m);
     blk(B, -2.6, 2.6, -1.2, 0.3, 0.62, 0.9, ["#7a2060", "#b8346a"], 0.02, m); blk(B, -2.6, 2.6, 0.24, 0.36, 0.6, 0.94, MUST, 0.02, m); blk(B, -2.6, 2.6, -0.36, -0.28, 0.86, 0.93, MUST, 0.014, m); done(B, R);
     const q = lightQuad(R, patchTex(), "#ffc060"); q.scale.set(3.4, 3.4, 1); q.position.set(0, 1.7, -1.04); (q.material as THREE.MeshBasicMaterial).opacity = 0.26;
   }
@@ -155,23 +155,24 @@ class Stage {
 class Land {
   root = new THREE.Group(); private far: THREE.Texture; private near: THREE.Texture[]; private pier: THREE.Group;
   constructor() {
-    const R = grp(this.root, LAND), m = mt(); pic(R, landSky(), 12, 10, -6, -3.2, -7);
+    const R = grp(this.root, LAND), m = mt(); pic(R, landSky(), 12, 10, -6, -3.2, -7, { gain: 1.28 });
     const T = (t: THREE.Texture, w: number, h: number, x: number, y: number, z: number, rep: number, o: number) => { const q = t.clone(); q.needsUpdate = true; q.repeat.set(rep, 1); pic(R, q, w, h, x, y, z, { clear: true, order: o }); return q; };
-    this.far = T(landFar(), 10, 3.2, -5, -0.9, -5, 1.15, 1); this.near = [T(landNear(true), 8, 3.2, -4, -1.7, -3, 0.95, 2)];
+    this.far = T(landFar(), 11, 3.4, -5.5, -0.35, -5, 1.3, 1); this.near = [T(landNear(true), 9, 3.2, -4.5, -1.0, -3, 1.05, 2)];
     // the viaduct: one broad calm parapet, wide flat arches under it
-    { const B = new Bat(); blk(B, -4, 4, RAIL - 0.09, RAIL, -0.5, 0.42, MUST, 0.014, m); blk(B, -4, 4, -0.26, RAIL - 0.08, -0.46, 0.36, ["#e88a6a", "#ffc49a"], 0.012, m); blk(B, -4, 4, -0.34, -0.24, -0.5, 0.42, CREAM, 0.014, m); done(B, R); this.pier = grp(R); const Q = new Bat(); for (let i = -3; i <= 3; i++) { const x = i * 1.9; blk(Q, x - 0.3, x + 0.3, -2.4, -0.36, -0.4, 0.3, ["#a85a7a", "#f0a080"], 0.014, m); } done(Q, this.pier); }
+    { const B = new Bat(); blk(B, -4, 4, RAIL - 0.09, RAIL, -0.5, 0.42, MUST, 0.014, m); blk(B, -4, 4, 0.0, RAIL - 0.08, -0.46, 0.36, ["#e07a6a", "#ffb48a"], 0.012, m); blk(B, -4, 4, -0.08, 0.02, -0.5, 0.42, CREAM, 0.014, m); done(B, R); this.pier = grp(R); const Q = new Bat(); for (let i = -3; i <= 3; i++) { const x = i * 1.9; blk(Q, x - 0.3, x + 0.3, -2.4, -0.1, -0.4, 0.3, ["#a85a7a", "#f0a080"], 0.014, m); } done(Q, this.pier); }
   }
   update(f: number) { const g = f - 467; this.far.offset.x = 0.2 - 0.0016 * g; this.near.forEach((t) => (t.offset.x = 0.1 + -0.011 * g)); this.pier.position.x = -(((g * 0.13) % 1.9)); this.pier.position.x += 0; }
 }
 class Beach {
   root = new THREE.Group(); private wave: THREE.Group;
   constructor() {
-    const R = grp(this.root, BEACH), m = mt(); pic(R, seaTex(), 10, 8, -5, -0.9, -3.4);
+    const R = grp(this.root, BEACH), m = mt(); pic(R, seaTex(), 10, 8, -5, -0.9, -3.4, { gain: 1.25 });
     { const B = new Bat(); const S = new THREE.Shape(); S.moveTo(-4, -2.4); S.lineTo(4, -2.4); for (let i = 0; i <= 80; i++) { const x = 4 - i * 0.1; S.lineTo(x, 0.0 + 0.03 * Math.sin(x * 1.7 + 0.6)); } S.closePath(); B.add(ramp(new THREE.ExtrudeGeometry(S, { depth: 1.6, bevelEnabled: false }), new THREE.Matrix4().makeTranslation(0, 0, -0.75), "#e8944a", "#ffdc90"), m); done(B, R); }
+    { const B = new Bat(); for (const [x, y, w] of [[-0.7, -0.62, 0.9], [0.62, -0.8, 0.8], [-0.1, -1.02, 1.1], [0.9, -0.5, 0.4]]) blk(B, x - w / 2, x + w / 2, y, y + 0.05, 0.8, 0.86, ["#f0a050", "#ffc878"], 0.02, m); B.build(R, false); }
     this.wave = grp(R); { const B = new Bat(); const S = new THREE.Shape(); S.moveTo(-4, -0.4); S.lineTo(4, -0.4); for (let i = 0; i <= 80; i++) { const x = 4 - i * 0.1; S.lineTo(x, 0.1 + 0.022 * Math.sin(x * 2.3)); } S.closePath(); B.add(ramp(new THREE.ExtrudeGeometry(S, { depth: 0.05, bevelEnabled: false }), new THREE.Matrix4().makeTranslation(0, 0, -0.86), "#d8fff4", "#ffffff"), lit()); done(B, this.wave, false); }
     // the towel: one flat striped cloth; his case beside it
     { const B = new Bat(), C: Rmp[] = [["#0f9a9e", "#2fd0c4"], ["#ffe8bc", "#fff8e0"]]; for (let i = 0; i < 7; i++) blk(B, -1.0 + i * 0.2, -0.8 + i * 0.2, 0.02, 0.12, -0.42, 0.5, C[i % 2], 0.008, m); done(B, R); }
-    { const B = new Bat(), x = 0.72, z = 0.3; blk(B, x - 0.23, x + 0.23, 0.0, 0.44, z - 0.1, z + 0.1, CORAL, 0.03, m); blk(B, x - 0.236, x + 0.236, 0.17, 0.26, z - 0.106, z + 0.106, CREAM, 0.012, m); blk(B, x - 0.09, x + 0.09, 0.44, 0.485, z - 0.02, z + 0.02, PLUM, 0.012, m); done(B, R); }
+    { const B = new Bat(), x = 0.6, z = 0.32; blk(B, x - 0.23, x + 0.23, 0.0, 0.44, z - 0.1, z + 0.1, CORAL, 0.03, m); blk(B, x - 0.236, x + 0.236, 0.17, 0.26, z - 0.106, z + 0.106, CREAM, 0.012, m); blk(B, x - 0.09, x + 0.09, 0.44, 0.485, z - 0.02, z + 0.02, PLUM, 0.012, m); done(B, R); }
   }
   update(f: number) { this.wave.position.set(0.16 * Math.sin((f - 512) * 0.13), 0.02 * Math.sin((f - 512) * 0.26), 0); }
 }
