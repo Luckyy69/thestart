@@ -53,7 +53,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // ---- the snow
   if (id === 3) roll(at(SNOW, -0.42, 0.03, 0.34), 1.1, 0.34, f - BEAT.hotLands, 11, 4, 0.04, 1.2, "white");
   if (id === 3 || id === 14) for (const s of [-1, 1]) steam(at(SNOW, (id === 3 ? -0.42 : -0.62) + s * 0.5, 1.05, 0.02), s, 0.17, id === 3 ? BEAT.hotLands + 2 : 500, 21 + s, "white");
-  if (id === 17) roll(at(SNOW, 0.02, 0.04, 0.4), 0.9, 0.3, f - BEAT.sucked, 13, 4, 0.04, 1.4, "white");
+  if (id === 17) roll(at(SNOW, 0.06, 0.04, 0.4), 0.9, 0.3, f - BEAT.sucked, 13, 4, 0.04, 1.4, "white");
   if (id === 21) { for (const s of [-1, 1]) steam(at(SNOW, 0.42 + s * 0.52, 2.5, -1.0), s, 0.15, 776, 31 + s, "pink"); roll(at(SNOW, -0.5, 0.04, 0.4), 1.0, 0.16, f - BEAT.rumble, 15, 3, 0.03, 1, "white"); }
   // ---- the raft: snow spray under the front edge, the splash
   if (id === 15) for (let i = 0; i < 9; i++) { const n = 11, a = (f + i * 1.7) % n, k = a / n; pf(at(RAFT, raftAt(f).x + (i % 3 === 0 ? 0.62 : -0.5) - 0.5 * k - 0.05 * (i % 4), 0.06 + 0.09 * k, 0.5 - 0.12 * (i % 4)), 0.24 * (0.6 + 0.8 * k), i, smooth(k * 4) * (1 - smooth((k - 0.4) / 0.6)), 0.62, i % 2 ? "white" : "cyan"); }

@@ -122,7 +122,7 @@ export const HEAD_Y = 1.28;
 export const BED: V3 = [0, 0, 0], SNOW: V3 = [60, 0, 0], RAFT: V3 = [120, 0, 0], CTRL: V3 = [180, 0, 0], DORM: V3 = [240, 0, 0];
 export const originOf = (p: Place): V3 => ({ bed: BED, snow: SNOW, raft: RAFT, ctrl: CTRL, dorm: DORM })[p];
 /** THE PILLOW: half width, half height, thickness, its middle above BEAN's base */
-export const PIL = { w: 0.57, h: 0.62, t: 0.2, y: 1.57, z: -0.2 };
+export const PIL = { w: 0.57, h: 0.62, t: 0.2, y: 1.57, z: -0.25 };
 /** the height of the two-faced world up there */
 export const PAGE_Y = 7.4;
 /** the BEDTIME button in the control room (from CTRL) */
@@ -171,7 +171,7 @@ export const duskAt = (f: number): number => (["moon", "snowNight", "ctrlOff"].i
 export type PMouth = "smile" | "grin" | "o" | "flat" | "wobble" | "frown" | "half" | "tight";
 /** heat 0..1 (ice .. coral); gl = the sunglasses 0 / 1, gy / gx / gr where they are (units; + up), mist 0..1; band = the sweatband 0..1 (it drops on), towel; cy = the middle of the face (units), fs = its size */
 export type Face = { heat: number; gl: number; gy: number; gr: number; mist: number; band: number; towel: number; look: [number, number]; lid: number; brow: number; worry: number; mouth: PMouth; mk: number; cheek: number; sweat: number; happy: number; eyeK: number; pupil: number; cy: number; fs: number; turn: number };
-const FC = (o: Partial<Face> = {}): Face => ({ heat: 0, gl: 1, gy: 0, gr: 0, mist: 0, band: 0, towel: 0, look: [0, 0], lid: 0.3, brow: 0, worry: 0, mouth: "smile", mk: 0.8, cheek: 0, sweat: 0, happy: 0, eyeK: 0, pupil: 1, cy: 0.4, fs: 1, turn: 0, ...o });
+const FC = (o: Partial<Face> = {}): Face => ({ heat: 0, gl: 1, gy: 0, gr: 0, mist: 0, band: 0, towel: 0, look: [0, 0], lid: 0.3, brow: 0, worry: 0, mouth: "smile", mk: 0.8, cheek: 0, sweat: 0, happy: 0, eyeK: 0, pupil: 1, cy: 0.375, fs: 1, turn: 0, ...o });
 const FH = (o: Partial<Face> = {}): Face => FC({ heat: 1, gl: 0, band: 1, towel: 1, lid: 0.45, sweat: 1, mouth: "flat", worry: 0.6, ...o });
 /** p = its middle (world); s; a = half turns; tilt = leaning back (rad, + = the top away from us); ry, rz; sq */
 export type Pil = { p: V3; s: number; a: number; tilt: number; ry: number; rz: number; sq: number; hot: Face; cold: Face };
@@ -203,7 +203,7 @@ export const pillowsAt = (f: number): Pil[] => {
   if (id === 3) { const y = f < BEAT.hotLands ? 0.6 + 0.62 * (BEAT.hotLands - f) : 0.6, o = FH(SOLO), e = f - BEAT.hotLands, bl = smooth((f - BEAT.hotSighs) / 3); o.eyeK = 0.8 * (1 - bl); o.lid = 0.05; o.happy = bl > 0.5 ? 1 : 0; o.mouth = bl > 0.5 ? "grin" : "wobble"; o.worry = 1 - bl; o.brow = 0.8; o.sweat = bl > 0.5 ? 0 : 1; o.heat = 1 - 0.12 * bl; return [{ p: at(SNOW, -0.42, y + 0.06 * Math.abs(Math.sin(clamp01(e / 7) * Math.PI)) * (e > 0 ? 1 : 0), 0.1), s: 0.96, a: -1, tilt: 0.16, ry: 0.12, rz: 0.12 * (1 - smooth((f - 86) / 4)) - 0.04, sq: e < 0 ? 0.06 : ring(f, BEAT.hotLands, -0.17, 3.5, 0.85), hot: o, cold: FC() }]; }
   if (id === 14) { const o = FH({ ...SOLO, heat: 0.86, sweat: 0, lid: 1, happy: 0, mouth: "smile", mk: 1, worry: 0 }); return [{ p: at(SNOW, -0.62, 0.55, 0.15), s: 0.84, a: -1, tilt: 0.2, ry: 0.2, rz: -0.05, sq: 0.02 * Math.sin(f * 0.3), hot: o, cold: FC() }]; }
   if (id === 17) { const o = FH({ ...SOLO, heat: 0.84, sweat: 0, worry: 0 }), pk = smooth((f - BEAT.peek) / 2), up = Math.max(0, f - BEAT.sucked); o.happy = pk < 0.5 ? 1 : 0; o.lid = pk < 0.5 ? 0 : 0.0; o.mouth = pk < 0.5 ? "grin" : "wobble"; o.eyeK = pk; o.pupil = 1 - 0.3 * pk; o.look = [0, k1(f, [[655, 0], [658, 0], [660, -0.9]])]; o.brow = 0.3 + 0.7 * pk; o.worry = pk; o.turn = 0.35 * Math.sin((f - 633) * 0.2) * (1 - pk);
-    return [{ p: at(SNOW, 0.02, 0.59 - 0.05 * win(f, 659, 664, 3, 1) + 0.16 * up * up, 0.15), s: 0.96, a: -1, tilt: 0.22 * (1 - pk), ry: 0.12, rz: -0.06 + 0.04 * Math.sin((f - 633) * 0.2) * (1 - pk), sq: 0.025 * Math.sin((f - 633) * 0.4) * (1 - pk) + 0.12 * smooth(up / 2), hot: o, cold: FC() }]; }
+    return [{ p: at(SNOW, 0.0 + 0.012 * up * up, 0.59 - 0.05 * win(f, 659, 664, 3, 1) + 0.16 * up * up, 0.15), s: 0.96, a: -1, tilt: 0.22 * (1 - pk), ry: 0.12, rz: -0.06 + 0.04 * Math.sin((f - 633) * 0.2) * (1 - pk), sq: 0.025 * Math.sin((f - 633) * 0.4) * (1 - pk) + 0.12 * smooth(up / 2), hot: o, cold: FC() }]; }
   if (id === 21) {
     const o = FH({ ...SOLO, heat: 0.84, sweat: 0, worry: 0, happy: 0 }), n = smooth((f - 787) / 2), rb = smooth((f - BEAT.rumble) / 1.5); o.lid = f < 780 ? 0.05 : rb > 0.5 ? 0 : 0.55; o.eyeK = f < 779 ? 0.6 : 0.6 * rb; o.look = [k1(f, [[772, 0.6], [780, 0.6], [783, 0], [789, 0]]), k1(f, [[772, -0.8], [780, -0.8], [783, 0], [795, 0], [797, -0.9]])]; o.mouth = f < 780 ? "tight" : rb > 0.5 ? "o" : "half"; o.mk = 1.1; o.brow = 0.6; o.turn = 0.8 * Math.sin((f - 787) * 0.75) * n * (1 - rb);
     const c = FC({ ...SOLO, heat: 0.96, mist: 0.9, sweat: 1, gy: -0.17, look: [-0.5, 0.75], lid: 0.05, eyeK: 0.55, brow: -0.7, worry: 0, mouth: "tight" }), u = whip(f, 771, 7, 0, 0.1); c.cheek = f > 783 ? 0.9 : 0.3; c.brow = f > 783 ? 0.9 : -0.7; c.mouth = f > 783 && f < 788 ? "o" : "frown"; c.mk = 1; c.look = [k1(f, [[772, -0.6], [782, -0.5], [784, -0.7], [798, -0.7]]), 0.75]; c.turn = 0.35 * Math.sin((f - 789) * 0.9) * smooth((f - 789) / 2);
@@ -213,7 +213,7 @@ export const pillowsAt = (f: number): Pil[] => {
   return [];
 };
 /** the three beds [BEAN, left, right] (from DORM) */
-export const DORMS: { p: V3; s: number; w: Folk }[] = [{ p: [0, 0, 0], s: 1, w: "bean" }, { p: [-0.9, 1.12, -1.75], s: 0.8, w: "mia" }, { p: [0.9, 1.12, -1.75], s: 0.8, w: "otto" }];
+export const DORMS: { p: V3; s: number; w: Folk }[] = [{ p: [0, 0, 0], s: 1, w: "bean" }, { p: [-0.97, 1.12, -1.95], s: 0.8, w: "mia" }, { p: [0.97, 1.12, -1.95], s: 0.8, w: "otto" }];
 /** the pillow raft: x, y of its middle, roll, how far it has slid (m) */
 export const raftAt = (f: number): { x: number; y: number; rz: number; ry: number; sq: number; run: number; hop: number } => {
   if (shotAt(f).id === 15) { const g = f - 534; return { x: -0.42 + 0.05 * Math.sin(g * 0.12), y: 0.34 + 0.05 * Math.sin(g * 0.24), rz: 0.05 * Math.sin(g * 0.24 + 1), ry: 0.22, sq: 0, run: 0.1 * g + 0.0004 * g * g, hop: 0 }; }
@@ -258,9 +258,9 @@ export const portraitAt = (f: number): { lid: number; smile: number; look: [numb
 export const yakAt = (f: number): Beast | null => {
   const id = shotAt(f).id, P = shotAt(f).place, chew = f * 0.36;
   if (id === 3) return BS(at(SNOW, 0.62, 0, -0.75), 0.98, { chew, lid: 0.45, look: [k1(f, [[83, 0], [88, 0], [91, -0.9]]), 0.2], hop: 0.1 * Math.sin(clamp01((f - BEAT.hotLands) / 6) * Math.PI), sq: ring(f, 95, -0.05, 3, 1), brow: 0.5 * win(f, 88, 96, 1, 3), mouth: "smile" });
-  if (id === 14) { const n = smooth((f - 522) / 4); return BS(at(SNOW, 0.42, 0, -0.55), 1.06, { chew: chew * (1 - n), lid: 0.5 + 0.5 * smooth((f - 521) / 3), nod: 0.9 * n - 0.25 * ring(f, 527, 1, 3, 0.9), mouth: "smile", sq: 0.02 * Math.sin(f * 0.3) }); }
+  if (id === 14) { const n = smooth((f - 522) / 4); return BS(at(SNOW, 0.42, 0, -0.55), 1.0, { chew: chew * (1 - n), lid: 0.5 + 0.5 * smooth((f - 521) / 3), nod: 0.9 * n - 0.25 * ring(f, 527, 1, 3, 0.9), mouth: "smile", sq: 0.02 * Math.sin(f * 0.3) }); }
   if (id === 21) return BS(at(SNOW, 0.72, 0, -0.55), 0.94, { chew, lid: 0.4, look: [k1(f, [[772, 0], [775, 0], [777, 0], [783, -0.9], [787, -0.9], [790, 0], [798, 0]]), k1(f, [[772, 0], [774, -0.9], [781, -0.9], [784, 0.2], [788, 0.2], [791, -0.9], [798, -0.9]])], mouth: "smile", brow: 0.4 });
-  if (P === "raft" && id === 15) { const g = f - 534, h = Math.abs(Math.sin(clamp01((f - BEAT.wave) / 9) * Math.PI)); return BS(at(RAFT, 1.0 - 0.0075 * g, 0.42, -2.1), 1.02, { chew, lid: 0.4, look: [-0.8, 0], mouth: "grin", mk: 0.8, happy: f > 550 && f < 572 ? 1 : 0, hop: 0.08 * h, turn: -0.3 }); }
+  if (P === "raft" && id === 15) { const g = f - 534, h = Math.abs(Math.sin(clamp01((f - BEAT.wave) / 9) * Math.PI)); return BS(at(RAFT, 0.98 - 0.0015 * g, 0.42, -2.1), 0.94, { chew, lid: 0.4, look: [-0.8, 0], mouth: "grin", mk: 0.8, happy: f > 550 && f < 572 ? 1 : 0, hop: 0.08 * h, turn: -0.3 }); }
   return null;
 };
 /** the square flag on its own block (from RAFT): x, y, z, how it sways */
@@ -276,7 +276,7 @@ export const partOf = (_w: Who, id: number): "all" | "top" => (SHOTS[id - 1].pla
 export const inShot = (id: number): Who[] => { const p = SHOTS[id - 1].place; return p === "bed" || p === "raft" ? ["bean"] : p === "dorm" ? ["bean", "mia", "otto"] : []; };
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const s = shotAt(f); if (!inShot(s.id).includes(w)) return undefined;
-  if (s.place === "bed") return [0, flipAt(f).U - 0.045, 0]; if (s.place === "dorm") { const d = DORMS.find((q) => q.w === w)!; return at(DORM, ...d.p); }
+  if (s.place === "bed") return [0, flipAt(f).U - 0.02, 0.08]; if (s.place === "dorm") { const d = DORMS.find((q) => q.w === w)!; return at(DORM, ...d.p); }
   const r = raftAt(f); return at(RAFT, r.x, r.y + 0.275, -0.24);
 };
 export const growOf = (_w: Who, _f: number) => 1;
@@ -378,7 +378,7 @@ export const CAMS: Record<number, CK[]> = {
   4: [FR(101, B, 1.66, 0.585, -21, { cy: 1.5 }), FR(152, B, 1.46, 0.585, -14, { cy: 1.55, ease: "push" })],
   5: [FR(152, B, 1.64, 0.58, 14, { cy: 1.6, sx: -0.1 }), FR(174, B, 1.58, 0.58, 14, { cy: 1.6, sx: -0.1, ease: "push" }), FR(186, B, 1.6, 0.43, 14, { cy: 1.75, sx: -0.13, ease: "dive" })],
   6: [FR(186, Q(0), 2.2, 0.8, 0, { hy: 0, cy: 1.7 }), FR(193, Q(0), 2.72, 0.71, 0, { hy: 0, cy: 1.5 }), FR(221, Q(0), 2.62, 0.71, 0, { hy: 0, cy: 1.5, ease: "push" })],
-  7: [FR(221, Q(0.02), 2.5, 0.72, 5, { hy: 0, cy: 1.1 }), FR(273, Q(0.02), 2.4, 0.72, 5, { hy: 0, cy: 1.1, ease: "push" })],
+  7: [FR(221, Q(0.13), 2.56, 0.72, 5, { hy: 0, cy: 1.1 }), FR(273, Q(0.12), 2.5, 0.72, 5, { hy: 0, cy: 1.1, ease: "push" })],
   8: [FR(273, B, 1.42, 0.59, 9, { cy: 1.4 }), FR(297, B, 1.34, 0.595, 9, { cy: 1.4, ease: "push" }), FR(306, B, 1.27, 0.6, 6, { cy: 1.4 }), FR(324, B, 1.22, 0.605, 6, { cy: 1.4, ease: "push" })],
   9: [FR(324, B, 1.96, 0.61, -9, { cy: 1.7, sx: 0.07 }), FR(353, B, 1.86, 0.61, -9, { cy: 1.7, sx: 0.07, ease: "push" })],
   10: [FR(353, B, 1.28, 0.63, 12, { cy: 1.5 }), FR(381, B, 1.2, 0.635, 6, { cy: 1.5, ease: "push" }), FR(404, B, 1.17, 0.64, 2, { cy: 1.5, ease: "push" })],
@@ -390,7 +390,7 @@ export const CAMS: Record<number, CK[]> = {
   16: [FR(588, R(0), 2.2, 0.24, 0, { hy: 1.8, cy: 2.0 }), FR(633, R(0), 2.1, 0.24, 0, { hy: 1.8, cy: 2.0, ease: "push" })],
   17: [FR(633, N(-0.35), 2.3, 0.585, -18, { hy: 0.5, cy: 0.8 }), FR(668, N(-0.35), 2.22, 0.585, -18, { hy: 0.5, cy: 0.8, ease: "push" })],
   18: [FR(668, B, 1.58, 0.63, 0, { cy: 1.5 }), FR(706, B, 1.52, 0.63, 0, { cy: 1.5, ease: "push" })],
-  19: [FR(706, DORM, 2.1, 0.675, 0, { cy: 1.75 }), FR(743, DORM, 2.0, 0.675, 0, { cy: 1.75, ease: "push" })],
+  19: [FR(706, DORM, 2.2, 0.675, 0, { cy: 1.75 }), FR(743, DORM, 2.12, 0.675, 0, { cy: 1.75, ease: "push" })],
   20: [FR(743, B, 1.32, 0.59, -9, { cy: 1.5 }), FR(772, B, 1.2, 0.595, -9, { cy: 1.5, ease: "push" })],
   21: [FR(772, N(0.05), 2.5, 0.69, 5, { hy: 0.45, cy: 1.35 }), FR(798, N(0.05), 2.42, 0.69, 5, { hy: 0.45, cy: 1.35, ease: "push" })],
   22: [],

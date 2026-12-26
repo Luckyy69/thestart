@@ -28,7 +28,7 @@ export class SnowSet {
     // the bed boards above with one square hatch
     { const H = (this.hatch = grp(R, 0, 0, 0)), h = new Bat(), l = freshMat(0.08); for (let i = -3; i <= 3; i++) blk(h, i * 0.9 - 0.445, i * 0.9 + 0.445, 3.16, 4.2, -0.9, -0.6, i % 2 ? ["#a8705e", "#c88c74"] : ["#b27a66", "#d2987e"], 0.02, l); blk(h, -3, 3, 3.02, 3.18, -0.95, -0.5, ["#c48a70", "#f0c0a0"], 0.03, l); outline(h.build(H, false), 0.004); }
   }
-  update(f: number) { const id = shotAt(f).id, a = signAt(f); this.aur.update(f, 1); this.board.rotation.x = a * Math.PI + (id === 3 ? 0.06 * Math.sin((f - 89) * 0.9) * Math.exp(-Math.max(0, f - 89) / 4) * (f > 89 ? 1 : 0) : 0) + ring(f, BEAT.closedOn, 0.12, 3, 1) * (id === 21 ? 1 : 0); this.lab[0].visible = a < 0.5; this.lab[1].visible = a > 0.5; this.towel.visible = id !== 3; this.towel.position.x = id === 17 ? 0.02 : -0.5; this.hatch.visible = id === 21; void smooth; }
+  update(f: number) { const id = shotAt(f).id, a = signAt(f); this.aur.update(f, 1); this.board.rotation.x = a * Math.PI + (id === 3 ? 0.06 * Math.sin((f - 89) * 0.9) * Math.exp(-Math.max(0, f - 89) / 4) * (f > 89 ? 1 : 0) : 0) + ring(f, BEAT.closedOn, 0.12, 3, 1) * (id === 21 ? 1 : 0); this.lab[0].visible = a < 0.5; this.lab[1].visible = a > 0.5; this.towel.visible = id !== 3; this.towel.position.x = id === 17 ? 0.0 : -0.5; this.hatch.visible = id === 21; void smooth; }
 }
 /** the land rushing past the raft */
 export class RaftSet {

@@ -53,7 +53,7 @@ const drawFace = (p: Pen, s: FS) => {
   for (const sd of [-1, 1]) { const q = 0.062 * k * (1 + 0.55 * s.cheek); p.ell(X(sd * 0.255), Y(-0.085), M(q), M(q * 0.62), rgba(s.heat > 0.5 ? "#e0243e" : "#7a8cf0", 0.32 + 0.25 * s.cheek), 0); if (s.cheek > 0.25) p.stroke(thru([X(sd * 0.215), Y(-0.035)], [X(sd * (0.265 + 0.05 * s.cheek)), Y(-0.02)], [X(sd * (0.3 + 0.03 * s.cheek)), Y(-0.09)], 10), 6 * s.cheek, rgba(d, 0.9)); }
   for (const sd of [-1, 1]) { const x = X(sd * dx), y = Y(0.06); eye(p, x, y, M(r), M(r * 1.04), s.look, s.lid, lidC, 6 * w0, 0.6 * s.pupil, s.happy);
     if (s.lid > 0.3 && s.lid < 0.88 && s.happy < 0.5) p.stroke(thru([x - M(r * 0.7), y + M(r * 1.3)], [x, y + M(r * 1.55)], [x + M(r * 0.7), y + M(r * 1.3)], 8), 5 * w0, rgba(d, 0.95)); }
-  mouth(p, s.mouth, X(0.0), Y(-0.105), s.mk * k, w0);
+  mouth(p, s.mouth, X(0.0), Y(-0.105 - 0.85 * (s.gl > 0.5 ? Math.max(0, Math.min(0.13, -s.gy) - 0.015) : 0)), s.mk * k, w0);
   if (s.band > 0.02) { const u = s.band, by = 0.215 + 0.25 * (1 - u) * (1 - u), T: P2[] = [[-M(FW + 0.002), Y(by + 0.036)], [M(FW + 0.002), Y(by + 0.036)], [M(FW + 0.002), Y(by - 0.036)], [-M(FW + 0.002), Y(by - 0.036)]]; if (Y(by + 0.036) > -M(FH + 0.02)) { p.shadedFill(T, "#fffaf0", "#e8c4b4", lt, M(0.8), 0.3); p.clip(T, () => p.poly([[-M(1), Y(by + 0.011)], [M(1), Y(by + 0.011)], [M(1), Y(by - 0.011)], [-M(1), Y(by - 0.011)]], "#2fb8b4", 0)); p.poly(T, null, 5.5); } }
   // the brows
   for (const sd of [-1, 1]) { const x = X(sd * dx), by = Y(0.06) - M(r + 0.03 * k + 0.03 * k * s.brow), t = M(0.03 * k) * (s.worry - (s.brow < 0 ? -s.brow * 1.4 : 0)) * sd; p.stroke(thru([x - M(0.055 * k), by + (sd > 0 ? -t : t)], [x, by - M(0.01 * k)], [x + M(0.055 * k), by + (sd > 0 ? t : -t)], 10), 13 * w0, mixC(d, "#241726", 0.45)); }
