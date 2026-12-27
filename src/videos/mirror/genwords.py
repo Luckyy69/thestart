@@ -1,5 +1,5 @@
 import json, re, unicodedata, sys
-W = json.load(open('/home/user/mirror-short/voice/words.json'))
+W = json.load(open('/home/user/saccade-short/voice/words.json'))
 def key(w):
     s = unicodedata.normalize('NFKD', w).encode('ascii', 'ignore').decode().lower()
     return re.sub(r'[^a-z0-9]', '', s)
@@ -19,9 +19,9 @@ def obj(vals, fmt):
     return "{\n" + "\n".join(lines) + "\n}"
 last = W[-1]
 out = []
-out.append(f"// GENERATED from /home/user/mirror-short/voice/words.json ({len(W)} words, last word \"{last['w']}\" ends {last['e']:.2f} s = frame {round(last['e']*30)}; voice.wav 19.5 s,")
-out.append("// the pause is already in it before \"Now the weird part\" . Do not edit by hand (regenerate: python3 src/videos/mirror/genwords.py src/videos/mirror/words.ts).")
-out.append("// WORDS feeds the captions (common/Captions.tsx: the words AS SPOKEN; Mirror.tsx CAP_WORDS snaps the cut / switch words + trims hangs at caption-Y")
+out.append(f"// GENERATED from /home/user/saccade-short/voice/words.json ({len(W)} words, last word \"{last['w']}\" ends {last['e']:.2f} s = frame {round(last['e']*30)}; voice.wav 34.85 s,")
+out.append("// the 1.0 s pause is already in it before \"Now the weird part\" (~600-644). Do not edit by hand (regenerate: lookmatch/mirror_base/genwords.py).")
+out.append("// WORDS feeds the captions (common/Captions.tsx: the words AS SPOKEN; Float.tsx CAP_WORDS snaps the cut / switch words + trims hangs at caption-Y")
 out.append("// changes); W = word start times in SECONDS, keyed by the lower-cased ASCII-folded word (punctuation + apostrophes dropped: \"cant\"); repeats get a")
 out.append("// numeric suffix in order (you2, ...). WF = the same cues as FRAMES (round(s*30)), WE = word ENDS (s), WEF = word END frames.")
 out.append("// Repeats: " + ", ".join(reps))
@@ -42,4 +42,4 @@ for a, b in zip(W, W[1:]):
     g0, g1 = a['e']*30, b['s']*30
     if g1 - g0 >= 3: print(f"  {a['w']}->{b['w']}: {g0:.1f}-{g1:.1f}")
 for w in W:
-    if w['w'] in ('Now',): print(w['w'], round(w['s']*30,2))
+    if w['w'] in ('But','Your','and','Follow'): print(w['w'], round(w['s']*30,2))

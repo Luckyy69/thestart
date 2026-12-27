@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/videos/mirror/**/*", "src/sandboxes/mx_*/**/*"]
+  "include": ["src/videos/twin/**/*", "src/sandboxes/mx_*/**/*"]
 }

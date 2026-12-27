@@ -1,4 +1,4 @@
-# Mirrors do NOT flip left and right (MirrorShort)
+# Mirrors do NOT flip left and right (TwinShort)
 ## Facts
 - A flat mirror keeps left on the left and up at the top; it reverses the direction at right angles to the glass: front and back.
 - We see a turned-around person because we mentally rotate ourselves into the place of the mirror person: then left and right seem swapped (a common explanation, e.g. Gregory, Feynman).
