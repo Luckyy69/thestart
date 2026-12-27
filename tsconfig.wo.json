@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/videos/toast/**/*", "src/sandboxes/wo_*/**/*"]
+}
