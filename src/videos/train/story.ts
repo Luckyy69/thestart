@@ -128,7 +128,7 @@ export const BEARC: V3 = [0.74, 0, -2.75];
 /** the compartment's window (x0, x1, y0, y1, z) */
 export const CWIN = { x0: -1.22, x1: 1.22, y0: 0.98, y1: 2.06, z: -0.55 };
 /** the front seats (the calm ground of the captions), top and front */
-export const SEAT = { y: 0.95, z0: 0.42, z1: 0.72 };
+export const SEAT = { y: 0.95, z0: 0.42, z1: 0.5 };
 /** the blue train's side: its plane */
 export const BLUEZ = -1.45;
 /** the red train from outside: two windows (centre x, half width), sill, lintel */
@@ -226,7 +226,7 @@ export const hwinAt = (f: number): number => { const id = shotAt(f).id; return i
 export type Mini = { p: V3; s: number; rot: number; sq: number; look: [number, number]; happy: number; mouth: FMouth; capR: number; wheel: number };
 export const miniAt = (f: number): Mini | null => {
   const id = shotAt(f).id;
-  if (id === 13 && f >= BEAT.launch - 1 && f < BEAT.gone + 1) { const u = clamp01((f - BEAT.launch + 1) / 9), e = u * u * 0.55 + 0.45 * u, B = placeOf("bean", f)!; return { p: [B[0] + 0.02 + 1.35 * e, 1.5 + 0.5 * e + 0.26 * Math.sin(e * Math.PI * 0.8), -0.06 + 0.5 * smooth((u - 0.3) / 0.4)], s: 0.15 + 0.42 * e, rot: 0.75 * (1 - e) - 0.08 * e, sq: 0.1 * Math.cos(u * Math.PI), look: [0.4, 0], happy: 0, mouth: "grin", capR: -0.12, wheel: f }; }
+  if (id === 13 && f >= BEAT.launch - 1 && f < BEAT.gone + 1) { const u = clamp01((f - BEAT.launch + 1) / 12), e = u * u * 0.55 + 0.45 * u, B = placeOf("bean", f)!; return { p: [B[0] + 0.02 + 1.35 * e, 1.5 + 0.5 * e + 0.26 * Math.sin(e * Math.PI * 0.8), -0.06 + 0.5 * smooth((u - 0.3) / 0.4)], s: 0.15 + 0.42 * e, rot: 0.75 * (1 - e) - 0.08 * e, sq: 0.1 * Math.cos(u * Math.PI), look: [0.4, 0], happy: 0, mouth: "grin", capR: -0.12, wheel: f }; }
   if (id === 14) { const g = f - 467, e = 1 - Math.pow(1 - clamp01(g / 9), 2.2); return { p: at(LAND, -0.68 + 0.62 * e + 0.006 * Math.max(0, g - 9), RAIL + 0.02 * Math.abs(Math.sin(f * 0.52)), 0), s: 0.84, rot: 0.015 * Math.sin(f * 0.52), sq: 0.022 * Math.sin(f * 1.05), look: f < 475 ? [0.8, 0] : [0, 0], happy: f > 480 ? 1 : 0, mouth: "grin", capR: -0.07 + 0.03 * Math.sin(f * 0.6), wheel: f }; }
   return null;
 };
@@ -258,7 +258,7 @@ export const EVENTS: Ev[] = [
   { f: 0, kick: 0, id: "RUSHING", in: [1] }, { f: BEAT.tail, kick: 0, id: "lastcarriagegone", in: [2] }, { f: BEAT.stop, kick: 1.5, id: "DEADSTOP", in: [2] }, { f: BEAT.isnt, kick: 0.5, id: "BEAR", in: [2] }, { f: BEAT.bearBlinks, kick: 0, id: "bearblinks", in: [2] },
   { f: BEAT.tail3, kick: 0, id: "bluetraingone", in: [3] }, ...BEAT.sway.map((f, i) => ({ f, kick: 0, id: "sway" + (i + 1), in: [4] })), { f: BEAT.feel, kick: 0.5, id: "FEEL", in: [4] }, { f: BEAT.winOn, kick: 0.2, id: "hatwindow", in: [4] }, { f: BEAT.dive, kick: 0, id: "dive", in: [4] },
   { f: BEAT.capDrops, kick: 0.15, id: "capdrops", in: [5] }, { f: BEAT.rule, kick: 1.6, id: "RULE", in: [5] }, { f: BEAT.rollStart, kick: 0.5, id: "ROLLSTARTS", in: [6] }, { f: BEAT.painted, kick: 0, id: "paintedbear", in: [6] }, { f: BEAT.fast, kick: 0.3, id: "ROLLFAST", in: [6] },
-  { f: BEAT.arrowGo, kick: 0, id: "arrowswings", in: [7] }, { f: BEAT.you, kick: 1.5, id: "YOU", in: [7] }, { f: BEAT.bubbleMoves, kick: 0, id: "bubblehair", in: [9] }, { f: BEAT.thump, kick: 1.4, id: "FEATHER", in: [9] }, { f: BEAT.win, kick: 1.4, id: "WIN", in: [10] },
+  { f: BEAT.arrowGo, kick: 0, id: "arrowswings", in: [7] }, { f: BEAT.you, kick: 0.8, id: "YOU", in: [7] }, { f: BEAT.bubbleMoves, kick: 0, id: "bubblehair", in: [9] }, { f: BEAT.thump, kick: 1.4, id: "FEATHER", in: [9] }, { f: BEAT.win, kick: 1.4, id: "WIN", in: [10] },
   { f: BEAT.step, kick: 0, id: "stepsout", in: [11] }, { f: BEAT.plat, kick: 0, id: "sameplatform", in: [12] }, { f: BEAT.lid, kick: 0.6, id: "LIDPOPS", in: [13] }, { f: BEAT.launch, kick: 0.5, id: "LAUNCH", in: [13] }, { f: BEAT.left, kick: 0, id: "viaduct", in: [14] },
   ...BEAT.flips.map((f, i) => ({ f, kick: 0, id: "flap" + (i + 1), in: [15] })), { f: BEAT.lidDrops, kick: 0.3, id: "lidshuts", in: [15] }, { f: BEAT.beach, kick: 0, id: "beach", in: [16] }, { f: BEAT.startsAgain, kick: 0, id: "startsagain", in: [17] },
 ];
@@ -323,7 +323,7 @@ const bearAct = (f: number, p: V3): Pose => {
 export const poseAt = (who: Who, t: number): Pose => { const f = Math.round(t * FPS * 1000) / 1000, p = placeOf(who, f); return p ? (who === "bean" ? beanAct(f, p) : bearAct(f, p)) : OFF; };
 
 // ---------------- the comment bubble ----------------
-export const BUBBLE_SCR: [number, number] = [0.5, 0.775];
+export const BUBBLE_SCR: [number, number] = [0.5, 0.797];
 export const bubbleAt = (t: number) => labelFrom(t * FPS, BEAT.bubble - 3, BEAT.bubble + 4, BEAT.bubbleOff - 5, 5);
 
 // ---------------- palette ----------------
