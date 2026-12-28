@@ -1,0 +1,70 @@
+// OWNER: lead (sets). THE PAINTED PICTURES: the cold blue snow town in the windows, the giant carpet, the evening sky over the town. All in metres (y up) on one canvas each, in the film's own ink.
+import * as THREE from "three";
+import { canvasTex } from "./ky_pkit";
+import { NOINK } from "../bridge/ink";
+type G = CanvasRenderingContext2D;
+export const INKC = "#241232";
+/** a painter in metres: x0 = the left edge, y0 = the bottom */
+export class Pt {
+  constructor(public g: G, public w: number, public h: number, public k: number, public x0 = 0, public y0 = 0) { g.lineJoin = "round"; g.lineCap = "round"; }
+  X = (x: number) => (x - this.x0) * this.k; Y = (y: number) => this.h * this.k - (y - this.y0) * this.k;
+  lg(y0: number, y1: number, c: string[]) { const q = this.g.createLinearGradient(0, this.Y(y0), 0, this.Y(y1)); c.forEach((v, i) => q.addColorStop(i / (c.length - 1), v)); return q; }
+  fill(c: string | string[], y0: number, y1: number) { this.g.fillStyle = typeof c === "string" ? c : this.lg(y0, y1, c); }
+  r(x0: number, y0: number, x1: number, y1: number, c: string | string[] | null, ink = 0.012, rad = 0.02) { const g = this.g; g.beginPath(); g.roundRect(this.X(x0), this.Y(y1), (x1 - x0) * this.k, (y1 - y0) * this.k, Math.min(rad, (x1 - x0) / 2, (y1 - y0) / 2) * this.k); if (c) { this.fill(c, y0, y1); g.fill(); } if (ink) { g.lineWidth = ink * this.k; g.strokeStyle = INKC; g.stroke(); } }
+  p(q: [number, number][], c: string | string[], ink = 0.012, close = true) { const g = this.g; g.beginPath(); let a = 1e9, b = -1e9; q.forEach(([x, y], i) => { a = Math.min(a, y); b = Math.max(b, y); if (i) g.lineTo(this.X(x), this.Y(y)); else g.moveTo(this.X(x), this.Y(y)); }); if (close) g.closePath(); this.fill(c, a, b); g.fill(); if (ink) { g.lineWidth = ink * this.k; g.strokeStyle = INKC; g.stroke(); } }
+  /** everything under a line y(x) */
+  under(f: (x: number) => number, c: string[], ink = 0.012, yb = this.y0 - 1) { const n = 240, q: [number, number][] = [[this.x0 - 0.2, yb]]; for (let i = 0; i <= n; i++) { const x = this.x0 - 0.2 + ((this.w + 0.4) * i) / n; q.push([x, f(x)]); } q.push([this.x0 + this.w + 0.2, yb]); const g = this.g; let b = -1e9; q.forEach(([, y]) => (b = Math.max(b, y))); g.beginPath(); q.forEach(([x, y], i) => (i ? g.lineTo(this.X(x), this.Y(y)) : g.moveTo(this.X(x), this.Y(y)))); g.closePath(); this.fill(c, Math.max(yb, this.y0), b); g.fill(); if (ink) { g.beginPath(); q.slice(1, -1).forEach(([x, y], i) => (i ? g.lineTo(this.X(x), this.Y(y)) : g.moveTo(this.X(x), this.Y(y)))); g.lineWidth = ink * this.k; g.strokeStyle = INKC; g.stroke(); } }
+  glow(x: number, y: number, r: number, c: string, a: number) { const g = this.g, q = g.createRadialGradient(this.X(x), this.Y(y), 0, this.X(x), this.Y(y), r * this.k); q.addColorStop(0, c + Math.round(a * 255).toString(16).padStart(2, "0")); q.addColorStop(1, c + "00"); g.fillStyle = q; g.fillRect(0, 0, this.w * this.k, this.h * this.k); }
+}
+const tex = (key: string, w: number, h: number, k: number, x0: number, y0: number, draw: (p: Pt) => void, repeat = false, smear = 0) => canvasTex("ky" + key, Math.round(w * k), Math.round(h * k), (g) => {
+  if (!smear) { draw(new Pt(g, w, h, k, x0, y0)); return; }
+  const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k); draw(new Pt(c.getContext("2d")!, w, h, k, x0, y0)); const n = 36; for (let i = 0; i < n; i++) { const d = ((i / (n - 1) - 0.5) * smear * k); g.globalAlpha = 1 / (i + 1); g.drawImage(c, d, 0); g.drawImage(c, d + (d > 0 ? -c.width : c.width), 0); } g.globalAlpha = 1;
+}, repeat);
+/** a flat picture w x h metres, its lower left corner at (x, y) */
+export const pic = (parent: THREE.Object3D, map: THREE.Texture, w: number, h: number, x: number, y: number, z: number, o: { clear?: boolean; order?: number; gain?: number } = {}) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: !!o.clear, depthWrite: !o.clear, fog: false, color: new THREE.Color().setScalar(o.gain ?? 1.06) })); m.position.set(x + w / 2, y + h / 2, z); m.layers.set(NOINK); m.frustumCulled = false; m.renderOrder = o.order ?? 0; parent.add(m); return m; };
+
+/** a soft light patch in the shape of a window (additive) */
+export const patchTex = () => canvasTex("kypatch", 256, 256, (g) => { g.fillStyle = "#000"; g.fillRect(0, 0, 256, 256); g.filter = "blur(9px)"; g.fillStyle = "#fff"; g.fillRect(34, 34, 188, 188); g.filter = "none"; });
+export const barTex = () => canvasTex("kybar", 256, 8, (g) => { const q = g.createLinearGradient(0, 0, 256, 0); for (let i = 0; i <= 16; i++) { const u = i / 16, v = Math.round(255 * Math.pow(Math.sin(u * Math.PI), 2)); q.addColorStop(u, `rgb(${v},${v},${v})`); } g.fillStyle = q; g.fillRect(0, 0, 256, 8); });
+/** an additive quad for the two above */
+export const lightQuad = (parent: THREE.Object3D, map: THREE.Texture, col: string, order = 5) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, color: new THREE.Color(col) })); m.layers.set(NOINK); m.frustumCulled = false; m.renderOrder = order; parent.add(m); return m; };
+
+
+/** a flat cloud sheet: one long layer with a gently wavy edge, its ends cut soft; c = top light, body, foot */
+export const cloudSheet = (p: Pt, x0: number, x1: number, y0: number, y1: number, ph: number, c: [string, string, string], ink = 0, al = 1) => { const g = p.g, n = 60, w = x1 - x0, h = y1 - y0, rd = (i: number) => { const e = Math.min(1, Math.min(i, n - i) / 5); return h * 0.42 * (1 - Math.sqrt(1 - (1 - e) * (1 - e))); }, up = (i: number, k = 0): [number, number] => { const x = x0 + (w * i) / n; return [x, y1 - k * h - rd(i) + h * 0.07 * Math.sin(x * 3.1 + ph) + h * 0.04 * Math.sin(x * 6.3 + ph * 2)]; }, dn = (i: number): [number, number] => { const x = x0 + (w * i) / n; return [x, y0 + rd(i) + h * 0.05 * Math.sin(x * 2.6 + ph + 1)]; }; const T: [number, number][] = [], L: [number, number][] = [], M: [number, number][] = []; for (let i = 0; i <= n; i++) { T.push(up(i)); M.push(up(i, 0.34)); } for (let i = n; i >= 0; i--) L.push(dn(i));
+  g.save(); g.globalAlpha = al; const path = (q: [number, number][]) => { g.beginPath(); q.forEach(([x, y], i) => (i ? g.lineTo(p.X(x), p.Y(y)) : g.moveTo(p.X(x), p.Y(y)))); g.closePath(); }; path([...T, ...L]); if (ink) { g.lineWidth = ink * 2 * p.k; g.strokeStyle = INKC; g.stroke(); } g.fillStyle = p.lg(y0, y1, [c[2], c[1], c[1]]); g.fill(); g.clip(); path([...T, ...M.reverse()]); g.fillStyle = c[0]; g.fill(); g.restore(); };
+const grad = (p: Pt, y0: number, y1: number, c: string[]) => { p.g.fillStyle = p.lg(y0, y1, c); p.g.fillRect(0, 0, p.w * p.k, p.h * p.k); };
+/** THE BLUE SKY SHEET (6.4 x 6.4 m, from -3.2, -0.6): the loveliest plain blue in the world */
+export const skyTex = () => tex("sky", 6.4, 6.4, 300, -3.2, -0.6, (p) => { grad(p, 0.7, 4.4, ["#d4f6f0", "#86dcff", "#3fb0ff", "#1f86f4", "#1768e0", "#1452c4"]); p.glow(-2.6, 0.9, 2.6, "#fff0b0", 0.75);
+  const W: [string, string, string] = ["#ffffff", "#e2f5ff", "#a8dcfa"], Q: [string, string, string] = ["#6cc4ff", "#54b4fc", "#4aa8f6"];
+  for (const [a, b, c, d, h] of [[-3.4, -0.4, 2.62, 2.86, 0.4], [0.5, 3.4, 2.98, 3.24, 2.0], [-2.2, 1.4, 3.5, 3.74, 1.0], [-1.0, 3.4, 4.2, 4.5, 3.0], [-3.4, -1.2, 4.6, 4.9, 1.4], [-1.9, 0.1, 2.12, 2.28, 2.2], [0.9, 3.0, 2.3, 2.46, 0.2]]) cloudSheet(p, a, b, c, d, h, Q, 0, 0.8);
+  for (const [a, b, c, d, h] of [[-2.0, -0.5, 1.4, 1.56, 0.6], [-1.7, -0.85, 1.52, 1.66, 2.6], [0.75, 2.6, 1.24, 1.42, 1.4], [1.0, 2.0, 1.38, 1.54, 3.6]]) cloudSheet(p, a, b, c, d, h, W, 0, 0.95); });
+/** mountains, lavender in broad flat stripes, stone walls, square farmhouses (5.6 x 2.4 m, from -2.8, -0.9), clear above */
+export const landTex = (key: string, dy = 0) => tex("land" + key, 5.6, 2.4, 330, -2.8, -0.9, (p) => { const S = Math.sin, g = p.g; g.translate(0, -dy * p.k);
+  p.under((x) => 0.98 + 0.1 * S(x * 1.5 + 0.6) + 0.035 * S(x * 4.1), ["#7a8ae0", "#a8b8f8"], 0.011); p.under((x) => 0.82 + 0.08 * S(x * 1.9 + 2.4) + 0.02 * S(x * 5), ["#6a5ac8", "#9a86ec"], 0.011);
+  p.under((x) => 0.66 + 0.035 * S(x * 1.6), ["#c8a040", "#ffd878"], 0.011);
+  // lavender: broad bands that run to the horizon
+  const v: [number, number] = [0.5, 0.74]; for (let i = -9; i <= 9; i++) { const a = i * 0.42, b = a + 0.26, t = (x: number) => v[0] + (x - v[0]) * 0.3; p.p([[a * 1.9, -0.9], [b * 1.9, -0.9], [t(b), 0.6 + 0.012 * S(b)], [t(a), 0.6 + 0.012 * S(a)]], i % 2 ? ["#6a2ab8", "#a866ec"] : ["#8038cc", "#c08af8"], 0.009); }
+  const house = (x: number, y: number, w: number, h: number, c: [string, string], rf: [string, string]) => { p.r(x - w / 2, y, x + w / 2, y + h, c, 0.011, 0.008); for (const s of [-0.24, 0.24]) p.r(x + s * w - w * 0.1, y + h * 0.4, x + s * w + w * 0.1, y + h * 0.75, "#5a2a50", 0.008, 0.005); p.p([[x - w * 0.6, y + h], [x - w * 0.46, y + h * 1.42], [x + w * 0.46, y + h * 1.42], [x + w * 0.6, y + h]], rf, 0.011); };
+  house(-1.32, 0.6, 0.5, 0.24, ["#e08a38", "#ffd080"], ["#a83a3c", "#e8664a"]); house(-0.86, 0.6, 0.3, 0.17, ["#e8745a", "#ffa888"], ["#6a2a60", "#9a4a84"]); house(1.36, 0.59, 0.56, 0.26, ["#e8745a", "#ffa888"], ["#6a2a60", "#a04a88"]); house(1.86, 0.6, 0.34, 0.18, ["#e08a38", "#ffd080"], ["#a83a3c", "#e8664a"]);
+  p.r(-3, 0.545, 3, 0.605, ["#b88a90", "#f0ceb8"], 0.01, 0); for (let i = -12; i <= 12; i++) p.r(i * 0.24 + 0.1, 0.55, i * 0.24 + 0.108, 0.6, "#8a5a70", 0, 0); });
+/** a square lantern of gold on its strap */
+const lantern = (p: Pt, x: number, y: number, s: number, top: number) => { p.r(x - s * 0.07, y + s * 0.5, x + s * 0.07, top, "#ff9ad8", 0.008, 0); p.glow(x, y, s * 1.7, "#ffc84a", 0.5); p.r(x - s * 0.36, y - s * 0.42, x + s * 0.36, y + s * 0.42, ["#ff9a2a", "#ffe06a", "#fff6b8"], 0.014, s * 0.05); p.r(x - s * 0.44, y + s * 0.38, x + s * 0.44, y + s * 0.54, "#c42c6e", 0.012, 0.01); p.r(x - s * 0.44, y - s * 0.54, x + s * 0.44, y - s * 0.38, "#c42c6e", 0.012, 0.01); };
+const V1: [string, string, string] = ["#d89aff", "#a050f0", "#7a2cd8"], V2: [string, string, string] = ["#ff9ae0", "#d44ad0", "#a02cc0"], V3c: [string, string, string] = ["#8a4af0", "#6424cc", "#4c16ac"], VG: [string, string, string] = ["#ffe48a", "#ffb04a", "#f07a5a"];
+/** THE VIOLET PARTY behind the blue (8 x 8 m, from -4, -0.6): deep violet above, gold below, broad layered cloud terraces */
+export const partyTex = () => tex("party", 8, 8, 240, -4, -0.6, (p) => { grad(p, 0.2, 5.6, ["#ffd86a", "#ff9a5a", "#f45aa0", "#b43ae8", "#6a1fd8", "#4412b0", "#2e0a86"]); p.glow(0.6, 1.0, 2.8, "#fff0a0", 0.85);
+  for (const [a, b, c, d, h, k] of [[-4.2, -0.8, 4.3, 4.75, 0.4, 2], [0.4, 4.2, 4.7, 5.2, 2.0, 2], [-1.6, 2.4, 3.86, 4.24, 1.0, 2], [-4.2, -1.3, 3.0, 3.42, 1.4, 0], [1.2, 4.2, 3.2, 3.6, 3.0, 0], [-2.2, 1.6, 2.5, 2.8, 2.2, 1], [0.6, 4.2, 1.95, 2.3, 0.2, 1], [-4.2, -0.9, 1.7, 2.05, 4.2, 1], [-1.6, 2.2, 1.25, 1.5, 0.8, 3]]) cloudSheet(p, a, b, c, d, h, [V1, V2, V3c, VG][k], 0.012);
+  for (const [x, y, s] of [[-1.75, 3.55, 0.42], [1.75, 3.9, 0.46], [-0.75, 4.5, 0.36], [0.75, 4.75, 0.32], [-2.9, 4.2, 0.5], [2.9, 4.3, 0.5]]) lantern(p, x, y, s, 8); });
+/** what the bee sees through her flap (1 x 1) */
+export const holeTex = () => tex("hole", 1, 1, 512, 0, 0, (p) => { grad(p, 0, 1, ["#ff9a5a", "#f45ab0", "#a838e8", "#5a1cd0", "#3a0ea0"]); cloudSheet(p, -0.1, 0.62, 0.6, 0.74, 1, V1, 0.008); cloudSheet(p, 0.45, 1.1, 0.34, 0.48, 3, V2, 0.008); cloudSheet(p, -0.1, 1.1, -0.05, 0.16, 2, VG, 0.008); lantern(p, 0.2, 0.86, 0.15, 1.1); lantern(p, 0.8, 0.82, 0.19, 1.1); });
+/** the inner side of a flap: violet boards with a gold frame */
+export const lidTex = () => tex("lid", 1, 1, 256, 0, 0, (p) => { p.r(-0.1, -0.1, 1.1, 1.1, "#ffc04a", 0, 0); p.r(0.08, 0.08, 0.92, 0.92, ["#7a2ce0", "#b06af8"], 0.02, 0.02); });
+/** cloud terraces for the dancers behind the sheet, clear above: x -2.4 .. 2.4 */
+export const terraceTex = (key: string, y1: number, y0: number) => tex("terr" + key, 4.8, y1 - y0 + 0.2, 300, -2.4, y0 - 0.1, (p) => { cloudSheet(p, -2.7, 2.7, y0 - 0.05, y1, 1.3, V1, 0.012); });
+/** high air: a clean gradient, glassy square blocks far off, broad cloud sheets (8 x 9 m, from -4, -2.6) */
+export const airTex = (key: string, c: string[], sh: [string, string, string], bl: [string, string], sun: [number, number, string]) => tex("air" + key, 8, 9, 210, -4, -2.6, (p) => { grad(p, -0.2, 4.6, c); p.glow(sun[0], sun[1], 3.2, sun[2], 0.8);
+  for (const [a, b, d, e, h] of [[-4.2, -1.0, 3.35, 3.7, 0.5], [0.6, 4.2, 3.0, 3.34, 2.2], [-1.9, 1.7, 4.0, 4.4, 1.1], [-4.2, -0.6, 0.34, 0.66, 0.4], [0.2, 4.2, 0.62, 0.92, 3.1], [-1.6, 0.9, 1.9, 2.1, 2.7]]) cloudSheet(p, a, b, d, e, h, sh, 0, 0.85);
+  for (const [x, y, s] of [[-1.5, 2.5, 0.42], [1.42, 2.0, 0.36], [-0.62, 3.0, 0.28], [0.8, 3.25, 0.34], [-1.55, 1.35, 0.3], [1.6, 1.1, 0.3], [0.1, 2.45, 0.2], [2.4, 2.8, 0.5], [-2.5, 1.9, 0.5]]) { p.r(x - s / 2, y - s / 2, x + s / 2, y + s / 2, bl, 0.01, s * 0.09); p.r(x - s * 0.36, y + s * 0.02, x - s * 0.24, y + s * 0.34, "#ffffff", 0, 0.01); } });
+/** the sunrise behind the block of light: one huge flat square sun, coral sheets (8 x 9 m, from -4, -2.6) */
+export const sunTex = () => tex("sun", 8, 9, 200, -4, -2.6, (p) => { grad(p, -0.2, 4.6, ["#ffd070", "#ff9a5a", "#f4587a", "#c03a9a", "#7a2aa0", "#54208a"]); const g = p.g; g.fillStyle = "#ffb04a"; g.beginPath(); g.roundRect(p.X(-1.7), p.Y(2.75), 3.4 * p.k, 3.4 * p.k, 0.5 * p.k); g.fill(); g.fillStyle = "#ffc65a"; g.beginPath(); g.roundRect(p.X(-1.4), p.Y(2.45), 2.8 * p.k, 2.8 * p.k, 0.42 * p.k); g.fill();
+  const A: [string, string, string] = ["#ffa07a", "#f8706a", "#e8566e"], B: [string, string, string] = ["#d85aa0", "#b43c94", "#9a3090"]; for (const [a, b, c, d, h, k] of [[-4.2, -0.7, 3.2, 3.55, 0.5, 1], [0.4, 4.2, 2.9, 3.24, 2.2, 1], [-1.9, 1.7, 3.85, 4.2, 1.1, 1], [-4.2, -1.0, 0.3, 0.6, 0.4, 0], [0.9, 4.2, 0.5, 0.8, 3.1, 0], [-4.2, -1.3, 1.8, 2.05, 1.7, 0], [1.3, 4.2, 1.7, 1.95, 2.7, 0]]) cloudSheet(p, a, b, c, d, h, k ? B : A, 0.008); });
