@@ -58,7 +58,7 @@ class FlapM {
 class Terrace {
   root = new THREE.Group(); private sheet: Sheet; private flaps: FlapM[]; private party: THREE.Group;
   constructor(private place: "ter" | "ter2") {
-    const R = grp(this.root, PL[place]), m = mt(), two = place === "ter2"; this.party = grp(R); if (!two) { pic(this.party, partyTex(), 8, 8, -4, -0.6, -3.4, { gain: 1.1 }); pic(this.party, terraceTex("a", 1.97, 1.44), 4.8, 0.73, -2.4, 1.42, -2.3, { clear: true, order: 1, gain: 1.06 }); pic(this.party, terraceTex("b", 1.16, 0.5), 4.8, 0.86, -2.4, 0.4, -2.0, { clear: true, order: 1, gain: 1.06 }); }
+    const R = grp(this.root, PL[place]), m = mt(), two = place === "ter2"; this.party = grp(R); if (!two) { pic(this.party, partyTex(), 8, 8, -4, -0.6, -3.4, { gain: 1.1 }); pic(this.party, terraceTex("a", 1.97, 1.44), 4.8, 0.73, -2.4, 1.53, -2.3, { clear: true, order: 1, gain: 1.06 }); pic(this.party, terraceTex("b", 1.16, 0.5), 4.8, 0.86, -2.4, 0.4, -2.0, { clear: true, order: 1, gain: 1.06 }); }
     this.sheet = new Sheet(R); this.flaps = (two ? [{ x: -0.85, y: 1.62, h: 0.2 }, { x: -0.38, y: 1.74, h: 0.2 }] : [F0]).map((o) => new FlapM(R, o));
     pic(R, landTex(two ? "2" : "1", two ? -0.16 : 0), 5.6, 2.4, -2.8, -0.9, -1.4, { clear: true, order: 2, gain: 1.06 });
     if (!two) { const B = new Bat(), y = PARA.y, z0 = PARA.z0, z1 = PARA.z1; blk(B, -2.4, 2.4, -0.4, y - 0.05, z0 + 0.03, z1 - 0.02, WOOD, 0.02, m); blk(B, -2.4, 2.4, y - 0.08, y, z0, z1, SAFF, 0.02, m); blk(B, -2.4, 2.4, 0.5, 0.55, z1 - 0.03, z1 + 0.01, SAFF, 0.012, m); for (let i = -3; i <= 3; i++) blk(B, i * 0.46 - 0.2, i * 0.46 + 0.2, -0.2, 0.47, z1 - 0.04, z1 + 0.005, DWOOD, 0.02, m);

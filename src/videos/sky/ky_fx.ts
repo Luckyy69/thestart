@@ -52,7 +52,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 9) for (const b of [393, BEAT.terrible + 9, BEAT.jump2 + 9]) roll(at(id0, 0, 0.02, 0.46), 0.55, 0.22, f - b, b, 3, 0.02, 1, "dust");
   if (id === 10) { roll(at(id0, 0.3, 0.12, -0.1), 1.2, 0.5, f - BEAT.stamp, 13, 4, 0.03, 1, "cyan"); }
   if (id === 11) roll(at(id0, 0, 0.02, 0.36), 0.5, 0.34, f - BEAT.party, 13, 3, 0.02, 1, "gold");
-  if (id === 12) for (const x of [-0.53, 0, 0.53]) roll(at(id0, x, 0.02, 0.2), 0.3, 0.2, f - BEAT.day - 10, 3 + x * 10, 2, 0.02, 1, "gold");
+  if (id === 12) for (const x of [0]) roll(at(id0, x, 0.02, 0.2), 0.3, 0.2, f - BEAT.day - 10, 3 + x * 10, 2, 0.02, 1, "gold");
   if (id === 14) { const g = f - BEAT.sigh - 2, b = beeAt(f); if (b && g >= 0 && g < 14) { const u = g / 14; pf(at(b.p, -0.02 + 0.02 * u, -0.17 - 0.14 * u, 0.05), 0.09 + 0.1 * u, 3, Math.min(1, (g + 1) / 3) * (1 - smooth((u - 0.4) / 0.6)), 0.8, "white"); } }
   return out;
 };
