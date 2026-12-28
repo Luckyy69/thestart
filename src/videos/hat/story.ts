@@ -181,7 +181,6 @@ export const lionAt = (f: number): Lion | null => {
   if (id === 1 || id === 4 || id === 18) { const [h, q] = litHop(f, 3); return L(at0("shop", 1.24, 0.98, -3.6), 0.85, { hop: h * 1.6, sq: q, dim: shadeAt(f, 3), lit: litK(f, 3), lid: Math.max(0.3, lidEnv(f, 153, 1.5, 1, 2)) }); }
   if (id === 2) { const [h, q] = hopS(f, BEAT.allTurn + 1, 8, 0.06, 2); return L(at0("bridge", -0.57, 0.6, -0.3), 0.58, { sq: q, hop: h, lid: Math.max(0.3 * (1 - win(f, 51, 62, 1, 3)), lidEnv(f, 70, 1.5, 1, 2)), look: [f > 60 ? 0.5 : 0, 0] }); }
   if (id === 13) return L(at0("walk", 1.02 - 0.0125 * (f - 452), 0.62, -0.62), 0.62, { lid: Math.max(0.3, lidEnv(f, 474, 1.5, 1, 2)), look: [-0.7, 0], sq: ring(f, BEAT.spot1, 0.06, 4, 0.9) });
-  if (id === 15) return L(at0("wide", 1.3, 1.0, -3.4), 0.95, { hop: nodAt(f, 3) });
   return null;
 };
 /** hats without a wearer of their own: on the moon sign, on the barge, in the air (STORE), beyond the eye windows */
@@ -274,7 +273,7 @@ export const sheenAt = (f: number): number => { const id = shotAt(f).id; return 
 export type Folk = "bean" | "baker" | "rosa" | "opa" | "nils" | "mimi";
 export type Who = Folk;
 export const FOLKS: Folk[] = ["bean", "baker", "rosa", "opa", "nils", "mimi"], ALL: Who[] = FOLKS;
-export const SIZE: Record<Who, number> = { bean: 1, baker: 0.74, rosa: 0.96, opa: 0.95, nils: 0.92, mimi: 0.97 };
+export const SIZE: Record<Who, number> = { bean: 1, baker: 0.96, rosa: 0.96, opa: 0.95, nils: 0.92, mimi: 0.97 };
 export const partOf = (_w: Who, _id: number): "all" | "head" => "all";
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
@@ -291,7 +290,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
 export const inShot = (id: number): Who[] => FOLKS.filter((w) => placeOf(w, SHOTS[id - 1].a) !== undefined);
 /** who wears the hat */
 export const hatOn = (w: Who, f: number): number => { const id = shotAt(f).id; return w === "bean" && (id === 4 || (id === 10 && f < BEAT.lands)) ? 0 : 1; };
-export const growOf = (_w: Who, _f: number) => 1;
+export const growOf = (w: Who, f: number) => (w === "baker" && shotAt(Math.max(0, Math.min(TOTAL - 1, Math.floor(f + 1e-3)))).place === "shop" ? 0.77 : 1);
 export const seatAt = (who: Who, id: number): V3 => placeOf(who, SHOTS[id - 1].a) ?? [0, -50, 0];
 /** solid stand-ins that throw the long shadows of the painted figures: feet, half width, height */
 export const standAt = (f: number): { p: V3; w: number; h: number }[] => { const out: { p: V3; w: number; h: number }[] = [], o = otterAt(f), b = bossAt(f); if (o && shotAt(f).id !== 5) out.push({ p: at(o.p, 0, o.hop, -0.05), w: 0.26 * o.s, h: 0.8 * o.s }); if (b && b.s > 0.9) out.push({ p: at(b.p, 0, b.hop, -0.05), w: 0.42, h: 1.4 }); return out; };

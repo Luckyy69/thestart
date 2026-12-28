@@ -141,7 +141,7 @@ class Wide {
   constructor() {
     const R = grp(this.root, PL.wide), m = mt(), g = lit(0.32); far(R, -14, 0.8, -11, 0.1); this.w = water(R, 0, 18, -11, -0.9, 0); bridge(R, -7.6, 1.42, 1.98, -8, 8, 1.9, m);
     { const B = new Bat(), G = new Bat(); ([[-2.35, -3.4, 1.5, 3.1, BRICK, 2], [-3.0, -5.4, 1.6, 3.5, LILA, 2], [2.65, -4.0, 1.4, 3.3, TEAL, 1], [3.2, -5.8, 1.5, 3.0, PINK, 1]] as [number, number, number, number, Rmp, number][]).forEach(([x, z, w, h, c, fl]) => house(B, G, x, z, w, h, c, m, g, 3, 4, 0.2, fl)); done(B, R); done(G, R, false); }
-    { const B = new Bat(); blk(B, -5, -0.95, -0.3, 0.35, -3.4, -2.3, STONE, 0.02, m); blk(B, 0.72, 5, -0.3, 0.35, -4.0, -2.8, STONE, 0.02, m); blk(B, 0.72, 1.9, 0.3, 0.92, -3.8, -3.0, STONE2, 0.02, m); blk(B, 0.67, 1.95, 0.9, 1.0, -3.86, -2.94, CREAM, 0.015, m); done(B, R); }
+    { const B = new Bat(); blk(B, -5, -0.95, -0.3, 0.35, -3.4, -2.3, STONE, 0.02, m); blk(B, 0.72, 5, -0.3, 0.35, -4.0, -2.8, STONE, 0.02, m); blooms(B, 1.0, 2.0, 0.34, -2.95, m); blooms(B, -2.1, -1.1, 0.34, -2.45, m); done(B, R); }
     this.b = barge(R, -3.1, 0.18); { const B = new Bat(); blk(B, -5, 5, -0.5, 0, -0.9, 0.4, ["#8a4a6a", "#d08a90"], 0.02, m); done(B, R, false); } ledge(R, ["#1f3a8c", "#3f62cc"], CREAM, ["#182c70", "#2c4aa4"], LEDGE.y, m, 0.9);
   }
   update(f: number) { this.w.offset.x = f * 0.0012; this.b.position.x = bargeX(f); this.b.position.y = 0.18 + 0.012 * Math.sin(f * 0.14); void nodAt; void k1; void ring; }
