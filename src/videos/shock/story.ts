@@ -136,7 +136,7 @@ export const DESK = { y: 0.82, z0: 0.0, z1: 0.45 };
 export const SILL = { y: 0.96, x0: 0.04, x1: 0.8, top: 2.0, z: -0.42 };
 export const PANE = { x: 0.62, y0: 0.94, y1: 1.98 };
 export const TUFT_Y = 0.52;
-export const BANK = 0.14;
+export const BANK = 0.09;
 
 // ================================================================ THE DOOR ================================================================
 export type DMouth = "smile" | "grin" | "flat" | "o" | "wobble" | "purse" | "sad" | "bliss";
@@ -258,7 +258,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
   switch (id) {
     case 2: return at0("end", -0.44, 0, 0); case 3: return at0("long", 0, 0, 0); case 4: return at0("rev", 0.37, 0, 0); case 5: return at0("hall", hallX(f), 0, 0); case 8: return at0("long", 0.42, 0, 0); case 9: return at0("volt", 0.46, 0, 0);
     case 11: return at0("win", -0.32, 0, 0); case 12: return at0("glass", 0, -0.02, -0.5); case 13: return at0("rev", 0.45 + 0.1 * (1 - smooth((f - 450) / 15)), 0, 0); case 14: return at0("end", -0.3, 0, 0); case 15: return at0("leap", -0.68, 0, 0); case 16: return at0("end", -0.47, 0, 0);
-    case 17: return at0("town", -0.3, 0, 0); case 18: return at0("mat", -0.38 - 0.06 * (1 - smooth((f - 617) / 13)), 0, 0); case 19: return at0("end", -0.3 - 0.06 * (1 - smooth((f - 638) / 9)), 0, 0); default: return at0("end", -0.3, 0, 0);
+    case 17: return at0("town", -0.3, 0, 0); case 18: return at0("mat", -0.38 - 0.03 * (1 - smooth((f - 617) / 13)), 0, 0); case 19: return at0("end", -0.3 - 0.06 * (1 - smooth((f - 638) / 9)), 0, 0); default: return at0("end", -0.3, 0, 0);
   }
 };
 export const growOf = (_w: Who, _f: number) => 1;
