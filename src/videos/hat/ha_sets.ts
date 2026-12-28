@@ -20,7 +20,7 @@ const done = (B: Bat, g: THREE.Object3D, cast = true, ff = false) => outline(B.b
 const PLUM: Rmp = ["#48205e", "#74367e"], DPLUM: Rmp = ["#2a1244", "#4a2468"], CORAL: Rmp = ["#c8403c", "#f87a56"], NEON: Rmp = ["#ff5a50", "#ff8a6a"], CREAM: Rmp = ["#f0b8a0", "#ffe4d0"], TEAL: Rmp = ["#0c6474", "#1ea09c"], COB: Rmp = ["#24429c", "#4a72dc"], STONE: Rmp = ["#5a66b4", "#a0aeec"], STONE2: Rmp = ["#4a549c", "#8490d8"], BRICK: Rmp = ["#a83e30", "#dc6c48"], PINK: Rmp = ["#c4587c", "#f498a0"], BLUE: Rmp = ["#3c58b0", "#7a9ae8"], LILA: Rmp = ["#6a48a8", "#a484dc"], LEAF: Rmp = ["#1a6a4c", "#3aa86a"];
 const sun = (p: THREE.Object3D, x: number, y: number, z: number, w: number, h: number, floor: boolean, rot: number, k = 0.4, col = "#ff9a3a") => { const q = lightQuad(p, patchTex(), col); q.scale.set(w, h, 1); q.position.set(x, y, z); if (floor) q.rotation.set(-Math.PI / 2, 0, rot); else q.rotation.z = rot; (q.material as THREE.MeshBasicMaterial).opacity = k; return q; };
 /** sky + the far row of houses */
-const far = (R: THREE.Object3D, zs = -11, ry = 0.55, zr = -8.4, off = 0, gain = 1.12) => { pic(R, skyTex(), 20, 15, -10, -1.6, zs, { gain }); const t = rowTex().clone(); t.needsUpdate = true; t.repeat.set(1.3, 1); t.offset.x = off; pic(R, t, 15.6, 3, -7.8, ry - 0.25, zr, { clear: true, order: 1, gain: 1.1 }); };
+const far = (R: THREE.Object3D, zs = -11, ry = 0.55, zr = -8.4, off = 0, gain = 1.12) => { pic(R, skyTex(), 20, 15, -10, -1.6, zs, { gain }); const t = rowTex().clone(); t.needsUpdate = true; t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1.3, 1); t.offset.x = off; pic(R, t, 15.6, 3, -7.8, ry - 0.25, zr, { clear: true, order: 1, gain: 1.1 }); };
 /** the canal laid flat */
 const water = (R: THREE.Object3D, x: number, w: number, z0: number, z1: number, y = 0) => { const t = waterTex().clone(); t.needsUpdate = true; t.repeat.set(w / 4, (z1 - z0) / 4); const m = pic(R, t, w, z1 - z0, 0, 0, 0, { gain: 1.08 }); m.rotation.set(-Math.PI / 2, 0, 0); m.position.set(x, y, (z0 + z1) / 2); return t; };
 const flags = (R: THREE.Object3D, x: number, w: number, z0: number, z1: number, y = 0.004) => { const t = flagTex().clone(); t.needsUpdate = true; t.repeat.set(w / 2, (z1 - z0) / 2); const m = pic(R, t, w, z1 - z0, 0, 0, 0, { gain: 1.02 }); m.rotation.set(-Math.PI / 2, 0, 0); m.position.set(x, y, (z0 + z1) / 2); };
@@ -42,13 +42,13 @@ class Shop {
     const R = grp(this.root, PL.shop), m = mt(), g = lit(0.3); far(R, -11, 0.7, -8.4, 0.18); this.w = water(R, 1.6, 9, -8.4, -1.7, -0.12); bridge(R, -4.6, 0.7, 1.1, -1.2, 5, 1.7, m);
     { const B = new Bat(); blk(B, 0.74, 1.8, 0.1, 0.98, -4.0, -3.3, STONE2, 0.02, m); blk(B, 0.68, 1.86, 0.9, 0.99, -4.05, -3.22, CREAM, 0.015, m); done(B, R); }
     // the hat shop: a big square window, a broad striped awning
-    const W: Hole = [-1.28, -0.4, 0.8, 1.62], z = -1.3; { const B = new Bat(); plate(B, -3.4, -0.2, -0.1, 3.8, z - 0.14, z, [W], ["#a83a34", "#e87450"], m); done(B, R, true, true); const Q = new Bat(); plate(Q, W[0] - 0.09, W[1] + 0.09, W[2] - 0.09, W[3] + 0.09, z - 0.02, z + 0.06, [W], CREAM, m, 0.03, 0.02); blk(Q, -3.4, -0.17, 0, 0.62, z, z + 0.05, TEAL, 0.012, m); blk(Q, -3.4, -0.17, 0.6, 0.67, z, z + 0.08, CREAM, 0.012, m); blk(Q, -0.27, -0.14, 0, 3.8, z - 0.16, z + 0.03, CREAM, 0.012, m); done(Q, R, true, true); blooms(new Bat(), 0, 1, 0, 0, m); const F = new Bat(); blooms(F, W[0] - 0.02, W[1] + 0.02, W[2] - 0.22, z + 0.12, m); done(F, R); }
+    const W: Hole = [-1.28, -0.4, 0.8, 1.62], z = -1.3; { const B = new Bat(); plate(B, -3.4, -0.2, -0.1, 1.74, z - 0.14, z, [W], ["#a83a34", "#e87450"], m); done(B, R, true, true); const Q = new Bat(); plate(Q, W[0] - 0.09, W[1] + 0.09, W[2] - 0.09, W[3] + 0.09, z - 0.02, z + 0.06, [W], CREAM, m, 0.03, 0.02); blk(Q, -3.4, -0.17, 0, 0.62, z, z + 0.05, TEAL, 0.012, m); blk(Q, -3.4, -0.17, 0.6, 0.67, z, z + 0.08, CREAM, 0.012, m); blk(Q, -0.27, -0.14, 0, 1.72, z - 0.16, z + 0.03, CREAM, 0.012, m); done(Q, R, true, true); blooms(new Bat(), 0, 1, 0, 0, m); const F = new Bat(); blooms(F, W[0] - 0.02, W[1] + 0.02, W[2] - 0.22, z + 0.12, m); done(F, R); }
     { const B = new Bat(); for (let i = 0; i < 6; i++) { const x = -1.42 + i * 0.205; blk(B, x, x + 0.205, 1.53, 1.73, z, z + 0.34, i % 2 ? CREAM : COB, 0.012, m); } blk(B, -1.46, -0.15, 1.71, 1.755, z, z + 0.38, CORAL, 0.012, m); done(B, R); }
-    { const B = new Bat(); blk(B, -2.2, -0.2, 0, 2.2, -2.35, -2.25, ["#ff9a70", "#ffc49a"], 0.01, g); blk(B, -2.2, -0.2, 1.62, 1.7, -2.25, -2.0, CREAM, 0.01, m); done(B, R, false); }
+    { const B = new Bat(); blk(B, -2.2, -0.2, 0, 1.7, -2.35, -2.25, ["#ff9a70", "#ffc49a"], 0.01, g); blk(B, -2.2, -0.2, 1.62, 1.7, -2.25, -2.0, CREAM, 0.01, m); done(B, R, false); }
     // across the water on the right: the baker's house with the moon sign; the otter's low crate
-    { const B = new Bat(), G = new Bat(); house(B, G, 2.0, -2.0, 1.36, 3.0, PINK, m, g, 2, 3); blk(B, 0.34, 0.92, -0.02, 0.36, -1.36, -0.84, COB, 0.03, m); blk(B, 0.31, 0.95, 0.27, 0.35, -1.39, -0.81, CREAM, 0.012, m); done(B, R); done(G, R, false); }
+    { const B = new Bat(), G = new Bat(); house(B, G, 2.0, -2.0, 1.36, 3.0, PINK, m, g, 2, 3); blk(B, 0.38, 0.96, -0.02, 0.42, -1.36, -0.84, COB, 0.03, m); blk(B, 0.35, 0.99, 0.34, 0.42, -1.39, -0.81, CREAM, 0.012, m); done(B, R); done(G, R, false); }
     { const B = new Bat(); blk(B, -3.4, 4, -0.5, 0, -1.7, 0.4, ["#8a4a6a", "#d08a90"], 0.02, m); done(B, R, false); flags(R, 0.3, 7.4, -1.7, 0.4); }
-    ledge(R, ["#1f3a8c", "#3f62cc"], CREAM, ["#182c70", "#2c4aa4"], LEDGE.y, m, 0.44);
+    ledge(R, ["#1f3a8c", "#3f62cc"], CREAM, ["#182c70", "#2c4aa4"], LEDGE.y + 0.045, m, 0.42);
     this.sweep = sun(R, 0, 1.6, -1.2, 0.9, 3.4, false, -0.35, 0.0, "#ffd080");
     this.spots = [[0.62, 0.8, -1.16, 0.9, 1.2], [-0.82, 1.2, -1.8, 0.9, 1.0], [-0.64, 1.95, -1.28, 1.0, 0.6], [1.05, 1.3, -4.05, 1.6, 1.2], [0.82, 2.12, -1.98, 0.8, 0.7]].map(([x, y, q, w, h]) => sun(R, x, y, q, w, h, false, 0, 0, "#ffc860"));
   }
@@ -68,7 +68,7 @@ class Quay {
   root = new THREE.Group();
   constructor() {
     const R = grp(this.root, PL.quay), m = mt(), g = lit(0.3); pic(R, skyTex(), 20, 15, -10, -1.6, -11, { gain: 1.12 });
-    { const B = new Bat(), z = -2.0; blk(B, -4, 4, -0.2, 3.2, z - 0.3, z, ["#4c3f9e", "#7f74d4"], 0.01, m); blk(B, -4, 4, 0, 0.72, z, z + 0.05, ["#35297c", "#5548a8"], 0.012, m); blk(B, -4, 4, 0.7, 0.78, z, z + 0.08, CREAM, 0.012, m); for (const x of [-1.75, 0.02, 1.8]) { blk(B, x - 0.42, x + 0.42, 1.06, 2.14, z, z + 0.05, CREAM, 0.015, m); blk(B, x - 0.34, x + 0.34, 1.14, 2.06, z + 0.02, z + 0.07, ["#24407e", "#4a78c4"], 0.01, m); blk(B, x - 0.022, x + 0.022, 1.14, 2.06, z + 0.05, z + 0.1, CREAM, 0.004, m); blk(B, x - 0.34, x + 0.34, 1.58, 1.62, z + 0.05, z + 0.1, CREAM, 0.004, m); for (const sd of [-1, 1]) blk(B, x + sd * 0.64 - 0.19, x + sd * 0.64 + 0.19, 1.06, 2.14, z, z + 0.05, ["#c4446a", "#f08098"], 0.015, m); blooms(B, x - 0.44, x + 0.44, 0.9, z + 0.13, m); } blk(B, -4, 4, 2.36, 2.46, z, z + 0.14, CREAM, 0.012, m); blk(B, -4, 4, 2.46, 3.3, z, z + 0.08, ["#5a4cb0", "#8a80dc"], 0.012, m); done(B, R); }
+    { const B = new Bat(), z = -2.0; blk(B, -4, 4, -0.2, 3.2, z - 0.3, z, ["#4c3f9e", "#7f74d4"], 0.01, m); blk(B, -4, 4, 0, 0.72, z, z + 0.05, ["#35297c", "#5548a8"], 0.012, m); blk(B, -4, 4, 0.7, 0.78, z, z + 0.08, CREAM, 0.012, m); for (const x of [-1.75, 0.02, 1.8]) { blk(B, x - 0.42, x + 0.42, 1.06, 2.14, z, z + 0.05, CREAM, 0.015, m); blk(B, x - 0.34, x + 0.34, 1.14, 2.06, z + 0.02, z + 0.07, ["#24407e", "#4a78c4"], 0.01, m); blk(B, x - 0.022, x + 0.022, 1.14, 2.06, z + 0.05, z + 0.1, CREAM, 0.004, m); blk(B, x - 0.34, x + 0.34, 1.58, 1.62, z + 0.05, z + 0.1, CREAM, 0.004, m); for (const sd of [-1, 1]) blk(B, x + sd * 0.64 - 0.19, x + sd * 0.64 + 0.19, 1.06, 2.14, z, z + 0.05, ["#c4446a", "#f08098"], 0.015, m); blooms(B, x - 0.44, x + 0.44, 0.9, z + 0.13, m); } blk(B, -4, 4, 2.26, 2.35, z, z + 0.14, CREAM, 0.012, m); blk(B, -4, 4, 2.35, 3.3, z, z + 0.08, ["#5a4cb0", "#8a80dc"], 0.012, m); done(B, R); }
     { const B = new Bat(); blk(B, -3.4, 4, -0.5, 0, -2, 0.4, ["#8a4a6a", "#d08a90"], 0.02, m); done(B, R, false); } sun(R, -0.7, 1.5, -1.86, 2.2, 1.5, false, 0.25, 0.2, "#ff9a50"); ledge(R, TEAL, CREAM, ["#0a4a5a", "#11707a"]); void g;
   }
   update(_f: number) { /* still */ }
@@ -112,7 +112,7 @@ class Club {
 }
 class Burst {
   root = new THREE.Group(); private w: THREE.Texture;
-  constructor() { const R = grp(this.root, PL.burst), m = mt(), g = lit(0.3); far(R, -11, 0.25, -7.6, 0.7); this.w = water(R, 0, 14, -7.6, -1.4, -0.1); { const B = new Bat(), G = new Bat(); house(B, G, -2.15, -4.4, 1.2, 1.3, TEAL, m, g, 2, 2); house(B, G, 2.2, -4.4, 1.25, 1.15, BRICK, m, g, 2, 2); blk(B, -4, 4, -0.5, 0, -1.4, 0.4, ["#8a4a6a", "#d08a90"], 0.02, m); done(B, R); done(G, R, false); } ledge(R, ["#4a2a8c", "#7a50c4"], CREAM, ["#382070", "#5c3ca0"]); }
+  constructor() { const R = grp(this.root, PL.burst), m = mt(), g = lit(0.3); far(R, -11, 0.25, -7.6, 0.7); this.w = water(R, 0, 14, -7.6, -1.4, -0.1); { const B = new Bat(), G = new Bat(); house(B, G, -2.15, -4.4, 1.2, 1.3, TEAL, m, g, 2, 2); house(B, G, 2.2, -4.4, 1.25, 1.15, BRICK, m, g, 2, 2); blk(B, -4, 4, -0.5, 0, -1.4, 0.4, ["#8a4a6a", "#d08a90"], 0.02, m); done(B, R); done(G, R, false); } ledge(R, ["#4a2a8c", "#7a50c4"], CREAM, ["#382070", "#5c3ca0"], LEDGE.y + 0.015, m, 0.5); }
   update(f: number) { this.w.offset.x = f * 0.0011; }
 }
 class Store {
@@ -129,12 +129,12 @@ class Store {
 class Walk {
   root = new THREE.Group(); private row: THREE.Group; private rail: THREE.Group; private lp: THREE.Group; private bp: THREE.Group; private w: THREE.Texture;
   constructor() {
-    const R = grp(this.root, PL.walk), m = mt(), g = lit(0.3); pic(R, skyTex(), 20, 15, -10, -1.6, -11, { gain: 1.14 }); this.row = grp(R); { const t = rowTex().clone(); t.needsUpdate = true; t.repeat.set(1.6, 1); t.offset.x = 0.3; pic(this.row, t, 19.2, 3, -9.6, 0.3, -7.6, { clear: true, order: 1, gain: 1.1 }); } this.w = water(R, 0, 16, -7.6, -1.3, -0.2);
+    const R = grp(this.root, PL.walk), m = mt(), g = lit(0.3); pic(R, skyTex(), 20, 15, -10, -1.6, -11, { gain: 1.14 }); this.row = grp(R); { const t = rowTex().clone(); t.needsUpdate = true; t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1.6, 1); t.offset.x = 0.3; pic(this.row, t, 19.2, 3, -9.6, 0.3, -7.6, { clear: true, order: 1, gain: 1.1 }); } this.w = water(R, 0, 16, -7.6, -1.3, -0.2);
     this.rail = grp(R); { const B = new Bat(); blk(B, -5, 5, 0, 0.62, -1.0, -0.86, STONE, 0.012, m); for (let i = -8; i <= 8; i++) blk(B, i * 0.62 - 0.26, i * 0.62 + 0.26, 0.1, 0.5, -0.88, -0.83, STONE2, 0.015, m); blk(B, -5, 5, 0.6, 0.7, -1.06, -0.78, CREAM, 0.018, m); done(B, this.rail); }
     const post = (c: Rmp, y: number, w: number) => { const q = grp(R), B = new Bat(); blk(B, -w, w, -0.1, y - 0.06, -0.92, -0.4, c, 0.02, m); blk(B, -w - 0.03, w + 0.03, y - 0.07, y, -0.96, -0.36, CREAM, 0.012, m); done(B, q); return q; }; this.lp = post(PLUM, 0.62, 0.44); this.bp = post(["#a83a4e", "#e86a6a"], 1.0, 0.32);
     { const B = new Bat(); blk(B, -5, 5, -0.5, 0, -1, 0.4, ["#8a4a6a", "#d08a90"], 0.02, m); done(B, R, false); flags(R, 0, 10, -0.86, 0.4); } ledge(R, ["#24429c", "#4468d0"], CREAM, ["#1a3078", "#3250ac"], 0.62); void g;
   }
-  update(f: number) { const g = f - 452; this.row.position.x = -0.006 * g; this.rail.position.x = -((0.0125 * g) % 0.62); this.lp.position.x = 1.02 - 0.0125 * g; this.bp.position.x = -0.45 - 0.011 * g; this.w.offset.x = f * 0.0012; }
+  update(f: number) { const g = f - 452; this.row.position.x = -0.0005 * g; this.rail.position.x = -((0.001 * g) % 0.62); this.lp.position.x = 0.855 - 0.001 * g; this.bp.position.x = -0.655 - 0.001 * g; this.w.offset.x = f * 0.0012; }
 }
 class Wide {
   root = new THREE.Group(); private w: THREE.Texture; private b: THREE.Group;

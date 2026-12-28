@@ -45,10 +45,8 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 5) roll(at(PL.museum, 0, 2.0, -0.2), 1.0, 0.2, f - BEAT.portraitLooks, 5, 2, 0.02, 1, "white");
   if (id === 6) roll(at(PL.club, BIN_X[6], 0.0, 0.34), 0.5, 0.2, f - BEAT.lidSlam, 7, 3, 0.03, 1, "violet");
   if (id === 9) { roll(at(PL.burst, 0, 1.55, -0.45), 1.1, 0.6, f - BEAT.burst, 11, 5, 0.03, 1.6, "white"); }
-  if (id === 10) roll(at(PL.store, -0.4, 1.62, -0.12), 0.8, 0.2, f - BEAT.lands, 13, 3, 0.03, 1, "white");
-  if (id === 12) roll(at(PL.club, 0.52, 1.2, -0.3), 0.9, 0.22, f - BEAT.boardIn, 17, 3, 0.02, 1, "pink");
+  if (id === 10) roll(at(PL.store, -0.375, 1.62, -0.12), 0.8, 0.2, f - BEAT.lands, 13, 3, 0.03, 1, "white");
   if (id === 14) BEAT.alarm.forEach((b, i) => roll(at(PL.club, 0, STEP_Y[14], -0.4), 1.0, 0.2 + 0.05 * i, f - b - 10 - i, 19 + i, 3, 0.03, 0.6, "pink"));
   if (id === 16) roll(at(PL.club, 0.2, STEP_Y[16], -0.4), 1.0, 0.24, f - BEAT.did - 9, 23, 3, 0.03, 0.6, "pink");
-  if (id === 17) roll(at(PL.shop, 0.42, 1.32, -0.3), 0.6, 0.16, f - BEAT.otterFaces, 29, 2, 0.02, 1, "white");
   return out;
 };

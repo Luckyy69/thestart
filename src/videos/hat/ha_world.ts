@@ -1,4 +1,4 @@
-// OWNER: lead. The "The yellow hat" world: sky + light rig per LOOK (ha_looks.ts), then every module's update(id, f): ha_sets.ts (the restaurant, the kitchen, the track), ha_light.ts, then the cast + FX cards. update() may run twice in
+// OWNER: lead. The "The yellow hat" world: sky + light rig per LOOK (ha_looks.ts), then every module's update(id, f): ha_sets.ts (the places), ha_light.ts, then the cast + FX cards. update() may run twice in
 // one frame (two views: story viewsAt): everything is a pure function of (shot id, frame).
 // THE KEY LIGHT is a WORLD bearing (LookDef.sunAz: deg, atan2(z, x) toward the light; 90 = from the lens side) + sunEl.
 import * as THREE from "three";
@@ -89,7 +89,7 @@ export class World {
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 460 - Rr; sc.far = 540 + Rr; /* (a short range: the shadow starts right at the feet) */ sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
-    this.sun.shadow.radius = 7; this.sun.shadow.intensity = ["volt", "leap", "tuft"].includes(s.place) ? 0.42 : 0.52;
+    this.sun.shadow.radius = 7; this.sun.shadow.intensity = ["club"].includes(s.place) ? 0.42 : 0.52;
     TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
     TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...LK.bounce); TONE.uSat.value = LK.sat;
     // the form gradient is keyed on the card's UV, but BEAN's cards are WINDOW cards (cropped + zoomed), so it fell on
