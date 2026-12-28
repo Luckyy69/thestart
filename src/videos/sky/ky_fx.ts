@@ -43,7 +43,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     }
   };
   const id0 = PL[shotAt(f).place];
-  if (id === 2) { roll(at(id0, 0.5, 2.05, -1.95), 1.6, 0.5, f - BEAT.open, 5, 3, 0.03, 1, "gold", -1); roll(at(id0, 0.35, 1.5, -1.5), 1.6, 0.45, f - BEAT.shutAll + 1, 8, 3, 0.03, 1, "white"); }
+  if (id === 2) { roll(at(id0, 0.35, 1.5, -1.5), 1.6, 0.45, f - BEAT.shutAll + 1, 8, 3, 0.03, 1, "white"); }
   if (id === 3) roll(at(id0, 0, 0.55, 0.05), 1.3, 0.55, f - BEAT.pop, 11, 4, -0.1, 1.5, "gold");
   if (id === 4) roll(at(id0, 0, -0.14, 0.14), 1.7, 0.36, f - BEAT.land, 7, 4, 0.03, 1, "white");
   if (id === 5) { for (const [b, x, y, sd] of [[BEAT.bounce, 0.46, 1.62, 1], [BEAT.bounce2, -0.66, 2.02, -1], [BEAT.bounce3, 0.52, 1.72, 1]]) roll(at(id0, x, y, 0.16), 0.1, 0.32, f - b, b, 2, 0.02, 1, "white", sd); }

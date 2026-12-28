@@ -123,7 +123,7 @@ const torso = (p: Pen, s: Sit) => {
       glow(p, Math.cos(s.lt) * RX * 0.5, -RY * 0.42, RX * 0.85, "#fff2d8", 0.16); glow(p, -Math.cos(s.lt) * RX * 0.9, RY * 0.7, RX * 0.9, s.rimC, 0.3);
       // broad horizontal bands straight across, the last one along the hem
       const K = cosOf(s.who, s.cos), y1 = RY + M(LONG), n = 5, h = (y1 + RY) / n; for (let i = 0; i < n; i++) { const y = y1 - (i + 1) * h, [c, d] = K.bands[i], e = i ? 0 : 9; p.poly([[-RX * 2, y], [RX * 2, y], [RX * 2, y + h + e], [-RX * 2, y + h + e]], c, 0); p.poly([[-RX * 2, y + h * 0.82], [RX * 2, y + h * 0.82], [RX * 2, y + h + e], [-RX * 2, y + h + e]], d, 0); }
-      glow(p, -Math.cos(s.lt) * RX * 0.95, 0, RX * 0.7, "#5a1a5a", 0.3);
+      glow(p, -Math.cos(s.lt) * RX * 0.95, 0, RX * 0.7, "#5a1a5a", 0.0);
     });
     p.clip(pts, () => { const g = p.g; g.save(); g.scale(1, 0.55); glow(p, tx * 0.6, -RY / 0.55, RX * 0.95, "#3a1450", 0.26); g.restore(); });
     rim(p, pts, s.lt, 9, 0.5, s.rim2); rim(p, pts, s.lt + Math.PI, 11, 0.85, s.rimC); p.inkRing(pts, 5.6, 6, 0.25);

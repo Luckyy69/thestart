@@ -20,9 +20,10 @@ const plate = (B: Bat, x0: number, x1: number, y0: number, y1: number, z0: numbe
 const PLUM: Rmp = ["#48205e", "#74367e"], SAFF: Rmp = ["#e88a24", "#ffc84e"], TEAL: Rmp = ["#0c6474", "#1ea09c"], CORAL: Rmp = ["#c8403c", "#f87a56"], CREAM: Rmp = ["#f4cc90", "#fff2cc"], LAV: Rmp = ["#6a2ab8", "#b478f4"], DV: Rmp = ["#3a1490", "#6a2ad0"], MV: Rmp = ["#7a2cd8", "#b468f8"], PINK: Rmp = ["#c0308e", "#f070b8"], WOOD: Rmp = ["#9a4a3a", "#d07a4e"], DWOOD: Rmp = ["#7a3440", "#b05a48"];
 const glowQ = (p: THREE.Object3D, x: number, y: number, z: number, w: number, h: number, rot = 0, k = 0.3, col = "#ff9a3a", floor = false) => { const q = lightQuad(p, patchTex(), col); q.scale.set(w, h, 1); q.position.set(x, y, z); if (floor) q.rotation.set(-Math.PI / 2, 0, rot); else q.rotation.z = rot; (q.material as THREE.MeshBasicMaterial).opacity = k; return q; };
 /** a broad flat layer of cloud, its top gently wavy, from z0 to z1 */
-const bank = (B: Bat, m: THREE.Material, y: number, z0: number, z1: number, c: Rmp, ph: number, a = 0.022, yb = -2.4, X = 4) => { const S = new THREE.Shape(), n = 100; S.moveTo(-X, yb); S.lineTo(X, yb); for (let i = 0; i <= n; i++) { const x = X - (2 * X * i) / n; S.lineTo(x, y + a * Math.sin(x * 2.1 + ph)); } S.closePath(); B.add(ramp(new THREE.ExtrudeGeometry(S, { depth: z1 - z0, bevelEnabled: false }), new THREE.Matrix4().makeTranslation(0, 0, z0), c[0], c[1]), m); };
+const wavy = (X: number, y0: number, y1: number, a0: number, a1: number, p0: number, p1: number, z0: number, z1: number) => { const g = new THREE.BoxGeometry(2 * X, 1, z1 - z0, 96, 1, 1), p = g.getAttribute("position"); for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setY(i, p.getY(i) > 0 ? y1 + a1 * Math.sin(x * 2.1 + p1) : y0 + a0 * Math.sin(x * 2.4 + p0)); p.setZ(i, p.getZ(i) + (z0 + z1) / 2); } return g; };
+const bank = (B: Bat, m: THREE.Material, y: number, z0: number, z1: number, c: Rmp, ph: number, a = 0.022, yb = -2.4, X = 4) => B.add(ramp(wavy(X, yb, y, 0, a, 0, ph, z0, z1), new THREE.Matrix4(), c[0], c[1]), m);
 /** a layer that hangs in the air: its upper and lower edges are both wavy */
-const layer = (B: Bat, m: THREE.Material, y0: number, y1: number, z0: number, z1: number, c: Rmp, ph: number, X = 4, a = 0.03) => { const S = new THREE.Shape(), n = 100; for (let i = 0; i <= n; i++) { const x = -X + (2 * X * i) / n, y = y0 + a * Math.sin(x * 2.4 + ph + 1); if (i) S.lineTo(x, y); else S.moveTo(x, y); } for (let i = 0; i <= n; i++) { const x = X - (2 * X * i) / n; S.lineTo(x, y1); } S.closePath(); B.add(ramp(new THREE.ExtrudeGeometry(S, { depth: z1 - z0, bevelEnabled: false }), new THREE.Matrix4().makeTranslation(0, 0, z0), c[0], c[1]), m); };
+const layer = (B: Bat, m: THREE.Material, y0: number, y1: number, z0: number, z1: number, c: Rmp, ph: number, X = 4, a = 0.03) => B.add(ramp(wavy(X, y0, y1, a, 0, ph + 1, 0, z0, z1), new THREE.Matrix4(), c[0], c[1]), m);
 
 const DARK = new THREE.MeshBasicMaterial({ color: "#12305e", fog: false }), INKM = new THREE.MeshBasicMaterial({ color: "#1a1030", fog: false }), GOLD = new THREE.MeshBasicMaterial({ color: "#ffc648", fog: false });
 const flat = (p: THREE.Object3D, w: number, h: number, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.layers.set(NOINK); o.frustumCulled = false; p.add(o); return o; };
@@ -58,7 +59,7 @@ class Terrace {
   root = new THREE.Group(); private sheet: Sheet; private flaps: FlapM[]; private party: THREE.Group;
   constructor(private place: "ter" | "ter2") {
     const R = grp(this.root, PL[place]), m = mt(), two = place === "ter2"; this.party = grp(R); if (!two) { pic(this.party, partyTex(), 8, 8, -4, -0.6, -3.4, { gain: 1.1 }); pic(this.party, terraceTex("a", 1.97, 1.44), 4.8, 0.73, -2.4, 1.42, -2.3, { clear: true, order: 1, gain: 1.06 }); pic(this.party, terraceTex("b", 1.16, 0.5), 4.8, 0.86, -2.4, 0.4, -2.0, { clear: true, order: 1, gain: 1.06 }); }
-    this.sheet = new Sheet(R); this.flaps = (two ? [{ x: -0.85, y: 1.62, h: 0.2 }, { x: -0.32, y: 1.74, h: 0.2 }] : [F0]).map((o) => new FlapM(R, o));
+    this.sheet = new Sheet(R); this.flaps = (two ? [{ x: -0.85, y: 1.62, h: 0.2 }, { x: -0.38, y: 1.74, h: 0.2 }] : [F0]).map((o) => new FlapM(R, o));
     pic(R, landTex(two ? "2" : "1", two ? -0.16 : 0), 5.6, 2.4, -2.8, -0.9, -1.4, { clear: true, order: 2, gain: 1.06 });
     if (!two) { const B = new Bat(), y = PARA.y, z0 = PARA.z0, z1 = PARA.z1; blk(B, -2.4, 2.4, -0.4, y - 0.05, z0 + 0.03, z1 - 0.02, WOOD, 0.02, m); blk(B, -2.4, 2.4, y - 0.08, y, z0, z1, SAFF, 0.02, m); blk(B, -2.4, 2.4, 0.5, 0.55, z1 - 0.03, z1 + 0.01, SAFF, 0.012, m); for (let i = -3; i <= 3; i++) blk(B, i * 0.46 - 0.2, i * 0.46 + 0.2, -0.2, 0.47, z1 - 0.04, z1 + 0.005, DWOOD, 0.02, m);
       // the lavender in its long box in front
@@ -74,7 +75,7 @@ class Terrace {
 class Air {
   root = new THREE.Group();
   constructor(place: Place, map: THREE.Texture, y: number, L: [number, number, Rmp][], top = 0.0, pz = -3) {
-    const R = grp(this.root, PL[place]), m = mt(); pic(R, map, 8, 9, -4, -2.6 + top, pz, { gain: 1.06 }); const B = new Bat(); L.forEach(([dy, z, c], i) => bank(B, m, y + dy, z - 0.7, z, c, i * 1.7 + 0.4, i ? 0.03 : 0.008)); outline(B.build(R, true), 0.004); if (place === "air") pic(R, beamTex(), 6, 7, -3, -0.6, -1.2, { clear: true, order: 1, gain: 1.1 });
+    const R = grp(this.root, PL[place]), m = mt(); pic(R, map, 8, 9, -4, -2.6 + top, pz, { gain: 1.06 }); const B = new Bat(); L.forEach(([dy, z, c], i) => bank(B, m, y + dy, z - 0.7, z, c, i * 1.7 + 0.4, i ? 0.03 : 0.008)); for (let i = -6; i <= 6; i++) blk(B, i * 0.46 - 0.215, i * 0.46 + 0.215, y - 2, y + L[1][0] - (place === "air" || place === "stroll" ? 0.07 : 0.13) + 0.03 * hash2(i, 7), L[1][1] + 0.02, L[1][1] + 0.12, i % 2 ? L[2][2] : L[0][2], 0.03, m); outline(B.build(R, true), 0.004); if (place === "air") pic(R, beamTex(), 6, 7, -3, -0.6, -1.2, { clear: true, order: 1, gain: 1.1 });
   }
   update(_f: number) { /* still */ }
 }
