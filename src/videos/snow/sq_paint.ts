@@ -42,7 +42,7 @@ const SK: Record<SkyK, { s: string[]; far: string[]; near: string[]; cap: string
 /** broad mountains with cut-off tops: a polyline as y(x) */
 const ridge = (q: Q2) => (x: number) => { if (x <= q[0][0]) return q[0][1]; for (let i = 0; i < q.length - 1; i++) if (x < q[i + 1][0]) return q[i][1] + ((q[i + 1][1] - q[i][1]) * (x - q[i][0])) / (q[i + 1][0] - q[i][0]); return q[q.length - 1][1]; };
 export const skyTex = (k: SkyK) => tex("sky" + k, 10, 10.5, 170, -5, -3.5, (p) => {
-  const c = SK[k], g = p.g; g.fillStyle = p.lg(-0.2, 6.4, c.s); g.fillRect(0, 0, p.w * p.k, p.h * p.k); p.glow(1.2, 1.4, 4.2, c.gl, 0.55);
+  const c0 = SK[k], rv = (q: string[]) => q.slice().reverse(), c = { ...c0, s: rv(c0.s), far: rv(c0.far), near: rv(c0.near), cap: rv(c0.cap) }, g = p.g; g.fillStyle = p.lg(-0.2, 6.4, c.s); g.fillRect(0, 0, p.w * p.k, p.h * p.k); p.glow(1.2, 1.4, 4.2, c.gl, 0.55);
   // flat cloud sheets, one layer over the other, low over the ridges; the sky for the words stays calm
   for (const [x, y, w, h, a] of [[-3.1, 3.1, 3.4, 0.22, 0.5], [2.6, 3.35, 3.2, 0.2, 0.45], [-2.2, 2.75, 3.0, 0.2, 0.55], [2.3, 2.85, 3.6, 0.24, 0.55], [-3.6, 6.1, 3, 0.26, 0.35], [3.4, 5.8, 3.4, 0.24, 0.35]] as number[][]) { g.globalAlpha = a; const q: Q2 = []; for (let i = 0; i <= 40; i++) { const u = i / 40; q.push([x - w / 2 + w * u, y + h * 0.5 + 0.05 * Math.sin(u * 9 + x)]); } for (let i = 40; i >= 0; i--) { const u = i / 40; q.push([x - w / 2 + w * u + 0.25, y - h * 0.5 + 0.03 * Math.sin(u * 7 + y)]); } p.p(q, c.cl, 0); } g.globalAlpha = 1;
   const F: Q2 = [[-5.2, 2.0], [-4.2, 2.85], [-3.3, 2.9], [-2.4, 2.1], [-1.7, 2.35], [-0.9, 2.95], [0.1, 3.0], [1.0, 2.2], [1.8, 2.05], [2.7, 2.8], [3.7, 2.82], [5.2, 1.7]], N: Q2 = [[-5.2, 1.6], [-3.9, 1.75], [-3.0, 2.1], [-2.1, 2.05], [-1.0, 1.5], [0.2, 1.35], [1.2, 1.7], [2.2, 2.0], [3.1, 1.95], [4.2, 1.4], [5.2, 1.3]];
@@ -67,7 +67,7 @@ const RAIL: Record<RailK, RC> = {
 };
 export const RAIL_W = 1.24, RAIL_H = 0.56, RAIL_UP = 0.05;
 export const railTex = (k: RailK) => tex("rail" + k, RAIL_W, RAIL_H, 1500, -RAIL_W / 2, RAIL_UP - RAIL_H, (p) => {
-  const c = RAIL[k], g = p.g, wv = (y: number, a: number, w: number, ph: number) => (x: number) => y + a * Math.sin(x * w + ph) + a * 0.4 * Math.sin(x * w * 2.3 + ph * 2), snowy = c.kind === "tracks", ink = 0.0042;
+  const c0 = RAIL[k], rv = (q: string[]) => q.slice().reverse(), c = { ...c0, cap: rv(c0.cap), band: rv(c0.band), low: rv(c0.low), low2: rv(c0.low2) }, g = p.g, wv = (y: number, a: number, w: number, ph: number) => (x: number) => y + a * Math.sin(x * w + ph) + a * 0.4 * Math.sin(x * w * 2.3 + ph * 2), snowy = c.kind === "tracks", ink = 0.0042;
   if (snowy) p.under(wv(0.004, 0.005, 9, 1), c.cap, ink); else p.r(-0.7, -0.03, 0.7, 0.006, c.cap, ink, 0.008);
   p.r(-0.7, -0.6, 0.7, -0.021, c.band, ink, 0.004); g.globalAlpha = 0.16; for (let i = -4; i <= 4; i++) p.r(i * 0.17 - 0.079, -0.148, i * 0.17 + 0.079, -0.03, "#ffffff", 0, 0.008); g.globalAlpha = 1;
   if (snowy || c.kind === "ice") { // snow (or ice) in broad layers, tracks and long fields of low light
@@ -81,5 +81,5 @@ export const railTex = (k: RailK) => tex("rail" + k, RAIL_W, RAIL_H, 1500, -RAIL
 });
 /** a shutter of ice, and the back of a passage */
 export const shutTex = () => tex("shut", 0.4, 0.4, 900, 0, 0, (p) => { p.r(0.006, 0.006, 0.394, 0.394, ["#c4fbf4", "#4aa8c8"], 0.012, 0.02); p.g.globalAlpha = 0.6; for (const x of [0.03, 0.16]) p.p([[x, 0.03], [x + 0.045, 0.03], [x + 0.19, 0.37], [x + 0.145, 0.37]], "#ffffff", 0); p.g.globalAlpha = 1; for (const y of [0.075, 0.325]) p.r(0.02, y - 0.02, 0.38, y + 0.02, ["#3a88b8", "#2a6aa0"], 0.007, 0.004); });
-export const cellTex = () => tex("cell", 0.42, 0.42, 500, 0, 0, (p) => { p.r(-0.1, -0.1, 0.6, 0.6, ["#ffffff", "#e8e8e8", "#b0b0b0"], 0); p.glow(0.21, 0.3, 0.3, "#ffffff", 0.9); });
+export const cellTex = () => tex("cell", 0.42, 0.42, 500, 0, 0, (p) => { p.r(-0.1, -0.1, 0.6, 0.6, ["#c89088", "#e0b8a8", "#f4dcc8"], 0); p.r(-0.1, -0.1, 0.6, 0.085, ["#a86878", "#c08a88"], 0.005, 0.001); p.r(0.07, 0.13, 0.35, 0.34, ["#fff6e0", "#ffffff"], 0.006, 0.02); p.r(0.1, 0.16, 0.2, 0.31, ["#e8b0a0", "#f8d8c0"], 0.004, 0.01); p.r(0.22, 0.16, 0.32, 0.31, ["#e8b0a0", "#f8d8c0"], 0.004, 0.01); p.glow(0.21, 0.24, 0.24, "#ffffff", 0.45); });
 export const runnerTex = () => tex("run", 1, 1, 512, 0, 0, (p) => { p.r(-0.1, -0.1, 1.1, 1.1, "#c03a58", 0); p.r(-0.1, -0.1, 0.09, 1.1, "#ffc95a", 0.012, 0.001); p.r(0.91, -0.1, 1.1, 1.1, "#ffc95a", 0.012, 0.001); p.r(0.22, 0.15, 0.78, 0.6, "#2456c8", 0.012, 0.05); p.r(0.34, 0.26, 0.66, 0.49, "#ffd884", 0.01, 0.03); }, true);

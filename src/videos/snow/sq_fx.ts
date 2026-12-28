@@ -1,7 +1,7 @@
 // OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story): round soft puffs only.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, BEAT, PL, TOTAL, inShot, hash2, smooth, at, cellAt, placeOf } from "./story";
+import { V3, FPS, BEAT, PL, TOTAL, inShot, hash2, smooth, at, placeOf } from "./story";
 import { F, rgba } from "./sq_kit";
 import { camB, ndc, visH } from "./sq_cam";
 import { castOn, headAt, headScr } from "./sq_cast";
@@ -50,9 +50,8 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 5) { sink(at(PL.roofs, 0, 0.98, -0.44), 1.0, 0.55, BEAT.gulp - 1, 11, 5); roll(at(PL.roofs, 0.95, 1.06, -0.66), 0.9, 0.36, f - BEAT.roof, 2, 3, 0, 1, "white"); }
   if (id === 9) { sink(at(PL.roofs, 0.34, 0.94, -0.44), 0.7, 0.26, BEAT.land9, 13); sink(at(PL.roofs, 0.34, 0.94, -0.44), 0.6, 0.22, BEAT.jump9, 14, 2); }
   if (id === 10) roll(at(PL.shaft, 0, 0.74, -0.05), 0.95, 0.3, f - BEAT.cushion, 15, 3, 0, 1, "pink");
-  if (id === 15) for (let j = 1; j <= 4; j++) { const [, y] = cellAt(0, j); if (j === 2) roll(at(PL.grid, 0, y - 0.18, 0.05), 1.7, 0.2, f - BEAT.slam - 3, 17, 3, 0.03, 1, "cyan"); }
   if (id === 16) roll(at(PL.gate, -0.78, 1.9, 0.02), 0.2, 0.34, f - BEAT.shut, 19, 3, 0, 1, "cyan");
-  if (id === 19) BEAT.hits.forEach((h, i) => roll(at(PL.bounce, [0.72, 0.03, 0.71, 0.34, 0.71, 0.02][i], [0.44, 0.44, 0.72, 1.26, 1.03, 0.7][i], -0.24), 0.36, i === 3 ? 0.34 : 0.2, f - h, 21 + i, 2, 0, 1, "pink"));
+  if (id === 19) BEAT.hits.forEach((h, i) => roll(at(PL.bounce, [0.78, 0.78, 0.79, 0.19, 0.78, 0.2][i], [0.44, 0.75, 1.05, 1.3, 1.35, 1.74][i], -0.24), 0.36, i === 3 ? 0.34 : 0.2, f - h, 21 + i, 2, 0, 1, "pink"));
   if (id === 20) roll(at(PL.tuck, 1.0, 0.9, 0.34), 0.2, 0.2, f - BEAT.tucked, 27, 2, 0.02, 1, "white");
   if (id === 22) { sink(at(PL.sq, 0, 0.9, 0.32), 0.16, 0.11, 632, 31, 2); sink(at(PL.sq, 0, 0.9, 0.32), 0.18, 0.15, BEAT.eaten, 33, 2); }
   return out;

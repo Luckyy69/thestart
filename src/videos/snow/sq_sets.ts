@@ -34,7 +34,7 @@ const house = (B: Bat, Q: Bat, q: THREE.Material, m: THREE.Material, x: number, 
 const fir = (B: Bat, m: THREE.Material, x: number, y: number, z: number, k = 1) => { for (let j = 0; j < 3; j++) { const w = (0.36 - 0.085 * j) * k; blk(B, x - w, x + w, y + j * 0.23 * k, y + (j * 0.23 + 0.2) * k, z - 0.12, z + 0.02 * -j, ["#0a5a68", "#1f9a86"], 0.02, m); blk(B, x - w + 0.02, x + w - 0.02, y + (j * 0.23 + 0.17) * k, y + (j * 0.23 + 0.235) * k, z - 0.12, z + 0.02, SNOW, 0.02, m); } };
 type HS = [number, number, number, number, number, Rmp, HouseO?];
 type VO = { sky: SkyK; hs: HS[]; firs?: number[][]; g?: number; col?: Rmp; light?: string; lk?: number; fl?: number };
-const FL = Array.from({ length: 34 }, (_, i) => ({ x: (hash2(i, 1) - 0.5) * 5.2, z: -0.8 - 2.4 * hash2(i, 2), s: 0.032 + 0.034 * hash2(i, 3), p: hash2(i, 4), n: 1 + Math.floor(hash2(i, 5) * 3), r: hash2(i, 6) }));
+const FL = Array.from({ length: 34 }, (_, i) => ({ x: (hash2(i, 1) - 0.5) * 5.2, z: -0.8 - 2.4 * hash2(i, 2), s: 0.042 + 0.05 * hash2(i, 3), p: hash2(i, 4), n: 1 + Math.floor(hash2(i, 5) * 3), r: hash2(i, 6) }));
 class Village {
   root = new THREE.Group(); protected R: THREE.Group; protected m = mt(); private fl: THREE.Mesh[] = []; protected sky: THREE.Mesh;
   constructor(place: Place, protected o: VO) {
@@ -42,7 +42,7 @@ class Village {
     for (const [x, w, h, z, y0, c, ho] of o.hs) house(B, Q, q, m, x, y0, w, h, z, c, ho); for (const [x, y, z, k] of o.firs ?? []) fir(B, m, x, y, z, k);
     const y = o.g ?? 0, c = o.col ?? SNOW; bank(G, -5, 5, y + 0.34, -6, -3.4, [c[0], c[1]], m, 1); bank(G, -5, 5, y + 0.16, -3.4, -1.5, c, m, 2.2); bank(G, -5, 5, y, -1.5, 1.2, c, m, 0.5, 0.008); done(G, R, false); done(B, R); done(Q, R, false);
     for (const [x, z, w, l] of [[-0.7, -0.4, 1.5, 0.5], [0.8, 0.1, 1.6, 0.4], [0.1, -1.1, 2.4, 0.4], [-0.3, 0.45, 1.8, 0.3]] as number[][]) sun(R, x, y + 0.03, z, w, l, true, 0.18, o.lk ?? 0.42, o.light ?? "#ff9a3a");
-    if (o.fl !== 0) for (const e of FL) { const p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff6ff"), fog: false })); p.layers.set(NOINK); p.scale.setScalar(e.s); R.add(p); this.fl.push(p); }
+    if (o.fl !== 0) for (const e of FL) { const p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color("#e8e4ff"), fog: false })); p.layers.set(NOINK); p.scale.setScalar(e.s); R.add(p); this.fl.push(p); }
   }
   update(f: number) { this.fl.forEach((p, i) => { const e = FL[i], u = (((f % TOTAL) / TOTAL) * e.n * 2 + e.p) % 1; p.position.set(e.x + 0.14 * Math.sin((u + e.r) * Math.PI * 2 * 2), 4.6 - 5.4 * u, e.z); p.rotation.z = 0.5 * Math.sin((u + e.p) * Math.PI * 6); }); }
 }
@@ -50,15 +50,15 @@ const SQ_H = (l: Rmp, r: Rmp): HS[] => [[-0.82, 1.32, 1.62, -2.3, 0.2, l, { win:
 class Wide extends Village {
   private bell: THREE.Group;
   constructor() { super("wide", { sky: "blue", hs: [[-0.98, 1.0, 1.62, -2.2, 0.15, TEAL, { win: [[-0.36, -0.08, 0.2, 0.5], [0.1, 0.38, 0.2, 0.5]] }], [1.36, 0.95, 1.2, -2.1, 0.15, MUST, { win: [[-0.34, -0.06, 0.62, 0.92], [0.08, 0.36, 0.62, 0.92]] }], [-2.4, 1.3, 1.5, -2.9, 0.2, BRICK], [2.7, 1.3, 1.6, -2.7, 0.2, BRICK]] });
-    const B = new Bat(), m = this.m, z = -2.35, x = 0.22; plate(B, x - 0.54, x + 0.54, 0.1, 2.32, z - 0.1, z, [[x - 0.36, x + 0.36, 1.42, 2.1]], BRICK, m, 0.02, 0.02); blk(B, x - 0.5, x + 0.5, 0.1, 2.3, z - 0.62, z - 0.55, ["#3a2a86", "#6a50b8"], 0.02, m); for (const s of [-1, 1]) blk(B, x + s * 0.49 - 0.05, x + s * 0.49 + 0.05, 0.1, 2.3, z - 0.05, z + 0.04, WOOD, 0.012, m); blk(B, x - 0.54, x + 0.54, 1.27, 1.36, z, z + 0.08, WOOD, 0.012, m); blk(B, x - 0.68, x + 0.68, 2.3, 2.38, z - 0.7, z + 0.16, WOOD, 0.014, m); blk(B, x - 0.66, x + 0.66, 2.36, 2.55, z - 0.68, z + 0.14, SNOW, 0.05, m); done(B, this.R);
-    this.bell = grp(this.R, [x, 2.08, z - 0.28]); const Q = new Bat(); blk(Q, -0.07, 0.07, -0.1, 0.02, -0.05, 0.05, WOOD, 0.01, m); blk(Q, -0.17, 0.17, -0.36, -0.08, -0.12, 0.12, GOLD, 0.04, m); blk(Q, -0.225, 0.225, -0.44, -0.34, -0.15, 0.15, ["#d87a24", "#ffb84a"], 0.02, m); done(Q, this.bell); }
+    const B = new Bat(), m = this.m, z = -2.35, x = 0.22; plate(B, x - 0.54, x + 0.54, 0.1, 1.9, z - 0.1, z, [[x - 0.36, x + 0.36, 1.1, 1.74]], BRICK, m, 0.02, 0.02); blk(B, x - 0.5, x + 0.5, 0.1, 1.88, z - 0.62, z - 0.55, ["#3a2a86", "#6a50b8"], 0.02, m); for (const s of [-1, 1]) blk(B, x + s * 0.49 - 0.05, x + s * 0.49 + 0.05, 0.1, 1.88, z - 0.05, z + 0.04, WOOD, 0.012, m); blk(B, x - 0.54, x + 0.54, 0.94, 1.03, z, z + 0.08, WOOD, 0.012, m); blk(B, x - 0.68, x + 0.68, 1.88, 1.96, z - 0.7, z + 0.16, WOOD, 0.014, m); blk(B, x - 0.66, x + 0.66, 1.94, 2.12, z - 0.68, z + 0.14, SNOW, 0.05, m); done(B, this.R);
+    this.bell = grp(this.R, [x, 1.72, z - 0.28]); const Q = new Bat(); blk(Q, -0.07, 0.07, -0.1, 0.02, -0.05, 0.05, WOOD, 0.01, m); blk(Q, -0.17, 0.17, -0.36, -0.08, -0.12, 0.12, GOLD, 0.04, m); blk(Q, -0.225, 0.225, -0.44, -0.34, -0.15, 0.15, ["#d87a24", "#ffb84a"], 0.02, m); done(Q, this.bell); }
   update(f: number) { super.update(f); this.bell.rotation.z = bellAt(f); }
 }
 /** MELT: the sun comes over the ridge; later the cold night falls over the same place */
 class Melt extends Village {
   private s: THREE.Group; private n: THREE.Mesh;
   constructor() { super("melt", { sky: "melt", hs: SQ_H(BRICK, TEAL).map(([x, w, h, z, y, c, o]) => [x * 1.05, w, h - 0.12, z, y, c, o]), col: ["#d890b8", "#fff0d4"], light: "#ffb84a", lk: 0.4, fl: 0 });
-    this.s = grp(this.R, [0.1, 0, -7.4]); const g = lightQuad(this.s, patchTex(), "#ffd060", 1); g.scale.set(3.4, 3.0, 1); (g.material as THREE.MeshBasicMaterial).opacity = 0.7; const B = new Bat(); blk(B, -0.62, 0.62, -0.5, 0.5, -0.05, 0, ["#ffb42a", "#fff0a0"], 0.16, freshMat(0.6)); done(B, this.s, false);
+    this.s = grp(this.R, [0.1, 0, -7.4]); const g = lightQuad(this.s, patchTex(), "#ffd060", 1); g.scale.set(2.8, 2.6, 1); (g.material as THREE.MeshBasicMaterial).opacity = 0.4; const B = new Bat(); blk(B, -0.62, 0.62, -0.5, 0.5, -0.05, 0, ["#ff8a1e", "#ffd23a"], 0.05, freshMat(0.3)); done(B, this.s, false);
     this.n = pic(this.R, skyTex("night"), 10, 10.5, -5, -3.5, -7.2, { gain: 1.0, clear: true, order: 2 }); }
   update(f: number) { const k = nightAt(f); this.s.position.y = 1.9 + 1.25 * sunAt(f) - 1.6 * k; (this.n.material as THREE.MeshBasicMaterial).opacity = k; this.n.visible = k > 0.002; }
 }
@@ -71,7 +71,7 @@ class Tuck extends Village { constructor() { super("tuck", { sky: "dusk", hs: SQ
 /** FULL: the village rides on the back of the big one */
 class Full extends Village {
   private up: THREE.Group;
-  constructor() { super("full", { sky: "dusk", hs: [[-2.5, 1.0, 1.0, -2.6, 0.1, BRICK], [2.55, 1.0, 1.1, -2.6, 0.1, TEAL]] }); this.up = grp(this.R); const B = new Bat(), Q = new Bat(), q = lit(), m = this.m; for (const [x, w, h, z, c, W] of [[-0.98, 0.66, 0.5, -0.82, BRICK, 1], [-0.16, 0.74, 0.62, -0.9, TEAL, 1], [0.6, 0.6, 0.44, -0.8, MUST, 1], [1.28, 0.56, 0.56, -0.86, BRICK, 1]] as [number, number, number, number, Rmp, number][]) house(B, Q, q, m, x, -0.34, w, h + 0.34, z, c, { win: [[-w * 0.33, -w * 0.33 + 0.16, h * 0.42 + 0.22, h * 0.42 + 0.4], [w * 0.33 - 0.16, w * 0.33, h * 0.42 + 0.22, h * 0.42 + 0.4]], mid: false, dep: 0.4, slab: 0.13 }); done(B, this.up, false); done(Q, this.up, false); }
+  constructor() { super("full", { sky: "dusk", hs: [[-2.5, 1.0, 1.0, -2.6, 0.1, BRICK], [2.55, 1.0, 1.1, -2.6, 0.1, TEAL]] }); this.up = grp(this.R); const B = new Bat(), Q = new Bat(), q = lit(), m = this.m; for (const [x, w, h, z, c, W] of [[-0.98, 0.66, 0.5, -0.82, BRICK, 1], [-0.16, 0.74, 0.62, -0.9, TEAL, 1], [0.6, 0.6, 0.44, -0.8, MUST, 1], [1.28, 0.56, 0.56, -0.86, BRICK, 1]] as [number, number, number, number, Rmp, number][]) house(B, Q, q, m, x, -0.24, w, h + 0.42, z, c, { win: [[-w * 0.33, -w * 0.33 + 0.16, h + 0.06, h + 0.23], [w * 0.33 - 0.16, w * 0.33, h + 0.06, h + 0.23]], mid: false, dep: 0.4, slab: 0.13 }); done(B, this.up, false); done(Q, this.up, false); }
   update(f: number) { super.update(f); this.up.position.y = rideAt(f) - 0.03; this.up.rotation.z = 0.006 * Math.sin(f * 0.4); }
 }
 /** the back of the passages: square panels whose lamps go on and off */
@@ -81,7 +81,7 @@ class Cut {
   root = new THREE.Group();
   constructor() { const R = grp(this.root, PL.cut), m = mt(); pic(R, skyTex("blue"), 10, 10.5, -5, -3.7, -8, { gain: 1.1 }); const H: Hole[] = [], C: { x: number; y: number }[] = []; for (let j = 0; j < 4; j++) for (let i = -3; i <= 3; i++) { const x = i * 0.46, y = -0.26 - j * 0.46; H.push([x - 0.18, x + 0.18, y - 0.17, y + 0.17]); C.push({ x, y }); }
     { const B = new Bat(), Q = new Bat(), q = lit(); house(B, Q, q, m, -0.95, -0.2, 0.95, 1.35, -1.9, MUST, { win: [[-0.3, -0.04, 0.55, 0.82], [0.1, 0.36, 0.55, 0.82]] }); house(B, Q, q, m, 0.35, -0.2, 0.9, 1.15, -2.3, BRICK, { win: [[-0.3, -0.04, 0.5, 0.78], [0.1, 0.36, 0.5, 0.78]] }); house(B, Q, q, m, 1.5, -0.2, 0.95, 1.4, -2.0, TEAL); done(B, R); done(Q, R, false); }
-    { const B = new Bat(); plate(B, -2, 2, -2.4, 0.0, -0.16, -0.04, H, ["#6a86ea", "#ccd8ff"], m, 0.01, 0.03); done(B, R, true, true); const Q = new Bat(); bank(Q, -2, 2, 0.02, -1.4, -0.14, SNOW, m, 0.5, 0.012); done(Q, R); const E = new Bat(); blk(E, -2, 2, -0.055, 0.02, -0.15, -0.01, SNOW, 0.025, m); done(E, R); }
+    { const B = new Bat(); plate(B, -2, 2, -2.4, 0.0, -0.16, -0.04, H, ["#6a86ea", "#ccd8ff"], m, 0.01, 0.03); done(B, R, true, true); const Q = new Bat(); blk(Q, -2, 2, -0.05, 0.012, -1.4, -0.14, SNOW, 0.01, m); done(Q, R); const E = new Bat(); blk(E, -2, 2, -0.055, 0.02, -0.15, -0.01, SNOW, 0.025, m); done(E, R); }
     cells(R, C, 0.5, -0.62).forEach((c, i) => c.color.set(["#ffb85a", "#ff9a62", "#ffc878"][i % 3])); sun(R, 0.5, 0.05, -0.6, 1.6, 0.4, true, 0.1, 0.5); }
   update(_f: number) { /* the camera dives */ }
 }
@@ -97,15 +97,15 @@ class Grid {
   root = new THREE.Group(); private c: THREE.MeshBasicMaterial[]; private s: THREE.Mesh[]; private L: { x: number; y: number; i: number; j: number }[] = []; private lamp: THREE.Mesh[]; private warm: THREE.Group; private cold: THREE.Group;
   constructor() { const R = grp(this.root, PL.grid), m = mt(), H: Hole[] = [], h = GR.h; for (let j = GR.r0; j <= GR.r1; j++) for (let i = -GR.cols; i <= GR.cols; i++) { const [x, y] = cellAt(i, j); this.L.push({ x, y, i, j }); H.push([x - h, x + h, y - h, y + h]); }
     const mk = (a: Rmp, b: Rmp) => { const g = grp(R), B = new Bat(); plate(B, -2.3, 2.3, -0.85, 3.85, -0.1, 0, H, a, m, 0.02, 0.035); done(B, g, true, true); const Q = new Bat(); for (let j = GR.r0; j <= GR.r1 + 1; j++) { const y = GR.y0 + (j - 0.5) * GR.p; blk(Q, -2.3, 2.3, y - 0.035, y + 0.035, -0.62, -0.1, b, 0.01, m); } done(Q, g); return g; }; this.warm = mk(ICE, ICE2); this.cold = mk(FROST, ["#1f6c8c", "#4aa4b4"]);
-    this.c = cells(R, this.L, GR.p, -0.64); this.lamp = this.L.map(({ x, y }) => { const q = sun(R, x, y + 0.04, -0.6, 0.62, 0.55, false, 0, 0.5, "#ffb040"); return q; }); const t = shutTex(); this.s = this.L.map(({ x, y }) => pic(R, t, 0.4, 0.4, x - 0.2, y - 0.2, -0.108, { gain: 1.02 })); }
+    this.c = cells(R, this.L, GR.p, -0.64); this.lamp = this.L.map(({ x, y }) => { const q = sun(R, x, y + 0.04, -0.6, 0.62, 0.55, false, 0, 0.5, "#ffb040"); return q; }); const t = shutTex(); this.s = this.L.map(({ x, y }) => pic(R, t, 0.4, 0.4, x - 0.2, y - 0.2, -0.108, { gain: 1.02 })); this.s.forEach((q, n) => (q.material as THREE.MeshBasicMaterial).color.set(["#ffffff", "#c8d8ff", "#fff0d8", "#d8fff0", "#e4d0ff"][(this.L[n].i * 2 + this.L[n].j * 3 + 20) % 5])); }
   update(f: number) { const id = shotAt(f).id; this.warm.visible = id !== 15; this.cold.visible = id === 15; this.L.forEach(({ x, i, j }, n) => { const on = id === 8 ? smooth((f - lampOn(i, j)) / 4) : id === 11 ? 1 : 0.0; this.c[n].color.copy(id === 15 ? COLDC : DARK).lerp(WARM, on); const lm = this.lamp[n]; lm.visible = on > 0.01; (lm.material as THREE.MeshBasicMaterial).opacity = 0.35 * on; const u = shutAt(f, i, j), s = this.s[n]; s.visible = u > 0.02; s.scale.x = Math.max(0.01, u); s.position.x = x + 0.2 * (1 - u); }); }
 }
 class Shaft {
   root = new THREE.Group(); private mv: THREE.Group; private bk: THREE.Group; private c: THREE.MeshBasicMaterial[];
   constructor() { const R = grp(this.root, PL.shaft), m = mt(), P = 0.62; this.mv = grp(R); this.bk = grp(R); const C: { x: number; y: number }[] = [];
     { const B = new Bat(); for (const s of [-1, 1]) { const H: Hole[] = []; for (let j = -3; j <= 11; j++) { const y = 0.35 + j * P; for (const x of [0.64, 1.2]) { H.push([Math.min(s * (x - 0.2), s * (x + 0.2)), Math.max(s * (x - 0.2), s * (x + 0.2)), y - 0.2, y + 0.2]); C.push({ x: s * x, y }); } } plate(B, s > 0 ? 0.38 : -1.6, s > 0 ? 1.6 : -0.38, -1.9, 7.4, -0.12, 0, H, ICE, m, 0.02, 0.035); for (let j = -3; j <= 12; j++) { const y = 0.04 + j * P; blk(B, Math.min(s * 0.4, s * 1.6), Math.max(s * 0.4, s * 1.6), y - 0.03, y + 0.03, -0.62, -0.1, ICE2, 0.01, m); blk(B, Math.min(s * 0.36, s * 1.6), Math.max(s * 0.36, s * 1.6), y - 0.035, y + 0.035, -0.02, 0.05, j % 2 ? GOLD : ["#e8606a", "#ff9a8a"], 0.012, m); } } done(B, this.mv, false); }
-    this.c = cells(this.mv, C, 0.5, -0.64); this.c.forEach((c, i) => c.color.set(["#ffb85a", "#ff9a62", "#ffc878", "#f0889a"][(i * 7) % 4])); { const B = new Bat(); blk(B, -0.5, 0.5, -1.2, 0.71, -0.55, 0.14, ["#e8606a", "#ffa88a"], 0.03, m); done(B, this.mv, false); }
-    { const B = new Bat(); for (let j = -4; j <= 8; j++) blk(B, -1, 1, j * 0.9, j * 0.9 + 0.84, -1.6, -1.5, j % 2 ? ["#2f58c4", "#5a8ae8"] : ["#4a48b8", "#7a78e0"], 0.03, m); done(B, this.bk, false); } }
+    this.c = cells(this.mv, C, 0.5, -0.64); this.c.forEach((c, i) => c.color.set(["#ffb85a", "#ff9a62", "#ffc878", "#f0889a"][(i * 7) % 4])); { const B = new Bat(); blk(B, -0.5, 0.5, -1.2, 0.71, -0.55, 0.14, ["#e8606a", "#ffa88a"], 0.03, m); for (const x of [-0.31, 0, 0.31]) blk(B, x - 0.12, x + 0.12, 0.34, 0.6, 0.1, 0.165, GOLD, 0.02, m); blk(B, -0.54, 0.54, 0.64, 0.71, -0.55, 0.18, GOLD, 0.015, m); done(B, this.mv, false); }
+    { const B = new Bat(); for (let j = -4; j <= 8; j++) blk(B, -1, 1, j * 0.9, j * 0.9 + 0.84, -1.6, -1.5, j % 2 ? ["#2f58c4", "#5a8ae8"] : ["#4a48b8", "#7a78e0"], 0.03, m); for (let j = -4; j <= 8; j++) for (const x of [-0.2, 0.2]) blk(B, x - 0.13, x + 0.13, j * 0.9 + 0.29, j * 0.9 + 0.55, -1.5, -1.44, j % 2 ? ["#ffa834", "#fff0a0"] : ["#8ec0fa", "#d4ecff"], 0.03, m); done(B, this.bk); } }
   update(f: number) { const y = shaftY(f); this.mv.position.y = y; this.bk.position.y = y * 0.62; }
 }
 class Dorm {
