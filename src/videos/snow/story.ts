@@ -146,7 +146,7 @@ export const SHAFT_V = 0.095, shaftY = (f: number) => (f < BEAT.cushion ? -SHAFT
 const loopG = (f: number) => (f > 600 ? f - TOTAL : f);
 
 // ================================================================ THE NOISES ================================================================
-export type Kind = "hey" | "honk" | "ding" | "boom";
+export type Kind = "hey" | "honk" | "ding" | "boom" | "lost";
 export type NMouth = "o" | "grin" | "flat" | "wobble" | "bliss" | "smile";
 /** p = its middle, s = its width (m); vol 1 = loud .. 0 = worn out and pale */
 export type Noise = { k: Kind; p: V3; s: number; sq: number; roll: number; look: [number, number]; lid: number; brow: number; mouth: NMouth; vol: number; happy: number; key: string };
@@ -171,9 +171,9 @@ export const blocksAt = (f: number): Noise[] => {
   if (id === 10) { const l = f - BEAT.cushion; out.push(N0("honk10", "honk", at0("shaft", l < 0 ? 0.03 * Math.sin(f * 0.5) : 0, 1.16 + (l < 0 ? 0.05 * Math.sin(f * 0.33) : 0.02 * ring(f, BEAT.cushion, 1, 4, 0.9)), 0.1), 0.62, { sq: l < 0 ? 0.08 + 0.03 * Math.sin(f * 0.9) : ring(f, BEAT.cushion, -0.24, 4, 0.85), roll: l < 0 ? 0.17 * Math.sin((f - 246) * 0.36 + 0.4) : 0, look: l < 0 ? [T(f, [[246, 0], [250, 0], [252, 0.85], [256, 0.85], [258, -0.85], [263, -0.85], [265, 0]]), 0.5] : [T(f, [[267, 0], [270, 0], [272, 0.8]]), 0], mouth: l < 0 ? "o" : "wobble", brow: 1.2, vol: 0.92 })); }
   if (id === 11) { // round every corner, smaller and quieter
     const [, y3] = cellAt(0, 3), [, y2] = cellAt(0, 2), [, y1] = cellAt(0, 1), hopY = (k: number) => 0.02 * Math.abs(Math.sin(f * k));
-    if (f < 283) out.push(N0("lost", "honk", at0("grid", k1(f, [[274, -0.5], [277, -0.4], [282, 0.72]]), y3 - 0.03 + hopY(0.7), -0.34), 0.42, { look: [0.8, 0], mouth: "wobble", brow: 1, vol: 0.8, roll: 0.06 * Math.sin(f * 0.9) }));
-    else if (f < 296) out.push(N0("lost", "honk", at0("grid", f < 288 ? 0.5 - 0.5 * smooth((f - 283) / 4) : -0.62 * smooth((f - 292.5) / 3.5), y2 - 0.035 + hopY(0.7) * (f < 287 || f > 292 ? 1 : 0), -0.34), 0.36, { look: [T(f, [[283, -0.8], [286, -0.8], [287.5, 0.85], [289.5, 0.85], [291, -0.85], [296, -0.85]]), 0], mouth: "wobble", brow: 1.6, vol: 0.55, sq: ring(f, 287, 0.07, 3, 0.9) }));
-    else out.push(N0("lost", "honk", at0("grid", -0.62 + 0.62 * smooth((f - 296) / 4.5), y1 - 0.05 + hopY(0.8) * (f < 300 ? 1 : 0), -0.34), 0.29, { look: f < 301 ? [0.7, 0] : [0, 0], mouth: "flat", brow: 1.2, vol: 0.32, lid: 0.35 * smooth((f - 298) / 4), sq: -0.07 * smooth((f - 300) / 3) })); }
+    if (f < 283) out.push(N0("lost", "lost", at0("grid", k1(f, [[274, -0.5], [277, -0.4], [282, 0.72]]), y3 - 0.03 + hopY(0.7), -0.34), 0.42, { look: [0.8, 0], mouth: "wobble", brow: 1, vol: 0.8, roll: 0.06 * Math.sin(f * 0.9) }));
+    else if (f < 296) out.push(N0("lost", "lost", at0("grid", f < 288 ? 0.5 - 0.5 * smooth((f - 283) / 4) : -0.62 * smooth((f - 292.5) / 3.5), y2 - 0.035 + hopY(0.7) * (f < 287 || f > 292 ? 1 : 0), -0.34), 0.36, { look: [T(f, [[283, -0.8], [286, -0.8], [287.5, 0.85], [289.5, 0.85], [291, -0.85], [296, -0.85]]), 0], mouth: "wobble", brow: 1.6, vol: 0.55, sq: ring(f, 287, 0.07, 3, 0.9) }));
+    else out.push(N0("lost", "lost", at0("grid", -0.62 + 0.62 * smooth((f - 296) / 4.5), y1 - 0.05 + hopY(0.8) * (f < 300 ? 1 : 0), -0.34), 0.29, { look: f < 301 ? [0.7, 0] : [0, 0], mouth: "flat", brow: 1.2, vol: 0.32, lid: 0.35 * smooth((f - 298) / 4), sq: -0.07 * smooth((f - 300) / 3) })); }
   if (id === 12) { // the dormitory
     const L: [number, number, Kind][] = [[-1, 0, "ding"], [0, 0, "hey"], [1, 0, "boom"], [-1, 1, "hey"], [0, 1, "honk"], [1, 1, "ding"], [-1, 2, "boom"], [0, 2, "ding"], [1, 2, "hey"], [0, 3, "hey"], [1, 3, "ding"]];
     for (const [i, j, k] of L) { const me = i === 0 && j === 1, br = 0.035 * Math.sin((f - 304) * 0.24 + i * 1.7 + j * 2.3), x = i * DO.p, y = DO.y0 + j * DO.p; if (!me && f < BEAT.dorm - 1) continue; const l = me ? T(f, [[304, 0.35], [307, 0.6], [309, 0.3], [BEAT.sleep, 1]]) : 1, op = me ? lidEnv(f, 331, 2, 2, 2) : 0, sz = me ? T(f, [[304, 0.4], [330, 0.38]]) : 0.38; out.push(N0(`dorm${i}${j}`, k, at0("dorm", x, y - 0.115 + 0.43 * sz * (1 + br), -0.2), sz, { sq: br, roll: me ? 0.05 * Math.sin((f - 304) * 0.3) * (1 - smooth((f - 312) / 5)) : 0, lid: Math.max(0, l - 0.55 * op), look: [0, 0], mouth: me && f < 312 ? "wobble" : "bliss", vol: 0.42, brow: 0.2 })); } }
