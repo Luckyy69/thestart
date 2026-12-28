@@ -92,11 +92,11 @@ export const bigCards = (id: number, t: number, cam: CamInfo): Big[] => {
   const out: Big[] = [], f = t * 30, B = camOf(id, F(t), cam), lt = lightOf(cam), q = (o: unknown) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? rk(v) : v)), sqz = (p: Pen, sq: number, fn: () => void) => { const g = p.g; g.save(); g.scale(1 - 0.75 * sq, 1 + sq); fn(); g.restore(); };
   const o = brainAt(f); if (o) { const { p: P, s: S, hop, roll, ...r } = o, s: GS = { ...r, lt }; card(out, B, "brain|" + q(s), [P[0], P[1] + (hop + 0.45 * Math.abs(Math.sin(roll))) * S, P[2]], [-1.0, -0.06, 1.0, 1.62], roll, S, (p) => sqz(p, s.sq, () => drawBrain(p, s))); }
   const cut = (key: string, P: V3, th: number, roll: number, sq: number, S: number) => card(out, B, `cut|${key}|${rk(th, 60)}|${rk(sq)}`, P, [-0.62, -0.12, 0.62, 2.0], roll, S, (p) => sqz(p, sq, () => drawCard(p, th, lt)));
-  const w = walkAt(f); if (id === 9 || id === 10) { cut("home", cardHome, Math.PI, 0, 0, 0.84); if (w) cut("walk", [w.p[0], w.hop + 0.05 * Math.abs(Math.sin(w.roll)), w.p[2]], w.th, w.roll, w.sq, 0.84); }
+  const w = walkAt(f); if (id === 9 || id === 10) { cut("home", cardHome, Math.PI, 0, 0, 0.74); if (w) cut("walk", [w.p[0], w.hop + 0.05 * Math.abs(Math.sin(w.roll)), w.p[2]], w.th, w.roll, w.sq, 0.8); }
   const x = xAt(f); if (x) card(out, B, "x", [STAGE[0] + TOY.x, TOY.y1 + 0.1 + x.dy, TOY.z + 0.12], [-0.42, -0.06, 0.42, 0.66], x.rot, 1.0, (p) => drawX(p, lt));
   const wr = wrongAt(f); if (wr) cut("wrong", wr.p, 0, wr.roll, wr.sq, 1);
   for (const b of boardsAt(f)) { if (b.up < 0.02) continue; const h = b.up < 0.999 || b.up > 1.001 ? rk(b.up, 40) : 1, c = rk(Math.max(0.05, Math.abs(Math.cos(b.spin))), 40), a = scrAt(id, f, 0.5 + b.sd * 0.262, 0.3225, -0.9); card(out, B, `board|${b.w}|${h}|${c}`, a.p, [-0.27, -0.06, 0.27, 0.24], 0, a.k * 0.86, (p) => { p.g.save(); p.g.scale(c, Math.max(0.06, h)); drawBoard(p, b.w, lt); p.g.restore(); }); }
-  arrowsAt(f).forEach((u, i) => { if (u < 0.01) return; const sd = i ? -1 : 1, a = scrAt(id, f, 0.5 - sd * (0.25 + 0.55 * (1 - u)), 0.262, -0.5); card(out, B, "arrow" + i, a.p, [-0.3, -0.21, 0.3, 0.2], 0, a.k * 0.92, (p) => drawArrow(p, i ? "OUT" : "IN", sd, lt)); });
+  arrowsAt(f).forEach((u, i) => { if (u < 0.01) return; const sd = i ? -1 : 1, a = scrAt(id, f, 0.5 - sd * (0.25 + 0.55 * (1 - u)), 0.245, -0.5); card(out, B, "arrow" + i, a.p, [-0.3, -0.21, 0.3, 0.2], 0, a.k * 0.92, (p) => drawArrow(p, i ? "OUT" : "IN", sd, lt)); });
   const ce = ceilingAt(f); if (ce) { const a = scrAt(id, f, 0.655, 0.172, -0.6); card(out, B, "ceil|" + q(ce), a.p, [-0.68, -0.56, 0.68, 0.56], -0.02, a.k * 0.58, (p) => drawCeil(p, ce, lt)); }
   void thru; void WHITE; return out;
 };

@@ -99,7 +99,7 @@ export const overU = (s: { flip: number }, q: P2): P2 => (s.flip > 0.5 ? [600 - 
 /** where the coat's two halves meet (x at half width W) + the colour index on the left of it: 0 = his right half (turquoise) */
 export const seamAt = (th: number, W: number): [number, 0 | 1] => { const c = Math.cos(th), n = Math.sin(th); return c >= 0 ? [n * W, 0] : [-n * W, 1]; };
 /** a checked lining over the clipped shape */
-const checks = (p: Pen, x0: number, y0: number, x1: number, y1: number, d: number) => { const g = p.g; g.fillStyle = "rgba(255,255,255,0.42)"; for (let x = x0; x < x1; x += 2 * d) g.fillRect(x, y0, d, y1 - y0); for (let y = y0; y < y1; y += 2 * d) g.fillRect(x0, y, x1 - x0, d); };
+const checks = (p: Pen, x0: number, y0: number, x1: number, y1: number, d: number) => { const g = p.g; g.fillStyle = "rgba(255,255,255,0.3)"; for (let x = x0; x < x1; x += 2 * d) g.fillRect(x, y0, d, y1 - y0); for (let y = y0; y < y1; y += 2 * d) g.fillRect(x0, y, x1 - x0, d); };
 /** a seam: broad red stitches */
 export const stitch = (p: Pen, q: P2[], w = 6, col = MX_PAL.thread, d = 17) => { const g = p.g; g.save(); g.setLineDash([d, d * 0.8]); g.lineCap = "butt"; p.path(q, false); g.strokeStyle = col; g.lineWidth = w; g.stroke(); g.restore(); };
 /** THE WASHING LABEL: a flat white flap with two small square signs, no letters */

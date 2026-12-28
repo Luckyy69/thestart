@@ -106,11 +106,11 @@ export const originOf = (p: Place): V3 => (p === "hall" ? HALL : STAGE);
 /** THE OPENING OF THE GOLD FRAME per shot (x0, x1, y0, y1) in the plane z = 0; wall = the honey wall stands round it */
 export type Mir = { x0: number; x1: number; y0: number; y1: number };
 const M1: Mir = { x0: -0.02, x1: 0.92, y0: 0.42, y1: 1.7 };
-export const MIR: Record<number, Mir> = { 1: M1, 14: M1, 2: { x0: -0.95, x1: 0.02, y0: 0.42, y1: 1.76 }, 3: { x0: -0.72, x1: 0.66, y0: 0.42, y1: 1.78 }, 4: { x0: -1.0, x1: 1.0, y0: 0.42, y1: 2.42 }, 5: { x0: 0.0, x1: 1.15, y0: 0.42, y1: 1.95 }, 6: { x0: -0.3, x1: 0.88, y0: 0.42, y1: 1.78 }, 11: { x0: -0.95, x1: 0.12, y0: 0.42, y1: 1.72 }, 13: { x0: 0.0, x1: 1.35, y0: 0.42, y1: 2.05 } };
+export const MIR: Record<number, Mir> = { 1: M1, 14: M1, 2: { x0: -0.95, x1: 0.02, y0: 0.42, y1: 1.76 }, 3: { x0: -0.72, x1: 0.66, y0: 0.42, y1: 1.78 }, 4: { x0: -1.0, x1: 1.0, y0: 0.42, y1: 2.42 }, 5: { x0: 0.0, x1: 1.8, y0: 0.42, y1: 2.7 }, 6: { x0: -0.3, x1: 0.88, y0: 0.42, y1: 1.78 }, 11: { x0: -0.95, x1: 0.12, y0: 0.42, y1: 1.86 }, 13: { x0: 0.0, x1: 1.35, y0: 0.42, y1: 2.05 } };
 /** shots seen from the side of the glass: no wall, the glass is a thin sheet */
 export const SIDE_IDS = [7, 8, 12];
 /** the little stage: the toy frame (centre x, half width, sill, lintel), its plane z */
-export const TOY = { x: 0.46, w: 0.44, y0: 0.24, y1: 1.52, z: -0.1 };
+export const TOY = { x: 0.56, w: 0.5, y0: 0.24, y1: 1.52, z: -0.1 };
 
 // ================================================================ THE SIGNS ================================================================
 /** a board on the gold beam: word, which side (-1 left, 1 right), up 0 (lies on its back) .. 1 (stands), spin (rad: it turns over) */
@@ -143,17 +143,17 @@ const G0 = (p: V3, s: number, o: Partial<Guy> = {}): Guy => ({ p, s, hop: 0, sq:
 /** THE BRAIN: a violet square in a director's cap; feet = p */
 export const brainAt = (f: number): Guy | null => {
   const id = shotAt(f).id, hop = (e: number, n: number, h: number) => h * arc(f, e, n);
-  if (id === 9) { const o = G0(at(STAGE, -0.56, 0.12, 0.5), 0.7), k = smooth((f - BEAT.walks) / 4); o.hop = hop(361, 9, 0.14) + 0.05 * Math.abs(Math.sin(((f - 361) / 13) * Math.PI)); o.sq = ring(f, 361, -0.12, 4, 0.8) + 0.03 * Math.sin(f * 0.5); o.roll = 0.05 * Math.sin((f - 360) * 0.24); o.look = [k1(f, [[360, 0], [378, 0], [382, 0.8], [392, 0.4], [409, 0.95]]), 0.1 * k]; o.turn = 0.7 * smooth((f - 378) / 5); o.mouth = f < 384 ? "grin" : f < 396 ? "smile" : "grin"; o.brow = 1 + 0.4 * k; o.eyeK = 0.25; o.happy = f > 368 && f < 377 ? 1 : 0; o.capR = -0.06 + 0.04 * Math.sin(f * 0.4); return o; }
-  if (id === 10) { const o = G0(at(STAGE, -0.36, 0.1, 0.5), 0.6), s = smooth((f - BEAT.brainSags) / 4); o.turn = 0.6; o.look = [k1(f, [[409, 0.9], [420, 0.7], [446, 0.8], [449, 0.5], [452, 0.8]]), k1(f, [[444, 0], [447, -0.8], [453, 0.1]])]; o.mouth = f < BEAT.xDrops ? "grin" : f < 451 ? "o" : "wobble"; o.brow = 1.2; o.worry = 1.2 * s; o.sq = 0.03 * Math.sin(f * 0.5) * (1 - s) - 0.09 * s + ring(f, BEAT.xDrops, -0.12, 4, 0.8); o.hop = 0.06 * Math.abs(Math.sin(((f - 409) / 13) * Math.PI)) * (1 - smooth((f - 440) / 5)); o.cap = 0.35 * s; o.capR = 0.12 * s; o.roll = 0.04 * Math.sin((f - 409) * 0.24) * (1 - s); o.eyeK = 0.3 + 0.4 * win(f, BEAT.xDrops, 453, 1, 3); return o; }
+  if (id === 9) { const o = G0(at(STAGE, -0.6, 0.3, 0.5), 0.68), k = smooth((f - BEAT.walks) / 4); o.hop = hop(361, 9, 0.14) + 0.05 * Math.abs(Math.sin(((f - 361) / 13) * Math.PI)); o.sq = ring(f, 361, -0.12, 4, 0.8) + 0.03 * Math.sin(f * 0.5); o.roll = 0.05 * Math.sin((f - 360) * 0.24); o.look = [k1(f, [[360, 0], [378, 0], [382, 0.8], [392, 0.4], [409, 0.95]]), 0.1 * k]; o.turn = 0.7 * smooth((f - 378) / 5); o.mouth = f < 384 ? "grin" : f < 396 ? "smile" : "grin"; o.brow = 1 + 0.4 * k; o.eyeK = 0.25; o.happy = f > 368 && f < 377 ? 1 : 0; o.capR = -0.06 + 0.04 * Math.sin(f * 0.4); return o; }
+  if (id === 10) { const o = G0(at(STAGE, -0.52, 0.3, 0.5), 0.56), s = smooth((f - BEAT.brainSags) / 4); o.turn = 0.6; o.look = [k1(f, [[409, 0.9], [420, 0.7], [446, 0.8], [449, 0.5], [452, 0.8]]), k1(f, [[444, 0], [447, -0.8], [453, 0.1]])]; o.mouth = f < BEAT.xDrops ? "grin" : f < 451 ? "o" : "wobble"; o.brow = 1.2; o.worry = 1.2 * s; o.sq = 0.03 * Math.sin(f * 0.5) * (1 - s) - 0.09 * s + ring(f, BEAT.xDrops, -0.12, 4, 0.8); o.hop = 0.06 * Math.abs(Math.sin(((f - 409) / 13) * Math.PI)) * (1 - smooth((f - 440) / 5)); o.cap = 0.35 * s; o.capR = 0.12 * s; o.roll = 0.04 * Math.sin((f - 409) * 0.24) * (1 - s); o.eyeK = 0.3 + 0.4 * win(f, BEAT.xDrops, 453, 1, 3); return o; }
   return null;
 };
 /** THE CARDBOARD that walks round the corner of the toy mirror: place, th = the angle it shows (rad, PI = its back), hop, roll; the other one (`home`) stays in front with its back to us */
 export type Walk = { p: V3; th: number; hop: number; roll: number; sq: number };
-export const cardHome: V3 = [STAGE[0] + TOY.x - 0.08, 0, 0.44];
+export const cardHome: V3 = [STAGE[0] + 0.2, 0, 0.44];
 export const walkAt = (f: number): Walk | null => {
-  const id = shotAt(f).id; if (id !== 9 && id !== 10) return null; if (f < BEAT.walks - 3) return null; const A = cardHome, E: V3 = [A[0], 0, -0.64], u = clamp01((f - BEAT.walks) / (BEAT.turns - BEAT.walks)), g = smooth(u) * 0.5 + u * 0.5, a = g * Math.PI;
+  const id = shotAt(f).id; if (id !== 9 && id !== 10) return null; if (f < BEAT.walks - 3) return null; const A = cardHome, E: V3 = [STAGE[0] + 0.76, 0, -0.62], u = clamp01((f - BEAT.walks) / (BEAT.turns - BEAT.walks)), g = smooth(u) * 0.5 + u * 0.5, a = g * Math.PI;
   // half an oval round the right-hand edge of the frame
-  const p: V3 = [A[0] + 0.7 * Math.max(0, Math.sin(a)) ** 0.8, 0, (A[2] + E[2]) / 2 + ((A[2] - E[2]) / 2) * Math.cos(a)], th = Math.PI * k1(u, [[0, 1], [0.3, 0.6], [0.5, 0.52], [0.7, 0.6], [1, 0.78]]) * (1 - smooth((f - BEAT.turns) / (BEAT.faces - 2 - BEAT.turns))); let hop = 0; for (const e of BEAT.steps) hop += 0.055 * arc(f, e, 6);
+  const p: V3 = [A[0] + (E[0] - A[0]) * (1 - Math.cos(a)) / 2 + 0.78 * Math.max(0, Math.sin(a)) ** 0.8, 0, (A[2] + E[2]) / 2 + ((A[2] - E[2]) / 2) * Math.cos(a)], th = Math.PI * k1(u, [[0, 1], [0.3, 0.6], [0.5, 0.52], [0.7, 0.6], [1, 0.78]]) * (1 - smooth((f - BEAT.turns) / (BEAT.faces - 2 - BEAT.turns))); let hop = 0; for (const e of BEAT.steps) hop += 0.055 * arc(f, e, 6);
   return { p, th: Math.max(0, th), hop: hop + 0.09 * arc(f, BEAT.turns + 1, 9), roll: 0.06 * Math.sin((f - BEAT.walks) * 0.45) * (1 - smooth((f - BEAT.turns) / 6)) + ring(f, BEAT.faces - 1, 0.05, 4, 0.8), sq: ring(f, BEAT.faces - 1, -0.06, 4, 0.8) };
 };
 /** the X board: dy over its place, wobble */
@@ -171,9 +171,9 @@ export const isTwin = (w: Who) => w === "twin" || w === "mtwin";
 export const SIZE: Record<Folk, number> = { bean: 1, moose: 1.13 };
 export const inShot = (id: number): Who[] => ([9, 10].includes(id) ? [] : id === 4 ? ["bean", "twin", "moose", "mtwin"] : id === 13 ? ["moose", "mtwin"] : id === 12 ? ["bean", "copy", "twin"] : ["bean", "twin"]);
 /** how far in front of the glass everybody stands (m) */
-const ZB: Record<number, number> = { 1: 0.35, 14: 0.35, 2: 0.37, 3: 0.6, 4: 0.64, 5: 0.36, 6: 0.62, 7: 0.38, 8: 0.335, 11: 0.5, 12: 0.43, 13: 0.5 };
+const ZB: Record<number, number> = { 1: 0.35, 14: 0.35, 2: 0.37, 3: 0.6, 4: 0.64, 5: 0.36, 6: 0.62, 7: 0.38, 8: 0.4, 11: 0.5, 12: 0.58, 13: 0.5 };
 /** the place of an ORIGINAL at frame f */
-const homeOf = (w: Folk, f: number): V3 | undefined => { const id = shotAt(f).id; if (!inShot(id).includes(w)) return undefined; const z = ZB[id]; if (id === 4) return w === "bean" ? [-0.6, 0, z] : [0.52, 0, z]; return [0, 0, z]; };
+const homeOf = (w: Folk, f: number): V3 | undefined => { const id = shotAt(f).id; if (!inShot(id).includes(w)) return undefined; const z = ZB[id]; if (id === 4) return w === "bean" ? [-0.58, 0, 0.86] : [0.5, 0, 1.02]; return [0, 0, z]; };
 export const growOf = (_w: Who, _f: number) => 1;
 export const placeOf = (w: Who, f: number): V3 | undefined => { const o = poseAt(w, f / FPS); return o.on ? o.p : undefined; };
 export const seatAt = (_who: Who, _id: number): V3 => [0, -50, 0];
@@ -196,7 +196,7 @@ export const EVENTS: Ev[] = [
 export const spotsAt = (_f: number): { s: [number, number, number, number][]; dim: V3 } => ({ s: [], dim: [1, 1, 1] });
 export const lookMix = (f: number): [Look, Look, number] => [shotAt(f).look, shotAt(f).look, 0];
 /** everybody behind the glass stands in the cooler evening */
-export const shadeOf = (w: Who, _f: number): number => (isTwin(w) ? 0.1 : 0);
+export const shadeOf = (w: Who, _f: number): number => (isTwin(w) ? 0.04 : 0);
 export const loopT = (f: number) => loopF(f) / TOTAL;
 
 // ---------------- THE ACTING ----------------
@@ -221,7 +221,7 @@ const cr = (f: number, e: number, a: number, d = 4) => ring(f, e, a, d, 0.85);
 const proud = (o: Pose, g: number) => {
   const b = Math.abs(Math.sin((g / 13) * Math.PI)), w = Math.sin((g / 26) * Math.PI * 2), pf = T(g, [[2, 0], [12, 1], [14, 1], [18, 0.1], [22, 0]]), hh = arc(g, BEAT.hatPop, BEAT.hatLands - BEAT.hatPop);
   o.face = 118 + 5 * w; o.turn = 0.1 * w; o.sq = 0.022 + 0.022 * b + 0.05 * pf + ring(g, BEAT.hatPop, 0.05, 4, 0.9) + ring(g, BEAT.hatLands, -0.09, 4, 0.9); o.fat = 0.16 * pf; o.pitch = -0.5 - 0.35 * pf + 0.5 * win(g, 27, 50, 3, 5); o.shrug = 0.05 * pf; o.lw = [0.025 * w, 0.03]; o.tilt = 0.05 * Math.sin((g / 26) * Math.PI * 2 + 0.6);
-  o.hatY = 0.15 * hh; o.hatR = 0.18 * Math.sin(clamp01((g - 13) / 9) * Math.PI * 2) * (g < 22 ? 1 : 0); o.mouth = "grin"; o.mk = 1 - 0.55 * win(g, 4, 14, 4, 2); o.cheek = 0.55 * pf; o.blush = 1.2; o.brow = 8 + 3 * b + 5 * hh; lids(o, 0.4 - 0.4 * win(g, 12, 51, 2, 6)); o.eyeK = 0.2 + 0.4 * win(g, 12, 50, 2, 6); o.bL = 7 * win(g, -14, -4, 3, 3);
+  o.hatY = 0.08 * hh; o.hatR = 0.18 * Math.sin(clamp01((g - 13) / 9) * Math.PI * 2) * (g < 22 ? 1 : 0); o.mouth = "grin"; o.mk = 1 - 0.55 * win(g, 4, 14, 4, 2); o.cheek = 0.55 * pf; o.blush = 1.2; o.brow = 8 + 3 * b + 5 * hh; lids(o, 0.4 - 0.4 * win(g, 12, 51, 2, 6)); o.eyeK = 0.2 + 0.4 * win(g, 12, 50, 2, 6); o.bL = 7 * win(g, -14, -4, 3, 3);
   o.look = [T(g, [[-9, 0.55], [0, 0.55], [12, 0.5], [15, 0], [26, 0.4], [29, -0.2], [36, 0.35], [41, -0.3], [48, 0.5]]), T(g, [[11, 0], [14, -0.9], [21, -0.6], [24, 0], [27, 0], [30, -0.95], [36, -0.6], [41, -0.95], [48, -0.2]])]; };
 const beanAct = (f: number, p: V3): Pose => {
   const o = P0(p), id = shotAt(f).id; o.sq = 0.005 * Math.sin(f * 0.273);
@@ -229,7 +229,7 @@ const beanAct = (f: number, p: V3): Pose => {
   if (id === 14) { proud(o, f - TOTAL); return o; }
   if (id === 2) { // the smile is the last to know
     const e = BEAT.fall + 5, s = smooth((f - 81) / 3), b = smooth((f - BEAT.stare) / 3), w = Math.sin((f / 26) * Math.PI * 2) * (1 - smooth((f - 60) / 6)); o.face = -(118 - 5 * w + 14 * b); o.pitch = -0.45 + 0.45 * smooth((f - 60) / 4) - 0.55 * win(f, 74, 90, 3, 3); o.mouth = f < 76 ? "grin" : f < 82 ? "smile" : f < 92 ? "o" : "wobble"; o.mk = f < 76 ? 1 - 0.35 * smooth((f - 62) / 8) : 0.95; lids(o, Math.max(0.36 * (1 - smooth((f - 59) / 3)), lidEnv(f, 66, 1, 1, 1), lidEnv(f, 95, 1, 1, 1))); o.look = [T(f, [[55, -0.55], [60, -0.55], [63, -0.9], [72, -0.9], [75, -0.2], [89, -0.2], [91, -0.95]]), T(f, [[72, 0], [75, -0.95], [88, -0.9], [91, 0]])]; o.brow = 7 + 7 * s; o.eyeK = 0.25 + 0.6 * s; o.pupil = 1 - 0.32 * s; o.worry = 6 * s;
-    o.sq = 0.02 + ring(f, e, -0.13, 4, 0.85) + ring(f, e + 3, -0.05, 4, 0.85); o.shrug = 0.05 * s * (1 - 0.6 * b); o.hatY = 0.13 * arc(f, e, 9); o.hatR = 0.14 * swing(f, e, 1, 5, 0.6); o.lw = [0.02 * w - 0.05 * s, 0.03 - 0.1 * b]; o.neck = 0.012 * b; o.blush = 1; return o; }
+    o.sq = 0.02 + ring(f, e, -0.13, 4, 0.85) + ring(f, e + 3, -0.05, 4, 0.85); o.shrug = 0.05 * s * (1 - 0.6 * b); o.hatY = 0.07 * arc(f, e, 9); o.hatR = 0.14 * swing(f, e, 1, 5, 0.6); o.lw = [0.02 * w - 0.05 * s, 0.03 + 0.05 * b]; o.neck = 0.012 * b; o.blush = 1; return o; }
   if (id === 3) { // over his shoulder: the whole man tips over like a tower
     const L = T(f, [[102, 0], [108, 0], [112, 0.045], [121, -0.2], [125, -0.165], [130, -0.175], [138, -0.175], [146, -0.215], [149, -0.21]]), H = T(f - 2.5, [[102, 0], [108, 0], [112, 0.045], [121, -0.2], [125, -0.165], [138, -0.175], [146, -0.215], [149, -0.21]]); o.face = 180; o.lw = [L, 0]; o.hatX = 0.22 * (H - L) + 0.16 * H; o.hatR = 0.5 * H; o.tilt = -0.25 * L; o.mouth = f < 110 ? "smile" : f < 124 ? "o" : "grin"; o.mk = 0.9; o.brow = 8 + 3 * smooth((f - 134) / 4); o.eyeK = 0.35; o.look = [T(f, [[102, 0], [108, 0], [111, 0.8], [128, 0.8], [133, 0], [142, 0]]), 0]; o.lL = [0, 0.0]; o.lR = [0.02, 0.05 * smooth((f - 116) / 5)]; o.sq += -0.05 * win(f, 108, 114, 2, 3) + 0.03 * smooth((f - 116) / 5) + cr(f, 122, -0.05); o.hot = win(f, 119, 149, 4, 1) * (0.55 + 0.45 * Math.sin((f - 119) * 0.42)); lids(o, lidEnv(f, 132, 1, 1, 1)); o.happy = f > 141 ? 1 : 0; return o; }
   if (id === 4) { const L = T(f, [[149, 0], [152, 0], [155, 0.05], [162, -0.2], [166, -0.16], [172, -0.185], [180, -0.165], [188, -0.18]]), H = T(f - 2.5, [[149, 0], [152, 0], [155, 0.05], [162, -0.2], [166, -0.16], [188, -0.18]]); o.lw = [L, 0]; o.hatX = 0.14 * H; o.hatR = 0.45 * H; o.tilt = -0.2 * L; o.mouth = "grin"; o.mk = 1; o.happy = f > 164 ? 1 : 0; o.brow = 9; o.eyeK = 0.3; o.sq += cr(f, 162, -0.07) - 0.05 * win(f, 152, 158, 2, 3); o.hot = win(f, 156, 188, 4, 1) * (0.55 + 0.45 * Math.sin((f - 156) * 0.42)); return o; }
@@ -239,10 +239,10 @@ const beanAct = (f: number, p: V3): Pose => {
     const c = smooth((f - BEAT.whip) / 5), g = win(f, 243, 253, 3, 3); o.face = T(f, [[240, 20], [250, 20], [253, 8], [258, 158], [260, 150]]); o.shrug = 0.07 * g; o.aR = [0.02 * g, 0.03 * g]; o.aL = [0.02 * g, 0.03 * g]; o.look = c > 0.5 ? [0, 0] : [T(f, [[240, 0], [247, 0], [250, 0.9]]), 0]; o.mouth = f < 250 ? "crook" : f < 256 ? "purse" : "o"; o.mk = 0.9; o.brow = 9 + 4 * c; o.bL = 6 * g; o.worry = 5; o.eyeK = 0.35 + 0.45 * c; o.pupil = 1 - 0.25 * c; o.tilt = 0.1 * T(f, [[240, 0], [246, 1], [252, 1], [255, 0]]); o.sq += -0.06 * win(f, 250, 256, 3, 2) + ring(f, 259, -0.1, 4, 0.85); o.hatR = 0.2 * swing(f, 258, 1, 5, 0.6); o.hatY = 0.07 * arc(f, 257, 8); o.lw = [0, -0.09 * smooth((f - 256) / 3)]; return o; }
   if (id === 7) { o.face = 180; o.lw = [0, T(f, [[274, 0], [280, 0.05], [287, -0.05], [290, -0.03], [304, -0.04]])]; const h = hopA(f, BEAT.back, 0.05, 8, 3, 0.1); o.hop = h.y; o.sq += h.sq; o.mouth = f < 283 ? "o" : f < 291 ? "smile" : "grin"; o.mk = 0.9; o.brow = 11; o.eyeK = 0.5; o.hatY = 0.05 * arc(f, 291, 9); o.tilt = 0; o.look = [0, T(f, [[276, 0], [282, -0.8], [287, -0.8], [290, 0]])]; return o; }
   if (id === 8) { // nose to nose, with plenty of air
-    const L = T(f, [[304, -0.02], [309, 0.05], [316, -0.085], [320, -0.07], [329, -0.075], [334, 0.0], [337, 0.04], [345, -0.06], [350, -0.045]]); o.face = 180; o.lw = [0, L]; o.sq += -0.02 * win(f, 306, 313, 3, 3) + cr(f, 317, -0.04) + cr(f, 345, -0.05); o.brow = T(f, [[304, 6], [316, -3], [329, -3], [334, 11], [344, 4], [360, 8]]); lids(o, Math.max(0.36 * win(f, 314, 333, 3, 3), lidEnv(f, 339, 1, 1, 1), 0.3 * win(f, 345, 356, 2, 2))); o.bR = 9 * win(f, 321, 331, 2, 3); o.mouth = f < 315 ? "smile" : f < 333 ? "purse" : f < 346 ? "o" : "half"; o.mk = 0.85; o.eyeK = 0.3; o.hatR = 0.08 * swing(f, 316, 1, 5, 0.6) - 0.08 * swing(f, 345, 1, 5, 0.6); o.look = [0, T(f, [[304, 0], [320, 0], [323, 0.5], [327, -0.4], [331, 0]])]; return o; }
+    const L = T(f, [[304, -0.02], [309, 0.05], [316, -0.04], [320, -0.03], [329, -0.035], [334, 0.02], [337, 0.05], [345, -0.035], [350, -0.02]]); o.face = 180; o.lw = [0, L]; o.sq += -0.02 * win(f, 306, 313, 3, 3) + cr(f, 317, -0.04) + cr(f, 345, -0.05); o.brow = T(f, [[304, 6], [316, -3], [329, -3], [334, 11], [344, 4], [360, 8]]); lids(o, Math.max(0.36 * win(f, 314, 333, 3, 3), lidEnv(f, 339, 1, 1, 1), 0.3 * win(f, 345, 356, 2, 2))); o.bR = 9 * win(f, 321, 331, 2, 3); o.mouth = f < 315 ? "smile" : f < 333 ? "purse" : f < 346 ? "o" : "half"; o.mk = 0.85; o.eyeK = 0.3; o.hatR = 0.08 * swing(f, 316, 1, 5, 0.6) - 0.08 * swing(f, 345, 1, 5, 0.6); o.look = [0, T(f, [[304, 0], [320, 0], [323, 0.5], [327, -0.4], [331, 0]])]; return o; }
   if (id === 11) { // that one looks wrong
-    const j = smooth((f - 488) / 2); o.face = T(f, [[461, -122], [474, -122], [480, -136], [488, -136], [492, -120]]); o.look = [T(f, [[461, -0.4], [466, -0.4], [469, 0.7], [473, 0.7], [476, -0.6]]), T(f, [[486, 0], [489, -0.95], [495, -0.9], [500, 0]])]; o.lw = [0.02 * Math.sin(f * 0.2), T(f, [[461, 0], [474, 0], [481, -0.09], [487, -0.09], [490, 0.1], [495, 0.05], [500, 0]])]; o.brow = 3 + 9 * j; o.bL = 9 * win(f, 470, 486, 3, 2); lids(o, 0.34 * win(f, 472, 487, 4, 2)); o.mouth = f < 487 ? "purse" : f < 500 ? "o" : "grin"; o.mk = 0.85; o.eyeK = 0.25 + 0.5 * j * (1 - smooth((f - 500) / 4)); o.sq += ring(f, 488, 0.1, 4, 0.85) + cr(f, 501, -0.05); o.hatY = 0.1 * arc(f, 488, 9); o.pitch = -0.7 * win(f, 487, 500, 2, 5); o.tilt = 0.08 * win(f, 468, 486, 4, 3); return o; }
-  if (id === 12) { const h = hopA(f, BEAT.out + 1, 0.06, 8, 0, 0.1), r = smooth((f - BEAT.out) / 3); o.face = 180; o.lw = [0, T(f, [[510, 0], [515, 0.11], [520, -0.09], [526, -0.05], [530, -0.05], [534, 0.07], [540, 0.03]])]; o.hop = h.y; o.sq += h.sq + 0.05 * win(f, 517, 529, 3, 4) - 0.07 * win(f, 512, 518, 2, 2); o.cheek = 0.7 * win(f, 511, 529, 3, 3); o.mouth = f < 517 ? "purse" : f < 530 ? "flat" : f < 541 ? "o" : "wobble"; o.mk = 0.95; o.brow = f < 530 ? 0 : 13; o.happy = f > 517 && f < 529 ? 1 : 0; o.eyeK = 0.3 + 0.6 * r; o.pupil = 1 - 0.3 * r; o.worry = 6 * r; o.hatY = 0.12 * arc(f, BEAT.out, 10); o.hatR = 0.14 * swing(f, BEAT.out, 1, 5, 0.6); return o; }
+    const j = smooth((f - 488) / 2); o.face = T(f, [[461, -122], [474, -122], [480, -136], [488, -136], [492, -120]]); o.look = [T(f, [[461, -0.4], [466, -0.4], [469, 0.7], [473, 0.7], [476, -0.6]]), T(f, [[486, 0], [489, -0.95], [495, -0.9], [500, 0]])]; o.lw = [0.02 * Math.sin(f * 0.2), T(f, [[461, 0], [474, 0], [481, -0.04], [487, -0.04], [490, 0.1], [495, 0.05], [500, 0]])]; o.brow = 3 + 9 * j; o.bL = 9 * win(f, 470, 486, 3, 2); lids(o, 0.34 * win(f, 472, 487, 4, 2)); o.mouth = f < 487 ? "purse" : f < 500 ? "o" : "grin"; o.mk = 0.85; o.eyeK = 0.25 + 0.5 * j * (1 - smooth((f - 500) / 4)); o.sq += ring(f, 488, 0.1, 4, 0.85) + cr(f, 501, -0.05); o.hatY = 0.1 * arc(f, 488, 9); o.pitch = -0.7 * win(f, 487, 500, 2, 5); o.tilt = 0.08 * win(f, 468, 486, 4, 3); return o; }
+  if (id === 12) { const h = hopA(f, BEAT.out + 1, 0.06, 8, 0, 0.1), r = smooth((f - BEAT.out) / 3); o.face = 180; o.lw = [0, T(f, [[510, 0.02], [514, 0.1], [518, 0.0], [526, 0.02], [530, 0.02], [534, 0.08], [540, 0.03]])]; o.hop = h.y; o.sq += h.sq + 0.05 * win(f, 517, 529, 3, 4) - 0.07 * win(f, 512, 518, 2, 2); o.cheek = 0.7 * win(f, 511, 529, 3, 3); o.mouth = f < 517 ? "purse" : f < 530 ? "flat" : f < 541 ? "o" : "wobble"; o.mk = 0.95; o.brow = f < 530 ? 0 : 13; o.happy = f > 517 && f < 529 ? 1 : 0; o.eyeK = 0.3 + 0.6 * r; o.pupil = 1 - 0.3 * r; o.worry = 6 * r; o.hatY = 0.12 * arc(f, BEAT.out, 10); o.hatR = 0.14 * swing(f, BEAT.out, 1, 5, 0.6); return o; }
   return o;
 };
 /** THE MOOSE: vain, broad and slow; every move is a portrait */
@@ -256,7 +256,7 @@ const mooseAct = (f: number, p: V3): Pose => {
 const own = (w: Who, f: number, o: Pose): void => {
   const id = shotAt(f).id;
   if (w === "twin" && id === 11) { if (f < BEAT.twinPops) { o.on = false; return; } const g = f - BEAT.twinPops, u = clamp01(g / 5), y = -1.25 * (1 - u) ** 2 + 0.16 * arc(f, 496, BEAT.twinLands - 496 + 1); o.p = at(o.p, 0, y, 0); o.hop = 0; o.sq = 0.08 * (1 - smooth((f - 498) / 3)) + ring(f, BEAT.twinLands, -0.13, 4, 0.85); o.lw = [0, 0]; o.pitch = 0; o.mouth = "frown"; o.mk = 0.7; o.brow = -4; lids(o, 0.36); o.eyeK = 0.15; o.hatY = 0.1 * arc(f, BEAT.twinLands, 7); o.look = [T(f, [[493, 0], [502, 0], [505, -0.8]]), 0]; o.tilt = -0.05; o.happy = 0; }
-  if (w === "twin" && id === 12) { const e = BEAT.out; if (f < e - 1) { o.on = false; return; } const g = f - e, u = clamp01((g + 1) / 7), z = ZB[12], h = hopA(f, e, 0.1, BEAT.lands - e, 0, 0.16), m = smooth((f - BEAT.offended) / 3); o.inv = 1; o.p = [0, 0, -(0.17 + (z - 0.17) * (1 - (1 - u) ** 2.4))]; o.hop = h.y; o.sq = h.sq; o.xs = T(g, [[-1, 0.42], [2, 1.16], [5, 0.95], [8, 1.02], [10, 1]]); o.lw = [0, T(f, [[530, 0], [536, 0.06], [541, 0], [545, -0.05]])]; o.happy = 0; o.cheek = 0; o.worry = 0; o.mouth = f < 538 ? "o" : "frown"; o.mk = 0.8; o.eyeK = 0.6 - 0.45 * m; o.pupil = 0.8 + 0.2 * m; o.brow = 11 - 15 * m; lids(o, 0.4 * m); o.look = [0, T(f, [[533, 0], [537, 0.9], [541, 0.7], [544, 0]])]; o.hatY = 0.16 * arc(f, e + 1, 11); o.hatR = 0.2 * swing(f, e, 1, 6, 0.6); }
+  if (w === "twin" && id === 12) { const e = BEAT.out; if (f < e - 1) { o.on = false; return; } const g = f - e, u = clamp01((g + 1) / 7), z = 0.5, h = hopA(f, e, 0.1, BEAT.lands - e, 0, 0.16), m = smooth((f - BEAT.offended) / 3); o.inv = 1; o.p = [0, 0, -(0.17 + (z - 0.17) * (1 - (1 - u) ** 2.4))]; o.hop = h.y; o.sq = h.sq; o.xs = T(g, [[-1, 0.42], [2, 1.16], [5, 0.95], [8, 1.02], [10, 1]]); o.lw = [0, T(f, [[530, 0], [536, 0.06], [541, 0], [545, -0.05]])]; o.happy = 0; o.cheek = 0; o.worry = 0; o.mouth = f < 538 ? "o" : "frown"; o.mk = 0.8; o.eyeK = 0.6 - 0.45 * m; o.pupil = 0.8 + 0.2 * m; o.brow = 11 - 15 * m; lids(o, 0.4 * m); o.look = [0, T(f, [[533, 0], [537, 0.9], [541, 0.7], [544, 0]])]; o.hatY = 0.16 * arc(f, e + 1, 11); o.hatR = 0.2 * swing(f, e, 1, 6, 0.6); }
   if (w === "mtwin" && id === 13) { const s = smooth((f - 550) / 3); o.inv = 1; o.mouth = "frown"; o.mk = 0.8; o.brow = -4 - 2 * s; lids(o, 0.34 + 0.08 * s); o.eyeK = 0.1; o.pupil = 1; o.pitch = 0; o.look = [T(f, [[547, 0], [551, -0.7], [558, -0.7], [561, 0]]), 0]; o.sq = 0.012 * Math.sin(f * 0.4) + ring(f, 548, -0.1, 4, 0.8); }
   if (w === "twin" && id === 14 && f < BEAT.right + 4) { const k = 1 - smooth((f - BEAT.right) / 4), z = f - BEAT.shimmy; o.inv = f < BEAT.right ? 1 : 0; o.mouth = f < BEAT.right ? "frown" : "grin"; o.brow = o.brow * (1 - k) - 4 * k; o.lw = [o.lw[0], o.lw[1] + 0.07 * Math.sin(z * 1.25) * smooth(z / 2) * k]; o.sq += -0.06 * win(f, 569, 574, 2, 1) + ring(f, BEAT.right, 0.13, 4, 0.9); o.hatY += 0.1 * arc(f, BEAT.right, 7); o.eyeK *= 1 - k; lids(o, 0.36 * k + o.lidL * (1 - k)); o.look = [o.look[0] * (1 - k), o.look[1] * (1 - k)]; }
 };
@@ -271,7 +271,7 @@ export const poseAt = (who: Who, t: number): Pose => {
   const f = Math.round(t * FPS * 1000) / 1000, b = baseOf(who), p = homeOf(b, f); if (!p || !inShot(shotAt(f).id).includes(who)) return OFF;
   const o = b === "bean" ? beanAct(f, p) : mooseAct(f, p);
   if (who === "copy") { // the soft print of BEAN: out of him, flat against the glass, through
-    const a = BEAT.push, e = BEAT.out - 1; if (f < a || f >= e) return OFF; const q = P0([0.03, 0, T(f, [[a, p[2]], [BEAT.glass, 0.13], [e, -0.13]])]); q.face = 180; q.hot = 0.75; q.xs = T(f, [[a, 1], [a + 4, 1.05], [BEAT.glass, 0.5], [e, 0.42]]); q.sq = T(f, [[a, 0], [a + 4, -0.03], [BEAT.glass, 0.07], [e, 0.05]]); q.mouth = "flat"; q.happy = 1; q.brow = 8; q.hatY = 0; return viewOf(who, f, q); }
+    const a = BEAT.push, e = BEAT.out - 1; if (f < a || f >= e) return OFF; const q = P0([0.03, 0, T(f, [[a, 0.12], [a + 5, 0.14], [BEAT.glass, 0.02], [e, -0.17]])]); q.face = 180; q.hot = 0.75; q.xs = T(f, [[a - 1, 0.06], [a + 4, 0.52], [BEAT.glass, 0.46], [e, 0.42]]); q.sq = T(f, [[a - 1, -0.12], [a + 5, 0.04], [BEAT.glass, 0.05], [e, 0.04]]); q.mouth = "flat"; q.happy = 1; q.brow = 8; q.hatY = 0; return viewOf(who, f, q); }
   if (isTwin(who)) own(who, f, o); return viewOf(who, f, o);
 };
 
@@ -283,7 +283,7 @@ export const bubbleAt = (t: number) => labelFrom(t * FPS, BEAT.bubble - 2, BEAT.
 export const MX_PAL = {
   ink: "#1c1433", eyeWhite: "#ffffff", pupil: "#2a1a20", oMouth: "#4a1a2a",
   turq: "#10b5b0", turqDk: "#0a6f84", orange: "#ff7a22", orangeDk: "#c2431c", navy: "#26306e", navyDk: "#161c4a", gold: "#ffc53a", goldDk: "#d8871e", plum: "#7a2f8e", plumDk: "#4a1a5e", shoe: "#2c1a3e", shoeDk: "#180e26",
-  linT: "#a6efdc", linTDk: "#5cc4b4", linO: "#ffdf6e", linODk: "#e8a63c", linTr: "#b48ae0", linTrDk: "#7c52b0", thread: "#e23a5e", label: "#ffffff",
+  linT: "#a6efdc", linTDk: "#5cc4b4", linO: "#ffae14", linODk: "#e8832a", linTr: "#b48ae0", linTrDk: "#7c52b0", thread: "#e23a5e", label: "#ffffff",
   fur: "#9a5c38", furDk: "#643422", muzzle: "#e0ac78", antler: "#f0c070", antlerDk: "#b87838", rasp: "#c4245e", raspDk: "#7a1444", silk: "#3a9ae8", silkDk: "#2460b0",
   bubbleBg: "#ffffff", bubbleInk: "#241736", bubbleRim: "#241736", chevron: "#ffd23a", chevronInk: "#241736",
 };
@@ -300,25 +300,25 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 26, yaw = 0, o: { cy?
 };
 const C = (x: number, y = 0, z = 0): V3 => [x, y, z];
 /** the camera of the hook = the end of the film */
-const CAM1 = (f: number, w: number, yaw = 55, ease?: CK["ease"]) => FR(f, C(0), w, 0.478, 26, yaw, { cy: 1.2, ease });
+const CAM1 = (f: number, w: number, yaw = 55, ease?: CK["ease"]) => FR(f, C(0), w, 0.51, 26, yaw, { cy: 1.2, ease });
 const Q2 = (a: number, b: number, o: V3, w0: number, w1: number, fy: number, yaw: number, r: { cy?: number; hy?: number; sx?: number }, yaw1 = yaw, fov = 26): CK[] => [FR(a, o, w0, fy, fov, yaw, r), FR(b, o, w1, fy, fov, yaw1, { ...r, ease: "push" })];
 /** the swing: keys every few degrees so that the lens runs on a true circle */
-const SWING = (() => { const out: CK[] = [], e = (f: number) => smooth((f - BEAT.swing) / (BEAT.swingEnd - BEAT.swing)); for (let f = BEAT.swing; f <= BEAT.swingEnd; f++) { const u = e(f); out.push(FR(f, C(0), 1.62 - 0.12 * u, 0.475, 26, 26 + 64 * u, { cy: 1.25 - 0.05 * u, ease: "lin" })); } out.push(FR(304, C(0), 1.45, 0.475, 26, 90, { cy: 1.2, ease: "push" })); return out; })();
+const SWING = (() => { const out: CK[] = [], e = (f: number) => smooth((f - BEAT.swing) / (BEAT.swingEnd - BEAT.swing)); for (let f = BEAT.swing; f <= BEAT.swingEnd; f++) { const u = e(f); out.push(FR(f, C(0), 1.62 - 0.12 * u, 0.5, 26, 26 + 64 * u, { cy: 1.25 - 0.05 * u, ease: "lin" })); } out.push(FR(304, C(0), 1.42, 0.5, 26, 88, { cy: 1.2, ease: "push" })); return out; })();
 export const CAMS: Record<number, CK[]> = {
-  1: [CAM1(0, 1.22), CAM1(55, 1.17, 58, "push")],
-  2: Q2(55, 102, C(0), 1.36, 1.22, 0.485, -56, { cy: 1.2 }, -52),
+  1: [CAM1(0, 1.23), CAM1(55, 1.2, 53, "push")],
+  2: Q2(55, 102, C(0), 1.4, 1.24, 0.51, -58, { cy: 1.2 }, -56),
   3: Q2(102, 149, C(-0.04), 1.64, 1.54, 0.485, 29, { cy: 1.55 }, 27),
-  4: Q2(149, 188, C(-0.03, 0, 0), 2.45, 2.34, 0.44, -3, { cy: 5.3 }, 3),
+  4: Q2(149, 188, C(-0.03, 0, 0), 2.5, 2.38, 0.42, -3, { cy: 5.9 }, 3),
   5: Q2(188, 240, C(0.02), 1.5, 1.42, 0.565, 60, { cy: 0.62 }, 56, 38),
-  6: Q2(240, 274, C(0), 1.56, 1.44, 0.72, 24, { hy: 0.06, cy: 1.15 }, 26),
+  6: Q2(240, 274, C(0), 1.66, 1.56, 0.735, 24, { hy: 0.06, cy: 1.15 }, 26),
   7: SWING,
-  8: [FR(304, C(0), 1.34, 0.475, 26, 90, { cy: 1.22 }), FR(327, C(0), 1.27, 0.475, 26, 90, { cy: 1.22, ease: "push" }), FR(338, C(0), 1.28, 0.475, 26, 90, { cy: 1.22, ease: "in" }), FR(360, C(0), 1.22, 0.475, 26, 90, { cy: 1.22, ease: "push" })],
-  9: Q2(360, 409, at(STAGE, 0.02, 0, 0), 2.4, 2.3, 0.47, -7, { hy: 0.86, cy: 1.35 }, -3),
-  10: Q2(409, 461, at(STAGE, 0.24, 0, 0), 1.98, 1.84, 0.475, 9, { hy: 1.0, cy: 1.5 }, 6),
-  11: Q2(461, 510, C(0), 1.38, 1.28, 0.485, -36, { cy: 1.25 }, -40),
-  12: [FR(510, C(0), 1.66, 0.745, 26, 90, { hy: 0, cy: 1.0 }), FR(530, C(0), 1.58, 0.745, 26, 90, { hy: 0, cy: 1.0, ease: "push" }), FR(547, C(0), 1.54, 0.745, 26, 90, { hy: 0, cy: 1.0, ease: "push" })],
-  13: Q2(547, 566, C(0), 1.86, 1.8, 0.5, 52, { hy: 1.47, cy: 1.35 }, 54),
-  14: [CAM1(566, 1.28), CAM1(TOTAL, 1.22, 55, "push")],
+  8: [FR(304, C(0), 1.4, 0.52, 26, 84, { cy: 1.22 }), FR(330, C(0), 1.36, 0.52, 26, 74, { cy: 1.22, ease: "push" }), FR(341, C(0), 1.4, 0.52, 26, 103, { cy: 1.22, ease: "in" }), FR(360, C(0), 1.33, 0.52, 26, 109, { cy: 1.22, ease: "push" })],
+  9: Q2(360, 409, at(STAGE, 0.1, 0, 0), 2.5, 2.4, 0.47, -7, { hy: 0.86, cy: 1.35 }, -3),
+  10: Q2(409, 461, at(STAGE, 0.12, 0, 0), 2.26, 2.16, 0.475, 9, { hy: 1.0, cy: 1.5 }, 6),
+  11: Q2(461, 510, C(0), 1.44, 1.34, 0.49, -50, { cy: 1.25 }, -53),
+  12: [FR(510, C(0, 0, 0.05), 1.82, 0.75, 26, 90, { hy: 0, cy: 1.0 }), FR(530, C(0, 0, 0.05), 1.8, 0.75, 26, 90, { hy: 0, cy: 1.0, ease: "push" }), FR(547, C(0, 0, 0.03), 1.74, 0.75, 26, 90, { hy: 0, cy: 1.0, ease: "push" })],
+  13: Q2(547, 566, C(0), 1.76, 1.68, 0.48, 52, { hy: 1.47, cy: 1.35 }, 54),
+  14: [CAM1(566, 1.3), CAM1(TOTAL, 1.23, 55, "push")],
 };
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const len = (a: V3) => Math.hypot(a[0], a[1], a[2]);

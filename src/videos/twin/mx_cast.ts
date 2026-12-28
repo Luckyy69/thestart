@@ -16,15 +16,17 @@ export const headScr = (id: number, t: number, who: Who = "bean"): [number, numb
   const B = camB(id, Math.max(0, F(t))), H = headAt(id, t, who), [x, y, d] = ndc(B, H), r = (headR(who) / visH(B, d)) * 2560;
   return d < 0.05 ? [NaN, NaN, NaN] : [(x + 1) * 720, (1 - y) * 1280, r];
 };
+/** the picture that is pushed through the glass is only light: the same drawing, washed with pale blue */
+const soft = (w: Who, p: { g: CanvasRenderingContext2D }, fn: () => void) => { fn(); if (w !== "copy") return; const g = p.g; g.save(); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(196,240,255,0.62)"; g.fillRect(-4000, -4000, 9000, 9000); g.restore(); };
 export const castAt = (id: number, t: number, cam: CamInfo, light: "day" | "golden"): Stage => {
   prepStage(light, cam);
   const out: Stage = { places: [], fx: [] }, lt = lightOf(cam), f = F(t), B = camOf(id, f, cam), C = B.C;
   for (const w of ALL) {
     if (!castOn(id, t, w)) continue; const [nx, , d] = ndc(B, headAt(id, t, w)); if (d < 0.05 || Math.abs(nx) > 3) continue;
     const s = sitAt(w, id, t, C, lt), K = seatK(w, id, t), key = fkey({ ...s, f: 0 }), U = (q: P2[]) => q.map((v) => overU(s, v));
-    windowed(out.places, B, `beanBody|${w}|${id}|${key}`, K, bbOf(U(bodyPts(s)), 0.14 * UM), (p) => over(p, s, () => drawSitBody(p, s)), { shadow: true, cap: 2048 });
-    windowed(out.places, B, `beanLap|${w}|${id}|${key}`, nearer(K, C, lapDz()), bbOf(U(lapPts(s)), 0.04 * UM), (p) => over(p, s, () => drawSitLap(p, s)), { shadow: true, cap: 1600 });
-    windowed(out.places, B, `beanHands|${w}|${id}|${key}`, nearer(K, C, HAND_DZ), bbOf(U(handPts(s)), 0.04 * UM), (p) => over(p, s, () => drawSitHands(p, s)), { shadow: false, cap: 2048 });
+    windowed(out.places, B, `beanBody|${w}|${id}|${key}`, K, bbOf(U(bodyPts(s)), 0.14 * UM), (p) => soft(w, p, () => over(p, s, () => drawSitBody(p, s))), { shadow: true, cap: 2048 });
+    windowed(out.places, B, `beanLap|${w}|${id}|${key}`, nearer(K, C, lapDz()), bbOf(U(lapPts(s)), 0.04 * UM), (p) => soft(w, p, () => over(p, s, () => drawSitLap(p, s))), { shadow: true, cap: 1600 });
+    windowed(out.places, B, `beanHands|${w}|${id}|${key}`, nearer(K, C, HAND_DZ), bbOf(U(handPts(s)), 0.04 * UM), (p) => soft(w, p, () => over(p, s, () => drawSitHands(p, s))), { shadow: false, cap: 2048 });
   }
   return out;
 };

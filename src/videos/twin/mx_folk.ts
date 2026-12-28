@@ -13,6 +13,6 @@ export const SPEC: Record<Folk, Spec> = {
   moose: { skin: P.fur, ear: "#6e3a26", lid: "#7e4628", hair: P.furDk, hi: "#c08450", style: "moose", brow: "#33161a", glove: "#7a4628", wide: 0.34, out: 0.37, cos: { top: P.rasp, dk: P.raspDk, topL: P.rasp, dkL: P.raspDk, f: "coat", c2: P.gold, c2Dk: P.goldDk, tr: "#12707e", trDk: "#0a4458", col: P.silk, sh: "#2c1a3e", shDk: "#180e26", cuff: P.gold, up: P.gold } },
 };
 /** the same clothes turned inside out: pale checked linings, red seams */
-const INV = (c: Cos, bean: boolean): Cos => ({ ...c, top: bean ? P.linT : "#ffb0cc", dk: bean ? P.linTDk : "#d8708e", topL: bean ? P.linO : "#ffb0cc", dkL: bean ? P.linODk : "#d8708e", c2: "#8d94cc", c2Dk: "#6a70ac", tr: bean ? P.linTr : "#5cb8b8", trDk: bean ? P.linTrDk : "#348490", up: "#ffe9a0", cuff: "#ffe9a0", col: bean ? "#ffe9a0" : "#a8d8ff" });
+const INV = (c: Cos, bean: boolean): Cos => ({ ...c, top: bean ? P.linT : "#7cd0f4", dk: bean ? P.linTDk : "#3c84cc", topL: bean ? P.linO : "#7cd0f4", dkL: bean ? P.linODk : "#3c84cc", c2: "#8d94cc", c2Dk: "#6a70ac", tr: bean ? P.linTr : "#5cb8b8", trDk: bean ? P.linTrDk : "#348490", up: "#ffe9a0", cuff: "#ffe9a0", col: bean ? "#ffe9a0" : "#ffe08a" });
 const IN: Record<Folk, Cos> = { bean: INV(SPEC.bean.cos, true), moose: INV(SPEC.moose.cos, false) };
 export const cosOf = (w: Folk, inv: number): Cos => (inv > 0.5 ? IN[w] : SPEC[w].cos);
