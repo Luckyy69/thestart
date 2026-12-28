@@ -118,7 +118,7 @@ class Dance {
   root = new THREE.Group();
   constructor() {
     const R = grp(this.root, PL.dance), m = mt(); pic(R, partyTex(), 8, 8, -3.2, -1.3, -3, { gain: 1.1 }); { const B = new Bat(); bank(B, m, 0.62, -1.3, -0.9, MV, 2.4, 0.02, -0.4); bank(B, m, 0.4, -0.88, -0.6, PINK, 0.6, 0.02, -0.4); outline(B.build(R, true), 0.004); }
-    { const B = new Bat(); for (let i = -4; i <= 4; i++) blk(B, i * 0.42 - 0.2, i * 0.42 + 0.2, -0.1, 0, -0.5, 0.4, i % 2 ? SAFF : ["#e04a9a", "#ff8ac8"], 0.012, m); blk(B, -3, 3, -0.4, -0.02, -0.5, 0.42, DV, 0.012, m); blk(B, -3, 3, -0.08, 0.004, 0.4, 0.46, SAFF, 0.012, m); for (let i = -4; i <= 4; i++) blk(B, i * 0.42 - 0.2, i * 0.42 + 0.2, -1.2, -0.38, 0.4, 0.52, i % 2 ? ["#c0308e", "#f070b8"] : ["#e88a24", "#ffc84e"], 0.02, m); outline(B.build(R, true), 0.004); }
+    { const B = new Bat(); for (let i = -4; i <= 4; i++) blk(B, i * 0.42 - 0.2, i * 0.42 + 0.2, -0.1, 0, -0.5, 0.4, i % 2 ? SAFF : ["#e04a9a", "#ff8ac8"], 0.012, m); blk(B, -3, 3, -0.4, -0.02, -0.5, 0.42, DV, 0.012, m); blk(B, -3, 3, -0.045, 0.004, 0.4, 0.46, SAFF, 0.012, m); for (let i = -4; i <= 4; i++) blk(B, i * 0.42 - 0.2, i * 0.42 + 0.2, -1.2, -0.38, 0.4, 0.52, i % 2 ? ["#c0308e", "#f070b8"] : ["#e88a24", "#ffc84e"], 0.02, m); outline(B.build(R, true), 0.004); }
     lanterns(R, [[-0.52, 1.5, -0.8, 0.34], [0.56, 1.62, -0.8, 0.36]]);
   }
   update(_f: number) { /* still */ }
@@ -128,11 +128,11 @@ class Door {
   root = new THREE.Group(); private lid: THREE.Group;
   constructor() {
     const R = grp(this.root, PL.door), m = mt(), H: Hole = [HOLE.x - HOLE.w, HOLE.x + HOLE.w, HOLE.y0, HOLE.y1], z = HOLE.z; pic(R, skyTex(), 5.2, 5.2, -2.3, -0.9, -1.6, { gain: GAIN });
-    { const B = new Bat(); plate(B, -3, 3, -0.4, 3.6, z - 0.08, z, [H], ["#5a1cc0", "#7c34e4"], m); outline(B.build(R, true), 0.004, 1, true); const Q = new Bat(); plate(Q, H[0] - 0.085, H[1] + 0.085, H[2] - 0.085, H[3] + 0.085, z - 0.02, z + 0.05, [H], SAFF, m, 0.03, 0.02); outline(Q.build(R, true), 0.004, 1, true); }
-    { const B = new Bat(); layer(B, m, 2.42, 4, z, z + 0.05, MV, 0.5, 3, 0.03); layer(B, m, 2.66, 4, z + 0.02, z + 0.08, PINK, 2.0, 3, 0.03); for (const sd of [-1, 1]) for (const y of [1.0, 1.62]) blk(B, sd * 1.0 - 0.34, sd * 1.0 + 0.34, y, y + 0.5, z, z + 0.02, ["#4a14a4", "#6826c8"], 0.03, m); outline(B.build(R, true), 0.004); }
+    { const B = new Bat(); plate(B, -3, 3, -0.4, 3.6, z - 0.08, z, [H], ["#5a1cc0", "#7c34e4"], m); outline(B.build(R, true), 0.004, 1, true); const Q = new Bat(); plate(Q, H[0] - 0.085, H[1] + 0.085, H[2] - 0.085, H[3] + 0.085, z - 0.02, z + 0.05, [H], SAFF, m, 0.03, 0); outline(Q.build(R, true), 0.004, 1, true); }
+    { const B = new Bat(); layer(B, m, 2.06, 4, z, z + 0.05, MV, 0.5, 3, 0.03); layer(B, m, 2.36, 4, z + 0.02, z + 0.08, PINK, 2.0, 3, 0.03); outline(B.build(R, true), 0.004); }
     { const B = new Bat(); layer(B, m, 0.3, 0.72, z, z + 0.04, PINK, 1.2, 3, 0.02); bank(B, m, 0.66, z, z + 0.05, MV, 0.8, 0.03, -0.3, 3); outline(B.build(R, true), 0.004); } lanterns(R, [[0.66, 1.42, 0.12, 0.2]]);
     // the step in front: the violet ones stand on it, its front is the ground of the words
-    { const B = new Bat(); blk(B, -3, 3, -0.4, 0.47, 0.1, 0.6, ["#c0308e", "#e858a8"], 0.02, m); blk(B, -3, 3, 0.44, 0.5, 0.06, 0.63, SAFF, 0.016, m); blk(B, -3, 3, 0.02, 0.08, 0.58, 0.63, SAFF, 0.012, m); for (let i = -4; i <= 4; i++) blk(B, i * 0.46 - 0.21, i * 0.46 + 0.21, -0.8, -0.02, 0.56, 0.64, i % 2 ? DV : MV, 0.02, m); outline(B.build(R, true), 0.004); }
+    { const B = new Bat(); blk(B, -3, 3, -0.4, 0.47, 0.1, 0.6, ["#c0308e", "#e858a8"], 0.02, m); blk(B, -3, 3, 0.44, 0.5, 0.06, 0.63, SAFF, 0.016, m); blk(B, -3, 3, 0.24, 0.29, 0.58, 0.63, SAFF, 0.012, m); for (let i = -4; i <= 4; i++) blk(B, i * 0.46 - 0.21, i * 0.46 + 0.21, -0.8, 0.2, 0.56, 0.64, i % 2 ? DV : MV, 0.02, m); outline(B.build(R, true), 0.004); }
     this.lid = grp(R, [H[0], (H[2] + H[3]) / 2, z + 0.055]); const w = H[1] - H[0], h = H[3] - H[2]; { const B = new Bat(); blk(B, 0, w, -h / 2, h / 2, -0.012, 0.018, ["#5a1cc0", "#7c34e4"], 0.01, m); blk(B, 0.07, w - 0.07, -h / 2 + 0.07, h / 2 - 0.07, 0.01, 0.03, ["#4a14a4", "#6826c8"], 0.01, m); blk(B, 0.0, w, -h / 2, h / 2, -0.032, -0.01, ["#5ac0ff", "#1f86f4"], 0.01, lit()); outline(B.build(this.lid, true), 0.004); }
   }
   update(f: number) { this.lid.rotation.y = THREE.MathUtils.degToRad(-100 * doorAt(f)); void smooth; }
