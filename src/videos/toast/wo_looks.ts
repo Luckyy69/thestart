@@ -14,7 +14,7 @@ const hallL = mk({ lit: [1.36, 1.12, 1.0], shade: [0.6, 0.48, 1.0], lift: [0.04,
 const deskL = mk({ ...hallL, lit: [1.42, 1.12, 0.94], shade: [0.66, 0.46, 0.94] });
 const hatchL = mk({ lit: [1.54, 1.2, 0.84], shade: [0.72, 0.5, 0.92], lift: [0.05, 0.03, 0.07], charTint: [1.05, 1.01, 0.94], sunCol: "#ffe09a", fog: "#6a4ac0" });
 const tiredL = mk({ lit: [1.16, 0.98, 1.06], shade: [0.54, 0.44, 0.98], lift: [0.03, 0.02, 0.1], charTint: [1.0, 0.98, 1.0], sunCol: "#ffdcc0", fog: "#3a3aa0" });
-const nightL = mk({ lit: [0.76, 0.76, 1.14], shade: [0.36, 0.34, 0.86], lift: [0.02, 0.02, 0.1], charTint: [0.94, 0.95, 1.04], sunCol: "#d0d0ff", fog: "#26267a" });
+const nightL = mk({ lit: [0.6, 0.58, 0.98], shade: [0.26, 0.24, 0.7], lift: [0.02, 0.02, 0.1], charTint: [0.86, 0.9, 1.06], sunCol: "#d0d0ff", fog: "#26267a" });
 const E = [-8, 1, 9, 20, 42], flat = (c: string) => [c, c, c, c, c], L = (light: LightPreset, c: string | string[], sat: number, near: number, far: number, sunAz: number, sunEl: number, bounce: C3, min = 6): LookDef => ({ light, sky: { c: typeof c === "string" ? flat(c) : c, e: E }, fog: [light.fog, near, far], sat, bounce, sunAz, sunEl, near: 0.02, shadowMin: min, cardGain: 1.03, pano: [] });
 export const LOOKS: Record<Look, LookDef> = {
   gold: L(goldL, "#ffd08a", 1.2, 14, 160, 142, 20, [0.12, 0.08, 0.06], 6), glory: L(gloryL, "#ffe08a", 1.22, 14, 160, 138, 24, [0.16, 0.11, 0.06], 6),

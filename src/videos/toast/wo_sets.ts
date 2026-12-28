@@ -51,7 +51,7 @@ class Ver {
   update(f: number) { const id = shotAt(f).id, t = atTable(id), k = sunAt(f), s = id === 7 ? 0.8 : 1.04; this.table.visible = t; this.low.visible = !t; this.stand.visible = id === 22; const y = id === 21 || id === 22 ? 1.75 + 0.34 * (k - 0.9) : 1.86; this.sun.scale.setScalar(k * s); this.sun.position.set(id === 7 ? -1.0 : id === 5 ? 0.0 : id === 6 ? -1.0 : id === 2 ? -0.95 : id === 4 ? -1.0 : id === 22 ? 0 : -0.1, y, -7.8); this.sunG.visible = false; const w = Math.sin(f * 0.13); this.far.position.x = 0.03 * w; this.near.position.x = 0.07 * Math.sin(f * 0.13 + 0.8); this.near.position.y = -0.8 + 0.01 * w + (id === 22 ? 0.02 * Math.sin(f * 0.6) : 0); this.patch.position.set(0.5, t ? TAB.y + 0.004 : 0.004, t ? 0.66 : -0.4); this.patch.scale.set(t ? 0.9 : 1.6, t ? 0.42 : 0.8, 1); (this.patch.material as THREE.MeshBasicMaterial).opacity = 0.34; }
 }
 class Hall {
-  root = new THREE.Group(); private glow: Glows; private L: THREE.Vector3[] = [];
+  root = new THREE.Group(); private glow: Glows; private L: THREE.Vector3[] = []; private sign: THREE.Group;
   constructor() {
     const R = grp(this.root, HALL), m = mt(), l = lit(); pic(R, farTex(), 24, 18, -12, -0.1, -12, { gain: 1.0 }); const B = new Bat(), P = new Bat(), Q = new Bat();
     // wings of shelves, one behind the other, up into the violet dark
@@ -61,10 +61,10 @@ class Hall {
     blk(B, -6, 6, -0.16, 0.012, 0.42, 0.5, MUST, 0.012, m); blk(B, -6, 6, -1.4, -0.14, 0.36, 0.46, ["#2c1f88", "#4a38c0"], 0.012, m); blk(B, -6, 6, -1.12, -1.04, 0.42, 0.485, MUST, 0.01, m);
     for (const [x, z, s] of [[-0.86, -1.4, 0.8], [0.86, -1.4, 0.8], [-1.0, -5.4, 1.0], [1.0, -5.4, 1.0]]) { const y = z < -3 ? 3.1 : 2.5; lampOf(B, Q, x, y, z, s, m, l); this.L.push(new THREE.Vector3(x, y - 0.17, z + 0.1)); }
     done(B, R); done(Q, R, false); pics(P, R); // the sign hangs over it all
-    { const S = new Bat(); for (const x of [-1.2, 1.2]) blk(S, x - 0.06, x + 0.06, 3.55, 9, -0.92, -0.86, DEEP, 0.004, m, 1); done(S, R); } pic(R, signTex(), 3.4, 0.72, -1.7, 2.95, -0.8, { clear: true, order: 2, gain: 1.1 });
+    this.sign = grp(R); { const S = new Bat(), R = this.sign; for (const x of [-1.2, 1.2]) blk(S, x - 0.06, x + 0.06, 3.55, 9, -0.92, -0.86, DEEP, 0.004, m, 1); done(S, R); } pic(this.sign, signTex(), 3.4, 0.72, -1.7, 2.95, -0.8, { clear: true, order: 2, gain: 1.1 });
     this.glow = new Glows(R, this.L.map((p) => ({ p, s: 2.1 })), 0.2, true);
   }
-  update(f: number) { this.L.forEach((_p, i) => this.glow.col(i, new THREE.Color("#ffb04a"), 0.42 + 0.03 * Math.sin(f * 0.11 + i))); this.glow.commit(true); }
+  update(f: number) { this.sign.visible = shotAt(f).id === 9; this.L.forEach((_p, i) => this.glow.col(i, new THREE.Color("#ffb04a"), 0.42 + 0.03 * Math.sin(f * 0.11 + i))); this.glow.commit(true); }
 }
 class Desk {
   root = new THREE.Group(); private sp: Speaker; private glow: Glows;
@@ -123,10 +123,10 @@ class Nook {
     for (let i = 0; i < 3; i++) blk(B, -3, 3, i * 0.42 + 0.02, i * 0.42 + 0.43, -1.24, -1.2, i % 2 ? ["#4a34c0", "#5e48d8"] : ["#4430b0", "#5640cc"], 0.01, m, 1); blk(B, -3, 3, 1.28, 1.38, -1.24, -1.12, MUST, 0.014, m); // his own shelf at the right: he leans on its broad side
     blk(B, 0.62, 0.78, 0, 3.5, -0.5, 0.2, COB, 0.02, m); shelf(B, P, 0.86, 2.1, 0.14, -0.2, 3, 0.62, 0.56, 3, m, { ph: 0.9, post: false, pick: (r, c) => (r === 0 && c === 0 ? 12 : (r * 5 + c * 3 + 1) % 12) });
     // the shelves far back at the left, the clock's panel
-    shelf(B, P, -2.2, -0.75, 0.16, -0.95, 2, 0.66, 0.5, 6, m, { ph: 0.72, post: false }); blk(B, -0.86, 0.36, 1.62, 2.84, -1.26, -1.12, DEEP, 0.03, m);
+    shelf(B, P, -2.2, -0.75, 0.16, -0.95, 2, 0.66, 0.5, 6, m, { ph: 0.72, post: false }); blk(B, -0.59, 0.58, 1.62, 2.84, -1.26, -1.12, DEEP, 0.03, m);
     for (const [a, b, c] of [[-1.3, -0.42, ["#3c2ca4", "#5844c8"]], [-0.42, 0.42, ["#5a42cc", "#6e58e0"]]] as [number, number, Rmp][]) blk(B, -3, 3, -0.1, 0, a, b, c, 0.004, m, 1); blk(B, -3, 3, -0.13, 0.012, 0.42, 0.5, MUST, 0.012, m); blk(B, -3, 3, -1.4, -0.12, 0.36, 0.46, ["#2c1f88", "#4a38c0"], 0.012, m); blk(B, -3, 3, -0.74, -0.67, 0.42, 0.49, MUST, 0.01, m); for (let i = 0; i < 7; i++) blk(B, -2.74 + i * 0.8, -2.74 + 0.68 + i * 0.8, -1.5, -0.84, 0.44, 0.495, ["#4430b0", "#6248d8"], 0.02, m, 1);
     lampOf(B, Q, 0.12, 2.98, 0.1, 0.0001, m, this.lampM); { const g = new THREE.CylinderGeometry(0.22, 0.42, 0.22, 4, 1); g.rotateY(Math.PI / 4); B.add(ramp(g.toNonIndexed(), TRS(-1.02, 1.98, -0.2), "#d8452e", "#ff8a4a"), m); blk(Q, -1.24, -0.8, 1.8, 1.87, -0.42, 0.02, ["#ffe28a", "#fff6c8"], 0.01, this.lampM, 1); blk(B, -1.05, -0.99, 2.08, 4.4, -0.23, -0.17, DEEP, 0.004, m, 1); }
-    done(B, R); done(Q, R, false); pics(P, R); pic(R, clockTex(), 0.98, 0.98, -0.74, 1.74, -1.1, { clear: true, order: 1 }); this.hand = grp(R, [-0.25, 2.23, -1.08]); { const D = new Bat(); blk(D, -0.022, 0.022, -0.05, 0.27, 0, 0.02, "#d8302e", 0.004, m, 1); blk(D, -0.045, 0.045, -0.045, 0.045, 0.004, 0.034, INKC, 0.01, m, 1); for (const x of this.hand.children) void x; done(D, this.hand, false); } { const D = new Bat(), S0 = grp(R, [-0.25, 2.23, -1.09]); blk(D, -0.028, 0.028, 0, 0.17, 0, 0.012, INKC, 0.004, m, 1); D.build(S0); S0.rotation.z = 2.1; }
+    done(B, R); done(Q, R, false); pics(P, R); pic(R, clockTex(), 0.98, 0.98, -0.49, 1.74, -1.1, { clear: true, order: 1 }); this.hand = grp(R, [0, 2.23, -1.08]); { const D = new Bat(); blk(D, -0.022, 0.022, -0.05, 0.27, 0, 0.02, "#d8302e", 0.004, m, 1); blk(D, -0.045, 0.045, -0.045, 0.045, 0.004, 0.034, INKC, 0.01, m, 1); for (const x of this.hand.children) void x; done(D, this.hand, false); } { const D = new Bat(), S0 = grp(R, [0, 2.23, -1.09]); blk(D, -0.028, 0.028, 0, 0.17, 0, 0.012, INKC, 0.004, m, 1); D.build(S0); S0.rotation.z = 2.1; }
     this.glow = new Glows(R, [{ p: new THREE.Vector3(-1.02, 1.7, 0.1), s: 3.6 }], 0.1, true);
   }
   update(f: number) { const [, , k] = lookMix(f), n = shotAt(f).id === 19; this.hand.rotation.z = -clockAt(f) - 1.2; this.glow.col(0, new THREE.Color("#ff9a3a"), n ? 0.42 + 0.16 * k : 0.34); this.glow.commit(true); }
