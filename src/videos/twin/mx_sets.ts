@@ -88,7 +88,7 @@ class Hall {
     const put = (g: THREE.Group, a: { p: V3; k: number; yaw: number }) => { g.position.set(...a.p); g.scale.setScalar(a.k); g.rotation.y = a.yaw; };
     const pel = [1, 2, 7, 14].includes(id); this.pel.visible = pel; if (pel) { const dy = id === 7 ? 0.36 * (1 - k1(f, [[BEAT.swing - 2, 0], [BEAT.swing + 7, 1]])) : 0; put(this.pel, scrAt(id, f, 0.5, 0.35 - dy, -1.55)); }
     this.ceil.visible = id === 5; if (id === 5) { const a = scrAt(id, f, 0.5, 0.42, -1.55); a.k *= 1.09; put(this.ceil, a); };
-    this.rails.forEach((r, i) => { r.visible = i === (RK[id] ?? 0); if (r.visible) put(r, scrAt(id, f, 0.5, id === 6 || id === 12 ? 0.764 : 0.742, id === 12 ? -3.7 : id === 6 ? -2.6 : id === 13 ? -1.6 : -1.3)); }); this.patch.forEach((q) => (q.visible = id !== 4));
+    this.rails.forEach((r, i) => { r.visible = i === (RK[id] ?? 0); if (r.visible) put(r, scrAt(id, f, 0.5, id === 6 || id === 12 ? 0.764 : 0.742, id === 4 ? -2.9 : id === 12 ? -3.7 : id === 6 ? -2.6 : id === 13 ? -1.6 : -1.3)); }); this.patch.forEach((q) => (q.visible = id !== 4));
   }
 }
 class Theatre {
