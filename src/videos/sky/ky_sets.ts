@@ -7,7 +7,7 @@ import { blk, Rmp } from "./ky_blk";
 import { ramp } from "./ky_skit";
 import { outline } from "./ky_line";
 import { NOINK } from "../bridge/ink";
-import { pic, skyTex, landTex, partyTex, holeTex, lidTex, terraceTex, airTex, sunTex, patchTex, lightQuad } from "./ky_paint";
+import { pic, skyTex, landTex, partyTex, holeTex, lidTex, terraceTex, airTex, sunTex, patchTex, roundTex, beamTex, upTex, lightQuad } from "./ky_paint";
 const grp = (p: THREE.Object3D, o: V3 = [0, 0, 0]) => { const g = new THREE.Group(); g.position.set(...o); p.add(g); return g; };
 const mt = () => freshMat(0.06), lit = () => freshMat(0.26);
 type Hole = [number, number, number, number];
@@ -17,7 +17,7 @@ const plate = (B: Bat, x0: number, x1: number, y0: number, y1: number, z0: numbe
   const S = new THREE.Shape(), bv = Math.min(0.02, (z1 - z0) * 0.3); rr(S, x0 + bv, x1 - bv, y0 + bv, y1 - bv, r); for (const h of holes) { const H = new THREE.Path(); rr(H, h[0] - bv, h[1] + bv, h[2] - bv, h[3] + bv, hr); S.holes.push(H); }
   B.add(ramp(new THREE.ExtrudeGeometry(S, { depth: z1 - z0 - 2 * bv, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 3, curveSegments: 8 }), new THREE.Matrix4().makeTranslation(0, 0, z0 + bv), c[0], c[1]), m);
 };
-const PLUM: Rmp = ["#48205e", "#74367e"], SAFF: Rmp = ["#e88a24", "#ffc84e"], TEAL: Rmp = ["#0c6474", "#1ea09c"], CORAL: Rmp = ["#c8403c", "#f87a56"], CREAM: Rmp = ["#f4cc90", "#fff2cc"], LAV: Rmp = ["#6a2ab8", "#b478f4"], DV: Rmp = ["#3a1490", "#6a2ad0"], MV: Rmp = ["#7a2cd8", "#b468f8"], PINK: Rmp = ["#c0308e", "#f070b8"], WOOD: Rmp = ["#8a3450", "#b8525a"], DWOOD: Rmp = ["#6a2444", "#96404e"];
+const PLUM: Rmp = ["#48205e", "#74367e"], SAFF: Rmp = ["#e88a24", "#ffc84e"], TEAL: Rmp = ["#0c6474", "#1ea09c"], CORAL: Rmp = ["#c8403c", "#f87a56"], CREAM: Rmp = ["#f4cc90", "#fff2cc"], LAV: Rmp = ["#6a2ab8", "#b478f4"], DV: Rmp = ["#3a1490", "#6a2ad0"], MV: Rmp = ["#7a2cd8", "#b468f8"], PINK: Rmp = ["#c0308e", "#f070b8"], WOOD: Rmp = ["#9a4a3a", "#d07a4e"], DWOOD: Rmp = ["#7a3440", "#b05a48"];
 const glowQ = (p: THREE.Object3D, x: number, y: number, z: number, w: number, h: number, rot = 0, k = 0.3, col = "#ff9a3a", floor = false) => { const q = lightQuad(p, patchTex(), col); q.scale.set(w, h, 1); q.position.set(x, y, z); if (floor) q.rotation.set(-Math.PI / 2, 0, rot); else q.rotation.z = rot; (q.material as THREE.MeshBasicMaterial).opacity = k; return q; };
 /** a broad flat layer of cloud, its top gently wavy, from z0 to z1 */
 const bank = (B: Bat, m: THREE.Material, y: number, z0: number, z1: number, c: Rmp, ph: number, a = 0.022, yb = -2.4, X = 4) => { const S = new THREE.Shape(), n = 100; S.moveTo(-X, yb); S.lineTo(X, yb); for (let i = 0; i <= n; i++) { const x = X - (2 * X * i) / n; S.lineTo(x, y + a * Math.sin(x * 2.1 + ph)); } S.closePath(); B.add(ramp(new THREE.ExtrudeGeometry(S, { depth: z1 - z0, bevelEnabled: false }), new THREE.Matrix4().makeTranslation(0, 0, z0), c[0], c[1]), m); };
@@ -57,12 +57,12 @@ class FlapM {
 class Terrace {
   root = new THREE.Group(); private sheet: Sheet; private flaps: FlapM[]; private party: THREE.Group;
   constructor(private place: "ter" | "ter2") {
-    const R = grp(this.root, PL[place]), m = mt(), two = place === "ter2"; this.party = grp(R); if (!two) { pic(this.party, partyTex(), 8, 8, -4, -0.6, -3.4, { gain: 1.1 }); pic(this.party, terraceTex("a", 1.97, 1.44), 4.8, 0.73, -2.4, 1.34, -2.3, { clear: true, order: 1, gain: 1.06 }); pic(this.party, terraceTex("b", 1.16, 0.5), 4.8, 0.86, -2.4, 0.4, -2.0, { clear: true, order: 1, gain: 1.06 }); }
-    this.sheet = new Sheet(R); this.flaps = (two ? [{ x: -0.78, y: 1.63, h: 0.235 }, { x: -0.14, y: 1.78, h: 0.235 }] : [F0]).map((o) => new FlapM(R, o));
+    const R = grp(this.root, PL[place]), m = mt(), two = place === "ter2"; this.party = grp(R); if (!two) { pic(this.party, partyTex(), 8, 8, -4, -0.6, -3.4, { gain: 1.1 }); pic(this.party, terraceTex("a", 1.97, 1.44), 4.8, 0.73, -2.4, 1.42, -2.3, { clear: true, order: 1, gain: 1.06 }); pic(this.party, terraceTex("b", 1.16, 0.5), 4.8, 0.86, -2.4, 0.4, -2.0, { clear: true, order: 1, gain: 1.06 }); }
+    this.sheet = new Sheet(R); this.flaps = (two ? [{ x: -0.85, y: 1.62, h: 0.2 }, { x: -0.32, y: 1.74, h: 0.2 }] : [F0]).map((o) => new FlapM(R, o));
     pic(R, landTex(two ? "2" : "1", two ? -0.16 : 0), 5.6, 2.4, -2.8, -0.9, -1.4, { clear: true, order: 2, gain: 1.06 });
-    if (!two) { const B = new Bat(), y = PARA.y, z0 = PARA.z0, z1 = PARA.z1; blk(B, -2.4, 2.4, -0.4, y - 0.05, z0 + 0.03, z1 - 0.02, WOOD, 0.02, m); blk(B, -2.4, 2.4, y - 0.08, y, z0, z1, SAFF, 0.02, m); blk(B, -2.4, 2.4, 0.4, 0.46, z1 - 0.03, z1 + 0.01, SAFF, 0.012, m); for (let i = -2; i <= 2; i++) blk(B, i * 0.8 - 0.36, i * 0.8 + 0.36, -0.2, 0.37, z1 - 0.04, z1 + 0.005, DWOOD, 0.02, m);
+    if (!two) { const B = new Bat(), y = PARA.y, z0 = PARA.z0, z1 = PARA.z1; blk(B, -2.4, 2.4, -0.4, y - 0.05, z0 + 0.03, z1 - 0.02, WOOD, 0.02, m); blk(B, -2.4, 2.4, y - 0.08, y, z0, z1, SAFF, 0.02, m); blk(B, -2.4, 2.4, 0.5, 0.55, z1 - 0.03, z1 + 0.01, SAFF, 0.012, m); for (let i = -3; i <= 3; i++) blk(B, i * 0.46 - 0.2, i * 0.46 + 0.2, -0.2, 0.47, z1 - 0.04, z1 + 0.005, DWOOD, 0.02, m);
       // the lavender in its long box in front
-      for (let i = -5; i <= 5; i++) blk(B, i * 0.3 - 0.142, i * 0.3 + 0.142, -0.4, 0.27 + 0.03 * hash2(i, 4), z1 + 0.05, z1 + 0.2, i % 2 ? LAV : ["#8038cc", "#d09aff"], 0.03, m); blk(B, -2.4, 2.4, -0.8, 0.1, z1 + 0.14, z1 + 0.26, TEAL, 0.02, m); blk(B, -2.4, 2.4, 0.08, 0.13, z1 + 0.12, z1 + 0.28, SAFF, 0.012, m); outline(B.build(R, true), 0.004);
+      for (let i = -5; i <= 5; i++) blk(B, i * 0.3 - 0.142, i * 0.3 + 0.142, -0.4, 0.33 + 0.03 * hash2(i, 4), z1 + 0.05, z1 + 0.2, i % 2 ? LAV : ["#8038cc", "#d09aff"], 0.03, m); blk(B, -2.4, 2.4, -0.8, 0.1, z1 + 0.14, z1 + 0.26, TEAL, 0.02, m); blk(B, -2.4, 2.4, 0.08, 0.13, z1 + 0.12, z1 + 0.28, SAFF, 0.012, m); outline(B.build(R, true), 0.004);
       // two broad square posts far left and right, outside the faces
     } else {
       const B = new Bat(); blk(B, -3, 3, -0.4, 0.44, -0.62, -0.42, ["#b0808a", "#e8c0b0"], 0.02, m); blk(B, -3, 3, 0.42, 0.5, -0.66, -0.38, CREAM, 0.02, m); for (let j = 0; j < 2; j++) for (let i = -5; i <= 5; i++) blk(B, i * 0.52 + (j ? 0.26 : 0) - 0.235, i * 0.52 + (j ? 0.26 : 0) + 0.235, 0.03 + j * 0.2, 0.2 + j * 0.2, -0.43, -0.4, (i + j) % 3 ? ["#a87484", "#d8a8a0"] : ["#8a5a88", "#b888a8"], 0.02, m); outline(B.build(R, true), 0.004);
@@ -74,7 +74,7 @@ class Terrace {
 class Air {
   root = new THREE.Group();
   constructor(place: Place, map: THREE.Texture, y: number, L: [number, number, Rmp][], top = 0.0, pz = -3) {
-    const R = grp(this.root, PL[place]), m = mt(); pic(R, map, 8, 9, -4, -2.6 + top, pz, { gain: 1.06 }); const B = new Bat(); L.forEach(([dy, z, c], i) => bank(B, m, y + dy, z - 0.7, z, c, i * 1.7 + 0.4, i ? 0.03 : 0.008)); outline(B.build(R, true), 0.004);
+    const R = grp(this.root, PL[place]), m = mt(); pic(R, map, 8, 9, -4, -2.6 + top, pz, { gain: 1.06 }); const B = new Bat(); L.forEach(([dy, z, c], i) => bank(B, m, y + dy, z - 0.7, z, c, i * 1.7 + 0.4, i ? 0.03 : 0.008)); outline(B.build(R, true), 0.004); if (place === "air") pic(R, beamTex(), 6, 7, -3, -0.6, -1.2, { clear: true, order: 1, gain: 1.1 });
   }
   update(_f: number) { /* still */ }
 }
@@ -82,9 +82,8 @@ class Eye {
   root = new THREE.Group();
   constructor() {
     const R = grp(this.root, PL.eye), m = mt(), z = -1.15, B = new Bat();
-    blk(B, -3, 3, -0.2, 1.58, z - 0.1, z, ["#138a8c", "#2fb8a8"], 0.01, m); blk(B, -3, 3, 1.5, 1.6, z, z + 0.08, CREAM, 0.012, m); blk(B, -3, 3, 1.6, 2.16, z - 0.1, z + 0.02, PLUM, 0.01, m); blk(B, -3, 3, 2.14, 2.22, z, z + 0.1, SAFF, 0.012, m); blk(B, -3, 3, 2.22, 4, z - 0.1, z + 0.05, CORAL, 0.02, m); for (const x of [-1.25, 1.25]) blk(B, x - 0.13, x + 0.13, -0.2, 4, z, z + 0.16, SAFF, 0.02, m); for (const x of [-0.315, 0.315]) blk(B, x - 0.03, x + 0.03, 0.4, 1.52, z, z + 0.05, CREAM, 0.012, m);
-    // broad square lamps along the ceiling
-    const Q = new Bat(), q = lit(); for (const x of [-0.72, 0, 0.72]) { blk(B, x - 0.3, x + 0.3, 2.58, 2.68, z + 0.05, z + 0.3, PLUM, 0.02, m); blk(Q, x - 0.25, x + 0.25, 2.4, 2.6, z + 0.08, z + 0.28, ["#ffd04a", "#fff2b0"], 0.03, q); } outline(B.build(R, true), 0.004); outline(Q.build(R, false), 0.004);
+    blk(B, -3, 3, -0.2, 1.58, z - 0.1, z, ["#138a8c", "#2fb8a8"], 0.01, m); blk(B, -3, 3, 1.5, 1.6, z, z + 0.08, CREAM, 0.012, m); blk(B, -3, 3, 1.6, 2.16, z - 0.1, z + 0.02, PLUM, 0.01, m); blk(B, -3, 3, 2.14, 2.22, z, z + 0.1, SAFF, 0.012, m); blk(B, -3, 3, 2.22, 4, z - 0.1, z + 0.05, CORAL, 0.02, m); for (const x of [-1.25, 1.25]) blk(B, x - 0.13, x + 0.13, -0.2, 4, z, z + 0.16, SAFF, 0.02, m); for (const x of [-0.37, 0.37]) blk(B, x - 0.03, x + 0.03, 0.4, 1.52, z, z + 0.05, CREAM, 0.012, m);
+    blk(B, -3, 3, 2.62, 2.72, z, z + 0.12, SAFF, 0.012, m); outline(B.build(R, true), 0.004);
     // the one long desk
     const D = new Bat(); blk(D, -1.6, 1.6, -0.1, 0.7, -0.5, -0.26, CORAL, 0.02, m); blk(D, -1.6, 1.6, 0.68, 0.77, -0.54, -0.2, SAFF, 0.02, m); for (let i = -2; i <= 2; i++) blk(D, i * 0.63 - 0.28, i * 0.63 + 0.28, 0.12, 0.6, -0.27, -0.235, ["#9a2c4a", "#c8486a"], 0.02, m); blk(D, -1.6, 1.6, -0.1, 0.08, -0.28, -0.22, PLUM, 0.012, m); outline(D.build(R, true), 0.004);
     const G = new Bat(); blk(G, -3.4, 3.4, -0.2, 0, -1.2, 0.36, ["#e0a050", "#ffd890"], 0.01, m); blk(G, -3.4, 3.4, -0.2, 0.012, 0.36, 0.43, SAFF, 0.006, m); blk(G, -3.4, 3.4, -0.2, 0.006, 0.43, 1.05, TEAL, 0.006, m); blk(G, -3.4, 3.4, -0.2, 0.012, 1.05, 1.13, SAFF, 0.006, m); for (let i = -4; i <= 4; i++) blk(G, i * 0.56 - 0.262, i * 0.56 + 0.262, -0.2, 0.008, 1.14, 1.7, i % 2 ? CORAL : PLUM, 0.01, m); outline(G.build(R, false), 0.004); glowQ(R, 0, 0.014, 0.12, 1.3, 0.5, 0, 0.35, "#ffb84a", true);
@@ -102,11 +101,11 @@ class Brain {
   }
   update(f: number) { const on = f > BEAT.stamp; this.a.visible = !on; this.b.visible = on; }
 }
-const lanterns = (R: THREE.Object3D, L: number[][]) => { const B = new Bat(), Q = new Bat(), m = mt(), q = lit(); for (const [x, y, z, s] of L) { blk(B, x - 0.03, x + 0.03, y + s * 0.5, y + 3, z - 0.02, z + 0.02, PINK, 0.005, m); blk(Q, x - s * 0.4, x + s * 0.4, y - s * 0.42, y + s * 0.42, z - s * 0.3, z + s * 0.3, ["#ffa82e", "#fff0a0"], 0.02, q); for (const e of [-1, 1]) blk(B, x - s * 0.48, x + s * 0.48, y + e * s * 0.46 - s * 0.08, y + e * s * 0.46 + s * 0.08, z - s * 0.36, z + s * 0.36, PINK, 0.012, m); } outline(B.build(R, false), 0.004); outline(Q.build(R, false), 0.004); for (const [x, y, z, s] of L) glowQ(R, x, y, z - s * 0.4, s * 2.6, s * 2.6, 0, 0.35, "#ffb040"); };
+const lanterns = (R: THREE.Object3D, L: number[][]) => { const B = new Bat(), Q = new Bat(), m = mt(), q = lit(); for (const [x, y, z, s] of L) { blk(B, x - 0.03, x + 0.03, y + s * 0.5, y + 3, z - 0.02, z + 0.02, PINK, 0.005, m); blk(Q, x - s * 0.4, x + s * 0.4, y - s * 0.42, y + s * 0.42, z - s * 0.3, z + s * 0.3, ["#ffa82e", "#fff0a0"], 0.02, q); for (const e of [-1, 1]) blk(B, x - s * 0.48, x + s * 0.48, y + e * s * 0.46 - s * 0.08, y + e * s * 0.46 + s * 0.08, z - s * 0.36, z + s * 0.36, PINK, 0.012, m); } outline(B.build(R, false), 0.004); outline(Q.build(R, false), 0.004); for (const [x, y, z, s] of L) { const q = lightQuad(R, roundTex(), "#ffa040"); q.scale.set(s * 4.4, s * 4.4, 1); q.position.set(x, y, z - s * 0.4); (q.material as THREE.MeshBasicMaterial).opacity = 0.5; }; };
 class Rise {
   root = new THREE.Group();
   constructor() {
-    const R = grp(this.root, PL.rise), m = mt(); for (const y of [-6.0, -12.2]) { const q = pic(R, skyTex(), 7, 6.4, -3.5, y - 0.6, -1.2, { gain: GAIN }); void q; } pic(R, partyTex(), 9.6, 9.6, -4.8, -1.6, -3.4, { gain: 1.1 });
+    const R = grp(this.root, PL.rise), m = mt(); pic(R, upTex(), 7, 9, -3.5, -9.3, -1.2, { gain: GAIN }); pic(R, partyTex(), 9.6, 9.6, -4.8, -1.6, -3.4, { gain: 1.1 });
     { const B = new Bat(); bank(B, m, 1.24, -1.8, -1.35, MV, 0.4, 0.012, -0.2); bank(B, m, 1.12, -1.34, -1.28, SAFF, 0.4, 0.012, 1.0); bank(B, m, 0.58, -1.0, -0.55, PINK, 1.4, 0.012, -0.2); bank(B, m, 0.46, -0.54, -0.48, SAFF, 1.4, 0.012, 0.3); outline(B.build(R, true), 0.004); }
     // the dance floor lies right on the blue: its edge, then the blue sheet itself, cut through
     { const B = new Bat(); for (let i = -5; i <= 5; i++) for (let k = 0; k < 2; k++) blk(B, i * 0.5 - 0.24, i * 0.5 + 0.24, -0.1, 0, -0.44 + k * 0.42, -0.04 + k * 0.42, (i + k) % 2 ? SAFF : PINK, 0.012, m); blk(B, -4, 4, -0.09, 0.012, 0.38, 0.45, SAFF, 0.012, m); blk(B, -4, 4, -0.46, -0.08, -0.5, 0.42, DV, 0.01, m); layer(B, m, -0.72, -0.45, -1.1, 0.47, ["#6ac8ff", "#c8f0ff"], 0.6); layer(B, m, -0.92, -0.66, -1.15, 0.43, ["#3a9cf4", "#6ac4ff"], 2.4); outline(B.build(R, true), 0.004); }
@@ -130,6 +129,7 @@ class Door {
     const R = grp(this.root, PL.door), m = mt(), H: Hole = [HOLE.x - HOLE.w, HOLE.x + HOLE.w, HOLE.y0, HOLE.y1], z = HOLE.z; pic(R, skyTex(), 5.2, 5.2, -2.3, -0.9, -1.6, { gain: GAIN });
     { const B = new Bat(); plate(B, -3, 3, -0.4, 3.6, z - 0.08, z, [H], ["#5a1cc0", "#7c34e4"], m); outline(B.build(R, true), 0.004, 1, true); const Q = new Bat(); plate(Q, H[0] - 0.085, H[1] + 0.085, H[2] - 0.085, H[3] + 0.085, z - 0.02, z + 0.05, [H], SAFF, m, 0.03, 0.02); outline(Q.build(R, true), 0.004, 1, true); }
     { const B = new Bat(); layer(B, m, 2.42, 4, z, z + 0.05, MV, 0.5, 3, 0.03); layer(B, m, 2.66, 4, z + 0.02, z + 0.08, PINK, 2.0, 3, 0.03); for (const sd of [-1, 1]) for (const y of [1.0, 1.62]) blk(B, sd * 1.0 - 0.34, sd * 1.0 + 0.34, y, y + 0.5, z, z + 0.02, ["#4a14a4", "#6826c8"], 0.03, m); outline(B.build(R, true), 0.004); }
+    { const B = new Bat(); layer(B, m, 0.3, 0.72, z, z + 0.04, PINK, 1.2, 3, 0.02); bank(B, m, 0.66, z, z + 0.05, MV, 0.8, 0.03, -0.3, 3); outline(B.build(R, true), 0.004); } lanterns(R, [[0.66, 1.42, 0.12, 0.2]]);
     // the step in front: the violet ones stand on it, its front is the ground of the words
     { const B = new Bat(); blk(B, -3, 3, -0.4, 0.47, 0.1, 0.6, ["#c0308e", "#e858a8"], 0.02, m); blk(B, -3, 3, 0.44, 0.5, 0.06, 0.63, SAFF, 0.016, m); blk(B, -3, 3, 0.02, 0.08, 0.58, 0.63, SAFF, 0.012, m); for (let i = -4; i <= 4; i++) blk(B, i * 0.46 - 0.21, i * 0.46 + 0.21, -0.8, -0.02, 0.56, 0.64, i % 2 ? DV : MV, 0.02, m); outline(B.build(R, true), 0.004); }
     this.lid = grp(R, [H[0], (H[2] + H[3]) / 2, z + 0.055]); const w = H[1] - H[0], h = H[3] - H[2]; { const B = new Bat(); blk(B, 0, w, -h / 2, h / 2, -0.012, 0.018, ["#5a1cc0", "#7c34e4"], 0.01, m); blk(B, 0.07, w - 0.07, -h / 2 + 0.07, h / 2 - 0.07, 0.01, 0.03, ["#4a14a4", "#6826c8"], 0.01, m); blk(B, 0.0, w, -h / 2, h / 2, -0.032, -0.01, ["#5ac0ff", "#1f86f4"], 0.01, lit()); outline(B.build(this.lid, true), 0.004); }

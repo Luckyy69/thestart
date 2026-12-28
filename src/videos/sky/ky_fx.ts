@@ -1,7 +1,7 @@
 // OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story): round soft puffs only.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, FPS, BEAT, PL, inShot, hash2, smooth, at, shotAt, beeAt, BLUE_PATH, VIOLET_PATH } from "./story";
+import { V3, FPS, BEAT, PL, inShot, hash2, smooth, at, shotAt, beeAt, pinAt, BLUE_PATH, VIOLET_PATH } from "./story";
 import { F, rgba } from "./ky_kit";
 import { camB, ndc, visH } from "./ky_cam";
 import { castOn, headAt, headScr } from "./ky_cast";
@@ -43,14 +43,14 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     }
   };
   const id0 = PL[shotAt(f).place];
-  if (id === 2) { roll(at(id0, 0.35, 1.7, -1.55), 1.6, 0.5, f - BEAT.open, 5, 3, 0.03, 1, "gold"); roll(at(id0, 0.35, 1.5, -1.5), 1.6, 0.45, f - BEAT.shutAll + 1, 8, 3, 0.03, 1, "white"); }
+  if (id === 2) { roll(at(id0, 0.5, 2.05, -1.95), 1.6, 0.5, f - BEAT.open, 5, 3, 0.03, 1, "gold", -1); roll(at(id0, 0.35, 1.5, -1.5), 1.6, 0.45, f - BEAT.shutAll + 1, 8, 3, 0.03, 1, "white"); }
   if (id === 3) roll(at(id0, 0, 0.55, 0.05), 1.3, 0.55, f - BEAT.pop, 11, 4, -0.1, 1.5, "gold");
   if (id === 4) roll(at(id0, 0, -0.14, 0.14), 1.7, 0.36, f - BEAT.land, 7, 4, 0.03, 1, "white");
-  if (id === 5) { for (const [b, x, y, sd] of [[BEAT.bounce, 0.36, 1.3, 1], [BEAT.bounce2, -0.66, 1.72, -1], [BEAT.bounce3, 0.48, 1.86, 1]]) roll(at(id0, x, y, 0.16), 0.1, 0.32, f - b, b, 2, 0.02, 1, "white", sd); }
-  if (id === 6) BEAT.blueHits.forEach((b, i) => { const k = BLUE_PATH[i + 1]; roll(at(id0, k[1] + Math.sign(k[1]) * 0.24 * (Math.abs(k[1]) > 0.3 ? 1 : 0), k[2] + (Math.abs(k[1]) > 0.3 ? 0.2 : k[2] > 1 ? 0.5 : 0), 0.0), 0.12, 0.3, f - b, i, 2, 0.02, 1, "cyan"); });
-  if (id === 7) { BEAT.violetHits.forEach((b, i) => { const k = VIOLET_PATH[i + 1]; roll(at(id0, k[1] * 1.45, k[2] + 0.25, -0.15), 0.12, 0.42, f - b, i, 2, 0.02, 1, "violet"); }); roll(at(id0, 0, 0.75, 0.2), 1.0, 0.6, f - BEAT.more, 9, 4, 0.02, 1, "violet"); }
+  if (id === 5) { for (const [b, x, y, sd] of [[BEAT.bounce, 0.46, 1.62, 1], [BEAT.bounce2, -0.66, 2.02, -1], [BEAT.bounce3, 0.52, 1.72, 1]]) roll(at(id0, x, y, 0.16), 0.1, 0.32, f - b, b, 2, 0.02, 1, "white", sd); }
+  if (id === 6) BEAT.blueHits.forEach((b, i) => { const k = BLUE_PATH[i + 1]; roll(at(id0, k[1] + Math.sign(k[1]) * 0.24 * (Math.abs(k[1]) > 0.3 ? 1 : 0), k[2] + (Math.abs(k[1]) > 0.3 ? 0.2 : k[2] > 1 ? 0.5 : 0), -0.2), 0.12, 0.3, i === 2 ? -1 : f - b, i, 2, 0.02, 1, "cyan"); }); if (id === 6 || id === 7) { const M = id === 7; if (!M || f < BEAT.flood + 6) for (let j = 2; j < 13; j++) { const k = Math.floor(f / 2) * 2 - j * 2 + 2, g = f - k; if (k < (M ? 282 : 240) || k > (M ? BEAT.flood : 281) || g < 2) continue; const v = pinAt(k, M ? VIOLET_PATH : BLUE_PATH), S = M ? v.s : 0.56; pf(at(id0, v.x, v.y + 0.42 * S, -0.45), 0.3 * (1 - g / 28), k / 2, 1 - smooth(g / 26), 0.8, M ? "violet" : "cyan"); } }
+  if (id === 7) { BEAT.violetHits.forEach((b, i) => { const k = VIOLET_PATH[i + 1]; roll(at(id0, k[1] * 1.45, k[2] + 0.25, -0.5), 0.12, 0.42, f - b, i, 2, 0.02, 1, "violet"); }); roll(at(id0, 0, 0.75, -0.5), 1.0, 0.6, f - BEAT.more, 9, 4, 0.02, 1, "violet"); }
   if (id === 9) for (const b of [393, BEAT.terrible + 9, BEAT.jump2 + 9]) roll(at(id0, 0, 0.02, 0.46), 0.55, 0.22, f - b, b, 3, 0.02, 1, "dust");
-  if (id === 10) { roll(at(id0, 0.27, 0.12, 0.12), 1.2, 0.5, f - BEAT.stamp, 13, 4, 0.03, 1, "cyan"); }
+  if (id === 10) { roll(at(id0, 0.3, 0.12, -0.1), 1.2, 0.5, f - BEAT.stamp, 13, 4, 0.03, 1, "cyan"); }
   if (id === 11) roll(at(id0, 0, 0.02, 0.36), 0.5, 0.34, f - BEAT.party, 13, 3, 0.02, 1, "gold");
   if (id === 12) for (const x of [-0.53, 0, 0.53]) roll(at(id0, x, 0.02, 0.2), 0.3, 0.2, f - BEAT.day - 10, 3 + x * 10, 2, 0.02, 1, "gold");
   if (id === 14) { const g = f - BEAT.sigh - 2, b = beeAt(f); if (b && g >= 0 && g < 14) { const u = g / 14; pf(at(b.p, -0.02 + 0.02 * u, -0.17 - 0.14 * u, 0.05), 0.09 + 0.1 * u, 3, Math.min(1, (g + 1) / 3) * (1 - smooth((u - 0.4) / 0.6)), 0.8, "white"); } }

@@ -114,6 +114,7 @@ import { HuhShort, HUH_FRAMES } from "./videos/huh/Huh";
 import { FridgeShort, FRIDGE_FRAMES } from "./videos/fridge/Fridge";
 import { TrainShort, TRAIN_FRAMES } from "./videos/train/Train";
 import { ShockShort, SHOCK_FRAMES } from "./videos/shock/Shock";
+import { SnowShort, SNOW_FRAMES } from "./videos/snow/Snow";
 import { HatShort, HAT_FRAMES } from "./videos/hat/Hat";
 import { SkyShort, SKY_FRAMES } from "./videos/sky/Sky";
 import { TwinShort, TWIN_FRAMES } from "./videos/twin/Twin";
@@ -292,6 +293,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="FridgeShort" component={FridgeShort} durationInFrames={FRIDGE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TrainShort" component={TrainShort} durationInFrames={TRAIN_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShockShort" component={ShockShort} durationInFrames={SHOCK_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="SnowShort" component={SnowShort} durationInFrames={SNOW_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="HatShort" component={HatShort} durationInFrames={HAT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="SkyShort" component={SkyShort} durationInFrames={SKY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TwinShort" component={TwinShort} durationInFrames={TWIN_FRAMES} fps={30} width={1080} height={1920} />

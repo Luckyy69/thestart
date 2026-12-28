@@ -25,6 +25,12 @@ export const pic = (parent: THREE.Object3D, map: THREE.Texture, w: number, h: nu
 
 /** a soft light patch in the shape of a window (additive) */
 export const patchTex = () => canvasTex("kypatch", 256, 256, (g) => { g.fillStyle = "#000"; g.fillRect(0, 0, 256, 256); g.filter = "blur(9px)"; g.fillStyle = "#fff"; g.fillRect(34, 34, 188, 188); g.filter = "none"; });
+/** a round soft light */
+export const roundTex = () => canvasTex("kyround", 256, 256, (g) => { const q = g.createRadialGradient(128, 128, 8, 128, 128, 126); q.addColorStop(0, "#ffffff"); q.addColorStop(0.35, "#8a8a8a"); q.addColorStop(0.7, "#262626"); q.addColorStop(1, "#000000"); g.fillStyle = q; g.fillRect(0, 0, 256, 256); });
+/** the broad sunbeam that carries the platform down: one flat slanted sheet (clear round it), 6 x 7 m */
+export const beamTex = () => tex("beam", 6, 7, 150, -3, -1, (p) => { p.p([[-0.95, 0.2], [0.95, 0.2], [-0.4, 6.2], [-3.4, 6.2]], ["#ffd24acc", "#ffe89ab0", "#fff6d080"], 0); p.p([[-0.5, 0.2], [0.35, 0.2], [-1.4, 6.2], [-2.7, 6.2]], ["#fff0a0c0", "#fffbe0a0"], 0); });
+/** the way up: blue, with many broad cloud sheets (7 x 9 m) */
+export const upTex = () => tex("up", 7, 9, 220, 0, 0, (p) => { grad(p, 0, 9, ["#8ae0ff", "#54bcff", "#2a92f8", "#1a70e8", "#1660d8"]); const W: [string, string, string] = ["#ffffff", "#e2f5ff", "#a8dcfa"], Q: [string, string, string] = ["#7accff", "#5ebaff", "#4eaaf8"]; for (const [a, b, c, d, h, k] of [[-0.4, 3.2, 1.3, 1.7, 0.4, 1], [3.9, 7.4, 2.1, 2.5, 2, 1], [0.8, 2.7, 0.75, 1.0, 1.1, 0], [4.4, 6.6, 1.15, 1.42, 3, 0], [-0.4, 2.9, 3.05, 3.4, 0.2, 0], [3.2, 7.4, 3.85, 4.3, 1.9, 1], [4.3, 7.4, 4.7, 5.05, 1, 0], [-0.4, 3.5, 5.0, 5.5, 2.6, 1], [1.2, 3.0, 5.7, 5.95, 0.6, 0], [3.4, 7.4, 6.3, 6.8, 0.9, 1], [-0.4, 3.0, 7.1, 7.6, 2.2, 1], [4.0, 6.4, 7.7, 8.05, 1.6, 0]]) cloudSheet(p, a, b, c, d, h, k ? Q : W, 0, 0.95); });
 export const barTex = () => canvasTex("kybar", 256, 8, (g) => { const q = g.createLinearGradient(0, 0, 256, 0); for (let i = 0; i <= 16; i++) { const u = i / 16, v = Math.round(255 * Math.pow(Math.sin(u * Math.PI), 2)); q.addColorStop(u, `rgb(${v},${v},${v})`); } g.fillStyle = q; g.fillRect(0, 0, 256, 8); });
 /** an additive quad for the two above */
 export const lightQuad = (parent: THREE.Object3D, map: THREE.Texture, col: string, order = 5) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, color: new THREE.Color(col) })); m.layers.set(NOINK); m.frustumCulled = false; m.renderOrder = order; parent.add(m); return m; };
@@ -54,7 +60,7 @@ const V1: [string, string, string] = ["#d89aff", "#a050f0", "#7a2cd8"], V2: [str
 /** THE VIOLET PARTY behind the blue (8 x 8 m, from -4, -0.6): deep violet above, gold below, broad layered cloud terraces */
 export const partyTex = () => tex("party", 8, 8, 240, -4, -0.6, (p) => { grad(p, 0.2, 5.6, ["#ffd86a", "#ff9a5a", "#f45aa0", "#b43ae8", "#6a1fd8", "#4412b0", "#2e0a86"]); p.glow(0.6, 1.0, 2.8, "#fff0a0", 0.85);
   for (const [a, b, c, d, h, k] of [[-4.2, -0.8, 4.3, 4.75, 0.4, 2], [0.4, 4.2, 4.7, 5.2, 2.0, 2], [-1.6, 2.4, 3.86, 4.24, 1.0, 2], [-4.2, -1.3, 3.0, 3.42, 1.4, 0], [1.2, 4.2, 3.2, 3.6, 3.0, 0], [-2.2, 1.6, 2.5, 2.8, 2.2, 1], [0.6, 4.2, 1.95, 2.3, 0.2, 1], [-4.2, -0.9, 1.7, 2.05, 4.2, 1], [-1.6, 2.2, 1.25, 1.5, 0.8, 3]]) cloudSheet(p, a, b, c, d, h, [V1, V2, V3c, VG][k], 0.012);
-  for (const [x, y, s] of [[-1.75, 3.55, 0.42], [1.75, 3.9, 0.46], [-0.75, 4.5, 0.36], [0.75, 4.75, 0.32], [-2.9, 4.2, 0.5], [2.9, 4.3, 0.5]]) lantern(p, x, y, s, 8); });
+  for (const [x, y, s] of [[-1.3, 2.62, 0.36], [1.32, 2.78, 0.36], [-0.75, 4.5, 0.36], [0.75, 4.75, 0.32], [-2.6, 3.5, 0.5], [2.6, 3.6, 0.5]]) lantern(p, x, y, s, 8); });
 /** what the bee sees through her flap (1 x 1) */
 export const holeTex = () => tex("hole", 1, 1, 512, 0, 0, (p) => { grad(p, 0, 1, ["#ff9a5a", "#f45ab0", "#a838e8", "#5a1cd0", "#3a0ea0"]); cloudSheet(p, -0.1, 0.62, 0.6, 0.74, 1, V1, 0.008); cloudSheet(p, 0.45, 1.1, 0.34, 0.48, 3, V2, 0.008); cloudSheet(p, -0.1, 1.1, -0.05, 0.16, 2, VG, 0.008); lantern(p, 0.2, 0.86, 0.15, 1.1); lantern(p, 0.8, 0.82, 0.19, 1.1); });
 /** the inner side of a flap: violet boards with a gold frame */
