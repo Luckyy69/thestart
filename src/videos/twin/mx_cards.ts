@@ -95,8 +95,8 @@ export const bigCards = (id: number, t: number, cam: CamInfo): Big[] => {
   const w = walkAt(f); if (id === 9 || id === 10) { cut("home", cardHome, Math.PI, 0, 0, 0.74); if (w) cut("walk", [w.p[0], w.hop + 0.05 * Math.abs(Math.sin(w.roll)), w.p[2]], w.th, w.roll, w.sq, 0.8); }
   const x = xAt(f); if (x) card(out, B, "x", [STAGE[0] + TOY.x, TOY.y1 + 0.1 + x.dy, TOY.z + 0.12], [-0.42, -0.06, 0.42, 0.66], x.rot, 1.0, (p) => drawX(p, lt));
   const wr = wrongAt(f); if (wr) cut("wrong", wr.p, 0, wr.roll, wr.sq, 1);
-  for (const b of boardsAt(f)) { if (b.up < 0.02) continue; const h = b.up < 0.999 || b.up > 1.001 ? rk(b.up, 40) : 1, c = rk(Math.max(0.05, Math.abs(Math.cos(b.spin))), 40), a = scrAt(id, f, 0.5 + b.sd * 0.262, 0.3225, -0.9); card(out, B, `board|${b.w}|${h}|${c}`, a.p, [-0.27, -0.06, 0.27, 0.24], 0, a.k * 0.86, (p) => { p.g.save(); p.g.scale(c, Math.max(0.06, h)); drawBoard(p, b.w, lt); p.g.restore(); }); }
+  for (const b of boardsAt(f)) { if (b.up < 0.02) continue; const h = b.up < 0.999 || b.up > 1.001 ? rk(b.up, 40) : 1, c = rk(Math.max(0.05, Math.abs(Math.cos(b.spin))), 40), a = scrAt(id, f, 0.5 + b.sd * 0.262, 0.3225, -1.7); card(out, B, `board|${b.w}|${h}|${c}`, a.p, [-0.27, -0.06, 0.27, 0.24], 0, a.k * 0.86, (p) => { p.g.save(); p.g.scale(c, Math.max(0.06, h)); drawBoard(p, b.w, lt); p.g.restore(); }); }
   arrowsAt(f).forEach((u, i) => { if (u < 0.01) return; const sd = i ? -1 : 1, a = scrAt(id, f, 0.5 - sd * (0.25 + 0.55 * (1 - u)), 0.245, -0.5); card(out, B, "arrow" + i, a.p, [-0.3, -0.21, 0.3, 0.2], 0, a.k * 0.92, (p) => drawArrow(p, i ? "OUT" : "IN", sd, lt)); });
-  const ce = ceilingAt(f); if (ce) { const a = scrAt(id, f, 0.655, 0.172, -0.6); card(out, B, "ceil|" + q(ce), a.p, [-0.68, -0.56, 0.68, 0.56], -0.02, a.k * 0.58, (p) => drawCeil(p, ce, lt)); }
+  const ce = ceilingAt(f); if (ce) { const a = scrAt(id, f, 0.655, 0.172, -1.7); card(out, B, "ceil|" + q(ce), a.p, [-0.68, -0.56, 0.68, 0.56], -0.02, a.k * 0.58, (p) => drawCeil(p, ce, lt)); }
   void thru; void WHITE; return out;
 };

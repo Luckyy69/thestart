@@ -49,16 +49,20 @@ class Sheet {
   }
   /** b = the bulge (m, + = toward the twin), shine 0..1, on 0..1 */
   set(b: number, shine: number, on: number, f: number, y0 = 0.1, y1 = 3.6) {
-    this.g.visible = on > 0.01; if (!this.g.visible) return; const wide = 1 + 1.6 * Math.min(1, Math.abs(b) / 0.27);
+    const ya = Math.max(50, Math.min(130, yawAt(f))) * Math.PI / 180; this.g.position.z = (0.3 * Math.cos(ya)) / Math.sin(ya); this.g.visible = on > 0.01; if (!this.g.visible) return; const wide = 1 + 1.6 * Math.min(1, Math.abs(b) / 0.27);
     this.strips.forEach((s, j) => { const v = (s.m.geometry.getAttribute("position") as THREE.BufferAttribute), al = s.al * on * (j === 2 ? 0.8 + 0.5 * shine : j > 2 ? 0.6 + 0.5 * shine : 1); (s.m.material as THREE.MeshBasicMaterial).opacity = Math.min(1, al); for (let i = 0; i <= this.n; i++) { const y = y0 + ((y1 - y0) * i) / this.n, u = (y - 0.86) / 0.52, e = Math.exp(-(u ** 4) * 0.55), z = -b * e - 0.02 * Math.min(1, Math.abs(b) * 6) * Math.sin(y * 9 + f * 0.9) * e, W = 1 + (wide - 1) * e; v.setXYZ(i * 2, 0, y, z - s.a * W); v.setXYZ(i * 2 + 1, 0, y, z - s.b * W); } v.needsUpdate = true; });
   }
 }
 /** a painted quad right behind the heads, whatever stands in the room (it never hides a hat) */
-const back = (p: THREE.Object3D, map: THREE.Texture, w: number, h: number) => { const m = pic(p, map, w, h, -w / 2, 0, 0, { gain: 1.04 }); const q = m.material as THREE.MeshBasicMaterial; q.depthTest = false; q.depthWrite = false; m.renderOrder = 0.5; return m; };
+const back = (p: THREE.Object3D, map: THREE.Texture, w: number, h: number) => { const m = pic(p, map, w, h, -w / 2, 0, 0, { gain: 1.04 }); const q = m.material as THREE.MeshBasicMaterial; q.depthWrite = false; m.renderOrder = 0.5; return m; };
 /** THE RAIL: the calm ground of the captions; two dresses */
 const RK: Record<number, number> = { 3: 1, 4: 1, 5: 2, 6: 1, 8: 2, 7: 2, 11: 1, 12: 2, 13: 1 };
 const RC: [Rmp, Rmp, Rmp][] = [[["#8e2448", "#c84666"], GREEN, ROSEL], [["#0c5a50", "#178a70"], ROSE, HONEY], [["#3a2490", "#5c40c8"], ["#c8486a", "#ec7c86"], GOLDL], [["#8a2a78", "#c04a8a"], VIO, CORAL]];
-const rail = (p: THREE.Object3D, kind: number) => { const g = grp(p), m = mt(), B = new Bat(), S = kind === 3, K = RC[kind], X = 1.1; blk(B, -X, X, -1.6, -0.02, -0.12, -0.02, K[0], 0.01, m); blk(B, -X, X, -0.045, 0.012, -0.2, 0.02, S ? GOLDL : GOLD, 0.014, m); blk(B, -X, X, -0.235, -0.205, -0.1, 0.008, S ? GOLDL : GOLD, 0.008, m); for (let i = -2; i <= 2; i++) { blk(B, i * 0.3 - 0.13, i * 0.3 + 0.13, -0.56, -0.265, -0.1, -0.004, K[1], 0.012, m); blk(B, i * 0.3 - 0.085, i * 0.3 + 0.085, -0.515, -0.31, -0.1, 0.008, K[2], 0.01, m); } done(B, g, false); return g; };
+const rail = (p: THREE.Object3D, kind: number) => { const g = grp(p), m = mt(), B = new Bat(), S = kind === 3, K = RC[kind], X = 1.1; blk(B, -X, X, -1.6, -0.02, -0.12, -0.02, K[0], 0.01, m); blk(B, -X, X, -0.045, 0.012, -0.2, 0.02, S ? GOLDL : GOLD, 0.014, m); blk(B, -X, X, -0.235, -0.205, -0.1, 0.008, S ? GOLDL : GOLD, 0.008, m); const pn = (x0: number, x1: number, y0: number, y1: number, a: Rmp, b: Rmp) => { blk(B, x0, x1, y0, y1, -0.1, -0.004, a, 0.012, m); blk(B, x0 + 0.04, x1 - 0.04, y0 + 0.04, y1 - 0.04, -0.1, 0.008, b, 0.01, m); };
+  if (kind === 1) { for (let i = -3; i <= 3; i++) for (const j of [0, 1]) { const c = i * 0.42 + (j ? 0.21 : 0); pn(c - 0.2, c + 0.2, -0.39 - j * 0.15, -0.255 - j * 0.15, (i + j) % 2 ? K[1] : ["#c8641e", "#f09a3a"], (i + j) % 2 ? K[2] : ["#f0a83a", "#ffdc7a"]); } }
+  else if (kind === 2) for (let i = -2; i <= 2; i++) { const c = i * 0.5 + 0.25; pn(c - 0.23, c + 0.23, -0.56, -0.265, K[1], ["#f08a5a", "#ffc07a"]); blk(B, c - 0.1, c + 0.1, -0.47, -0.355, -0.1, 0.02, GREEN, 0.01, m); }
+  else if (kind === 3) for (let i = -8; i <= 8; i++) blk(B, i * 0.13 - 0.064, i * 0.13 + 0.064, -0.7, -0.25, -0.1, i % 2 ? 0.0 : 0.012, i % 2 ? VIO : CORAL, 0.012, m);
+  else for (let i = -2; i <= 2; i++) { blk(B, i * 0.3 - 0.13, i * 0.3 + 0.13, -0.56, -0.265, -0.1, -0.004, K[1], 0.012, m); blk(B, i * 0.3 - 0.085, i * 0.3 + 0.085, -0.515, -0.31, -0.1, 0.008, K[2], 0.01, m); } done(B, g, false); return g; };
 
 class Hall {
   root = new THREE.Group(); private mir = new Map<number, Mirror>(); private sheet: Sheet; private right: THREE.Group; private left: THREE.Group; private pel: THREE.Group; private ceil: THREE.Group; private rails: THREE.Group[]; private patch: THREE.Mesh[] = [];
@@ -79,11 +83,11 @@ class Hall {
   update(f: number) {
     const id = shotAt(f).id, M = this.mir.get(id)!; for (const q of this.mir.values()) q.root.visible = q === M; const yaw = yawAt(f), side = SIDE_IDS.includes(id);
     // the wall flies up like a piece of scenery when the lens swings round
-    M.wall.visible = !side || (id === 7 && f < BEAT.swing + 9); M.wall.position.y = id === 7 ? 4.6 * k1(f, [[BEAT.swing, 0], [BEAT.swing + 9, 1]]) : 0; M.glass.visible = !side || yaw < 80; (M.glass.material as THREE.MeshBasicMaterial).opacity = side ? 1 - smooth((yaw - 28) / 12) : 1;
+    M.wall.visible = !side; M.glass.visible = !side || yaw < 80; (M.glass.material as THREE.MeshBasicMaterial).opacity = side ? 1 - smooth((yaw - 28) / 12) : 1;
     this.right.visible = yaw < 0; this.left.visible = yaw >= 0; const s = sheetAt(f); this.sheet.set(s.b, s.shine, s.on, f);
     const put = (g: THREE.Group, a: { p: V3; k: number; yaw: number }) => { g.position.set(...a.p); g.scale.setScalar(a.k); g.rotation.y = a.yaw; };
-    const pel = [1, 2, 7, 14].includes(id); this.pel.visible = pel; if (pel) { const dy = id === 7 ? 0.36 * (1 - k1(f, [[BEAT.swing, 0], [BEAT.swing + 8, 1]])) : 0; put(this.pel, scrAt(id, f, 0.5, 0.35 - dy, -0.85)); }
-    this.ceil.visible = id === 5; if (id === 5) put(this.ceil, scrAt(id, f, 0.5, 0.42, -0.85));
+    const pel = [1, 2, 7, 14].includes(id); this.pel.visible = pel; if (pel) { const dy = id === 7 ? 0.36 * (1 - k1(f, [[BEAT.swing - 2, 0], [BEAT.swing + 7, 1]])) : 0; put(this.pel, scrAt(id, f, 0.5, 0.35 - dy, -1.55)); }
+    this.ceil.visible = id === 5; if (id === 5) { const a = scrAt(id, f, 0.5, 0.42, -1.55); a.k *= 1.09; put(this.ceil, a); };
     this.rails.forEach((r, i) => { r.visible = i === (RK[id] ?? 0); if (r.visible) put(r, scrAt(id, f, 0.5, id === 6 || id === 12 ? 0.764 : 0.742, id === 12 ? -3.7 : id === 6 ? -2.6 : id === 13 ? -1.6 : -1.3)); }); this.patch.forEach((q) => (q.visible = id !== 4));
   }
 }

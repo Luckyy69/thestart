@@ -43,14 +43,13 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     }
   };
   // the boards fall on their backs / stand up again: dust along the gold beam
-  const beam = (sd: number, f0: number, u = 0.22, tn: Tint = "white") => { const g = f - f0; if (g < 0 || g > 22) return; const a = scrAt(id, f, 0.5 + sd * 0.262, 0.318, -0.86); for (let i = 0; i < 6; i++) { const h = (q: number) => hash2(i * 5 + f0, q), k = g / (10 + 5 * h(1)); if (k >= 1) continue; const e = 1 - (1 - k) ** 3, x = ((i - 2.5) / 2.5) * (0.2 + 0.09 * e) * a.k; pf([a.p[0] + Math.cos(a.yaw) * x, a.p[1] + (0.03 + 0.08 * h(2) * e) * a.k, a.p[2] - Math.sin(a.yaw) * x], u * a.k * (0.6 + 0.5 * h(3)) * (0.6 + 0.5 * e), i, 1 - smooth((k - 0.3) / 0.7), 0.7, tn); } };
+  const beam = (sd: number, f0: number, u = 0.22) => { const g = f - f0; if (g < 0 || g > 22) return; const a = scrAt(id, f, 0.5 + sd * 0.262, 0.318, -1.76); for (let i = 0; i < 6; i++) { const h = (q: number) => hash2(i * 5 + f0, q), k = g / (10 + 5 * h(1)); if (k >= 1) continue; const e = 1 - (1 - k) ** 3, x = ((i - 2.5) / 2.5) * (0.2 + 0.09 * e) * a.k; pf([a.p[0] + Math.cos(a.yaw) * x, a.p[1] + (0.03 + 0.08 * h(2) * e) * a.k, a.p[2] - Math.sin(a.yaw) * x], u * a.k * (0.6 + 0.5 * h(3)) * (0.6 + 0.5 * e), i, 1 - smooth((k - 0.3) / 0.7), 0.7, "white"); } };
   if (id === 2) { beam(-1, BEAT.fall + 5); beam(1, BEAT.fall + 8); }
-  if (id === 7) { beam(-1, BEAT.front, 0.15, "gold"); beam(1, BEAT.back, 0.15, "gold"); }
   if (id === 10) roll(at(STAGE, TOY.x, TOY.y1 + 0.12, TOY.z + 0.16), 0.5, 0.24, f - BEAT.xDrops, 9, 3, 0.02, 1, "pink");
-  if (id === 9 || id === 10) BEAT.steps.forEach((e, i) => { const g = f - e - 6, u = Math.min(1, (e + 6 - BEAT.walks) / (BEAT.turns - BEAT.walks)), a = u * Math.PI; roll([cardHome[0] + 0.28 * (1 - Math.cos(a)) + 0.78 * Math.max(0, Math.sin(a)) ** 0.8, 0.02, 0.44 - 1.08 * ((1 - Math.cos(a)) / 2)], 0.2, 0.12, g, i, 2, 0.02, 1, "violet"); });
+  if (id === 9 || id === 10) BEAT.steps.forEach((e, i) => { const g = f - e - 6, u = Math.min(1, (e + 6 - BEAT.walks) / (BEAT.turns - BEAT.walks)), a = u * Math.PI; roll([cardHome[0] + 0.23 * (1 - Math.cos(a)) + 0.7 * Math.max(0, Math.sin(a)) ** 0.8, 0.02, 0.44 - 1.08 * ((1 - Math.cos(a)) / 2)], 0.2, 0.12, g, i, 2, 0.02, 1, "violet"); });
   if (id === 12) roll([0, 0.02, -0.43], 0.5, 0.2, f - BEAT.lands, 5, 3, 0.03, 1, "white");
   // the pop out of the glass: a soft bright cloud low behind him, rolling away to the right
-  if (id === 12) for (let i = 0; i < 9; i++) { const g = f - BEAT.out - Math.floor(i / 3), n = 11 + 4 * hash2(i, 3), k = g / n; if (g < 0 || k >= 1) continue; const e = 1 - (1 - k) ** 3; pf([-0.3, 0.35 + 0.17 * i + 0.1 * e, -0.12 - (0.2 + 0.5 * hash2(i, 5)) * e], 0.3 * (0.6 + 0.6 * e), i, 1 - smooth((k - 0.3) / 0.7), 0.8, i % 2 ? "white" : "cyan"); }
+  if (id === 12) for (let i = 0; i < 7; i++) { const g = f - BEAT.out - (i % 3), n = 11 + 4 * hash2(i, 3), k = g / n; if (g < 0 || k >= 1) continue; const e = 1 - (1 - k) ** 3; pf([-0.3, 0.1 + 0.42 * hash2(i, 7) + 0.12 * e, -0.16 - (0.12 + 0.1 * i) * (0.5 + 0.5 * e)], 0.34 * (0.6 + 0.6 * e), i, 1 - smooth((k - 0.3) / 0.7), 0.8, i % 2 ? "white" : "cyan"); }
   if (id === 14) for (let i = 0; i < 8; i++) { const g = f - BEAT.right + 1, n = 9 + 3 * hash2(i, 3), k = g / n; if (g < 0 || k >= 1) continue; const e = 1 - (1 - k) ** 3, sd = i % 2 ? 1 : -1, a = scrAt(id, f, 0.73 + sd * (0.1 + 0.12 * e) , 0.5 + 0.045 * (i >> 1) + 0.01 * e, 0.62); pf(a.p, 0.17 * (0.6 + 0.6 * e), i, 1 - smooth((k - 0.3) / 0.7), 0.8, "gold"); }
   return out;
 };
