@@ -101,7 +101,7 @@ const CAP_WORDS = WORDS.map((w) => {
   const c = BOUNDS.find((k) => Math.abs(w.s * 30 - k) < 1.5);
   return { ...w, w: w.w.replace(/["“”]/g, ""), s: c !== undefined ? c / 30 + 0.0299 : w.s };
 }).map((w) => {
-  const END: [string, number, number][] = [];   // (a caption ends with its sentence)
+  const END: [string, number, number][] = [["THUNDERCLOUD!", 584, 617]];   // (a caption ends with its sentence)
   let e = w.e; for (const [q, a, b] of END) if (w.w === q && Math.abs(w.s * 30 - a) < 3) e = b / 30 - 0.501;
   for (const B of BOUNDS) if (w.s < B / 30 - 0.005 && w.e <= B / 30 && e + 0.5 > B / 30) e = Math.min(e, B / 30 - 0.501);
   return { ...w, e };

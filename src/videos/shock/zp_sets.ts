@@ -21,7 +21,9 @@ const PLUM: Rmp = ["#48205e", "#74367e"], DPLUM: Rmp = ["#331548", "#54286a"], S
 /** the carpet laid flat: along x (or along z with turn), len metres, its near border towards the lens */
 const carpet = (p: THREE.Object3D, len: number, x: number, z: number, wide = 1.3, turn = 0) => { const t = carpetTex().clone(); t.needsUpdate = true; t.repeat.set(len / 4, 1); const m = pic(p, t, len, wide, -len / 2, -wide / 2, 0, { gain: 1.08 }); m.rotation.set(-Math.PI / 2, 0, turn); m.position.set(x, 0.006, z); return t; };
 /** the next big rug towards the lens: no plain floor in the lowest part of the picture */
-const rug2 = (p: THREE.Object3D, len: number, x: number, z = 1.72) => carpet(p, len, x + 1.3, z, 1.3);
+const rug2 = (p: THREE.Object3D, len: number, x: number, z = 1.72) => { const g = grp(p, [0, 0.012, 0]); return carpet(g, len, x + 1.3, z, 1.3); };
+/** the calm lane between the two rugs: the ground of the words */
+const lane = (p: THREE.Object3D, c: Rmp) => { const B = new Bat(), m = mt(); blk(B, -7, 7, -0.03, 0.011, 0.37, 1.08, CREAM, 0.003, m); blk(B, -7, 7, -0.03, 0.017, 0.405, 1.045, c, 0.003, m); done(B, p, false); };
 /** a long field of evening sun on a floor or a wall */
 const sun = (p: THREE.Object3D, x: number, y: number, z: number, w: number, h: number, floor: boolean, rot: number, k = 0.4, col = "#ff9a3a") => { const q = lightQuad(p, patchTex(), col); q.scale.set(w, h, 1); q.position.set(x, y, z); if (floor) q.rotation.set(-Math.PI / 2, 0, rot); else q.rotation.z = rot; (q.material as THREE.MeshBasicMaterial).opacity = k; return q; };
 /** a broad window in a frame, the cold town behind it (x0 .. x1, y0 .. y1 at z); off = which part of the town */
@@ -41,9 +43,9 @@ class Wall {
       blk(B, -3.2, 3.2, 1.945, 2.62, z, z + 0.1, T.band, 0.012, m); blk(B, -3.2, 3.2, 2.62, 2.69, z, z + 0.16, SAFF, 0.014, m); blk(B, -3.2, 3.2, 2.69, 3.5, z, z + 0.13, CORAL, 0.02, m); done(B, R); }
     sun(R, dx - sd * -0.75 + (sd < 0 ? 0.02 : -0.02), 1.42, z + 0.012, 0.95, 0.95, false, 0.12 * sd, 0.34); sun(R, dx, 2.36, z + 0.112, 1.7, 0.4, false, 0.0, 0.12);
     this.floor = grp(R); { const B = new Bat(); blk(B, -3.4, 3.4, -0.2, 0, -0.6, 3, ["#a85a34", "#e09a50"], 0.01, m); blk(B, -3.4, 3.4, -0.02, 0.004, 0.86, 0.93, SAFF, 0.004, m); blk(B, -3.4, 3.4, -0.02, 0.006, 0.93, 1.6, PLUM, 0.004, m); blk(B, -3.4, 3.4, -0.02, 0.004, 1.6, 1.68, SAFF, 0.004, m); done(B, this.floor, false); }
-    carpet(this.floor, 6.8, 0, 0.17); rug2(this.floor, 6.8, 0); sun(this.floor, -0.6 * -sd, 0.012, 0.1, 1.5, 0.9, true, 0.35, 0.3);
+    carpet(this.floor, 6.8, 0, 0.17); rug2(this.floor, 6.8, 0); lane(this.floor, place === "end" ? TEAL : PLUM); sun(this.floor, -0.6 * -sd, 0.012, 0.1, 1.5, 0.9, true, 0.35, 0.3);
     // the low chest in front: the calm ground of the words; the cat has her own step before it
-    this.bench = grp(R); { const B = new Bat(), y = BENCH.y; blk(B, -2.4, 2.4, -0.4, y - 0.05, BENCH.z0 + 0.03, BENCH.z1 - 0.02, T.bench, 0.02, m); blk(B, -2.4, 2.4, y - 0.075, y, BENCH.z0, BENCH.z1, T.top, 0.02, m); blk(B, -2.4, 2.4, 0.26, 0.31, BENCH.z1 - 0.03, BENCH.z1 + 0.01, T.top, 0.012, m); for (let i = -2; i <= 2; i++) blk(B, i * 0.8 - 0.36, i * 0.8 + 0.36, -0.2, 0.24, BENCH.z1 - 0.04, BENCH.z1 + 0.005, T.inlay, 0.02, m); blk(B, -2.4, 2.4, -0.6, STEP.y, BENCH.z1 + 0.02, STEP.z + 0.16, PLUM, 0.02, m); blk(B, -2.4, 2.4, STEP.y - 0.04, STEP.y, BENCH.z1 + 0.02, STEP.z + 0.18, T.top, 0.014, m); done(B, this.bench); }
+    this.bench = grp(R); { const B = new Bat(), y = BENCH.y; blk(B, -2.4, 2.4, -0.4, y - 0.05, BENCH.z0 + 0.03, BENCH.z1 - 0.02, T.bench, 0.02, m); blk(B, -2.4, 2.4, y - 0.075, y, BENCH.z0, BENCH.z1, T.top, 0.02, m); blk(B, -2.4, 2.4, 0.26, 0.31, BENCH.z1 - 0.03, BENCH.z1 + 0.01, T.top, 0.012, m); for (let i = -2; i <= 2; i++) blk(B, i * 0.8 - 0.36, i * 0.8 + 0.36, -0.2, 0.24, BENCH.z1 - 0.04, BENCH.z1 + 0.005, T.inlay, 0.02, m); blk(B, -2.4, 2.4, -0.6, STEP.y - 0.03, BENCH.z1 + 0.02, STEP.z + 0.16, PLUM, 0.02, m); blk(B, -2.4, 2.4, STEP.y - 0.04, STEP.y, BENCH.z1 + 0.02, STEP.z + 0.18, T.top, 0.014, m); done(B, this.bench); }
     void hash2;
   }
   update(f: number) { const b = this.bon.includes(shotAt(f).id); this.bench.visible = b; this.floor.visible = !b; }
@@ -73,7 +75,7 @@ class Hall {
     { const B = new Bat(); plate(B, -7, 7, -0.1, 4, z - 0.12, z, H, ["#e8922e", "#ffc65a"], m); done(B, R, true, true); const Q = new Bat(); for (const h of H) { plate(Q, h[0] - 0.1, h[1] + 0.1, h[2] - 0.1, h[3] + 0.1, z - 0.02, z + 0.06, [h], CREAM, m, 0.04, 0.03); const cx = (h[0] + h[1]) / 2; blk(Q, cx - 0.03, cx + 0.03, h[2], h[3], z - 0.03, z + 0.03, CREAM, 0.01, m); blk(Q, h[0] - 0.13, h[1] + 0.13, h[2] - 0.13, h[2] - 0.06, z, z + 0.14, SAFF, 0.012, m); } done(Q, R, true, true); }
     { const B = new Bat(); blk(B, -7, 7, 0, 0.74, z, z + 0.04, PLUM, 0.01, m); blk(B, -7, 7, 0.74, 0.81, z, z + 0.06, CREAM, 0.01, m); blk(B, -7, 7, 0, 0.1, z, z + 0.06, DPLUM, 0.01, m); for (let i = -6; i <= 6; i++) blk(B, i * 0.875 - 0.36, i * 0.875 + 0.36, 0.2, 0.64, z + 0.02, z + 0.06, i % 2 ? CORAL : TEAL, 0.02, m); blk(B, -7, 7, 2.5, 2.58, z, z + 0.12, CREAM, 0.012, m); blk(B, -7, 7, 2.58, 3.0, z, z + 0.09, PLUM, 0.012, m); blk(B, -7, 7, 3.0, 4, z, z + 0.2, CORAL, 0.02, m); done(B, R); }
     { const B = new Bat(); blk(B, -7, 7, -0.2, 0, -1.2, 3, ["#a85a34", "#e09a50"], 0.01, m); blk(B, -7, 7, -0.02, 0.005, 0.86, 0.93, SAFF, 0.004, m); blk(B, -7, 7, -0.02, 0.006, 0.93, 1.5, PLUM, 0.004, m); blk(B, -7, 7, -0.02, 0.006, 1.5, 1.6, SAFF, 0.004, m); done(B, R, false); }
-    carpet(R, 14, 0, 0.17); rug2(R, 14, 0); H.forEach((h) => sun(R, h[0] + 0.95, 0.012, -0.05, 1.2, 0.8, true, 0.5, 0.42));
+    carpet(R, 14, 0, 0.17); rug2(R, 14, 0); lane(R, TEAL); H.forEach((h) => sun(R, h[0] + 0.95, 0.012, -0.05, 1.2, 0.8, true, 0.5, 0.42));
   }
   update(_f: number) { /* still: he walks */ }
 }
@@ -138,7 +140,7 @@ class Leap {
   constructor() {
     const R = grp(this.root, PL.leap), m = mt(), z = -0.62;
     { const B = new Bat(); blk(B, -4, 4, -0.2, 5, z - 0.6, z - 0.5, ["#5a2494", "#3a1a7a"], 0.01, m); for (let i = 0; i < 4; i++) { const w = 2.3 - i * 0.42; blk(B, 0.35 - w, 0.35 + w, -0.2, 4.3 - i * 0.62, z - 0.5 + i * 0.05, z - 0.45 + i * 0.05, ([["#6a2aa4", "#4a2090"], ["#8a34b0", "#6a2aa4"], ["#b83e9a", "#8a34b0"], ["#e85a7a", "#c4449a"]] as Rmp[])[i], 0.03, m); } blk(B, 0.56 - 0.64, 0.56 + 0.64, 0, 2.06, z - 0.2, z + 0.12, SAFF, 0.02, m); blk(B, 0.56 - 0.52, 0.56 + 0.52, 0, 1.95, z, z + 0.15, DPLUM, 0.01, m); done(B, R); }
-    { const B = new Bat(); blk(B, -4, 4, -0.2, 0, -1.4, 3, ["#7a3a5a", "#b8604a"], 0.01, m); blk(B, -4, 4, -0.02, 0.005, 0.86, 0.95, SAFF, 0.004, m); blk(B, -4, 4, -0.02, 0.006, 0.95, 1.7, DPLUM, 0.004, m); done(B, R, false); } carpet(R, 8, 0, 0.17); rug2(R, 8, 0);
+    { const B = new Bat(); blk(B, -4, 4, -0.2, 0, -1.4, 3, ["#7a3a5a", "#b8604a"], 0.01, m); blk(B, -4, 4, -0.02, 0.005, 0.86, 0.95, SAFF, 0.004, m); blk(B, -4, 4, -0.02, 0.006, 0.95, 1.7, DPLUM, 0.004, m); done(B, R, false); } carpet(R, 8, 0, 0.17); rug2(R, 8, 0); lane(R, PLUM);
   }
   update(_f: number) { /* still */ }
 }
