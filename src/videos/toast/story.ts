@@ -168,8 +168,8 @@ const wave = (f: number, f0: number, a: number): Let[] => L0().map((_l, i) => { 
 const slam = (f: number, f0: number, from: number, d = 4): [number, number] => { const g = f - f0; if (g < 0) { const u = clamp01((g + d) / d); return [from * (1 - u * u), 0.05]; } return [0.07 * Math.abs(Math.sin(g * 0.6)) * Math.exp(-g / 2.8), -0.1 * Math.exp(-g / 2.6) * Math.cos(g * 0.95)]; };
 export const wordsAt = (f: number): Brd[] => {
   const id = shotAt(f).id, o: Brd[] = [];
-  if (id === 1 || id === 25) { const g = id === 25 ? f - TOTAL : f, wind = g > 3 && g < 9 ? 0.13 * Math.sin(clamp01((g - 3) / 6) * Math.PI) : 0, [, sq] = slam(g, 9, 0, 1), q = g >= 9 ? sq * 1.5 : 0.04 * Math.sin(clamp01((g - 3) / 6) * Math.PI); o.push(BD([-0.062, TAB.y + wind, 0.52], 0.69, 0, { sq: q, rot: 0.012 * Math.sin((g / 24) * Math.PI * 2) + (g >= 9 ? 0.03 * Math.exp(-(g - 9) / 4) * Math.sin(g * 1.1) : 0), L: wave(g, 9, 0.024), legs: 1 })); }
-  if (id === 2) { const [y, sq] = slam(f, 30, 0.2, 3); o.push(BD([-0.37, TAB.y + y, 0.5], 0.56, 1, { sq, L: wave(f, 30, 0.024), rot: 0.02, legs: 1 })); }
+  if (id === 1 || id === 25) { const g = id === 25 ? f - TOTAL : f, wind = g > 3 && g < 9 ? 0.085 * Math.sin(clamp01((g - 3) / 6) * Math.PI) : 0, [, sq] = slam(g, 9, 0, 1), q = g >= 9 ? sq * 1.5 : 0.04 * Math.sin(clamp01((g - 3) / 6) * Math.PI); o.push(BD([-0.062, TAB.y + wind, 0.52], 0.69, 0, { sq: q, rot: 0.012 * Math.sin((g / 24) * Math.PI * 2) + (g >= 9 ? 0.03 * Math.exp(-(g - 9) / 4) * Math.sin(g * 1.1) : 0), L: wave(g, 9, 0.024), legs: 1 })); }
+  if (id === 2) { const [y, sq] = slam(f, 30, 0.1, 3); o.push(BD([-0.37, TAB.y + y, 0.5], 0.56, 1, { sq, L: wave(f, 30, 0.024), rot: 0.02, legs: 1 })); }
   if (id === 3) { const [y, sq] = slam(f, 49, 0.18, 3), L = wave(f, 49, 0.03).map((l, i): Let => [l[0] + [0.02, -0.012, 0.024, -0.016, 0.01][i], l[1] + [0.16, -0.12, 0.1, -0.16, 0.2][i], l[2], l[3]]); o.push(BD([0.09, TAB.y + 0.035 + y, 0.5], 0.62, 2, { sq, L, rot: -0.1 + ring(f, 49, 0.12, 5, 0.7), legs: 1 })); }
   if (id === 4) { const [y, sq] = slam(f, 71, 0.16, 3); o.push(BD([0, TAB.y + y, 0.5], 1.04, 3, { sq, legs: 1, L: L0().map((_l, i): Let => { const w = Math.sin((f - 69) * 0.5 - i * 1.25), k = smooth((f - 72) / 4); return [0, 0.05 * k * Math.cos((f - 69) * 0.5 - i * 1.25), 1 - 0.16 * w * k, 1 + 0.42 * w * k]; }) })); }
   if (id === 5) { const [y, sq] = slam(f, 92, 0.1, 3), k = smooth((f - 95) / 4) * (f < 109 ? 1 : 0.9); o.push(BD([0.03, 1.73 + y, 0.1], 0.74, 4, { sq, rot: 0.03 * Math.sin(f * 0.3), L: L0().map((_l, i): Let => { const p = (f - 90) * 0.42 + i * 2.2; return [0.03 * k * Math.sin(p), 0.3 * k * Math.sin(p * 0.8 + i), 1 - 0.3 * k * Math.max(0, Math.sin(p + 1)), 1 - 0.36 * k * Math.max(0, Math.sin(p + 1))]; }) })); }
@@ -209,7 +209,7 @@ export const toastsAt = (f: number): Tst[] => {
   if (id === 18) { const h = f < BEAT.shutter ? 0.07 * Math.abs(Math.sin((f - 462) * 0.3)) : 0.012 * Math.abs(Math.sin((f - 484) * 0.2)); o.push(TS(at(SPLIT, 0.52, 0.68 + h, -0.5), 0.42, { glow: 1, rot: 0.06 * Math.sin(f * 0.3) * (f < BEAT.shutter ? 1 : 0.4) })); }
   if (id === 17) o.push(TS(at(SPLIT, 0.52, 0.68, -0.5), 0.42, { glow: 1 }));
   if (id === 20) { const g = f - BEAT.launch, k = smooth(g / 5); const W = trolleyAt(f)!; o.push(TS([W.p[0] + (HATCH[0] + 0.42 - W.p[0]) * k, W.p[1] + 0.32 + (1.52 - W.p[1] - 0.32) * k + 0.3 * Math.sin(k * Math.PI), 0.1 - 0.75 * k], 0.36 * (1 + 0.3 * k), { glow: 1, rot: 0.05 * Math.sin(f * 0.7) + k * 0.5 })); }
-  if (id === 21) { const u = clamp01((f - 552) / (BEAT.TOAST - 552)), P = plateAt(f)[0].p; o.push(TS([P[0] + 0.6 * (1 - u ** 4), P[1] + 0.145 + 1.25 * (1 - u * u), P[2]], 0.28, { glow: 1, rot: 0.5 * (1 - u) + ring(f, 560, 0.05, 4, 0.8), sq: ring(f, 560, -0.22, 3, 0.85), lay: 0 })); }
+  if (id === 21) { const u = clamp01((f - 552) / (BEAT.TOAST - 552)), P = plateAt(f)[0].p; o.push(TS([P[0] + 0.72 * (1 - u ** 6), P[1] + 0.145 + 1.25 * (1 - u * u), P[2]], 0.28, { glow: 1, rot: 0.5 * (1 - u) + ring(f, 560, 0.05, 4, 0.8), sq: ring(f, 560, -0.22, 3, 0.85), lay: 0 })); }
   if (id === 22) { const h = (e: number) => 0.62 * Math.sin(clamp01((f - e) / 9) * Math.PI); o.push(TS([0.01, 0.54 + h(574) + h(584), 0.3], 0.28, { glow: 1, rot: 0.06 * Math.sin(f * 0.5) })); }
   return o;
 };
@@ -305,7 +305,7 @@ export const EVENTS: Ev[] = [
   { f: BEAT.hall, kick: 0, id: "HALLREVEAL", in: [9] }, { f: BEAT.worker, kick: 0, id: "WORKER", in: [10] }, { f: 229, kick: 0.8, id: "workerlands", in: [10] }, { f: BEAT.bump, kick: 0.3, id: "trolleybumps", in: [10] },
   { f: BEAT.hears, kick: 0.2, id: "speakercrackles", in: [11] }, { f: BEAT.word, kick: 1, id: "WORDLANDS", in: [11] }, { f: BEAT.spin, kick: 0, id: "legsspin", in: [11] }, { f: BEAT.fetch, kick: 0, id: "RACE", in: [12] }, { f: BEAT.given, kick: 0.8, id: "MEANING", in: [13] },
   ...BEAT.orders.map((f, i) => ({ f: f + 5, kick: 0.25, id: "order" + (i + 1), in: [14] })), ...BEAT.stack.map((f, i) => ({ f, kick: i === 3 ? 1.2 : 0.5, id: "load" + (i + 1), in: [15] })), { f: BEAT.flat + 2, kick: 0.6, id: "PFFFLAT", in: [16] }, { f: BEAT.asleep, kick: 0, id: "asleep", in: [16] },
-  ...BEAT.boards.map((f, i) => ({ f, kick: 0.5, id: "soundin" + (i + 1), in: [17] })), { f: BEAT.meaningHops, kick: 0, id: "meaninghops", in: [18] }, { f: BEAT.shut, kick: 1.3, id: "SHUTTER", in: [18] }, { f: BEAT.home, kick: 0.4, id: "HOME", in: [18] },
+  ...BEAT.boards.map((f, i) => ({ f, kick: 0.25, id: "soundin" + (i + 1), in: [17] })), { f: BEAT.meaningHops, kick: 0, id: "meaninghops", in: [18] }, { f: BEAT.shut, kick: 1.3, id: "SHUTTER", in: [18] }, { f: BEAT.home, kick: 0.4, id: "HOME", in: [18] },
   ...BEAT.ticks.map((f, i) => ({ f, kick: 0, id: "tick" + (i + 1), in: [19] })), { f: BEAT.eyeOpens, kick: 0, id: "eyeopens", in: [19] }, { f: BEAT.shutterUp, kick: 0.5, id: "SHUTTERUP", in: [20] }, { f: BEAT.launch, kick: 0.6, id: "LAUNCH", in: [20] },
   { f: BEAT.TOAST, kick: 1.6, id: "TOASTISTOAST", in: [21] }, { f: BEAT.again3, kick: 0, id: "SUNRISE", in: [22] }, ...BEAT.joyHops.map((f, i) => ({ f: f + 8, kick: 0.4, id: "joyhop" + (i + 1), in: [22] })),
   { f: BEAT.badgeLands, kick: 0.7, id: "badgelands", in: [23] }, { f: BEAT.name, kick: 0.5, id: "NAME", in: [23] }, { f: BEAT.faceFalls, kick: 0, id: "facefalls", in: [23] }, ...BEAT.faces.map((f, i) => ({ f, kick: i ? 0.3 : 0.8, id: "beanface" + (i + 1), in: [24] })), { f: BEAT.tossed, kick: 0, id: "toasttossed", in: [25] },
@@ -334,7 +334,7 @@ const lids = (o: Pose, k: number) => { o.lidL = o.lidR = k; };
 /** THE HOOK as he lives it (g < 0 = the last frames of the film): roaring with fun, his whole body says the word */
 const say = (o: Pose, f: number, a: number, b: number, big = 1) => { if (f >= a && f < b) { o.mouth = "o"; o.mk = 0.75 + 0.6 * big * Math.abs(Math.sin((f - a) * 0.42 + 0.7)); } };
 const ride = (o: Pose, g: number) => {
-  const b = Math.abs(Math.sin((g / 12) * Math.PI)), h = hopA(g, 3, 0.045, 6, 3, 0.1); o.hop += 0.03 * b + h.y; o.sq += 0.02 * Math.cos((g / 6) * Math.PI) + h.sq; o.tilt = -0.09 + 0.07 * Math.sin((g / 24) * Math.PI * 2 + 0.3); o.lean = 0.035 * Math.sin((g / 24) * Math.PI * 2 + 0.6);
+  const b = Math.abs(Math.sin((g / 12) * Math.PI)), h = hopA(g, 3, 0.03, 6, 3, 0.07); o.hop += 0.03 * b + h.y; o.sq += 0.02 * Math.cos((g / 6) * Math.PI) + h.sq; o.tilt = -0.09 + 0.07 * Math.sin((g / 24) * Math.PI * 2 + 0.3); o.lean = 0.035 * Math.sin((g / 24) * Math.PI * 2 + 0.6);
   o.mouth = "grin"; o.mk = 1.6; o.brow = 12 + 2 * b; o.blush = 1.4; o.eyeK = 0.55; o.pupil = 1.08; o.turn = 0.16 + 0.08 * Math.sin(g * 0.13 + 0.4); o.hatY = 0.02 * b + 0.05 * h.y * 8; o.cheek = 0.12; };
 const beanAct = (f: number, p: V3): Pose => {
   const o = P0(p), id = shotAt(f).id; o.sq = 0.005 * Math.sin(f * 0.273); o.hwin = capLitAt(f);
@@ -389,7 +389,7 @@ const FR = (f: number, p: V3, w: number, fy: number, fov = 40, yaw = 0, o: { cy?
 };
 const C = (x: number, y = 0, z = 0): V3 => [x, y, z];
 /** the camera of the hook = the end of the film */
-const CAM1 = (f: number, w: number, yaw = 0, ease?: CK["ease"]) => FR(f, C(0), w, 0.42, 40, yaw, { hy: 1.3, cy: 1.36, sx: -0.06, ease });
+const CAM1 = (f: number, w: number, yaw = 0, ease?: CK["ease"]) => FR(f, C(0), w, 0.434, 40, yaw, { hy: 1.3, cy: 1.36, sx: -0.06, ease });
 const Q2 = (a: number, b: number, o: V3, w0: number, w1: number, fy: number, yaw: number, r: { cy?: number; hy?: number; sx?: number }, yaw1 = yaw): CK[] => [FR(a, o, w0, fy, 40, yaw, r), FR(b, o, w1, fy, 40, yaw1, { ...r, ease: "push" })];
 export const CAMS: Record<number, CK[]> = {
   1: [CAM1(0, 1.28, -3), CAM1(28, 1.25, -1, "push")],
