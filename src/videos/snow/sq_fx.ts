@@ -25,7 +25,7 @@ const cloud = (g: G, v: number, c: Tint) => {
   g.restore();
 };
 export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
-  const out: FxPlace[] = [], f = t * FPS, B = camB(id, Math.max(0, F(t))), tint: Tint = "white"; 
+  const out: FxPlace[] = [], f = Math.round(t * FPS * 1e3) / 1e3, B = camB(id, Math.max(0, F(t))), tint: Tint = "white"; 
   const men = inShot(id).filter((w) => castOn(id, t, w)).map((w) => { const [x, y, r] = headScr(id, t, w); return { x, y, r, d: ndc(B, headAt(id, t, w))[2] }; }).filter((h) => isFinite(h.x));
   /** one cloud (w0 = its width, m; al 1 .. 0 = it shrinks away); NEARER than a head it shrinks smoothly to the room beside that face; the watermark corner stays free */
   const pf = (Pt: V3, w0: number, v = 0, al = 1, flat = 0.8, tn: Tint = tint) => {
@@ -45,13 +45,12 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   // soft puffs where something lands or sinks in: they roll outward along the cover, never at anybody's legs
   const sink = (P: V3, w: number, u: number, f0: number, seed: number, n = 3, tn: Tint = "white") => roll(P, w, u, f - f0, seed, n, 0.05, 1, tn);
   const g = f > 600 ? f - TOTAL : f; if (id === 1) roll(at(PL.sq, 0, 0.9, 0.32), 0.24, 0.2, g - BEAT.plop1, 3, 3, 0.03, 1, "white");
-  if (id === 2) { sink(at(PL.wide, 0.06, 0.52, -0.46), 0.42, 0.3, BEAT.honkIn, 5); sink(at(PL.wide, 0.56, 0.52, -0.46), 0.4, 0.28, BEAT.dingIn, 7); }
+  if (id === 2) { roll(at(PL.wide, 0.04, 0.52, -0.46), 0.42, 0.2, f - BEAT.honkIn, 5, 3, 0.03, 1, "white", -1); roll(at(PL.wide, 0.06, 0.52, -0.46), 0.4, 0.18, f - BEAT.dingIn, 7, 3, 0.03, 1, "white", -1); }
   if (id === 3) { sink(at(PL.sq, 0, 0.9, 0.32), 0.22, 0.16, BEAT.drop3, 4); const X = placeOf("bean", f)!; roll(at(X, 0, 1.62, -0.06), 0.16, 0.13, f - BEAT.flake, 9, 2, 0, 1, "white"); }
   if (id === 5) { sink(at(PL.roofs, 0, 0.98, -0.44), 1.0, 0.55, BEAT.gulp - 1, 11, 5); roll(at(PL.roofs, 0.95, 1.06, -0.66), 0.9, 0.36, f - BEAT.roof, 2, 3, 0, 1, "white"); }
   if (id === 9) { sink(at(PL.roofs, 0.34, 0.94, -0.44), 0.7, 0.26, BEAT.land9, 13); sink(at(PL.roofs, 0.34, 0.94, -0.44), 0.6, 0.22, BEAT.jump9, 14, 2); }
   if (id === 10) roll(at(PL.shaft, 0, 0.74, -0.05), 0.95, 0.3, f - BEAT.cushion, 15, 3, 0, 1, "pink");
-  if (id === 16) roll(at(PL.gate, -0.78, 1.9, 0.02), 0.2, 0.34, f - BEAT.shut, 19, 3, 0, 1, "cyan");
-  if (id === 19) BEAT.hits.forEach((h, i) => roll(at(PL.bounce, [0.78, 0.78, 0.79, 0.19, 0.78, 0.2][i], [0.44, 0.75, 1.05, 1.3, 1.35, 1.74][i], -0.24), 0.36, i === 3 ? 0.34 : 0.2, f - h, 21 + i, 2, 0, 1, "pink"));
+  if (id === 19) BEAT.hits.forEach((h, i) => roll(at(PL.bounce, [0.78, 0.78, 0.79, 0.19, 0.78, 0.2][i], [0.44, 0.75, 1.07, 1.3, 1.38, 1.74][i], -0.24), 0.36, i === 3 ? 0.34 : 0.2, f - h, 21 + i, 2, 0, 1, "pink"));
   if (id === 20) roll(at(PL.tuck, 1.0, 0.9, 0.34), 0.2, 0.2, f - BEAT.tucked, 27, 2, 0.02, 1, "white");
   if (id === 22) { sink(at(PL.sq, 0, 0.9, 0.32), 0.16, 0.11, 632, 31, 2); sink(at(PL.sq, 0, 0.9, 0.32), 0.18, 0.15, BEAT.eaten, 33, 2); }
   return out;
