@@ -1,4 +1,4 @@
-// OWNER: overlays. THE COMMENT BUBBLE (story bubbleAt; BUBBLE_SCR): one calm flat board, WHO SHOCKED YOU? and the round chevron, low on the calm ground under the last laugh; no spoken question.
+// OWNER: overlays. THE COMMENT BUBBLE (story bubbleAt; BUBBLE_SCR): one calm flat board, WHO SHOCKED YOU? and the round chevron, on the calm band over the last laugh; no spoken question.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { bubbleAt, ovOp, ZP_PAL, BUBBLE_SCR, BEAT, FPS } from "./story";

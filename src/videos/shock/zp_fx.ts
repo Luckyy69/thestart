@@ -44,9 +44,8 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   };
   // the poor door smokes softly from its eyebrows (never he)
   const d = doorAt(f); if (d && d.singe > 0.3 && !(id === 16 && f > 542)) for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) { const n = 24, q = (f * 1.0 + i * 8 + (sd > 0 ? 4 : 0)) % n, u = q / n; if (id === 4 && f - q < 110) continue; pf(at(d.p, sd * 0.2 + sd * 0.05 * u + 0.02 * Math.sin(q * 0.4), DR.face + 0.3 + 0.3 * u, 0.06), 0.12 + 0.13 * u, i, Math.min(1, q / 4) * (1 - smooth((u - 0.45) / 0.55)), 0.72, "violet"); }
-  if (id === 1) roll(at(PL.end, 0.06, 0.74, 0.03), 0.3, 0.3, f - BEAT.zap - 3, 5, 3, 0.03, 1, "gold");
   if (id === 6) roll(at(PL.tuft, 0.0, TUFT_Y - 0.02, 0.5), 1.5, 0.3, f - BEAT.stomp, 7, 4, 0.03, 1, "gold");
-  if (id === 15) roll(at(PL.leap, 0.68, 0.02, 0.1), 1.0, 0.55, f - BEAT.once, 11, 4, 0.05, 1, "gold");
+  if (id === 15) roll(at(PL.leap, 0.56, 0.02, 0.1), 1.0, 0.55, f - BEAT.once, 11, 4, 0.05, 1, "gold");
   if (id === 17) roll(at(PL.town, -0.2, 0.62, 0.3), 1.7, 0.4, f - BEAT.thunder, 13, 3, 0.03, 1, "violet");
   const dr = dropAt(f); if (dr && f >= BEAT.dropOff) { const g = f - BEAT.dropOff, k = Math.floor(g / 6.5); if (k > 0) roll(at(dr.p, 0, 0, 0.05), 0.5, 0.2, g - k * 6.5, 3 + k, 2, 0.02, 1, "white"); }
   return out;
