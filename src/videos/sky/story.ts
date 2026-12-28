@@ -367,7 +367,7 @@ export const CAMS: Record<number, CK[]> = {
   6: Q2(240, 282, PL.pin, 2.0, 1.94, 0.47, 0, { hy: 1.3, cy: 1.1 }),
   7: [FR(282, PL.max, 2.3, 0.47, 40, 0, { hy: 1.3, cy: 1.1 }), FR(BEAT.flood, PL.max, 2.3, 0.47, 40, 0, { hy: 1.3, cy: 1.1, ease: "lin" }), FR(BEAT.more + 3, PL.max, 2.46, 0.47, 40, 0, { hy: 1.3, cy: 1.1, ease: "hit" }), FR(340, PL.max, 2.4, 0.47, 40, 0, { hy: 1.3, cy: 1.1, ease: "lin" })],
   8: [FULL(340, PL.ter2, 1.62, 0, { cy: 0.95 }), FULL(385, PL.ter2, 1.55, 0, { cy: 0.95, ease: "push" })],
-  9: [FULL(385, PL.eye, 2.08, 0, { cy: 1.15 }), FULL(446, PL.eye, 1.94, 0, { cy: 1.15, ease: "push" })],
+  9: [FULL(385, PL.eye, 2.1, -5, { cy: 1.15 }), FULL(414, PL.eye, 2.04, -2, { cy: 1.15, ease: "push" }), FULL(426, PL.eye, 1.98, 3.5, { cy: 1.15, ease: "push" }), FULL(446, PL.eye, 1.95, 4.5, { cy: 1.15, ease: "lin" })],
   10: [FULL(446, PL.brain, 1.9, 0, { cy: 0.95 }), FULL(BEAT.stamp - 1, PL.brain, 1.8, 0, { cy: 0.95, ease: "push" }), FULL(BEAT.stamp + 5, PL.brain, 1.94, 0, { cy: 0.95, ease: "hit" }), FULL(499, PL.brain, 1.88, 0, { cy: 0.95, ease: "lin" })],
   11: [],
   12: [FULL(540, PL.dance, 1.64, 0, { cy: 0.6 }), FULL(561, PL.dance, 1.58, 0, { cy: 0.6, ease: "push" })],
