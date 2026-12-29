@@ -149,7 +149,7 @@ export type Sheet = { p: V3; hw: number; h: number; kind: 0 | 1 | 2 | 3; ph: num
 const FL = 0.052;
 export const sheetsAt = (f: number): Sheet[] => {
   const id = shotAt(f).id, out: Sheet[] = [];
-  if (id === 1 || id === 16) { const c = cloudAt(f)!; out.push({ p: at(c.p, 0, 0.032 + c.slit, 0.0), hw: c.hw * 0.87, h: 0.15, kind: 1, ph: 0, tone: 0 }); return out; }
+  if (id === 1 || id === 16) { const c = cloudAt(f)!; out.push({ p: at(c.p, 0, 0.032 + c.slit, -0.012), hw: c.hw * 0.87, h: 0.15, kind: 1, ph: 0, tone: 0 }); return out; }
   if (id === 2) { const t = towerAt(f); let y = t.y + 0.055; t.g.forEach((g, k) => { if (g > 0.012) out.push({ p: at0("ter", t.x, y - 0.02, -0.32), hw: t.hw * 0.93, h: g + 0.05, kind: 2, ph: k, tone: k }); y += g; if (k < 2 && t.g[k + 1] > 0.004) out.push({ p: at0("ter", t.x, y - FL * 0.42, -0.12 + 0.002 * k), hw: t.hw * (0.98 - 0.03 * k), h: FL, kind: 0, ph: k + 1, tone: k }); }); const op = smooth((f - 60) / 22); out.push({ p: at0("ter", t.x, y - 0.023, -0.11), hw: t.hw * 0.87, h: 0.15 + 0.6 * op, kind: 1, ph: 0, tone: 0 }); return out; }
   if (id === 3) { const y = bellyAt(f); out.push({ p: at0("ter2", 0, y + 0.1, -0.35), hw: 1.7, h: 0.42, kind: 2, ph: 1, tone: 0 }, { p: at0("ter2", 0, y, -0.05), hw: 1.7, h: 0.17, kind: 3, ph: 2, tone: 0 }, { p: at0("ter2", 0, y + 0.45, -0.06), hw: 1.7, h: 0.9, kind: 1, ph: 0.5, tone: 0 }); return out; }
   if (id === 4) { out.push({ p: at0("deck", 0, 1.06, -3.45), hw: 2.6, h: 0.14, kind: 0, ph: 1.2, tone: 0 }); return out; }
