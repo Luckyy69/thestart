@@ -287,8 +287,8 @@ const lids = (o: Pose, k: number) => { o.lidL = o.lidR = k; };
 const jolts = (o: Pose, f: number, k = 1) => { o.hop += bumpAt(f); for (const [b, , s0] of foldsIn(f)) { const s = s0 * k, d = f - b; if (d < -4 || d > 16) continue; o.sq += ring(f, b, -0.11 * s, 3.2, 0.85); if (d > 1 && d < 8) o.hop += 4 * 0.035 * s * ((d - 1) / 7) * (1 - (d - 1) / 7); if (d > 0) { const e = Math.exp(-d / 5) * clamp01(d / 2); o.aR = [o.aR[0] + 0.07 * s * e, o.aR[1] + 0.05 * s * e]; o.aL = [o.aL[0] + 0.07 * s * e, o.aL[1] + 0.05 * s * e]; o.shrug += 0.03 * s * e; o.hatY += 0.07 * s * Math.sin(clamp01(d / 9) * Math.PI); o.hatR += 0.07 * s * Math.sin(clamp01(d / 9) * Math.PI) * (b % 2 ? 1 : -1); } } };
 /** THE HOOK as he lives it (g < 0 = the last frames of the film): crouch, spring off, the sheet folds itself, land */
 const hookAct = (o: Pose, g: number) => {
-  const F = [7, 18, 27]; let h = 0, q = 0; for (const b of F) { const d = g - b; if (d > -6 && d <= -1) q -= 0.17 * smooth((d + 6) / 4); if (d > -1 && d < 8) { const u = (d + 1) / 9; h += 4 * 0.06 * u * (1 - u); q += 0.05 * Math.cos(u * Math.PI) ** 2; } if (d >= 8) q += ring(g, b + 8, -0.12, 3, 0.9); }
-  o.hop = h; o.sq = q; const up = clamp01(h / 0.05), dn = clamp01(-q / 0.15); o.turn = 0.1 * Math.sin(g * 0.13); o.look = [T(g, [[-6, 0.3], [-2, 0], [9, 0], [12, 0.6], [17, 0], [22, -0.6], [26, 0]]), 0.62 - 0.9 * up]; o.brow = -9 + 20 * up; o.worry = -13 * (1 - up); o.mouth = up > 0.4 ? "o" : "frown"; o.mk = 1.2; o.cheek = 0.75 * (1 - up); o.eyeK = 0.35 + 0.45 * up; o.aR = [0.1 * up, 0.07 * up]; o.aL = [0.1 * up, 0.07 * up]; o.shrug = 0.05 * dn; o.hatY = 0.015 * up; o.hatR = -0.05 * up; o.tilt = 0.05 * Math.sin(g * 0.3) * up; o.lR = [-0.03 * up, 0.03 * up]; o.lL = [0.03 * up, 0.05 * up]; o.blush = 1.2; lids(o, dn > 0.75 ? 0.2 : 0);
+  const F = [7, 18, 27]; let h = 0, q = 0; for (const b of F) { const d = g - b; if (d > -6 && d <= -1) q -= 0.17 * smooth((d + 6) / 4); if (d > -1 && d < 8) { const u = (d + 1) / 9; h += 4 * 0.045 * u * (1 - u); q += 0.03 * Math.cos(u * Math.PI) ** 2; } if (d >= 8) q += ring(g, b + 8, -0.12, 3, 0.9); }
+  o.hop = h; o.sq = q; const up = clamp01(h / 0.038), dn = clamp01(-q / 0.15); o.turn = 0.1 * Math.sin(g * 0.13); o.look = [T(g, [[-6, 0.3], [-2, 0], [9, 0], [12, 0.6], [17, 0], [22, -0.6], [26, 0]]), 0.62 - 0.9 * up]; o.brow = -9 + 20 * up; o.worry = -13 * (1 - up); o.mouth = up > 0.4 ? "o" : "frown"; o.mk = 1.2; o.cheek = 0.75 * (1 - up); o.eyeK = 0.35 + 0.45 * up; o.aR = [0.1 * up, 0.07 * up]; o.aL = [0.1 * up, 0.07 * up]; o.shrug = 0.05 * dn; o.hatY = 0.015 * up; o.hatR = -0.05 * up; o.tilt = 0.05 * Math.sin(g * 0.3) * up; o.lR = [-0.03 * up, 0.03 * up]; o.lL = [0.03 * up, 0.05 * up]; o.blush = 1.2; lids(o, dn > 0.75 ? 0.2 : 0);
 };
 const beanAct = (f: number, p: V3): Pose => {
   const o = P0(p), id = shotAt(f).id; o.sq = 0.005 * Math.sin(f * 0.273);
@@ -346,20 +346,20 @@ const RIDE = (f: number, w: number, yaw = 0, ease?: CK["ease"], x = 0, fy = 0.70
 const TOPV = (f: number, w: number, ease?: CK["ease"], fy = 0.742, cy = 2.0, x = 0) => FR(f, [x, 0, 0], w, fy, 60, 0, { hy: 0, cy, ease });
 export const CAM_HOOK = (f: number, ease?: CK["ease"]) => TOPV(f, 1.64, ease, 0.752, 2.0);
 export const CAMS: Record<number, CK[]> = {
-  1: [CAM_HOOK(0), TOPV(32, 1.6, "push", 0.752)],
+  1: [CAM_HOOK(0), TOPV(32, 1.7, "push", 0.754)],
   2: [RIDE(32, 2.14, -6, undefined, 0, 0.732), RIDE(61, 2.06, 6, "push", 0, 0.732)],
   3: [TOPV(61, 1.68, undefined, 0.752), TOPV(82, 1.56, "push", 0.752)],
   4: [RIDE(82, 1.86), RIDE(100, 1.78, 0, "push")],
   5: [FR(100, O, 1.62, 0.715, 40, 0, { hy: 0, cy: 0.45 }), FR(108, O, 1.62, 0.715, 40, 0, { hy: 0, cy: 0.45, ease: "lin" }), FR(118, O, 1.66, 0.715, 40, 0, { hy: 0, cy: 0.5, ease: "in" }), FR(128, O, 1.7, 0.715, 40, 0, { hy: 0, cy: 0.6, ease: "in" }), FR(135, O, 1.82, 0.715, 40, 0, { hy: 0, cy: 0.7, ease: "hit" })],
   6: [RIDE(135, 1.82, -8), RIDE(172, 1.72, -4, "push")],
   7: [FR(172, [0.02, 0, 0], 1.7, 0.7, 40, 0, { hy: 0, cy: 0.42 }), FR(206, [0.02, 0, 0], 1.65, 0.7, 40, 0, { hy: 0, cy: 0.42, ease: "push" })],
-  8: [FR(206, [0, 0, 0], 1.7, 0.72, 40, -5, { hy: 0.62, cy: 1.0 }), FR(250, [0, 0, 0], 1.6, 0.72, 40, -2, { hy: 0.62, cy: 1.0, ease: "push" })],
+  8: [FR(206, [0, 0, 0], 1.84, 0.72, 40, -9, { hy: 0.62, cy: 1.0 }), FR(231, [0, 0, 0], 1.76, 0.72, 40, -5, { hy: 0.62, cy: 1.0, ease: "push" }), FR(236, [0, 0, 0], 1.68, 0.72, 40, 0, { hy: 0.62, cy: 1.0, ease: "hit" }), FR(250, [0, 0, 0], 1.65, 0.72, 40, 0, { hy: 0.62, cy: 1.0, ease: "lin" })],
   9: [TOPV(250, 1.66), TOPV(280, 1.56, "push")],
   10: [RIDE(280, 1.86), RIDE(314, 1.78, 0, "push")],
   11: [RIDE(314, 1.78, 9), RIDE(343, 1.68, 5, "push")],
-  12: [RIDE(343, 1.84), RIDE(362, 1.96, 0, "hit")],
+  12: [RIDE(343, 1.88, 9), RIDE(362, 2.0, 5, "hit")],
   13: [RIDE(362, 1.9), RIDE(398, 1.84, 0, "push")],
-  14: [RIDE(398, 1.8, 0, undefined, 0, 0.712, 0.6), RIDE(427, 1.74, 0, "push", 0, 0.712, 0.6)],
+  14: [RIDE(398, 1.86, -10, undefined, 0, 0.712, 0.6), RIDE(427, 1.8, -6, "push", 0, 0.712, 0.6)],
   15: [FR(427, O, 2.26, 0.715, 40, 0, { hy: 0, cy: 0.75 }), FR(443, O, 2.24, 0.715, 40, 0, { hy: 0, cy: 0.75, ease: "lin" }), FR(447, O, 2.14, 0.715, 40, 0, { hy: 0, cy: 0.75, ease: "hit" }), FR(461, O, 2.12, 0.715, 40, 0, { hy: 0, cy: 0.75, ease: "lin" })],
   16: [FR(461, O, 1.7, 0.71, 40, 0, { hy: 0, cy: 0.7 }), FR(479, O, 1.58, 0.71, 40, 0, { hy: 0, cy: 0.7, ease: "push" })],
   17: [FR(479, O, 2.2, 0.715, 40, 0, { hy: 0, cy: 0.75 }), FR(483, O, 2.28, 0.715, 40, 0, { hy: 0, cy: 0.75, ease: "hit" }), FR(494, O, 2.2, 0.715, 40, 0, { hy: 0, cy: 0.75, ease: "lin" })],
