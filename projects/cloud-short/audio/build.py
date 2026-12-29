@@ -78,7 +78,7 @@ def woosh(peak_f, f0, f1, g, lo, hi, p=0.0, name=""):      # a soft air sweep wh
 B_ = C["beats"]; b_ = lambda k: B_[k]
 EV, CUTS, XS = C["events"], C["cuts"], MV["xs"]; SH = {q["id"]: q["a"] for q in C["shots"]}; SH[len(SH) + 1] = TOTAL; E_F = {q["id"]: q["f"] % TOTAL for q in EV}
 HK_, CR_, FA_, WV_, B1_, B2_, FT_, GO_, LA_ = (E_F[k] for k in ("ALLCARSHONK", "STOPSABOVEHIM", "CARFALLSAPART", "BURSTWAVE", "BUMP1", "BUMP2", "FAT", "GO", "LANESHONK"))
-BLOWS = {HK_: 11.5, CR_: 9.9, WV_: 10.2, FT_: 10.6, LA_: 12.6, B1_: 7.6, B2_: 9.4}      # the big blows: so many dB over the median of the bed; the whole sky of cars is the biggest
+BLOWS = {HK_: 11.5, CR_: 9.9, WV_: 10.2, FT_: 10.6, LA_: 12.8, B1_: 7.6, B2_: 9.4}      # the big blows: so many dB over the median of the bed; the whole sky of cars is the biggest
 BIG = [*BLOWS, 0, FA_, GO_]; LAST_ = {0: 3, B1_: 4, FA_: 4, B2_: 6, GO_: 5, LA_: SH[14] - LA_, HK_: SH[3] - HK_, FT_: SH[10] - FT_}      # ... and what else may be loud
 isbig = lambda t_: any(-3 <= cd(t_, q) <= LAST_.get(q, 14) for q in BIG) or LA_ - 3 * BP <= t_ < SH[14]
 def px(who, f): return scr(next((XS[who][int(round(f + k)) % TOTAL] for k in (0, 1, -1, 2, -2) if XS[who][int(round(f + k)) % TOTAL] is not None), 0))      # where on the screen somebody is = where it sounds
@@ -110,7 +110,7 @@ def stack(f, top, chord, g, n_, d=.30, k0=0, low=0.0, air=1.0):
     for i in range(18):
         m = ms[i % len(ms)] if i > 2 else (top, top - 12, top)[i]; far = i % 3 == 2 and i > 2; w = i % 3; x = I.carhorn(m, q, d * q.uniform(.75, 1.1), (1, 0, 2, 0, 1, 3)[i % 6]); x = .45 * nrm(lp(x, 2600)) if far else (1.0 if i < 3 else .62) * x
         side[w].append(at(x, (0 if i < 3 else q.uniform(.004, .022)) + (.045 + .02 * (i % 4) if far else 0)))
-    xs = [add(*s_) for s_ in side]; xs[1] = add(nrm(xs[1]), low * nrm(G.boom(r_(), .8, 43.6)), low * .7 * nrm(I.timp(41, r_(), .5))) if low else xs[1]
+    xs = [lp(add(*s_), 4800) for s_ in side]; xs[1] = add(nrm(xs[1]), low * nrm(G.boom(r_(), .8, 43.6)), low * .7 * nrm(I.timp(41, r_(), .5))) if low else xs[1]
     for w, p_ in ((1, 0), (0, -.8), (2, .8)): S(xs[w], f, g, p_, f"{n_}, {('left', 'middle', 'right')[w]}")
 # ---- THE HOOK: an innocent little cloud ... gets a ticket
 cloud([q * BP for q, _ in MOT], .28, "says good day")
@@ -144,7 +144,7 @@ def groups(L_, d=1.0):                                # [{f, pan}]: everything o
     return [(f, float(np.mean(p)), len(p)) for f, p in o]
 SCP = (65, 67, 69, 72, 74, 77, 79, 81, 84, 86, 89, 91, 93); BU = [q for q in groups(H["sea"]["burst"]) if q[0] - WV_ > .9]; WAVE = []
 S(add(1.2 * nrm(G.boom(r_(), .9, 43.6)), .8 * nrm(I.timp(41, r_(), .5)), *[.42 * hrn(m, .12, k % 3) for k, m in enumerate((60, 65, 69, 72, 77))], *[.40 * at(gm(m, .6), .03 + .012 * k) for k, m in enumerate((72, 77, 81, 84, 89, 93))], .6 * nrm(G.lid(r_(), .8))), WV_, .70, -.3, "TRILLIONS: the first car bursts: DUT-tinggg"); WAVE.append(len(SY) - 1)
-for k, (f, p, n_) in enumerate(BU): m = SCP[min(k + 1, 12)]; S(add(.55 * hrn(m - 12, .06, k % 2), gm(m, .4), .7 * at(gm(m + 5 if (m + 5) % 12 in (0, 2, 5, 7, 9) else m + 7, .3), .028), .4 * tok(3)), f, .28, .8 * p, f"cars burst, wave {k + 1}: da-ting"); WAVE.append(len(SY) - 1)
+for k, (f, p, n_) in enumerate(BU): m = SCP[min(k + 1, 12)]; S(add(.55 * hrn(m - 12, .06, k % 2), gm(m, .2), .7 * at(gm(m + 5 if (m + 5) % 12 in (0, 2, 5, 7, 9) else m + 7, .16), .024), .4 * tok(3)), f, .28, .8 * p, f"cars burst, wave {k + 1}: da-ting"); WAVE.append(len(SY) - 1)
 for k, f in enumerate(H["sea"]["bigDrops"]):
     if not taken(f, .9): S(add(pzz((77, 81, 84, 89)[k]), .8 * nrm(G.bubblet(r_(), (77, 81, 84, 89)[k] - 12, 4)), .4 * gm((77, 81, 84, 89)[k])), f, .26, (-.6, .6, -.5, .5)[k], f"a big drop pops up {k + 1}: pip")
 S(add(*[.6 * gm(m, .6) for m in (77, 81, 84, 89)], .9 * pzz(65), .7 * nrm(G.hopper(r_(), 60, 12, .3)), .5 * THUMP()), E_F["ALLDROPSHOP"], .46, 0, "all of them hop: pa-DING"); S(add(*[.6 * gm(m, .3) for m in (72, 77, 81)], .5 * THUMP(), .5 * pzz(53)), E_F["ALLDROPSHOP"] + 11.5, .28, 0, "and land: ting") if E_F["ALLDROPSHOP"] + 12.5 < SH[6] else None
@@ -174,9 +174,9 @@ for k, (f, w, i) in enumerate(RN): m = (65, 72, 69, 77, 74, 81)[k % 6]; S(add(1.
 for q in C["tags"]:
     if q["word"] == "BEEP!" and not taken(q["from"], 1.2): S(hrn(84, .13, 1), q["from"], .26, .4 if q["from"] < 510 else -.4, "a drop honks politely: BEEP")
 # ---- THREE HUNDRED CARS: the whole sky honks the tune (the horns of the tune itself are in score.py: every note another car)
-stack(LA_, 79, CCH, .92, "THREE HUNDRED CARS: the whole sky honks", .26, 5, 2.3); ILA = len(SY) - 3; stack(LA_ + HB, 88, CCH, .66, "THREE HUNDRED CARS 2", .26, 6); stack(LA_ + 2 * HB, 82, CCH, .62, "THREE HUNDRED CARS 3", .36, 7, .6)
+stack(LA_, 79, CCH, .92, "THREE HUNDRED CARS: the whole sky honks", .26, 5, 2.3); ILA = len(SY) - 3; stack(LA_ + HB, 88, CCH, .80, "THREE HUNDRED CARS 2", .26, 6); stack(LA_ + 2 * HB, 82, CCH, .72, "THREE HUNDRED CARS 3", .36, 7, .6)
 # ---- one DROP
-S(add(fall(96, 84, F(10), .1), .3 * nrm(G.bubblet(r_(), 84, 2))), SH[14], .18, 0, "one last tiny drop: fiuu", "start")
+S(add(fall(96, 84, F(10), .1), .3 * nrm(G.bubblet(r_(), 84, 2))), SH[14], .34, 0, "one last tiny drop: fiuu", "start")
 S(add(gm(77, .7), .8 * nrm(G.felthat(r_(), 1.1)), .5 * pzz(65)), E_F["LASTDROPLANDS"], .34, px("bean", 576), "it lands on his cap: tup-ting"); S(add(pzz(72, .2), .8 * at(pzz(69, .2), .07)), H["last"]["bows"][0], .20, px("bean", 581), "it bows: di-dum")
 S(I.carhorn(77, rng(778), .22, 3), E_F["POLITEBEEP"], .34, px("bean", 586), "and honks once, politely: bip"); IPO = len(SY) - 1
 flies(H["last"]["ticketFlies"][0], H["last"]["TICKET"], "at him"); ticket(E_F["TICKETONBEAN"], .50, "for him")
@@ -193,12 +193,13 @@ for q in EV:                                          # anything the picture add
 def land_(f, w, h): S(add(THUMP(160, 72, .2, .045), .8 * softair(), .5 * nrm(I.woodblock(74 if w == "bean" else 69, r_())), .4 * nrm(G.tick(r_(), 4200, .003))), f, (.26 + .8 * min(h, .15)), px(w, f), f"{w} lands")
 quiet_ = lambda f: CR_ < f < SH[4] or SH[6] <= f < SH[7] or SH[14] <= f < SH[15]      # where the film holds its breath everything small is smaller
 for h in MV["lands"]:
-    if LA_ <= h["f"] < SH[14]: S(add(1.0 * nrm(I.timp(48, r_(), .3)), .8 * THUMP(170, 72, .2, .05), .6 * nrm(I.woodblock(77, r_())), .4 * nrm(G.lid(r_(), 1.5))), h["f"], .75, px(h["who"], h["f"]), f"{h['who']} lands")      # (in the middle of the big tune: a drum stroke of its own)
+    if LA_ <= h["f"] < SH[14]: S(add(1.0 * nrm(I.timp(48, r_(), .3)), .8 * THUMP(170, 72, .2, .05), .6 * nrm(I.woodblock(77, r_())), .4 * nrm(G.lid(r_(), 1.5))), h["f"], 1.5, px(h["who"], h["f"]), f"{h['who']} lands")      # (in the middle of the big tune: a drum stroke of its own)
     elif not taken(h["f"] % TOTAL, 1.0): land_(h["f"] % TOTAL, h["who"], h["h"])
 HEADS = MV["heads"]
 for q in HEADS:
     f, w = q["f"], q["who"]
-    if not taken(f, 1.01): S(add(nrm(G.flap(r_(), .07, 500, 2200)), .4 * nrm(lp(G.tock(r_(), 300, .06), 900)), .6 * tok(5), .5 * nrm(G.tick(r_(), 4600, .002))), f, .14 if quiet_(f) else .85 if LA_ - 1 <= f < SH[14] else .26, px(w, f), f"{w} looks " + ("left" if q["to"] < 0 else "right"))
+    if LA_ - 1 <= f < SH[14] and not taken(f, 1.01): S(add(nrm(I.woodblock(89, r_())), 1.3 * nrm(fades(bp(r_().standard_normal(ns(.08)), 5000, 8800, 2) * np.exp(-tt(.08) / .03), .002, .02)), .4 * tok(9)), f, 2.0, px(w, f), f"{w} looks " + ("left" if q["to"] < 0 else "right"))      # (a bright little flap of feathers that the big horns leave room for)
+    elif not taken(f, 1.01): S(add(nrm(G.flap(r_(), .07, 500, 2200)), .4 * nrm(lp(G.tock(r_(), 300, .06), 900)), .6 * tok(5), .5 * nrm(G.tick(r_(), 4600, .002))), f, .14 if quiet_(f) else .26, px(w, f), f"{w} looks " + ("left" if q["to"] < 0 else "right"))
 for q in MV["blinks"]:                                # ordinary blinks are heard only when nothing else is
     f = q["f"]
     x_ = XS[q["who"]][f]
@@ -469,7 +470,7 @@ chk("THE CLOUD: the same three small bells at the start and at the very end, str
 hz2 = [domf(padz(SY[k][2])[ns(.09):], 0, .10, .94 * I.m2f(m), 1.06 * I.m2f(m)) for k, (_, m) in zip((IHK[1], *IHK[-2:]) if len(IHK) > 4 else IHK, MOT)]; sd_ = [rms(DRYSFX[c][ns(F(HK_)):ns(F(HK_ + 12))]) for c in (0, 1)]
 chk("CARS!: the horns play the cloud's own three notes, much bigger (>= 6 dB over the opening) and on both sides", all(cents(a_, m) < 60 for a_, (_, m) in zip(hz2, MOT)) and top(b3, HK_) > top(b3, 0) + 6 and abs(sd_[0] - sd_[1]) < 3, f"{np.round(hz2).tolist()} Hz, opening {top(b3, 0):.1f} -> horns {top(b3, HK_):.1f} dB, left {sd_[0]:.1f} right {sd_[1]:.1f}")
 hush_ = fine_(b1, E_F["oneeyeopens"] - 3, E_F["oneeyeopens"]); lowf = domf(padz(SY[ICR][2]), .5, .4, 30, 1000)
-chk("CRUSH: one huge low note, then everybody holds his breath (>= 12 dB down after 8 frames), then one tiny horn", lowf < 140 and bl["CRUSH"] - hush_ >= 12 and SY[ITY][3] < .7 * SY[ICR][3] and SY[ITY][0] > CR_ + 6, f"{lowf:.0f} Hz, {bl['CRUSH']:.1f} -> {hush_:.1f} dB, horn at frame {SY[ITY][0]}")
+chk("CRUSH: one huge low note, then everybody holds his breath (>= 12 dB down after 8 frames), then one tiny horn", lowf < 140 and bl["CRUSH"] - hush_ >= 12 and top(b3, SY[ITY][0]) < top(b3, CR_) - 6 and SY[ITY][0] > CR_ + 6, f"{lowf:.0f} Hz, {bl['CRUSH']:.1f} -> {hush_:.1f} dB, horn at frame {SY[ITY][0]}")
 wp = [SY[k][4] for k in WAVE[1:]]; wm = [domf(padz(SY[k][2])[ns(.07):], 0, .12, 300, 3000) for k in WAVE[1:]]; son = notes_(SC["sea"], WV_, SH[6]); cs_ = [cen(b1, SH[3], SH[4]), cen(b1, WV_ + 6, SH[6])]
 chk("TRILLIONS: the horns burst in a wave that runs from left to right and climbs, into a sea of tiny glassy notes (>= 8 onsets a second, far brighter than CRUSH)", len(wp) >= 5 and np.mean(wp[-2:]) > np.mean(wp[:2]) + .5 and np.mean(wm[-3:]) > 1.4 * np.mean(wm[:3]) and son >= 8 and cs_[1] > 1.6 * cs_[0], f"{len(wp) + 1} bursts, notes {np.round(wm).tolist()} Hz, pans {np.round(wp, 1).tolist()}, {son:.1f} onsets/s, centre {np.round(cs_).tolist()} Hz")
 da_ = [notes_(SC["sea"], WV_, SH[6]), notes_(SC["air"], SH[7], SH[8])]; chk("the AIR carries them: a calm glide (fewer than half of the onsets of the sea of drops, and quieter)", da_[1] < .5 * da_[0] and fine_(tot, SH[7], SH[8]) < fine_(tot, WV_, SH[6]), f"{np.round(da_, 1).tolist()} onsets/s, {fine_(tot, WV_, SH[6]):.1f} -> {fine_(tot, SH[7], SH[8]):.1f} dB")
