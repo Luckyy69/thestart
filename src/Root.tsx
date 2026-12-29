@@ -117,6 +117,7 @@ import { ShockShort, SHOCK_FRAMES } from "./videos/shock/Shock";
 import { SnowShort, SNOW_FRAMES } from "./videos/snow/Snow";
 import { RainbowShort, RAINBOW_FRAMES } from "./videos/rainbow/Rainbow";
 import { WaterShort, WATER_FRAMES } from "./videos/water/Water";
+import { CubeShort, CUBE_FRAMES } from "./videos/cube/Cube";
 import { CloudShort, CLOUD_FRAMES } from "./videos/cloud/Cloud";
 import { FoldShort, FOLD_FRAMES } from "./videos/fold/Fold";
 import { HatShort, HAT_FRAMES } from "./videos/hat/Hat";
@@ -300,6 +301,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="SnowShort" component={SnowShort} durationInFrames={SNOW_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RainbowShort" component={RainbowShort} durationInFrames={RAINBOW_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="WaterShort" component={WaterShort} durationInFrames={WATER_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="CubeShort" component={CubeShort} durationInFrames={CUBE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CloudShort" component={CloudShort} durationInFrames={CLOUD_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="FoldShort" component={FoldShort} durationInFrames={FOLD_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="HatShort" component={HatShort} durationInFrames={HAT_FRAMES} fps={30} width={1080} height={1920} />
