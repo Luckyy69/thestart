@@ -1,6 +1,6 @@
 // OWNER: lead (sets). The places of "42 FOLDS to the MOON" in the true world (y = 0 is the top of the block, everything else sinks: story sinkAt): HALL (from the side and from above), TOWN (from above), TOWER, CLOUDS, SPACE, DESK, and THE PAPER BLOCK itself.
 import * as THREE from "three";
-import { shotAt, sinkAt, blockAt, wingsAt, sheetAt, hash2, Place, V3 } from "./story";
+import { shotAt, sinkAt, blockAt, wingsAt, sheetAt, riseAt, hash2, Place, V3 } from "./story";
 import { NOINK } from "../bridge/ink";
 import { Bat, TRS } from "./fq_bat";
 import { freshMat, texMat } from "./fq_mat";
@@ -25,8 +25,8 @@ class Paper {
   root = new THREE.Group(); private b: PBox; private w: { h: THREE.Group; b: PBox }[]; private s: THREE.Group; private sb: PBox;
   constructor() { this.b = new PBox(this.root); this.w = [-1, 1].map(() => { const h = grp(this.root); return { h, b: new PBox(h) }; }); this.s = grp(this.root); this.sb = new PBox(this.s); }
   update(f: number) {
-    const o = blockAt(f), W = wingsAt(f); this.b.g.visible = !!o; if (o) this.b.set(-o.w, o.w, o.y, o.h, o.zb, o.zf);
-    this.w.forEach((q, i) => { const sd = i ? 1 : -1, k = W[i]; q.h.visible = !!o && k < 0.97; if (!o || k >= 0.97) return; const t = 0.022, yb = o.y - Math.max(t, o.h); q.h.position.set(sd * o.w, yb + t, 0); q.h.rotation.z = -sd * k * 2.6; const L = 1.35; q.b.set(sd > 0 ? 0.012 : -L, sd > 0 ? L : -0.012, 0, t, o.zb, o.zf); });
+    const slide = shotAt(f).id === 21, o = slide ? (f >= 617.5 ? { w: 0.86, zf: 0.62, zb: -0.66, y: 0, h: 0.02 } : null) : blockAt(f), W = wingsAt(f); this.b.g.visible = !!o && !slide; if (o) this.b.set(-o.w, o.w, o.y, o.h, o.zb, o.zf);
+    this.w.forEach((q, i) => { const sd = i ? 1 : -1, k = W[i]; q.h.visible = !!o && k < 0.97; if (!o || k >= 0.97) return; const t = 0.022, yb = o.y - Math.max(t, o.h); q.h.position.set(sd * o.w, yb + t, 0); q.h.rotation.z = slide ? 0 : -sd * k * 2.6; if (slide) q.h.position.set(sd * (o.w - 1.35 * k), yb + t - 0.003 * k, 0); const L = 1.35; q.b.set(sd > 0 ? 0.012 : -L, sd > 0 ? L : -0.012, 0, t, o.zb, o.zf); });
     const s = sheetAt(f); this.s.visible = !!s; if (s) { this.s.position.set(...s.p); this.s.rotation.set(s.rx, 0, s.rz); this.sb.set(-s.w, s.w, 0, 0.026, -0.66 * (s.w / 0.86), 0.62 * (s.w / 0.86)); }
   }
 }
@@ -61,7 +61,7 @@ class Clouds implements Sub {
 class Space implements Sub {
   root = new THREE.Group(); private s: THREE.Mesh; private e: THREE.Mesh;
   constructor() { this.s = sky(this.root, "space", -9, 1.05); this.e = pic(this.root, earthTex(), 14, 4, -7, -3.2, -7, { clear: true, order: 1 }); }
-  update(f: number, id: number) { const u = f - shotAt(f).a; this.s.position.x = id === 14 ? 0.7 : id === 13 ? -0.5 : 0; this.s.position.y = 2.4 - 0.006 * u; this.e.position.y = (id === 12 ? -0.75 : id === 4 ? -1.2 : -1.5) - 0.007 * u; this.e.position.x = id === 14 ? -1.2 : id === 13 ? 1.2 : 0; }
+  update(f: number, id: number) { const u = f - shotAt(f).a; this.s.position.x = id === 14 ? 0.7 : id === 13 ? -0.5 : 0; const R = id === 13 ? riseAt(f) : 0; this.s.position.y = 2.4 - 0.006 * u - 0.45 * R; this.e.position.y = (id === 12 ? -0.75 : id === 4 ? -1.2 : -1.5) - 0.007 * u + 0.5 * (id === 13 ? 1 - R : 0); this.e.position.x = id === 14 ? -1.2 : id === 13 ? 1.2 : 0; }
 }
 class Desk implements Sub { root = new THREE.Group(); private d: THREE.Mesh; constructor() { this.d = pic(this.root, deskTex(), 8, 6.4, -4, 0, -3.1, { gain: 1.0 }); } update(_f: number, id: number) { this.d.position.x = id === 7 ? 0.25 : id === 16 ? -0.3 : 0; this.d.position.y = 3.2; } }
 /** the tables: a flat top with one closed contour, a painted front that carries the words: [top y, front z, back z, kind] */
