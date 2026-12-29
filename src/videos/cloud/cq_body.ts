@@ -26,7 +26,7 @@ export const baseAt = (who: Sitter, id: number, t: number): V3 => { const o = t 
  *  about that base (x = 300 + dx * UM, y = 975 - dy * UM). */
 export const seatK = (who: Sitter, id: number, t = -1): Card => {
   const b = baseAt(who, id, t), C = camOf(id, F(Math.max(0, t))).C;
-  return { O: b, S: SEAT_SC * SIZE[who] * growOf(who, Math.max(0, t) * FPS), yaw: Math.atan2(C[0] - b[0], C[2] - b[2]), roll: 0 };
+  return { O: b, S: SEAT_SC * SIZE[who] * growOf(who, Math.round(Math.max(0, t) * FPS * 1000) / 1000), yaw: Math.atan2(C[0] - b[0], C[2] - b[2]), roll: 0 };
 };
 /** the layers' depth offsets (m toward the lens): the legs, the hands in front of the chest (in the car: just in front of the body, so the car still hides them) */
 export const LAP_DZ = 0.025, HAND_DZ = 0.16;
@@ -93,7 +93,7 @@ export const sitAt = (who: Sitter, id: number, t: number, C: V3, lt = -2.3) => {
   const key = `${who}|${id}|${t.toFixed(4)}|${C.map((v) => v.toFixed(4)).join(",")}|${lt}`;
   const hit = memo.get(key);
   if (hit) return hit;
-  const a = actAt(who, t), s = sitState(who, id, Math.round(t * FPS * 1000) / 1000, a.on ? a : { ...a, p: seatAt(who, id) }, FLAT, lt, rimAt(id, t * FPS)[0]);
+  const a = actAt(who, t), s = sitState(who, id, Math.round(t * FPS * 1000) / 1000, a.on ? a : { ...a, p: seatAt(who, id) }, FLAT, lt, rimAt(id, Math.round(t * FPS * 1000) / 1000)[0]);
   memo.set(key, s); if (memo.size > 192) memo.delete(memo.keys().next().value as string);
   return s;
 };

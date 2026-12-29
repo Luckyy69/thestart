@@ -25,7 +25,7 @@ const cloud = (g: G, v: number, c: Tint) => {
   g.restore();
 };
 export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
-  const out: FxPlace[] = [], f = t * FPS, B = camB(id, Math.max(0, F(t))), tint: Tint = "white"; 
+  const out: FxPlace[] = [], f = Math.round(t * FPS * 1000) / 1000, B = camB(id, Math.max(0, F(t))), tint: Tint = "white"; 
   const men = inShot(id).filter((w) => castOn(id, t, w)).map((w) => { const [x, y, r] = headScr(id, t, w); return { x, y, r, d: ndc(B, headAt(id, t, w))[2] }; }).filter((h) => isFinite(h.x));
   /** one cloud (w0 = its width, m; al 1 .. 0 = it shrinks away); NEARER than a head it shrinks smoothly to the room beside that face; the watermark corner stays free */
   const pf = (Pt: V3, w0: number, v = 0, al = 1, flat = 0.8, tn: Tint = tint) => {
@@ -50,7 +50,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 6) { const g = f - BEAT.breath; if (g >= 0 && g < 14) for (let j = 0; j < 3; j++) { const u = clamp01((g - j * 1.5) / 11); if (u > 0) pf(at(id0, 0.13 + 0.12 * u + 0.03 * j, 1.2 + 0.035 * j * u, 0.12), 0.05 + 0.05 * u, j, (1 - smooth((u - 0.35) / 0.65)), 0.8, "white"); } }
   if (id === 8) { roll(at(id0, 0, 0.12, -0.05), 0.5, 0.34, f - BEAT.bump, 7, 3, -0.04, 1.6, "white"); roll(at(id0, 0, 0.2, -0.05), 0.7, 0.42, f - BEAT.bump2, 9, 4, -0.04, 1.8, "white"); }
   if (id === 9) roll(at(id0, 0, 0.35, -0.08), 1.05, 0.6, f - BEAT.fat, 13, 4, -0.05, 1.5, "gold");
-  if (id === 12) { BEAT.cap.forEach((b, i) => { const c = capAt(b, [-0.15, 0.14, -0.005][i]); roll([c[0], c[1], -0.02], 0.1, 0.13, f - b, b, 2, -0.02, 1, "cyan"); }); for (const [x, b] of [[0.35, 493], [0.54, 503], [-0.53, 510]]) roll(at(id0, x, PARA.y, 0.36), 0.12, 0.13, f - b, b, 2, 0.02, 1, "cyan"); }
+  if (id === 12) { BEAT.cap.forEach((b, i) => { const c = capAt(b, [-0.15, 0.14, -0.005][i]); roll([c[0], c[1], -0.02], 0.1, 0.13, f - b, b, 2, -0.02, 1, "cyan"); }); for (const [x, b] of [[0.3, 493], [0.485, 503], [-0.5, 510]]) roll(at(id0, x, PARA.y, 0.36), 0.12, 0.13, f - b, b, 2, 0.02, 1, "cyan"); }
   if (id === 14) { const c = capAt(BEAT.lands, -0.02); roll([c[0], c[1], -0.02], 0.18, 0.2, f - BEAT.lands, 4, 2, -0.02, 1, "cyan"); }
   return out;
 };

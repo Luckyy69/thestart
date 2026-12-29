@@ -9,7 +9,7 @@ export const still = (q: Pose): Act => ({ ...q, p: [...q.p], look: [...q.look], 
 const isF = (w: Who) => (FOLKS as Who[]).includes(w);
 const heavy = (who: Who, o: Act, f: number) => { if (!isF(who)) return; const hk = hookSide(f), g = wrapF(f); if (hk ? g - 1 < C0 : f - 1 < lastCut(who, f)) return; const q = poseAt(who, (hk ? frameOf(g - 1) : f - 1) / FPS); if (q.on) { o.sq = 0.6 * o.sq + 0.4 * q.sq; o.lean = 0.6 * o.lean + 0.4 * q.lean; } };
 const base = (who: Who, t: number): Act => {
-  const o = still(poseAt(who, t)); if (!o.on) return o; heavy(who, o, t * FPS); if (!isF(who)) return o;
+  const o = still(poseAt(who, t)); if (!o.on) return o; heavy(who, o, Math.round(t * FPS * 1000) / 1000); if (!isF(who)) return o;
   // the SAME round white eyes in every shot; the far eye never slides off the head; the leading shoulder comes up with the turn
   o.wide = Math.max(0.62, o.wide); const T = Math.abs(o.turn); if (T > 0.5) o.turn = Math.sign(o.turn) * (0.5 + 0.45 * (T - 0.5));
   o.bend = Math.max(-0.17, Math.min(0.17, o.bend)); o.aR[1] += 0.02 * Math.max(0, o.turn); o.aL[1] += 0.02 * Math.max(0, -o.turn); return o;
@@ -25,7 +25,7 @@ export const actAt = (who: Who, t: number): Act => {
   const key = who + t.toFixed(4), hit = memo.get(key); if (hit) return hit;
   const o = base(who, t); let out = o;
   if (o.on) {
-    const f = t * FPS, hk = hookSide(f), g = hk ? wrapF(f) : f, c0 = hk ? C0 : lastCut(who, f);
+    const f = Math.round(t * FPS * 1000) / 1000, hk = hookSide(f), g = hk ? wrapF(f) : f, c0 = hk ? C0 : lastCut(who, f);
     const [hl, hy] = spring((i) => { if (g - i < c0) return null; const a = base(who, (hk ? frameOf(g - i) : g - i) / FPS); return a.on ? a : null; });
     out = { ...o, hl, hy: Math.max(-1, Math.min(1.4, hy * (1 - o.fly) + 1.25 * o.fly)) };
   }
