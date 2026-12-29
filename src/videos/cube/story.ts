@@ -163,7 +163,7 @@ export const cubesAt = (f: number): Cube[] => {
   if (id === 13 && f >= BEAT.pop - 1) { const u = clamp01((f - BEAT.pop) / (BEAT.fly - BEAT.pop)), l = f > BEAT.fly ? ((f - BEAT.fly) / 4) : 0; return [CU("pr", at0("press", 0, 1.42, -0.1), 0.3 * T(f, [[BEAT.pop - 1, 0.6], [BEAT.pop + 1, 1.12], [BEAT.pop + 3, 1]]), { hop: 0.05 * Math.sin(u * Math.PI) + 0.4 * l * l, sq: ring(f, BEAT.pop, 0.12, 2, 1) + 0.12 * l, cheer: 1, warm: 0.8, ph: f })]; }
   if (id === 14) { const d = f < BEAT.land14 ? 1.5 * ((BEAT.land14 - f) / 5) ** 1.6 : 0, c = hopS(f, BEAT.cheer14, 9, 0.06); return [CU("la", at0("land", -0.1, TY, 0.2), 0.4, { hop: d + c[0], sq: ring(f, BEAT.land14, -0.18, 3, 0.9) + 0.6 * c[1] + (d ? 0.08 : 0), lid: ring(f, BEAT.land14 + 2, 0.12, 4, 0.8), cheer: T(f, [[389, 0], [BEAT.cheer14, 1]]), warm: 0.6, look: [T(f, [[388, 0.4], [391, -0.6], [394, 0]]), 0], ph: f })]; }
   if (id === 15) { const [h, q] = hopS(f, 428, BEAT.thud - 428, 0.07, 4); return [CU("ti", at0("dune", 0.27, 0.66 - trayAt(f), 0.12), 0.17, { hop: h, sq: q * 0.9 + 0.01 * Math.sin(f * 0.4), cheer: win(f, 420, 446, 3, 3), look: [-0.6, -0.3], warm: 0.5, ph: f })]; }
-  if (id === 16) { const [x, y] = scaleAt(f).R; return [CU("sc", at0("scale", x - 0.17, y, 0.02), 0.17, { sq: ring(f, BEAT.slam16, -0.16, 3, 0.9), hop: f < BEAT.slam16 ? 0.02 * Math.abs(Math.sin(f * 0.4)) : 0, cheer: f > BEAT.slam16 ? 1 : 0.3, look: [-0.8, f < 488 ? 0.4 : -0.6], warm: 0.5, ph: f })]; }
+  if (id === 16) { const [x, y] = scaleAt(f).R; return [CU("sc", at0("scale", x - 0.19, y, 0.02), 0.2, { sq: ring(f, BEAT.slam16, -0.16, 3, 0.9), hop: f < BEAT.slam16 ? 0.02 * Math.abs(Math.sin(f * 0.4)) : 0, cheer: f > BEAT.slam16 ? 1 : 0.3, look: [-0.8, f < 488 ? 0.4 : -0.6], warm: 0.5, ph: f })]; }
   if (id === 20) { const [h, q] = hopS(f, 591, 8, 0.035); return [CU("pr", at0("proud", -0.02, TY, 0.2), 0.25, { hop: h, sq: 0.6 * q, cheer: T(f, [[583, 0], [592, 1]]), warm: 0.6, ph: f })]; }
   if (id === 21) { const L = BEAT.light21; let n = 0; L.forEach((q, i) => { if (f >= q) n = i + 1; }); const h = [hopS(f, BEAT.jump21, 9, 0.05), hopS(f, BEAT.jump21b, 9, 0.05)]; return [CU("sc", at0("sci", 0.24, TY, 0.12), 0.62, { lit: 5, cheer: 1, warm: 0.35 + 0.13 * n, hop: h[0][0] + h[1][0], sq: 0.4 * (h[0][1] + h[1][1]) + L.reduce((a, q) => a + ring(f, q, 0.02, 2, 1), 0), lid: 0.18 * Math.abs(Math.sin((f - 606) * 0.42)) * stepOf(f, 605, 608) * (1 - stepOf(f, 627, 631)), ph: f })]; }
   return out;
@@ -188,7 +188,7 @@ export const ponyAt = (f: number): Pony | null => {
   if (id === 16) { // on top of the growing pile; then in a wide arc to the cube
     const s = scaleAt(f), top = rowsTop(f), n = BEAT.rows.filter((q) => f >= q).length, F0 = BEAT.slam16 + 1, F1 = BEAT.ponyLands, u = clamp01((f - F0) / (F1 - F0)), a: V3 = at0("scale", s.L[0], top, -0.06), o = PO(a, 0.44, { feet: 1, look: [0.95, n > 4 ? 0.5 : 0.1], lid: 0.28 });
     BEAT.rows.forEach((q) => { o.sq += ring(f, q + 2, -0.06, 2.4, 0.95); }); o.sq += br; if (f < F0) return o;
-    const y0 = s.L1 + rowsH(8), Q = at0("scale", 0.85, s.R[1], 0.03), x0 = PL.scale[0] + s.L[0]; o.p = [x0 + (Q[0] - x0) * u, y0 + (Q[1] - y0) * u + 4 * 0.86 * u * (1 - u), 0.03]; o.roll = -0.42 * Math.sin(u * Math.PI) ; o.look = [u < 1 ? 0.6 : -0.95, u < 0.5 ? -0.5 : 0.5]; o.lid = u < 1 ? 0 : 0.28; o.brow = u < 1 ? 1.8 : 0.4; o.sq = u < 1 ? 0.06 : ring(f, F1, -0.16, 3, 0.9); o.ear = -0.8 * Math.sin(u * Math.PI); return o; }
+    const y0 = s.L1 + rowsH(8), Q = at0("scale", 0.965, s.R[1], 0.03), x0 = PL.scale[0] + s.L[0]; o.p = [x0 + (Q[0] - x0) * u, y0 + (Q[1] - y0) * u + 4 * 0.86 * u * (1 - u), 0.03]; o.roll = -0.42 * Math.sin(u * Math.PI) ; o.look = [u < 1 ? 0.6 : -0.95, u < 0.5 ? -0.5 : 0.5]; o.lid = u < 1 ? 0 : 0.28; o.brow = u < 1 ? 1.8 : 0.4; o.sq = u < 1 ? 0.06 : ring(f, F1, -0.16, 3, 0.9); o.ear = -0.8 * Math.sin(u * Math.PI); return o; }
   if (id === 20) return PO(at0("proud", 0.5, TY - 0.02, 0.02), 0.44, { look: [-0.95, 0.5], sq: br, roll: 0.05, lid: Math.max(0.28, lidEnv(f, 595, 1, 1, 1.5)), mouth: "purse", hop: 0.02 * Math.sin(clamp01((f - 587) / 5) * Math.PI) });
   return null;
 };
@@ -235,11 +235,11 @@ export const BLOWS = [BEAT.push[0] + 2, BEAT.push[1] + 2, BEAT.push[2] + 2, 361,
 export const STAGE_Y = 1.42;
 
 // ================================================================ THE BALANCE ================================================================
-export const PYR = { w: 0.098, h: 0.092, n: 10 };
+export const PYR = { w: 0.091, h: 0.092, n: 10 };
 export const rowsH = (n: number) => n * PYR.h;
 /** the balance: the middle of each tray [x, y] and its tilt; the left tray sinks a little with every row; the slam turns everything round */
 export const scaleAt = (f: number): { L: [number, number]; R: [number, number]; L1: number } => {
-  const n = BEAT.rows.filter((q) => f >= q + 2).length, last = Math.max(0, ...BEAT.rows.filter((q) => f >= q + 2).map((q) => q + 2)), y0 = 1.3 - 0.03 * n + (last ? ring(f, last, -0.012, 3, 0.9) : 0), k = f < BEAT.slam16 - 3 ? 0 : T(f, [[BEAT.slam16 - 3, 0], [BEAT.slam16, 1], [BEAT.slam16 + 2, 0.93], [BEAT.slam16 + 5, 1]]), L1 = 1.5; return { L: [-0.52, y0 + (L1 - y0) * k], R: [0.78, 1.3 + 0.02 * n + (0.76 - 1.3 - 0.02 * n) * k], L1 };
+  const n = BEAT.rows.filter((q) => f >= q + 2).length, last = Math.max(0, ...BEAT.rows.filter((q) => f >= q + 2).map((q) => q + 2)), y0 = 1.41 - 0.03 * n + (last ? ring(f, last, -0.012, 3, 0.9) : 0), k = f < BEAT.slam16 - 3 ? 0 : T(f, [[BEAT.slam16 - 3, 0], [BEAT.slam16, 1], [BEAT.slam16 + 2, 0.93], [BEAT.slam16 + 5, 1]]), L1 = 1.55; return { L: [-0.59, y0 + (L1 - y0) * k], R: [0.82, 1.41 + 0.02 * n + (0.76 - 1.41 - 0.02 * n) * k], L1 };
 };
 /** row i of the pyramids: [how far it still is to the left, its foot above the tray] (m): it slides in under the pony; undefined = not yet there */
 export const rowAt = (f: number, i: number): [number, number] | undefined => { const q = BEAT.rows[i], a = f - q; if (a < -5) return undefined; const j = f >= BEAT.slam16 ? 0.05 * Math.sin(clamp01((f - BEAT.slam16 - 0.4 * i) / 8) * Math.PI) * (0.4 + i * 0.12) : 0; const u = clamp01((a + 5) / 7); return [-1.25 * (1 - u) ** 1.6, i * PYR.h + 0.02 * Math.sin(u * Math.PI) + j]; };
@@ -258,7 +258,7 @@ export const inShot = (id: number): Who[] => ([8, 9, 11].includes(id) ? [] : ["b
 /** where everybody stands at frame f (undefined = not in this picture) */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const id = shotAt(f).id; if (!inShot(id).includes(w)) return undefined;
-  switch (id) { case 2: return at0("swirl", -0.46, 0); case 3: return at0("swirl", -0.34, 0); case 4: return at0("atoms", 0, 0); case 5: return at0("cab", -0.46, 0); case 6: return at0("inbox", T(f, [[177, 0.16], [181, 0.02], [186, 0.02], [190, -0.03]]), T(f, [[177, -0.34], [181, 0]]), -0.35); case 7: return at(TOP, -0.42, 0, 0); case 10: return at(TOP, 0, 0, 0); case 12: case 13: return at0("press", 0, -0.3, 0.1); case 14: return at0("land", 0.4, 0); case 15: return at0("dune", -0.31, 0); case 16: return at0("scale", 0.19, 0, 0.1); case 17: return at0("blue", T(f, [[508, 0.02], [532, -0.02]]), 0); case 18: return at0("blue2", -0.27, 0); case 19: return at0("relax", -0.27, 0); case 20: return at0("proud", -0.02, 0); case 21: return at0("sci", -0.42, 0); default: return at0("hook", -0.32, 0); }
+  switch (id) { case 2: return at0("swirl", -0.46, 0); case 3: return at0("swirl", -0.34, 0); case 4: return at0("atoms", 0, 0); case 5: return at0("cab", -0.46, 0); case 6: return at0("inbox", T(f, [[177, 0.16], [181, 0.02], [186, 0.02], [190, -0.03]]), T(f, [[177, -0.34], [181, 0]]), -0.35); case 7: return at(TOP, -0.42, 0, 0); case 10: return at(TOP, 0, 0, 0); case 12: case 13: return at0("press", 0, -0.3, 0.1); case 14: return at0("land", 0.4, 0); case 15: return at0("dune", -0.31, 0); case 16: return at0("scale", 0.17, 0, 0.1); case 17: return at0("blue", T(f, [[508, 0.02], [532, -0.02]]), 0); case 18: return at0("blue2", -0.27, 0); case 19: return at0("relax", -0.27, 0); case 20: return at0("proud", -0.02, 0); case 21: return at0("sci", -0.42, 0); default: return at0("hook", -0.32, 0); }
 };
 export const growOf = (_w: Who, _f: number) => 1;
 export const seatAt = (who: Who, id: number): V3 => placeOf(who, SHOTS[id - 1].a) ?? [0, -50, 0];
@@ -371,7 +371,7 @@ export const CAMS: Record<number, CK[]> = {
   13: T2(354, 381, "press", 1.3, 1.2, 0, 0, 0.5),
   14: T2(381, 415, "land", 1.44, 1.4),
   15: T2(415, 450, "dune", 1.28, 1.24),
-  16: T2(450, 508, "scale", 2.2, 2.16, 0.02, 0.02, 0.72),
+  16: T2(450, 508, "scale", 2.34, 2.3, 0.06, 0.06, 0.72),
   17: T2(508, 532, "blue", 1.42, 1.32),
   18: T2(532, 560, "blue2", 1.26, 1.2),
   19: T2(560, 583, "relax", 1.22, 1.28),

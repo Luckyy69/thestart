@@ -44,21 +44,21 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     }
   };
   // soft puffs where something lands: they roll outward along the table, never at anybody's legs
-  const cx = () => cubesAt(f)[0]; if (id === 1) { const c = cx(); roll(at(c.p, 0.03, 0.01, 0.05), 0.4, 0.2, f - BEAT.land0, 3, 3, 0.02); }
+  const cx = () => cubesAt(f)[0]; if (id === 1) { const c = cx(); roll(at(c.p, 0.03, 0.01, -0.3), 0.4, 0.2, f - BEAT.land0, 3, 3, 0.02); }
   if (id === 2) for (let k = 0; k < 7; k++) { const u = ((f + k * 1.7) % 12) / 12, h = hash2(k, 4); if (f > 54 && f < 79) pf(at(PL.swirl, 0.42 + (h - 0.5) * 0.7 * (1 - u), 1.14 + 0.5 * (1 - u), -0.12), 0.16 * (1 - 0.5 * u), k, smooth(u * 4) * (1 - u), 0.7, "gold"); }
-  if (id === 3) { roll(at(PL.swirl, 0.3, 1.09, 0.2), 0.5, 0.34, f - BEAT.lid, 5, 4, 0.02, 1.8, "gold"); roll(at(PL.swirl, 0.3, TY, 0.2), 0.5, 0.2, f - BEAT.land3, 6, 2); }
+  if (id === 3) { roll(at(PL.swirl, 0.3, 1.09, 0.2), 0.5, 0.34, f - BEAT.lid, 5, 4, 0.02, 1.8, "gold"); roll(at(PL.swirl, 0.3, TY, -0.14), 0.5, 0.2, f - BEAT.land3, 6, 2); }
   if (id === 4) for (let i = 0; i < 5; i++) roll(at(PL.atoms, 0, 0.54 + i * 0.13, -0.05), 0.62, 0.14, f - BEAT.boxes0 - 2 - i * 3, 21 + i, 2, 0, 1, i % 2 ? "gold" : "white");
   if (id === 5) BEAT.doors.forEach((q, i) => { const [x, y] = doorXY(i), g = f - q - 2; if (g >= 0 && g < 15) for (let k = 0; k < 3; k++) { const u = g / 15, h = hash2(i, k); pf(at(PL.cab, x + (h - 0.5) * 0.24 + 0.05 * u, y - 0.05 + 0.2 * u + 0.06 * k, 0.05), 0.2 * (0.5 + 0.7 * u), i + k, smooth((g + 1) / 2) * (1 - smooth((u - 0.3) / 0.7)), 0.75, "violet"); } });
   if (id === 7) BEAT.rise.forEach((q, i) => { for (const sd of [-1, 1]) roll(at(PL.stad, sd * (1.6 + i), 1.6 + i * 1.1, -3.6 - i), 2.2, 0.9, f - q - 4, 31 + i, 3, 0, 1, "pink"); });
   if (id === 11) roll(at(PL.stad, 0.185, 0.0, 0.08), 0.09, 0.035, f - BEAT.pennant1, 41, 2, 0.01, 1, "white");
   if (id === 12 || id === 13) BLOWS.forEach((q, i) => { const g = f - q + 1, big = i === 4; if (g < 0 || g > 24) return; for (let k = 0; k < (big ? 16 : 11); k++) { const h = (n: number) => hash2(i * 9 + k, n), life = 14 + 9 * h(1), u = g / life; if (u >= 1) continue; const e = 1 - (1 - u) ** 2, sd = k % 2 ? 1 : -1; pf(at(PL.press, (h(2) - 0.5) * 1.5 * gapAt(q) + sd * e * (0.12 + 0.62 * h(3)), 1.75 + 0.35 * h(4) + e * (0.5 + 0.55 * h(5)), -0.12), (big ? 0.42 : 0.32) * (0.6 + 0.6 * h(6)) * (0.5 + 0.7 * e), k, smooth((g + 1) / 3) * (1 - smooth((u - 0.45) / 0.55)), 0.72, k % 3 ? "white" : "cyan"); } });
   if (id === 13) roll(at(PL.press, 0, 1.43, 0), 0.34, 0.3, f - BEAT.pop, 43, 4, 0.02, 1.4, "gold");
-  if (id === 14) roll(at(PL.land, -0.04, TY, 0.2), 0.42, 0.3, f - BEAT.land14, 45, 4, 0.02, 1.2, "gold", 1);
-  if (id === 15) roll(at(PL.dune, 0.28, 0.655, 0.2), 0.22, 0.2, f - BEAT.thud, 47, 3, 0.02, 1, "gold");
-  if (id === 16) { BEAT.rows.forEach((q, i) => roll(at(PL.scale, scaleAt(f).L[0], scaleAt(f).L[1] + i * 0.074, 0.05), 0.98, 0.15, f - q - 2, 51 + i, 2, 0, 1, "gold")); roll(at(PL.scale, 0.68, 0.7, 0.2), 0.5, 0.34, f - BEAT.slam16, 61, 4, 0.02, 1.2, "gold"); roll(at(PL.scale, 0.87, 0.78, 0.2), 0.3, 0.2, f - BEAT.ponyLands, 63, 2, 0.02, 1, "white"); }
+  if (id === 14) roll(at(PL.land, -0.04, TY, -0.14), 0.42, 0.3, f - BEAT.land14, 45, 4, 0.02, 1.2, "gold", 1);
+  if (id === 15) roll(at(PL.dune, 0.28, 0.655, -0.14), 0.22, 0.2, f - BEAT.thud, 47, 3, 0.02, 1, "gold");
+  if (id === 16) { BEAT.rows.forEach((q, i) => roll(at(PL.scale, scaleAt(f).L[0], scaleAt(f).L[1] + i * 0.074, 0.05), 0.98, 0.15, f - q - 2, 51 + i, 2, 0, 1, "gold")); roll(at(PL.scale, 0.76, 0.72, -0.14), 0.5, 0.34, f - BEAT.slam16, 61, 4, 0.02, 1.2, "gold"); roll(at(PL.scale, 0.965, 0.78, -0.14), 0.3, 0.2, f - BEAT.ponyLands, 63, 2, 0.02, 1, "white"); }
   if (id === 18) for (let k = 0; k < 3; k++) { const u = (f - BEAT.open18 - 1 - k) / 14; if (u > 0 && u < 1) pf(at(PL.blue2, 0.22 + 0.1 * k, TY + 0.44 + 0.3 * u, 0.2), 0.16 * (0.6 + 0.6 * u), k, smooth(u * 6) * (1 - u), 0.75, "night"); }
-  if (id === 19) roll(at(PL.relax, 0.32, TY + 0.02, 0.2), 0.44, 0.16, f - 575, 65, 2, 0.02, 1, "gold");
-  if (id === 20) roll(at(PL.proud, 0.02, TY, 0.24), 0.36, 0.16, f - 599, 67, 2);
-  if (id === 21) for (const q of [BEAT.jump21 + 9, BEAT.jump21b + 9]) roll(at(PL.sci, 0.28, TY, 0.2), 0.64, 0.26, f - q, 69 + q, 3, 0.02, 1, "gold");
+  if (id === 19) roll(at(PL.relax, 0.32, TY + 0.02, -0.14), 0.44, 0.16, f - 575, 65, 2, 0.02, 1, "gold");
+  if (id === 20) roll(at(PL.proud, 0.02, TY, -0.14), 0.36, 0.16, f - 599, 67, 2);
+  if (id === 21) for (const q of [BEAT.jump21 + 9, BEAT.jump21b + 9]) roll(at(PL.sci, 0.28, TY, -0.14), 0.64, 0.26, f - q, 69 + q, 3, 0.02, 1, "gold");
   return out;
 };
