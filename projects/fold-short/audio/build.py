@@ -78,7 +78,7 @@ def woosh(peak_f, f0, f1, g, lo, hi, p=0.0, name=""):      # a soft air sweep wh
 B_ = C["beats"]; b_ = lambda k: B_[k]
 EV, CUTS, XS = C["events"], C["cuts"], MV["xs"]; SH = {q["id"]: q["a"] for q in C["shots"]}; E_F = {q["id"]: q["f"] % TOTAL for q in EV}
 BLOWN = ("MOON", "THICK", "SKYSCRAPER", "DOCK", "SEVEN", "BACK", "fliplands", "MOONFOLDS"); E_F["THICK"] = BT["thick"]
-BLOWS = {E_F[k]: d for k, d in zip(BLOWN, (10.9, 9.7, 10.0, 9.7, 9.8, 12.6, 9.9, 10.6))}      # the big blows: so many dB over the median of the bed; BACK! is the biggest hit
+BLOWS = {E_F[k]: d for k, d in zip(BLOWN, (10.9, 9.7, 10.0, 9.7, 9.8, 12.8, 9.9, 10.3))}      # the big blows: so many dB over the median of the bed; BACK! is the biggest hit
 BIG = [*BLOWS, 0]; LAST_ = {0: 3, E_F["BACK"]: SH[18] - E_F["BACK"], E_F["MOONFOLDS"]: 9}      # ... and what else may be loud
 isbig = lambda t_: any(-3 <= cd(t_, q) <= LAST_.get(q, 14) for q in BIG)
 def px(who, f): return scr(next((XS[who][int(round(f + k)) % TOTAL] for k in (0, 1, -1, 2, -2) if XS[who][int(round(f + k)) % TOTAL] is not None), 0))      # where on the screen somebody is = where it sounds
@@ -99,7 +99,7 @@ snap = lambda k=1.0: nrm(G.snap(r_(), k)); pthud = lambda k=1.0: nrm(G.pthud(r_(
 H = {k: C[k] for k in GROUPS}; MISS = []; FOLDS = sorted(C["folds"], key=lambda q: q["f"])
 MO_, TH_, BK_, FE_, SV_, FM_, LD_ = E_F["MOON"], BT["thick"], E_F["BACK"], E_F["fliplands"], E_F["SEVEN"], E_F["MOONFOLDS"], E_F["sheetlands"]
 # ---- two animals with a motif of their own: always the same sound, to the last sample
-def moonnote(k): m = score.MOONM[k]; q = rng(505 + k); d = (.26, .36)[k]; return add(nrm(I.felt(m, q, d)), .8 * nrm(I.horn(m, q, d, .5)), .45 * nrm(I.marimba(m, q, d)), .35 * nrm(I.vibes(m + 12, q, d, .7)))
+def moonnote(k): m = score.MOONM[k]; q = rng(505 + k); d = (.22, .26)[k]; return add(nrm(I.felt(m, q, d)), .8 * nrm(I.horn(m, q, d, .5)), .45 * nrm(I.marimba(m, q, d)), .35 * nrm(I.vibes(m + 12, q, d, .7)))
 MN = [moonnote(k) for k in (0, 1)]
 def moon(f, n_, g=.30, gap=5.0):
     for k in (0, 1): S(MN[k], f + k * gap, g, px("moon", f), f"THE MOON {n_}: {('dooo', 'dum')[k]}")
@@ -144,7 +144,7 @@ S(add(nrm(I.ubass(43, r_(), .4)), .5 * cg(86, .5)), SH[13], .24, 0, "and there i
 S(add(1.2 * nrm(G.boom(r_(), .9, 49)), 1.0 * nrm(I.timp(41, r_(), .6)), .9 * pthud(1.8), .6 * nrm(G.felthat(r_(), .8)), *[.35 * nrm(I.majestic(m, r_(), .4)) for m in (53, 60, 65, 69)]), E_F["DOCK"], .60, 0, "the paper docks at the moon: DOMM-pff")
 S(add(nrm(G.felthat(r_(), .9)), .7 * snap(.8), .5 * nrm(I.marimba(65, r_(), .25))), E_F["MAT"], .34, -.3, "a square welcome mat: fupp"); moon(E_F["hello"], "says hello", .32, 5.0)
 for k, (m, o_) in enumerate(((84, 0), (88, 1.6))): S(add(toy(m, .5), .4 * cg(m, .5)), E_F["moonhappy"] + o_, .30, .4, f"and he says hello, too {k + 1}: ting")
-moon(E_F["moonhappy"] + 3.4, "is happy", .25, 2.8)
+moon(E_F["moonhappy"] + 2.8, "is happy", .25, 2.8)
 # ---- fold SEVEN
 S(add(tok(-2), .6 * snap(.7)), SH[15], .24, 0, "back at the table: tock")
 for k, f in enumerate(H["seven"]["STOMPS"]): S(add(pthud(1.3), .6 * snap(1.1), .4 * nrm(I.timp(41, r_(), .25))), f, .40 + .06 * k, .1, f"he jumps on it {k + 1}: bupp, nothing happens")
@@ -168,7 +168,7 @@ S(add(1.1 * toy(89, .4), .5 * snap(.5), .5 * nrm(I.woodblock(77, r_()))), E_F["S
 S(add(tok(0), .6 * pzz(60)), SH[21], .22, 0, "the hall in the morning: tock"); S(add(nrm(I.woodblock(76, r_())), .7 * pzz(77), .3 * snap(.6)), H["laugh"]["bubble"][0], .24, 0, "the comment bubble: plop")
 S(add(nrm(G.rub(r_(), .14, 420, 1800)), .6 * nrm(I.dbass(41, r_(), .2))), H["laugh"]["moonPressesTheSheet"][0] + 1.6, .30, px("moon", 600), "the moon presses the sheet: krrt")
 S(add(1.35 * nrm(G.boom(r_(), .8, 43.6)), 1.3 * snap(1.7), .9 * nrm(I.timp(41, r_(), .5)), .9 * MN[1][:ns(.3)], *[.3 * nrm(I.majestic(m, r_(), .2)) for m in (53, 60, 65)]), FM_, .34, 0, "IT FOLDS, ONCE: SNAPP")
-UPS = nrm(G.upswoosh(rng(888), .46)); S(UPS, FM_ + 1.7, .24, px("moon", FM_), "and shoots off, up and away: fwiiiiuu", "start"); IUP = len(SY) - 1
+UPS = nrm(G.upswoosh(rng(888), .46)); S(UPS, FM_ + 1.7, .20, px("moon", FM_), "and shoots off, up and away: fwiiiiuu", "start"); IUP = len(SY) - 1
 S(cg(100, .35), E_F["moongone"], .22, px("moon", FM_), "gone: ting")
 S(nrm(G.flutterdown(r_(), F(LD_ - BT["drop"]) * .92)), BT["drop"] + .8, .26, -.1, "a sheet sails down: ff-ff-ff", "start")
 S(add(nrm(G.puff(r_(), .8)), .9 * nrm(G.flap(r_(), .08, 400, 1800)), .6 * nrm(G.felthat(r_(), .9)), .4 * toy(65, .25)), LD_, .28, 0, "and lies down softly: fffp")
@@ -252,7 +252,7 @@ def musk():                                          # the music, making room wh
     for (f, *_), d_ in zip(SY, DIP):
         if d_: i0 = int(round((f - .75) * 4)); k = np.arange(i0, i0 + 18) % len(e); e[k] = np.minimum(e[k], -d_)
     return 10 ** ((CDIP + np.interp(FR * 32, np.arange(len(e) * 8), ndimage.gaussian_filter1d(np.interp(np.arange(len(e) * 8) / 8, np.arange(len(e)), e, period=len(e)), .006 * 30 * 32, mode="wrap"), period=len(e) * 8)) / 20)
-DRYK = envf([q for i in range(1, 22) for k in ({3: 1.0, 4: 2.0, 10: 1.3, 11: 1.3, 12: 2.8, 13: 2.6, 14: 2.4, 15: .15, 16: .3, 17: .9, 18: 1.2}.get(i, .8),) for q in ((SH[i] + .25, k), (SH.get(i + 1, TOTAL) - .25, k))])      # how much room every place has
+DRYK = envf([q for i in range(1, 22) for k in ({3: 1.0, 4: 2.0, 10: 1.3, 11: 1.3, 12: 2.8, 13: 2.4, 14: 1.7, 15: .15, 16: .3, 17: .9, 18: 1.2}.get(i, .8),) for q in ((SH[i] + .25, k), (SH.get(i + 1, TOTAL) - .25, k))])      # how much room every place has
 def render():
     x = bus()
     for f, nm, y, gg, p, how in SY: P(x, y, F(how[1] if isinstance(how, tuple) else f), gg * gS, p)

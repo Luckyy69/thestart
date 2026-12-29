@@ -121,7 +121,7 @@ def play(C, N, cache):
     scene("dock", a13, a14 - .05, dock, .6, .6, "space", .3, None, [(a13, .7), (dk - 1, 1.0), (dk, 1.0), (a14, .9)])
     # ============ hello: a toy piano asks, the moon's two notes answer (the notes themselves are effects: they belong to the picture) ============
     a15, a16, a17, a18 = s[15], s[16], s[17], s[18]
-    scene("hello", a14, a15, lambda: (pads((53, 60, 64), a14, a15, .045, .45, .15), [M(tp(m, .6), a14 + 5 + q * P, .11, .35) for q, m in ((0, 84), (.25, 83), (.5, 84), (1.25, 89), (1.65, 86)) if a14 + 5 + q * P < a15 - 2], M(I.ubass(41, r_(), .8), a14, .15)), .4, .15, "space", .01)
+    scene("hello", a14, a15, lambda: (pads((53, 60, 64), a14, a15, .045, .45, .15), [M(tp(m, .6), a14 + 5 + q * P, .11, .35) for q, m in ((0, 84), (.25, 83), (.5, 84), (1.1, 89)) if a14 + 5 + q * P < a15 - 7], M(I.ubass(41, r_(), .8), a14, .15)), .4, .15, "space", .01)
     # ============ fold SEVEN: needle-dry; the paper; the somersault ============
     sv, bk, fe = B["seven"], B["back"], B["flipEnd"]
     scene("seven", a15, a16 - .05, lambda: ([M(tp(m, .22), a15 + q * P / 2, .13, .2) for q, m in ((0, 72), (.75, 71))], [M(tp(m, .20), sv + 7 + q * P / 3, .06, .2) for q, m in ((0, 60), (1, 59))], [M(G.papertick(r_()), sv + k * P / 2, .03, (-1) ** k * .3) for k in (1, 2)]), .02, .1, "dry", .01)

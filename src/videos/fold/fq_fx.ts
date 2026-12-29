@@ -44,14 +44,14 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   };
   const F1 = (f0: number, c: V3, w: number, u: number, seed: number, n = 3, tn: Tint = "white", up = 1) => roll(c, w, u, f - f0, seed, n, 0.04, up, tn);
   if (id === 1) [7, 18, 27].forEach((b, i) => F1(b + 7, [0, 0.0, 0.3], 1.75, 0.22, 3 + i, 3, "dust"));
-  if (id === 4) F1(BEAT.moon, [0.55, 0.9, -0.5], 1.3, 0.3, 9, 3, "gold");
+  if (id === 4) F1(BEAT.moon, [0.42, 0.98, -0.5], 0.8, 0.3, 9, 3, "gold");
   if (id === 5) BEAT.dbl.forEach((b, i) => F1(b + 1, [0, 0.0, 0.1], 1.55, 0.2, 13 + i, 3, "dust"));
   if (id === 10) F1(284, [0.4, 0.3, -1.0], 1.5, 0.3, 17, 3, "gold");
   if (id === 13) F1(BEAT.mat, [-0.36, 0.03, 0.2], 0.8, 0.14, 19, 2, "gold");
   if (id === 15) for (const b of [BEAT.try1, 441]) F1(b, [-0.1, 0.68, -0.05], 0.9, 0.15, 21 + b, 2, "dust");
   if (id === 17) { F1(BEAT.back, [0, 0.05, 0.15], 1.7, 0.34, 23, 4, "white", 2); F1(BEAT.flipEnd, [0, 0.06, 0.2], 0.9, 0.2, 25, 3, "dust"); }
   if (id === 20) F1(BEAT.short, [-0.24, -0.09, 0.42], 1.1, 0.12, 27, 2, "dust");
-  if (id === 21) { F1(BEAT.foldM, [0.5, 0.05, -0.2], 0.8, 0.3, 29, 4, "gold", 1.6); F1(BEAT.land, [0, 0.03, 0.35], 1.75, 0.2, 31, 3, "dust"); }
+  if (id === 21) { F1(BEAT.foldM, [0.5, 0.05, -0.2], 0.8, 0.3, 29, 4, "gold", 1.6); F1(BEAT.land - 2, [0, 0.03, 0.35], 1.75, 0.14, 31, 2, "dust"); }
   void PL0; return out;
 };
 const PL0 = 0;

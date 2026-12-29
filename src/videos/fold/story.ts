@@ -146,7 +146,7 @@ export const riseAt = (f: number) => stepOf(f, 366, 370) * 0.34 + stepOf(f, 374,
 /** the sheet of the last laugh: where it is, how it lies; on = visible */
 export const sheetAt = (f: number): { p: V3; rx: number; rz: number; w: number } | null => {
   if (shotAt(f).id !== 21) return null; const u = clamp01((f - BEAT.drop) / (BEAT.land - BEAT.drop)), under = f < BEAT.foldM; if (under) return { p: [0.42, 0.01, -0.3], rx: 0, rz: 0, w: 0.48 }; if (f < BEAT.drop) return null;
-  return { p: [0.55 * (1 - u) * Math.cos(u * 3), T0 + 3.6 * Math.pow(1 - u, 1.3), -1.2 * (1 - u * u * u)], rx: (0.85 + 0.25 * Math.sin(u * 7)) * smooth((1 - u) / 0.45), rz: 0.32 * Math.sin(u * 9 + 1) * (1 - u), w: 0.86 };
+  return { p: [0.55 * (1 - u) * Math.cos(u * 3), -0.026 + 3.6 * Math.pow(1 - u, 1.3), -1.2 * (1 - u * u * u)], rx: (0.85 + 0.25 * Math.sin(u * 7)) * smooth((1 - u) / 0.45), rz: 0.32 * Math.sin(u * 9 + 1) * (1 - u), w: 0.86 };
 };
 /** how far the cards lean back towards the lens (rad) */
 export const tiltAt = (f: number): number => { const id = shotAt(f).id; return id === 1 ? 0.3 : id === 3 ? 0.36 : id === 9 ? 0.33 : id === 19 ? 0.3 : id === 21 ? 0.3 * smooth((f - 609) / 14) : 0; };
@@ -233,7 +233,7 @@ export const propsAt = (f: number): Prop[] => {
     if (id === 17) label(out, "nope", "NO!", [-0.66, 0.36, 0.25], 0.5, pop(f, 481, 5), "red", -0.03);
   }
   if (id === 18) { const w = f - BEAT.wave, w2 = f - BEAT.waveB; out.push({ ...pr("moon", [0.72, 1.86, -4.3], 0.98, { roll: (w > 0 ? 0.24 * Math.sin(w * 0.6) * Math.exp(-w / 14) : 0) + (w2 > 0 ? 0.2 * Math.sin(w2 * 0.6) * Math.exp(-w2 / 12) : 0) }), k: "moon", big: 1.15, face: FC({ look: [-0.6, 0.25], happy: (w > 1 && w < 12) || (w2 > 1 && w2 < 12) ? 1 : 0, mouth: "grin", mk: 1, blush: 1.1, brow: 0.5 }) }); }
-  if (id === 19) { pig(out, f, [0.56, 0, 0.1], 0.6, { look: [T(f, [[534, -0.7], [548, -0.7], [551, 0]]), T(f, [[534, 0], [543, 0], [546, -0.6], [551, 0]])], lid: 0.42 }); label(out, "togo", "35 TO GO", [0.02, 1.9, -0.05], 0.52, pop(f, BEAT.board35, 7), "sun", 0.02 * Math.sin(f * 0.2) + ring(f, BEAT.board35 + 2, 0.05, 5, 0.7)); }
+  if (id === 19) { pig(out, f, [0.56, 0, 0.1], 0.6, { look: [T(f, [[534, -0.7], [548, -0.7], [551, 0]]), T(f, [[534, 0], [543, 0], [546, -0.6], [551, 0]])], lid: 0.42 }); label(out, "togo", "35 TO GO", [0.02, 1.95, -0.05], 0.48, pop(f, BEAT.board35, 7), "sun", 0.02 * Math.sin(f * 0.2) + ring(f, BEAT.board35 + 2, 0.05, 5, 0.7)); }
   if (id === 20) { pig(out, f, [0.5, 0, 0.12], 0.8, { look: [T(f, [[562, -0.7], [574, -0.7], [578, 0]]), -0.1], lid: T(f, [[562, 0.42], [580, 0.42], [583, 0.6]]) }, { sq: ring(f, BEAT.score7, 0.08, 4, 0.8) }); label(out, "togo2", "35 TO GO", [0.38, 1.36, -0.2], 0.4, 1 + ring(f, BEAT.short, 0.08, 4, 0.8), "sun", 0.02 * Math.sin(f * 0.2)); score(out, f, BEAT.score7, "7", [0.5, 0.8, 0], 0.44, "mint"); }
   if (id === 21) { // THE LAST LAUGH
     const k = f - BEAT.foldM, y = k < 0 ? 0 : 0.5 * smooth(k / 1.5) + 1.05 * Math.max(0, k - 1); if (y < 4.4) out.push({ ...pr("moon", [0.39, 0.49 + y, -0.3], 0.86, { sq: k < 0 ? -0.16 * stepOf(f, 598, 603) + ring(f, 597, 0.04, 3, 0.8) : 0.14, roll: k < 0 ? 0.05 * Math.sin((f - 594) * 0.5) : 0.05 }), k: "moon", big: k < 0 ? 1 : 1.3, face: FC({ look: k < 0 ? [T(f, [[594, -0.75], [598, -0.75], [600, 0]]), T(f, [[594, 0], [598, 0], [600, 0.7]])] : [0, -0.8], lid: k < 0 ? T(f, [[594, 0.3], [600, 0.3], [603, 0.6]]) : 0, brow: k < 0 ? -0.2 : 1.4, slant: k < 0 ? -0.5 : 0.5, mouth: k < 0 ? "tight" : "o", mk: 1, blush: 1 }) });

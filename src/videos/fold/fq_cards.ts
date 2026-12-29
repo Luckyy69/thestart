@@ -71,7 +71,7 @@ const TH = 3.9;
 const drawTower = (p: Pen, m: G<"tower">, lt: number) => {
   const Q = R(-0.75, -0.2, 0.75, TH, 0.02); p.gradFill(Q, "#5fb4e8", "#3a5cc0", lt, 0.5); p.clip(Q, () => { for (let j = 0; j < 14; j++) for (let i = -3; i <= 3; i++) { const y = TH - 0.34 - j * 0.27, x = i * 0.205; if (y < TH - 0.42 && y > TH - 1.5 && Math.abs(i) < 4) continue; p.poly(R(x - 0.07, y - 0.09, x + 0.07, y + 0.09, 0.01), (i * 3 + j * 5 + 40) % 4 ? "#ffd884" : "#bfe8ff", 4.5); } p.poly(R(-0.8, TH - 1.66, 0.8, TH - 1.58, 0.001), "#ffd884", 5); p.poly(R(-0.8, TH - 0.2, 0.8, TH - 0.14, 0.001), "#ffd884", 4.5); band(p, Q, -0.75, -0.2, -0.66, TH, "#ffffff", 0.22); }); rim(p, Q, lt, "rgba(255,230,180,0.7)"); p.poly(Q, null, I + 0.6);
   box(p, R(-0.86, TH - 0.03, 0.86, TH + 0.1, 0.015), "#ffb858", "#d8643a", lt, 0.9); box(p, R(-0.45, TH + 0.1, 0.35, TH + 0.26, 0.015), "#ee6a4a", "#b03448", lt, 0.5);
-  faceD(p, m.face, { ex: 0.28, ey: TH - 0.86, r: 0.185, my: TH - 1.32, mk: 1.5, lidC: "#4a8ad4", brow: "#223a86", ck: "#ff7a8a", bw: 0.26 });
+  faceD(p, m.face, { ex: 0.28, ey: TH - 0.86, r: 0.185, my: TH - 1.32, mk: 1.5, lidC: "#4a8ad4", brow: "#223a86", bw: 0.26 });
 };
 // ---------------------------------------------------------------- PAPER as a card: a broad flat-topped block of layers (foot = 0), its top as a flat strip
 const paperB = (p: Pen, w: number, h: number, n: number, dep: number, lt: number) => {
