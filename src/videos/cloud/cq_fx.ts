@@ -52,6 +52,5 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 9) roll(at(id0, 0, 0.35, -0.08), 1.05, 0.6, f - BEAT.fat, 13, 4, -0.05, 1.5, "gold");
   if (id === 12) { BEAT.cap.forEach((b, i) => { const c = capAt(b, [-0.15, 0.14, -0.005][i]); roll([c[0], c[1], -0.02], 0.1, 0.13, f - b, b, 2, -0.02, 1, "cyan"); }); for (const [x, b] of [[0.35, 493], [0.54, 503], [-0.53, 510]]) roll(at(id0, x, PARA.y, 0.36), 0.12, 0.13, f - b, b, 2, 0.02, 1, "cyan"); }
   if (id === 14) { const c = capAt(BEAT.lands, -0.02); roll([c[0], c[1], -0.02], 0.18, 0.2, f - BEAT.lands, 4, 2, -0.02, 1, "cyan"); }
-  if (id === 15) roll(at(id0, -0.14, 0.05, 0.08), 0.2, 0.16, f - BEAT.tick5, 3, 2, 0.02, 1, "white");
   return out;
 };

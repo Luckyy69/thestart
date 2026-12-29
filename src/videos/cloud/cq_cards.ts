@@ -111,13 +111,13 @@ const drawSheet = (p: Pen, s: Sheet, lt: number) => {
   if (s.kind === 3) { paintSheet(p, sheetQ(W, -h / 2, h / 2, s.ph, 0.05), W, -h / 2, h / 2, s.ph, ["#ffffff", "#b8b4ec", "#5c58b8"]); }
   if (s.kind === 2) { const Q = R(-W, 0, W, h, 0.02), g = p.g, q = g.createLinearGradient(0, -M(h), 0, 0); q.addColorStop(0, "#7a3a8c"); q.addColorStop(0.55, "#d8607c"); q.addColorStop(1, "#ffb05a"); p.poly(Q, "#d8607c", 0); p.clip(Q, () => { g.fillStyle = q; g.fillRect(-M(W), -M(h), 2 * M(W), M(h)); if (h < 0.35) for (let i = -14; i <= 14; i++) p.poly(R(i * 0.29 - 0.008 + (s.tone % 2) * 0.145, 0, i * 0.29 + 0.008 + (s.tone % 2) * 0.145, h * 0.75, 0.001), rgba("#ffe6b0", 0.5), 0); }); }
   if (s.kind === 1) { // the lid: a broad sheet, a smaller one on top of it (from 0 up)
-    const big = h > 0.3, y1 = big ? h * 0.42 : 0.088, x = 0.06 * W, W2 = big ? W * 0.95 : W * 0.6; const g = p.g; g.save(); g.translate(M(x), 0); paintSheet(p, sheetQ(W2, y1 * 0.62, h, s.ph + 2.2, big ? 0.05 : 0.42), W2, y1 * 0.62, h, s.ph + 2, ["#ffffff", "#ffffff", "#dcd8fa"]); g.restore(); paintSheet(p, sheetQ(W, 0, y1, s.ph, big ? 0.05 : 0.34), W, 0, y1, s.ph, ["#ffffff", "#f8f6ff", "#c0bcf0"]); }
+    const k = clamp01((h - 0.15) / 0.3), kt = Math.min(1, k * 2.4), mixK = (u: number, v: number) => u + (v - u) * k, y1 = mixK(0.088, h * 0.42), x = 0.06 * W, W2 = W * mixK(0.6, 0.95), g = p.g; g.save(); g.translate(M(x), 0); paintSheet(p, sheetQ(W2, y1 * 0.62, h, s.ph + 2.2, 0.42 - 0.28 * kt), W2, y1 * 0.62, h, s.ph + 2, ["#ffffff", "#ffffff", "#dcd8fa"]); g.restore(); paintSheet(p, sheetQ(W, 0, y1, s.ph, 0.34 - 0.22 * kt), W, 0, y1, s.ph, ["#ffffff", "#f8f6ff", "#c0bcf0"]); }
 };
 /** the base with the face (its middle = 0, 0) + the slit of the hook with three pairs of eyes */
 const drawCloud = (p: Pen, c: Cloud, lt: number) => {
   const W = c.hw; if (c.slit > 0.003) { const q = R(-0.33, 0.0, 0.33, 0.05 + c.slit, 0.01); p.poly(q, "#5a2a78", 6); p.clip(q, () => { [0, 5, 1].forEach((k, i) => { const x = (i - 1) * 0.205, y = 0.012 + c.slit * 0.62; p.poly(R(x - 0.088, -0.05, x + 0.088, y + 0.042, 0.012), COL[k].b[0], 5); for (const sd of [-1, 1]) eye(p, M(x + sd * 0.038), -M(y), M(0.032), M(0.03), [i === 0 ? 0.3 : i === 1 ? -0.1 : -0.5, 0.75], 0, COL[k].b[1], 4.5, 0.62, 0); }); }); }
   const Q = sheetQ(W, -0.115, 0.055, 1.4, Math.min(0.34, 0.16 / W)); paintSheet(p, Q, W, -0.115, 0.055, 1.4, ["#ffffff", "#f0f0ff", "#a8b0ea"]);
-  if (!c.face) return; const x0 = 0.018 * c.look[0];
+  if (!c.face) return; const x0 = 0.066 + 0.016 * c.look[0];
   for (const sd of [-1, 1]) { p.poly(R(x0 + sd * 0.185 - 0.03, -0.07, x0 + sd * 0.185 + 0.03, -0.045, 0.01), rgba("#ff5a7a", 0.6), 0); eye(p, M(x0 + sd * 0.095), M(0.018), M(0.043), M(0.045), c.look, c.lid, "#d4d4f8", 5.5, 0.62, 0); }
   const my = M(0.066); if (c.mouth === "purse") p.poly(R(x0 - 0.016, -0.08, x0 + 0.016, -0.055, 0.008), CQ_PAL.oMouth, 0); else if (c.mouth === "o") p.poly(R(x0 - 0.02, -0.09, x0 + 0.02, -0.054, 0.012), CQ_PAL.oMouth, 0); else p.stroke(thru([M(x0 - 0.04), my - M(0.008)], [M(x0), my + M(0.014)], [M(x0 + 0.04), my - M(0.008)], 14), 9); void lt;
 };
