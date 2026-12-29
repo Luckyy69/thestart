@@ -23,7 +23,7 @@ const PLACES: Record<Place, LayO[]> = {
   lake: [sky("lake"), lay("fernA", -6), lay("fernB", -3, { dx: () => 0.4 }), { t: lakeTex, w: SKW, h: 0.8, x: -SKW / 2, y: -0.75, z: -0.08, par: 0.05, dy: (f) => lakeAt(f), sc: (f) => 0.004 * f }, { t: bankTex, w: SKW, h: 0.6, x: -SKW / 2, y: -0.1, z: 0.0, par: 0 }],
   hedge: [sky("hedge"), lay("duskA", -6), lay("duskB", -3), { t: hedgeTex, w: HEDGE_W + 0.04, h: 0.7, x: HEDGE_X - HEDGE_W - 0.02, y: -0.1, z: -0.1, par: 0 }],
   tab: [{ t: tabTex, w: RW0, h: RH0, x: -RW0 / 2, y: -0.1, z: -1.6, par: 0.25 }],
-  line: [{ ...sky("line"), par: 0.3 }, lay("mtnA", -7, { dy: () => 1.05, par: 0.25 }), { t: lineTex, w: LINE_W, h: LINE_H, x: -LINE_W / 2, y: -0.1, z: -0.4, par: 0 }],
+  line: [{ ...sky("line"), par: 0.3 }, lay("mtnA", -7, { dy: () => 1.13, par: 0.25 }), { t: lineTex, w: LINE_W, h: LINE_H, x: -LINE_W / 2, y: -0.1, z: -0.4, par: 0 }],
 };
 class Layer {
   m: THREE.Mesh; mat: THREE.MeshBasicMaterial;
@@ -33,7 +33,7 @@ class Layer {
 /** the snowman's two lower blocks and the lump of snow that lands on his hat */
 class Snow { root = new THREE.Group(); private q: THREE.Mesh[] = [];
   constructor() { for (const [t, w, h] of [[snowBlk(1.06, 0.44), 1.1, 0.48], [snowBlk(0.86, 0.38), 0.9, 0.42], [lumpTex(), 0.8, 0.2]] as [THREE.Texture, number, number][]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, fog: false, color: new THREE.Color().setScalar(1.05) })); m.geometry.translate(0, h / 2 - (h < 0.3 ? 0 : 0.02), 0); m.layers.set(NOINK); m.frustumCulled = false; this.root.add(m); this.q.push(m); } }
-  update(f: number) { const s = snowAt(f), P = PL.snow, put = (m: THREE.Mesh, y: number, z: number, sq: number) => { m.position.set(P[0] + 0.02, y, z); m.scale.set(1 - 0.7 * sq, 1 + sq, 1); }; put(this.q[0], 0, -0.03, s.sqB); put(this.q[1], s.mid + 0.42 * s.sqB, -0.02, s.sqM); this.q[2].visible = s.lump >= 0; if (s.lump >= 0) put(this.q[2], 1.545 + s.lump, 0.03, f > BEAT.snowHat ? -0.2 * Math.exp(-(f - BEAT.snowHat) / 3) : 0); }
+  update(f: number) { const s = snowAt(f), P = PL.snow, put = (m: THREE.Mesh, y: number, z: number, sq: number) => { m.position.set(P[0] + 0.02, y, z); m.scale.set(1 - 0.7 * sq, 1 + sq, 1); }; put(this.q[0], 0, -0.03, s.sqB); put(this.q[1], s.mid + 0.42 * s.sqB, -0.02, s.sqM); this.q[2].visible = s.lump >= 0; if (s.lump >= 0) put(this.q[2], 1.475 + s.lump, 0.03, f > BEAT.snowHat ? -0.2 * Math.exp(-(f - BEAT.snowHat) / 3) : 0); }
 }
 /** THE RAIL: always at the same height of the picture; it slides past with the lens */
 class Rail {

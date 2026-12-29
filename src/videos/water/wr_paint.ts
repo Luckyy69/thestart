@@ -106,7 +106,7 @@ export const tabTex = () => tex("tab", RW0, RH0, 560, -RW0 / 2, -0.1, (p) => { c
 export const LINE_W = 3.4, LINE_H = 3.6;
 /** THE QUEUE's two floors: the upper floor, its front, the counter */
 export const lineTex = () => tex("line", LINE_W, LINE_H, 460, -LINE_W / 2, -0.1, (p) => {
-  const g = p.g, UP = 1.62; for (let i = -5; i < 6; i++) for (let j = 0; j < 4; j++) bk(p, i * 0.42 - 0.21, j * 0.405 - 0.02, i * 0.42 + 0.21, j * 0.405 + 0.385, (i + j) % 2 ? ["#2a9aa8", "#155c80"] : ["#2388a0", "#104e74"], 0.008, 0.02);
+  const g = p.g, UP = 1.70; for (let i = -5; i < 6; i++) for (let j = 0; j < 4; j++) bk(p, i * 0.42 - 0.21, j * 0.425 - 0.02, i * 0.42 + 0.21, j * 0.425 + 0.405, (i + j) % 2 ? ["#2a9aa8", "#155c80"] : ["#2388a0", "#104e74"], 0.008, 0.02);
   g.globalAlpha = 0.5; for (const x of [-1.5, -0.62, 0.26, 1.1]) p.p([[x, -0.1], [x + 0.34, -0.1], [x + 0.62, UP - 0.1], [x + 0.28, UP - 0.1]], "#ffd890", 0); g.globalAlpha = 1;
   bk(p, -1.8, UP - 0.12, 1.8, UP + 0.005, ["#fff0c0", "#e09a3a"], 0.01, 0.012); for (let i = -9; i < 9; i++) p.r(i * 0.2 + 0.05, UP - 0.095, i * 0.2 + 0.15, UP - 0.045, i % 2 ? "#d8405a" : "#18a0a8", 0.006, 0.008);
   bk(p, 0.46, UP, 1.28, UP + 0.37, ["#d84a6a", "#7a2058"], 0.01, 0.02); bk(p, 0.42, UP + 0.36, 1.32, UP + 0.44, ["#fff0c0", "#e09a3a"], 0.01, 0.014); for (let i = 0; i < 3; i++) bk(p, 0.53 + i * 0.235, UP + 0.07, 0.72 + i * 0.235, UP + 0.29, BR, 0.008, 0.02);
@@ -142,6 +142,7 @@ const RAILS: Record<string, RD> = {
 };
 export const railTex = (k: string) => tex("rail" + k, RAIL_W, RAIL_H, 1500, -RAIL_W / 2, RAIL_UP - RAIL_H, (p) => {
   const D = RAILS[k], ink = 0.0044, W = TAU / RAIL_W, g = p.g, blk = (x0: number, y0: number, x1: number, y1: number, c: string[], r = 0.008) => { p.r(x0, y0, x1, y1, rv(c), 0, r); p.r(x0 + 0.01, y1 - 0.014, x1 - 0.01, y1 - 0.007, "#ffffff66", 0, 0.003); p.r(x0, y0, x1, y1, null, ink, r); };
+  p.r(-0.7, -0.6, 0.7, D.t === "table" || D.t === "plat" ? -0.02 : -0.13, "#2a1238", 0, 0);
   if (D.t === "table") { // the table: its top seen flat from the front, a clean front edge, broad drawers
     p.r(-0.7, -0.02, 0.7, 0.032, [D.top[1], D.top[0]], ink, 0.001); for (const [x, w, y] of [[-0.5, 0.3, 0.018], [0.05, 0.36, 0.012], [-0.2, 0.2, 0.004]]) p.r(x, y, x + w, y + 0.004, "#ffffff60", 0, 0.002); p.r(-0.7, -0.16, 0.7, -0.02, rv(D.band), 0, 0); p.r(-0.7, -0.03, 0.7, -0.012, [D.s[0][0], D.hi], ink, 0.001); g.globalAlpha = 0.14; p.r(-0.7, -0.15, 0.7, -0.142, "#ffffff", 0, 0); g.globalAlpha = 1;
     blk(-0.7, -0.176, 0.7, -0.155, D.ex![1], 0.002); for (let i = -1; i < 3; i++) { const x = -0.62 + i * 0.4133 + 0.2067; blk(x + 0.006, -0.348, x + 0.4073, -0.182, D.s[(i + 2) % 2], 0.014); p.r(x + 0.035, -0.325, x + 0.378, -0.205, "#00000022", 0, 0.01); blk(x + 0.15, -0.285, x + 0.263, -0.245, D.ex![1], 0.008); } blk(-0.7, -0.374, 0.7, -0.352, D.ex![1], 0.002);
