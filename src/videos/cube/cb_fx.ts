@@ -55,10 +55,10 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 13) roll(at(PL.press, 0, 1.43, 0), 0.34, 0.3, f - BEAT.pop, 43, 4, 0.02, 1.4, "gold");
   if (id === 14) roll(at(PL.land, -0.04, TY, -0.14), 0.42, 0.3, f - BEAT.land14, 45, 4, 0.02, 1.2, "gold", 1);
   if (id === 15) roll(at(PL.dune, 0.28, 0.655, -0.14), 0.22, 0.2, f - BEAT.thud, 47, 3, 0.02, 1, "gold");
-  if (id === 16) { BEAT.rows.forEach((q, i) => roll(at(PL.scale, scaleAt(f).L[0], scaleAt(f).L[1] + i * 0.074, 0.05), 0.98, 0.15, f - q - 2, 51 + i, 2, 0, 1, "gold")); roll(at(PL.scale, 0.76, 0.72, -0.14), 0.5, 0.34, f - BEAT.slam16, 61, 4, 0.02, 1.2, "gold"); roll(at(PL.scale, 0.965, 0.78, -0.14), 0.3, 0.2, f - BEAT.ponyLands, 63, 2, 0.02, 1, "white"); }
+  if (id === 16) { BEAT.rows.forEach((q, i) => roll(at(PL.scale, scaleAt(f).L[0], scaleAt(f).L[1], 0.05), 0.98, 0.15, f - q - 2, 51 + i, 2, 0, 1, "gold")); roll(at(PL.scale, 0.76, 0.72, -0.14), 0.5, 0.34, f - BEAT.slam16, 61, 4, 0.02, 1.2, "gold"); roll(at(PL.scale, 0.86, 1.24, -0.14), 0.3, 0.2, f - BEAT.ponyLands, 63, 2, 0.02, 1, "white"); }
   if (id === 18) for (let k = 0; k < 3; k++) { const u = (f - BEAT.open18 - 1 - k) / 14; if (u > 0 && u < 1) pf(at(PL.blue2, 0.22 + 0.1 * k, TY + 0.44 + 0.3 * u, 0.2), 0.16 * (0.6 + 0.6 * u), k, smooth(u * 6) * (1 - u), 0.75, "night"); }
   if (id === 19) roll(at(PL.relax, 0.32, TY + 0.02, -0.14), 0.44, 0.16, f - 575, 65, 2, 0.02, 1, "gold");
-  if (id === 20) roll(at(PL.proud, 0.02, TY, -0.14), 0.36, 0.16, f - 599, 67, 2);
+  if (id === 20) roll(at(PL.proud, -0.5, TY, -0.14), 0.36, 0.16, f - 599, 67, 2);
   if (id === 21) for (const q of [BEAT.jump21 + 9, BEAT.jump21b + 9]) roll(at(PL.sci, 0.28, TY, -0.14), 0.64, 0.26, f - q, 69 + q, 3, 0.02, 1, "gold");
   return out;
 };
