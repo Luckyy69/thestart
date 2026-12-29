@@ -22,7 +22,7 @@ const stoneWall = (B: Bat, m: THREE.Material, L: Look, x0: number, x1: number, h
 /** broad flat flowers lying in the grass: four square petals and a gold middle */
 const flower = (B: Bat, m: THREE.Material, x: number, y: number, z: number, s: number, c: string) => { for (const [a, b] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) B.rbox(m, s * 1.15, 0.014, s * 1.15, 0.006, TRS(x + a * s * 0.9, y + 0.01, z + b * s * 0.9), c, 2); B.rbox(m, s * 0.95, 0.022, s * 0.95, 0.006, TRS(x, y + 0.016, z), "#ffc42e", 2); };
 type LO = { look: Look; y?: [number, number, number]; x?: number; walls?: [number, number, number, number[]?][]; g?: (R: THREE.Group, m: THREE.Material) => void; rain?: number };
-const FL = Array.from({ length: 22 }, (_, i) => ({ x: (hash2(i, 1) - 0.5) * 5.6, z: -0.9 - 2.2 * hash2(i, 2), s: 0.05 + 0.04 * hash2(i, 3), p: hash2(i, 4), n: 1 + Math.floor(hash2(i, 5) * 2) }));
+const FL = Array.from({ length: 22 }, (_, i) => ({ x: (hash2(i, 1) - 0.5) * 6.4, z: -3.8 - 0.6 * hash2(i, 2), s: 0.07 + 0.04 * hash2(i, 3), p: hash2(i, 4), n: 1 + Math.floor(hash2(i, 5) * 2) }));
 /** one light of the meadow: built when it is first seen */
 class Meadow {
   root: THREE.Group; private lay: { m: THREE.MeshBasicMaterial; k: number }[] = []; private fl: THREE.Mesh[] = []; private walls: { g: THREE.Group; ids?: number[] }[] = []; private near: THREE.Group;
@@ -50,7 +50,7 @@ class Rail {
   root = new THREE.Group(); private p = new Map<Look, THREE.Mesh>();
   private get(k: Look) { let q = this.p.get(k); if (!q) { const t = railTex(k).clone(); t.needsUpdate = true; q = pic(this.root, t, RAIL_W, RAIL_H, 0, 0, 0, { gain: 1.0 }); q.position.set(0, RAIL_UP - RAIL_H / 2, 0); (q.material as THREE.MeshBasicMaterial).alphaTest = 0.5; this.p.set(k, q); } return q; }
   update(id: number, f: number, cam: THREE.PerspectiveCamera) {
-    const k = SHOTS[id - 1].look; for (const q of this.p.values()) q.visible = false; const q = this.get(k); q.visible = true; const c = camPlain(id, f), d = Math.hypot(c.look[0] - c.pos[0], c.look[2] - c.pos[2]), w = 2 * Math.tan(THREE.MathUtils.degToRad(c.fov / 2)) * d * 0.5625, x = c.pos[0] - PL[SHOTS[id - 1].place][0] + runX(f) * 1.15; (q.material as THREE.MeshBasicMaterial).map!.offset.x = ((x / w / RAIL_W) % 1) + id * 0.27;
+    const k = SHOTS[id - 1].look; for (const q of this.p.values()) q.visible = false; const q = this.get(k); q.visible = true; const c = camPlain(id, f), d = Math.hypot(c.look[0] - c.pos[0], c.look[2] - c.pos[2]), w = 2 * Math.tan(THREE.MathUtils.degToRad(c.fov / 2)) * d * 0.5625, x = c.pos[0] - PL[SHOTS[id - 1].place][0] + runX(f) * 1.15; (q.material as THREE.MeshBasicMaterial).map!.offset.x = ((x / w / RAIL_W) % 1) + (id > 20 ? 1 : id) * 0.27;
     const th = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), F = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), U = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), D = 1.6, H = 2 * th * D; this.root.quaternion.copy(cam.quaternion); this.root.scale.setScalar(H * 0.5625); this.root.position.copy(cam.position).addScaledVector(F, D).addScaledVector(U, (0.5 - 0.735) * H);
   }
 }
