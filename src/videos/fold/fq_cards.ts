@@ -62,9 +62,9 @@ const drawPig = (p: Pen, m: G<"pig">, lt: number) => {
 };
 // ---------------------------------------------------------------- THE MOON (middle = 0; 1 broad, .94 high): one single softly squared disc
 const drawMoon = (p: Pen, m: G<"moon">, lt: number) => {
-  const Q: P2[] = []; for (let i = 0; i < 96; i++) { const a = (i / 96) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), n = 2 / 3.3; Q.push([M(0.5 * Math.sign(c) * Math.pow(Math.abs(c), n)), -M(0.47 * Math.sign(s) * Math.pow(Math.abs(s), n))]); }
-  p.shadedFill(Q, "#ffe68a", "#f0a848", lt, M(0.9), 0.28); p.clip(Q, () => { glow(p, -M(0.2), -M(0.24), M(0.42), "#fffbd8", 0.55); for (const [x, y, w, h] of [[-0.35, 0.3, 0.15, 0.1], [0.27, 0.34, 0.2, 0.09], [-0.36, -0.27, 0.19, 0.11], [0.34, -0.22, 0.14, 0.13], [0.02, -0.36, 0.17, 0.08], [0.44, 0.1, 0.1, 0.1], [-0.02, 0.4, 0.11, 0.06]] as number[][]) { p.poly(R(x - w / 2, y - h / 2, x + w / 2, y + h / 2, 0.022), "#eeb04e", 0); p.poly(R(x - w / 2, y - h / 2, x + w / 2, y - h / 2 + h * 0.3, 0.012), "#fff0a8", 0); } }); rim(p, Q, lt, "rgba(255,252,224,0.9)"); p.poly(Q, null, I + 0.6);
-  faceD(p, m.face, { ex: 0.165 + 0.05 * 0, ey: 0.07, r: 0.098 * m.big, my: -0.155, mk: 1.05, lidC: "#f6c05a", brow: "#c47a2c", ck: "#ff7a5a", bw: 0.26 });
+  const Q: P2[] = []; for (let i = 0; i < 96; i++) { const a = (i / 96) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), n = 2 / 2.6; Q.push([M(0.5 * Math.sign(c) * Math.pow(Math.abs(c), n)), -M(0.47 * Math.sign(s) * Math.pow(Math.abs(s), n))]); }
+  p.shadedFill(Q, "#e8f1ff", "#93a8e4", lt, M(0.9), 0.28); p.clip(Q, () => { glow(p, -M(0.2), -M(0.24), M(0.42), "#ffffff", 0.55); for (const [x, y, w, h] of [[-0.27, 0.3, 0.17, 0.1], [0.27, 0.34, 0.2, 0.09], [-0.29, -0.27, 0.19, 0.11], [0.31, -0.23, 0.15, 0.12], [0.02, -0.36, 0.17, 0.08], [0.43, 0.02, 0.09, 0.12], [-0.02, 0.4, 0.11, 0.06]] as number[][]) { p.poly(R(x - w / 2, y - h / 2, x + w / 2, y + h / 2, 0.022), "#9fb0e6", 0); p.poly(R(x - w / 2, y - h / 2, x + w / 2, y - h / 2 + h * 0.3, 0.012), "#c9d6fa", 0); } }); rim(p, Q, lt, "rgba(255,255,255,0.9)"); p.poly(Q, null, I + 0.6);
+  faceD(p, m.face, { ex: 0.165 + 0.05 * 0, ey: 0.07, r: 0.098 * m.big, my: -0.155, mk: 1.05, lidC: "#a9baee", brow: "#3a3f8a", ck: "#ff8f9a", bw: 0.26 });
 };
 // ---------------------------------------------------------------- THE SKYSCRAPER (foot = 0; 1.5 broad, 3.9 high): broad, flat roof, no spire; two big windows are its eyes
 const TH = 3.9;
