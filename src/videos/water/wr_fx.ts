@@ -43,7 +43,6 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
     }
   };
   const P = (pl: keyof typeof PL, x: number, y: number, z = 0): V3 => at(PL[pl], x, y, z);
-  if (id === 2) roll(P("win", 0.16, 1.02, -0.2), 0.62, 0.17, f - BEAT.bonnet, 3, 3, 0.02, 1.4, "white");
   if (id === 3) { roll(P("space", 0.28, 0.42, 0.05), 0.1, 0.16, f - BEAT.bump, 5, 2, 0.02, 1, "cyan"); }
   if (id === 4) { const g = f - BEAT.born; if (g >= 0 && g < 16) for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + 0.2, u = g / 16, r = 0.62 + 0.9 * (1 - (1 - u) ** 2); if (Math.sin(a) > -0.45) pf(P("born", Math.cos(a) * r, 1.06 + Math.sin(a) * r * 0.85, -0.8), 0.2 + 0.18 * hash2(i, 2), i, 1 - smooth((u - 0.3) / 0.7), 0.8, i % 2 ? "gold" : "pink"); } }
   if (id === 5) { const [bx, by] = busAt(f); for (let k = 0; k < 5; k++) { const u = ((f + k * 2.6) % 13) / 13; pf(P("ride", bx - 0.72 - 0.42 * u, by - 0.1 + 0.05 * (k % 3) + 0.06 * u, 0.05), 0.15 + 0.17 * u, k, 1 - smooth(u), 0.75, k % 2 ? "gold" : "dust"); } }
