@@ -279,7 +279,7 @@ export const RUN_V = 0.098, runX = (f: number) => { const id = shotAt(f).id; ret
 export const signAt = (f: number): number => (shotAt(f).id === 18 ? T(f, [[533.5, 0], [BEAT.sign, 1.1], [539, 0.95], [541, 1]]) : 0);
 /** he moves over, step by step (STEP) */
 export const STEPS13 = [[397, -0.62], [BEAT.step2, -0.62], [BEAT.step2 + 5, -0.3], [BEAT.step3, -0.3], [BEAT.step3 + 5, -0.62], [BEAT.neu - 5, -0.62], [BEAT.neu, -0.34], [BEAT.dance[0], -0.34], [BEAT.dance[0] + 4, -0.56], [BEAT.dance[1], -0.56], [BEAT.dance[1] + 4, -0.36]];
-export const stepX = (f: number): number => (f < 397 ? T(f, [[366, -0.56], [BEAT.step1 - 3, -0.56], [BEAT.step1 + 3, -0.24]]) : T(f, STEPS13));
+export const stepX = (f: number): number => (f < 397 ? T(f, [[366, -0.49], [BEAT.step1 - 3, -0.49], [BEAT.step1 + 3, -0.24]]) : T(f, STEPS13));
 
 // ================================================================ THE CAST ================================================================
 export type Folk = "bean";
