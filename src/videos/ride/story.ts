@@ -236,7 +236,7 @@ export const earthAt = (f: number): Planet | null => {
 export const planetsAt = (f: number): Planet[] => {
   const id = shotAt(f).id, br = (i: number) => 0.012 * sn(f, 0.6, i);
   if (id === 5) { const go = (f0: number) => { const g = Math.max(0, f - f0); return 0.3 - 0.022 * g * g * 0.9 - 0.12 * g; }, a = go(157), b = go(BEAT.pass2 - 9);
-    const P = (kind: number, z: number, sd: number, p0: number): Planet => PN0(kind, at0("bend", sd * (2.05 + (z < 0 ? -0.075 * z : 0)), 0.1 + 0.06 * Math.abs(sn(f, 0.7, kind)) + road(z), z), 1.72, { sq: br(kind), look: [-sd * (f < p0 - 6 ? 0.1 : 0.85), 0], mouth: f < p0 ? "flat" : kind ? "wobble" : "o", brow: f < p0 ? 0 : 1.2, lid: f < p0 ? 0.35 : 0, roll: 0.05 * sn(f, 0.4, kind) }); return [P(0, a, -1, BEAT.pass1), P(1, b, 1, BEAT.pass2)]; }
+    const P = (kind: number, z: number, sd: number, p0: number): Planet => PN0(kind, at0("bend", sd * ((sd < 0 ? 2.05 : 2.22) + (z < 0 ? -0.075 * z : 0)), 0.1 + 0.06 * Math.abs(sn(f, 0.7, kind)) + road(z), z), 1.72, { sq: br(kind), look: [-sd * (f < p0 - 6 ? 0.1 : 0.85), 0], mouth: f < p0 ? "flat" : kind ? "wobble" : "o", brow: f < p0 ? 0 : 1.2, lid: f < p0 ? 0.35 : 0, roll: 0.05 * sn(f, 0.4, kind) }); return [P(0, a, -1, BEAT.pass1), P(1, b, 1, BEAT.pass2)]; }
   if (id === 15) return [0, 1, 2, 3].map((i) => { const go = f >= BEAT.cheer - 4 + 2 * i, ph = (f - BEAT.cheer) * 0.5 - i * 0.8, sd = i % 2 ? 1 : -1, r = i >> 1; return PN0(i, at0("finish", sd * (r ? 2.6 : 2.7), r ? 4.35 : 1.75, r ? -4.2 : -3.0), r ? 2.0 : 1.9, { hop: go ? 0.28 * Math.abs(Math.sin(ph)) : 0, sq: go ? 0.05 * Math.cos(2 * ph) : br(i), roll: go ? 0.08 * Math.sin(ph) : 0, look: [-sd * 0.5, 0.6], happy: go ? 1 : 0, mouth: go ? "grin" : "flat", brow: go ? 1 : 0, lid: go ? 0 : 0.2 }); });
   return [];
 };
@@ -376,7 +376,7 @@ export const CAMS: Record<number, CK[]> = {
   3: T2(87, 127, "drive2", 1.48, 1.38),
   4: [TAB(127, "orbit", 0.146, 0, undefined, 0.735, TINY, S4), TAB(129, "orbit", 0.15, 0, "lin", 0.735, TINY, S4), FR(BEAT.zoom1, PL.orbit, 6.3, 0.55, 40, 0, { hy: 1.25, cy: 3.7, ease: "in" }), FR(156, PL.orbit, 6.0, 0.55, 40, 0, { hy: 1.25, cy: 3.7, ease: "lin" })],
   5: [FR(156, PL.bend, 6.2, 0.6, 40, 0, { hy: 1.2, cy: 3.0 }), FR(182, PL.bend, 5.7, 0.58, 40, 0, { hy: 1.2, cy: 2.8, ease: "lin" })],
-  6: [TAB(182, "garden", 1.62, -0.16), TAB(208, "garden", 1.68, -0.18, "lin"), TAB(215, "garden", 1.98, 0.36, "in"), TAB(230, "garden", 1.92, 0.36, "push")],
+  6: [TAB(182, "garden", 1.74, -0.2), TAB(210, "garden", 1.84, -0.22, "lin"), TAB(218, "garden", 2.08, 0.31, "push"), TAB(230, "garden", 2.02, 0.32, "lin")],
   7: [TAB(230, "lands", 1.56), TAB(296, "lands", 1.42, 0, "lin")],
   8: [TAB(296, "drive3", 1.42), TAB(332, "drive3", 1.36, 0, "push"), TAB(342, "drive3", 1.44, 0.0, "in"), TAB(361, "drive3", 1.36, 0, "push")],
   9: T2(361, 389, "air", 1.48, 1.42),
@@ -406,7 +406,7 @@ export const rollAt = (f: number): number => { const id = shotAt(f).id; return i
 export const camPlain = (id: number, f: number): Cam => { const c = camKey(CAMS[id], f); if (id === 1) { const x = 0.16 * bendAt(f); c.pos = at(c.pos, x, 0, 0); c.look = at(c.look, x, 0, 0); } return { ...c, roll: rollAt(f) }; };
 export const camAt = (id: number, f: number): Cam => {
   let c = camPlain(id, f); const dist = len(sub(c.look, c.pos)); let s = 0;
-  for (const e of EVENTS) { const d = f - e.f; if (e.in.includes(id) && d >= 0 && d < 10) s -= 0.0085 * e.kick * Math.exp(-d / 2.6) * Math.cos(d * 1.25); }   // CAMERA BUMPS: straight from EVENTS
+  for (const e of EVENTS) { const d = f - e.f; if (e.in.includes(id) && d >= 0 && d < 10) s -= 0.0085 * e.kick * Math.exp(-d / 2.6) * Math.cos(d * 1.25) * smooth((TOTAL - 1 - f) / 4); }   // (still again on the last frame) CAMERA BUMPS: straight from EVENTS
   if (s) { const k = (c.fov / 40) * s; c = { ...c, look: at(c.look, 0, -k * dist, 0), pos: at(c.pos, 0, -k * dist * 0.1, 0) }; }
   return c;
 };

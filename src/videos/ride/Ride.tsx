@@ -124,7 +124,7 @@ export const RideShort: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#f0a060" }}>
       <Picture kit={kit} />
-      {flashAt(f) > 0.01 ? <AbsoluteFill style={{ pointerEvents: "none", opacity: 0.62 * flashAt(f), background: "radial-gradient(circle at 50% 24%, #fff0b4 0%, #ffd28a 34%, rgba(255,170,110,0.55) 70%, rgba(240,120,110,0.4) 100%)" }} /> : null}
+      {flashAt(f) > 0.01 ? <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "screen", opacity: 0.6 * flashAt(f), background: "radial-gradient(circle at 50% 24%, #fff0b4 0%, #ffd28a 34%, rgba(255,170,110,0.55) 70%, rgba(240,120,110,0.4) 100%)" }} /> : null}
       {P.noOverlays ? null : <Bubble />}
       {P.noHook ? null : <Hook />}
       {P.noCaptions || !capsOn(f) ? null : <AbsoluteFill style={{ transform: `translateX(${(capX(f) - 0.5) * 100}%)` }}><Captions words={CAP_WORDS} y={capY(f)} strong={capStrong(f)} /></AbsoluteFill>}

@@ -68,7 +68,7 @@ const drawSofa = (p: Pen, o: Sofa, lt: number) => {
   for (const [a, b, c, d] of [[-0.68, 0.0, "#12909c", "#0a5870"], [0.0, 0.68, "#ffb52e", "#e07a28"]] as [number, number, string, string][]) { poly(p, [[a + 0.03, 0.2], [b - 0.03, 0.2], [b, 0.13], [a, 0.13]], mixH(c, "#ffffff", 0.28)); slab(p, a, 0.0, b, 0.135, 0.012, c, d, lt); rct(p, a + 0.02, 0.104, b - 0.02, 0.112, rgba(WHITE, 0.45), 0); const n = 3; for (let i = 0; i < n; i++) rct(p, a + (i + 0.5) * ((b - a) / n) - 0.05, 0.035, a + (i + 0.5) * ((b - a) / n) + 0.05, 0.075, rgba(d, 0.6), 0, 0.004); }
   slab(p, -0.7, -0.13, 0.7, 0.0, 0.006, S, D, lt); for (let i = -3; i <= 3; i++) rct(p, i * 0.2 - 0.075, -0.1, i * 0.2 + 0.075, -0.035, i % 2 ? "#ff9a5c" : "#8a1c58", 4, 0.004);
   for (const sd of [-1, 1]) { slab(p, sd < 0 ? -w : 0.66, -0.13, sd < 0 ? -0.66 : w, 0.33, 0.012, mixH(S, "#ffffff", 0.1), D, lt); rct(p, sd < 0 ? -w : 0.66, 0.29, sd < 0 ? -0.66 : w, 0.33, H, I, 0.004); rct(p, sd * 0.74 - 0.045, -0.06, sd * 0.74 + 0.045, 0.22, rgba(D, 0.55), 0, 0.006); }
-  if (o.face > 0.02) { const g = p.g, k = o.face; g.save(); g.translate(0, -M(0.385)); g.scale(k, k); g.translate(0, M(0.385)); goggles(p, 0.385, 0.36, 0.125, o, "#ffb52e", "#d8305e", 1.1); g.restore(); if (k > 0.6) p.stroke(thru([-M(0.13), -M(0.222)], [0, -M(0.207)], [M(0.13), -M(0.222)], 12), 13, INK); }
+  if (o.face > 0.02) { const g = p.g, k = o.face; g.save(); g.translate(0, -M(0.415)); g.scale(k, k); g.translate(0, M(0.415)); goggles(p, 0.415, 0.36, 0.12, o, "#ffb52e", "#d8305e", 1.1); g.restore(); if (k > 0.6) p.stroke(thru([-M(0.12), -M(0.256)], [0, -M(0.238)], [M(0.12), -M(0.256)], 12), 13, INK); }
 };
 // ---------------------------------------------------------------- THE COW (the middle at the height of the sofa edge = 0): broad, low, boxy; seen from the front, head and shoulders only
 const FR0 = "#7a3f8c", FR1 = "#4a2468";
@@ -90,7 +90,7 @@ const PHOTO: { d?: (p: Pen) => void } = {};
 const photoIn = (p: Pen, lt: number) => { const g = p.g; rct(p, -0.5, -0.2, 0.5, 0.2, "#1c7a90", 0); rct(p, -0.5, -0.2, 0.5, -0.03, "#0f5670", 0); for (let i = 0; i < 6; i++) rct(p, -0.5 + i * 0.17, 0.06, -0.415 + i * 0.17, 0.09, i % 2 ? "#ffb52e" : "#d8305e", 0);
   const o = still({ ...poseAt("bean", 0), p: [0, 0, 0], lidL: 0.62, lidR: 0, look: [-0.9, -0.9], eyeK: 1.15, pupil: 0.72, mouth: "wobble", mk: 1.6, brow: 12, bL: -14, worry: 0, tilt: -0.26, cheek: 0.55, blush: 1.7, turn: -0.12, happy: 0, blow: 1.2, wind: 1, wide: 0.95, cross: 0, lean: 0.03, hop: 0, sq: 0, pitch: 0.1 } as never), s = sitState("bean", 1, 3, o as never, FLAT, lt, "#ffc45a");
   g.save(); g.translate(-M(0.23), 0); g.scale(0.62, 0.62); g.translate(-300, -975 + M(1.28)); drawFigure(p, s); g.restore();
-  g.save(); g.translate(M(0.25), M(0.27)); g.scale(0.66, 0.66); drawCow(p, { p: [0, 0, 0], s: 1, sq: 0, hop: 0, roll: 0, look: [0, 0], lid: 0.3, brow: 0, mouth: "smug", ear: 0.2, fringe: 1, blow: 0, wind: 1, fl: 0 }, lt); g.restore(); };
+  g.save(); g.translate(M(0.25), M(0.262)); g.scale(0.58, 0.58); drawCow(p, { p: [0, 0, 0], s: 1, sq: 0, hop: 0, roll: 0, look: [0, 0], lid: 0.3, brow: 0, mouth: "smug", ear: 0.2, fringe: 1, blow: 0, wind: 1, fl: 0 }, lt); g.restore(); };
 const drawSpeed = (p: Pen, o: SpeedCam, lt: number) => {
   void PHOTO; const k = clamp01(o.photo), h = 0.125 + 0.075 * o.photo, w = 0.49 + 0.02 * o.photo, y = h + 0.045; for (const sd of [-1, 1]) rct(p, sd * 0.16 - 0.03, h - 0.01, sd * 0.16 + 0.03, y + 0.03, "#5a2468");
   slab(p, -0.29, y, 0.29, y + 0.155, 0.014, "#d8305e", "#8a1c50", lt); for (const sd of [-1, 1]) rct(p, sd * 0.255 - 0.034, y, sd * 0.255 + 0.034, y + 0.155, "#fff2dc", I, 0.012); rct(p, -0.2, y + 0.015, 0.2, y + 0.14, "#2a1650", 5, 0.02);
@@ -156,7 +156,7 @@ export const bigCards = (id: number, t: number, cam: CamInfo): Big[] => {
   if (id !== 5 && id !== 15) {
     const s = sofaAt(f), k = s.k, fr = 0.2 * k, [A, r] = far(B, at(s.p, 0, TY * k, 0), s.p[2] + fr), up = laurelAt(f), { p: _p, k: _k, roll: _r, sq, ...i } = s; void _p; void _k; void _r; void r; const rr = (B.C[2] - s.p[2] - fr) / (B.C[2] - s.p[2]);
     card(out, B, `sofa|${s.face > 0.02 ? infoOf(i, 60) : 0}|${rk(sq, 200)}`, A, [-0.86, -0.22 - TY, 0.86, 0.02], s.roll, k * rr, (p) => { p.g.save(); p.g.translate(0, M(TY)); sqz(p, sq, () => drawSofa(p, s, lt)); p.g.restore(); }, 1, 0);
-    if (up) { const [A2, r2] = far(B, at(s.p, up[0], TY + 0.012 + up[1], 0), 0.24); card(out, B, "laurel", A2, [-0.78, -0.2, 0.78, 0.08], up[2], r2, (p) => drawLaurel(p, lt), 1, 0); }
+    if (up) { const [A2, r2] = far(B, at(s.p, up[0], TY + 0.012 + up[1], 0), f < BEAT.laurel - 0.5 ? -0.3 : 0.24); card(out, B, "laurel", A2, [-0.78, -0.2, 0.78, 0.08], up[2], r2, (p) => drawLaurel(p, lt), 1, 0); }
   }
   const c = cowAt(f); if (c) { const { p: X, s, roll, hop, sq, ...r } = c; card(out, B, `cow|${infoOf({ ...r, fl: r.blow ? r.fl : 0 }, 30)}|${rk(sq, 200)}`, at(X, 0, hop * s, 0), [-0.36, -0.2, 0.36, 0.82], roll, s, (p) => sqz(p, sq, () => drawCow(p, c, lt)), 1, 0); }
   const sc = speedCamAt(f); if (sc) { const { p: X, s, roll, ...r } = sc; card(out, B, "speed|" + infoOf(r, 30), X, [-0.56, -0.25, 0.56, 0.48], roll, s, (p) => drawSpeed(p, sc, lt), 1, 0); }
