@@ -117,6 +117,7 @@ import { ShockShort, SHOCK_FRAMES } from "./videos/shock/Shock";
 import { SnowShort, SNOW_FRAMES } from "./videos/snow/Snow";
 import { RainbowShort, RAINBOW_FRAMES } from "./videos/rainbow/Rainbow";
 import { WaterShort, WATER_FRAMES } from "./videos/water/Water";
+import { BdayShort, BDAY_FRAMES } from "./videos/bday/Bday";
 import { CardsShort, CARDS_FRAMES } from "./videos/cards/Cards";
 import { RideShort, RIDE_FRAMES } from "./videos/ride/Ride";
 import { CubeShort, CUBE_FRAMES } from "./videos/cube/Cube";
@@ -303,6 +304,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="SnowShort" component={SnowShort} durationInFrames={SNOW_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RainbowShort" component={RainbowShort} durationInFrames={RAINBOW_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="WaterShort" component={WaterShort} durationInFrames={WATER_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="BdayShort" component={BdayShort} durationInFrames={BDAY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CardsShort" component={CardsShort} durationInFrames={CARDS_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RideShort" component={RideShort} durationInFrames={RIDE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CubeShort" component={CubeShort} durationInFrames={CUBE_FRAMES} fps={30} width={1080} height={1920} />
