@@ -85,7 +85,7 @@ def play(C, N, cache):
             if bass: M(I.sbass(lo + tr + (0, 0, 12, 0)[int(2 * q) % 4], r_(), F(h * .82)), f, .21 * g * bass); M(I.ubass(lo + tr - (12 if lo > 47 else 0), r_(), .25), f, .10 * g * bass) if on else None
             if sixteen and bass: M(I.sbass(lo + tr + 12, r_(), F(h * .4)), f + h / 2, .10 * g * bass)
             if drums: (M(I.kick(r_(), .2), f, .17 * g * drums) if on else None); (M(I.esnare(r_()), f, .10 * g * drums, .05) if q % 2 == 1 else None)
-            if hats: M(I.ehat(r_()), f, (.018 if on else .034) * g * hats, .4); M(I.shaker(r_(), .05), f + h / 2, .018 * g * hats, -.5)
+            if hats: M(I.ehat(r_()), f, (.018 if on else .034) * g * hats, .4); M(I.shaker(r_(), .05), f + h / 2, .034 * g * hats, -.5)
             if chords and (not on or i == 0): [M(I.stab(m + tr, r_(), F(h * .8), .85), f, .034 * g * chords, (-1) ** j * .6) for j, m in enumerate(c)]
             if mutes: [M(I.mute(c[(2 * i + k) % 3] + 12 + tr, r_(), .14), f + k * h / 2, .050 * g * mutes, -.55 + .2 * k) for k in (0, 1)]
     def lounge(a, z, pos, g=1.0, n=None, tr=0, brushes=1.0, pads_=1.0):      # THE SOFA BAND: soft bass, brushes, a nylon guitar behind the beat, a warm organ
@@ -106,7 +106,7 @@ def play(C, N, cache):
     fall_ = (88, 85, 81, 78, 76, 73, 69, 66, 64, 61, 57, 52, 49)
     scene("fall", s[2], W - .3, lambda: ([M(hr(m, .5), B["wallDrop"] - .5 + (W - B["wallDrop"] - .5) * (k / 13) ** .75, .10, .6 * (-1) ** k * (1 - k / 13)) for k, m in enumerate(fall_)], roll(s[2], W, 42, .07), [M(I.trem(m, r_(), F(W - s[2]), 15), s[2], .04, (-1) ** i * .5) for i, m in enumerate((52, 59, 64))]), .05, .3, "space", .05)
     p3 = grid(W, s[3])[0] / 2
-    scene("speedway", W, s[3] - .02, lambda: (bloom(W, 5, .35), drive(W, s[3], 0, hats=1.5, mutes=1.5, bass=.85), tune(W, s[3], 0, ld, .22, .1, back=tb, bg=.45)), .02, .1, tail=.02)
+    scene("speedway", W, s[3] - .02, lambda: (bloom(W, 5, .35), drive(W, s[3], 0, hats=1.8, mutes=1.9, bass=.85), tune(W, s[3], 0, ld, .22, .1, back=tb, bg=.45)), .02, .1, tail=.02)
     # ============ THE SPEED CAMERA: the band ducks (low, dry, square), the tune an octave down ============
     bi, st = B["boardIn"], B["eyes3"]
     scene("caught", s[3], s[4] - .02, lambda: (drive(s[3], s[4], p3, .9, chords=.3, hats=.6, mutes=1.3), tune(s[3], s[4], p3, tb, .13, -.15, -12, back=og), [M(I.stab(m, r_(), F(4), .9), bi, .05, (-1) ** i * .6) for i, m in enumerate((57, 60, 66))], [M(gl(m, .3), st + q, .05, .4) for q, m in ((0, 93), (3, 93))]), .02, .2, tail=.02, low=[(s[3], 1800), (B["tick"], 2600), (st, 3500), (s[4], 9000)])

@@ -162,7 +162,7 @@ c0_, c1_ = TICKS[0][0], TICKS[-1][0]; k_ = (E_F["N388"] - E_F["COUNTS"]) / max(T
 cnt = [(F((f - c0_) * k_), m / 388) for f, m in TICKS]; S(nrm(G.counter(cnt[:-1], cnt[-1][0])), SH[14], .34, ca(515), "the miles race up: trrrrrrt", "start")
 S(add(2.0 * boom(.8, 43.6), 1.2 * nrm(G.stamp(r_())), 1.1 * lamp_(.8), 1.0 * timp(40, .5), .8 * glas((80, 83, 88), .8), .34 * horns((56, 59, 64, 68), .4)), E_F["N388"], .85, .1, "388 MILES: DAMM-ting"); I388 = len(SY) - 1
 # ---- THE FINISH
-S(add(1.0 * crate(1.1), .8 * THUMP(), .6 * timp(45, .3)), SH[15], .40, 0, "the last straight: domm") if SH[15] - E_F["N388"] > 1.01 else None
+S(add(1.0 * crate(1.1), .8 * THUMP(), .6 * timp(45, .3)), SH[15], .40 if SH[15] - E_F["N388"] > 3.5 else .22, 0, "the last straight: domm") if SH[15] - E_F["N388"] > 1.01 else None
 S(add(nrm(G.crowd(r_(), F(SH[16] - E_F["CHEER"]) * .95, 150)), .4 * nrm(G.panes(r_(), .4, 24))), H["finish"]["planetHops"][0], .27, 0, "the planets in the stands hop for joy: rrrrup", "start")
 S(add(nrm(G.panes(r_(), .22, 18)), .8 * hop_(69, 12, .2), .5 * tok(5)), E_F["CHEER"], .34, 0, "their caps fly up: ting-ting") if abs(E_F["CHEER"] - E_F["FINISH"]) > 1.01 else None
 S(add(2.3 * boom(1.1, 43.6), 1.3 * timp(45, .7), 1.1 * nrm(G.board(r_())), 1.0 * nrm(G.slap(r_())), .8 * nrm(G.whumm(r_(), .6)), .38 * horns((57, 61, 64, 69), .6), .6 * glas((81, 85, 88, 93), 1.0)), E_F["FINISH"], .95, 0, "THE FINISH: DOMMMM-ting"); IFIN = len(SY) - 1
