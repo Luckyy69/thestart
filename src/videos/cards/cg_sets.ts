@@ -21,7 +21,7 @@ const PLACES: Record<Place, LayO[]> = {
   ride: [sky("after")],
   board: [hall(searchTex)], close: [hall(closeTex)], steps: [hall(stepsTex)],
   scale: [sky("scale"), lay("duneA", -7), lay("duneB", -5), { t: hillTex, w: HILL_W, h: HILL_H, x: -0.72 - HILL_W / 2, y: -0.1, z: -0.42, par: 0 }],
-  moon: [sky("moon", -9, { dy: (f) => 0.3 * (1 - smooth((f - 323) / 10)) }), lay("clA", -5, { sc: (f) => 0.004 * f, dy: (f) => 0.5 * (1 - whip(f, 322, 12, 0, 0)) }), lay("clB", -3, { sc: (f) => -0.005 * f, dy: (f) => 0.8 * (1 - whip(f, 322, 12, 0, 0)) })],
+  moon: [sky("moon"), lay("clA", -5, { sc: (f) => 0.004 * f, dy: (f) => 0.1 - 0.2 * whip(f, 322, 12, 0, 0) }), lay("clB", -3, { sc: (f) => -0.005 * f, dy: (f) => 0.1 - 0.22 * whip(f, 322, 12, 0, 0) })],
   rows: [sky("rows", -9), ...rows],
   bang: [sky("bang"), { ...sky("after", -8.9), dy: (f) => (f > BEAT.bang + 13 ? 0 : -50) }],
   bar: [{ ...sky("rush"), sc: (f) => 0.05 * (f - 447) }, lay("clA", -5, { sc: (f) => 0.09 * (f - 447), dy: () => -0.1 }), lay("clB", -3, { sc: (f) => 0.13 * (f - 447), dy: () => -0.12 })],

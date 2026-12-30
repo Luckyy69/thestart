@@ -202,6 +202,7 @@ const legs = (p: Pen, s: Sit) => {
   const paint = (pts: P2[]) => p.clip(pts, () => { const a0 = Q(0, hemY); p.g.fillStyle = K.trDk; p.g.fillRect(a0[0] - 900, a0[1] - 900, 1800, 900 + M(0.03)); });   // (one flat colour, one flat shadow under the hem)
   // the shoes: long, low and flat, turned a little outwards
   const foot = (q: { sd: number; f: P2 }) => { const air = Math.max(sm(s.floor / 0.1), sm(q.f[1] / 0.12)), c = Q(q.sd * FX + q.f[0], q.f[1] + 0.004), X = (x: number) => q.sd * M(x), S: P2[] = [[X(-0.09), 0], [X(-0.09), -M(0.058)], [X(0.13), -M(0.06)], [X(0.16), -M(0.052)], [X(0.178), -M(0.03)], [X(0.18), 0]]; local(p, c[0], c[1], s.lean * air + q.sd * 0.12 * air, () => { p.poly(S, K.sh, 5); p.clip(S, () => p.poly([[-M(0.3), -M(0.026)], [M(0.3), -M(0.026)], [M(0.3), M(0.02)], [-M(0.3), M(0.02)]], K.shDk, 0)); p.poly(S, null, 5); }); };
+  if (mv < 0.3 && s.floor < 0.2) p.poly([Q(-FX, 0.005), Q(FX, 0.005), Q(FX, 0.09), Q(-FX, 0.09)], K.shDk, 0);
   for (const i of order) { foot(L[i]); p.poly(L[i].pts, K.tr, 5); paint(L[i].pts); p.poly(L[i].cuff, K.up, 5); }
   const mid: P2[] = [Q(-W * 0.8, top), Q(W * 0.8, top), Q(W * 0.8, HIP_Y - 0.1), Q(0.03, split + 0.016), Q(0, split + 0.006), Q(-0.03, split + 0.016), Q(-W * 0.8, HIP_Y - 0.1)]; p.poly(mid, K.tr, 0); paint(mid);
 };
