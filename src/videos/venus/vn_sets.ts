@@ -30,7 +30,7 @@ class Resort implements Set1 {
 class Space implements Set1 { root: THREE.Group; private s: THREE.Mesh; constructor(p: Place, k = 1, x = 0) { const R = (this.root = grp(PL[p])); this.s = sky(R, "space", -12, 1.2 * k, 0); this.s.userData.x = this.s.position.x + x; this.s.position.x += x; } update(f: number) { this.s.position.x = (this.s.userData.x as number) + 0.1 * Math.sin(f * 0.03); } }
 /** THE SUNSET ROAD on the rounded edge of the planet; the night creeps up from the left */
 class Race implements Set1 { root: THREE.Group; private l: THREE.Mesh[]; private n: THREE.Mesh; 
-  constructor(p: Place, wide: boolean) { const R = (this.root = grp(PL[p])); sky(R, "gold", -12, 1.3, wide ? 0.2 : 0.4); this.l = [strip(R, rockTex("amber", 0, 2.4), TPER, 18, 2.4, wide ? 0.0 : -0.6, -8, 0.1), strip(R, rockTex("apricot", 1, 1.9), TPER * 0.8, 13, 1.9, wide ? -0.5 : -0.7, -4.4, 0.55)]; if (wide) cut(pic(R, roundTex(), 8, 1.6, -4, 0.4 - 1.27, -0.6)); this.n = pic(R, nightTex(), 9, 11, 0, -2, -0.45, { clear: true }); this.n.renderOrder = 2; }
+  constructor(p: Place, wide: boolean) { const R = (this.root = grp(PL[p])); sky(R, "gold", -12, 1.3, wide ? 0.2 : 0.4); this.l = [strip(R, rockTex("amber", 0, 2.4), TPER, 18, 2.4, wide ? 0.95 : -0.6, -8, 0.1), strip(R, rockTex("apricot", 1, 1.9), TPER * 0.8, 13, 1.9, wide ? 0.05 : -0.7, -4.4, 0.55)]; if (wide) cut(pic(R, roundTex(), 8, 1.6, -4, 0.4 - 1.27, -0.6)); this.n = pic(R, nightTex(), 9, 11, 0, -2, -0.45, { clear: true }); this.n.renderOrder = 2; }
   update(f: number) { const run = runAt(f); this.l.forEach((m) => off(m, (m.userData.o as number) + run / (m.userData.per as number))); this.n.position.x = nightAt(f) - 4.5; }
 }
 const MAKE: Record<Place, () => Set1> = {
