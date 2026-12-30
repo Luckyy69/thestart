@@ -255,7 +255,7 @@ export type Who = Folk;
 export const FOLKS: Folk[] = ["bean", "g0", "g1"], ALL: Who[] = ["bean", "g0", "g1"];
 export const SIZE: Record<Who, number> = { bean: 1, g0: 0.7, g1: 0.7 };
 export const partOf = (_w: Who, id: number): "all" | "head" => (id === 6 ? "head" : "all");
-export const inShot = (id: number): Who[] => (id === 9 || id === 14 ? ALL : [1, 2, 3, 6, 7, 8, 11, 12, 13, 15].includes(id) ? ["bean"] : []);
+export const inShot = (id: number): Who[] => (id === 9 ? ["bean", "g0"] : id === 14 ? ALL : [1, 2, 3, 6, 7, 8, 11, 12, 13, 15].includes(id) ? ["bean"] : []);
 /** shots over a counter / a sill: the arms hang close */
 export const deskOf = (id: number) => id !== 8 && id !== 9;
 export const BEAN_X = -0.272;
@@ -265,7 +265,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
   switch (id) {
     case 1: return at0(pl, BEAN_X, -0.13); case 15: return at0(pl, T(f, [[590, -0.42], [611, -0.41], [621, BEAN_X]]), -0.13); case 2: return at0(pl, -0.48, -0.13); case 3: return at0(pl, 0.38, -0.13);
     case 6: return at0(pl, 0.21, BUS_Y + 0.715 - HEAD_Y + busBob(f), -0.12); case 7: return at0(pl, -0.315, -0.17, -0.12); case 8: return at0(pl, T(f, [[231, -0.32], [B.rev + 2, -0.32], [B.rev + 13, 0.34], [280, 0.34]]), 0);
-    case 9: return at0(pl, [-0.03, -0.61, -1.075][q], 0, 0); case 11: return at0(pl, -0.13, -0.15); case 12: return at0(pl, -0.4, -0.13); case 13: return at0(pl, -0.22, -0.13); case 14: return at0(pl, [0, -0.68, 0.68][q], [-0.04, 0.02, 0.02][q], 0);
+    case 9: return at0(pl, [-0.03, -0.74, -1.3][q], 0, 0); case 11: return at0(pl, -0.13, -0.15); case 12: return at0(pl, -0.4, -0.13); case 13: return at0(pl, -0.22, -0.13); case 14: return at0(pl, [0, -0.68, 0.68][q], [-0.04, 0.02, 0.02][q], 0);
   } return undefined;
 };
 export const growOf = (_w: Who, _f: number) => 1;
@@ -362,7 +362,7 @@ export const CAMS: Record<number, CK[]> = {
   4: [TAB(96, "space", 2.05), TAB(138, "space", 1.95, 0, "push")],
   5: [TAB(138, "space2", 1.9), TAB(162, "space2", 1.8, 0, "push")],
   6: [FLO(162, "race", 2.44, 0.02), FLO(212, "race", 2.38, 0.02, "push")],
-  7: [TAB(212, "bus", 1.3), TAB(231, "bus", 1.26, 0, "push")],
+  7: [TAB(212, "bus", 1.3, 0, undefined, 0.71), TAB(231, "bus", 1.26, 0, "push", 0.71)],
   8: [FLO(231, "back", 1.62, 0), FLO(BEAT.stop, "back", 1.62, 0.02, "in"), FLO(BEAT.rev + 12, "back", 1.6, -0.02, "in"), FLO(280, "back", 1.57, 0, "push")],
   9: [FLO(280, "dawn", 2.5, -0.13), FLO(BEAT.west, "dawn", 2.46, -0.13, "push"), FLO(336, "dawn", 2.4, -0.13, "push")],
   10: [TAB(336, "year", 2.3), TAB(376, "year", 2.2, 0, "push")],
