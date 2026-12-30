@@ -202,7 +202,7 @@ export const venusAt = (f: number): Ven | null => {
   if (id === 4) { const w = stepOf(f, B.spinTry - 4, B.notch - 3) * (f < B.notch ? 1 : 0), st = stepOf(f, B.notch - 1, B.notch + 3), o = V(at0(pl, trem(f, 0.005) * w, 1.34 + 0.012 * sn(f, 0.12), 0), 0.8, {}); o.rot = -0.3 - 0.05 * w * (1 - st) + 0.3 * st + ring(f, B.notch + 2, 0.03, 3, 0.9); o.tilt = -0.05 * w + ring(f, B.notch, 0.05, 4, 0.8); o.sq = -0.05 * w + ring(f, B.notch, 0.04, 3, 0.9); o.lid = Math.max(T(f, [[96, 0.62], [B.spinTry - 3, 0.62], [B.spinTry, 0.2], [B.notch, 0.95], [B.notch + 4, 0.55]]), lidEnv(f, 107, 2, 2, 2)); o.look = [T(f, [[96, 0], [104, 0.8], [112, -0.6], [118, 0.9], [130, 0.9], [134, 0]]), 0]; o.mouth = f < B.spinTry - 2 ? "flat" : f < B.notch ? "tight" : f < 131 ? "o" : "flat"; o.cheek = w; o.brow = T(f, [[110, 0], [116, 1], [126, 1], [131, 0]]); return o; }
   if (id === 5) { const y = win(f, B.yawn, B.mask - 1, 5, 4), m = T(f, [[B.mask - 1, 0], [B.mask + 3, 1.08], [B.mask + 5, 1]]), o = V(at0(pl, -0.02, 1.3 - 0.02 * stepOf(f, B.mask, 160), 0), 0.9, { rot: 0.1, tilt: 0.1 + 0.05 * stepOf(f, B.mask, 160) }); o.sq = 0.045 * y - 0.03 * stepOf(f, B.mask, B.mask + 4); o.mouth = y > 0.25 ? "yawn" : f < B.mask ? "flat" : "smile"; o.yk = y; o.lid = Math.max(0.62, y); o.brow = 1.2 * y; o.mask = m; o.cheek = 0.4 * y; return o; }
   if (id === 10) { // once round the sun in one sweep
-    const u = T(f, [[B.go, 0], [B.round, 1]]), e = clamp01((f - B.go) / (B.round - B.go)), a = 0.62 + 2 * Math.PI * (0.55 * u + 0.45 * e), o = V(at0(pl, 0.78 * Math.cos(a), 0.72 + 1.25 * Math.sin(a), 0), 0.37, { hotel: true }); o.rot = 0.12 * u; o.tilt = 0.16 * Math.sin(e * Math.PI * 2) + ring(f, B.round, 0.08, 4, 0.7); o.lid = f < B.go - 1 ? 0.55 : f < B.round ? 0.02 : Math.max(0.6, 0); o.mouth = f < B.go ? "flat" : f < B.round ? "wobble" : "flat"; o.brow = f > B.go && f < B.round ? 1.4 : 0; o.look = f < B.round ? [0.4 * Math.cos(a), 0] : [0, 0]; o.sq = -0.08 * win(f, B.go - 4, B.go + 1, 3, 2) + ring(f, B.round, -0.05, 3, 0.9); return o; }
+    const u = T(f, [[B.go, 0], [B.round, 1]]), e = clamp01((f - B.go) / (B.round - B.go)), a = 0.957 + 2 * Math.PI * (0.55 * u + 0.45 * e), o = V(at0(pl, 1.25 * Math.cos(a), 0.6 + 1.42 * Math.sin(a), 0), 0.3, { hotel: true }); o.rot = 0.12 * u; o.tilt = 0.16 * Math.sin(e * Math.PI * 2) + ring(f, B.round, 0.08, 4, 0.7); o.lid = f < B.go - 1 ? 0.55 : f < B.round ? 0.02 : Math.max(0.6, 0); o.mouth = f < B.go ? "flat" : f < B.round ? "wobble" : "flat"; o.brow = f > B.go && f < B.round ? 1.4 : 0; o.look = f < B.round ? [0.4 * Math.cos(a), 0] : [0, 0]; o.sq = -0.08 * win(f, B.go - 4, B.go + 1, 3, 2) + ring(f, B.round, -0.05, 3, 0.9); return o; }
   return null;
 };
 /** a small square satellite that whizzes past the slow planet: p = its middle */
@@ -219,8 +219,8 @@ export const satAt = (f: number): Sat | null => {
 export type Sun = { p: V3; s: number; sq: number; look: [number, number]; lid: number; brow: number; mouth: "grin" | "o" | "wobble" | "flat"; ph: number; blush: number; face: boolean };
 export const sunAt = (f: number): Sun | null => {
   const id = shotAt(f).id, pl = shotAt(f).place, B = BEAT;
-  if (id === 9) { const y = T(f, [[280, -0.52], [B.peek - 3, -0.46], [B.peek + 3, -0.16], [B.rise, -0.14], [B.rise + 9, 0.17], [335, 0.27]]), a = win(f, B.ahem, B.ahem + 6, 2, 3); return { p: at0(pl, 0.72, 0.2 + y + 0.05 * a, -0.95), s: 0.41, sq: 0.06 * a + ring(f, B.west, 0.06, 4, 0.8), look: [T(f, [[290, -0.8], [B.west + 6, -0.8], [326, -0.2]]), 0], lid: Math.max(0.03, lidEnv(f, 299, 1, 1, 1), lidEnv(f, 305, 1, 1, 1)), brow: f < B.west ? 0.6 + a : 1.2, mouth: f < B.ahem ? "flat" : f < B.west ? "o" : "grin", ph: f, blush: 0.8, face: true }; }
-  if (id === 10) { const v = venusAt(f)!; return { p: at0(pl, 0, 0.6, -0.6), s: 0.84, sq: 0.012 * sn(f, 0.4), look: [Math.max(-1, Math.min(1, (v.p[0] - PL[pl][0]) * 1.2)), Math.max(-1, Math.min(1, (1.45 - v.p[1]) * 1.6))], lid: Math.max(0.12, lidEnv(f, 339, 1, 1, 1), lidEnv(f, 374, 1, 1, 1)), brow: 0.8, mouth: f > B.round - 4 ? "grin" : "flat", ph: f, blush: 0.6, face: true }; }
+  if (id === 9) { const y = T(f, [[280, -0.52], [B.peek - 3, -0.46], [B.peek + 3, -0.16], [B.rise, -0.14], [B.rise + 9, 0.17], [335, 0.27]]), a = win(f, B.ahem, B.ahem + 6, 2, 3); return { p: at0(pl, 1.0, 0.2 + y + 0.05 * a, -0.95), s: 0.36, sq: 0.06 * a + ring(f, B.west, 0.06, 4, 0.8), look: [T(f, [[290, -0.8], [B.west + 6, -0.8], [326, -0.2]]), 0], lid: Math.max(0.03, lidEnv(f, 299, 1, 1, 1), lidEnv(f, 305, 1, 1, 1)), brow: f < B.west ? 0.6 + a : 1.2, mouth: f < B.ahem ? "flat" : f < B.west ? "o" : "grin", ph: f, blush: 0.8, face: true }; }
+  if (id === 10) { const v = venusAt(f)!; return { p: at0(pl, 0, 0.6, -0.6), s: 0.72, sq: 0.012 * sn(f, 0.4), look: [Math.max(-1, Math.min(1, (v.p[0] - PL[pl][0]) * 1.2)), Math.max(-1, Math.min(1, (1.45 - v.p[1]) * 1.6))], lid: Math.max(0.12, lidEnv(f, 339, 1, 1, 1), lidEnv(f, 374, 1, 1, 1)), brow: 0.8, mouth: f > B.round - 4 ? "grin" : "flat", ph: f, blush: 0.6, face: true }; }
   return null;
 };
 
@@ -253,7 +253,7 @@ export const boardsAt = (f: number): Board[] => {
 export type Folk = "bean" | "g0" | "g1";
 export type Who = Folk;
 export const FOLKS: Folk[] = ["bean", "g0", "g1"], ALL: Who[] = ["bean", "g0", "g1"];
-export const SIZE: Record<Who, number> = { bean: 1, g0: 0.78, g1: 0.78 };
+export const SIZE: Record<Who, number> = { bean: 1, g0: 0.7, g1: 0.7 };
 export const partOf = (_w: Who, id: number): "all" | "head" => (id === 6 ? "head" : "all");
 export const inShot = (id: number): Who[] => (id === 9 || id === 14 ? ALL : [1, 2, 3, 6, 7, 8, 11, 12, 13, 15].includes(id) ? ["bean"] : []);
 /** shots over a counter / a sill: the arms hang close */
@@ -265,7 +265,7 @@ export const placeOf = (w: Who, f: number): V3 | undefined => {
   switch (id) {
     case 1: return at0(pl, BEAN_X, -0.13); case 15: return at0(pl, T(f, [[590, -0.42], [611, -0.41], [621, BEAN_X]]), -0.13); case 2: return at0(pl, -0.48, -0.13); case 3: return at0(pl, 0.38, -0.13);
     case 6: return at0(pl, 0.21, BUS_Y + 0.715 - HEAD_Y + busBob(f), -0.12); case 7: return at0(pl, -0.315, -0.17, -0.12); case 8: return at0(pl, T(f, [[231, -0.32], [B.rev + 2, -0.32], [B.rev + 13, 0.34], [280, 0.34]]), 0);
-    case 9: return at0(pl, [0.07, -0.55, -1.045][q], 0, 0); case 11: return at0(pl, -0.13, -0.15); case 12: return at0(pl, -0.4, -0.13); case 13: return at0(pl, -0.22, -0.13); case 14: return at0(pl, [0, -0.68, 0.68][q], [-0.04, 0.02, 0.02][q], 0);
+    case 9: return at0(pl, [-0.03, -0.61, -1.075][q], 0, 0); case 11: return at0(pl, -0.13, -0.15); case 12: return at0(pl, -0.4, -0.13); case 13: return at0(pl, -0.22, -0.13); case 14: return at0(pl, [0, -0.68, 0.68][q], [-0.04, 0.02, 0.02][q], 0);
   } return undefined;
 };
 export const growOf = (_w: Who, _f: number) => 1;
