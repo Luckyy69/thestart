@@ -52,7 +52,6 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 8) { BEAT.grow.forEach((a, i) => roll(P("scale", 0.58, 0.02, 0.1), 0.9, 0.18 + 0.03 * i, f - a - 2, 21 + i, 3, 0.02, 1, "gold")); roll(P("scale", -0.72, 0.2, 0.1), 1.0, 0.24, f - BEAT.stamp8, 27, 3, 0.02, 1.2, "cyan"); }
   if (id === 9) roll(P("moon", 0.32, 0.15, 0.1), 0.6, 0.16, f - 339, 29, 2, 0.02, 1, "gold");
   if (id === 10) BEAT.waves.forEach((a, i) => { for (const x of [-0.92, -0.31, 0.3, 0.92]) roll(P("rows", x, 0.94, -0.1), 0.12, 0.13, f - a - 4, 31 + i, 1, 0.02, 1.4, i % 2 ? "cyan" : "gold"); });
-  if (id === 11) { const g = f - BEAT.bang; if (g >= 0 && g < 18) for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + 0.2, u = g / 18, r = 0.2 + 1.0 * (1 - (1 - u) ** 2); if (Math.sin(a) > -0.3) pf(P("bang", Math.cos(a) * r, 1.16 + Math.sin(a) * r * 0.85, -0.8), 0.24 + 0.2 * hash2(i, 2), i, 1 - smooth((u - 0.3) / 0.7), 0.8, (["gold", "pink", "violet"] as Tint[])[i % 3]); } }
   if (id === 12) roll(P("bar", 0, 1.08, 0.1), 1.4, 0.2, f - BEAT.zero, 35, 3, 0.02, 1.2, "violet");
   if (id === 13) roll(P("cabin", -0.4, 0.86, 0.0), 0.5, 0.16, f - BEAT.crown, 37, 3, 0.02, 1.4, "gold");
   if (id === 14) { const g = f - BEAT.awning[0]; if (g > 0 && g < 14) for (let i = 0; i < 6; i++) pf(P("sky", -0.95 + 0.17 * g + 0.05 * (i % 2), 1.0 + 0.16 * i, -0.8), 0.2 + 0.1 * hash2(i, 4), i, 1 - smooth((g - 4) / 10), 0.75, i % 2 ? "dust" : "pink"); }

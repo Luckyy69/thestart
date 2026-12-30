@@ -154,7 +154,7 @@ const brows = (p: Pen, s: HeadS) => {
 
 /** A LONG FLAT BEARD: broad, square-ended, on the chin only, grey-violet; it hangs over the chest, never below it */
 const beard = (p: Pen, s: HeadS) => { const k = Math.min(1.15, s.beard), L = 0.8 + 0.95 * k, w0 = 0.6, w1 = 0.6 + 0.06 * k, q = (x: number, y: number) => W(s, x, y), sw = s.hl * 0.25, dx = 0.03 * Math.sin(s.yaw), E = (x: number, y: number): P2 => [(C0 * 0.6 + x + dx + sw * (y - 0.8)) * a, y * a];
-  const Q: P2[] = [q(-w0 - 0.06, 0.34), ...thru(q(-w0 + 0.1, 0.56), q(-0.3, 0.7), q(0, 0.71), 8), ...thru(q(0, 0.71), q(0.3, 0.7), q(w0 - 0.1, 0.56), 8).slice(1), q(w0 + 0.06, 0.34), E(w0 + 0.12, 0.78), E(w1, L - 0.04), E(w1 - 0.04, L), E(-w1 + 0.04, L), E(-w1, L - 0.04), E(-w0 - 0.12, 0.78)];
+  const Q: P2[] = [q(-0.985, 0.08), q(-0.87, 0.1), ...thru(q(-0.72, 0.38), q(-0.42, 0.68), q(0, 0.71), 10), ...thru(q(0, 0.71), q(0.42, 0.68), q(0.72, 0.38), 10).slice(1), q(0.87, 0.1), q(0.985, 0.08), q(0.93, 0.5), E(w0 + 0.14, 0.95), E(w1, L - 0.04), E(w1 - 0.04, L), E(-w1 + 0.04, L), E(-w1, L - 0.04), E(-w0 - 0.14, 0.95), q(-0.93, 0.5)];
   p.gradFill(Q, "#c0b2e4", "#7a68b0", s.lt, 0.45); p.clip(Q, () => { for (const [y, h] of [[0.95, 0.05], [1.2, 0.05], [1.45, 0.05]]) if (y < L - 0.1) for (const sd of [-1, 0, 1]) p.poly([E(sd * 0.42 - 0.14, y), E(sd * 0.42 + 0.12, y + 0.02), E(sd * 0.42 + 0.14, y + h + 0.02), E(sd * 0.42 - 0.12, y + h)], rgba("#5a4a94", 0.55), 0); p.poly([E(-1, L - 0.09), E(1, L - 0.09), E(1, L + 0.1), E(-1, L + 0.1)], rgba("#5a4a94", 0.45), 0); }); p.poly(Q, null, 5); };
 /** THE HEAD at card point hc: hk = extra scale */
 export const drawHead = (p: Pen, s0: HeadS, hc: P2, hk = 1) => {

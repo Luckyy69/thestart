@@ -1,7 +1,7 @@
 // OWNER: lead (sets). The places: every one is a stack of painted layers. A layer is written in SUBJECT-PLANE metres and drawn at its own depth along the lens ray (so what the table says is what the picture shows), plus a parallax: it follows the lens by `par`.
 // THE RAIL = the front of the card table / the museum step / the cart, always at the same height of the picture: it carries the words.
 import * as THREE from "three";
-import { SHOTS, PL, Place, camPlain, rowAt, rowHop, BEAT, smooth, whip } from "./story";
+import { SHOTS, PL, Place, camPlain, picW, shotAt, rowAt, rowHop, BEAT, smooth, whip } from "./story";
 import { NOINK } from "../bridge/ink";
 import { skyTex, layTex, LayK, SKW, SKH, LAYH, awnTex, AW_W, AW_H, deckTex, FRW, FRH, cabinTex, boardTex, BRW, BRH, foldTex, marchTex, shelfTex, searchTex, closeTex, stepsTex, HW, HH, hillTex, HILL_W, HILL_H, rowTex, leapTex, ROW_W, ROW_H, railTex, RAIL_W, RAIL_H, RAIL_UP } from "./cg_paint";
 type Fn = (f: number) => number;
@@ -15,7 +15,7 @@ const awning = (o: Partial<LayO> = {}): LayO => ({ t: awnTex, w: AW_W, h: AW_H, 
 const deckLoop = (f: number) => (f >= 625 ? f - 660 : f);
 const rows: LayO[] = []; for (let r = 6; r >= 1; r--) { const y = (f: number) => rowAt(f, r)[0], k = (f: number) => rowAt(f, r)[1], sh = (r % 2 ? 0.3 : 0) + 0.12 * r; rows.push({ t: leapTex, w: ROW_W * 3, h: 0.32, x: -ROW_W * 1.5 + sh, y: 0, z: -1.2 - 0.25 * r - 0.1, rep: 3, k, dy: (f) => y(f) + (0.2 + 0.9 * rowHop(f, r)) * k(f) }, { t: () => rowTex(r === 1 ? 0 : r === 2 ? 1 : 2 + (r % 3)), w: ROW_W * 3, h: ROW_H, x: -ROW_W * 1.5 + sh, y: -0.3, z: -1.2 - 0.25 * r, rep: 3, k, dy: (f) => y(f) + 0.035 * rowHop(f, r) * k(f) }); }
 const PLACES: Record<Place, LayO[]> = {
-  deck: [{ ...sky("deck") }, ...river().map((l) => ({ ...l, sc: l.sc ? (f: number) => l.sc!(deckLoop(f)) : undefined })), { t: deckTex, w: FRW, h: FRH, x: -FRW / 2, y: -0.1, z: -1.6, par: 0.1 }, awning({ dy: (f) => 0.006 * Math.sin(deckLoop(f) * 0.19) })],
+  deck: [{ ...sky("deck") }, ...river().map((l) => ({ ...l, sc: l.sc ? (f: number) => l.sc!(deckLoop(f)) : undefined })), { t: deckTex, w: FRW, h: FRH, x: -FRW / 2, y: -0.1, z: -1.6, par: 0.1 }, awning({ y: 1.64, k: (f) => picW(shotAt(f).id, f) / 1.46, dy: (f) => 0.006 * Math.sin(deckLoop(f) * 0.19) })],
   fold: [hall(foldTex), ...[0, 1, 2, 3, 4].map((i): LayO => ({ t: () => boardTex(i % 2), w: BRW, h: BRH, x: -BRW / 2, y: 0.415 * i - 0.01, z: -1.2 + 0.02 * i, par: 0, dx: (f) => (i % 2 ? 1 : -1) * 2.6 * smooth((f - BEAT.boards[4 - i]) / 9) }))],
   march: [hall(marchTex), { t: shelfTex, w: HW, h: 0.2, x: -HW / 2, y: 0.805, z: -0.45, par: 0 }],
   ride: [sky("after")],
