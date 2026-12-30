@@ -6,7 +6,7 @@ import { CamInfo, FxPlace } from "../bridge/cast";
 import { V3, PL, BD_PAL, Cake, Guest, Frame, Door, Month, Label, Folk, cakeAt, crowdAt, framesAt, doorsAt, monthsAt, labelsAt, meterAt, beamAt, guestPose, WIN13, HEAD_Y, at } from "./story";
 import { P2, UM, rrect, thru, rgba, WHITE, inkScaled, lightOf, camOf, F } from "./bd_kit";
 import { CamB, ndc, visH } from "./bd_cam";
-import { mixH, litAt } from "./bd_paint";
+import { mixH, litAt, h1 } from "./bd_paint";
 import { still } from "./bd_act";
 import { FLAT, sitState, drawFigure, drawSitBody, drawSitHands } from "./bd_body";
 import { drawHead } from "./bd_head";
@@ -91,7 +91,7 @@ const drawBeam = (p: Pen, b: number, lt: number) => { const y = (x: number) => b
   const Q = [...up, ...dn.slice().reverse()]; p.gradFill(Q, SUN[0], SUN[1], lt, 0.5); p.clip(Q, () => { for (let i = -6; i < 7; i++) { const x = i * 0.2; p.poly(Z([[x - 0.035, 0.035 + y(x)], [x + 0.035, 0.035 + y(x)], [x + 0.035, 0.085 + y(x)], [x - 0.035, 0.085 + y(x)]]), i % 2 ? RAS[0] : TUR[0], 4); } }); p.poly(Q, null, 7); };
 /** the school's own wall round the one window (sharp at every distance) */
 const drawWin = (p: Pen, lt: number, part: "wall" | "sill") => { void lt; const box2 = (x0: number, y0: number, x1: number, y1: number, a: string, b: string, ink: number) => { const q = R(x0, y0, x1, y1, 0.002); p.gradFill(q, a, b, -Math.PI / 2, 0.4); if (ink) p.poly(q, null, ink); };
-  if (part === "wall") { p.poly(R(-0.339, -0.35, 0.339, 0.352, 0.0), "#f9deb4", 0); for (let r = -1; r <= 1; r++) for (let c = -1; c <= 1; c++) { const x = c * 0.226, y = r * 0.235, lit = r || c ? litAt(7 + c, 3 + r) : true; box2(x - 0.086, y - 0.072, x + 0.086, y + 0.09, PEA[0], PEA[1], 3.4); box2(x - 0.066, y - 0.052, x + 0.066, y + 0.07, lit ? "#fff0a8" : "#58c4cc", lit ? "#ffb050" : "#1c7898", 3); if (r || c) p.poly(R(x - 0.066, y + 0.005, x + 0.066, y + 0.014, 0), PEA[1], 0); else { p.poly(R(-0.064, -0.05, 0.064, 0.068, 0), "#4ab4c0", 0); p.poly(R(-0.064, 0.045, 0.064, 0.068, 0), "#1f8aa0", 0); } } return; }
+  if (part === "wall") { p.poly(R(-0.339, -0.35, 0.339, 0.352, 0.0), "#f9deb4", 0); for (let i = 0; i < 24; i++) { const y = -0.35 + i * 0.0295; p.poly(R(-0.339, y, 0.339, y + 0.0014, 0), "#e8b084", 0); for (let c = -6; c < 6; c++) { const x = c * 0.06 + (i % 2) * 0.03; if (h1(c * 7 + 1, i) > 0.55) p.poly(R(x, y + 0.0014, x + 0.06, y + 0.0295, 0), h1(i, c) > 0.5 ? "#ffe9c4" : "#f4cfa0", 0); p.poly(R(x, y, x + 0.0014, y + 0.0295, 0), "#e8b084", 0); } } for (let r = -1; r <= 1; r++) for (let c = -1; c <= 1; c++) { const x = c * 0.226, y = r * 0.235, lit = r || c ? litAt(7 + c, 3 + r) : true; box2(x - 0.086, y - 0.072, x + 0.086, y + 0.09, PEA[0], PEA[1], 3.4); box2(x - 0.066, y - 0.052, x + 0.066, y + 0.07, lit ? "#fff0a8" : "#58c4cc", lit ? "#ffb050" : "#1c7898", 3); if (r || c) p.poly(R(x - 0.066, y + 0.005, x + 0.066, y + 0.014, 0), PEA[1], 0); else { p.poly(R(-0.064, -0.05, 0.064, 0.068, 0), "#4ab4c0", 0); p.poly(R(-0.064, 0.045, 0.064, 0.068, 0), "#1f8aa0", 0); } } return; }
   box2(-0.086, -0.074, 0.086, -0.05, PEA[0], PEA[1], 3); };
 
 const infoOf = (o: unknown, n = 100) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? rk(v, n) : v));

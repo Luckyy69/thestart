@@ -47,7 +47,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 2) BEAT.pairHops.forEach((a, i) => roll(P("deck", (i % 2 ? 0.5 : -0.5) * 1.9, 2.1, -1.4), 0.1, 0.1, f - a, 3 + i, 1, 0.02, 1, "gold"));
   if (id === 3) for (const sd of [-1, 1]) roll(P("sky", sd * 0.355, 1.36, 0.0), 0.62, 0.17, f - BEAT.boards, 7 + sd, 3, 0.02, 1.4, "gold");
   if (id === 5) { roll(P("doors", 0, 1.42, 0.3), 1.1, 0.2, f - BEAT.days, 9, 3, 0.02, 1.4, "gold"); }
-  if (id === 8) BEAT.trio.forEach((a, i) => roll(P("trio", [-0.56, 0.56, 0][i], 1.3, -0.35), 0.44, 0.14, f - a, 11 + i, 2, 0.02, 1.6, "gold"));
+  if (id === 8) BEAT.trio.forEach((a, i) => roll(P("trio", [-0.56, 0.56, 0][i], 1.24, -0.35), 0.44, 0.14, f - a, 11 + i, 2, 0.02, 1.6, "gold"));
   if (id === 9) BEAT.frames9.forEach((a, i) => roll(P("hall", i % 2 ? 0.56 : 0.14, 0.2 + 0.46 * Math.floor(i / 2), -0.35), 0.34, 0.1, f - a, 13 + i, 2, 0.02, 1.4, "white"));
   if (id === 10) roll(P("pairs", 0, 2.6, 0.0), 1.8, 0.3, f - BEAT.pairs, 15, 4, 0.02, 1.4, "gold");
   if (id === 11) roll(P("stairs", 0, 2.75, 0.0), 1.6, 0.26, f - BEAT.seventy, 17, 3, 0.02, 1.4, "gold");
