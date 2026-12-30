@@ -343,7 +343,7 @@ const beanAct = (f: number, p: V3): Pose => {
 export const poseAt = (who: Who, t: number): Pose => { const f = Math.round(t * FPS * 1000) / 1000, p = placeOf(who, f); return p ? beanAct(f, p) : OFF; };
 
 // ---------------- the comment bubble ----------------
-export const BUBBLE_SCR: [number, number] = [0.5, 0.79];
+export const BUBBLE_SCR: [number, number] = [0.5, (0.79 + 0.014)];
 export const bubbleAt = (t: number) => labelFrom(t * FPS, BEAT.bubble - 3, BEAT.bubble + 3, BEAT.bubbleOff - 5, 5);
 
 // ---------------- palette ----------------
