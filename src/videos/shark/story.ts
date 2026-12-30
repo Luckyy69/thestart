@@ -139,7 +139,9 @@ export const runAt = (f: number): number => { const s = BEAT.stop + 4; return f 
 /** how far the history boards of the rewind have run (0 .. 5 boards) */
 export const rewindAt = (f: number): number => 5 * l1(f, [[BEAT.rewind0 - 4, 0], [BEAT.rewind0, 0.05], [BEAT.rewind1 - 7, 0.89], [BEAT.rewind1 - 3, 0.97], [BEAT.rewind1, 1]]);
 /** the running counter: years ago */
-export const yearsAt = (f: number): number => { const u = clamp01(rewindAt(f) / 5); return Math.round((450e6 * Math.pow(u, 1.6)) / (u < 0.999 ? 1111 : 1e6)) * (u < 0.999 ? 1111 : 1e6); };
+/** the board follows what stands above the water: city 0, castle ~900, step pyramid ~4,600, ice ~20,000, rock layers ~120 million, bare planet 450 million years (between them it runs on a log scale) */
+const AGES: [number, number][] = [[0, 1], [0.2, 900], [0.4, 4600], [0.6, 20000], [0.8, 120e6], [1, 450e6]];
+export const yearsAt = (f: number): number => { const u = clamp01(rewindAt(f) / 5); if (u > 0.999) return 450e6; let i = 0; while (i < 4 && u >= AGES[i + 1][0]) i++; const [a, x] = AGES[i], [b, y] = AGES[i + 1]; return Math.round(Math.exp(Math.log(x) + ((u - a) / (b - a)) * (Math.log(y) - Math.log(x)))); };
 /** the frame of the aquarium window that flies past the lens: scale */
 export const diveAt = (f: number): number => (shotAt(f).id === 2 && f < 63 ? 0.86 + 0.02 * (f - 53) + 0.03 * (f - 53) ** 2 : 0);
 /** the woods shoot up: [back, front] 0..1+ */
