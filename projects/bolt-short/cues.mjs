@@ -7,6 +7,7 @@ const S = await import("data:text/javascript;base64," + Buffer.from(r.outputFile
 const F = Array.from({ length: S.TOTAL }, (_, f) => f), R = (v) => +(+v).toFixed(4), B = S.BEAT, per = (fn) => F.map((f) => R(fn(f) || 0)), cut = (n) => S.SHOTS[n - 1].a, end = (n) => S.SHOTS[n - 1].b, sh = (n, o) => ({ shown: cut(n), to: end(n), ...o });
 const first = (fn, a = 0, b = S.TOTAL) => F.find((f) => f >= a && f < b && fn(f)) ?? null, last = (fn, a = 0, b = S.TOTAL) => F.filter((f) => f >= a && f < b && fn(f)).pop() ?? null;
 // THUNDER's feet: every step that touches the ground (one step = 5 frames in the yard, 9 on the far road and beside the sign, 3 on the hill)
+// The big boards SLIDE in sideways and stop with a knock on their beat (signDrops, SIGNDROPS, ONEMILE, boardDrops from the right; ONE and TWO from the left); only the thermometer (heatBoard) rises from below.
 const steps = []; for (const [n, p, to] of [[8, 5, 254], [11, 9, 365], [12, 9, 417], [16, 3, B.trip]]) for (let k = 1; cut(n) + k * p <= to; k++) steps.push({ f: cut(n) + k * p, shot: n, far: n === 11 });
 const sign = []; for (let k = 1; B.sprout + k * 3.4 < end(12); k++) sign.push(R(B.sprout + k * 3.4));
 const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beatP: S.BEAT_P, beatsN: S.BEATS, beats: B, shots: S.SHOTS, cuts: S.CUTS, words: S.WF, wordEnds: S.WEF, events: S.EVENTS,

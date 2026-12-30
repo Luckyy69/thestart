@@ -1,4 +1,4 @@
-// OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story): round soft puffs only.
+// OWNER: fx. Every EFFECT card, pure functions of (id, t) off THE TABLE (story): soft flat puffs only.
 // GUARDS: nothing NEARER than a head ever crosses its FACE; nothing enters THE WATERMARK box; a puff SHRINKS away (never a blink).
 import { CamInfo, FxPlace } from "../bridge/cast";
 import { V3, FPS, BEAT, PL, MILES, BOLT1, inShot, hash2, smooth, at, poseAt, boltAt, loopG } from "./story";
@@ -6,24 +6,13 @@ import { F, rgba } from "./lb_kit";
 import { camB, ndc, visH } from "./lb_cam";
 import { castOn, headAt, headScr } from "./lb_cast";
 type G = CanvasRenderingContext2D;
-/** the clouds' lobes in a 256 x 256 card (x, y, r): long flat banks (0, 1), a round one (2), a small one (3) */
-const LOBES: [number, number, number][][] = [
-  [[34, 160, 24], [62, 140, 34], [98, 116, 40], [142, 96, 42], [182, 118, 38], [212, 144, 30], [236, 164, 17], [136, 150, 46], [94, 154, 36], [184, 156, 32]],
-  [[26, 164, 18], [54, 144, 32], [90, 126, 36], [128, 138, 34], [164, 112, 40], [200, 132, 34], [228, 158, 24], [100, 158, 32], [156, 152, 42]],
-  [[52, 148, 32], [84, 114, 38], [128, 88, 40], [170, 112, 38], [202, 146, 32], [128, 136, 52]],
-  [[78, 146, 32], [112, 116, 38], [156, 110, 36], [184, 144, 32], [130, 146, 36]],
-];
+/** a puff = three broad flat sheets with square ends and gently wavy long edges, in a 256 x 256 card: [x0, x1, y0, y1] */
+const SHEETS: [number, number, number, number][][] = [[[70, 176, 66, 106], [40, 214, 94, 138], [20, 236, 128, 176]], [[96, 200, 70, 108], [30, 196, 96, 142], [44, 238, 130, 176]], [[60, 168, 58, 100], [74, 226, 90, 134], [26, 214, 124, 176]], [[88, 186, 78, 114], [36, 220, 104, 176]]];
+const sheetPath = (g: G, [x0, x1, y0, y1]: [number, number, number, number], ph: number) => { g.beginPath(); const n = 24, r = 16, f = (u: number) => 7 * Math.sin(u * 6.5 + ph), q = (u: number) => 5.5 * Math.sin(u * 5.5 + ph + 1.4); for (let i = 0; i <= n; i++) { const u = i / n, x = x0 + r + (x1 - x0 - 2 * r) * u; if (i) g.lineTo(x, y0 + f(u)); else g.moveTo(x, y0 + f(0)); } g.quadraticCurveTo(x1, y0 + f(1), x1, y0 + r + f(1)); g.lineTo(x1, y1 - r); g.quadraticCurveTo(x1, y1, x1 - r, y1 + q(1)); for (let i = n; i >= 0; i--) { const u = i / n; g.lineTo(x0 + r + (x1 - x0 - 2 * r) * u, y1 + q(u)); } g.quadraticCurveTo(x0, y1, x0, y1 - r); g.lineTo(x0, y0 + r + f(0)); g.quadraticCurveTo(x0, y0 + f(0), x0 + r, y0 + f(0)); g.closePath(); };
 type Tint = "dust" | "gold" | "white" | "night" | "pink" | "cyan" | "violet";
 const TINT: Record<Tint, [string, string, string]> = { dust: ["#fff2dc", "#ffd4a8", "#d8906a"], gold: ["#fff9c8", "#ffe05a", "#f0a030"], white: ["#ffffff", "#f0ecff", "#a8a8e8"], night: ["#d0ccff", "#9a90ec", "#5a50b8"], pink: ["#ffeaf4", "#ffb4d4", "#e86aa4"], violet: ["#ffffff", "#dccbff", "#9a78f0"], cyan: ["#ecffff", "#a8f0f4", "#4ab8cc"] };
-/** one cloud: a clean flat silhouette painted with soft light only: a lit top melting into a warm body + a tinted foot, no line, no rim */
-const cloud = (g: G, v: number, c: Tint) => {
-  const L = LOBES[v], [hi, md, dk] = TINT[c], shape = () => { g.beginPath(); for (const [x, y, r] of L) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } };
-  const lob = (x: number, y: number, r: number, col: string, a0: number, core: number) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(col, a0)); q.addColorStop(core, rgba(col, a0)); q.addColorStop(1, rgba(col, 0)); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-  g.save(); g.beginPath(); g.rect(0, 0, 256, 178); g.clip(); shape(); g.fillStyle = md; g.fill(); shape(); g.clip();
-  const q = g.createLinearGradient(0, 118, 0, 180); q.addColorStop(0, rgba(dk, 0)); q.addColorStop(1, rgba(dk, 0.75)); g.fillStyle = q; g.fillRect(0, 0, 256, 256);
-  for (const [x, y, r] of [...L].sort((a, b) => a[1] - b[1])) lob(x - r * 0.12, y - r * 0.3, r * 1.1, hi, 0.62, 0.2);
-  g.restore();
-};
+/** one puff: flat layered sheets, every one lit along its top, tinted at its foot */
+const cloud = (g: G, v: number, c: Tint) => { const [hi, md, dk] = TINT[c]; SHEETS[v].forEach((r, i) => { const [x0, x1, y0, y1] = r; sheetPath(g, r, v * 2 + i * 1.9); const q = g.createLinearGradient(0, y0, 0, y1 + 6); q.addColorStop(0, hi); q.addColorStop(0.45, md); q.addColorStop(1, dk); g.fillStyle = q; g.fill(); g.lineWidth = 3.5; g.strokeStyle = rgba("#3a1a5a", 0.5); g.stroke(); g.fillStyle = "rgba(255,255,255,0.6)"; g.fillRect(x0 + 18, y0 + 11, (x1 - x0) * 0.42, 4.5); }); };
 export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   const out: FxPlace[] = [], f = Math.round(t * FPS * 1e3) / 1e3, B = camB(id, Math.max(0, F(t))), tint: Tint = "white";
   const men = inShot(id).filter((w) => castOn(id, t, w)).map((w) => { const [x, y, r] = headScr(id, t, w); return { x, y, r, d: ndc(B, headAt(id, t, w))[2] }; }).filter((h) => isFinite(h.x));
@@ -55,7 +44,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 10) for (let k = 0; k < 7; k++) { const g = f - B0.gone - k * 0.5; if (g >= 0 && g < 14) pf(at(PL.start, -0.93 - 0.12 * (k % 3) + 0.05 * k, 0.46 + 0.08 * (k % 4) + 0.01 * g, -1.1), 0.4 + 0.02 * g, k, 1 - smooth((g - 3) / 11), 0.72, k % 2 ? "pink" : "violet"); }
   if (id === 12) { const go = f - B0.sprout; if (go > 0) for (let k = 0; k < 4; k++) { const u = ((go + k * 2.6) % 10) / 10; pf(at(PL.walk, 0.14 + 0.02 * Math.min(13, go) - 0.12 * u, 0.62 + 0.08 * u + 0.03 * (k % 2), -0.1), 0.16 * (0.6 + u), k, smooth(u * 5) * (1 - u), 0.7, "gold"); } }
   if (id === 14) MILES.slice(1).forEach(([q, z, x], i) => roll(at(PL.mile, x, 0.1, z - 0.2), 1.9, 0.75, f - q, 21 + i, 4, 0, 1, "gold"));
-  if (id === 16) roll(at(PL.crash, 0.29, 0.74, -0.15), 1.5, 0.46, f - B0.land, 25, 5, 0, 1.3, "pink");
+  if (id === 16) roll(at(PL.crash, 0.38, 0.74, -0.15), 1.4, 0.46, f - B0.land, 25, 5, 0, 1.3, "pink");
   if (id === 17) { const q = f - B0.boom2; for (let k = 0; k < 7; k++) { const g = q - k * 0.3; if (g >= 0 && g < 12) pf(at(PL.station, 0.42 + 0.1 * Math.sin(k * 2.4) + 0.012 * g, 0.98 + 0.09 * Math.cos(k * 1.9) + 0.012 * g, -0.3), 0.3 + 0.03 * g, k, 1 - smooth((g - 3) / 9), 0.72, k % 2 ? "white" : "violet"); } roll(at(PL.station, BOLT1[0], BOLT1[1] - 0.12, -0.12), 0.34, 0.2, f - 644, 4, 4, 0.0, 1, "pink"); }
   return out;
 };

@@ -115,8 +115,8 @@ export const HB = { w: 1.24, h: 0.37, x0: -1.14, L: 2.24 };
 const drawHeat = (p: Pen, sun: number, bolt: number, lt: number) => {
   const { w, h, x0, L } = HB; rct(p, -w - 0.03, -h - 0.03, w + 0.03, h + 0.03, "#ffd23a", I, 0.02); const q = R(-w, -h, w, h, 0.01); fillV(p, q, "#2a1a66", "#180c40"); rim(p, q, lt, rgba("#ff9ad0", 0.4), 0.7); p.poly(q, null, 5);
   for (const [y, k, a, b] of [[0.085, sun, "#ffb42e", "#f0641e"], [-0.29, bolt, "#ff5ab4", "#c01c80"]] as [number, number, string, string][]) { rct(p, x0, y, x0 + L, y + 0.16, "#3c2a86", 4); if (k > 0.01) { const Q = R(x0, y, x0 + L * Math.min(1.02, k), y + 0.16, 0.004); fillV(p, Q, a, b); rct(p, x0 + 0.02, y + 0.125, x0 + L * k - 0.02, y + 0.14, rgba(WHITE, 0.5), 0); p.poly(Q, null, 5); } }
-  txt(p, "SUN", x0, 0.305, 0.145, "#ffd23a", 0.8, 0, "left"); if (sun > 0.1) txt(p, `${Math.min(5500, Math.round((5500 * Math.min(1, sun / 0.196)) / 100) * 100).toLocaleString("en-US")}°C`, x0 + L * 0.225 + 0.02, 0.165, 0.2, "#ffffff", 1.2, 0, "left");
-  txt(p, "LIGHTNING", x0, -0.072, 0.145, "#ff9ad4", 1.2, 0, "left"); if (bolt > 0.35) txt(p, `${Math.min(28000, Math.round((28000 * Math.min(1, bolt)) / 1000) * 1000).toLocaleString("en-US")}°C`, x0 + 0.78, -0.215, 0.21, "#ffffff", 1.6, 0.035, "left");
+  txt(p, "SUN", x0, 0.3, 0.145, "#ffd23a", 0.8, 0, "left"); if (sun > 0.1) txt(p, `${Math.min(5500, Math.round((5500 * Math.min(1, sun / 0.196)) / 100) * 100).toLocaleString("en-US")}°C`, x0 + L * 0.225 + 0.02, 0.165, 0.2, "#ffffff", 1.2, 0, "left");
+  txt(p, "LIGHTNING", x0, -0.072, 0.145, "#ff9ad4", 1.2, 0, "left"); if (bolt > 0.35) txt(p, `${Math.min(28000, Math.round((28000 * Math.min(1, bolt)) / 1000) * 1000).toLocaleString("en-US")}°C`, x0 + 0.92, -0.215, 0.21, "#ffffff", 1.6, 0.035, "left");
 };
 // ---------------------------------------------------------------- THE COUNTER (the middle of its top edge = 0): a wooden top, a plain dark-teal front (the words stand there), painted weather tiles below
 const drawCounter = (p: Pen, lt: number, v: number) => {
@@ -133,13 +133,13 @@ const drawBoom = (p: Pen) => { const g = p.g; g.save(); g.transform(1, -0.05, 0,
 
 const infoOf = (o: unknown, n = 100) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? rk(v, n) : v));
 const sqz = (p: Pen, sq: number, fn: () => void) => { const g = p.g; g.save(); g.scale(1 - 0.75 * sq, 1 + sq); fn(); g.restore(); };
-/** [place, colour variant, in front of (0.2) or behind (-0.12) whoever stands there] */
-const COUNTER: Record<number, [number, number]> = { 1: [0, 0.2], 7: [0, 0.2], 8: [0, 0.2], 13: [1, -0.06], 15: [0, 0.2], 16: [0, 0.42], 17: [0, 0.2] };
+/** [colour variant, in front of (0.3) or behind (-0.06) whoever stands there, how much bigger it is painted (the plain band under the words stays free in the wide shots)] */
+const COUNTER: Record<number, [number, number, number]> = { 1: [0, 0.3, 1], 7: [0, 0.3, 1.12], 8: [0, 0.3, 1.8], 13: [1, -0.06, 1.42], 15: [0, 0.3, 1.16], 16: [0, 0.42, 1.72], 17: [0, 0.3, 1] };
 export const bigCards = (id: number, t: number, cam: CamInfo): Big[] => {
   const out: Big[] = [], f = Math.round(t * 3e4) / 1e3, B = camOf(id, F(t), cam), lt = lightOf(cam), pl = PL[shotAt(f).place], P = (x: number, y: number, z = 0): V3 => at(pl, x, y, z);
-  const ct = COUNTER[id]; if (ct) { const [A, r] = far(B, P(0, TY, 0), ct[1]); card(out, B, "counter" + ct[0], A, [-1.75, -1.7, 1.75, 0.02], 0, r, (p) => drawCounter(p, lt, ct[0]), 1); }
-  const s = sunAt(f); if (s) { const { p: X, s: k, sq, ...r } = s; card(out, B, `sun|${infoOf(r, 40)}|${rk(sq)}`, X, [-1.36, -0.16, 1.36, 1.36], 0, k, (p) => sqz(p, sq, () => drawSun(p, s, lt)), 1.2); if (s.hide > 0.01) card(out, B, "veil", at(X, 3.4 * (1 - s.hide), 0.25, 0.15), [-1.5, -0.26, 1.5, 0.46], 0.01 * Math.sin(f * 0.4), k * 0.98, (p) => drawVeil(p), 1.2); }
-  const hb = heatBoardAt(f); if (hb) { const [a, b] = barAt(f); card(out, B, `heat|${rk(a)}|${rk(b)}`, P(0, 0.02 + hb.y, 0.6), [-1.32, -0.44, 1.32, 0.44], hb.roll, 0.98, (p) => drawHeat(p, a, b, lt)); }
+  const ct = COUNTER[id]; if (ct) { const [A, r0] = far(B, P(0, TY, 0), ct[1]), r = r0 * ct[2]; card(out, B, "counter" + ct[0], A, [-1.75, -1.7, 1.75, 0.02], 0, r, (p) => drawCounter(p, lt, ct[0]), 1); }
+  const s = sunAt(f); if (s) { const { p: X, s: k, sq, ...r } = s; card(out, B, `sun|${infoOf(r, 40)}|${rk(sq)}`, X, [-1.36, -0.16, 1.36, 1.36], 0, k, (p) => sqz(p, sq, () => drawSun(p, s, lt)), 1.2); if (s.hide > 0.01) card(out, B, "veil", at(X, 3.4 * (1 - s.hide), 0.17, 0.15), [-1.5, -0.26, 1.5, 0.46], 0.01 * Math.sin(f * 0.4), k * 0.98, (p) => drawVeil(p), 1.2); }
+  const hb = heatBoardAt(f); if (hb) { const [a, b] = barAt(f); card(out, B, `heat|${rk(a)}|${rk(b)}`, P(0, 0.02 + hb.y, 0.6), [-1.32, -0.44, 1.32, 0.44], hb.roll, 0.93, (p) => drawHeat(p, a, b, lt)); }
   const th = thunAt(f); if (th) { const { p: X, s: k, roll, hop, sq, ...r } = th; card(out, B, `thun|${infoOf(r, 40)}|${rk(sq, 120)}`, at(X, 0, hop * k, 0), [-1.0, -0.08, 1.0, 1.32], roll, k, (p) => sqz(p, sq, () => drawThunder(p, th, lt)), 1.05); }
   const b = boltAt(f); if (b) { const { p: X, s: k, roll, sq, ...r } = b; card(out, B, `bolt|${infoOf(r, 40)}|${rk(sq, 120)}`, X, [-0.52, -0.5, 0.52, 0.5], roll, k, (p) => sqz(p, sq, () => drawBolt(p, b, lt)), 0.95); }
   for (const a of airsAt(f)) { const { p: X, s: k, roll, sq, i, sweat, ...r } = a; card(out, B, `air|${infoOf({ ...r, sweat: sweat > 0 ? sweat : 0 }, 25)}|${rk(sq, 100)}`, X, [-0.64, -0.6, 0.64, 0.6], roll, k, (p) => sqz(p, sq, () => drawAir(p, a, lt)), 0.8); void i; }
