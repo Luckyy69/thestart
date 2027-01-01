@@ -57,6 +57,6 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 20) { for (let k = 0; k < 4; k++) { const b = breadAt(f) ?? 0, u = f - B0.bread0; if (b > 0.05 && u > 0) pf(P(b - 0.0 + 0.5 + 0.2 * k, 0.1 + 0.08 * k, 0.1), 0.34, k, clamp(u / 3), 0.5, "gold"); } roll(P(0, 0.03, 0.2), 1.2, 0.26, f - B0.bread, 16, 4, 0, 1, "gold"); }
   if (id === 21) leaves(4, 1.35, 1.7, 0.9); if (id === 22) leaves(4, 1.6, 2, 0.6);
   if (id === 23) { if (f >= B0.ride0) for (let k = 0; k < 4; k++) { const u = ((f - B0.ride0) / 9 + k * 0.25) % 1, b = breadAt(f) ?? 0; pf(P(b + 0.6 + 0.35 * u, 0.06 + 0.06 * k, 0.0), 0.3, k, smooth(u * 4) * (1 - u) * (b < -0.02 ? 1 : 0), 0.5, "gold"); } roll(P(0, 1.1, -0.15), 1.0, 0.16, f - B0.stroke, 17, 3, 0, 1, "pink"); }
-  if (id === 24) roll(P(0.06, 0.62, -0.1), 0.6, 0.14, f - B0.back1, 18, 2, 0, 1, "gold");
+  if (id === 24) roll(P(0.06, 0.62, -0.1), 0.6, 0.14, f - B0.back1, 12, 2, 0, 1, "gold");
   return out;
 };
