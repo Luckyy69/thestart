@@ -65,7 +65,7 @@ const drawSun = (p: Pen, o: Sun, lt: number) => {
 };
 const Z2 = (q: Q2): Q2 => q;
 /** the clean patch: paler sky in exactly his shape, a fine dashed edge */
-const drawPatch = (p: Pen, k: number) => { const c = mixH("#c4f6f0", "#4a5ec8", k), e = mixH("#ffffff", "#a8b8ff", k); rays(0, 0.9, 1.15).forEach((q) => poly(p, q, c, 0)); const D = circ(RX, RY); p.poly(D, c, 0); rays(0, 0.97, 1.15).forEach((q) => p.stroke(Z([q[0], q[1], q[2], q[3]]), 5, e)); for (let i = 0; i < 28; i++) { const a0 = ((i + 0.15) / 28) * Math.PI * 2, a1 = ((i + 0.72) / 28) * Math.PI * 2, r = 0.86; p.stroke([0, 0.5, 1].map((u) => { const a = a0 + (a1 - a0) * u; return [M(RX * r * Math.cos(a)), M(RY * r * Math.sin(a))] as P2; }), 5, e); } };
+const drawPatch = (p: Pen, k: number, warm = false) => { const c = warm ? "#ffd795" : mixH("#c4f6f0", "#4a5ec8", k), e = mixH("#ffffff", "#a8b8ff", k); rays(0, 0.9, 1.15).forEach((q) => poly(p, q, c, 0)); const D = circ(RX, RY); p.poly(D, c, 0); rays(0, 0.97, 1.15).forEach((q) => p.stroke(Z([q[0], q[1], q[2], q[3]]), 5, e)); for (let i = 0; i < 28; i++) { const a0 = ((i + 0.15) / 28) * Math.PI * 2, a1 = ((i + 0.72) / 28) * Math.PI * 2, r = 0.86; p.stroke([0, 0.5, 1].map((u) => { const a = a0 + (a1 - a0) * u; return [M(RX * r * Math.cos(a)), M(RY * r * Math.sin(a))] as P2; }), 5, e); } };
 // ---------------------------------------------------------------- A POSTCARD (its middle = 0, 1 broad, .62 high): golden, a red-blue edge, a stamp, a small face at the side
 const drawPost = (p: Pen, o: Post, lt: number, H = PH) => {
   const Q = Z([[-0.5, -H], [0.5, -H], [0.5, H], [-0.5, H]]), a = mixH("#ffdc4c", "#e8b45c", o.old), b = mixH("#ff9a28", "#c87c3c", o.old), g = p.g;
@@ -165,7 +165,7 @@ const TABLE: Record<number, [number, number, number]> = { 1: [0, 0.3, 1.1], 2: [
 export const bigCards = (id: number, t: number, cam: CamInfo): Big[] => {
   const out: Big[] = [], f = Math.round(t * 3e4) / 1e3, B = camOf(id, F(t), cam), lt = lightOf(cam), pl = PL[shotAt(f).place], P = (x: number, y: number, z = 0): V3 => at(pl, x, y, z), n = rk(nightAt(f), 4), nk = `|n${n}`;
   const ct = TABLE[id]; if (ct) { const [A, r0] = far(B, P(0, TY, 0), ct[1]), r = r0 * ct[2]; card(out, B, "table" + ct[0] + nk, A, [-1.75, -1.7, 1.75, 0.02], 0, r, (p) => drawTable(p, ct[0], n), 1); }
-  const pa = patchAt(f); if (pa) card(out, B, "patch" + nk, pa.p, [-1.35, -1.25, 1.35, 1.25], 0, pa.s, (p) => drawPatch(p, n), 0.9);
+  const pa = patchAt(f); if (pa) card(out, B, "patch" + nk + (shotAt(f).look === "gold"), pa.p, [-1.35, -1.25, 1.35, 1.25], 0, pa.s, (p) => drawPatch(p, n, shotAt(f).look === "gold"), 0.9);
   const s = sunAt(f); if (s) { const { p: X, s: k, sq, roll, ...r } = s; card(out, B, `sun|${infoOf(r, 40)}|${rk(sq, 120)}`, X, [-1.42, -1.3, 1.42, 1.5], roll, k, (p) => sqz(p, sq, -1.16, () => drawSun(p, s, lt)), 1.05); }
   const h = hatAt(f); if (h) card(out, B, "hat", h.p, [-0.62, -0.1, 0.62, 0.32], h.roll - 0.2, h.s, drawHat, 1.05);
   for (const o of housesAt(f)) { const { p: X, s: k, sq, id: _n, ...r } = o; void _n; card(out, B, `house|${infoOf(r, 20)}|${rk(sq, 100)}${nk}`, X, [-0.62, -0.14, 0.62, 0.72], 0, k, (p) => sqz(p, sq, 0, () => drawHouse(p, o, lt, n)), 0.9); }
@@ -173,7 +173,7 @@ export const bigCards = (id: number, t: number, cam: CamInfo): Big[] => {
   if (id === 10) card(out, B, "shelf", P(0, OLDY, -0.35), [-1, -0.14, 1, 0.02], 0, 1, drawShelf, 1);
   for (const o of postsAt(f)) { const { p: X, s: k, roll, sq, id: nm, ...r } = o; if (sq < -1) { card(out, B, "edge", X, [-0.53, -0.07, 0.53, 0.07], roll, k, drawEdge, 1); continue; } card(out, B, `post|${nm.startsWith("d") ? "d" : ""}${infoOf(r, 40)}|${rk(sq, 100)}${nk}`, X, [-0.72, -0.5, 0.72, 0.5], -roll, k, (p) => sqz(p, sq, -PH, () => { drawPost(p, o, lt); nite(p, n, -PH, PH); }), 0.95); }
   const c = crocAt(f); if (c) { card(out, B, "towel" + nk, [c.p[0], pl[1] + TY, c.p[2] - 0.01], [-0.6, -0.04, 0.6, 0.07], 0, c.s, (p) => { drawTowel(p); nite(p, n, 0, 0.5); }, 0.95); const { p: X, s: k, roll, sq, ...r } = c; card(out, B, `croc|${infoOf(r, 40)}|${rk(sq, 120)}${nk}`, X, [-0.64, -0.06, 0.64, 0.62], -roll, k, (p) => { sqz(p, sq, 0, () => drawCroc(p, c, lt)); nite(p, n, 0, 0.5); }, 0.95); }
-  const sa = sandAt(f); if (sa) { const { p: X, s: k, roll, sq, ...r } = sa; card(out, B, `sand|${infoOf(r, 40)}|${rk(sq, 120)}${nk}`, X, [-0.66, -0.06, 0.66, 0.84], -roll, k, (p) => { sqz(p, sq, 0, () => drawSand(p, sa, lt)); nite(p, n, 0, 0.7, 0.85); }, 0.95); }
+  const sa = sandAt(f); if (sa) { const { p: X, s: k, roll, sq, ...r } = sa; card(out, B, `sand|${infoOf(r, 40)}|${rk(sq, 120)}${nk}`, X, [-0.66, -0.06, 0.66, 0.84], -roll, k, (p) => { sqz(p, sq, 0, () => drawSand(p, sa, lt)); nite(p, n, 0, 0.7, 0.68); }, 0.95); }
   for (const q of foodAt(f)) card(out, B, `food|${q.k}${nk}`, q.p, [-0.6, -0.05, 0.6, 0.66], 0, q.s, (p) => { drawFood(p, q.k); nite(p, n, 0, 0.6); }, 0.9);
   for (const q of boardsAt(f)) card(out, B, `board|${q.id}|${q.style}|${rk(q.fl, 40)}${nk}`, q.p, [-q.w - 0.06, -q.h - 0.06, q.w + 0.06, q.h + 0.06], q.roll, q.s, (p) => { p.g.save(); p.g.scale(1, q.fl); drawBoard(p, q, lt); p.g.restore(); nite(p, n * 0.25, -q.h, q.h); }, 1);
   return out;

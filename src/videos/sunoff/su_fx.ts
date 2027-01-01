@@ -40,7 +40,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 6) ringOf(at(PL.orbit, 0, 1.74, -0.1), 0.36, f - B0.sign, 6, 0.22, "violet");
   if (id === 7) { roll(at(PL.click, 0.34, 0.9, 0.0), 0.36, 0.18, f - B0.cardLand, 9, 3, 0, 1, "gold"); }
   if (id === 9) { for (const q of [...B0.piles, B0.newIn]) roll(at(PL.post, 0.33, TY, 0.2), 0.6, 0.2, f - q, q, 3, 0, 1, "gold"); }
-  if (id === 10) ringOf(at(PL.stamp, 0.16, 0.76, 0.2), 0.3, f - B0.stamp, 7, 0.2, "pink", 0.5, 11);
+  if (id === 10) for (let k = 0; k < 3; k++) { const g = f - B0.stamp - k * 0.5; if (g >= 0 && g < 12) pf(at(PL.stamp, 0.44 + 0.012 * g, 0.64 + 0.1 * k + 0.004 * g, -0.2), 0.2 + 0.01 * g, k, 1 - smooth((g - 2) / 10), 0.8, "pink"); };
   if (id === 13) { roll(at(PL.eight, 0.14, 2.14, -0.3), 1.0, 0.3, f - B0.eight, 15, 3, 0, 1.2, "white"); }
   if (id === 12) roll(at(PL.tell, 0.34, TY, 0.2), 0.6, 0.18, f - B0.crocIn, 17, 2, 0, 1, "white", 1);
   return out;
