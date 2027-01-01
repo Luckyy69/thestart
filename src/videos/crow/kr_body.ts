@@ -122,7 +122,7 @@ const torso = (p: Pen, s: Sit) => {
       // soft wool light: a lit shoulder, a warm bounce low on the far side, the chin's shadow
       glow(p, Math.cos(s.lt) * RX * 0.5, -RY * 0.42, RX * 0.85, "#fff2d8", 0.16); glow(p, -Math.cos(s.lt) * RX * 0.9, RY * 0.7, RX * 0.9, s.rimC, 0.3);
       // broad horizontal bands straight across, the last one along the hem
-      const K = cosOf(s.who, s.cos), y1 = RY + M(LONG); if (K.plain) { p.poly([[-RX * 2, y1 - 40], [RX * 2, y1 - 40], [RX * 2, y1 + 9], [-RX * 2, y1 + 9]], K.plain, 5); p.poly([[RX * 0.2 + tx, -RY * 0.3], [RX * 0.66 + tx, -RY * 0.3], [RX * 0.66 + tx, RY * 0.1], [RX * 0.2 + tx, RY * 0.1]], K.plain, 5); } const n = K.plain ? 0 : 5, h = (y1 + RY) / n; for (let i = 0; i < n; i++) { const y = y1 - (i + 1) * h, [c, d] = K.bands[i], e = i ? 0 : 9; p.poly([[-RX * 2, y], [RX * 2, y], [RX * 2, y + h + e], [-RX * 2, y + h + e]], c, 0); p.poly([[-RX * 2, y + h * 0.82], [RX * 2, y + h * 0.82], [RX * 2, y + h + e], [-RX * 2, y + h + e]], d, 0); }
+      const K = cosOf(s.who, s.cos), y1 = RY + M(LONG); if (K.plain) { p.poly([[-RX * 2, y1 - 40], [RX * 2, y1 - 40], [RX * 2, y1 + 9], [-RX * 2, y1 + 9]], K.plain, 5); } const n = K.plain ? 0 : 5, h = (y1 + RY) / n; for (let i = 0; i < n; i++) { const y = y1 - (i + 1) * h, [c, d] = K.bands[i], e = i ? 0 : 9; p.poly([[-RX * 2, y], [RX * 2, y], [RX * 2, y + h + e], [-RX * 2, y + h + e]], c, 0); p.poly([[-RX * 2, y + h * 0.82], [RX * 2, y + h * 0.82], [RX * 2, y + h + e], [-RX * 2, y + h + e]], d, 0); }
       glow(p, -Math.cos(s.lt) * RX * 0.95, 0, RX * 0.7, "#5a1a5a", 0.3);
     });
     p.clip(pts, () => { const g = p.g; g.save(); g.scale(1, 0.55); glow(p, tx * 0.6, -RY / 0.55, RX * 0.95, "#3a1450", 0.26); g.restore(); });

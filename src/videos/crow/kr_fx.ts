@@ -52,7 +52,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 14) roll(P(0, 0.42, -0.06), 0.9, 0.16, f - B0.hats, 11, 3, 0, 1.4, "gold");
   if (id === 16) { const c = B0.chew.reduce((a: number, h) => (f >= h ? f - h : a), 99); for (let k = 0; k < 6; k++) { const u = c / 9; if (u < 1) { const sd = k % 2 ? 1 : -1; sq1(sd * (0.2 + 0.11 * k * u + 0.1 * u), 0.14 + 0.35 * u - 0.5 * u * u + 0.02 * k, "#ffcf70", 0.036 * (1 - 0.5 * u), f * 0.4 + k, 0.2); } } }
   if (id === 17) [B0.gift1, B0.gift2, B0.gift3].forEach((g, i) => { roll(P([-0.5, -0.02, 0.46][i], 0.02, 0.05), 0.36, 0.14, f - g, 12 + i, 2, 0, 1, "gold"); glint([-0.38, 0.1, 0.6][i], 0.3, f - g - 2); });
-  if (id === 18) { glint(-0.29, 0.2, f - 466); glint(0.1, 0.16, f - 470); glint(0.46, 0.17, f - 474); leaves(5, 1.2, 1.7, 0.8, ["#ffb0cc", "#ffe08c"]); } if (id === 15) leaves(5, 1.5, 1.9, 0.8, ["#ffb0cc", "#ffe08c"]);
+  if (id === 18) { glint(-0.5, 0.15, f - 466); glint(-0.3, 0.12, f - 470); glint(0.6, 0.12, f - 474); leaves(5, 1.2, 1.7, 0.8, ["#ffb0cc", "#ffe08c"]); } if (id === 15) leaves(5, 1.5, 1.9, 0.8, ["#ffb0cc", "#ffe08c"]);
   if (id === 19) { leaves(5, 1.6, 2, 0.9); roll(P(-0.26, 0.02, -0.05), 0.7, 0.16, f - B0.bow, 15, 2, 0, 1, "dust"); }
   if (id === 20) { for (let k = 0; k < 4; k++) { const b = breadAt(f) ?? 0, u = f - B0.bread0; if (b > 0.05 && u > 0) pf(P(b - 0.0 + 0.5 + 0.2 * k, 0.1 + 0.08 * k, 0.1), 0.34, k, clamp(u / 3), 0.5, "gold"); } roll(P(0, 0.03, 0.2), 1.2, 0.26, f - B0.bread, 16, 4, 0, 1, "gold"); }
   if (id === 21) leaves(4, 1.35, 1.7, 0.9); if (id === 22) leaves(4, 1.6, 2, 0.6);

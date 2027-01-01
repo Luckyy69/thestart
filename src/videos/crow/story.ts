@@ -184,9 +184,9 @@ export const peepsAt = (f: number): Peep[] => {
   if (id === 1 || id === 24) { q(0.39, 0.2, 0.72, B.peep1, [-0.9, 0]); q(-0.455, 0.86, 0.5, B.peep2, [0.7, 0.7], true); }
   if (id === 5) { q(0.43, 0.8, 0.66, B.peepA, [-0.8, 0.5], true, 9); q(-0.44, 0.72, 0.62, B.peepB, [0.8, 0.5], true, 30); }
   if (id === 7) { q(-0.55, 1.02, 0.52, 207, [0.6, 0], false, 30, -0.5); q(0.58, 1.02, 0.52, 212, [-0.6, 0], false, 30, -0.5); q(-0.43, 0.44, 0.66, 204, [0.4, -0.95], true, 30, 0.27); q(0.42, 0.34, 0.62, 209, [-0.5, -0.95], true, 30, 0.27); q(-0.06, 0.4, 0.58, 213, [0, -0.95], true, 30, 0.27); }
-  if (id === 10) { q(-0.52, 0.2, 0.66, 200, [0.9, -0.5], true, 62); q(0.53, 0.24, 0.66, 200, [-0.9, -0.5], true, 66); }
+  if (id === 10) { q(-0.58, 0.08, 0.5, 200, [0.9, -0.5], true, 62); q(0.55, 0.16, 0.6, 200, [-0.9, -0.5], true, 66); }
   if (id === 11) { q(-0.5, 1.06, 0.72, B.glance, [0.7, 0.9], true, 11, -0.4); }
-  if (id === 18) q(-0.46, 0.84, 0.56, 466, [0.7, 0.6], true, 9, -0.6);
+  if (id === 18) q(-0.5, 0.92, 0.6, 466, [0.7, 0.6], true, 9, -0.6);
   if (id === 20) { q(0.5, 1.2, 0.62, 526, [-0.7, 0.8], true, 16, -0.6); q(-0.5, 1.2, 0.62, 537, [0.7, 0.8], true, 8, -0.6); }
   if (id === 22) { q(-0.57, 0.24, 0.74, 574, [0.9, 0], false, 30); q(0.57, 0.24, 0.74, 579, [-0.9, 0], false, 30); }
   return out;
@@ -218,8 +218,8 @@ export const thingsAt = (f: number): Thing[] => {
   if (id === 13) out.push({ k: "school", p: P(-0.17, 1.32, -0.25), s: 1 }, { k: "pier", p: P(0.56, 0.62, -0.05), s: 0.95 });
   if (id === 15) out.push({ k: "tray", p: P(0.4, 0, 0.1), s: 0.9 });
   if (id === 16) out.push({ k: "tray", p: P(0, 0, 0.16), s: 1.25, n: 5 - B.chew.filter((c) => f >= c - 2).length });
-  if (id === 17) ([["button", -0.5, B.gift1], ["pebble", -0.02, B.gift2], ["tag", 0.46, B.gift3]] as const).forEach(([k, x, f1], i) => { const f0 = f1 - 6; if (f < f0) return; const u = clamp01((f - f0) / 6), x0 = [-0.3, 0.05, 0.34][i]; out.push({ k, p: P(x0 + (x - x0) * u + (i === 2 ? 0.5 * Math.sin(u * Math.PI) : -0.34 * Math.sin(u * Math.PI)), 0.55 * (1 - u) + 1.1 * u * (1 - u), u < 0.35 ? -0.06 : 0.12), s: 1.1, roll: (1 - u) * 1.2 * (i === 2 ? -1 : 1), sq: ring(f, f1, -0.14, 3, 0.9) }); });
-  if (id === 18) ([["button", -0.385], ["pebble", 0], ["tag", 0.36]] as const).forEach(([k, x], i) => { const [y, q] = hopS(f, B.melt + 2 * i, 6, 0.04); out.push({ k, p: P(x, y, 0.2), s: 0.72, sq: q }); });
+  if (id === 17) ([["button", -0.5, B.gift1], ["pebble", -0.12, B.gift2], ["tag", 0.46, B.gift3]] as const).forEach(([k, x, f1], i) => { const f0 = f1 - 6; if (f < f0) return; const u = clamp01((f - f0) / 6), x0 = [-0.3, 0.05, 0.34][i]; out.push({ k, p: P(x0 + (x - x0) * u + (i === 2 ? 0.5 * Math.sin(u * Math.PI) : -0.34 * Math.sin(u * Math.PI)), 0.55 * (1 - u) + 1.1 * u * (1 - u), u < 0.35 ? -0.06 : 0.12), s: 1.1, roll: (1 - u) * 1.2 * (i === 2 ? -1 : 1), sq: ring(f, f1, -0.14, 3, 0.9) }); });
+  if (id === 18) ([["button", -0.56], ["pebble", -0.38], ["tag", 0.495]] as const).forEach(([k, x], i) => { const [y, q] = hopS(f, B.melt + 2 * i, 6, 0.04); out.push({ k, p: P(x, y + 0.035, 0.2), s: 0.57, sq: q }); });
   if (br !== null) { const [y, q] = id === 20 ? hopS(f, B.bread + 1, 5, 0.02) : [0, 0]; out.push({ k: "bread", p: P(br - (id === 23 ? 0.03 : 0), y, id === 23 ? 0.01 : 0.28), s: 0.86, sq: 0.6 * q + ring(f, id === 23 ? 594 : B.bread, -0.04, 4, 0.8) }); }
   if (id === 23) out.push({ k: "tally", p: P(T(f, [[587, 1.6], [B.board0 + 5, -0.02], [B.board0 + 7, 0]]), 1.27, -0.1), s: 1.08, a: T(f, [[B.stroke - 2, 0], [B.stroke, 1]]), roll: ring(f, B.stroke, 0.05, 4, 0.8) });
   return out;
@@ -231,13 +231,13 @@ export type Board = { id: string; lines: [string, number, number, string?][]; p:
 const BD = (id: string, lines: Board["lines"], p: V3, w: number, h: number, style: Board["style"], o: Partial<Board> = {}): Board => ({ id, lines, p, w, h, style, roll: 0, s: 1, ...o });
 export const boardsAt = (f: number): Board[] => {
   const { id, place: pl } = shotAt(f), out: Board[] = [], P = (x: number, y: number, z = 0) => at0(pl, x, y, z), caw = (k: number, x: number, y: number, h: number, sd: number, f0: number, st: Board["style"]) => { const u = 0 * sd, pop = l1(f, [[f0 - 2, 0.25], [f0, 1.14], [f0 + 2, 0.96], [f0 + 4, 1]]); if (f >= f0 - 1.5) out.push(BD("caw" + k, [["CAW!", h * 1.5, 0]], P(x + sd * u, y, -0.04 + 0.01 * k), h * 2.0, h, st, { roll: 0.05 * sn(f, 1.5, k) + 0.04 * (k - 1), s: pop * (1 + 0.04 * Math.abs(sn(f, 1.1, k))) })); };
-  if (id === 2) out.push(BD("face", [["FACE #1", 0.14, 0]], P(0.35 + dropIn(f, B.label, 1.0, 5), 0.16, 0.05), 0.285, 0.105, "rasp", { roll: ring(f, B.label, 0.06, 4, 0.8) }));
+  if (id === 2) out.push(BD("face", [["FACE #1", 0.122, 0]], P(0.35 + dropIn(f, B.label, 1.0, 5), 0.16, 0.05), 0.25, 0.095, "rasp", { roll: ring(f, B.label, 0.06, 4, 0.8) }));
   if (id === 5) out.push(BD("y1", [["YEAR 1", 0.2, 0]], P(0.02 + dropIn(f, B.year1, 1.3, 5), 1.06, -0.05), 0.42, 0.13, "gold", { roll: ring(f, B.year1, 0.05, 4, 0.8) }));
   if (id === 6) { const y = yearAt(f), d = y === 10; out.push(BD("yr", [[`YEAR ${y}`, 0.25, 0]], P(0, 1.5, 0.05), 0.56, 0.155, d ? "rasp" : "gold", { roll: d ? ring(f, B.ten, 0.06, 4, 0.8) : 0.012 * sn(f, 1.4), s: 1 + Math.max(0, ring(f, B.ten, 0.1, 4, 0.7)) })); }
   if (id === 9) { caw(0, 0.04, 1.55, 0.17, 1, B.caws[0], "rasp"); caw(1, -0.43, 1.25, 0.105, -1, B.caws[1], "gold"); caw(2, 0.45, 1.24, 0.105, 1, B.caws[2], "orange"); }
-  if (id === 10) { caw(0, 0.02, 1.2, 0.165, 1, B.caw2[0], "rasp"); caw(1, -0.48, 0.91, 0.09, -1, B.caw2[1], "gold"); caw(2, 0.465, 0.89, 0.09, 1, B.caw2[2], "orange"); }
+  if (id === 10) { caw(0, 0.02, 1.07, 0.165, 1, B.caw2[0], "rasp"); caw(1, -0.48, 0.77, 0.09, -1, B.caw2[1], "gold"); caw(2, 0.465, 0.75, 0.09, 1, B.caw2[2], "orange"); }
   if (id === 12) out.push(BD("nb", [["NOT BORN YET", 0.105, 0]], P(dropIn(f, B.notBorn, 1.2, 5), 1.0, -0.1), 0.42, 0.095, "rasp", { roll: ring(f, B.notBorn, 0.05, 4, 0.8) }));
-  if (id === 18) out.push(BD("fy", [["FOR YOU!", 0.17, 0]], P(0.02 + dropIn(f, B.forYou, 1.3, 5), 1.04, -0.1), 0.43, 0.115, "gold", { roll: ring(f, B.forYou, 0.05, 4, 0.8) + 0.008 * sn(f, 0.4) }));
+  if (id === 18) out.push(BD("fy", [["FOR YOU!", 0.17, 0]], P(0.02 + dropIn(f, B.forYou, 1.4, 5), 1.13, -0.1), 0.45, 0.115, "gold", { roll: ring(f, B.forYou, 0.05, 4, 0.8) + 0.008 * sn(f, 0.4) }));
   if (id === 19) out.push(BD("so", [["SORRY!", 0.165, 0]], P(0.43 + dropIn(f, B.sorry, 1.3, 6), 0.98, -0.05), 0.315, 0.12, "rasp", { roll: ring(f, B.sorry, 0.06, 4, 0.8) + 0.01 * sn(f, 0.3) }));
   if (id === 21 && f >= B.tourist - 5) out.push(BD("to", [["TOURIST", 0.17, 0]], P(0.02 + dropIn(f, B.tourist, 1.3, 5), 1.27, -0.1), 0.4, 0.115, "teal", { roll: ring(f, B.tourist, 0.06, 4, 0.8) }));
   return out;
@@ -255,8 +255,8 @@ export const WALKX = 0.85;
 /** where somebody stands at frame f */
 export const placeOf = (w: Who, f: number): V3 | undefined => {
   const { id, place: pl } = shotAt(f); if (!inShot(id).includes(w)) return undefined; const P = (x: number, y: number, z = 0) => at0(pl, x, y, z);
-  if (id === 4) { const i = ["sa", "sb", "sc"].indexOf(w); return P([-0.71, 0, 0.71][i] + WALKX * (1 - l1(f, [[111, 0.0], [B.stop, 1]])), 0, 0.01 * i); }
-  switch (id) { case 1: case 24: return P(-0.1, -1.07, 0.12); case 5: return P(0, -0.86); case 6: return P(-0.14, -0.36, 0.04); case 7: return P(0.01, T(f, [[B.peek0, -0.95], [B.peek1 - 1, -0.3], [B.peek1 + 2, -0.33]]), 0.02); case 10: return P(0, -0.77); case 15: return P(-0.34, -0.61); case 18: return P(0, -0.9); case 19: return P(-0.32, 0); case 20: return P(0, -0.56); case 22: return P(0, -1.05, 0.12); }
+  if (id === 4) { const i = ["sa", "sb", "sc"].indexOf(w); return P([-0.75, 0, 0.75][i] + WALKX * (1 - l1(f, [[111, 0.0], [B.stop, 1]])), 0, 0.01 * i); }
+  switch (id) { case 1: case 24: return P(-0.1, -1.07, 0.12); case 5: return P(0, -0.96); case 6: return P(-0.14, -0.36, 0.04); case 7: return P(0.01, T(f, [[B.peek0, -0.95], [B.peek1 - 1, -0.3], [B.peek1 + 2, -0.33]]), 0.02); case 10: return P(0, -0.95); case 15: return P(-0.34, -0.61); case 18: return P(0.05, -0.89); case 19: return P(-0.32, 0); case 20: return P(0, -0.56); case 22: return P(0, -1.05, 0.12); }
   return undefined;
 };
 export const growOf = (_w: Who, _f: number) => 1;
@@ -349,7 +349,7 @@ export const CAMS: Record<number, CK[]> = {
   1: [CO(0, "hook", 1.2, FL), CO(45, "hook", 1.16, FL, 0, "push")],
   2: [CO(45, "archive", 1.42, FL), CO(83, "archive", 1.38, FL, 0, "push")],
   3: [CO(83, "wall", 1.9, FL), CO(111, "wall", 2.02, FL, 0, "push")],
-  4: [CO(111, "walk", 2.26, FL, WALKX), CO(B.stop, "walk", 2.26, FL, 0, "lin"), CO(152, "walk", 2.16, FL, 0, "push")],
+  4: [CO(111, "walk", 2.28, FL, WALKX), CO(B.stop, "walk", 2.28, FL, 0, "lin"), CO(152, "walk", 2.24, FL, 0, "push")],
   5: [CO(152, "mask", 1.22, FL), CO(173, "mask", 1.17, FL, 0, "push")],
   6: [CO(173, "years", 1.7, FL), CO(198, "years", 1.66, FL, 0, "push")],
   7: [CO(198, "peek", 1.5, FL), CO(218, "peek", 1.44, FL, 0, "push")],
@@ -363,7 +363,7 @@ export const CAMS: Record<number, CK[]> = {
   15: [CO(376, "nice", 1.5, FL), CO(402, "nice", 1.46, FL, 0, "push")],
   16: [CO(402, "feast", 1.27, FL), CO(431, "feast", 1.22, FL, 0, "push")],
   17: [CO(431, "gifts", 1.72, FL), CO(463, "gifts", 1.66, FL, 0, "push")],
-  18: [CO(463, "melt", 1.27, FL), CO(482, "melt", 1.22, FL, 0, "push")],
+  18: [CO(463, "melt", 1.42, FL), CO(482, "melt", 1.38, FL, 0, "push")],
   19: [CO(482, "sorry", 1.64, FL), CO(519, "sorry", 1.58, FL, 0, "push")],
   20: [CO(519, "bread", 1.38, FL), CO(550, "bread", 1.33, FL, 0, "push")],
   21: [CO(550, "wrong", 1.35, FL, 1.1), CO(B.whip, "wrong", 1.35, FL, 0, "hit"), CO(568, "wrong", 1.3, FL, 0, "push")],
