@@ -31,7 +31,7 @@ export type HeadS = {
   beard: number;
   /** square sunglasses: 0 = none, 1 = on the eyes, pushed up = shY (head radii) */
   shade: number; shY: number;
-  /** a strong tan with two clean pale squares where the glasses sat 0..1 */
+  /** a light rosy glow on forehead, nose and cheeks, two light squares where the glasses sat 0..1 (his skin itself never changes) */
   tan: number;
 };
 const a = B_A, C0 = -0.1, R = 1.03;
@@ -184,7 +184,7 @@ export const drawHead = (p: Pen, s0: HeadS, hc: P2, hk = 1) => {
       const g = p.g, dx = -Math.cos(s.lt) * 7, dy = -Math.sin(s.lt) * 7; g.beginPath(); for (const [ox, oy] of [[0, 0], [dx, dy]]) { hp.forEach(([x, y], i) => (i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy))); g.closePath(); } g.fillStyle = "rgba(255,250,235,0.5)"; g.fill("evenodd");
       const bx = Math.cos(s.lt) * 8, by = Math.sin(s.lt) * 5; g.beginPath(); for (const [ox, oy] of [[0, 0], [bx, by]]) { hp.forEach(([x, y], i) => (i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy))); g.closePath(); } g.fillStyle = rgba(s.rim, 0.7); g.fill("evenodd");
     });
-    if (s.tan > 0.02) { p.clip(hp, () => { const g = p.g; g.save(); g.globalCompositeOperation = "multiply"; g.globalAlpha = 0.66 * s.tan; g.fillStyle = "#f0995a"; g.beginPath(); g.rect(-2 * a, -2 * a, 4 * a, 4 * a); for (const q of lenses(s, 0, 1.0)) { q.slice().reverse().forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); } g.fill("evenodd"); g.restore(); }); }
+    if (s.tan > 0.02) p.clip(hp, () => { const k = s.tan; for (const [x, y, r, al] of [[-0.6, 0.34, 0.36, 0.5], [0.6, 0.34, 0.36, 0.5], [0, 0.18, 0.3, 0.45], [-0.3, -0.5, 0.34, 0.36], [0.3, -0.5, 0.34, 0.36]]) { const c = W(s, x, y); glow(p, c[0], c[1], r * a, "#ff9a78", 1.25 * al * k); } for (const q of lenses(s, 0, 1.0)) p.poly(q, rgba("#fff3e0", 0.85 * k), 0); });
     p.inkRing(hp, 6, thickAngle(s.lt), 0.4);
     hairFront(p, s);
     if (near && !(near < 0 && s.press > 0.25)) ear(p, s, near);

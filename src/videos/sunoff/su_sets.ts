@@ -20,7 +20,7 @@ class Land implements Set1 {
 }
 class Space implements Set1 { root: THREE.Group; private ice?: THREE.Mesh; private s: THREE.Mesh;
   constructor(p: Place, k: SkyK) { const R = (this.root = grp(PL[p])); this.s = lay(R, p, -12, skyTex(k), 10, 10, 0.5, -0.06, p === "route" ? 2.9 : 1.9);
-    if (p === "route") { this.s.position.x += 6; cut(pic(R, roadTex(), 9, 1, -2.2, 0.62, -0.4)); } if (p === "orbit") cut(pic(R, trackTex(), 4, 4, ORB.x - 2, ORB.y - 2, -0.5)); if (p === "earth") { const t = iceTex().clone(); t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; this.ice = cut(pic(R, t, 6, 0.56, -3, 0.42, -0.5)); } }
+    if (p === "route") { this.s.position.x += 6; cut(pic(R, roadTex(), 9, 1, -2.2, 0.62, -0.4)); } if (p === "orbit") cut(pic(R, trackTex(), 3, 2.2, ORB.x - 1.5, ORB.y - 1.1, -0.35)); if (p === "earth") { const t = iceTex().clone(); t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; this.ice = cut(pic(R, t, 6, 0.56, -3, 0.42, -0.5)); } }
   update(f: number) { if (this.ice) { mat(this.ice).map!.offset.x = (((f - 214) * 0.012) % 1 + 1) % 1; this.s.position.x = -0.03 * (f - 228); } } }
 class Hall implements Set1 { root: THREE.Group; constructor(p: Place, v: number) { const R = (this.root = grp(PL[p])); lay(R, p, -3, hallTex(v), 8, 8, 0.5, -0.06, 1.72); } update() { /* still */ } }
 const MAKE: Record<Place, () => Set1> = {

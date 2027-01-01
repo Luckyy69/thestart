@@ -170,6 +170,8 @@ export const postsAt = (f: number): Post[] => {
     ROUTE_X.forEach((x, i) => { const h = Math.abs(sn(f, 0.34, i * 1.3)); out.push(PC("r" + i, at0(pl, x - 0.004 * (f - 115), 1.62 + 0.05 * h + (i % 2 ? 0.07 : -0.03), 0), 0.56, { roll: 0.05 * sn(f, 0.34, i * 1.3 + 0.8) + 0.05, sq: 0.03 * (h - 0.5), look: [-0.7, 0.1], mouth: i % 2 ? "grin" : "smile", lid: lidEnv(f, 128 + 7 * i, 1, 1, 1) })); });
     for (let i = 0; i < 4; i++) out.push(PC("b" + i, at0(pl, 0.9 + 0.66 * i - 0.004 * (f - 115), 2.34 + 0.03 * sn(f, 0.3, i * 2), -0.9), 0.46, { roll: 0.06 + 0.04 * sn(f, 0.3, i), look: [-0.6, 0.2], mouth: "smile" }));
     const w = f - B.way, h = Math.abs(sn(f, 0.42)), on = stepOf(f, B.way, B.way + 4); out.push(PC("last", at0(pl, LAST_X - 0.004 * (f - 115) + 0.02 * sn(f, 0.84), 1.62 + 0.03 * h, 0.05), 0.98, { roll: 0.03 * sn(f, 0.42) + 0.04, sq: 0.06 * (h - 0.5) + ring(f, B.way, 0.05, 4, 0.8), look: [T(f, [[115, -0.8], [B.way - 1, -0.8], [B.way + 3, 0], [170, 0], [173, -0.8]]), T(f, [[115, 0], [B.way, 0.1]])], lid: Math.max(0.28, lidEnv(f, 167, 1, 1, 1)), brow: -0.6 + 0.4 * on, mouth: w < 0 ? "tight" : "wobble", puff: 1 })); return out; }
+  if (id === 6) { LATE.forEach(([q, x, y], i) => { const u = clamp01((f - q + 10) / 10), e = (1 - u) ** 2, t = f - B.sign; if (u <= 0) return; const up = t > 0 ? hopS(f, B.sign + 1 + i, 7, 0.07, 1) : [0, 0]; // they come late, brake, and do not understand the empty middle
+    out.push(PC("late" + i, at0(pl, x + 1.9 * e, y + 0.16 * e + 0.022 * sn(f, 0.24, i * 2) + Math.max(0, up[0]), -0.3), 0.5, { roll: 0.2 * e + ring(f, q, -0.14, 4, 0.7) + 0.09 * sn(f, 0.13, i * 2.1), sq: ring(f, q, -0.06, 3, 0.9) + 0.4 * up[1], look: [T(f, [[q, -0.6], [q + 4, -0.9 * x], [272, -0.9 * x], [276, 0], [279, -0.9 * x]]), T(f, [[q, 0], [q + 4, 0.95], [272, 0.95], [276, 0.1], [279, 0.95]])], mouth: f < q + 3 ? "grin" : t < 0 ? "wobble" : t < 8 ? "o" : "flat", brow: f < q + 3 ? 1 : t < 8 ? 1.5 : 0.1, lid: lidEnv(f, 266 + 3 * i, 1, 1, 1) })); }); return out; }
   if (id === 7) { const u = clamp01((f - B.cardIn) / (B.cardLand - B.cardIn)), e = 1 - (1 - u) ** 2, n = nightAt(f), yl = TY + 0.475 * 0.64 + PH * 0.42, dk = stepOf(f, B.click + 2, B.click + 8); out.push(PC("lastcard", at0(pl, 0.78 - 0.45 * e, 2.5 - (2.5 - yl) * u ** 1.25, 0.12), 0.42, { roll: 0.24 * Math.sin(u * 8) * (1 - u) + ring(f, B.cardLand, 0.06, 4, 0.8), sq: ring(f, B.cardLand, -0.12, 3.5, 0.85) - 0.05 * dk, look: [T(f, [[300, -0.5], [316, 0], [B.click, 0], [B.click + 3, 0]]), 0], mouth: n < 0.5 ? "grin" : "flat", shine: 1 - n, lid: Math.max(0.05, 0.7 * dk, lidEnv(f, 319, 1, 1, 1)), brow: n < 0.5 ? 1 : 0 })); return out; }
   if (id === 9) { // one after the other hops onto the pile, beams, and is pressed flat by the next one
     const Q = [...B.piles, B.newIn], x = 0.33; Q.forEach((q, i) => { const nx = Q[i + 1] ?? 999, hop = 9; if (f < q - hop) return; const u = clamp01((f - q + hop) / hop), fl = clamp01((f - nx + 1) / 2), y0 = TY + 0.06 * 0.5 * i + 0.025 * i, last = i === 3, s = last ? 0.66 : 0.52, yy = y0 + PH * s, px = x + (1 - u) * 0.72, o = PC("p" + i, at0(pl, px, yy + 1.0 * (1 - u) * (1 - u) + 0.35 * u * (1 - u) * 4 * 0.5, 0.1 + 0.02 * i), s, { mouth: last ? "grin" : "smile", roll: -0.25 * (1 - u) + ring(f, q, 0.05, 4, 0.8) }); if (fl >= 1) { o.id = "flat" + i; o.sq = -2; o.p = at0(pl, x + 0.012 * (i % 2 ? 1 : -1), y0 + 0.028, 0.1); o.s = 0.56; } else { o.sq = ring(f, q, -0.13, 3.2, 0.85) - 0.5 * fl; o.look = last ? [T(f, [[q, -0.6], [451, -0.6], [454, 0]]), 0] : [-0.3, f > nx - 6 ? -0.9 : 0]; if (!last && f > nx - 6) { o.mouth = "o"; o.brow = 1.4; } if (last) { o.shine = stepOf(f, q, q + 4); o.brow = 1.1; o.tag = f >= q + 2 ? "NEW" : ""; o.tk = T(f, [[q + 2, 0.2], [q + 5, 1.15], [q + 8, 1]]); o.tr = ring(f, q + 5, 0.1, 4, 0.8); o.lid = lidEnv(f, 457, 1, 1, 1); } } out.push(o); }); return out; }
@@ -197,14 +199,19 @@ export const crocAt = (f: number): Croc | null => {
 
 // ================================================================ EARTH ================================================================
 /** p = the middle, s = the radius; rot = how far she has turned (rad) */
-export type Earth = { p: V3; s: number; rot: number; tilt: number; sq: number; look: [number, number]; lL: number; lR: number; mouth: "smile" | "grin" | "o" | "flat"; brow: number; hat: number };
-export const ORB = { x: 0, y: 1.74, rx: 0.765, ry: 0.79 };
-export const orbA = (f: number) => 2.45 - (2 * Math.PI * (f - 242)) / 62;
+export type Earth = { p: V3; s: number; rot: number; tilt: number; sq: number; look: [number, number]; lL: number; lR: number; mouth: "smile" | "grin" | "o" | "flat"; brow: number; hat: number; hatR: number };
+/** the track seen at an angle: a broad flat ellipse; x, y = its middle, rx, ry = where Earth walks; top = the middle of the empty place */
+export const ORB = { x: 0, y: 1.53, rx: 0.92, ry: 0.585, top: 1.56 };
+/** the three postcards that arrive late: [landing frame, x, y] */
+export const LATE: [number, number, number][] = [[250, -0.62, 2.74], [255, 0.0, 2.9], [260, 0.66, 2.74]];
+export const orbA = (f: number) => -Math.PI + (2 * Math.PI * (f - 242)) / 62;
 export const earthAt = (f: number): Earth | null => {
-  const id = shotAt(f).id, pl = shotAt(f).place, B = BEAT, E = (p: V3, s: number, o: Partial<Earth>): Earth => ({ p, s, rot: 0, tilt: 0, sq: 0.008 * sn(f, 0.3), look: [0, 0], lL: 0.04, lR: 0.04, mouth: "grin", brow: 0.6, hat: 0, ...o });
+  const id = shotAt(f).id, pl = shotAt(f).place, B = BEAT, E = (p: V3, s: number, o: Partial<Earth>): Earth => ({ p, s, rot: 0, tilt: 0, sq: 0.008 * sn(f, 0.3), look: [0, 0], lL: 0.04, lR: 0.04, mouth: "grin", brow: 0.6, hat: 0, hatR: 0, ...o });
   if (id === 3) return E(at0(pl, -0.14, 1.66 + 0.015 * sn(f, 0.25), 0), 0.5, { rot: 0.004 * f, look: [0.9, 0], lL: lidEnv(f, 120, 1, 1, 1), lR: lidEnv(f, 120, 1, 1, 1) });
   if (id === 5) { const o = E(at0(pl, 0.05 * sn(f - 214, 0.3), 1.43 + 0.035 * Math.abs(sn(f - 214, 0.3)), 0), 0.5, { rot: -0.5 + 0.018 * (f - 214), tilt: 0.16 * sn(f - 214, 0.3) }); B.wave.forEach((w, i) => { const e = lidEnv(f, w, 1.5, 2, 1.5); if (i % 2) o.lR = Math.max(o.lR, e); else o.lL = Math.max(o.lL, e); }); o.brow = 0.8 + 0.5 * sn(f, 0.5); o.hat = 0.05 * Math.abs(sn(f - 214, 0.3, 0.6)); return o; }
-  if (id === 6) { const a = orbA(f), o = E(at0(pl, ORB.x + ORB.rx * Math.cos(a), ORB.y + ORB.ry * Math.sin(a), 0), 0.31, { rot: 0.03 * (f - 242), tilt: 0.2 * Math.cos(a + 0.6) }); o.look = [T(f, [[242, 0], [254, 0], [258, -0.8 * Math.cos(a)], [268, -0.8 * Math.cos(a)], [272, 0]]), T(f, [[242, 0], [254, 0], [258, 0.7 * Math.sin(a)], [268, 0.7 * Math.sin(a)], [272, 0]])]; const e = Math.max(lidEnv(f, 250, 1, 1, 1), lidEnv(f, 272, 1, 1, 1), lidEnv(f, 290, 1, 1, 1)); o.lL = Math.max(o.lL, e); o.lR = Math.max(o.lR, e, lidEnv(f, 295, 2, 2, 2)); o.mouth = f > 280 ? "smile" : "grin"; return o; }
+  if (id === 6) { const a = orbA(f), c = Math.cos(a), sa = Math.sin(a), k = 0.312 - 0.085 * sa, hop = Math.abs(sn(f - 242, 0.42)); // near = big, far = small; he stands on the road, his full face to us
+    const o = E(at0(pl, ORB.x + ORB.rx * c, ORB.y + ORB.ry * sa + k * 0.86 + 0.02 * hop, 0.05), k, { rot: 0.03 * (f - 242), tilt: -0.12 * c, hat: 0.05 * hop, hatR: -0.3 * c }); const mid = win(f, 262, 272, 3, 3) + win(f, B.sign - 1, B.sign + 11, 3, 4); o.look = [-0.85 * c * mid, 0.6 * sa * mid];
+    const e = Math.max(lidEnv(f, 250, 1, 1, 1), lidEnv(f, 272, 1, 1, 1), lidEnv(f, 290, 1, 1, 1)); o.lL = Math.max(o.lL, e); o.lR = Math.max(o.lR, e, lidEnv(f, 295, 2, 2, 2)); o.mouth = f > 280 ? "smile" : "grin"; return o; }
   return null;
 };
 
@@ -239,11 +246,11 @@ const BD = (id: string, text: string, p: V3, w: number, h: number, size: number,
 const dropIn = (f: number, f0: number, from = 1.6, d = 6) => T(f, [[f0 - d, from], [f0, -0.03], [f0 + 2, 0.018], [f0 + 4, 0]]);
 export const boardsAt = (f: number): Board[] => {
   const id = shotAt(f).id, pl = shotAt(f).place, B = BEAT, out: Board[] = [];
-  if (id === 2 && f >= B.board8 - 6) out.push(BD("t8", "8:00", at0(pl, 0, 2.03 + dropIn(f, B.board8, 1.1), -0.1), 0.52, 0.19, 0.36, "plum", { roll: ring(f, B.board8, 0.05, 4, 0.8) }));
+  if (id === 2 && f >= B.board8 - 6) out.push(BD("t8", "8:00", at0(pl, dropIn(f, B.board8, 1.6), 2.03, -0.1), 0.52, 0.19, 0.36, "plum", { roll: ring(f, B.board8, 0.05, 4, 0.8) }));
   if (id === 3) { out.push(BD("m8", "8 MIN", at0(pl, 2.0, 2.58 + 0.01 * sn(f, 0.2), -0.4), 0.34, 0.12, 0.2, "teal", { roll: 0.02 * sn(f, 0.2) })); out.push(BD("lastone", "LAST ONE", at0(pl, LAST_X - 0.004 * (f - 115) + 0.02 * sn(f, 0.84), 2.24 + 0.03 * Math.abs(sn(f, 0.42, 0.5)), -0.02), 0.44, 0.13, 0.19, "rasp", { roll: 0.03 * sn(f, 0.42, 1) + ring(f, B.way, 0.06, 4, 0.8), s: 1 + 0.08 * win(f, B.way - 1, B.way + 8, 3, 5) })); }
-  if (id === 6 && f >= B.sign - 7) out.push(BD("soon", "BACK", at0(pl, ORB.x, ORB.y + dropIn(f, B.sign, 2.3, 7), 0.02), 0.28, 0.2, 0.17, "gold", { text2: "SOON", roll: ring(f, B.sign, 0.1, 6, 0.55) - 0.04 }));
+  if (id === 6 && f >= B.sign - 7) out.push(BD("soon", "BACK", at0(pl, ORB.x + 0.8 * Math.max(0, dropIn(f, B.sign, 2.3, 7) - 0.55), ORB.top + dropIn(f, B.sign, 2.3, 7), 0.02), 0.44, 0.255, 0.235, "gold", { text2: "SOON", roll: ring(f, B.sign, 0.07, 6, 0.55) - 0.03 }));
   if (id === 8) { const u = clamp01((f - B.bed + 2) / 7), bed = u >= 0.5; out.push(BD(bed ? "bed" : "lunch", bed ? "BEDTIME" : "LUNCH", at0(pl, 0.27, 1.88 + 0.006 * sn(f, 0.2), -0.1), 0.37, 0.125, 0.2, bed ? "sky" : "gold", { fl: Math.max(0.05, Math.abs(Math.cos(u * Math.PI))), roll: 0.012 * sn(f, 0.2) + ring(f, B.bed + 5, 0.05, 4, 0.8) })); }
-  if (id === 13 && f >= B.eight - 6) out.push(BD("t8", "8:00", at0(pl, 0.14, 2.32 + dropIn(f, B.eight, 1.2), -0.2), 0.52, 0.19, 0.36, "plum", { roll: ring(f, B.eight, 0.05, 4, 0.8), s: 1 + 0.03 * win(f, 604, 612, 3, 4) }));
+  if (id === 13 && f >= B.eight - 6) out.push(BD("t8", "8:00", at0(pl, 0.14 + dropIn(f, B.eight, 1.7), 2.32, -0.2), 0.52, 0.19, 0.36, "plum", { roll: ring(f, B.eight, 0.05, 4, 0.8), s: 1 + 0.03 * win(f, 604, 612, 3, 4) }));
   if (id === 14 && f < 644) { const t = f >= B.tick; out.push(BD(t ? "t759" : "t8", t ? "7:59" : "8:00", at0(pl, 0.36, 2.43, -0.2), 0.235, 0.088, 0.165, t ? "rasp" : "plum", { s: 1 + 0.14 * win(f, B.tick - 1, B.tick + 7, 1, 5), roll: ring(f, B.tick, 0.05, 3, 0.9) })); }
   return out;
 };
@@ -377,6 +384,7 @@ export const camAt = (id: number, f: number): Cam => {
   let c = camPlain(id, f); const dist = len(sub(c.look, c.pos)); let s = 0;
   for (const e of EVENTS) { const d = f - e.f; if (e.in.includes(id) && d >= 0 && d < 10) s -= 0.0085 * e.kick * Math.exp(-d / 2.6) * Math.cos(d * 1.25) * smooth((TOTAL - 1 - f) / 4); }   // (still again on the last frame) CAMERA BUMPS: straight from EVENTS
   if (s) { const k = (c.fov / 40) * s; c = { ...c, look: at(c.look, 0, -k * dist, 0), pos: at(c.pos, 0, -k * dist * 0.1, 0) }; }
+  if (id === 6) { const x = 0.17 * Math.cos(orbA(f)); c = { ...c, pos: at(c.pos, x, 0, 0), look: at(c.look, x, 0, 0) }; }   // the camera goes softly along with Earth
   return c;
 };
 /** the focus point (world) + the lens blur (off: every line stays clean) */

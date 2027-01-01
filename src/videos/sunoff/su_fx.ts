@@ -37,7 +37,7 @@ export const fxAt = (id: number, t: number, _cam: CamInfo): FxPlace[] => {
   if (id === 2) roll(at(PL.rev, 0, TY - 0.02, 0.32), 1.0, 0.24, f - B0.board8, 3, 3, 0, 1, "white");
   if (id === 3) for (let k = 0; k < 3; k++) { const u = ((f * 0.9 + k * 5) % 15) / 15; pf(at(PL.route, LAST_X + 0.56 + 0.42 * u, 1.5 + 0.13 * k - 0.05 * u, -0.05), 0.2 + 0.14 * u, k, smooth(u * 5) * (1 - u), 0.66, "violet"); }
   if (id === 4) { roll(at(PL.tan, 0.325, TY, 0.2), 0.62, 0.22, f - B0.flip1, 7, 3, 0, 1, "gold"); for (let k = 0; k < 2; k++) { const g = f - B0.flip1 - 1 - k * 2; if (g >= 0 && g < 12) pf(at(PL.tan, 0.2 + 0.24 * k, 1.08 + 0.014 * g, 0), 0.16 + 0.008 * g, k, 1 - smooth((g - 3) / 9), 0.6, "white"); } }
-  if (id === 6) ringOf(at(PL.orbit, 0, 1.74, -0.1), 0.36, f - B0.sign, 6, 0.22, "violet");
+  if (id === 6) ringOf(at(PL.orbit, 0, 1.56, -0.1), 0.5, f - B0.sign, 6, 0.22, "violet");
   if (id === 7) { roll(at(PL.click, 0.34, 0.9, 0.0), 0.36, 0.18, f - B0.cardLand, 9, 3, 0, 1, "gold"); }
   if (id === 9) { for (const q of [...B0.piles, B0.newIn]) roll(at(PL.post, 0.33, TY, 0.2), 0.6, 0.2, f - q, q, 3, 0, 1, "gold"); }
   if (id === 10) for (let k = 0; k < 3; k++) { const g = f - B0.stamp - k * 0.5; if (g >= 0 && g < 12) pf(at(PL.stamp, 0.44 + 0.012 * g, 0.64 + 0.1 * k + 0.004 * g, -0.2), 0.2 + 0.01 * g, k, 1 - smooth((g - 2) / 10), 0.8, "pink"); };
