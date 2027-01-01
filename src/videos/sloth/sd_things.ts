@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { Pen } from "../bridge/toon";
 import { CamInfo, FxPlace } from "../bridge/cast";
-import { V3, SD_PAL, PL, TY, DECK, DRUM, Sloth, Dolphin, Fish, Heart, Lunch, Board, slothAt, dolphinAt, fishAt, heartAt, lunchAt, boardsAt, benchAt, shadowAt, drumAt, shotAt, at, BEAT } from "./story";
+import { V3, SD_PAL, PL, TY, DECK, DRUM, Sloth, Dolphin, Fish, Heart, Lunch, Board, slothAt, dolphinAt, fishAt, heartAt, lunchAt, boardsAt, rushAt, benchAt, shadowAt, drumAt, shotAt, at, BEAT } from "./story";
 import { P2, UM, rrect, thru, rgba, WHITE, inkScaled, lightOf, camOf, F } from "./sd_kit";
 import { CamB, ndc, visH } from "./sd_cam";
 import { mixH } from "./sd_skit";
@@ -60,6 +60,7 @@ void wavy; void far;
 /** a shaggy edge from (x, y0) down to y1: n broad flat steps, d = how far they stand out */
 const shag = (x0: number, y0: number, x1: number, y1: number, n: number, d: number, sd: number): Q2 => { const q: Q2 = []; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 0.84) / n, X = (u: number) => x0 + (x1 - x0) * u, Y = (u: number) => y0 + (y1 - y0) * u; q.push([X(a), Y(a)], [X(b) + sd * d, Y(b) + 0.006], [X(b) + sd * d * 0.9, Y(b) - 0.012]); } return q; };
 const block = (wt: number, wb: number, y0: number, y1: number, n: number, d: number): Q2 => { const r = shag(wt, y1 - 0.03, wb, y0 + 0.02, n, d, 1); return [[-wt + 0.05, y1], [wt - 0.05, y1], ...r, [wb - 0.02, y0], [-wb + 0.02, y0], ...r.map(([x, y]): [number, number] => [-x, y]).reverse()]; };
+const sn9 = (f: number) => Math.sin(f * 0.9);
 const drawLeaf = (p: Pen, fl: number) => { const lf = Z([[-0.3, 0.01], [-0.2, 0.062 + 0.012 * fl], [0.04, 0.078], [0.22, 0.066 + 0.02 * fl], [0.34, 0.03 + 0.045 * fl], [0.2, -0.004 + 0.015 * fl], [-0.04, -0.018], [-0.22, -0.016]]); fillV(p, lf, "#8ce85a", "#2c9a4c"); p.poly(lf, null, I); p.stroke(Z([[-0.24, 0.018], [0.0, 0.03], [0.27, 0.032 + 0.036 * fl]]), 5, "#1f7a40"); };
 /** the little house of the fish family (the middle of its foot = 0, .6 broad, .36 high) */
 const drawHouse = (p: Pen, glow: number) => { const w = Z([[-0.25, 0], [-0.25, 0.25], [0.25, 0.25], [0.25, 0]]); fillV(p, w, "#ff8a5c", "#d8406c"); p.poly(w, null, I); rct(p, -0.31, 0.235, 0.31, 0.31, "#2a6ad8", I, 0.006); rct(p, -0.31, 0.285, 0.31, 0.3, "#8ab8ff", 0); rct(p, 0.1, 0.31, 0.2, 0.36, "#d8406c", 5); const L0 = mixH("#ffb84a", "#fff4b0", glow); for (const x of [-0.16, 0.16]) { rct(p, x - 0.062, 0.095, x + 0.062, 0.195, L0, 5, 0.004); rct(p, x - 0.006, 0.095, x + 0.006, 0.195, INK, 0); } rct(p, -0.05, 0, 0.05, 0.17, "#26349a", 5, 0.004); rct(p, 0.018, 0.075, 0.034, 0.091, "#ffd23a", 0); };
@@ -104,7 +105,7 @@ const drawFerry = (p: Pen, o: Sloth, lt: number) => {
 // ---------------------------------------------------------------- THE DOLPHIN (his middle = 0, 1.26 long, he heads to the right): a low broad box with a short wide square snout, angular fins, cobalt squares, pink below, a red sweatband
 const PC = ["#2f62ee", "#8a4ae8", "#e83a80", "#ff8a2c", "#ffd23a", "#46cf98"];
 const drawDolphin = (p: Pen, o: Dolphin, lt: number) => {
-  const g = p.g; if (o.dir < 0) g.scale(-1, 1); const L = o.dir < 0 ? Math.PI - lt : lt, w = 1 - 0.12 * Math.abs(o.tw), y = 0.04 * o.tw, pf = 0.028 * o.puff;
+  const g = p.g; if (o.dir < 0) g.scale(-1, 1); const L = o.dir < 0 ? Math.PI - lt : lt, w = o.tail * (1 - 0.12 * Math.abs(o.tw)), y = 0.04 * o.tw, pf = 0.028 * o.puff;
   const tl = Z([[-0.4, 0.11], [-0.4 - 0.06 * w, 0.1 + y], [-0.4 - 0.11 * w, 0.24 + y], [-0.4 - 0.22 * w, 0.24 + y], [-0.4 - 0.18 * w, 0.02 + y], [-0.4 - 0.22 * w, -0.17 + y], [-0.4 - 0.11 * w, -0.17 + y], [-0.4 - 0.06 * w, -0.06 + y], [-0.4, -0.1]]); fillV(p, tl, C.cobalt, C.cobaltDk); p.poly(tl, null, I);
   const fin = Z([[-0.05, 0.24], [-0.15, 0.345], [-0.31, 0.335], [-0.28, 0.2]]); fillV(p, fin, C.cobalt, C.cobaltDk); p.clip(fin, () => poly(p, [[-0.1, 0.4], [-0.33, 0.4], [-0.33, 0.315], [-0.1, 0.315]], rgba(C.cobaltHi, 0.8), 0)); p.poly(fin, null, I);
   // the snout: short, wide, square
@@ -176,7 +177,7 @@ export const bigCards = (id: number, t: number, cam: CamInfo): Big[] => {
   const fish = (o: Fish) => { const { p: X, s: k, roll, carry, ...r } = o; if (carry) card(out, B, `house`, at(X, 0.0, 0.14, -0.01), [-0.36, -0.03, 0.36, 0.4], roll, 0.85, (p) => drawHouse(p, 0.8)); card(out, B, `fish|${infoOf(r, 30)}`, X, [-0.62, -0.36, 0.56, 0.48], roll * o.dir, k, (p) => drawFish(p, o), 0.75); };
   for (const q of bd) if (q.id !== "todo") put(q);
   if (id === 10) card(out, B, "shade", P(0.02 + shadowAt(f), 0.19, 0.005), [-1, -0.04, 1, 0.56], 0, 0.78, (p) => drawShade(p));
-  const s = slothAt(f), d = dolphinAt(f), fs = fishAt(f); if (id === 9) fs.forEach(fish); if (s) sloth(s); if (id === 14) { card(out, B, "step", at(pl, 0.4, DECK, -0.06), [-0.46, -0.03, 0.46, 0.92], 0, 1, (p) => drawStep(p)); card(out, B, `cup|${rk(Math.max(0, Math.min(1, (f - BEAT.cupGlint) / 12)), 30)}`, at(pl, 0.4, DECK + 1.05, -0.05), [-0.5, -0.22, 0.5, 0.26], 0, 0.9, (p) => drawCup(p, lt, Math.max(0, Math.min(1, (f - BEAT.cupGlint) / 12)))); }
+  const s = slothAt(f), d = dolphinAt(f), fs = fishAt(f); if (id === 9) { rushAt(f).forEach(([x, y, k, r], i) => { if (Math.abs(x) < 2.2) card(out, B, `rush|${rk(sn9(f + i), 6)}`, P(x, y, -0.08 - 0.01 * i), [-0.36, -0.06, 0.42, 0.14], r, k, (p) => drawLeaf(p, rk(sn9(f + i), 6)), 0.7); }); fs.forEach(fish); } if (s) sloth(s); if (id === 14) { card(out, B, "step", at(pl, 0.4, DECK, -0.06), [-0.46, -0.03, 0.46, 0.92], 0, 1, (p) => drawStep(p)); card(out, B, `cup|${rk(Math.max(0, Math.min(1, (f - BEAT.cupGlint) / 12)), 30)}`, at(pl, 0.4, DECK + 1.05, -0.05), [-0.5, -0.22, 0.5, 0.26], 0, 0.9, (p) => drawCup(p, lt, Math.max(0, Math.min(1, (f - BEAT.cupGlint) / 12)))); }
   if (d) dolphin(d); if (id !== 9) fs.forEach(fish); for (const q of bd) if (q.id === "todo") put(q);
   if (id === 4 || id === 18) { const r = 1; card(out, B, "desk", P(0, TY, 0.05), [-1.75, -1.7, 1.75, 0.02], 0, r, (p) => drawDesk(p), 1); }
   const h = heartAt(f); if (h) { const k = drumAt(f); card(out, B, `drum|${rk(k, 20)}`, P(h.p[0] - pl[0], 0, -0.02), [-0.74, -0.03, 0.74, 0.4], 0, 1, (p) => drawDrum(p, k, lt)); const { p: X, s: z, roll, sq, ...r } = h; card(out, B, `heart|${infoOf(r, 40)}|${rk(sq, 120)}`, X, [-0.72, -0.05, 0.72, 1.1], roll, z, (p) => sqz(p, sq, () => drawHeart(p, h, lt))); }
