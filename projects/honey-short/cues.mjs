@@ -21,7 +21,7 @@ const o = { total: S.TOTAL, samples: S.MIX_SAMPLES, fps: S.FPS, bpm: S.BPM, beat
   tank: sh(8, { tileFalls: [B.little - 7, B.little + 2], TINYTILE: B.little + 2, beams: B.little + 3, LOOKSUPATFULL: B.empty, tile2: B.tile2 + 2, wingsBuzz: [cut(8), end(8)] }),
   life: sh(9, { MORNING: cut(9), NOON: first((f) => S.l1(f, [[325, 0], [B.stop, 1]]) > 0.4, 325), EVENING: first((f) => S.l1(f, [[325, 0], [B.stop, 1]]) > 0.84, 325), STOP: B.stop, boardSlidesInFromRight: [B.retired - 5, B.retired], RETIRED: B.retired, slowBlink: 352 }),
   spoon: sh(10, { tileSinks: [B.drop0, B.tip], TIP: B.tip, boardSlidesInFromRight: [B.life1 - 6, B.life1], LIFE1: B.life1, proudBlink: 392, WOBBLES: [B.wobble, 411] }),
-  toast: sh(11, { lidsUp: 422, TOASTHOPS: B.toast + 1, lands: B.toast + 10, blissfulEyes: 452 }),
+  toast: sh(11, { lidsUp: 422, SUNONHONEY: [B.sun11 - 2, B.sun11 + 7], TOASTHOPS: B.toast + 1, lands: B.toast + 10, blissfulEyes: 452 }),
   tiles: sh(12, { TILES: tiles, smileGoes: [470, 478] }),
   twelve: sh(13, { ROWSRISE: [0, 1, 2].map((r) => R(B.rise + 3 + r * 2.5)), boardSlidesInFromRight: [B.board12 - 6, B.board12], LIVES12: B.board12, beesHop: [B.hop12, B.hop12 + 13] }),
   said: sh(14, { CAUGHT: B.caught, boardSlidesInFromRight: [B.said - 6, B.said], TOOSWEET: B.said, GULP: B.gulp, blinks: [533, 548] }),
