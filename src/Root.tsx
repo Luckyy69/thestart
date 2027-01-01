@@ -121,8 +121,10 @@ import { BdayShort, BDAY_FRAMES } from "./videos/bday/Bday";
 import { CardsShort, CARDS_FRAMES } from "./videos/cards/Cards";
 import { RideShort, RIDE_FRAMES } from "./videos/ride/Ride";
 import { BoltShort, BOLT_FRAMES } from "./videos/bolt/Bolt";
+import { SlothShort, SLOTH_FRAMES } from "./videos/sloth/Sloth";
 import { SharkShort, SHARK_FRAMES } from "./videos/shark/Shark";
 import { VenusShort, VENUS_FRAMES } from "./videos/venus/Venus";
+import { SunoffShort, SUNOFF_FRAMES } from "./videos/sunoff/Sunoff";
 import { CubeShort, CUBE_FRAMES } from "./videos/cube/Cube";
 import { CloudShort, CLOUD_FRAMES } from "./videos/cloud/Cloud";
 import { FoldShort, FOLD_FRAMES } from "./videos/fold/Fold";
@@ -311,8 +313,10 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="CardsShort" component={CardsShort} durationInFrames={CARDS_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RideShort" component={RideShort} durationInFrames={RIDE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BoltShort" component={BoltShort} durationInFrames={BOLT_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="SlothShort" component={SlothShort} durationInFrames={SLOTH_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="SharkShort" component={SharkShort} durationInFrames={SHARK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="VenusShort" component={VenusShort} durationInFrames={VENUS_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="SunoffShort" component={SunoffShort} durationInFrames={SUNOFF_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CubeShort" component={CubeShort} durationInFrames={CUBE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CloudShort" component={CloudShort} durationInFrames={CLOUD_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="FoldShort" component={FoldShort} durationInFrames={FOLD_FRAMES} fps={30} width={1080} height={1920} />
